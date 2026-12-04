@@ -1172,6 +1172,20 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-266 · 2026-12-04 · The law-word check: the 800 new definition questions are not generated; chunk 01 graded
+Area: fine-tuning data generation (D-257, D-259, D-265; owner delegates to the recommended option) · Status: standing
+- **The check D-257 set, read on chunks 00 and 01 as D-259 planned:** on lw1's 68 prompts the untrained writer's verified
+  answers keep the law's own terms 0.970 on average, every term in 93%, and 96% of the prompts give an example. On the
+  template questions beside them: 0.960, 84%, 85%. Over chunks 00 to 03 (129 lw1 prompts): 0.966 and 90%. The writer
+  already keeps the terms on law-word questions, so the new ones would teach what it does.
+- **Done:** lw2's 700 prompts (what was left of the 800 after the clean-up pass) are not generated. Chunks 20 and 21 (lw2
+  only) moved to `full1/dropped-lw2/`; chunk 19 keeps its 233 prompts from the other sets, its exported copy kept there
+  too, with how to restore it. About 22 GPU hours saved (700 prompts at the export's 10 h per 324). Nothing of them had been pushed.
+- **Not affected:** lw1's own prompts stay in every chunk, and its language pairs (D-235) still come from them.
+- **Chunk 01:** 648 answers, none failed; 270 examples (83.3%), 127 pairs. Chunk 02 (account 5): 638 answers, 5 prompts not
+  started before the time budget (listed in `full1/not-started.tsv`); 262 examples of 319 (82.1%), 119 pairs. Chunks
+  00 to 03: **1,043 examples from 1,296 prompts**, 478 pairs.
+
 ### D-265 · 2026-12-04 · The first two chunks of the full run graded: 511 examples from 648 prompts; two accounts out of GPU hours
 Area: fine-tuning data generation (D-259, D-261) · Status: standing
 - **Grading a chunk** (`tools/finetune/gather_replies.py OUT EXPORT SETS CHUNK...`, then `select_examples.py OUT`): the
