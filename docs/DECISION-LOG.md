@@ -1172,6 +1172,29 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-267 · 2026-12-05 · Qwen4-35B-A3B on our 39 prompts: 31 verified against our writer's 35, 2.5× faster; the writer stays
+Area: L4 writer choice (D-187, D-201, D-222 C6; owner asked for the bake-off, 5 Dec; owner delegates to the recommended option) · Status: standing
+- **What:** Qwen4-35B-A3B (released 4 Dec 2026, Apache-2.0; mixture of experts, about 3B active of 35B, plus a 20B
+  n-gram table; 56–57B on disk) answered the same 39 prompts as `writercmp3`, byte for byte: Kaggle 2× T4,
+  ggml-org Q4_K_M (rev `06c1bf2`), thinking off, schema grammar, greedy, llama.cpp `8b8de44`. Graded by the
+  production checks; the references were regraded the same day.
+- **Result:** verified 31 of 39 (clean 28) against Qwen3.8-27B's 35 (33) and Gemma-4-31B's 29. Paired against ours
+  0 to 4 (p = .125): it verified no question ours missed. Its refusals are ours in kind: 5 claims with a written
+  provision or year. Median 50 s and 842 output tokens an answer against 123 s and 907; 21.3 GiB loaded on the two T4s.
+- **Decided:** C6 stands. Qwen3.8-27B stays the writer and the generator of the training answers. Qwen4 is noted as
+  the fast candidate, to re-run if the fine-tuned writer loses its comparison or a fine-tuning path for it exists.
+  Not controlled for the llama.cpp build (references on `f6d944f`); Qwen4 scored lower, so a control would not change this.
+- **The pause:** the owner held new training batches until the result (5 Dec, 05:20); batches 07–10, started
+  05:10–05:17 on accounts 3, 4, main and 6, were cancelled about 15 minutes in and re-queued, nothing fetched. With
+  this result the batches resume on Qwen3.8-27B. Batch 06 (account 7) ran on.
+- **Kaggle hours, observed:** accounts 2, 3, 4, main and 6 were refused at 04:30–04:31 PST on Sat 5 Dec and accepted
+  from 05:02. Kaggle publishes no reset time; this is one observation.
+- **Also:** chunk 04 (account 5): 596 answers, 26 prompts not started before the time budget, 234 examples, 118
+  pairs; chunk 05 (account 6): 638 answers, 5 not started, 266 examples, 121 pairs. Chunks 00–05: **1,543 examples,
+  717 pairs**; 36 prompts not started, listed in `full1/not-started.tsv` for a top-up run.
+- **Recorded in:** docs/MODEL-EVALUATIONS.md §3; `evals/results/modelcmp-qwen4cmp-2026-12-05.json`;
+  `tools/kaggle/gen_smoke_kernel.py` (a model may be a split GGUF: `extra_files` beside the first shard).
+
 ### D-266 · 2026-12-04 · The law-word check: the 800 new definition questions are not generated; chunk 01 graded
 Area: fine-tuning data generation (D-257, D-259, D-265; owner delegates to the recommended option) · Status: standing
 - **The check D-257 set, read on chunks 00 and 01 as D-259 planned:** on lw1's 68 prompts the untrained writer's verified

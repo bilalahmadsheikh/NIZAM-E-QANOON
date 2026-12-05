@@ -276,6 +276,36 @@ Mistral-Small-24B are out: they wrote citations in 16 and 14 of 39 replies.
 
 Results: `evals/results/modelcmp-writercmp3-2026-12-01.json`.
 
+**Qwen4-35B-A3B (`qwen4cmp`, D-267, 5 Dec).** Released 4 Dec 2026 (Apache-2.0): a mixture of experts, 35B main
+parameters with about 3B active per token, plus a 20B n-gram embedding table and a 2B MTP head (56–57B on disk);
+1M-token context; hybrid linear/sparse attention. Qwen's own chart (agentic and coding benchmarks, thinking mode)
+puts it ahead of Qwen3.8-27B on 9 of 12 tests; none of them measures grounded, quote-first answers. Run on the same
+39 prompts byte for byte: Kaggle 2× T4, account 2, ggml-org `Q4_K_M` (32.9 GB, three files, rev `06c1bf2`; the
+n-gram table kept off the GPU with `-ot per_layer_token_embd=CPU`), thinking off, schema grammar, greedy, llama.cpp
+`8b8de44` (the first build that reads `qwen4exp`). The references were regraded the same day with today's checks.
+
+| writer | verified | clean | smoke 9 | training-style 30 | refused at T0 for a written citation | short or invalid quote | incomplete | median s / output tokens | GPU memory loaded |
+|---|---|---|---|---|---|---|---|---|---|
+| **Qwen3.8-27B (ours)** | **35 / 39** | **33** | **9** | **26** | 4 | 0 | 0 | 123 / 907 | — |
+| Qwen4-35B-A3B | 31 / 39 | 28 | 8 | 23 | 5 | 1 | 2 | **50 / 842** | 10.9 + 10.4 GiB |
+| Gemma-4-31B-it (regraded) | 29 / 39 | 29 | — | — | 5 | 2 | 3 | 146 / 853 | — |
+
+- **Paired against ours: 0 to 4** (ours alone verified smoke-04, tq-00007, tq-00012, tq-00032; sign test p = .125).
+  Qwen4 verified no question ours missed.
+- Its refusals are the same kind as ours: a provision or a law's year written into a claim (5: "Section 1" twice,
+  "section 2", "Part II", "Ordinance, 1971"), two answers with no verified short answer, one with two-word quotes.
+- **It is 2.5× faster** on a T4 (50 s against 123 s median) and leaves about 9 GiB free on the two cards. The
+  llama.cpp build took 37 minutes, the download 3. No reply carried reasoning text (thinking was off).
+- Not controlled: the references ran on llama.cpp `f6d944f`, Qwen4 on `8b8de44`. Qwen4 scored lower, so a control
+  run of ours on the new build would not change the decision.
+
+**Decision (C6 stands): keep Qwen3.8-27B as the writer and the training-data generator.** Qwen4-35B-A3B is noted as
+the fast candidate: its speed would cut generation time by more than half, but it verifies fewer, wins no question,
+and fine-tuning a day-old mixture-of-experts model has no published recipe. Worth re-running if the fine-tuned
+writer's comparison (FINETUNE-PLAN §5) is lost, or when a fine-tuning path for it exists.
+
+Results: `evals/results/modelcmp-qwen4cmp-2026-12-05.json`.
+
 **Qwen3.8-27B on our data** (Kaggle 2× T4, llama.cpp, Q4_K_M, structured output, graded by the production checks):
 
 | run | policy | verified (of 9) | claims passing | note |

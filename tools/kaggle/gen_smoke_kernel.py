@@ -89,8 +89,14 @@ def fetch(m):
     sh("pip install -q 'huggingface_hub>=0.25'")
     from huggingface_hub import hf_hub_download
     p = hf_hub_download(m["repo"], m["file"], revision=m["rev"], local_dir="/kaggle/tmp/model")
+    # a split GGUF (Qwen4-35B-A3B, 5 Dec): "file" is shard 1, "extra_files" the others, all at the same revision;
+    # llama-server is given shard 1 and opens the rest beside it
+    extra = [hf_hub_download(m["repo"], f, revision=m["rev"], local_dir="/kaggle/tmp/model")
+             for f in m.get("extra_files", [])]
+    m["_paths"] = [p] + extra
     res.setdefault("model_files", {})[m["alias"]] = dict(repo=m["repo"], file=m["file"], revision=m["rev"],
-                                                         bytes=os.path.getsize(p))
+                                                         extra_files=m.get("extra_files", []),
+                                                         bytes=sum(os.path.getsize(x) for x in m["_paths"]))
     return p
 
 
@@ -261,7 +267,8 @@ for M in CFG.get("models") or [DEFAULT]:
         if proc is not None:
             stop(proc)
         subprocess.run("pkill -9 -f '[l]lama-server -m' || true", shell=True)   # nothing of this model survives it
-        if path and os.path.exists(path):
-            os.remove(path)                                # disk for the next model
+        for x in M.get("_paths") or ([path] if path else []):
+            if os.path.exists(x):
+                os.remove(x)                               # disk for the next model
     save()
 say("done")
