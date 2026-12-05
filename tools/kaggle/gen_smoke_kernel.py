@@ -178,9 +178,27 @@ def stop(proc):
 
 
 def serve(path, m):
+    """config "parallel" slots if the cards hold them, else half as many, down to one (D-273: Qwen4-35B-A3B was only
+    ever served with one slot; a server that cannot allocate four whole contexts fails at start, so fewer slots are
+    tried then, never a shorter context). The slots served are recorded and used by run_prompts."""
+    want = int(CFG.get("parallel", 1))
+    for n_par in sorted({max(1, want >> i) for i in range(4)}, reverse=True):
+        try:
+            proc = _serve(path, m, n_par)
+            m["_np"] = n_par
+            res.setdefault("parallel_served", {})[m["alias"]] = n_par
+            return proc
+        except RuntimeError as e:
+            if "reports" in str(e):                        # another model on the port: never retried
+                raise
+            say(f"no server with {n_par} slots of {m['ctx']} tokens:", repr(e))
+    raise RuntimeError("llama-server never became healthy with any slot count (see server.log)")
+
+
+def _serve(path, m, n_par):
     PORT["n"] += 1                                         # a fresh port per model: nothing stale can answer
     port = PORT["n"]
-    n_par = int(CFG.get("parallel", 1))                    # D-261: each slot keeps the whole context, nothing is trimmed
+    # D-261: each slot keeps the whole context, nothing is trimmed
     base = (f"exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m {path} --alias {m['alias']} -ngl 999 "
             f"--split-mode layer -c {m['ctx'] * n_par} -np {n_par} --host 127.0.0.1 --port {port} --jinja {m.get('flags') or ''}")
     for extra in (" --chat-template-kwargs '{\"enable_thinking\": false}'", ""):
@@ -298,7 +316,7 @@ def run_prompts(m, cfg):
             save()
 
     # config "parallel" (D-258, D-261): that many prompts at once, one per server slot; 1 = one at a time, as before
-    with cf.ThreadPoolExecutor(max_workers=int(CFG.get("parallel", 1))) as ex:
+    with cf.ThreadPoolExecutor(max_workers=int(m.get("_np") or CFG.get("parallel", 1))) as ex:
         for f in [ex.submit(one, p) for p in prompts]:
             f.result()
     if late:

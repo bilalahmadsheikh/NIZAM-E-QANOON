@@ -1172,6 +1172,31 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-273 · 2026-12-06 · Owner: Qwen4 answers the training prompts again from chunk 00, under policy /8; chunks 00–01 first
+Area: fine-tuning data (D-268, D-269, D-272; FINETUNE-QWEN4) · Status: running (chunks 00–01); the rest waits on their reading
+- **Owner (6 Dec):** "yes start chunks 00-01 on qwen4", after the plan in reply: Qwen4 answers every training prompt
+  again from chunk 00.
+- **What is redone, and what is kept:** only the answers are redone. The questions and their packets, the evidence
+  that passed the gate when the question was built, are kept. So are Qwen3.8-27B's checked answers from chunks
+  00–12. Per prompt:
+  - Qwen4 clean → its own answer is the example;
+  - only Qwen3.8 clean → Qwen3.8's answer is the example, and a pair against Qwen4's failure;
+  - neither clean → dropped.
+- **Why again:**
+  - the preference pairs must be Qwen4's own mistakes;
+  - the prompts must be the served policy (/8; full1 was exported under /7);
+  - its own clean answers change its style least, and it already verifies 36 of 40 unseen (D-269).
+- **How:** `tools/finetune/recompile_chunks.py` compiles each prompt of a chunk again from its stored packet, by
+  today's compiler, keeping qid and k (two answers each: one greedy, one at 0.7). Check: the recompiled EVIDENCE text
+  equals the exported one byte for byte, 648 of 648. The packets hold statute provisions only (21,476 items, no
+  judgment).
+  Output: `finetune/full1q4/` (manifest names /8 and its source). `gen_smoke_kernel.py` now serves the configured
+  slots if the cards hold them, else half as many, down to one, never a shorter context; the slots served are
+  recorded. Qwen4 had only been served with one slot.
+- **Read before the rest:** Qwen4's clean rate on chunks 00–01 against Qwen3.8's on the same prompts (80.6% and
+  83.3%), with Qwen3.8's answers re-graded under today's checks. Estimate: about 3.5 h per chunk against 10 h.
+- **Recorded in:** this entry; tools/finetune/recompile_chunks.py; tools/kaggle/gen_smoke_kernel.py.
+
 ### D-272 · 2026-12-05 · Qwen4 Kaggle probe: block attention exact, the adapter serves as trained, training needs a GPU with more shared memory than a T4
 Area: L4 fine-tuning (D-268, D-270, D-271) · Status: decided (measured); training measurements move to Colab
 - **Read in the code first:** transformers 5.26 quantizes only `nn.Linear` in 4-bit, so Qwen4's 3-D experts would
