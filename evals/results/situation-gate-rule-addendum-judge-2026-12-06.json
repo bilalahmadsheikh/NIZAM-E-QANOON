@@ -1,0 +1,14 @@
+{
+ "name": "situation gate rule, addendum 2: the writer as the situation judge (written before the confirmatory batch was read)",
+ "written": "2026-12-06T05:10+05:00",
+ "amends": "evals/results/situation-gate-rule-2026-12-06.json",
+ "what_happened": [
+  "The writer's labels passed the precondition: 0.825 agreement with the author's blind 40 on same_situation versus not.",
+  "No score-based feature set reached answered precision 0.90 out of fold on the fp16 scores: the best top-20 precision was 0.85. The rule's A-E failed.",
+  "Exploratory, on a second blind author batch of 80 (60 writer-positive, 20 writer-negative, labels hidden): the writer's same_situation call had precision 0.850 [0.739, 0.919]; with the judgment citing a unit among the question's first 10 statute units in the 8B space (cites_law), 0.925 [0.801, 0.974] on 40; without it, 0.700."
+ ],
+ "candidate_rule": "a judgment joins a law answer iff the writer (Qwen4-35B-A3B, schema-bound, greedy, the prompt in evals/situation_pairs.py) labels the pair same_situation AND the judgment cites the answer's law. In service the law condition is the applies check (D-282): the judgment reads a provision the answer's surviving rule claims cite.",
+ "confirmation": "a fresh blind batch of 60 rule-passing pairs and 20 others never read before, shuffled, labels hidden, labelled by the author from the question, two opening paragraphs and the matched paragraph. Adopted (provisionally) iff the precision on the 60 is at least 0.90. Otherwise law answers carry no judgment (D-276).",
+ "provisional_until": "two people review a labelled sample (docs/10); the test split is scored once after that freeze",
+ "cost_in_service": "one schema-bound writer call per candidate judgment that passes the applies check (at most 5), before the answer is written"
+}
