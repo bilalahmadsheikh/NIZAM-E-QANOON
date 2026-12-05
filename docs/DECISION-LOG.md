@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-276 · 2026-12-06 · Owner: a judgment joins a law answer where its situation is similar; today's precedent gate passes no law question (CPU 0/60, GPU 0/60)
+Area: L5 precedent context, ANSWER-COMPOSITION stage 3 (D-173, D-174, D-275) · Status: rule standing; the gate for it to be built and measured
+- **Measured (P1, 6 Dec):** 60 golden dev law questions through the answer path. The statute gate passed 26 on the
+  CPU. The precedent gate passed **0 on the CPU** (p .42–.44, τ .462) and **0 on the GPU 8B search** (p .44–.46,
+  τ .489). The 8B question vectors were replayed from the corpus run's own Kaggle encoding (`out-q8law`), not
+  re-encoded.
+  The gate reads one feature, the top fused score. It was fitted on questions that ask what courts held, where that
+  score runs higher. On a law question it never clears τ, whatever the judgment.
+- **Read:** the first judgments are sometimes the same situation:
+  - a Multan voter-list question finds the Lahore High Court on a citizen's right to be listed;
+  - a threat to kill in Islamabad finds the Islamabad High Court on s.506(ii);
+  - a Christian marriage finds the Federal Constitutional Court.
+  Sometimes they are unrelated: an abusive-husband question in Quetta finds a Supreme Court election-affidavit
+  order. The one score cannot tell these apart, so the gate is right to refuse all of them.
+- **Owner (6 Dec):** "precedence should connect on which there is a similar scenerio".
+- **Decided (rule):** a judgment joins a law answer only when its situation is similar to the asker's, and it
+  applies or reads the same law, by a calibrated decision, never by the model.
+  - Until that decision is fitted on labelled dev pairs and passes its rule (answered precision ≥ .90 on dev, then
+    test once), law answers carry no judgment and say so in the coverage line (INV-2).
+  - Questions that ask what courts held keep the existing precedent gate.
+- **Next:**
+  1. The dev pairs: each dev law question's first judgments on the GPU search, labelled by reading as same situation
+     and applies / related / unrelated. Provisional until two people review.
+  2. A feature study on those labels: the score of the matched paragraph, its similarity to the judgment's facts,
+     whether the judgment cites the answer's provisions, the court's authority. Then a fitted "situation" gate.
+  Supreme Court paragraphs may be shown in service but never enter a training packet (ai-train=no).
+- **Recorded in:** this entry; `finetune/precprobe-dev60{,-gpu}.json`.
+
 ### D-275 · 2026-12-06 · Owner: fine-tuning is the last step; precedent answers are built before it
 Area: L4/L5 build order and fine-tuning (D-268, D-272–D-274; ANSWER-COMPOSITION §8) · Status: standing
 - **Owner (6 Dec):** "i think we should have fine tuning as last step this bulit before it". Here "this" is the
