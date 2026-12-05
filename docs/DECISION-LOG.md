@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-284 · 2026-12-06 · The situation gate, adopted provisionally: Qwen4 judges "same situation" on judgments that cite the answer's law (precision .900 on fresh pairs)
+Area: L5 precedent context for law answers (D-276, D-277, D-282) · Status: adopted, provisional (two-person review, then test once)
+- **What was measured** (golden dev only; rule and addenda committed before each step's labels were read):
+  - The writer's labels (Qwen4-35B-A3B, 1,265 pairs, Kaggle) agree with the author's blind 40 on same situation
+    versus not at .825. The precondition (≥ .80) passed.
+  - Ceiling: 101 of 253 dev law questions (40%) have a same-situation judgment among the first 5.
+  - Score-based gates (8B reranker, 8B similarity, cites-law, binding, rank; ridge logistic, out of fold by
+    family): no set reached answered precision .90. The best top 20 was .85. Rule A–E failed.
+  - The writer as judge, exploratory (author's blind 80):
+    - its "same situation" alone: .850 [.739, .919] on 60;
+    - with the judgment citing one of the question's first 10 statute units in the 8B space: .925 [.801, .974] on
+      40;
+    - without that: .700.
+  - **Confirmation** on 80 fresh pairs never read before, labels hidden: the rule's 60 passes were right in **54:
+    .900 [.799, .953]**. The rule passed at its bar exactly.
+- **Adopted (provisional):** a judgment joins a law answer iff it cites a unit of the passed law context (its
+  `interprets` is not empty) and the writer, asked the labelling prompt (`evals/situation_pairs.py`: schema-bound,
+  greedy), labels it same_situation. The answer's claims then also pass the applies check (D-282).
+  - Coverage on dev: 68 of 253 law questions (27%) carry a judgment. 38% of passing judgments are the Supreme Court's:
+    shown, never trained on.
+  - Cost: one writer call per candidate judgment (at most 5) before the answer is written.
+  - Its misses are a court's other point (a recount appeal for a voter's challenge, a cause-of-action ruling for a
+    limitation question) or another law's copy (KP's women's-property Act for an Islamabad question).
+- **Provisional until:** two people review the labelled pairs (docs/10). Then the golden test split is scored once.
+  A precision under .90 there withdraws it.
+- **Recorded in:** this entry; `evals/results/situation-gate-rule-2026-12-06.json` and its two addenda;
+  `finetune/situation-dev/` (labels, blind sheets, keys).
+
 ### D-283 · 2026-12-06 · The served GPU path end to end with Qwen4 writing: 31 of 38 verified, about 58 s an answer on T4s
 Area: L3+L4 served path (D-239, D-278) · Status: measured
 - **Run (`e2e39q4`, rerun for D-278):** the 39 comparison questions, from fresh inputs.

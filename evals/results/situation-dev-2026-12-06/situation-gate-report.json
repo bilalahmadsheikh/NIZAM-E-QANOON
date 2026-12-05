@@ -1,0 +1,112 @@
+{
+ "rule": "evals/results/situation-gate-rule-2026-12-06.json",
+ "pairs": 1265,
+ "labelled": 1265,
+ "label_counts": {
+  "same_situation": 194,
+  "related": 673,
+  "unrelated": 398
+ },
+ "agreement": {
+  "pairs": 40,
+  "same_situation_vs_not": 0.825,
+  "three_way": 0.7,
+  "disagreements": [
+   {
+    "pid": "S8-C20#4",
+    "author": "related",
+    "writer": "same_situation",
+    "why": "Both involve a registered voter of a Pakistani constituency challenging an election result alleging irregularities, and the judgment addresses a voter's right to petition the Election Commission under the Elections Act 2017."
+   },
+   {
+    "pid": "S1-C08#5",
+    "author": "same_situation",
+    "writer": "related",
+    "why": "The judgment involves a spousal property dispute misfiled with the workplace harassment Ombudsman, not workplace harassment by a manager; the forum name overlaps but the facts and legal issue differ entirely."
+   },
+   {
+    "pid": "S6-R07#2",
+    "author": "same_situation",
+    "writer": "related",
+    "why": "Both concern a trial court's power to call witnesses, but the question asks about calling a witness neither side summoned, while the judgment addresses re-examining already-examined prosecution witnesses as defence witnesses."
+   },
+   {
+    "pid": "S9-P03#5",
+    "author": "same_situation",
+    "writer": "related",
+    "why": "The judgment involves a bank-customer pledge relationship (a form of bailment) and the matched paragraph defines bailment under Section 148, but the case concerns financial recovery, not the definition of bailment itself."
+   },
+   {
+    "pid": "S4-C15#5",
+    "author": "same_situation",
+    "writer": "related",
+    "why": "Both concern passport authorities restricting travel documents, but the question asks about cancellation with prior hearing while the judgment addresses ECL placement and passport blocking under different rules."
+   },
+   {
+    "pid": "S3-C02#2",
+    "author": "same_situation",
+    "writer": "related",
+    "why": "Both involve landlord-tenant eviction, but the judgment applies the Islamabad Rent Restriction Ordinance 2001 (ICT), while the question concerns a shop in Peshawar governed by a different provincial rent law."
+   },
+   {
+    "pid": "S5-C05#5",
+    "author": "same_situation",
+    "writer": "related",
+    "why": "Both involve unregistered property transactions with payment and possession, but the judgment concerns a tenancy dispute under Sindh rent law and part performance doctrine (Section 53-A Transfer of Property Act), while the question asks about ownership without any written agreement at all."
+   }
+  ]
+ },
+ "labels_usable": true,
+ "ceiling": {
+  "questions": 253,
+  "with_a_same_situation_pair": 101,
+  "share": 0.399
+ },
+ "candidates": {
+  "A": {
+   "features": [
+    "rr_para"
+   ],
+   "tau": null
+  },
+  "B": {
+   "features": [
+    "rr_para",
+    "rr_facts"
+   ],
+   "tau": null
+  },
+  "C": {
+   "features": [
+    "rr_para",
+    "rr_facts",
+    "cites_law"
+   ],
+   "tau": null
+  },
+  "D": {
+   "features": [
+    "rr_para",
+    "rr_facts",
+    "cites_law",
+    "dense_para",
+    "dense_facts"
+   ],
+   "tau": null
+  },
+  "E": {
+   "features": [
+    "rr_para",
+    "rr_facts",
+    "cites_law",
+    "dense_para",
+    "dense_facts",
+    "binding",
+    "rank"
+   ],
+   "tau": null
+  }
+ },
+ "chosen": null,
+ "rule_passed": false
+}
