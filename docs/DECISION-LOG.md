@@ -1172,6 +1172,26 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-281 · 2026-12-06 · The training set is assembled once, at the end; answers are regenerated only where their prompt or its evidence changed
+Area: fine-tuning data (D-273–D-275, D-279, D-280; FINETUNE-PLAN §0.5) · Status: standing
+- **Owner (6 Dec):** whether adding precedent and summary batches to the statute batches would skew the dataset, and
+  whether it is better to rebuild all packs and batches once everything is built.
+- **Decided:** skew is a property of the training mix, set when the set is assembled, not of when answers were
+  generated. One final assembly pass, after precedent answers and judgment summaries are built:
+  1. Every example is checked again against the final corpus and checks (local, no GPU). An answer whose quoted text
+     or rendered record changed (garble repairs, re-segmentation) is dropped and regenerated, and only that one.
+  2. The situation gate runs over every training question. Where it passes, the question's law + judgment packet is
+     generated too, so combined examples occur as often as service will show them.
+  3. The mix is chosen deliberately: by task (statute answer, precedent answer, summary), hard family, language,
+     place, court and the held-out split, each share recorded, no court or family over-represented. The Supreme
+     Court is excluded from training text.
+  4. A change to a shared rule, the answer schema or the statute packets' assembly forces a recompile of every prompt
+     and the regeneration of every changed one. The owner is told before that happens.
+- **Why not regenerate everything now:** the statute prompts are byte-identical under today's code (D-280), so
+  regenerating them costs about 70 T4-hours for the same inputs. The judgment and summary instructions are compiled
+  only where a judgment is present (D-275).
+- **Recorded in:** this entry; docs/FINETUNE-QWEN4.md (order).
+
 ### D-280 · 2026-12-06 · A judgment enters the packet with its facts; judgment-only instructions in a section compiled only for packets holding one
 Area: L5 precedent context, L4 packet and prompt (ANSWER-COMPOSITION stage 4; D-275, D-276, D-279) · Status: built (P2's packet)
 - **Why:** a judgment entered the packet as one paragraph, the one search matched (usually the court's reading of the
