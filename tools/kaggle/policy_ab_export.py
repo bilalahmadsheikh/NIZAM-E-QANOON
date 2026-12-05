@@ -27,7 +27,10 @@ from nizam.generation.prompt import POLICY_VERSION, compile_prompt  # noqa: E402
 from nizam.generation.providers.openai_compat import inline_refs  # noqa: E402
 
 DATA = Path("/mnt/e/nizam-data")
-LAWS = re.compile(r"\n\nLAWS \(the only names.*?(?=\n\nEVIDENCE:\n)", re.S)
+# the LAWS block (policy /5): its header line and its quoted-name lines, wherever it stands. D-269: prompts built under
+# /7 (the held-out laws of full1) have it, but not always just before EVIDENCE, so it is matched by its own lines and
+# set aside on BOTH sides; prompts built before /5 have none, and for them this is a no-op
+LAWS = re.compile(r'\n\nLAWS \(the only names[^\n]*(?:\n"[^\n]*)*')
 NONCE = re.compile(r"<<(DATA|END) [0-9a-f]{16}")
 TIMINGS = re.compile(r'"\w+_ms": (?:-?[\d.]+|\{[^{}]*\}), ')
 
@@ -69,7 +72,7 @@ def recompile(row: dict) -> dict:
     if new_f != old_f:
         raise SystemExit(f"{rid}: FINDINGS changed beyond the omitted counts")
     if NONCE.sub("<<\\1>>", FINDINGS.sub("", LAWS.sub("", new_user))) != \
-            NONCE.sub("<<\\1>>", FINDINGS.sub("", TIMINGS.sub("", old_user))):
+            NONCE.sub("<<\\1>>", FINDINGS.sub("", TIMINGS.sub("", LAWS.sub("", old_user)))):
         raise SystemExit(f"{rid}: the user message changed beyond the LAWS block and FINDINGS' counts")
     return dict(request_id=rid, question=row.get("question") or packet.question, messages=list(pr.messages),
                 json_schema=inline_refs(pr.json_schema), prompt_sha256=pr.sha256, packet=row["packet"])

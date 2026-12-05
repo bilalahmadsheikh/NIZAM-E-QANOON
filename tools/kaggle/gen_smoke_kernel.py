@@ -62,6 +62,69 @@ def gpu_mem():
     return r.stdout.strip().splitlines()
 
 
+def _gpu_used_mib():
+    r = subprocess.run("nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits", shell=True,
+                       capture_output=True, text=True)
+    return [int(x) for x in r.stdout.split() if x.strip().isdigit()]
+
+
+def _meminfo():
+    d = {}
+    for line in open("/proc/meminfo"):
+        k, v = line.split(":", 1)
+        d[k] = int(v.split()[0])                           # kB
+    return d
+
+
+def _proc_mem(pid):
+    """the server's own resident memory (VmRSS) and its peak (VmHWM), in MiB"""
+    d = {}
+    try:
+        for line in open(f"/proc/{pid}/status"):
+            if line.startswith(("VmRSS:", "VmHWM:")):
+                k, v = line.split(":", 1)
+                d[k] = round(int(v.split()[0]) / 1024)
+    except FileNotFoundError:
+        pass
+    return d
+
+
+class MemWatch:
+    """D-269: what a model costs in memory, sampled every 5 s from serve to the last reply: per-GPU memory used (MiB),
+    the host's RAM in use (MemTotal - MemAvailable, MiB) and the server process's resident RAM, each at its peak"""
+    def __init__(self, pid):
+        self.pid, self.stop_ = pid, threading.Event()
+        self.gpu_peak, self.host_peak, self.proc = [], 0, {}
+        self.host_total = round(_meminfo()["MemTotal"] / 1024)
+        self.t = threading.Thread(target=self._run, daemon=True)
+        self.t.start()
+
+    def _run(self):
+        while not self.stop_.is_set():
+            self.sample()
+            self.stop_.wait(5)
+
+    def sample(self):
+        g = _gpu_used_mib()
+        self.gpu_peak = [max(a, b) for a, b in zip(self.gpu_peak, g)] if self.gpu_peak else g
+        mi = _meminfo()
+        self.host_peak = max(self.host_peak, round((mi["MemTotal"] - mi["MemAvailable"]) / 1024))
+        p = _proc_mem(self.pid)
+        if p:
+            self.proc = dict(rss_mib=p.get("VmRSS:"), peak_rss_mib=max(p.get("VmHWM:", 0), self.proc.get("peak_rss_mib", 0)))
+
+    def report(self):
+        self.sample()
+        mi = _meminfo()
+        return dict(gpu_peak_mib=self.gpu_peak, host_total_mib=self.host_total, host_used_peak_mib=self.host_peak,
+                    host_used_now_mib=round((mi["MemTotal"] - mi["MemAvailable"]) / 1024), server=self.proc)
+
+    def close(self):
+        self.stop_.set()
+        self.t.join(timeout=10)
+        return self.report()
+
+
 LLAMA_CPP = "f6d944f6d5d3fd08e21414811d592a68d1f2c558"   # run 2 built this commit and served Qwen3.8 (D-203)
 
 
@@ -254,16 +317,23 @@ say("GPUs", res["gpus"])
 _cfg = glob.glob("/kaggle/input/**/config.json", recursive=True)
 CFG = json.load(open(_cfg[0])) if _cfg else {}
 stage("build", build)
+res["host_before"] = dict(total_mib=round(_meminfo()["MemTotal"] / 1024),
+                          used_mib=round((_meminfo()["MemTotal"] - _meminfo()["MemAvailable"]) / 1024))
 for M in CFG.get("models") or [DEFAULT]:
-    proc = path = None
+    proc = path = watch = None
     try:
         path = stage(f"fetch:{M['alias']}", lambda: fetch(M))
         proc = stage(f"serve:{M['alias']}", lambda: serve(path, M))
+        watch = MemWatch(proc.pid)                         # exec: the shell's pid is llama-server's
         res.setdefault("gpu_loaded", {})[M["alias"]] = gpu_mem()
+        res.setdefault("mem_loaded", {})[M["alias"]] = watch.report()
         stage(f"prompts:{M['alias']}", lambda: run_prompts(M, CFG))
     except Exception as e:                                 # noqa: BLE001  -- one model failing never stops the next
         say("model failed:", M["alias"], repr(e))
     finally:
+        if watch is not None:
+            res.setdefault("mem_peak", {})[M["alias"]] = watch.close()
+            say("memory", M["alias"], res["mem_peak"][M["alias"]])
         if proc is not None:
             stop(proc)
         subprocess.run("pkill -9 -f '[l]lama-server -m' || true", shell=True)   # nothing of this model survives it

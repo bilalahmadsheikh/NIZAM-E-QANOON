@@ -1233,6 +1233,41 @@ Area: L4 fine-tuning resources (FINETUNE-PLAN §4; D-268) · Status: standing
   adapter) on the held-out laws and golden dev; preference training only if the first pass helps.
 - **Recorded in:** this entry; FINETUNE-PLAN's addendum after the probe.
 
+### D-269 · 2026-12-05 · Policy /8 and two checker fixes; re-test: ours 37/39, Qwen4 33/39; on 40 held-out questions Qwen4 36, ours 34
+Area: L4 generation (D-202, D-235, D-267, D-268) · Status: decided (measured)
+- **Policy /8** (`nizam/generation/prompt.py`), from the failures read in `qwen4cmp`:
+  - the no-citation rule now covers every text the model writes, `missing_facts` questions included;
+  - it covers the provision the question itself names ("This provision provides", never "Section 12 provides");
+  - Part, Chapter and Schedule numbers are added to the forbidden list;
+  - no quote of one or two words; a lead-in quote carries the words that hold the rule;
+  - one law per claim;
+  - a condition is not a duty ("applies only if", not "must", unless the quote says "shall" or "must");
+  - a last check of every text before the reply ends.
+- **Checker fixes** (`tools/finetune/conventions.py`, the D-235 conventions check), both false positives found in
+  `qwen4cmp`:
+  - "three times the amount" is a multiplier with the unit "times", so it is no longer matched to "three years";
+  - "is not limited to" and an "only" in another sentence no longer count as calling an inclusive definition
+    exhaustive.
+- **Comparison export:** the LAWS block is matched by its own lines and set aside on both sides of the drift check
+  (`policy_ab_export.py`). Held-out prompts built under /7 had been reported as drifted.
+- **Tools:** `gen_smoke_kernel.py` records peak GPU and host memory (MemWatch). `compare_answers_md.py` writes every
+  answer word for word, with its outcome and quotes; labels are rendered from the packet (INV-1).
+- **Measured** (`qwen4p8`, Kaggle 2× T4, one llama.cpp build `8b8de44`, Q4_K_M, thinking off, grammar, greedy):
+
+  | | the 39 | the 39 without the 2 drifted packets | held-out 40 | all 79 verified / clean | median s |
+  |---|---|---|---|---|---|
+  | ours (Qwen3.8-27B) | 37 | 36 / 37 | 34 | 71 / 66 | 124 |
+  | Qwen4-35B-A3B | 33 | 32 / 37 | 36 | 69 / 66 | 43 |
+
+  - Paired: 5 against 1 on the 39, 3 against 5 held out.
+  - GPU loaded: 20.9 against 21.3 GiB.
+  - Qwen4's refusals are format rules: quotes under 3 words (4), quoted words not in the evidence (3), no verified
+    short answer (3).
+- **Decided:** policy /8 is the served policy; ours stays the writer (C6, D-268's aim unchanged). On unseen laws
+  Qwen4 is level, and its failures are what the fine-tune targets.
+- **Recorded in:** docs/WRITER-QWEN4-COMPARISON.md §6a; docs/MODEL-EVALUATIONS.md §3;
+  evals/results/modelcmp-qwen4p8-2026-12-05.json; docs/writer-answers/policy8-2026-12-05.md.
+
 ### D-268 · 2026-12-05 · Owner: improve Qwen4-35B-A3B to be the writer; batches after 12 paused; the 39 prompts are no longer an exam
 Area: L4 writer choice and training data (supersedes D-267's "Qwen3.8-27B stays" as the target of fine-tuning; D-187, FINETUNE-PLAN) · Status: standing, adoption conditional
 - **Owner (5 Dec, 16:35):** make Qwen4-35B-A3B the writer by improving it, and pause the batches started recently.

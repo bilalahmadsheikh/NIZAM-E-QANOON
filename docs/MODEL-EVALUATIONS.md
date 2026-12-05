@@ -306,6 +306,29 @@ writer's comparison (FINETUNE-PLAN §5) is lost, or when a fine-tuning path for 
 
 Results: `evals/results/modelcmp-qwen4cmp-2026-12-05.json`.
 
+**Re-test under policy /8 (`qwen4p8`, D-269, 5 Dec).** Both writers in one run on one llama.cpp build (`8b8de44`),
+Kaggle 2× T4, Q4_K_M, thinking off, schema grammar, greedy, policy /8 with the checker fixes. Prompts: the same 39
+plus 40 held-out questions (laws outside the training prompts).
+
+| writer | the 39 verified | the 39 without the 2 drifted packets | held-out 40 verified | all 79 verified / clean | median s (79) | output tokens | GPU loaded |
+|---|---|---|---|---|---|---|---|
+| **Qwen3.8-27B (ours)** | **37** | **36 / 37** | 34 | **71** / 66 | 124 | 944 | 10.1 + 10.8 GiB |
+| Qwen4-35B-A3B | 33 | 32 / 37 | **36** | 69 / 66 | **43** | 803 | 10.9 + 10.4 GiB |
+
+- **Paired:** on the 39 ours alone verified 5 and Qwen4 alone 1; on the held-out 40 Qwen4 alone verified 5 and ours
+  alone 3. Over all 79, 8 against 6: no difference shown.
+- Qwen4's 10 refusals: quotes under 3 words in 4 answers, mostly a list's lead-in quoted alone ("except—"); quoted
+  words not in the evidence in 3; no verified short answer in 3, one with its short answer cut off mid-sentence.
+  Ours: 4 incomplete (one undisclosed conflict), 3 invalid quotes, 1 written "section 2".
+- **Speed:** median prefill 750 against 471 tokens a second; writing 42.9 against 11.1. 58 against 163 minutes for
+  all 79 (2.8×).
+
+**Decision (C6 stands; D-268's aim unchanged):** ours stays the served writer. On unseen laws Qwen4 is level
+(36 against 34, not significant), and its failures are format rules that fine-tuning targets.
+
+Results: `evals/results/modelcmp-qwen4p8-2026-12-05.json`; every answer word for word in
+`docs/writer-answers/policy8-2026-12-05.md`.
+
 **Qwen3.8-27B on our data** (Kaggle 2× T4, llama.cpp, Q4_K_M, structured output, graded by the production checks):
 
 | run | policy | verified (of 9) | claims passing | note |

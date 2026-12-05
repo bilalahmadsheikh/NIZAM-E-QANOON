@@ -41,18 +41,44 @@ _DEEMED_CLAIM = re.compile(r"\b(?:deemed|treated\s+as|regarded\s+as|taken\s+to\s
                            r"as\s+if|fiction)\b", re.I)
 
 
+# D-269 (qwen4cmp tq-00019): "three times the amount" is a multiplier, not a bare three: without its own unit it matched
+# "three years" in the same provision, and a floor of years was reported as a ceiling of times
+_TIMES = re.compile(r"\s*times\b", re.I)
+
+
+def _unit_of(text: str, s: int, e: int) -> str | None:
+    return "times" if _TIMES.match(text[e:e + 12]) else t1._unit(text, s, e)
+
+
 def numbers(text: str) -> list[tuple[int, int, float, str | None]]:
     """(start, end, value, unit) of every number a text states, in digits or words (t1's readers)"""
     out = []
     for m in t1._DIGITS.finditer(text):
-        out.append((m.start(), m.end(), float(m.group(1).replace(",", "")), t1._unit(text, *m.span())))
+        out.append((m.start(), m.end(), float(m.group(1).replace(",", "")), _unit_of(text, *m.span())))
     for m in t1._WORDNUM.finditer(text):
         for a, b in t1._numbers_in_run(m.group(0)):
             v = t1._words_value(m.group(0)[a:b])
             if v is not None:
                 s, e = m.start() + a, m.start() + b
-                out.append((s, e, float(v), t1._unit(text, s, e)))
+                out.append((s, e, float(v), _unit_of(text, s, e)))
     return out
+
+
+# D-269 (qwen4cmp smoke-02, smoke-06): "is not limited to money; it includes ..." says the definition is NOT exhaustive,
+# and an "only" in another sentence than the definition's word ("only clause (a) or (b) applies. X includes ...") is
+# not about the definition. A claim calls an inclusive definition exhaustive only with an un-negated exhaustive word in
+# the same sentence as "includes", "defined" or "means".
+_NEGATED = re.compile(r"(?:\bnot|n't|\bnor|\bnever)\s+(?:be\s+|merely\s+|just\s+)?$", re.I)
+_SENTENCE = re.compile(r"(?<=[.;])\s+")
+
+
+def _calls_exhaustive(text: str) -> bool:
+    for sent in _SENTENCE.split(text):
+        if not re.search(r"\b(?:includ|defin|mean)\w*", sent, re.I):
+            continue
+        if any(not _NEGATED.search(sent[max(0, m.start() - 16):m.start()]) for m in _EXHAUSTIVE.finditer(sent)):
+            return True
+    return False
 
 
 def _bounded(source: str, which: re.Pattern) -> set[tuple[float, str | None]]:
@@ -91,8 +117,7 @@ def claim_violations(text: str, sources: list[str], quotes: list[str]) -> list[s
         if any(v == fv and (u is None or fu is None or u == fu) for fv, fu in floor) \
                 and not _near(text, s, e, _FLOOR_CLAIM):
             found.append(f"minimum: {text[s:e]} stated without its floor")
-    if re.search(r"\bincludes?\b", src, re.I) and not re.search(r"\bmeans\b", src, re.I) and _EXHAUSTIVE.search(text) \
-            and re.search(r"\b(?:includ|defin|mean)\w*", text, re.I):
+    if re.search(r"\bincludes?\b", src, re.I) and not re.search(r"\bmeans\b", src, re.I) and _calls_exhaustive(text):
         found.append("includes: an inclusive definition called exhaustive")
     if any(_DEEMED_SRC.search(q or "") and not _SAVING.search(q or "") for q in quotes) \
             and not _DEEMED_CLAIM.search(text):

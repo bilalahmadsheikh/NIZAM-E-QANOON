@@ -106,6 +106,19 @@ def test_a_ceiling_is_never_stated_as_a_fixed_term(claim, broken):
     assert (got == []) if broken is None else any(v.startswith(broken) for v in got), got
 
 
+def test_a_multiplier_is_not_the_same_number_as_a_term():
+    # D-269: "three times the amount" (a ceiling on a fine) and "not less than three years" (a floor on imprisonment)
+    from tools.finetune.conventions import claim_violations
+    src = ["shall be punishable with imprisonment for a term not less than one year which may extend to seven years and "
+           "with fine not less than the amount involved which may extend to three times that amount; where the offence "
+           "involves public interest, the term of imprisonment shall not be less than three years"]
+    assert claim_violations("Where public interest is involved, the term is not less than three years.", src, []) == []
+    assert claim_violations("The fine may extend up to three times the amount involved.", src, []) == []
+    # the fixed-term errors are still caught
+    assert claim_violations("The fine is three times the amount involved.", src, [])[0].startswith("ceiling")
+    assert claim_violations("The imprisonment is seven years.", src, [])[0].startswith("ceiling")
+
+
 def test_a_floor_an_inclusive_definition_and_a_fiction_are_read_as_the_law_writes_them():
     from tools.finetune.conventions import claim_violations
     floor = ["the time specified shall not be less than thirty days"]
@@ -119,6 +132,12 @@ def test_a_floor_an_inclusive_definition_and_a_fiction_are_read_as_the_law_write
     assert claim_violations("The Schedule's statutes are the statutes under this Act.", [fic], [fic])[0] \
         .startswith("deemed")
     assert claim_violations("The Schedule's statutes are treated as made under this Act.", [fic], [fic]) == []
+    # D-269: a negated exhaustive word says the opposite, and an "only" in another sentence is not about the definition
+    assert claim_violations("A vehicle is not limited to cars; it includes motor cycles and rickshaws.", inc, []) == []
+    assert claim_violations("The definition of vehicle is not only cars but includes rickshaws.", inc, []) == []
+    assert claim_violations("Only the owner may apply. A vehicle includes a motor cycle.", inc, []) == []
+    assert claim_violations("A vehicle includes only motor cycles; nothing else is covered.", inc, []) \
+        == ["includes: an inclusive definition called exhaustive"]
     # a judgment ("as deemed appropriate") and a saving clause ("Nothing ... shall be deemed to affect") are no fiction
     assert claim_violations("The Authority may form committees as it thinks fit.", ["x"],
                             ["such committees as deemed appropriate by the Authority"]) == []
