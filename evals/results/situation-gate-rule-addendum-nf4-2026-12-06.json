@@ -1,0 +1,8 @@
+{
+ "name": "situation gate rule, addendum: the reranker precision (written before any label was read)",
+ "written": "2026-12-06T04:00+05:00",
+ "amends": "evals/results/situation-gate-rule-2026-12-06.json",
+ "why": "the GPU host serves Qwen3-Reranker-8B in NF4 by default (D-232). The pairs were first scored in fp16; a threshold fitted on fp16 scores could sit off the scores service gives.",
+ "rule": "rr_para and rr_facts are the NF4 scores (kernel siturrnf4, KG_QUANT=nf4, the same instruction and pairs). The fit, the choice of feature set and tau use them. The fp16 run (siturr) is reported beside it for the difference only.",
+ "unchanged": "everything else in the rule"
+}
