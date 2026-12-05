@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-277 · 2026-12-06 · Owner: the GPU profile is the main choice; the situation gate is built and fitted for it; the statute training packs are not redone
+Area: L5 precedent context (D-276), serving profile (D-099, D-101), fine-tuning data (D-273–D-275) · Status: building
+- **Owner (6 Dec):** "use gpu for these things our main choice is gpu bulid according to that"; and asked whether the
+  batch packs must be redone.
+- **Packs: not redone.**
+  - The 6,389 statute prompts were built on the GPU profile's packets, and under D-275 they compile as served.
+  - Where the situation gate later adds judgments to a law question, the combined packet is a new example of the
+    precedent round (P3). The statute-only example stays right for a statute-only packet.
+- **The situation gate is built for the GPU profile.** Its candidates are precedent search in the 8B space. Its
+  features are 8B similarities and Qwen3-Reranker-8B scores. Its calibration is fitted for the GPU profile. The CPU
+  profile keeps today's precedent gate (no law answer carries a judgment there) until a CPU fit is measured.
+- **Built (`evals/situation_pairs.py`, `evals/situation_features.py`):**
+  - 253 golden dev law questions (the 8B question vectors replayed from the corpus run's Kaggle encoding) × the first
+    5 judgments = 1,265 pairs, as shown (withheld names replaced). 481 are Supreme Court pairs: labelled for
+    measurement, never training text.
+  - Labels: the writer Qwen3.8-27B reads every pair whole (64k slots; the longest is 196k characters) on Kaggle, as
+    a second session beside the chunk jobs (two GPU sessions an account).
+  - Features: Qwen3-Reranker-8B scores for the paragraph and each facts paragraph (Kaggle). Locally, 8B
+    similarity to the paragraph, the facts and the best chunks, and whether the judgment cites one of the question's
+    first 10 units in the statutes' 8B space.
+  - Author's blind labels on 40 pairs (before any model label): 11 same situation, 17 related, 12 unrelated. Mean 8B
+    paragraph similarity 3,165 / 3,043 / 2,782. "Cites the law" is 0 for every unrelated pair.
+- **Rule fixed before the fit:**
+  - positive = same_situation;
+  - fitted on dev pairs, cross-validated by question;
+  - τ for answered precision ≥ .90;
+  - the writer's labels used only if they agree with the author's blind 40 at ≥ .80 on same_situation versus not;
+  - test scored once, after the freeze;
+  - provisional until two people review the labels.
+- **Recorded in:** this entry; `finetune/situation-dev/`.
+
 ### D-276 · 2026-12-06 · Owner: a judgment joins a law answer where its situation is similar; today's precedent gate passes no law question (CPU 0/60, GPU 0/60)
 Area: L5 precedent context, ANSWER-COMPOSITION stage 3 (D-173, D-174, D-275) · Status: rule standing; the gate for it to be built and measured
 - **Measured (P1, 6 Dec):** 60 golden dev law questions through the answer path. The statute gate passed 26 on the
