@@ -1172,6 +1172,25 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-270 · 2026-12-05 · Owner: no rented GPU for fine-tuning; train on Colab Pro or less
+Area: L4 fine-tuning resources (FINETUNE-PLAN §4; D-268) · Status: standing
+- **Owner (5 Dec):** a rented GPU (H200, about $40–130 a round) is too expensive; the writer is fine-tuned on Colab
+  Pro or on something cheaper (Kaggle's free quota).
+- **What follows:** the training is sized to one Colab Pro GPU (an A100 80 GB when Colab gives one; L4 24 GB
+  otherwise), resumable across sessions, checkpoints to Drive. Nothing is trimmed (owner's earlier rule): the budget
+  is met by the model, the precision and the number of passes, never by cutting an example.
+- **Why it favours Qwen4:** about 3.8B of its parameters work per token against 27.8B for Qwen3.8-27B, so a training
+  pass costs roughly a seventh of the compute (arithmetic, not measured). On one Colab GPU, Qwen3.8-27B's rounds would
+  take several times the hours.
+- **First, a probe (about 1–2 A100 hours):** Unsloth's Qwen4 path in 4-bit (QLoRA; Unsloth lists QLoRA for Qwen4,
+  not verified on our data) and, if that fails, bf16 with layers swapped to RAM: peak GPU memory and RAM at 15,000
+  and 30,000 tokens (our median and longest), seconds per step, a checkpoint saved and resumed, and the adapter
+  converted to GGUF and loaded by llama.cpp with `--lora` on the 4-bit base (no merge of 113 GB of weights needed).
+  The real cost of a round is computed from the probe, not estimated.
+- **Then:** one supervised pass on the 3,313 examples; the tuned adapter evaluated free on Kaggle T4s (base Q4_K_M +
+  adapter) on the held-out laws and golden dev; preference training only if the first pass helps.
+- **Recorded in:** this entry; FINETUNE-PLAN's addendum after the probe.
+
 ### D-268 · 2026-12-05 · Owner: improve Qwen4-35B-A3B to be the writer; batches after 12 paused; the 39 prompts are no longer an exam
 Area: L4 writer choice and training data (supersedes D-267's "Qwen3.8-27B stays" as the target of fine-tuning; D-187, FINETUNE-PLAN) · Status: standing, adoption conditional
 - **Owner (5 Dec, 16:35):** make Qwen4-35B-A3B the writer by improving it, and pause the batches started recently.
