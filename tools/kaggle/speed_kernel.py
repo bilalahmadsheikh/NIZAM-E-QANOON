@@ -1,3 +1,6 @@
+# SUPERSEDED (D-278, owner 6 Dec 2026): the writer is Qwen4-35B-A3B for everything. This tool trained, smoke-tested or served
+# Qwen3.8-27B and is kept as the record of the runs that used it. The Qwen4 path: docs/FINETUNE-QWEN4.md, tools/kaggle/qwen4_probe_*.py,
+# tools/kaggle/gen_smoke_kernel.py (its default writer is Qwen4).
 # Kaggle kernel (D-252): how fast can the writer (Qwen3.8-27B Q4_K_M, llama.cpp) run on Kaggle's 2x T4 WITHOUT changing
 # what it writes? Every configuration serves the SAME pinned GGUF, the SAME prompts (real training prompts, untrimmed),
 # the SAME request (json_schema response_format, temperature 0, thinking off, max_tokens 2000), so its replies can be

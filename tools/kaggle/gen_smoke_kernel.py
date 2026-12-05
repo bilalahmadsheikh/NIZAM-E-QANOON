@@ -3,7 +3,8 @@
 # tools/kaggle/gen_smoke_export.py (real packets, statute text, invented questions).
 #
 #   1. build llama.cpp's llama-server with CUDA for the T4 (sm_75), recording its commit;
-#   2. fetch the pinned 4-bit build (ggml-org/Qwen3.8-27B-GGUF, Q4_K_M) and serve it across both GPUs, thinking off;
+#   2. fetch the pinned 4-bit build of the writer (D-278: ggml-org/Qwen4-35B-A3B-GGUF, Q4_K_M, three files; its n-gram
+#      table kept in host RAM) and serve it across both GPUs, thinking off;
 #   3. send every prompt exactly as nizam.generation.providers.openai_compat does: messages, the inlined json_schema
 #      response_format, temperature 0, chat_template_kwargs {enable_thinking: false}; no tools;
 #   4. write out/results.json: per prompt the raw reply, finish reason, token counts, seconds, tokens/s; the served
@@ -21,8 +22,12 @@ import urllib.request
 OUT = "/kaggle/working/out"
 os.makedirs(OUT, exist_ok=True)
 LOG = open(os.path.join(OUT, "run.log"), "a")
-REPO, FILE, REV = "ggml-org/Qwen3.8-27B-GGUF", "Qwen3.8-27B-Q4_K_M.gguf", "c1869413dece09109e55b7dcc2c77ef382b0d0bd"
-ALIAS = "qwen3.8-27b-q4km"
+# the writer (owner, 6 Dec 2026, D-278: Qwen4-35B-A3B replaces Qwen3.8-27B for everything), as qwen4p8 served it
+REPO, FILE, REV = ("ggml-org/Qwen4-35B-A3B-GGUF", "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                   "06c1bf24df22f0045948928730f4ac8169a81f30")
+EXTRA = ["Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf", "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"]
+ALIAS = "qwen4-35b-a3b-q4km"
+FLAGS = "-ot per_layer_token_embd=CPU"          # the n-gram table stays off the GPU (D-267, D-272)
 CTX = 32768
 res = {"stages": {}}
 
@@ -125,7 +130,7 @@ class MemWatch:
         return self.report()
 
 
-LLAMA_CPP = "f6d944f6d5d3fd08e21414811d592a68d1f2c558"   # run 2 built this commit and served Qwen3.8 (D-203)
+LLAMA_CPP = "8b8de44c287ae2390adbb7a6d7e251f514602c43"   # the first build that reads qwen4exp (D-267); f6d944f served Qwen3.8 (D-203)
 
 
 def build():
@@ -145,7 +150,7 @@ def build():
     assert os.path.exists("/kaggle/tmp/llama.cpp/build/bin/llama-server"), "llama-server did not build"
 
 
-DEFAULT = dict(repo=REPO, file=FILE, rev=REV, alias=ALIAS, ctx=CTX, flags="", merge_system=False)
+DEFAULT = dict(repo=REPO, file=FILE, extra_files=EXTRA, rev=REV, alias=ALIAS, ctx=CTX, flags=FLAGS, merge_system=False)
 
 
 def fetch(m):
@@ -331,7 +336,7 @@ res["gpus"] = gpu_mem()
 say("GPUs", res["gpus"])
 # config.json (optional): {"k", "temperature", "time_budget_s"} for the pilot (D-209), and "models": a list of
 # {repo, file, rev, alias, ctx, flags, merge_system} to compare writers on the same prompts (D-212); default: the
-# pinned Qwen3.8-27B Q4_K_M, as every smoke run
+# pinned writer, Qwen4-35B-A3B Q4_K_M (D-278; Qwen3.8-27B before 6 Dec)
 _cfg = glob.glob("/kaggle/input/**/config.json", recursive=True)
 CFG = json.load(open(_cfg[0])) if _cfg else {}
 stage("build", build)

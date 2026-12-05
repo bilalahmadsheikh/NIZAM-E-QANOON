@@ -8,14 +8,15 @@ Vendor figures are marked as such; everything else was measured here.
 Compiled 30 Nov 2026 (D-212); brought up to date on 1 Dec 2026 (D-231). Do not edit a measured figure by hand: a new
 measurement gets a new decision entry and then a new line here.
 
-## At a glance: the models in service (1 Dec 2026)
+## At a glance: the models in service (1 Dec 2026; writer replaced 6 Dec, D-278)
 
 Every role is decided (D-224). "Served precision" is what production runs; each 4-bit choice was measured against
 16-bit on our data, except the writer's, which `quantcmp` is measuring now.
 
 | Role | Model (pinned) | Served precision, runtime | Where it runs | Deciding figure (our data) | Status |
 |---|---|---|---|---|---|
-| **Writer** (answers; also writes the coverage set's questions, D-230) | Qwen/Qwen3.8-27B, thinking off | 4-bit Q4_K_M GGUF (19.4 GB), llama.cpp, JSON-schema grammar | GPU host | 35/39 verified, 32 clean, against Gemma-4-31B 28, Qwen3.6-27B 14, Mistral-Small-24B 12; legal LLMs 1, 0, 0 (D-217–D-222, D-225) | **kept**, 4-bit confirmed by `quantcmp` (D-236: Q6_K 32 verified, Q8_0 33, UD-Q4_K_M 33/30 clean, all no better and the 6/8-bit slower); fine-tuning planned |
+| **Writer** (answers; also writes the coverage set's questions, D-230) | **Qwen4-35B-A3B** (owner, 6 Dec, D-278), thinking off | 4-bit Q4_K_M GGUF (32.9 GB, three files; the n-gram table in host RAM), llama.cpp `8b8de44`, JSON-schema grammar | GPU host | policy /8, 2× T4: 69/79 verified, 66 clean; held-out 40: 36 against Qwen3.8-27B's 34; 43 s median, 2.9× faster (D-269) | **served**; fine-tuning is the last step (D-275) |
+| Writer until 6 Dec | Qwen/Qwen3.8-27B, thinking off | 4-bit Q4_K_M GGUF (19.4 GB) | — | 35/39 verified (D-222); 37/39 and 34/40 held out under /8 (D-269) | **replaced** by Qwen4 (D-278) |
 | Writer backup | Gemma-4-31B-it | 4-bit | — | 28/39; paired against ours 3 to 10 (D-222) | named, not served |
 | **Embedder, GPU** | Qwen3-Embedding-8B | 4-bit NF4 question encoder; index `bit(4096)` | GPU host | best permitted .770, Urdu .956 (D-224); hybrid r@50 test .951; NF4 = fp16 on served search (D-165, D-169) | **kept** |
 | **Embedder, CPU and offline** | BAAI/bge-m3 | int8 ONNX; index `bit(1024)` | CPU (laptop, server, offline pack) | best CPU-sized model, .555 on the CPU slate (D-224) | **kept** |
@@ -328,6 +329,11 @@ plus 40 held-out questions (laws outside the training prompts).
 
 Results: `evals/results/modelcmp-qwen4p8-2026-12-05.json`; every answer word for word in
 `docs/writer-answers/policy8-2026-12-05.md`.
+
+**Decision (D-278, owner, 6 Dec): Qwen4-35B-A3B replaces Qwen3.8-27B as the writer for everything**, supersedes the
+C6 decisions above. It writes the answers, the training answers (`full1q4`, D-273) and every labelling or generation
+job from now on, and it is the model fine-tuned last (D-275). A tuned writer is judged against base Qwen4 on held-out
+laws and golden dev, then test once (FINETUNE-PLAN §0.5). The 27B's measurements above stay as the record.
 
 **Qwen3.8-27B on our data** (Kaggle 2× T4, llama.cpp, Q4_K_M, structured output, graded by the production checks):
 

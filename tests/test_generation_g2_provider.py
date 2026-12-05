@@ -14,7 +14,7 @@ from nizam.generation.providers.openai_compat import OpenAICompatProvider, inlin
 
 from test_generation_g0 import _reply, _req
 
-MODEL = "nizam-gen-27b-nf4@rev1"
+MODEL = "nizam-gen-qwen4-q4km@rev1"     # a pinned id as deployed (D-278: the writer is Qwen4-35B-A3B)
 
 
 def _server(reply=None, models=(MODEL,), status=200, finish="stop", served=MODEL, raise_on_post=None, seen=None):

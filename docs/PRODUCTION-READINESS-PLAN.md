@@ -40,7 +40,11 @@ We have the first; the second is the biggest gap.
   - GPU profile: test recall@50 .951, NDCG@10 .775 reranked;
   - gate: answered precision .941 on test;
   - CPU profile: weaker (gate .927).
-- **Writer:** Qwen3.8-27B, Q4_K_M.
+- **Writer (as built, 6 Dec, D-278, owner): Qwen4-35B-A3B, Q4_K_M**, replacing Qwen3.8-27B for everything. Under policy
+  /8 on 2× T4 (D-269): 69 of 79 verified (66 clean), 36 of 40 held-out questions against the 27B's 34; 43 s median per
+  answer (2.9× faster); 21.3 GiB of GPU memory loaded plus its n-gram table in host RAM. The lines below are
+  Qwen3.8-27B's, the writer until then:
+- **Writer until 6 Dec:** Qwen3.8-27B, Q4_K_M.
   - 39 comparison prompts: 35 verified, 32 clean (re-graded under D-225's checks).
   - Pilot: 85.5% of prompts give a clean answer in two tries (D-225).
 - **Checks:** T0 (no citation, quotes located), the database renderer, T1 (quantities, modality, negation, place),
@@ -213,7 +217,7 @@ question (English, Urdu, Roman Urdu)
   └─ L4 generate()                                                             nizam/generation/
        ├─ sealed evidence packet (E-handles; no identifiers the model can invent)
        ├─ prompt compiler, policy /5 (quote first; LAWS names; data delimited; D-228)
-       ├─ writer: Qwen3.8-27B, Q4_K_M GGUF, llama.cpp, JSON-schema grammar, thinking off
+       ├─ writer: Qwen4-35B-A3B (D-278), Q4_K_M GGUF, llama.cpp, JSON-schema grammar, thinking off
        ├─ T0: schema, no citation/URL/date/quote, every quote found in its item
        ├─ renderer: citations, quotations and law facts from database records                     (INV-1)
        ├─ T1: numbers, shall/may, negation, place, read against the cited items
@@ -224,7 +228,7 @@ question (English, Urdu, Roman Urdu)
 
 | Role | Model | Precision served | Why (measured) |
 |---|---|---|---|
-| Writer | Qwen3.8-27B | 4-bit Q4_K_M (19.4 GB) | 35/39 verified, against Gemma-4-31B 28 and the legal LLMs 0–1 (D-222). 6- and 8-bit A/B running (`quantcmp`). |
+| Writer | **Qwen4-35B-A3B** (owner, D-278) | 4-bit Q4_K_M (32.9 GB, three files; n-gram table in host RAM) | Policy /8, 2× T4: 69/79 verified, held-out 36/40 against Qwen3.8-27B's 34; 2.9× faster (D-269). Until 6 Dec the writer was Qwen3.8-27B (Q4_K_M, 19.4 GB; 35/39, D-222). |
 | Embedder, GPU | Qwen3-Embedding-8B | 4-bit NF4 question encoder | Served search unchanged against fp16 (D-165, D-169); best permitted embedder .770 (D-224) |
 | Embedder, CPU | bge-m3 | int8 ONNX | Best CPU-sized model (D-224) |
 | Reranker, GPU | Qwen3-Reranker-8B | **4-bit NF4 (default, D-232)** | NF4 dev NDCG@10 +0.5 [−1.4, +2.3] against fp16; test once 167 passed at .934 against fp16's 168 at .941 (D-180, D-182) |
@@ -233,6 +237,12 @@ question (English, Urdu, Roman Urdu)
 | Urdu helper | none | — | The writer reads Urdu as well as English on the same evidence (D-216, D-219) |
 
 ## 8. Time and memory on different GPUs
+
+*As built (D-278): the served writer is now Qwen4-35B-A3B. The T4 figures and estimates below were measured and
+scaled for Qwen3.8-27B. Qwen4 on the same 2× T4 (`qwen4p8`, 79 prompts): writing 42.9 tokens/s, reading 750 tokens/s
+(medians), 43 s median per answer, 21.3 GiB loaded with a 32,768-token context, its 20B n-gram table in host RAM
+(about 10–12 GB by subtraction). Qwen4 is a mixture of experts (about 3B parameters work per token), so the
+bandwidth scaling below does not carry over; the per-GPU estimates are redone when a card is measured (T5).*
 
 **Measured on Kaggle's 2× T4** (pilot3, 400 answers, llama.cpp, Q4_K_M, the model split across both cards):
 - writing (decode): **11.0 tokens/s**;

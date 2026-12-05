@@ -12,7 +12,7 @@ makes what that check is fitted on, on golden DEV only (split-v1; test is never 
           the provisions the judgment cites (resolved), whether it is a Supreme Court judgment (shown in service,
           never in a training packet: ai-train=no). -> OUT/pairs.jsonl
   judge   OUT/judge/{prompts.json, config.json}: one labelling prompt per pair for gen_smoke_kernel.py (the
-          writer Qwen3.8-27B on Kaggle 2x T4, greedy, schema-bound): same_situation / related / unrelated, with
+          writer Qwen4-35B-A3B on Kaggle 2x T4, greedy, schema-bound): same_situation / related / unrelated, with
           same_law and a short reason. Provisional labels, read against a sample by hand before any fit, and
           reviewed by two people before the gate stops being provisional (docs/10).
   rerank  OUT/rerank/pairs.jsonl ({pid, q, p}) for rerank_kernel.py (Qwen3-Reranker-8B, KG_TASK below): one row for
@@ -143,10 +143,12 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["label",
           "properties": {"label": {"type": "string", "enum": list(LABELS)}, "same_law": {"type": "boolean"},
                          "why": {"type": "string", "maxLength": 400}}}
 
-WRITER = {"repo": "ggml-org/Qwen3.8-27B-GGUF", "file": "Qwen3.8-27B-Q4_K_M.gguf",
-          "rev": "c1869413dece09109e55b7dcc2c77ef382b0d0bd", "alias": "qwen3.8-27b-q4km", "ctx": 65536, "flags": "",
-          "merge_system": False}     # 64k a slot, two slots: the longest pair (196k characters) is read whole
-
+# the labeller: the writer, Qwen4-35B-A3B (owner, 6 Dec: it replaces Qwen3.8-27B for everything, D-278), as served:
+# Q4_K_M, the n-gram table in host RAM. 64k a slot, two slots: the longest pair (196k characters) is read whole
+WRITER = {"repo": "ggml-org/Qwen4-35B-A3B-GGUF", "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+          "extra_files": ["Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf", "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"],
+          "rev": "06c1bf24df22f0045948928730f4ac8169a81f30", "alias": "qwen4-35b-a3b-q4km", "ctx": 65536,
+          "flags": "-ot per_layer_token_embd=CPU", "merge_system": False}
 
 def user_text(r: dict) -> str:
     facts = "\n\n".join(r["facts"]) or "(no opening paragraphs held)"
@@ -173,13 +175,15 @@ def rerank(out: Path) -> dict:
     rows = [json.loads(x) for x in open(out / "pairs.jsonl", encoding="utf-8")]
     d = out / "rerank"
     d.mkdir(exist_ok=True)
-    n = 0
+    # rerank_kernel.py scores by row: pid must be 0..n-1 in order; which pair and passage each row is goes in index.json
+    n, index = 0, []
     with open(d / "pairs.jsonl", "w", encoding="utf-8") as f:
         for r in rows:
             for j, p in enumerate([r["paragraph"]] + r["facts"]):
-                f.write(json.dumps(dict(pid=f"{r['pid']}|{'para' if j == 0 else f'facts{j}'}", q=r["question"], p=p),
-                                   ensure_ascii=False) + "\n")
+                f.write(json.dumps(dict(pid=n, q=r["question"], p=p), ensure_ascii=False) + "\n")
+                index.append([r["pid"], "para" if j == 0 else f"facts{j}"])
                 n += 1
+    (out / "rerank-index.json").write_text(json.dumps(index), encoding="utf-8")   # kept beside, not uploaded
     return dict(rows=n, task=TASK)
 
 

@@ -2,6 +2,9 @@
 
 5 December 2026. Written for the owner, to decide whether Qwen4-35B-A3B can replace our writer (D-267, D-268).
 
+> **Decided (6 Dec, D-278, owner): Qwen4-35B-A3B is the writer for everything from now on.** Below, "ours" means
+> Qwen3.8-27B, the writer until then; its figures stay as the record of the comparison.
+
 Every figure marked **measured** comes from two runs: the same 39 prompts, byte for byte, on Kaggle 2× T4, through
 llama.cpp, Q4_K_M, thinking off, schema grammar on, greedy, graded by our production checks.
 - Ours: `legalcmp4`, regraded 5 Dec.
@@ -18,7 +21,7 @@ Figures marked **computed** are arithmetic from parameter counts. Figures marked
 | Which needs more memory? | **About the same on the GPU** (21.3 against 20.9 GiB loaded). Qwen4 also keeps about 10–12 GB in system RAM, and its file is 70% larger (32.9 against 19.4 GB). |
 | Does Qwen4 need 4-bit? | **On the hardware we have, yes.** In full precision it is about 113 GB, against 56 GB for ours. Whether 8-bit would answer better is not measured. For ours, 6-bit and 8-bit were no better (D-236). |
 | Are Qwen4's answers correct? | **Mostly.** All 8 of its failures are rule-breaking that our checks caught, not wrong law. Reading the answers our checks flagged showed one wrong statement they did not catch (§7). |
-| Can it replace ours? | **Not as it is. Possibly after fine-tuning.** Its failures are the kind fine-tuning fixes best. Replace only if the tuned Qwen4 verifies more than ours on unseen questions with no failure class worse (D-268). |
+| Can it replace ours? | **It has (D-278, owner, 6 Dec).** The comparison said: not clearly better as it is, level on unseen laws (36 against 34), its failures the kind fine-tuning fixes best. A tuned Qwen4 is now judged against base Qwen4. |
 | Must the training set be rebuilt? | **Partly.** The questions, evidence packets and checked answers we already have carry over. Its own replies for preference pairs, its chat format and its token lengths must be redone (§9). |
 
 ## 2. The two models

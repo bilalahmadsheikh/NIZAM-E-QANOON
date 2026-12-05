@@ -1,3 +1,6 @@
+# SUPERSEDED (D-278, owner 6 Dec 2026): the writer is Qwen4-35B-A3B for everything. This tool trained, smoke-tested or served
+# Qwen3.8-27B and is kept as the record of the runs that used it. The Qwen4 path: docs/FINETUNE-QWEN4.md, tools/kaggle/qwen4_probe_*.py,
+# tools/kaggle/gen_smoke_kernel.py (its default writer is Qwen4).
 # Kaggle TPU v5e-8 kernel (D-208): can Qwen3.8-27B be LoRA-trained on Kaggle's free TPU?
 # Pushed by `tools/kaggle/kg.sh tpupush NAME DATASET tpu_smoke_kernel.py`; DATASET holds train_examples.jsonl
 # (tools/kaggle/tpu_smoke_export.py: the smoke run's 8 replies that passed every production check, real prompts).
@@ -332,4 +335,5 @@ if _need > 13.5:      # v5e: 16 GB HBM per chip; leave room for activations, els
 else:
     stage("ladder", lambda: ladder(model, mesh, dev, tok, n))
 save()
-say("done", [(e["seq"], e.get("ok"), e.get("loss_before"), e.get("loss_after")) for e in res["ladder_results"]])
+say("done", [(e["seq"], e.get("ok"), e.get("loss_before"), e.get("loss_after"))
+             for e in res.get("ladder_results", [])])

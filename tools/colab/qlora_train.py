@@ -1,3 +1,6 @@
+# SUPERSEDED (D-278, owner 6 Dec 2026): the writer is Qwen4-35B-A3B for everything. This tool trained, smoke-tested or served
+# Qwen3.8-27B and is kept as the record of the runs that used it. The Qwen4 path: docs/FINETUNE-QWEN4.md, tools/kaggle/qwen4_probe_*.py,
+# tools/kaggle/gen_smoke_kernel.py (its default writer is Qwen4).
 # Colab cell (D-210): 4-bit QLoRA of the writer, Qwen3.8-27B, with Unsloth on one bf16 GPU (A100 or L4).
 # Travels with its data in a private Kaggle dataset (nizam-colab-*), which tools/colab/fetch_cell.py downloads into
 # /content/nizam-finetune with the owner's Kaggle token from Colab's Secrets (the laptop's Drive for desktop sync was

@@ -1,3 +1,6 @@
+# SUPERSEDED (D-278, owner 6 Dec 2026): the writer is Qwen4-35B-A3B for everything. This tool trained, smoke-tested or served
+# Qwen3.8-27B and is kept as the record of the runs that used it. The Qwen4 path: docs/FINETUNE-QWEN4.md, tools/kaggle/qwen4_probe_*.py,
+# tools/kaggle/gen_smoke_kernel.py (its default writer is Qwen4).
 # Kaggle kernel (D-205): 4-bit QLoRA on Qwen3.8-27B across BOTH T4s with the standard stack (transformers + PEFT +
 # bitsandbytes nf4), since Unsloth placed its 22.3 GB build on one card in runs 1 and 2 (D-204).
 # Pushed by `tools/kaggle/kg.sh smokepush NAME DATASET qlora_smoke_hf_kernel.py`; same dataset as qlora_smoke_kernel.

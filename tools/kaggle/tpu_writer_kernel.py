@@ -1,3 +1,6 @@
+# SUPERSEDED (D-278, owner 6 Dec 2026): the writer is Qwen4-35B-A3B for everything. This tool trained, smoke-tested or served
+# Qwen3.8-27B and is kept as the record of the runs that used it. The Qwen4 path: docs/FINETUNE-QWEN4.md, tools/kaggle/qwen4_probe_*.py,
+# tools/kaggle/gen_smoke_kernel.py (its default writer is Qwen4).
 # Kaggle TPU v5e-8 kernel (D-260): can vLLM TorchTPU serve the writer (Qwen/Qwen3.8-27B, bf16) on the free TPU, how fast,
 # and are its replies as good? Pushed by `tools/kaggle/kg.sh tpupush NAME DATASET tpu_writer_kernel.py`; DATASET is the np4
 # check's (prompts.jsonl: 100 untrimmed prompts). Rule: evals/results/tpu-writer-rule-2026-12-03.json, written first.

@@ -43,10 +43,14 @@ sys.path.insert(0, str(ROOT / "evals"))
 
 from tools.finetune.gpu_import import DEV_CHECK, encoder_for, gpu_reranker_info, space_check  # noqa: E402
 
-GEN_CONFIG = {"k": 1, "temperature": 0.0,
-              "models": [{"repo": "ggml-org/Qwen3.8-27B-GGUF", "file": "Qwen3.8-27B-Q4_K_M.gguf",
-                          "rev": "c1869413dece09109e55b7dcc2c77ef382b0d0bd", "alias": "qwen3.8-27b-q4km",
-                          "ctx": 32768, "flags": "", "merge_system": False}]}
+# the writer (D-278, owner 6 Dec: Qwen4-35B-A3B replaces Qwen3.8-27B for everything), as served
+GEN_CONFIG = {"k": 1, "temperature": 0.0, "llama_cpp": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+              "models": [{"repo": "ggml-org/Qwen4-35B-A3B-GGUF", "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                          "extra_files": ["Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+                                          "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf"],
+                          "rev": "06c1bf24df22f0045948928730f4ac8169a81f30", "alias": "qwen4-35b-a3b-q4km",
+                          "ctx": 32768, "flags": "-ot per_layer_token_embd=CPU", "merge_system": False}]}
+WRITER_ALIAS = GEN_CONFIG["models"][0]["alias"]
 
 
 def _filters(it):
@@ -200,7 +204,7 @@ def cmd_report(a) -> int:
     ret = json.loads((a.out / "retrieval.json").read_text(encoding="utf-8"))
     gpu = {d["request_id"]: d for d in json.loads((a.results / "compare.json").read_text(encoding="utf-8"))["detail"]}
     cpu = {d["request_id"]: d for d in json.loads(a.cpu_compare.read_text(encoding="utf-8"))["detail"]
-           if d.get("model", "qwen3.8-27b-q4km") == "qwen3.8-27b-q4km"}
+           if d.get("model", WRITER_ALIAS) == WRITER_ALIAS}     # the same writer's CPU-packet replies
     rep = {"policy_note": "both arms answered under the same prompt policy; only the search that built the packet differs"}
     passed = [r for r in ret if r["outcome"] == "PASS"]
     rep["search"] = {"questions": len(ret), "outcomes": {o: sum(r["outcome"] == o for r in ret) for o in

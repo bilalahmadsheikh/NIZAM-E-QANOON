@@ -1172,6 +1172,44 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-278 · 2026-12-06 · Owner: Qwen4-35B-A3B replaces Qwen3.8-27B as the writer, for everything, now
+Area: L4 writer and every job that runs it (supersedes D-201's writer choice, D-222 C6, D-267, D-269's "ours stays"; D-268's condition) · Status: owner decision
+- **Owner (6 Dec):** "as of now it is offically replaced we will use qwen4 for everything replace in docs replace
+  everywhere also if needed to run things again for qwen4 run those things".
+- **The writer:**
+  - Qwen4-35B-A3B, `ggml-org/Qwen4-35B-A3B-GGUF` Q4_K_M at rev `06c1bf2` (three files, 32.9 GB);
+  - llama.cpp `8b8de44` (the first build that reads `qwen4exp`);
+  - the n-gram table in host RAM (`-ot per_layer_token_embd=CPU`);
+  - thinking off (`chat_template_kwargs.enable_thinking=false`, read by its served template);
+  - JSON-schema grammar;
+  - the same pinned-model adapter (`OpenAICompatProvider`, which names no model).
+  Measured as served (D-269): 69 of 79 verified, held-out 36 of 40, 43 s median on 2× T4, 21.3 GiB loaded.
+- **Changed in code:**
+  - `gen_smoke_kernel.py`'s default writer and default llama.cpp build;
+  - `gpu_e2e.py`'s writer;
+  - the situation-gate labeller (`evals/situation_pairs.py`);
+  - the provider note and a test fixture's id.
+  The 27B-only tools (Colab/Kaggle QLoRA, TPU writer, speed and smoke kernels) carry a "superseded" header and stay
+  as the record.
+- **Changed in docs:**
+  - MODEL-EVALUATIONS (at-a-glance row and §3 decision);
+  - WRITER-QWEN4-COMPARISON;
+  - FINETUNE-PLAN (status);
+  - FINETUNE-QWEN4;
+  - PRODUCTION-READINESS-PLAN (as-built notes: writer, stack, model table, §8 figures);
+  - CLAUDE.md.
+  The 27B's measurements stay as history, marked as such.
+- **Run again for Qwen4:**
+  - the training answers (all 20 chunks, `full1q4`, D-273/D-274; chunks 00–12 had been the 27B's);
+  - the situation labels: the 27B job was stopped 40 minutes in and relaunched on Qwen4;
+  - the served GPU path end to end (`gpu_e2e`, D-239), whose writer step was the 27B's.
+  Not rerun:
+  - the question texts the 27B wrote (situations, twins, coverage questions): they are inputs, and their answers are
+    being written by Qwen4;
+  - the checks, gates and retrieval, which do not depend on the writer.
+- **Adoption rule from now:** a tuned writer is compared with base Qwen4 (FINETUNE-PLAN §0.5), not with the 27B.
+- **Recorded in:** the files above; D-201, D-222, D-267, D-268 and D-269 marked superseded.
+
 ### D-277 · 2026-12-06 · Owner: the GPU profile is the main choice; the situation gate is built and fitted for it; the statute training packs are not redone
 Area: L5 precedent context (D-276), serving profile (D-099, D-101), fine-tuning data (D-273–D-275) · Status: building
 - **Owner (6 Dec):** "use gpu for these things our main choice is gpu bulid according to that"; and asked whether the

@@ -1,6 +1,9 @@
 # Fine-tuning the writer: the plan
 
-Status: proposed 30 Nov 2026 (D-208). The model is `Qwen/Qwen3.8-27B` (D-199, D-201), served in 4-bit, thinking off.
+Status: proposed 30 Nov 2026 (D-208). The model was `Qwen/Qwen3.8-27B` (D-199, D-201), served in 4-bit, thinking off.
+**As of 6 Dec (D-278, owner) the writer is Qwen4-35B-A3B**: the data rules, families, held-out split and adoption rule
+below still apply to it; how it is trained (memory, LoRA targets, Colab) is in `FINETUNE-QWEN4.md`, and fine-tuning
+is the last step (D-275).
 This plan uses only what has been measured; each figure says where it came from.
 
 ## 0. The complete plan (D-235, 1 Dec 2026)

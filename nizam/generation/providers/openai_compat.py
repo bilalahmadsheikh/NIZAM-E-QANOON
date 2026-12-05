@@ -51,8 +51,9 @@ class OpenAICompatProvider:
 
     def __init__(self, base_url: str, model: str, api_key: str | None = None, timeout_s: float = 60.0,
                  transport: httpx.BaseTransport | None = None, extra_body: dict | None = None):
-        """extra_body: fixed per deployment, sent with every request. Qwen3.8's thinking is turned off with
-        {"chat_template_kwargs": {"enable_thinking": False}} (its model card; D-199: thinking off)."""
+        """extra_body: fixed per deployment, sent with every request. The writer's thinking is turned off with
+        {"chat_template_kwargs": {"enable_thinking": False}} (D-199: thinking off; the writer is Qwen4-35B-A3B
+        since D-278, whose served Jinja template reads the same switch, measured in qwen4p8)."""
         if not model:
             raise ValueError("the generator's model id is pinned (docs/05 §5): give the exact served id")
         bad = set(extra_body or {}) & self.FORBIDDEN_EXTRA

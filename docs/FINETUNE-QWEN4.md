@@ -2,6 +2,9 @@
 
 5 December 2026. Written for the owner and the team. It records how Qwen4-35B-A3B would be fine-tuned as the writer under the owner's budget rule: Colab Pro or less, no rented GPU (D-268, D-270).
 
+**Owner, 6 Dec (D-278): Qwen4-35B-A3B is the writer for everything**, so the tuned model is compared with base Qwen4,
+not with Qwen3.8-27B.
+
 **Status: proposed.** Nothing here has run yet. Every memory and time figure is arithmetic until the Colab probe (§6) measures it.
 
 **Sources:**
