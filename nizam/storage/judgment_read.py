@@ -278,6 +278,25 @@ class JudgmentRead:
         return {r["id"]: r["source_url"] for r in rows}
 
     @staticmethod
+    def opening_paragraph_ids(conn, judgment_ids: list, n: int = 2) -> dict:
+        """{judgment id: [its first n released body paragraph ids, in reading order]}: the opening, which usually states
+        the parties and the facts (D-280). Read through the release view, as every judgment read. A line too short to
+        state anything (a judge's name, "ORDER", a date: under 80 characters) is passed over, so the next one is
+        taken."""
+        if not judgment_ids:
+            return {}
+        rows = conn.execute("""
+            SELECT judgment_id, id FROM (
+              SELECT p.judgment_id, p.id, row_number() OVER (PARTITION BY p.judgment_id ORDER BY p.ordinal) AS r
+                FROM v_release_judgment_paragraph p
+               WHERE p.judgment_id = ANY(%s::uuid[]) AND p.kind = 'body' AND length(p.text) >= 80) x
+             WHERE r <= %s ORDER BY judgment_id, r""", (list(judgment_ids), n)).fetchall()
+        out: dict = {}
+        for r in rows:
+            out.setdefault(str(r["judgment_id"]), []).append(str(r["id"]))
+        return out
+
+    @staticmethod
     def paragraph_hits(conn, paragraph_ids: list) -> dict:
         """Everything a precedent hit shows, by paragraph id, rendered from records."""
         rows = conn.execute("""

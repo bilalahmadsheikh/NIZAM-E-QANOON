@@ -1172,6 +1172,35 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-280 · 2026-12-06 · A judgment enters the packet with its facts; judgment-only instructions in a section compiled only for packets holding one
+Area: L5 precedent context, L4 packet and prompt (ANSWER-COMPOSITION stage 4; D-275, D-276, D-279) · Status: built (P2's packet)
+- **Why:** a judgment entered the packet as one paragraph, the one search matched (usually the court's reading of the
+  law). The writer could quote the holding correctly and still misstate the situation, which the owner's rule now
+  turns on (D-276).
+- **Built:**
+  - `JudgmentRead.opening_paragraph_ids`: a judgment's first two released body paragraphs of 80 characters or more.
+    A judge's name line or "ORDER" is passed over.
+  - `context_for` gives each item its `opening`: shown text with withheld names replaced (D-131), cited from records
+    by `paragraph_hits`, the matched paragraph not repeated.
+  - `packet_items` puts them first, as items of role `facts` (new in `JUDGMENT_ROLES`), then the matched paragraph
+    as `interpretation`. Each is a citable paragraph (INV-4).
+  - `prompt.JUDGMENT_SECTION` (j1): what the two roles are; describe the case only from facts and the decision only
+    from the interpretation item; "held" for words that decide, "observed" otherwise; never the case name, number,
+    parties, judge or date; never an authority word; statute first; use a judgment only where its facts are like
+    the question's and it applies the same law. It is compiled only when the packet holds a judgment paragraph, and
+    the prompt's policy version then reads `nizam.policy/8+j1`.
+- **Measured:**
+  - Chunk 00 of `full1q4`, recompiled with the new code, is byte-identical to the copy being answered (sha256
+    `022ba933…`): the statute training answers stay valid.
+  - On "The passport office wants to cancel my passport. Do they have to hear me first?" (GPU search, Sindh), the
+    High Court of Sindh judgment arrives as para 1 (the petitions over the Exit Control List), para 2 (the
+    petitioner's case) and para 20 (s.8 Passports Act, a show-cause notice), each cited from records.
+  - Tests: `tests/test_precedent_opening.py` (5), and the generation suites pass (129).
+- **Next (P2):** both measures on Kaggle with Qwen4. Combined packets for dev law questions whose judgments pass the
+  situation gate, graded by the checks; the judgment claims read by hand.
+- **Recorded in:** this entry; nizam/storage/judgment_read.py, nizam/domain/precedent/{context,packet}.py,
+  nizam/generation/{packet,prompt}.py, tests/test_precedent_opening.py, tests/test_generation_p1.py.
+
 ### D-279 · 2026-12-06 · Owner: a judgment-summary task, built end to end after precedent answers; the one fine-tune covers it
 Area: L4/L5 tasks and build order (D-275, D-276, D-278; contracts.py's planned `judgment_summary`) · Status: standing
 - **Owner (6 Dec):** "yes add it after precedent answers bulid it fully end to end and u can use any or tools not

@@ -60,6 +60,9 @@ class PrecedentItem:
     awaiting_review: tuple             # machine-read negative treatments or reversals, never shown as fact
     case_key: str | None = None
     names_withheld: bool = False
+    # D-280: the judgment's opening paragraphs, as shown and rendered from records: ({paragraph_id, citation, text}, ...)
+    # in reading order, without the matched paragraph. An answer explains a judgment with its situation from these.
+    opening: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -85,6 +88,27 @@ class PrecedentAbstention:
     def __post_init__(self):
         if self.code not in ABSTENTION_CODES:
             raise ValueError(f"{self.code!r} is not a precedent abstention code")
+
+
+OPENING_PARAGRAPHS = 2
+
+
+def _with_opening(repo: JudgmentRead, items: list) -> list:
+    """each item with its judgment's opening paragraphs (D-280), shown (withheld names replaced, D-131) and cited from
+    records exactly as the matched paragraph is (JudgmentRead.paragraph_hits); the matched paragraph is not repeated"""
+    from dataclasses import replace
+    if not items:
+        return items
+    with repo.transaction() as conn:
+        ids = JudgmentRead.opening_paragraph_ids(conn, [i.judgment_id for i in items], OPENING_PARAGRAPHS)
+        want = [p for i in items for p in ids.get(str(i.judgment_id), []) if p != str(i.paragraph_id)]
+        hits = {str(k): v for k, v in JudgmentRead.paragraph_hits(conn, want).items()} if want else {}
+    out = []
+    for i in items:
+        opening = tuple(dict(paragraph_id=p, citation=hits[p]["citation"], text=hits[p]["text"])
+                        for p in ids.get(str(i.judgment_id), []) if p != str(i.paragraph_id) and p in hits)
+        out.append(replace(i, opening=opening))
+    return out
 
 
 def seed_from(law) -> dict:
@@ -162,6 +186,7 @@ def context_for(question: str, *, as_of: date, forum=None, seed_units: list[str]
             if d["decision"] != "pass":
                 return PrecedentAbstention(d["code"], PUBLIC[d["code"]], r.coverage, trace,
                                            nearest=tuple(items[:PG.PRESENTED]))
+        items = _with_opening(repo, items)
         return PrecedentContext(question=question, as_of=as_of, forum=forum, items=tuple(items),
                                 seed=dict(kind=seed_kind, units=seed), coverage=r.coverage, trace=trace,
                                 gated=bool(gate))

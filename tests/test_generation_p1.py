@@ -144,7 +144,9 @@ def test_the_policy_states_the_drafting_rules_and_quote_first():
     for rule in ("may extend to", "not less than", "Provided that", "notwithstanding", "includes", "shall be deemed",
                  "as may be prescribed", "previous sanction", "within N days", "Quote first", "not evidence"):
         assert rule in POLICY, rule
-    assert compile_prompt(_req()).policy_version == "nizam.policy/8"
+    # a statute-only prompt is policy /8; one whose packet holds a judgment adds the judgment section (D-275, D-280)
+    assert compile_prompt(_req(_packet(with_judgment=False))).policy_version == "nizam.policy/8"
+    assert compile_prompt(_req()).policy_version == "nizam.policy/8+j1"
     assert "the law's own language" in POLICY and "gratification (a bribe)" in POLICY                # D-233
     for lesson in ("with its year", "ONLY for items of kind", "At most 8 claims",          # D-204, the smoke test's
                    "under another's handle",                                              # D-205

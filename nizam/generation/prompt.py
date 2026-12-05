@@ -165,6 +165,29 @@ EXAMPLE_REPLY = {
 POLICY = POLICY + "E1 (example item): " + EXAMPLE_ITEM + "\nExample reply: " + json.dumps(EXAMPLE_REPLY,
                                                                                       ensure_ascii=False) + "\n"
 
+# D-275/D-280: instructions that concern judgments only. They are compiled ONLY into a prompt whose packet holds a
+# judgment paragraph, so a statute-only prompt is byte for byte what it was under the policy above (the statute
+# training answers stay valid). The prompt records the section with the policy version ("+j1").
+JUDGMENT_SECTION_VERSION = "j1"
+JUDGMENT_SECTION = """
+This packet also holds judgment paragraphs (items of kind judgment_paragraph): a court's own words, as shown.
+- Role "facts": the judgment's opening paragraphs, usually who the parties were and what happened. Role
+  "interpretation": the paragraph where the court read or applied the law. Both are the court's words.
+- Write about a judgment only in the interpretation block, or in a conflict block where a paragraph and a provision
+  differ. Quote the court's words first, as for every claim; the quote must be in the item whose handle you give.
+- Describe what happened in that case only from its facts items, and what the court decided only from its
+  interpretation item. Write "the court held" only for words that decide the case; for anything said in passing,
+  "the court observed". Write that a judgment shows how a court applied the provision, not that it changes the law.
+- Never write the case's name or number, the parties, the judge or the date: the system renders them from records.
+  Write "a judgment", "the court", "in that case". Where a name is withheld ("[name withheld]"), never guess it.
+- Never call a judgment binding, persuasive, overruled, followed or good law: the system states its authority for
+  the user's court from records ("authority_for_this_forum" in its Facts is for you to read, not to write).
+- The statute comes first. Rule and qualification claims cite provisions only; the interpretation block explains how
+  a court read or applied them. Where the court's words and the provision's differ, write a conflict block with both.
+- Use a judgment only where its facts are like the question's situation and it applies the same law; otherwise leave
+  it out of the answer.
+"""
+
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 # bidirectional embeddings, overrides and isolates, the marks, the Arabic letter mark, and invisible joiners other than
 # the zero-width non-joiner (U+200C), which Urdu spelling uses
@@ -316,7 +339,9 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
         coverage=_model_coverage(p.coverage),
         precedent_coverage=list(p.precedent_coverage))
     schema = output_schema(p.handles)
-    system = (f"{POLICY}\nOutput schema ({req.schema_version}):\n"
+    judged = any(it.kind == "judgment_paragraph" for it in p.items)
+    policy = POLICY + (JUDGMENT_SECTION if judged else "")
+    system = (f"{policy}\nOutput schema ({req.schema_version}):\n"
               f"{json.dumps(schema, sort_keys=True, ensure_ascii=False)}")
     user = "\n\n".join([
         f"TASK: {req.task}\nSCOPE: {json.dumps(scope, sort_keys=True, ensure_ascii=False)}",
@@ -330,5 +355,6 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     messages = ({"role": "system", "content": system}, {"role": "user", "content": user})
     sha = hashlib.sha256(json.dumps(dict(messages=list(messages), schema=schema), sort_keys=True,
                                     ensure_ascii=False).encode("utf-8")).hexdigest()
-    return PromptArtifact(messages=messages, json_schema=schema, sha256=sha, policy_version=POLICY_VERSION,
+    return PromptArtifact(messages=messages, json_schema=schema, sha256=sha,
+                          policy_version=POLICY_VERSION + (f"+{JUDGMENT_SECTION_VERSION}" if judged else ""),
                           schema_version=req.schema_version, nonce=nonce)

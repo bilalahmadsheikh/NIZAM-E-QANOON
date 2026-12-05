@@ -33,8 +33,18 @@ def packet_items(ctx: PrecedentContext) -> tuple:
             facts.append(("reads_provisions_in_this_packet", len(it.interprets)))
         if it.names_withheld:
             facts.append(("names_withheld", True))
-        out.append(PacketItem(kind="judgment_paragraph", role="interpretation", key=it.paragraph_id,
-                              label=it.citation, text=it.text, judgment_id=it.judgment_id, facts=tuple(facts)))
+        # D-280: the judgment's opening paragraphs first (its situation), then the paragraph that reads the law; each a
+        # citable paragraph with its own record citation. A paragraph already in the packet is not added twice.
+        seen = {x.key for x in out}
+        for op in getattr(it, "opening", ()) or ():
+            if op["paragraph_id"] not in seen and op["paragraph_id"] != it.paragraph_id and op.get("text"):
+                out.append(PacketItem(kind="judgment_paragraph", role="facts", key=op["paragraph_id"],
+                                      label=op["citation"], text=op["text"], judgment_id=it.judgment_id,
+                                      facts=tuple(facts)))
+                seen.add(op["paragraph_id"])
+        if it.paragraph_id not in seen:
+            out.append(PacketItem(kind="judgment_paragraph", role="interpretation", key=it.paragraph_id,
+                                  label=it.citation, text=it.text, judgment_id=it.judgment_id, facts=tuple(facts)))
     return tuple(out)
 
 
