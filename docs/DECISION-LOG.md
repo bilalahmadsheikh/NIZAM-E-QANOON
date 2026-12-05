@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-275 · 2026-12-06 · Owner: fine-tuning is the last step; precedent answers are built before it
+Area: L4/L5 build order and fine-tuning (D-268, D-272–D-274; ANSWER-COMPOSITION §8) · Status: standing
+- **Owner (6 Dec):** "i think we should have fine tuning as last step this bulit before it". Here "this" is the
+  precedent part of an answer: judgment paragraphs in the packet, and the writer's `interpretation` block.
+- **Decided:**
+  - The writer is fine-tuned once, at the end, on statute and precedent examples together, so one served adapter
+    does both. The Colab training run waits for the precedent build. The Colab probe (memory, time) may still run
+    before it: it measures, it does not train the writer.
+  - The Qwen4 statute generation (`full1q4`, D-273/D-274) runs on: its prompts stay valid, because the policy
+    already carries the judgment rules in every prompt (/8: authority words, statute controls, the `interpretation`
+    block).
+  - **Rule for the precedent build:** a new instruction that only concerns judgments goes in a section compiled
+    only when the packet holds a judgment paragraph. A statute-only packet then compiles byte for byte as under /8,
+    and the 12,778 statute answers being generated stay training data.
+- **Already built:**
+  - `context_for` and the precedent gate (D-173, D-174);
+  - `packet_items` (judgment paragraphs with court, date, authority for the forum, names withheld) into
+    `from_grounding(extra_items=...)`;
+  - the policy's judgment rules and the `interpretation` block;
+  - the renderer's paragraph reads; T0's authority-word rule.
+- **The slices left, in order:**
+  1. P1 probe: law questions through `retrieve()` then the gated precedent context, as an answer is built. How
+     often precedent joins, from which courts, and the combined packet.
+  2. P2: both writers on combined packets (Kaggle), graded. The precedent checks (quote located in the paragraph,
+     authority wording, "applies") read on real replies; gaps fixed.
+  3. P3: the precedent training set. Questions whose answer turns on a court's reading of a provision, through the
+     same path. Held out by law. No Supreme Court paragraph ever (ai-train=no), filtered at export.
+  4. P4: the combined golden stratum (ANSWER-COMPOSITION S3): review sheets built here, reading by people.
+  5. Then Qwen4 generates P3's answers, and the single fine-tune runs on everything.
+- **Recorded in:** this entry; docs/FINETUNE-QWEN4.md (order).
+
 ### D-274 · 2026-12-06 · Owner: every chunk on every account now, not chunks 00–01 first
 Area: fine-tuning data (D-273) · Status: running
 - **Owner (6 Dec):** "shouldn't we push all possible on all possible slots available for faster generation?"
