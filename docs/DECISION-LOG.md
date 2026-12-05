@@ -1172,6 +1172,20 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-274 · 2026-12-06 · Owner: every chunk on every account now, not chunks 00–01 first
+Area: fine-tuning data (D-273) · Status: running
+- **Owner (6 Dec):** "shouldn't we push all possible on all possible slots available for faster generation?"
+- **Decided:** all 20 chunks of `full1q4` are recompiled under policy /8 (chunks 00–01 byte-identical to the copies
+  already running). A scheduler (`sched3`, the pattern of D-268's) gives each free account the next chunk, one push
+  at a time, as the owner's queue rule says. A refused account is retried after 30 minutes.
+  D-273's reading of chunks 00–01 is kept as a report, not as a gate.
+- **Why:**
+  - Qwen4 is the target (D-268), and even its failures become preference pairs, so no reading of 00–01 would stop
+    the run;
+  - the kernel path is the one that served 79 prompts in `qwen4p8`;
+  - a crash shows in minutes, so the risk to GPU hours is small, and they are a weekly allowance.
+- **Recorded in:** this entry; `full1q4/manifest.json`.
+
 ### D-273 · 2026-12-06 · Owner: Qwen4 answers the training prompts again from chunk 00, under policy /8; chunks 00–01 first
 Area: fine-tuning data (D-268, D-269, D-272; FINETUNE-QWEN4) · Status: running (chunks 00–01); the rest waits on their reading
 - **Owner (6 Dec):** "yes start chunks 00-01 on qwen4", after the plan in reply: Qwen4 answers every training prompt

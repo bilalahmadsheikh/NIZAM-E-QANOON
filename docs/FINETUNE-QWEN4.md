@@ -261,6 +261,11 @@ What a T4 cannot answer, and Colab's first cell reads:
 | Full-size adapter on the served Q4_K_M | 500 tensors, 30 merged layers, 50 MB. Zero adapter: identical text to no adapter. Small random one: different text. One policy /8 question (18,415 prompt tokens): prefill 270 / 248 / 285 tokens/s, generation 40.9 → 35.5 / 35.2 tokens/s | The adapter loads and is exact at zero. It costs about 13% of generation speed and nothing measurable in prefill (T4, n-gram table in RAM) |
 | Tokens | compat template = official encoder on 3 of 3 examples (14,230 / 20,595 / 27,804 prompt tokens) | Training uses the template the server renders |
 
+**Order (owner, D-275):** fine-tuning is the last step. The precedent part of an answer (judgment paragraphs in
+the packet, the `interpretation` block) is built and its training questions generated first; then one fine-tune runs
+on statute and precedent examples together. The statute answers (`full1q4`, D-273/D-274) are generated meanwhile:
+judgment-only instructions are compiled only into packets holding a judgment, so statute prompts stay as under /8.
+
 Left for Colab's first run, in this order: the training ladder (2k → 29,273 tokens) on the 4 real layers, then the
 40-layer load, seconds per step and system RAM. The fla kernel needs a GPU with more than 68 KB of shared memory
 per block.
