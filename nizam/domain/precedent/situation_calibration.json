@@ -1,0 +1,23 @@
+{
+ "version": "situation-gate-v1-2026-12-06",
+ "decision": "D-284",
+ "rule": "evals/results/situation-gate-rule-2026-12-06.json (+ addendum-nf4, addendum-judge)",
+ "provisional": "labels by the author on golden DEV pairs, read blind; adopted until two people review a labelled sample, then the test split is scored once",
+ "profiles": {
+  "gpu": {
+   "judge_alias": "qwen4-35b-a3b-q4km",
+   "judge_model": {"repo": "ggml-org/Qwen4-35B-A3B-GGUF", "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                   "rev": "06c1bf24df22f0045948928730f4ac8169a81f30", "llama_cpp": "8b8de44c287ae2390adbb7a6d7e251f514602c43",
+                   "thinking": "off", "temperature": 0.0, "schema_bound": true},
+   "prompt_sha256": "b099dc559ef1abc6ee9245128edaa619ac01a53c8d31bccbbcb430d1cc2cd856",
+   "law_condition": "the judgment cites a unit of the passed law context (PrecedentItem.interprets not empty); the answer's claims also pass the applies check (D-282)",
+   "law_condition_measured_as": "the judgment cites one of the question's first 10 units in the statutes' 8B space (cites_law). The served condition reads the passed context's units instead: close, not identical; P2 measures the served form",
+   "pass": "label == same_situation",
+   "confirmed": {"pairs": 60, "correct": 54, "precision": 0.9, "wilson": [0.799, 0.953],
+                 "data": "golden dev, fresh pairs, author's blind labels (evals/results/situation-dev-2026-12-06/confirm-*)"},
+   "exploratory": {"pairs": 40, "correct": 37, "precision": 0.925, "wilson": [0.801, 0.974]},
+   "coverage_dev": {"questions": 253, "with_a_passing_judgment": 68, "share": 0.269},
+   "candidates_per_answer": 5
+  }
+ }
+}
