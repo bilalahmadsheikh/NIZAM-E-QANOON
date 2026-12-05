@@ -1172,6 +1172,23 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-271 · 2026-12-05 · How Qwen4 would be fine-tuned on Colab Pro: 4-bit experts, attention + shared-expert LoRA, offload to RAM (proposed)
+Area: L4 fine-tuning design (D-268, D-270; FINETUNE-PLAN) · Status: proposed, until the Colab probe measures it
+- **Read from Qwen4's own files (5 Dec, rev `849378c`):** 56.82B parameters. 32.2B of the "35B" are 10,240 routed
+  experts (256 a layer, 8 per token, 2048 → 512). 20.5B are a bigram/trigram lookup table at layer 2. About 3.06B work
+  per token (attention 1.30B, experts 1.13B, output head 0.51B). The residual stream is 4 branches wide; the DeltaNet
+  state is float32. Llama.cpp serves the Jinja template shipped "for backward compatibility", not the official chat
+  encoding.
+- **Measured:** Qwen4's tokenizer gives the same token ids as Qwen3.8-27B's on 791 of 791 training questions; Urdu
+  script 2.50 characters a token, Roman Urdu 3.21, English 4.35.
+- **Proposed:** LoRA on attention and the shared expert (router, n-gram table, head and vision frozen). Experts in 4-bit.
+  N-gram table and saved activations offloaded to RAM; experts block-swapped from RAM only on a GPU too small for
+  them. Full-length examples. Loss and the output head on answer tokens only. One pass first; checkpoints to Drive.
+  The adapter is served with llama.cpp `--lora` on the Q4_K_M base (no merge).
+- **Why:** under D-270 the budget is one Colab GPU. Qwen4's ~3B active parameters make a pass about a ninth of
+  Qwen3.8-27B's compute; its 32B of frozen experts are the memory problem, and 4-bit plus offload answers it.
+- **Recorded in:** docs/FINETUNE-QWEN4.md (§7: the probe that turns every estimate into a measurement).
+
 ### D-270 · 2026-12-05 · Owner: no rented GPU for fine-tuning; train on Colab Pro or less
 Area: L4 fine-tuning resources (FINETUNE-PLAN §4; D-268) · Status: standing
 - **Owner (5 Dec):** a rented GPU (H200, about $40–130 a round) is too expensive; the writer is fine-tuned on Colab
