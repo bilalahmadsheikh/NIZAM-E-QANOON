@@ -32,7 +32,8 @@ def _packet(with_judgment=True, question="What is the punishment for bribery?"):
     if with_judgment:
         items.append(PacketItem(kind="judgment_paragraph", role="interpretation", key="para1",
                                 label="LHC/CRLA/1/2020 para 7", text=PARA, judgment_id="j1",
-                                facts=(("court", "LHC"), ("authority_for_this_forum", "binding"))))
+                                facts=(("court", "LHC"), ("authority_for_this_forum", "binding")),
+                                reads=("u161",)))      # the judgment cites s.161, which the reply's rule cites (D-282)
     return EvidencePacket(question=question, as_of=date(2026, 11, 29), territory="punjab",
                           jurisdictions=("punjab", "fed"), items=tuple(items))
 

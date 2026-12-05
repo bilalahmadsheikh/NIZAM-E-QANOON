@@ -45,6 +45,10 @@ class PacketItem:
     notes: tuple = ()                # printed amendment footnotes, verbatim
     node_ids: tuple = ()             # provisions: the nodes whose versions those are, same order
     source: tuple = ()               # ((name, value), ...): the official source url, its sha256, the pages
+    # judgments (D-282): the unit ids of THIS packet's provisions the judgment cites, from records (its resolved
+    # statute citations). The "applies" check reads it; empty for provisions, and then absent from the digest and the
+    # record, so a statute-only packet digests and compiles exactly as before
+    reads: tuple = ()
 
     def __post_init__(self):
         if self.kind not in KINDS:
@@ -94,7 +98,8 @@ class EvidencePacket:
             items=[dict(kind=i.kind, role=i.role, key=i.key, label=i.label, heading=i.heading, unit_id=i.unit_id,
                         judgment_id=i.judgment_id, version_ids=list(i.version_ids), node_ids=list(i.node_ids),
                         source=[list(s) for s in i.source], facts=[list(f) for f in i.facts],
-                        notes=list(i.notes), text_sha256=hashlib.sha256(i.text.encode("utf-8")).hexdigest())
+                        notes=list(i.notes), text_sha256=hashlib.sha256(i.text.encode("utf-8")).hexdigest(),
+                        **({"reads": list(i.reads)} if i.reads else {}))
                    for i in self.items],
             conflicts=[dict(sorted(c.items())) for c in self.conflicts], coverage=self.coverage,
             precedent_coverage=list(self.precedent_coverage))
@@ -109,7 +114,8 @@ def to_record(p: EvidencePacket) -> dict:
                 items=[dict(kind=i.kind, role=i.role, key=i.key, label=i.label, text=i.text, heading=i.heading,
                             unit_id=i.unit_id, judgment_id=i.judgment_id, version_ids=list(i.version_ids),
                             node_ids=list(i.node_ids), facts=[list(f) for f in i.facts], notes=list(i.notes),
-                            source=[list(s) for s in i.source]) for i in p.items],
+                            source=[list(s) for s in i.source], **({"reads": list(i.reads)} if i.reads else {}))
+                       for i in p.items],
                 # JSON-safe as the digest reads them (default=str), so a stored packet keeps its digest
                 conflicts=_json_safe([dict(c) for c in p.conflicts]), coverage=_json_safe(p.coverage),
                 precedent_coverage=_json_safe(list(p.precedent_coverage)))
@@ -124,7 +130,8 @@ def from_record(d: dict) -> EvidencePacket:
                              heading=i.get("heading"), unit_id=i.get("unit_id"), judgment_id=i.get("judgment_id"),
                              version_ids=tuple(i.get("version_ids") or ()), node_ids=tuple(i.get("node_ids") or ()),
                              facts=tuple(tuple(f) for f in i.get("facts") or ()),
-                             notes=tuple(i.get("notes") or ()), source=tuple(tuple(s) for s in i.get("source") or ()))
+                             notes=tuple(i.get("notes") or ()), source=tuple(tuple(s) for s in i.get("source") or ()),
+                             reads=tuple(i.get("reads") or ()))
                   for i in d["items"])
     return EvidencePacket(question=d["question"], as_of=date.fromisoformat(d["as_of"]), territory=d.get("territory"),
                           jurisdictions=tuple(d.get("jurisdictions") or ()), items=items,

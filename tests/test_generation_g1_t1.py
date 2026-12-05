@@ -147,6 +147,8 @@ def test_apply_rejects_only_the_failing_claim_and_records_every_verdict():
     r = t1.apply(render(draft, _packet(), FakeReader()), _packet())
     by = {c.claim_id: c for c in r.claims}
     assert by["C2"].status == "rejected" and by["C2"].reason.startswith("T1_QUANTITY: 7 year")
-    assert by["C1"].status == "rendered" and by["C3"].status == "rendered"
+    assert by["C1"].status == "rendered"
+    # D-282: C3 cites a judgment that reads only s.161, and the one claim citing s.161 (C2) fell, so C3 no longer applies
+    assert by["C3"].status == "rejected" and by["C3"].reason.startswith("T1_APPLIES")
     tiers = [(cid, tier, v) for cid, tier, v, _ in r.verdicts]
     assert ("C2", "render", "pass") in tiers and ("C2", "T1", "reject") in tiers and ("C1", "T1", "pass") in tiers

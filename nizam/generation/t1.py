@@ -219,12 +219,30 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     return None
 
 
+RULE_BLOCKS = ("rule", "qualification", "conditional_application")
+
+
 def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
-    """T1 over every rendered claim; a rejected one keeps its first reason. Returns the draft with the verdicts added."""
-    claims, verdicts = [], list(rendered.verdicts)
-    for c in rendered.claims:
+    """T1 over every rendered claim; a rejected one keeps its first reason. Returns the draft with the verdicts added.
+
+    Then "applies" (D-282; ANSWER-COMPOSITION stage 6, check 3(a)): a claim citing a judgment paragraph stands only if
+    that judgment reads (cites, by its resolved statute citations) a provision unit the answer's own surviving rule,
+    qualification or conditional claims cite. A judgment on another law, or on a provision the answer does not rest
+    on, is not the answer's authority, however close its words. Checks 3(b)-(d) hold by construction: authority words
+    are rendered from records (T0 forbids the model's), verified adverse judgments never enter the packet, and
+    precedent search returns only judgments decided by as_of."""
+    claims, verdicts = list(rendered.claims), list(rendered.verdicts)
+
+    def judged(c) -> bool:
+        return any(packet.item(h).kind == "judgment_paragraph" for h in c.citations)
+
+    # statute claims first (a stable sort: a statute-only draft keeps its order and its verdicts exactly as before), so
+    # the units the surviving rule claims cite are known before any judgment claim is read
+    order = sorted(range(len(claims)), key=lambda i: bool(claims[i].citations) and judged(claims[i]))
+    ruled: set = set()
+    for i in order:
+        c = claims[i]
         if c.status != "rendered" or not c.citations:
-            claims.append(c)
             continue
         items = [packet.item(h) for h in c.citations]
         # D-204 (supersedes D-202's narrower reading): a claim is read against the whole items it cites. A provision
@@ -235,6 +253,13 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
                     {str(dict(i.facts).get("jurisdiction")) for i in items if dict(i.facts).get("jurisdiction")},
                     packet.territory, c.block_kind,
                     "\n".join(f"{i.label or ''} {i.heading or ''}" for i in items))
+        if not why and judged(c):
+            reads = {u for it in items if it.kind == "judgment_paragraph" for u in it.reads}
+            if not reads & ruled:
+                why = "T1_APPLIES: the judgment reads no provision the answer's rule claims cite"
         verdicts.append((c.claim_id, "T1", "reject" if why else "pass", why))
-        claims.append(replace(c, status="rejected", reason=why, quotes=()) if why else c)
+        if why:
+            claims[i] = replace(c, status="rejected", reason=why, quotes=())
+        elif c.block_kind in RULE_BLOCKS:
+            ruled |= {it.unit_id for it in items if it.kind == "provision" and it.unit_id}
     return replace(rendered, claims=tuple(claims), verdicts=tuple(verdicts))

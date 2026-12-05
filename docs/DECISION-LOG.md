@@ -1172,6 +1172,31 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-282 · 2026-12-06 · The "applies" check: a judgment claim stands only if the judgment reads a provision the answer's rule claims cite
+Area: L4 verification (ANSWER-COMPOSITION stage 6, check 3; D-276, D-280) · Status: built
+- **Rule:** a claim citing a judgment paragraph is rejected (`T1_APPLIES`) unless that judgment cites, by its resolved
+  statute citations, a provision unit cited by one of the answer's surviving rule, qualification or conditional
+  claims. If such a rule claim fails its own checks, the judgment claim resting on it fails too.
+  The judgment is optional to an answer, so the law answer stands without it: T4 still requires a short answer and a
+  rule.
+  Checks 3(b)–(d) hold by construction:
+  - (b) authority words are rendered from records, and T0 refuses the model's;
+  - (c) verified adverse judgments never enter the packet;
+  - (d) precedent search returns only judgments decided by as_of.
+- **Built:**
+  - `PacketItem.reads`: the packet's units the judgment cites, from `PrecedentItem.interprets` (version notes over
+    the law context's units).
+  - It enters the digest and the stored record only when non-empty, so a statute-only packet digests, delimits and
+    compiles exactly as before. Chunk 00 recompiled: byte-identical again.
+  - `t1.apply` reads statute claims first (a stable order, so a statute-only draft keeps its order and verdicts),
+    then judgment claims against the units the surviving rule claims cite.
+  - Production `generate()` and the training grader share `t1.apply`, so P3's examples obey the rule.
+- **Tests:** `tests/test_generation_applies.py` (5): a judgment reading the rule's provision stands; one on another
+  provision is rejected and the answer still verifies; one with no recorded reading is rejected; a rule claim
+  rejected by T1 does not count; a statute-only draft is unchanged.
+  `test_generation_g1_t1` now expects C3 to fall with C2, the rule claim it rested on. All generation suites pass.
+- **Recorded in:** this entry; nizam/generation/{packet,t1}.py, nizam/domain/precedent/packet.py, tests.
+
 ### D-281 · 2026-12-06 · The training set is assembled once, at the end; answers are regenerated only where their prompt or its evidence changed
 Area: fine-tuning data (D-273–D-275, D-279, D-280; FINETUNE-PLAN §0.5) · Status: standing
 - **Owner (6 Dec):** whether adding precedent and summary batches to the statute batches would skew the dataset, and
