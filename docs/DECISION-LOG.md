@@ -1401,7 +1401,7 @@ Area: L4 fine-tuning resources (FINETUNE-PLAN §4; D-268) · Status: standing
 - **Recorded in:** this entry; FINETUNE-PLAN's addendum after the probe.
 
 ### D-269 · 2026-12-05 · Policy /8 and two checker fixes; re-test: ours 37/39, Qwen4 33/39; on 40 held-out questions Qwen4 36, ours 34
-Area: L4 generation (D-202, D-235, D-267, D-268) · Status: decided (measured)
+Area: L4 generation (D-202, D-235, D-267, D-268) · Status: decided (measured); its writer decision superseded by D-278
 - **Policy /8** (`nizam/generation/prompt.py`), from the failures read in `qwen4cmp`:
   - the no-citation rule now covers every text the model writes, `missing_facts` questions included;
   - it covers the provision the question itself names ("This provision provides", never "Section 12 provides");
@@ -1436,7 +1436,7 @@ Area: L4 generation (D-202, D-235, D-267, D-268) · Status: decided (measured)
   evals/results/modelcmp-qwen4p8-2026-12-05.json; docs/writer-answers/policy8-2026-12-05.md.
 
 ### D-268 · 2026-12-05 · Owner: improve Qwen4-35B-A3B to be the writer; batches after 12 paused; the 39 prompts are no longer an exam
-Area: L4 writer choice and training data (supersedes D-267's "Qwen3.8-27B stays" as the target of fine-tuning; D-187, FINETUNE-PLAN) · Status: standing, adoption conditional
+Area: L4 writer choice and training data (supersedes D-267's "Qwen3.8-27B stays" as the target of fine-tuning; D-187, FINETUNE-PLAN) · Status: superseded in part by D-278 (Qwen4 is the writer now, not on condition)
 - **Owner (5 Dec, 16:35):** make Qwen4-35B-A3B the writer by improving it, and pause the batches started recently.
 - **Done:** the scheduler is stopped; batch 13 (account 7, started 10:40, about 6 h in) was cancelled, nothing fetched;
   batches 14–19 are not pushed. Batches 07–12 (started 06:25–06:38) ran on, because they were minutes from their end;
@@ -1463,7 +1463,7 @@ Area: L4 writer choice and training data (supersedes D-267's "Qwen3.8-27B stays"
 - **Recorded in:** this entry; FINETUNE-PLAN gets an addendum when the memory probe settles feasibility.
 
 ### D-267 · 2026-12-05 · Qwen4-35B-A3B on our 39 prompts: 31 verified against our writer's 35, 2.5× faster; the writer stays
-Area: L4 writer choice (D-187, D-201, D-222 C6; owner asked for the bake-off, 5 Dec; owner delegates to the recommended option) · Status: standing
+Area: L4 writer choice (D-187, D-201, D-222 C6; owner asked for the bake-off, 5 Dec; owner delegates to the recommended option) · Status: superseded by D-278
 - **What:** Qwen4-35B-A3B (released 4 Dec 2026, Apache-2.0; mixture of experts, about 3B active of 35B, plus a 20B
   n-gram table; 56–57B on disk) answered the same 39 prompts as `writercmp3`, byte for byte: Kaggle 2× T4,
   ggml-org Q4_K_M (rev `06c1bf2`), thinking off, schema grammar, greedy, llama.cpp `8b8de44`. Graded by the
@@ -2855,7 +2855,7 @@ Area: models, evaluation (D-217, D-218; register C9, C10, C11) · Status: standi
 - Where: docs/MODEL-EVALUATIONS.md §7.5, C4, C10; evals/results/modelcmp-legalsmall-2026-12-01.json.
 
 ### D-222 · 2026-12-01 · Writer bake-off: Qwen3.8-27B kept (35 of 39); Gemma-4-31B (28) is the backup writer
-Area: models, generation (D-187, D-198, D-201, D-212; register C6) · Status: standing
+Area: models, generation (D-187, D-198, D-201, D-212; register C6) · Status: superseded by D-278 (the writer is Qwen4-35B-A3B)
 - **`writercmp3`** (Kaggle 2× T4, account 2, llama.cpp Q4_K_M, grammar on, greedy): Gemma-4-31B-it, Qwen3.6-27B and
   Mistral-Small-3.2-24B, on the same 39 prompts as `legalcmp4` (39 of 39 identical messages). Every reply came from
   the model named. Graded by the production checks after D-218.
@@ -3562,7 +3562,7 @@ Area: L4 (docs/05 §3, §4.1, §6, §7; D-201) · Status: standing
   the updated G0–G2 tests.
 
 ### D-201 · 2026-11-30 · Four models, checks up to T1, no claim-checking model for now; prevention first
-Area: L4 (docs/05 §7, §8.3, §12; D-196, D-199, D-200) · Status: owner decision (30 Nov) · Supersedes in part D-200
+Area: L4 (docs/05 §7, §8.3, §12; D-196, D-199, D-200) · Status: owner decision (30 Nov) · Supersedes in part D-200 · Its writer choice superseded by D-278
 (mDeBERTa's back-translation check) and D-199 (mDeBERTa on the GPU)
 - **Decision (owner):**
   - **Approved:** Qwen3-Embedding-8B, Qwen3-Reranker-8B, Qwen/Qwen3.8-27B (writer), tencent/Hy-MT3-7B (Urdu
