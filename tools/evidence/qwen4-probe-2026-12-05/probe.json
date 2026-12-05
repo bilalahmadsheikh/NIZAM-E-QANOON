@@ -1,0 +1,1389 @@
+{
+ "stages": {
+  "env": {
+   "ok": true,
+   "seconds": 0.0
+  },
+  "install": {
+   "ok": true,
+   "seconds": 45.5
+  },
+  "skeleton": {
+   "ok": true,
+   "seconds": 32.7
+  },
+  "encoding": {
+   "ok": true,
+   "seconds": 6.6
+  },
+  "cut": {
+   "ok": true,
+   "seconds": 173.9
+  },
+  "qsacheck": {
+   "ok": true,
+   "seconds": 343.3
+  },
+  "quant": {
+   "ok": true,
+   "seconds": 76.7
+  },
+  "train": {
+   "ok": true,
+   "seconds": 879.6
+  },
+  "parity": {
+   "ok": true,
+   "seconds": 1590.0
+  },
+  "prod": {
+   "ok": true,
+   "seconds": 606.9
+  }
+ },
+ "env": {
+  "gpus": "Tesla T4, 15360 MiB, 7.5\nTesla T4, 15360 MiB, 7.5",
+  "ram_mib": {
+   "total": 32098,
+   "available": 30964
+  },
+  "cpus": 4,
+  "disk_free_gib": {
+   "/kaggle/tmp": 2513.1,
+   "/kaggle/working": 19.5
+  },
+  "python": "3.13.16",
+  "data_dir": "/kaggle/input/datasets/taimurkhan8124/nizam-qwen4probe-20261205"
+ },
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.26.0",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.50.2",
+  "accelerate": "1.15.0",
+  "flash-linear-attention": "0.6.1",
+  "triton": "3.6.0",
+  "causal-conv1d": null,
+  "tiktoken": "0.14.0",
+  "cuda": "13.0"
+ },
+ "bf16_supported": "True",
+ "config_text_keys": {
+  "transformers_version": "5.26.0",
+  "architectures": null,
+  "output_hidden_states": false,
+  "return_dict": true,
+  "dtype": "bfloat16",
+  "chunk_size_feed_forward": 0,
+  "is_encoder_decoder": false,
+  "id2label": {
+   "0": "LABEL_0",
+   "1": "LABEL_1"
+  },
+  "label2id": {
+   "LABEL_0": 0,
+   "LABEL_1": 1
+  },
+  "problem_type": null,
+  "vocab_size": 248320,
+  "hidden_size": 2048,
+  "num_hidden_layers": 40,
+  "num_attention_heads": 16,
+  "num_key_value_heads": 2,
+  "hidden_act": "silu",
+  "max_position_embeddings": 1048576,
+  "initializer_range": 0.02,
+  "rms_norm_eps": 1e-06,
+  "use_cache": true,
+  "tie_word_embeddings": false,
+  "rope_parameters": {
+   "mrope_interleaved": true,
+   "mrope_section": [
+    11,
+    11,
+    10
+   ],
+   "partial_rotary_factor": 0.25,
+   "rope_theta": 10000000,
+   "rope_type": "default"
+  },
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "head_dim": 256,
+  "linear_conv_kernel_dim": 4,
+  "linear_key_head_dim": 128,
+  "linear_value_head_dim": 128,
+  "linear_num_key_heads": 16,
+  "linear_num_value_heads": 32,
+  "moe_intermediate_size": 512,
+  "shared_expert_intermediate_size": 512,
+  "num_experts_per_tok": 8,
+  "num_experts": 256,
+  "output_router_logits": false,
+  "router_aux_loss_coef": 0.001,
+  "pad_token_id": null,
+  "bos_token_id": 248044,
+  "eos_token_id": 248044,
+  "hc_count": 4,
+  "hc_lowrank": 256,
+  "ple_layer_ids": [
+   2
+  ],
+  "ple_embed_dim": 2048,
+  "ple_conv_kernel_size": 4,
+  "ngram_size": 3,
+  "heads_per_ngram": 8,
+  "ngram_vocab_size_base": 10000000,
+  "make_ngram_vocab_size_divisible_by": 512,
+  "seed": 1234,
+  "split_ngram_parts": 128,
+  "indexer_n_heads": 4,
+  "indexer_kv_heads": 1,
+  "indexer_head_dim": 128,
+  "indexer_budget": 2048,
+  "indexer_compress_ratio": 4,
+  "norm_topk_prob": true,
+  "output_gate_type": "sigmoid",
+  "num_mtp_layers": 1,
+  "mtp_layer_types": [
+   "indexed_attention"
+  ],
+  "number_of_conv_states": 3,
+  "_name_or_path": "",
+  "full_attention_interval": 4,
+  "mamba_ssm_dtype": "float32",
+  "model_type": "qwen4_moe_text",
+  "mtp": {
+   "hybrid": true,
+   "layer_types": [
+    "full_attention"
+   ],
+   "mtp_use_hidden_state_from_layer": null,
+   "num_hidden_layers": 1,
+   "rope_theta": 10000000
+  },
+  "mtp_num_hidden_layers": 1,
+  "mtp_use_dedicated_embeddings": false,
+  "output_attentions": false
+ },
+ "config_language_model_only": false,
+ "model_class": "Qwen4MoeForConditionalGeneration",
+ "params_by_group": {
+  "routed_experts": 32212254720,
+  "ngram_table": 20480458752,
+  "deltanet": 1011553920,
+  "embed": 508559360,
+  "lm_head": 508559360,
+  "vision": 446571248,
+  "hyper_connections": 343023616,
+  "sparse_attention": 285744640,
+  "shared_expert": 125911040,
+  "ple_other": 21028864,
+  "router": 20971520
+ },
+ "params_total": 55964637040,
+ "buffers": [
+  "inv_freq",
+  "layer_multipliers",
+  "ngram_heads_offsets",
+  "ngram_heads_vocab_sizes",
+  "original_inv_freq"
+ ],
+ "layer_modules": {
+  "0": [
+   [
+    "linear_attn",
+    "Qwen4MoeTextGatedDeltaNet",
+    {
+     "dt_bias": [
+      32
+     ],
+     "A_log": [
+      32
+     ]
+    }
+   ],
+   [
+    "linear_attn.conv1d",
+    "Conv1d",
+    {
+     "weight": [
+      8192,
+      1,
+      4
+     ]
+    }
+   ],
+   [
+    "linear_attn.norm",
+    "Qwen4MoeTextRMSNormGated",
+    {
+     "weight": [
+      128
+     ]
+    }
+   ],
+   [
+    "linear_attn.out_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      4096
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_qkv",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      2048
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_z",
+    "Linear",
+    {
+     "weight": [
+      4096,
+      2048
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_b",
+    "Linear",
+    {
+     "weight": [
+      32,
+      2048
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_a",
+    "Linear",
+    {
+     "weight": [
+      32,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp",
+    "Qwen4MoeTextSparseMoeBlock",
+    {}
+   ],
+   [
+    "mlp.gate",
+    "Qwen4MoeTextTopKRouter",
+    {
+     "weight": [
+      256,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.experts",
+    "Qwen4MoeTextExperts",
+    {
+     "gate_up_proj": [
+      256,
+      1024,
+      2048
+     ],
+     "down_proj": [
+      256,
+      2048,
+      512
+     ]
+    }
+   ],
+   [
+    "mlp.experts.act_fn",
+    "SiLUActivation",
+    {}
+   ],
+   [
+    "mlp.shared_expert",
+    "Qwen4MoeTextMLP",
+    {}
+   ],
+   [
+    "mlp.shared_expert.gate_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.up_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.down_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      512
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.act_fn",
+    "SiLUActivation",
+    {}
+   ],
+   [
+    "mlp.shared_expert_gate",
+    "Linear",
+    {
+     "weight": [
+      1,
+      2048
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection",
+    "Qwen4MoeTextGatedResidual",
+    {}
+   ],
+   [
+    "attn_hyper_connection.hc_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.input_mix_weight_down",
+    "Linear",
+    {
+     "weight": [
+      256,
+      8192
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.input_mix_weight_up",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      256
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.block_inject_weight",
+    "Linear",
+    {
+     "weight": [
+      4,
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection",
+    "Qwen4MoeTextGatedResidual",
+    {}
+   ],
+   [
+    "mlp_hyper_connection.hc_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.input_mix_weight_down",
+    "Linear",
+    {
+     "weight": [
+      256,
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.input_mix_weight_up",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      256
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.block_inject_weight",
+    "Linear",
+    {
+     "weight": [
+      4,
+      8192
+     ]
+    }
+   ]
+  ],
+  "1": [
+   [
+    "linear_attn",
+    "Qwen4MoeTextGatedDeltaNet",
+    {
+     "dt_bias": [
+      32
+     ],
+     "A_log": [
+      32
+     ]
+    }
+   ],
+   [
+    "linear_attn.conv1d",
+    "Conv1d",
+    {
+     "weight": [
+      8192,
+      1,
+      4
+     ]
+    }
+   ],
+   [
+    "linear_attn.norm",
+    "Qwen4MoeTextRMSNormGated",
+    {
+     "weight": [
+      128
+     ]
+    }
+   ],
+   [
+    "linear_attn.out_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      4096
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_qkv",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      2048
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_z",
+    "Linear",
+    {
+     "weight": [
+      4096,
+      2048
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_b",
+    "Linear",
+    {
+     "weight": [
+      32,
+      2048
+     ]
+    }
+   ],
+   [
+    "linear_attn.in_proj_a",
+    "Linear",
+    {
+     "weight": [
+      32,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp",
+    "Qwen4MoeTextSparseMoeBlock",
+    {}
+   ],
+   [
+    "mlp.gate",
+    "Qwen4MoeTextTopKRouter",
+    {
+     "weight": [
+      256,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.experts",
+    "Qwen4MoeTextExperts",
+    {
+     "gate_up_proj": [
+      256,
+      1024,
+      2048
+     ],
+     "down_proj": [
+      256,
+      2048,
+      512
+     ]
+    }
+   ],
+   [
+    "mlp.experts.act_fn",
+    "SiLUActivation",
+    {}
+   ],
+   [
+    "mlp.shared_expert",
+    "Qwen4MoeTextMLP",
+    {}
+   ],
+   [
+    "mlp.shared_expert.gate_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.up_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.down_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      512
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.act_fn",
+    "SiLUActivation",
+    {}
+   ],
+   [
+    "mlp.shared_expert_gate",
+    "Linear",
+    {
+     "weight": [
+      1,
+      2048
+     ]
+    }
+   ],
+   [
+    "ple",
+    "Qwen4MoeTextPLELayer",
+    {}
+   ],
+   [
+    "ple.ple_embedding",
+    "Qwen4MoeTextNGramEmbedding",
+    {}
+   ],
+   [
+    "ple.ple_embedding.ngram_embedding",
+    "Embedding",
+    {
+     "weight": [
+      160003584,
+      128
+     ]
+    }
+   ],
+   [
+    "ple.key_proj",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      2048
+     ]
+    }
+   ],
+   [
+    "ple.value_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      2048
+     ]
+    }
+   ],
+   [
+    "ple.norm_key",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "ple.norm_query",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "ple.norm_conv",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "ple.conv1d",
+    "Conv1d",
+    {
+     "weight": [
+      8192,
+      1,
+      4
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection",
+    "Qwen4MoeTextGatedResidual",
+    {}
+   ],
+   [
+    "attn_hyper_connection.hc_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.input_mix_weight_down",
+    "Linear",
+    {
+     "weight": [
+      256,
+      8192
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.input_mix_weight_up",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      256
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.block_inject_weight",
+    "Linear",
+    {
+     "weight": [
+      4,
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection",
+    "Qwen4MoeTextGatedResidual",
+    {}
+   ],
+   [
+    "mlp_hyper_connection.hc_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.input_mix_weight_down",
+    "Linear",
+    {
+     "weight": [
+      256,
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.input_mix_weight_up",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      256
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.block_inject_weight",
+    "Linear",
+    {
+     "weight": [
+      4,
+      8192
+     ]
+    }
+   ]
+  ],
+  "3": [
+   [
+    "self_attn",
+    "Qwen4MoeTextAttention",
+    {}
+   ],
+   [
+    "self_attn.q_proj",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      2048
+     ]
+    }
+   ],
+   [
+    "self_attn.k_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "self_attn.v_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "self_attn.o_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      4096
+     ]
+    }
+   ],
+   [
+    "self_attn.q_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      256
+     ]
+    }
+   ],
+   [
+    "self_attn.k_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      256
+     ]
+    }
+   ],
+   [
+    "self_attn.indexer",
+    "Qwen4MoeTextQSAIndexer",
+    {}
+   ],
+   [
+    "self_attn.indexer.index_qk_proj",
+    "Linear",
+    {
+     "weight": [
+      640,
+      2048
+     ]
+    }
+   ],
+   [
+    "self_attn.indexer.q_layernorm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      128
+     ]
+    }
+   ],
+   [
+    "self_attn.indexer.k_layernorm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      128
+     ]
+    }
+   ],
+   [
+    "mlp",
+    "Qwen4MoeTextSparseMoeBlock",
+    {}
+   ],
+   [
+    "mlp.gate",
+    "Qwen4MoeTextTopKRouter",
+    {
+     "weight": [
+      256,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.experts",
+    "Qwen4MoeTextExperts",
+    {
+     "gate_up_proj": [
+      256,
+      1024,
+      2048
+     ],
+     "down_proj": [
+      256,
+      2048,
+      512
+     ]
+    }
+   ],
+   [
+    "mlp.experts.act_fn",
+    "SiLUActivation",
+    {}
+   ],
+   [
+    "mlp.shared_expert",
+    "Qwen4MoeTextMLP",
+    {}
+   ],
+   [
+    "mlp.shared_expert.gate_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.up_proj",
+    "Linear",
+    {
+     "weight": [
+      512,
+      2048
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.down_proj",
+    "Linear",
+    {
+     "weight": [
+      2048,
+      512
+     ]
+    }
+   ],
+   [
+    "mlp.shared_expert.act_fn",
+    "SiLUActivation",
+    {}
+   ],
+   [
+    "mlp.shared_expert_gate",
+    "Linear",
+    {
+     "weight": [
+      1,
+      2048
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection",
+    "Qwen4MoeTextGatedResidual",
+    {}
+   ],
+   [
+    "attn_hyper_connection.hc_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.input_mix_weight_down",
+    "Linear",
+    {
+     "weight": [
+      256,
+      8192
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.input_mix_weight_up",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      256
+     ]
+    }
+   ],
+   [
+    "attn_hyper_connection.block_inject_weight",
+    "Linear",
+    {
+     "weight": [
+      4,
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection",
+    "Qwen4MoeTextGatedResidual",
+    {}
+   ],
+   [
+    "mlp_hyper_connection.hc_norm",
+    "Qwen4MoeTextRMSNorm",
+    {
+     "weight": [
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.input_mix_weight_down",
+    "Linear",
+    {
+     "weight": [
+      256,
+      8192
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.input_mix_weight_up",
+    "Linear",
+    {
+     "weight": [
+      8192,
+      256
+     ]
+    }
+   ],
+   [
+    "mlp_hyper_connection.block_inject_weight",
+    "Linear",
+    {
+     "weight": [
+      4,
+      8192
+     ]
+    }
+   ]
+  ]
+ },
+ "linear_names": [
+  "block_inject_weight",
+  "down_proj",
+  "gate_proj",
+  "in_proj_a",
+  "in_proj_b",
+  "in_proj_qkv",
+  "in_proj_z",
+  "index_qk_proj",
+  "input_mix_weight_down",
+  "input_mix_weight_up",
+  "k_proj",
+  "key_proj",
+  "o_proj",
+  "out_proj",
+  "q_proj",
+  "shared_expert_gate",
+  "up_proj",
+  "v_proj",
+  "value_proj"
+ ],
+ "lora_target_count": 250,
+ "lora_params_r16": 19169280,
+ "encoding": [
+  {
+   "qid": "tq-02871",
+   "prompt_tokens": 14230,
+   "answer_tokens": 507,
+   "full_equals_prompt_plus_answer": true,
+   "official_prompt_tokens": 14230,
+   "official_equals_compat": true,
+   "first_difference": null
+  },
+  {
+   "qid": "lw-00021",
+   "prompt_tokens": 20595,
+   "answer_tokens": 744,
+   "full_equals_prompt_plus_answer": true,
+   "official_prompt_tokens": 20595,
+   "official_equals_compat": true,
+   "first_difference": null
+  },
+  {
+   "qid": "tq-02771",
+   "prompt_tokens": 27804,
+   "answer_tokens": 1469,
+   "full_equals_prompt_plus_answer": true,
+   "official_prompt_tokens": 27804,
+   "official_equals_compat": true,
+   "first_difference": null
+  }
+ ],
+ "prompt_head_text": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>system\nYou write legal information about Pakistani law from evidence you are given. You do not give legal advice.\n\nWhat you are",
+ "cut": {
+  "tensors": 238,
+  "bytes": 8900957456,
+  "ngram_rows": 67072,
+  "ngram_width": 128,
+  "real_multipliers": true
+ },
+ "qsacheck": {
+  "ok": true,
+  "load_seconds": 52.9,
+  "nf4_expert_bytes": 1660944384,
+  "weights_on_gpu_gib": 3.825,
+  "ngram_table_device": [
+   "cpu"
+  ],
+  "tokens": 2048,
+  "hidden_rel_error": 0.0,
+  "logprob_max_abs": 0.0,
+  "top1_agreement": 1.0,
+  "peak_gib_transformers": 4.756,
+  "peak_gib_blocks": 4.558,
+  "wall_seconds": 343.3,
+  "args": [
+   "qsacheck",
+   "--example",
+   "0",
+   "--tokens",
+   "2048"
+  ]
+ },
+ "quant": {
+  "ok": true,
+  "load_seconds": 42.9,
+  "nf4_expert_bytes": 0,
+  "weights_on_gpu_gib": 8.274,
+  "ngram_table_device": [
+   "cpu"
+  ],
+  "tokens": 8192,
+  "moe_output_rel_error": [
+   0.03462,
+   0.12999,
+   0.14296,
+   0.19383
+  ],
+  "final_hidden_rel_error": 0.09364,
+  "kl_mean": 0.002622,
+  "kl_p99": 0.017496,
+  "top1_agreement": 0.8145,
+  "host_peak_mib": 10239,
+  "wall_seconds": 76.7,
+  "args": [
+   "quant",
+   "--example",
+   "0",
+   "--tokens",
+   "8192"
+  ]
+ },
+ "train_runs": [
+  {
+   "ok": false,
+   "error": "OutOfResources(69640, 65536, 'shared memory')",
+   "trace": "ist-packages/fla/ops/gated_delta_rule/chunk.py\", line 160, in backward\n    dq, dk, dv, db, dg, dh0, dA_log, ddt_bias = chunk_gated_delta_rule_bwd(\n                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        q=q,\n        ^^^^\n    ...<20 lines>...\n        h=h,\n        ^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/fla/ops/gated_delta_rule/chunk_bwd.py\", line 114, in chunk_gated_delta_rule_bwd\n    dq, dk, dv, db, dg = chunk_gated_delta_rule_bwd_wy_dqkg(\n                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        q=q,\n        ^^^^\n    ...<14 lines>...\n        chunk_indices=chunk_indices,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/torch/_dynamo/eval_frame.py\", line 1263, in _fn\n    return fn(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/fla/backends.py\", line 202, in wrapper\n    return default_function(*args, **kwargs)\n  File \"/usr/local/lib/python3.13/dist-packages/fla/ops/gated_delta_rule/chunk_bwd_wy.py\", line 373, in chunk_gated_delta_rule_bwd_wy_dqkg\n    chunk_gated_delta_rule_bwd_kernel_wy_dqkg[(NT, B * HV)](\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        q=q,\n        ^^^^\n    ...<24 lines>...\n        STATE_V_FIRST=state_v_first,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/usr/local/lib/python3.13/dist-packages/triton/runtime/jit.py\", line 370, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/triton/runtime/autotuner.py\", line 459, in run\n    return self.fn.run(*args, **kwargs)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/fla/ops/utils/cache.py\", line 378, in run\n    return super().run(*args, **kwargs)\n           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/triton/runtime/autotuner.py\", line 252, in run\n    ret = self.fn.run(\n        *args,\n        **kwargs,\n        **config.all_kwargs(),\n    )\n  File \"/usr/local/lib/python3.13/dist-packages/triton/runtime/jit.py\", line 743, in run\n    launch_metadata = kernel.launch_metadata(grid, stream, *bound_args.values())\n  File \"/usr/local/lib/python3.13/dist-packages/triton/compiler/compiler.py\", line 482, in launch_metadata\n    self._init_handles()\n    ~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.13/dist-packages/triton/compiler/compiler.py\", line 456, in _init_handles\n    raise_(OutOfResources(self.metadata.shared, max_shared, \"shared memory\"))\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/dist-packages/triton/compiler/compiler.py\", line 448, in raise_\n    raise err\ntriton.runtime.errors.OutOfResources: out of resource: shared memory, Required: 69640, Hardware limit: 65536. Reducing block sizes or `num_stages` may help.\n",
+   "peak_alloc_gib": 7.927,
+   "wall_seconds": 879.6,
+   "args": [
+    "train",
+    "--layers",
+    "4",
+    "--example",
+    "2",
+    "--mode",
+    "offload",
+    "--steps",
+    "2",
+    "--tokens",
+    "2048"
+   ]
+  }
+ ],
+ "hfref": {
+  "ok": true,
+  "written": "/kaggle/tmp/hfref.json",
+  "base_ids": [
+   607,
+   15202,
+   220,
+   4881,
+   107527,
+   206690,
+   123,
+   21557
+  ],
+  "lora_ids": [
+   607,
+   38715,
+   55247,
+   66469,
+   26615,
+   233326,
+   24650,
+   95881
+  ],
+  "wall_seconds": 329.9,
+  "args": [
+   "hfref",
+   "--ids",
+   "/kaggle/tmp/parity_ids.json",
+   "--lora",
+   "/kaggle/tmp/lora4",
+   "--out",
+   "/kaggle/tmp/hfref.json"
+  ]
+ },
+ "parity_targets": 25,
+ "build_tail": "-- OpenSSL found: 3.0.13\n-- Generating embedded license file for target: llama-app\n-- Configuring done (6.7s)\n-- Generating done (0.5s)\n-- Build files have been written to: /kaggle/tmp/llama.cpp/build\n[ 98%] Linking CXX shared library ../../bin/libllama-server-impl.so\n[ 98%] Built target llama-server-impl\n[ 98%] Building CXX object tools/server/CMakeFiles/llama-server.dir/main.cpp.o\n[100%] Linking CXX executable ../../bin/llama-server\n[100%] Built target llama-server\n",
+ "build": {
+  "ok": true,
+  "seconds": 2938
+ },
+ "convert_base": " [00:41<00:32, 212Mbyte/s]\nWriting:  62%|██████▏   | 11.0G/17.8G [00:48<00:59, 115Mbyte/s]\nWriting:  63%|██████▎   | 11.1G/17.8G [00:48<00:54, 123Mbyte/s]\nWriting:  69%|██████▊   | 12.2G/17.8G [00:49<00:22, 243Mbyte/s]\nWriting:  75%|███████▍  | 13.3G/17.8G [00:51<00:13, 328Mbyte/s]\nWriting:  81%|████████  | 14.4G/17.8G [00:52<00:08, 416Mbyte/s]\nWriting:  87%|████████▋ | 15.5G/17.8G [00:58<00:07, 303Mbyte/s]\nWriting:  87%|████████▋ | 15.5G/17.8G [01:10<00:07, 303Mbyte/s]\nWriting:  93%|█████████▎| 16.6G/17.8G [01:14<00:08, 138Mbyte/s]\nWriting:  99%|█████████▉| 17.7G/17.8G [01:16<00:00, 185Mbyte/s]\nWriting: 100%|█████████▉| 17.7G/17.8G [01:16<00:00, 189Mbyte/s]\nWriting: 100%|██████████| 17.8G/17.8G [01:16<00:00, 233Mbyte/s]\nINFO:hf-to-gguf:Model successfully exported to /kaggle/tmp/cut4.gguf\n",
+ "convert_lora": "   torch.float32 --> F32, shape = {2048, 16}\nINFO:hf-to-gguf:blk.3.attn_q.weight.lora_b,      torch.float32 --> F32, shape = {16, 8192}\nINFO:hf-to-gguf:blk.3.attn_v.weight.lora_a,      torch.float32 --> F32, shape = {2048, 16}\nINFO:hf-to-gguf:blk.3.attn_v.weight.lora_b,      torch.float32 --> F32, shape = {16, 512}\nINFO:hf-to-gguf:Set meta model\nINFO:hf-to-gguf:Set model parameters\nINFO:hf-to-gguf:Set model quantization version\nINFO:hf-to-gguf:Set model tokenizer\nINFO:gguf.gguf_writer:Writing the following files:\nINFO:gguf.gguf_writer:/kaggle/tmp/lora4-raw.gguf: n_tensors = 50, total_size = 7.7M\n\nWriting:   0%|          | 0.00/7.67M [00:00<?, ?byte/s]\nWriting: 100%|██████████| 7.67M/7.67M [00:00<00:00, 512Mbyte/s]\nINFO:lora-to-gguf:Model successfully exported to /kaggle/tmp/lora4-raw.gguf\n",
+ "merge_lora": {
+  "alpha": 32.0,
+  "merged_layers": 3,
+  "tensors_in": 50
+ },
+ "raw_lora_loads": false,
+ "raw_lora_error": "5.351.475 E llama_adapter_lora_init_from_file_ptr: failed to apply lora adapter: LoRA tensor 'blk.0.attn_gate.weight' does not exist in base model (hint: maybe wrong base model?)\n0.05.351.530 E cmn  common_init_: failed to load lora adapter '/kaggle/tmp/lora4-raw.gguf'\n0.05.351.537 E cmn  common_init_: failed to create context with model '/kaggle/tmp/cut4.gguf'\n0.05.351.543 E srv    load_model: failed to create_context with model '/kaggle/tmp/cut4.gguf'\n0.05.351.573 I srv    operator(): operator(): cleaning up before exit...\n0.05.352.092 E srv  server_run_i: exiting due to model loading error\n",
+ "parity": {
+  "base": {
+   "same_sequence": true,
+   "steps": [
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    }
+   ]
+  },
+  "lora": {
+   "same_sequence": true,
+   "steps": [
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    },
+    {
+     "same_token": true,
+     "common": 0,
+     "max_abs": -1
+    }
+   ]
+  },
+  "lora_effect": {
+   "common": 0
+  },
+  "hf_lora_changes_greedy": true
+ },
+ "prod_adapters": {
+  "zero": {
+   "merge": {
+    "alpha": 32.0,
+    "merged_layers": 30,
+    "tensors_in": 500
+   },
+   "bytes": 50166944
+  },
+  "small": {
+   "merge": {
+    "alpha": 32.0,
+    "merged_layers": 30,
+    "tensors_in": 500
+   },
+   "bytes": 50166944
+  }
+ },
+ "prod": {
+  "base": {
+   "text": "{\"blocks\":[{\"block_id\":\"B1\",\"kind\":\"short_answer\",\"claims\":[{\"claim_id\":\"C1\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\"}],\"text\":\"The punishment for qatl-i-amd is death as qisas, or death for imprisonment for life as ta'zir, or imprisonment of either description for up to twenty-five years, depending on the circumstances.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]}]},{\"block_id\":\"B2\",\"kind\":\"rule\",\"claims\":[{\"claim_id\":\"C2\",\"support\":[{\"handle\":\"E16\",\"role\":\"primary\",\"quote\":\"with the intention of causing death or with the intention of causing bodily injury to a person, by doing an act which in the ordinary course of nature is likely to cause death, or with the knowledge that his act is so imminently dangerous that it must in all probability cause death, causes the death of such person, is said to commit qatl-e-amd\"}],\"text\":\"A person commits qatl-i-amd by causing death with the intention of causing death or bodily injury by an act likely to cause death in the ordinary course of nature, or with knowledge that the act is so imminently dangerous that it must in all probability cause death.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]}]},{\"block_id\":\"B3\",\"kind\":\"rule\",\"claims\":[{\"claim_id\":\"C3\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with death as qisas\"}],\"text\":\"The offender shall be punished with death as qisas.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]},{\"claim_id\":\"C4\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with death for imprisonment for life as ta'zir having regard to the facts and circumstances of the case, if the proof in either of the forms specified in section 3",
+   "prompt_tokens": 18415,
+   "prefill_tps": 270.4019679800899,
+   "gen_tps": 40.87467711310043,
+   "gen_tokens": 400
+  },
+  "zero": {
+   "text": "{\"blocks\":[{\"block_id\":\"B1\",\"kind\":\"short_answer\",\"claims\":[{\"claim_id\":\"C1\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\"}],\"text\":\"The punishment for qatl-i-amd is death as qisas, or death for imprisonment for life as ta'zir, or imprisonment of either description for up to twenty-five years, depending on the circumstances.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]}]},{\"block_id\":\"B2\",\"kind\":\"rule\",\"claims\":[{\"claim_id\":\"C2\",\"support\":[{\"handle\":\"E16\",\"role\":\"primary\",\"quote\":\"with the intention of causing death or with the intention of causing bodily injury to a person, by doing an act which in the ordinary course of nature is likely to cause death, or with the knowledge that his act is so imminently dangerous that it must in all probability cause death, causes the death of such person, is said to commit qatl-e-amd\"}],\"text\":\"A person commits qatl-i-amd by causing death with the intention of causing death or bodily injury by an act likely to cause death in the ordinary course of nature, or with knowledge that the act is so imminently dangerous that it must in all probability cause death.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]}]},{\"block_id\":\"B3\",\"kind\":\"rule\",\"claims\":[{\"claim_id\":\"C3\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with death as qisas\"}],\"text\":\"The offender shall be punished with death as qisas.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]},{\"claim_id\":\"C4\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with death for imprisonment for life as ta'zir having regard to the facts and circumstances of the case, if the proof in either of the forms specified in section 3",
+   "prompt_tokens": 18415,
+   "prefill_tps": 248.33206551149576,
+   "gen_tps": 35.512321306938865,
+   "gen_tokens": 400
+  },
+  "small": {
+   "text": "{\"blocks\":[{\"block_id\":\"B1\",\"kind\":\"short_answer\",\"claims\":[{\"claim_id\":\"C1\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\"}],\"text\":\"The punishment for qatl-i-amd is death as qisas, death for imprisonment for life as ta'zir, or imprisonment up to twenty-five years, depending on the circumstances.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]}]},{\"block_id\":\"B2\",\"kind\":\"rule\",\"claims\":[{\"claim_id\":\"C2\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with death as qisas\"}],\"text\":\"The offender shall be punished with death as qisas.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]},{\"claim_id\":\"C3\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with death for imprisonment for life as ta'zir having regard to the facts and circumstances of the case, if the proof in either of the forms specified in section 304 is not available\"}],\"text\":\"The offender shall be punished with death for imprisonment for life as ta'zir if the proof in either of the forms specified in the provision it names is not available.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]},{\"claim_id\":\"C4\",\"support\":[{\"handle\":\"E17\",\"role\":\"primary\",\"quote\":\"punished with imprisonment of either description for a term which may extend to twenty-five years, where according to the Injunctions of Islam the punishment of qisas is not applicable\"}],\"text\":\"Where, according to the Injunctions of Islam, the punishment of qisas is not applicable, the offender shall be punished with imprisonment of either description for a term up to twenty-five years.\",\"epistemic\":\"source_stated\",\"risk_tags\":[\"liberty\"]}]},{\"block_id\":\"B3\",\"kind\":\"qualification\",\"claims\":[{\"claim_id",
+   "prompt_tokens": 18415,
+   "prefill_tps": 284.6084140602213,
+   "gen_tps": 35.1835749316235,
+   "gen_tokens": 400
+  }
+ },
+ "prod_zero_identical": true,
+ "prod_small_differs": true,
+ "env_end": {
+  "ram_mib": {
+   "total": 32098,
+   "available": 28586
+  },
+  "disk_free_gib": 2471.3
+ }
+}

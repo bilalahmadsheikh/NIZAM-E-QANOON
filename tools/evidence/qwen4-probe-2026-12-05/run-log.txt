@@ -1,0 +1,28 @@
+14:18:36 == stage env
+14:18:36 {'gpus': 'Tesla T4, 15360 MiB, 7.5\nTesla T4, 15360 MiB, 7.5', 'ram_mib': {'total': 32098, 'available': 30964}, 'cpus': 4, 'disk_free_gib': {'/kaggle/tmp': 2513.1, '/kaggle/working': 19.5}, 'python': '3.13.16', 'data_dir': '/kaggle/input/datasets/taimurkhan8124/nizam-qwen4probe-20261205'}
+14:18:36 == stage install
+14:19:09 litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.6.0 which is incompatible.
+datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.6.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+
+14:19:22 {'torch': '2.11.0+cu130', 'transformers': '5.26.0', 'peft': '0.22.0', 'bitsandbytes': '0.50.2', 'accelerate': '1.15.0', 'flash-linear-attention': '0.6.1', 'triton': '3.6.0', 'causal-conv1d': None, 'tiktoken': '0.14.0', 'cuda': '13.0'} bf16 True
+14:19:22 == stage skeleton
+14:19:54 params 55964637040 {'routed_experts': 32212254720, 'ngram_table': 20480458752, 'deltanet': 1011553920, 'embed': 508559360, 'lm_head': 508559360, 'vision': 446571248, 'hyper_connections': 343023616, 'sparse_attention': 285744640, 'shared_expert': 125911040, 'ple_other': 21028864, 'router': 20971520}
+14:19:54 lora targets 250 params r16 19169280
+14:19:54 == stage encoding
+14:20:01 [{'qid': 'tq-02871', 'prompt_tokens': 14230, 'answer_tokens': 507, 'full_equals_prompt_plus_answer': True, 'official_prompt_tokens': 14230, 'official_equals_compat': True, 'first_difference': None}, {'qid': 'lw-00021', 'prompt_tokens': 20595, 'answer_tokens': 744, 'full_equals_prompt_plus_answer': True, 'official_prompt_tokens': 20595, 'official_equals_compat': True, 'first_difference': None}, {'qid': 'tq-02771', 'prompt_tokens': 27804, 'answer_tokens': 1469, 'full_equals_prompt_plus_answer': True, 'official_prompt_tokens': 27804, 'official_equals_compat': True, 'first_difference': None}]
+14:20:01 == stage cut
+14:21:53 shards downloaded 2492 GiB free
+14:22:55 {'tensors': 238, 'bytes': 8900957456, 'ngram_rows': 67072, 'ngram_width': 128, 'real_multipliers': True}
+14:22:55 == stage qsacheck
+14:28:38 worker ('qsacheck', '--example', 0, '--tokens', 2048) -> {'ok': True, 'error': None, 'steps': None, 'weights_on_gpu_gib': 3.825, 'kl_mean': None}
+14:28:38 == stage quant
+14:29:55 worker ('quant', '--example', 0, '--tokens', 8192) -> {'ok': True, 'error': None, 'steps': None, 'weights_on_gpu_gib': 8.274, 'kl_mean': 0.002622}
+14:29:55 == stage train
+14:44:35 worker ('train', '--layers', 4, '--example', 2, '--mode', 'offload', '--steps', 2, '--tokens', 2048) -> {'ok': False, 'error': "OutOfResources(69640, 65536, 'shared memory')", 'steps': None, 'weights_on_gpu_gib': None, 'kl_mean': None}
+14:44:35 == stage parity
+14:50:04 worker ('hfref', '--ids', '/kaggle/tmp/parity_ids.json', '--lora', '/kaggle/tmp/lora4', '--out', '/kaggle/tmp/hfref.json') -> {'ok': True, 'error': None, 'steps': None, 'weights_on_gpu_gib': None, 'kl_mean': None}
+15:11:04 {'base': {'same_sequence': True, 'steps': [{'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}]}, 'lora': {'same_sequence': True, 'steps': [{'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}, {'same_token': True, 'common': 0, 'max_abs': -1}]}, 'lora_effect': {'common': 0}, 'hf_lora_changes_greedy': True}
+15:11:05 == stage prod
+15:21:12 {'base': {'prompt_tokens': 18415, 'prefill_tps': 270.4019679800899, 'gen_tps': 40.87467711310043, 'gen_tokens': 400}, 'zero': {'prompt_tokens': 18415, 'prefill_tps': 248.33206551149576, 'gen_tps': 35.512321306938865, 'gen_tokens': 400}, 'small': {'prompt_tokens': 18415, 'prefill_tps': 284.6084140602213, 'gen_tps': 35.1835749316235, 'gen_tokens': 400}}
+15:21:12 PROBE-DONE

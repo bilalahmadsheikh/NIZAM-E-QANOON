@@ -1172,6 +1172,31 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-272 · 2026-12-05 · Qwen4 Kaggle probe: block attention exact, the adapter serves as trained, training needs a GPU with more shared memory than a T4
+Area: L4 fine-tuning (D-268, D-270, D-271) · Status: decided (measured); training measurements move to Colab
+- **Read in the code first:** transformers 5.26 quantizes only `nn.Linear` in 4-bit, so Qwen4's 3-D experts would
+  stay 16-bit (64 GB). The probe uses its own NF4 expert module (bitsandbytes NF4, dequantized in forward and
+  backward). Transformers' sparse attention builds a dense n×n mask, which on a T4 needed 12.95 / 27.1 / 51.1 GB at
+  the median, p90 and longest example (probe 1). Replaced by `qsa_blocks`, the same selection computed 1,024 queries
+  at a time. llama.cpp merges DeltaNet's qkv and z projections into one tensor (`attn_qkv_gate`), so a PEFT adapter
+  is refused unmerged. `merge_lora` stacks A on the rank and puts B block-diagonal, scaled ×2 (llama's per-tensor
+  alpha/rank).
+- **Measured (probe 2, Kaggle 2× T4, 67 min; `tools/evidence/qwen4-probe-2026-12-05/`):**
+  - Block attention on the 4 real layers: error 0.0, top-1 1.000 (CPU test with a budget of 8: logits error 0.0,
+    gradient 2.5e-7).
+  - NF4 experts: KL .0026 mean, .0175 p99 (4-layer copy, so top-1 .815 on a flat distribution says little).
+  - The f32 GGUF of the 4-layer copy with our merged adapter gives HF fp32's greedy tokens 8 of 8, without and with
+    the LoRA.
+  - The full-size adapter (500 tensors, 50 MB) loads on the served Q4_K_M. At zero it gives identical text; it costs
+    ~13% of generation speed (40.9 → 35.5 tokens/s), with no prefill cost.
+  - The compat template equals the official encoder on 3 of 3 examples.
+  - **Training not measured:** fla 0.6.1's DeltaNet backward needs 69,640 bytes of shared memory per block in bf16
+    and fp16; a T4 has 65,536.
+- **Decided:** the serving path (convert, `merge_lora`, `--lora` on Q4_K_M) is settled. The training ladder, seconds
+  per step and system RAM are measured on Colab. Its first cell reads the GPU's shared memory per block.
+  The parity log-probability comparison compared nothing (JSON string keys); fixed.
+- **Recorded in:** docs/FINETUNE-QWEN4.md §7a–7c; tools/kaggle/qwen4_probe_kernel.py, qwen4_probe_worker.py.
+
 ### D-271 · 2026-12-05 · How Qwen4 would be fine-tuned on Colab Pro: 4-bit experts, attention + shared-expert LoRA, offload to RAM (proposed)
 Area: L4 fine-tuning design (D-268, D-270; FINETUNE-PLAN) · Status: proposed, until the Colab probe measures it
 - **Read from Qwen4's own files (5 Dec, rev `849378c`):** 56.82B parameters. 32.2B of the "35B" are 10,240 routed

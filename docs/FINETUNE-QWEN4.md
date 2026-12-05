@@ -179,6 +179,92 @@ A Colab notebook that runs start to finish with no input:
 
 Its output fixes the GPU (A100 or L4), the precision, the offload plan and the exact cost of a pass. It also confirms the adapter can be served.
 
+### 7a. Settled by reading the code, before any run (5 Dec, D-272)
+
+Read from transformers v5.26.0 (`modeling_qwen4_moe.py`, `integrations/bitsandbytes.py`,
+`quantizers/quantizer_bnb_4bit.py`, `conversion_mapping.py`), llama.cpp `8b8de44` (`conversion/qwen4exp.py`,
+`conversion/qwen.py`, `convert_lora_to_gguf.py`, `src/llama-adapter.cpp`, `src/models/qwen4exp.cpp`) and the header
+of the GGUF we serve (`ggml-org/Qwen4-35B-A3B-GGUF@06c1bf2`):
+
+1. **transformers' 4-bit loading does not quantise the experts.** They are two 3D `nn.Parameter`s per layer
+   (`experts.gate_up_proj` [256, 1024, 2048], `experts.down_proj` [256, 2048, 512]). The bitsandbytes quantizer
+   quantises `nn.Linear` only (`param_needs_quantization` asks for `bnb.nn.Linear4bit`). So "load in 4-bit" leaves
+   32.2B parameters in 16 bit (64 GB). §4's 4-bit experts therefore need our own module: each expert quantised to NF4
+   by bitsandbytes and dequantised only for the experts a step uses, again in the backward pass
+   (`NF4Experts`, `tools/kaggle/qwen4_probe_worker.py`). Whether Unsloth does this for Qwen4 is unknown. The probe
+   tries it last.
+2. **The n-gram table is kept off the GPU by transformers itself** (`_no_placement_params`; its lookup runs where the
+   table lives). §5's "table in RAM" needs no code. The checkpoint stores it as 128 parts joined at load
+   (`split_ngram_parts`). `ple_layer_ids` is 1-based: the table belongs to layer index 1.
+3. **A LoRA on DeltaNet's input projections cannot be served as converted.** The served GGUF stores `in_proj_qkv`
+   and `in_proj_z` as one merged tensor, `attn_qkv_gate` [2048 → 12,288], and `in_proj_b`/`in_proj_a` as
+   `ssm_beta_alpha`. The converter deliberately does not merge LoRA tensors (`hasattr(data, "get_lora_A_B")`).
+   llama.cpp refuses an adapter tensor with no same-named base tensor ("does not exist in base model").
+   - **The fix is exact.** Stack the two A matrices on the rank and put the two B matrices on the block diagonal. The
+     product is the same update for both halves.
+   - **The rank doubles.** llama.cpp scales by alpha / rank per tensor, so B is doubled.
+   - The probe proves this numerically (`merge_lora` in `tools/kaggle/qwen4_probe_kernel.py`).
+   - `in_proj_b`/`in_proj_a` are not targeted.
+4. **MTP:** a checkpoint without MTP weights converts with `--no-mtp`. The adapter converter reads only the base's
+   config, so a full-size adapter converts with `--base-model-id` and no weights downloaded.
+
+5. **Measured by probe run 1 (Kaggle 2× T4, 5 Dec, `nizam-embed-run-qwen4probe1`):**
+   - **transformers' sparse attention is dense.**
+     - The indexer's top-k picks become a full n × n mask, built through an n × n int32 tensor. Attention then
+       runs on all n × n scores: 12.95 GB at 14.7k tokens, 27.1 GB at 21.3k and 51.1 GB at 29.3k. It grows with the
+       square of the length, although each query reads about 2,048 keys.
+     - Every training run and the 4-bit check ran out of memory there. Colab would have hit the same wall.
+     - **The fix:** `qsa_blocks` in the worker. It uses the same picks and computes 1,024 queries at a time,
+       recomputing them in the backward pass. The indexer's scores are computed in blocks without autograd (they
+       only choose indices).
+     - **Checked on CPU against transformers' own code** (tiny random Qwen4, 200 tokens, budget 16): identical
+       logits, layer-3 gradients within 2.5e-7, 14 block calls (7 forward, 7 recomputed). A control with a
+       different budget differs by 23%.
+   - **The fla DeltaNet backward kernel does not fit a T4 in fp16.** It needs 69.6 KB of shared memory; the T4
+     has 64 KB. The A100 and L4 have more. bf16 on the T4 is untested (it never reached a backward pass).
+   - **The real token counts at the median, p90 and longest example:** 14,737 / 21,339 / 29,273, of which 507 /
+     744 / 1,469 are answer tokens.
+   - **LoRA plan:** 250 target modules, 19.2M parameters at r 16.
+   - **Conversion works:** `convert_lora_to_gguf` converts Qwen4 adapters, at 4 layers and at full size
+     (50 MB, f16). The merge joined all 30 DeltaNet layers.
+   - **A bug in the probe:** its parity and serving stages could not start llama-server. The kernel's own process
+     held GPU memory the server needed (14.5 of the T4's 14.9 GB on card 0). Every GPU step now runs in its own
+     process.
+
+### 7b. The Kaggle probe first (owner, 5 Dec: "test these on kaggle first intelligently then move to colab with all the ans")
+
+Free 2× T4 cannot hold the whole model. The probe therefore tests the parts that decide the Colab run, and each answer
+transfers:
+
+| Question | How the probe answers it on a T4 | What carries to Colab |
+|---|---|---|
+| Do NF4 experts train, and how much do they move the model? | layers 0–3 with their real weights (shards 11–13, 31–33); MoE output and final hidden state relative error, KL, bf16 against NF4 | the expert module and its error |
+| Memory at full length | LoRA training of the 4 real layers at the median, p90 and longest example (51k, 76k, 101k characters), checkpoints on the GPU against offloaded to RAM; 2-layer runs give the per-layer slope | peak = fixed + 40 × per-layer, read off the measurements |
+| Does the loss fall; is fp16 finite; do resumed runs continue? | 6 steps; 3 in fp16; 3 + save + 3 in a fresh process | the training loop and checkpoint format |
+| Does every LoRA module get a gradient through the checkpoint? | count of LoRA B matrices with a gradient after step 1 | the checkpoint setting |
+| Is the adapter served correctly? | the 4-layer copy converted by llama.cpp's own script (f32) against HF in fp32, without and with a LoRA. The LoRA's effect on the log-probabilities must agree | the conversion + merge pipeline, unchanged |
+| Does a full-size adapter load into the served Q4_K_M, and what does it cost? | zero adapter (must equal no adapter) and a small random one, on a policy /8 question; prefill and generation speed | the serving command |
+| Which tokens does llama.cpp see? | the compat Jinja template against the official encoder on the 3 examples | training uses the template the server renders |
+
+What a T4 cannot answer, and Colab's first cell reads:
+- seconds per step on the A100 or L4 (the T4 is slower and lacks bf16 tensor cores);
+- Colab's system RAM (the 41 GB table plus offloaded checkpoints).
+
+### 7c. What probe 2 measured (Kaggle 2× T4, 5 Dec, 67 minutes; `probe.json` in `tools/evidence/qwen4-probe-2026-12-05/`)
+
+| Question | Measured | Reading |
+|---|---|---|
+| Block attention on the real layers | 4 real layers, 2,048 tokens: hidden-state relative error 0.0, log-probability difference 0.0, top-1 1.000; peak 4.76 GiB (transformers) vs 4.56 GiB (blocks) | Same output. At 2,048 tokens the selection keeps every key (budget 2,048), so this run proves the block mechanics. The CPU test (budget 8) proved the selection |
+| NF4 experts | 8,192 tokens: MoE output relative error per layer .035, .130, .143, .194; final hidden .094; KL mean .0026, p99 .0175; top-1 .815 | KL is small. The 4-layer copy has a random n-gram table and no later layers, so its distribution is flat and top-1 is fragile. The effect on answers is read from the tuned adapter's answers, not from here |
+| Training (memory, loss, resume, gradients) | **not measured.** The DeltaNet backward (fla 0.6.1 `chunk_gated_delta_rule_bwd_wy_dqkg`) needs 69,640 bytes of shared memory per block in bf16 too; a T4 has 65,536 | A T4 cannot train Qwen4 with fla. The training rows move to Colab; its first cell reads the GPU's shared memory per block before anything loads |
+| Adapter served the same as trained | 4-layer copy, fp32: llama.cpp (f32 GGUF + our merged adapter) gives HF's greedy sequence exactly, 8 of 8 tokens, without and with the LoRA; the LoRA changes HF's sequence from step 2, and llama.cpp follows it | Conversion and `merge_lora` are right. The unmerged adapter is refused, as read in the code (`blk.0.attn_gate.weight` not in base). The log-probability comparison compared nothing (JSON string keys against int keys); fixed in the kernel |
+| Full-size adapter on the served Q4_K_M | 500 tensors, 30 merged layers, 50 MB. Zero adapter: identical text to no adapter. Small random one: different text. One policy /8 question (18,415 prompt tokens): prefill 270 / 248 / 285 tokens/s, generation 40.9 → 35.5 / 35.2 tokens/s | The adapter loads and is exact at zero. It costs about 13% of generation speed and nothing measurable in prefill (T4, n-gram table in RAM) |
+| Tokens | compat template = official encoder on 3 of 3 examples (14,230 / 20,595 / 27,804 prompt tokens) | Training uses the template the server renders |
+
+Left for Colab's first run, in this order: the training ladder (2k → 29,273 tokens) on the 4 real layers, then the
+40-layer load, seconds per step and system RAM. The fla kernel needs a GPU with more than 68 KB of shared memory
+per block.
+
 ## 8. Risks
 
 | Risk | If it happens |
