@@ -1172,6 +1172,36 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-283 · 2026-12-06 · The served GPU path end to end with Qwen4 writing: 31 of 38 verified, about 58 s an answer on T4s
+Area: L3+L4 served path (D-239, D-278) · Status: measured
+- **Run (`e2e39q4`, rerun for D-278):** the 39 comparison questions, from fresh inputs.
+  - 8B question vectors made on Kaggle; the space check against the corpus encoding gave min cosine 1.000.
+  - 8B reranker (NF4) scores for 1,900 passages.
+  - The real `retrieve()` replaying both models, then Qwen4-35B-A3B writing on 2× T4 under policy /8, graded by
+    the production checks.
+  - The earlier attempt replayed stale scores: 15 questions fell to `unreranked` and abstained. They were not
+    scored. The export now sends the glossed dense texts too (`e063afa`).
+- **Search:** 38 of 39 passed the GPU gate. smoke-04 (minimum marriage age in Sindh) abstained,
+  INSUFFICIENT_EVIDENCE. Median packet 27.5 items, 6.5 laws, 55,000 characters. Overlap with the CPU packet: Jaccard
+  .23.
+- **Writer, same 38 questions:**
+  - GPU packets: **31 verified, 30 clean**, 200 of 201 claims rendered. Refusals: 5 quoted words not found in the
+    item, 2 incomplete (one undisclosed "notwithstanding" conflict, one with no verified rule).
+  - CPU packets (`qwen4p8`): 33 verified, 33 clean.
+  - Qwen3.8-27B's run on 1 Dec (`e2e39`: older policy, corpus and scores, so not like for like): 36 of 39 on GPU
+    packets.
+- **Time per stage (Kaggle T4, a stand-in for the serving GPU):**
+  - question encoder 90 ms;
+  - database stages, gate and assembly 2.1 s p50 (4.3 s p95, this host);
+  - 8B reranker 15.0 s per 50 passages;
+  - Qwen4 writing 40.4 s p50 (68 s p95);
+  - checks about 1–2 s.
+  - **About 58 s an answer at the median.**
+- **Read:** Qwen4's misses on the served path are the failure the fine-tune targets: 5 of 7 are a quote that is not
+  the item's words. On the larger GPU packets it misses 2 more than on CPU packets. No search or check change
+  follows from this run.
+- **Recorded in:** this entry; `evals/results/e2e-gpu-qwen4-2026-12-06-{report,compare}.json`.
+
 ### D-282 · 2026-12-06 · The "applies" check: a judgment claim stands only if the judgment reads a provision the answer's rule claims cite
 Area: L4 verification (ANSWER-COMPOSITION stage 6, check 3; D-276, D-280) · Status: built
 - **Rule:** a claim citing a judgment paragraph is rejected (`T1_APPLIES`) unless that judgment cites, by its resolved

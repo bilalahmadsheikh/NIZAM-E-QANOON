@@ -1,0 +1,181 @@
+{
+ "policy_note": "both arms answered under the same prompt policy; only the search that built the packet differs",
+ "search": {
+  "questions": 39,
+  "outcomes": {
+   "ABSTAIN": 1,
+   "PASS": 38
+  },
+  "abstained": [
+   {
+    "request_id": "smoke-04",
+    "code": "INSUFFICIENT_EVIDENCE"
+   }
+  ],
+  "packet_items_median": 27.5,
+  "laws_median": 6.5,
+  "cpu_overlap_jaccard_median": 0.23049999999999998
+ },
+ "accuracy_same_questions": {
+  "gpu_packets": {
+   "n": 38,
+   "verified": 31,
+   "clean": 30,
+   "refusals": {
+    "ANSWER_INCOMPLETE_AFTER_VERIFICATION": 2,
+    "T0 SUPPORT_INVALID": 5
+   },
+   "claims_rendered": "200/201"
+  },
+  "cpu_packets": {
+   "n": 38,
+   "verified": 33,
+   "clean": 33,
+   "refusals": {
+    "T0 SUPPORT_INVALID": 4,
+    "ANSWER_INCOMPLETE_AFTER_VERIFICATION": 1
+   },
+   "claims_rendered": "214/216"
+  }
+ },
+ "accuracy_gpu_all_answered": {
+  "n": 38,
+  "verified": 31,
+  "clean": 30
+ },
+ "moved": [
+  {
+   "request_id": "smoke-07",
+   "cpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu": [
+    "ANSWER_INCOMPLETE_AFTER_VERIFICATION",
+    false
+   ],
+   "gpu_reason": "the cited units E17 and E13 conflict (notwithstanding) and no verified conflict block discloses it"
+  },
+  {
+   "request_id": "tq-00001",
+   "cpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu": [
+    "VERIFIED",
+    false
+   ],
+   "gpu_reason": ""
+  },
+  {
+   "request_id": "tq-00003",
+   "cpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu": [
+    "T0 SUPPORT_INVALID",
+    false
+   ],
+   "gpu_reason": "C4: the quoted words are not in E3; C4: a rule claim must first quote the words it rests on"
+  },
+  {
+   "request_id": "tq-00012",
+   "cpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu": [
+    "T0 SUPPORT_INVALID",
+    false
+   ],
+   "gpu_reason": "C5: the quoted words are not in E14; C5: a rule claim must first quote the words it rests on"
+  },
+  {
+   "request_id": "tq-00015",
+   "cpu": [
+    "T0 SUPPORT_INVALID",
+    false
+   ],
+   "gpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu_reason": ""
+  },
+  {
+   "request_id": "tq-00057",
+   "cpu": [
+    "ANSWER_INCOMPLETE_AFTER_VERIFICATION",
+    false
+   ],
+   "gpu": [
+    "T0 SUPPORT_INVALID",
+    false
+   ],
+   "gpu_reason": "C6: the quoted words are not in E32"
+  },
+  {
+   "request_id": "tq-00200",
+   "cpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu": [
+    "ANSWER_INCOMPLETE_AFTER_VERIFICATION",
+    false
+   ],
+   "gpu_reason": "no verified rule claim"
+  },
+  {
+   "request_id": "tq-00278",
+   "cpu": [
+    "T0 SUPPORT_INVALID",
+    false
+   ],
+   "gpu": [
+    "VERIFIED",
+    true
+   ],
+   "gpu_reason": ""
+  }
+ ],
+ "time": {
+  "local_retrieve_wall_ms": {
+   "p50": 2083,
+   "p95": 4340,
+   "note": "this host: database stages, gate, assembly; the 8B models replayed"
+  },
+  "encoder_t4": {
+   "gpu": "Tesla T4",
+   "n": 41,
+   "p50_ms": 89.6,
+   "p95_ms": 91.3,
+   "max_ms": 93.4,
+   "note": "batch 1, fp16, token table looked up on the CPU; includes tokenisation and the copy back"
+  },
+  "reranker_t4": {
+   "n": 20,
+   "p50_ms_50": 15032.8,
+   "p95_ms_50": 15756.0,
+   "p50_ms_10": 2862.4,
+   "p95_ms_10": 4383.7,
+   "tokens_per_batch": 16384,
+   "note": "one question's passages micro-batched by the scoring token budget, fp16, Kaggle T4 (proxy)"
+  },
+  "writer_t4_seconds": {
+   "p50": 40.4,
+   "p95": 68.4,
+   "max": 73.5
+  }
+ },
+ "space": {
+  "prompt_chars_median": 54954.0,
+  "prompt_chars_max": 85698,
+  "writer_gpu_mib_max": 0,
+  "gpu_mib_total": 15360,
+  "reranker_run": {},
+  "answer_tokens_median": null
+ }
+}
