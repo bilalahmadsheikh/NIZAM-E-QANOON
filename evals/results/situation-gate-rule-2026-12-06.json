@@ -1,0 +1,32 @@
+{
+ "name": "situation gate rule (D-276, D-277), fixed before any label was read",
+ "written": "2026-12-06T02:35+05:00",
+ "profile": "gpu",
+ "positive": "label == same_situation (the writer Qwen4-35B-A3B's reading of the pair, provisional)",
+ "labels_used_only_if": "the writer's labels agree with the author's blind 40 (evals/../situation-dev/blind40-labels-author.json) on same_situation versus not in at least 0.80 of the pairs",
+ "data": "golden DEV law questions only (split-v1); test is scored once, after the calibration is frozen",
+ "unit": "a (question, judgment) pair among the question's first 5 judgments in the 8B precedent search",
+ "model": "ridge logistic regression (evals/gate_fit.py fit, lambda 1.0), features standardised inside",
+ "out_of_fold": "leave one golden FAMILY out (a family's paraphrases never straddle train and held-out)",
+ "candidate_feature_sets": {
+  "A": ["rr_para"],
+  "B": ["rr_para", "rr_facts"],
+  "C": ["rr_para", "rr_facts", "cites_law"],
+  "D": ["rr_para", "rr_facts", "cites_law", "dense_para", "dense_facts"],
+  "E": ["rr_para", "rr_facts", "cites_law", "dense_para", "dense_facts", "binding", "rank"]
+ },
+ "feature_definitions": {
+  "rr_para": "Qwen3-Reranker-8B score (logit yes - no) of (question, matched paragraph), instruction: judgments deciding a similar situation under the same law",
+  "rr_facts": "the same, max over the judgment's opening paragraphs (D-280's facts items)",
+  "cites_law": "1 if the judgment cites a unit among the question's first 10 units in the statutes' 8B space",
+  "dense_para": "4096 - Hamming distance, question vs the matched paragraph's best chunk (8B sign bits)",
+  "dense_facts": "the same, vs the opening paragraphs' best chunk",
+  "binding": "1 if the judgment binds the asker's forum by the recorded rules",
+  "rank": "the judgment's rank in precedent search (1-5)"
+ },
+ "target_answered_precision": 0.90,
+ "min_pass": 5,
+ "selection": "the set with the highest out-of-fold share of positives passed at answered precision >= 0.90 (tau chosen out of fold as gate_fit.choose_tau); a tie within 0.005 goes to the smaller set",
+ "fails_if": "no set reaches 0.90 with at least 5 passes: then law answers carry no judgment and say so (D-276), and more labelled pairs are gathered",
+ "reported": ["agreement with the author's blind 40", "ceiling: dev questions with at least one same_situation pair in the first 5", "questions with at least one pair passing", "answered precision and Wilson interval", "Supreme Court share of passes (shown in service, never trained on)"]
+}
