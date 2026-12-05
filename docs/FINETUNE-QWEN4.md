@@ -268,6 +268,8 @@ What a T4 cannot answer, and Colab's first cell reads:
 the packet, the `interpretation` block) is built and its training questions generated first; then one fine-tune runs
 on statute and precedent examples together. The statute answers (`full1q4`, D-273/D-274) are generated meanwhile:
 judgment-only instructions are compiled only into packets holding a judgment, so statute prompts stay as under /8.
+Then (owner, D-279) the judgment-summary task is built end to end, and the one fine-tune trains all three tasks:
+statute answers, precedent answers, judgment summaries (no Supreme Court text in any training set).
 
 Left for Colab's first run, in this order: the training ladder (2k → 29,273 tokens) on the 4 real layers, then the
 40-layer load, seconds per step and system RAM. The fla kernel needs a GPU with more than 68 KB of shared memory

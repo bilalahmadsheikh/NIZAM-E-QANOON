@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-279 · 2026-12-06 · Owner: a judgment-summary task, built end to end after precedent answers; the one fine-tune covers it
+Area: L4/L5 tasks and build order (D-275, D-276, D-278; contracts.py's planned `judgment_summary`) · Status: standing
+- **Owner (6 Dec):** "yes add it after precedent answers bulid it fully end to end and u can use any or tools not
+  just the writer if needed also fine tuning should consider it as task so finetuning is done keeping it in mind".
+- **Order:**
+  1. precedent answers: the situation gate (D-276/D-277), P2 combined packets, P3 training answers;
+  2. **the judgment summary, end to end:**
+     - the task contract;
+     - a judgment-only prompt section;
+     - the packet of a released judgment: its paragraphs as shown, withheld names replaced (D-131);
+     - the checks: quotes located; T1 against the paragraphs; "held" only for the operative part, "observed"
+       otherwise;
+     - rendering from records: court, bench, date, case key, the statutes the linker resolved, authority for a
+       forum, verified later history;
+     - long judgments: section by section, or a larger slot, measured;
+     - an L6 route and the app's view;
+     - a test set read by people;
+  3. **one fine-tune, last,** on every task the writer performs: statute answers, precedent answers, judgment
+     summaries.
+  The fine-tune's data, families and held-out split are planned with all three in view (FINETUNE-PLAN,
+  FINETUNE-QWEN4).
+- **Tools:** any tool may serve a step where it measures better than the writer (the 8B reranker or chooser, the
+  linker, the database, a deterministic extractor), each recorded with its measurement. The writer still holds no
+  tools on the answer path (D-187): the orchestrator calls them and hands it one sealed packet.
+- **Rules carried over:**
+  - Supreme Court text may be summarised in service but never enters a training set (ai-train=no). Its summaries
+    are not training examples.
+  - An uploaded document that is not in the corpus is untrusted and has no records to render from. It gets a
+    separate, labelled mode, not this task.
+- **Recorded in:** this entry; docs/FINETUNE-QWEN4.md (order).
+
 ### D-278 · 2026-12-06 · Owner: Qwen4-35B-A3B replaces Qwen3.8-27B as the writer, for everything, now
 Area: L4 writer and every job that runs it (supersedes D-201's writer choice, D-222 C6, D-267, D-269's "ours stays"; D-268's condition) · Status: owner decision
 - **Owner (6 Dec):** "as of now it is offically replaced we will use qwen4 for everything replace in docs replace
