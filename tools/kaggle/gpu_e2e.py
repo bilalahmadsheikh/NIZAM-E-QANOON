@@ -74,8 +74,16 @@ def cmd_questions(a) -> int:
     (a.out / "config.json").write_text(json.dumps(dict(src=str(a.src), built=date.today().isoformat())))
     k = a.out / "q-kaggle"
     k.mkdir(exist_ok=True)
-    (k / "questions.json").write_text(json.dumps(list(dict.fromkeys(it["question"] for it in items)),
-                                                 ensure_ascii=False), encoding="utf-8")
+    # the dense generator embeds dense_text(spec), not the raw question: the query's own glosses (a lay word's statute
+    # word, D-189; place and concept glosses) are part of it. Encoding only the raw text left glossed questions without
+    # a vector on replay, and they fell back to lexical (D-278's rerun). Both are encoded, so either can be replayed.
+    import nizam.retrieval.rerank as RR
+    from nizam.retrieval.candidates import dense_text
+    from nizam.retrieval.query import parse
+    texts = []
+    for it in items:
+        texts += [it["question"], " ".join(dense_text(parse(it["question"]), windows=RR.SLATE_WINDOWS["gpu"]).split())]
+    (k / "questions.json").write_text(json.dumps(list(dict.fromkeys(texts)), ensure_ascii=False), encoding="utf-8")
     shutil.copy(DEV_CHECK, k / "dev.json")
     print(json.dumps(dict(questions=len(items), kaggle=str(k))))
     return 0
