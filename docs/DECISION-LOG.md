@@ -1172,6 +1172,33 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-268 · 2026-12-05 · Owner: improve Qwen4-35B-A3B to be the writer; batches after 12 paused; the 39 prompts are no longer an exam
+Area: L4 writer choice and training data (supersedes D-267's "Qwen3.8-27B stays" as the target of fine-tuning; D-187, FINETUNE-PLAN) · Status: standing, adoption conditional
+- **Owner (5 Dec, 16:35):** make Qwen4-35B-A3B the writer by improving it, and pause the batches started recently.
+- **Done:** the scheduler is stopped; batch 13 (account 7, started 10:40, about 6 h in) was cancelled, nothing fetched;
+  batches 14–19 are not pushed. Batches 07–12 (started 06:25–06:38) ran on, because they were minutes from their end;
+  batch 10 had already landed at 16:18. Their Qwen3.8-27B answers stay training data: checked answers from the
+  stronger model teach the smaller one.
+- **Qwen4's 8 failures on the 39 are all rule-following, none is law:** 5 claims name a unit or a law's year in their
+  text ("Section 1", "section 2", "Part II", "Ordinance, 1971"); 1 support quote under 3 words; 2 answers whose
+  short-answer claim failed (one by CITATION_DRIFT). These are what grounded fine-tuning fixes best.
+- **The 39 prompts are no longer an exam for a tuned model:** 28 of their 39 questions (every `tq-` one) are in the
+  full-run training prompts (`full1`, 6,389). A tuned writer is judged as FINETUNE-PLAN §0.5 says: held-out laws,
+  golden dev, golden test once; of the 39, only 11 stay unseen (the 9 smoke prompts, `tq-00008`, `tq-00016`).
+- **The path, in order, each step measured before the next:**
+  1. The rest of the training answers (chunks 13–19 and the 36-prompt top-up) are written by Qwen4 itself: its clean
+     replies become examples and its failures become preference pairs against a clean reply, so the pairs aim at its
+     own mistakes; at about 2.5× the speed. Needs the generation kernel to take the Qwen4 config (D-267's split GGUF).
+  2. A memory probe before any rental: bf16 LoRA on Qwen4 at our full lengths (training examples median about 53,000
+     characters, p90 78,000, max 104,000; owner: no trimming). The only published recipe (Unsloth) trains attention
+     only at 1,024 tokens and gives no memory figure for this model.
+  3. bf16 LoRA (not on Kaggle T4s: no bf16), then merged, converted to GGUF (llama.cpp `8b8de44` reads `qwen4exp`;
+     a merged checkpoint's conversion is unproven), Q4_K_M, graded tuned 4-bit against base 4-bit.
+  4. **Adopted only if** the tuned Qwen4 verifies more than Qwen3.8-27B on the held-out sets with no failure class
+     worse (FINETUNE-PLAN §0.5). Until then Qwen3.8-27B stays the served writer.
+- **Not promised:** 39 of 39. Our own writer verifies 35; the target is to beat it on unseen questions.
+- **Recorded in:** this entry; FINETUNE-PLAN gets an addendum when the memory probe settles feasibility.
+
 ### D-267 · 2026-12-05 · Qwen4-35B-A3B on our 39 prompts: 31 verified against our writer's 35, 2.5× faster; the writer stays
 Area: L4 writer choice (D-187, D-201, D-222 C6; owner asked for the bake-off, 5 Dec; owner delegates to the recommended option) · Status: standing
 - **What:** Qwen4-35B-A3B (released 4 Dec 2026, Apache-2.0; mixture of experts, about 3B active of 35B, plus a 20B
