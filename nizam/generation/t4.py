@@ -79,10 +79,37 @@ def register(rendered: RenderedDraft) -> RenderedDraft:
         else:
             verdicts.append((c.claim_id, "T4", "pass", None))
             claims.append(c)
+    out = replace(rendered, claims=tuple(claims), verdicts=tuple(verdicts))
+    # a judgment summary's own claim rule (D-289), here so its verdicts are in the record with the others (INV-3)
+    from nizam.generation.contracts import SUMMARY_QUOTE_REQUIRED
+    if any(c.block_kind in SUMMARY_QUOTE_REQUIRED for c in out.claims):
+        out = summary_rules(out)
+    return out
+
+
+SUMMARY_REQUIRED_BLOCKS = ("case_facts", "holding")            # D-289: a summary states what happened and the decision
+_HELD = re.compile(r"\b(?:held|holds|holding that)\b", re.I)
+
+
+def summary_rules(rendered: RenderedDraft) -> RenderedDraft:
+    """judgment summaries (D-289): "held" belongs to the court's decision; a claim saying it outside the holding block
+    turns a remark or an argument into the decision, and is rejected (T4_HELD_OUTSIDE_HOLDING)"""
+    claims, verdicts = [], list(rendered.verdicts)
+    for c in rendered.claims:
+        if c.status == "rendered" and c.block_kind != "holding" and _HELD.search(c.text):
+            why = f"T4_HELD_OUTSIDE_HOLDING: {c.block_kind} claim says {_HELD.search(c.text).group(0)!r}"
+            verdicts.append((c.claim_id, "T4", "reject", why))
+            claims.append(replace(c, status="rejected", reason=why, quotes=()))
+        else:
+            claims.append(c)
     return replace(rendered, claims=tuple(claims), verdicts=tuple(verdicts))
 
 
 def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | AnswerIncomplete:
+    from nizam.generation.contracts import SUMMARY_QUOTE_REQUIRED
+    summary = any(c.block_kind in SUMMARY_QUOTE_REQUIRED for c in rendered.claims)
+    if summary:
+        rendered = summary_rules(rendered)            # idempotent: register() has normally applied it already
     by_block: dict[str, list] = {}
     kinds: dict[str, str] = {}
     for c in rendered.claims:
@@ -90,7 +117,7 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
         kinds[c.block_id] = c.block_kind
     passed = {b: [c for c in cs if c.status == "rendered"] for b, cs in by_block.items()}
     reasons = []
-    for need in REQUIRED_BLOCKS:
+    for need in (SUMMARY_REQUIRED_BLOCKS if summary else REQUIRED_BLOCKS):
         if not any(kinds[b] == need and passed[b] for b in by_block):
             reasons.append(f"no verified {need} claim")
     for b, cs in by_block.items():

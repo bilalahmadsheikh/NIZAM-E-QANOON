@@ -10,7 +10,8 @@ from __future__ import annotations
 import json
 import re
 
-from nizam.generation.contracts import MAX_CLAIMS, MAX_SPAN_CHARS, MIN_QUOTE_WORDS, QUOTE_REQUIRED
+from nizam.generation.contracts import (MAX_CLAIMS, MAX_SPAN_CHARS, MIN_QUOTE_WORDS, QUOTE_REQUIRED,
+                                        SUMMARY_QUOTE_REQUIRED)
 from nizam.generation.packet import EvidencePacket
 from nizam.generation.prompt import _BIDI, _CONTROL
 
@@ -248,8 +249,15 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
                         errs.append(f"{c['claim_id']}: span {sp['start']}-{sp['end']} outside {s['handle']}")
                     elif sp["end"] - sp["start"] > MAX_SPAN_CHARS:
                         errs.append(f"{c['claim_id']}: span longer than {MAX_SPAN_CHARS}")
-            if b["kind"] in QUOTE_REQUIRED and c["support"] and not quoted:
+            if (b["kind"] in QUOTE_REQUIRED or b["kind"] in SUMMARY_QUOTE_REQUIRED) and c["support"] and not quoted:
                 errs.append(f"{c['claim_id']}: a {b['kind']} claim must first quote the words it rests on")
+            # judgment summaries (D-288/D-289): law_applied cites a provision the judgment cites (the packet's
+            # provisions are exactly those); every other summary claim rests on the judgment's own paragraphs
+            if b["kind"] == "law_applied" and "provision" not in kinds:
+                errs.append(f"{c['claim_id']}: a law_applied claim cites no provision")
+            if b["kind"] in SUMMARY_QUOTE_REQUIRED and b["kind"] != "law_applied" \
+                    and "judgment_paragraph" not in kinds:
+                errs.append(f"{c['claim_id']}: a {b['kind']} claim cites none of the judgment's paragraphs")
             if b["kind"] in ("rule", "qualification") and "judgment_paragraph" in kinds:
                 errs.append(f"{c['claim_id']}: a {b['kind']} claim cites a judgment (provisions only)")
             if b["kind"] == "interpretation" and "judgment_paragraph" not in kinds:

@@ -232,6 +232,10 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
     are rendered from records (T0 forbids the model's), verified adverse judgments never enter the packet, and
     precedent search returns only judgments decided by as_of."""
     claims, verdicts = list(rendered.claims), list(rendered.verdicts)
+    # a judgment summary (D-289) is about the judgment itself: the applies check, which ties an ANSWER's judgment
+    # claims to its rule claims, does not apply; quantities, modality, negation and place still do
+    from nizam.generation.contracts import SUMMARY_QUOTE_REQUIRED
+    summary = any(c.block_kind in SUMMARY_QUOTE_REQUIRED for c in claims)
 
     def judged(c) -> bool:
         return any(packet.item(h).kind == "judgment_paragraph" for h in c.citations)
@@ -253,7 +257,7 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
                     {str(dict(i.facts).get("jurisdiction")) for i in items if dict(i.facts).get("jurisdiction")},
                     packet.territory, c.block_kind,
                     "\n".join(f"{i.label or ''} {i.heading or ''}" for i in items))
-        if not why and judged(c):
+        if not why and judged(c) and not summary:
             reads = {u for it in items if it.kind == "judgment_paragraph" for u in it.reads}
             if not reads & ruled:
                 why = "T1_APPLIES: the judgment reads no provision the answer's rule claims cite"

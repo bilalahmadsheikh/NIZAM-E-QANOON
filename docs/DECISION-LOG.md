@@ -1172,6 +1172,33 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-290 · 2026-12-06 · Judgment summaries, slice S-2 built: the checks a summary passes
+Area: L4 verification for judgment summaries (D-288, D-289) · Status: S-2 built; S-3 (records) next
+- **Built:**
+  - `draft.propose` validates a reply against its task's own schema. A summary claim is `source_stated`, with no risk
+    tags and no missing_facts.
+  - **T0** (`support_errors`):
+    - every summary claim's quote must be found in its cited item (an invented quote refuses the whole summary);
+    - a `law_applied` claim must cite a provision (the packet's provisions are exactly the judgment's resolved
+      citations);
+    - every other summary claim must cite one of the judgment's paragraphs.
+  - **T1:** numbers, modality, negation and place as for answers. The answers' applies check (D-282) is not applied
+    to a summary, which is about the judgment itself.
+  - **T4:**
+    - `summary_rules`: "held" outside the holding block rejects the claim (`T4_HELD_OUTSIDE_HOLDING`). It runs in
+      `register()`, so its verdicts are in the INV-3 record.
+    - The summary gate requires a verified `case_facts` claim and a verified `holding` claim. Other blocks may lose
+      claims.
+- **Tests:** `tests/test_judgment_summary_s2.py` (6):
+  - a faithful summary verifies;
+  - an invented quote refuses it;
+  - "held" in case_facts is rejected, and then the facts are missing;
+  - law_applied without a provision is refused, and so is a holding without the judgment;
+  - a summary without its holding is incomplete;
+  - a number the judgment does not state is rejected, and applies is not used.
+  Every generation suite passes (236). Chunk 00's statute prompts are byte-identical.
+- **Recorded in:** this entry; nizam/generation/{draft,t0,t1,t4}.py, tests/test_judgment_summary_s2.py.
+
 ### D-289 · 2026-12-06 · Judgment summaries, slice S-1 built: the task's contract, its own prompt, and the packet from a judgment id
 Area: L4/L5 judgment summaries (D-288, docs/JUDGMENT-SUMMARY.md) · Status: S-1 built; S-2 (checks) next
 - **Built:**

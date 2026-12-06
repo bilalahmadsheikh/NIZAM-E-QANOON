@@ -43,7 +43,7 @@ def propose(req: GenerationRequest, provider: LLMProvider, model_snapshot: str |
     p = req.packet
     try:
         obj = t0.parse(out.text)
-        model = output_model(p.handles)
+        model = output_model(p.handles, req.task)                     # the task's own schema (D-289)
         try:
             parsed = model.model_validate(obj, strict=True)
         except ValidationError as e:
@@ -61,7 +61,9 @@ def propose(req: GenerationRequest, provider: LLMProvider, model_snapshot: str |
         return fail(e.code, e.detail, out)
     blocks = tuple(
         Block(block_id=b["block_id"], kind=b["kind"], claims=tuple(
-            Claim(claim_id=c["claim_id"], text=c["text"], epistemic=c["epistemic"], risk_tags=tuple(c["risk_tags"]),
+            # a summary claim states what the judgment says: source_stated, no risk tags (its schema has neither)
+            Claim(claim_id=c["claim_id"], text=c["text"], epistemic=c.get("epistemic", "source_stated"),
+                  risk_tags=tuple(c.get("risk_tags", ())),
                   support=tuple(SupportRef(handle=s["handle"], role=s["role"], quote=s.get("quote"),
                                            span=(s["span"]["start"], s["span"]["end"]) if s.get("span") else
                                            t0.locate(s["quote"], p.item(s["handle"]).text) if s.get("quote") else None)
@@ -69,6 +71,6 @@ def propose(req: GenerationRequest, provider: LLMProvider, model_snapshot: str |
             for c in b["claims"]))
         for b in d["blocks"])
     facts = tuple(MissingFact(fact_id=f["fact_id"], question=f["question"], turns_on=tuple(f["turns_on"]))
-                  for f in d["missing_facts"])
+                  for f in d.get("missing_facts", ()))
     return Draft(request_id=req.request_id, blocks=blocks, missing_facts=facts, packet_digest=p.digest(),
                  prompt_sha256=prompt.sha256, completion=out)
