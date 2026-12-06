@@ -1172,6 +1172,25 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-297 · 2026-12-06 · Summary training candidates: 362 non-Supreme-Court judgments, 3 replies each
+Area: fine-tuning data for the summary task (D-279, D-281, D-296) · Status: generating on Kaggle; graded with select_examples when it lands
+- **Decision (owner delegates to the recommended option):** the summary task's training candidates are generated now,
+  beside the statute and law + judgment data. They join the single training set assembled at the end (D-281).
+  - **Sample:** up to 13 judgments per court per length band (short ≤ 15k, medium ≤ 50k, long ≤ 150k characters),
+    seed `sumtrain-1`. That gives 362 judgments from all 11 courts other than the Supreme Court (140 short, 130
+    medium, 92 long). S-4's dev judgments are excluded, so the dev measure stays clean. The Supreme Court is never
+    sampled (ai-train=no, D-144).
+  - **Three replies a judgment:** the first at temperature 0, the others at 0.7, as the statute chunks. At S-4's 37%
+    clean rate, about three in four judgments should yield an example, about 270–300 summary examples.
+  - **4 chunks** (100, 100, 100, 62) on accounts 6, 5, 2 and main, pushed one after another under the queue rule.
+    The largest prompt is 174,309 characters, in a 64k slot with 8,000 tokens to reply.
+- **Selection:** `tools/finetune/select_examples.py` reads each prompt's task (D-292). A summary example is a clean
+  reply (verified, every claim passing); among clean replies, the one keeping most of the judgment's and the law's own
+  terms is chosen (D-233). Rejected replies give DPO pairs, as for the law.
+- **Tool:** `summary_e2e.py sample --k 3 --temperature 0.7 --chunk-size 100`. The k > 1 config carries a 10-hour
+  budget, so a session ends with its output saved.
+- **Recorded in:** this entry; tools/kaggle/summary_e2e.py.
+
 ### D-296 · 2026-12-06 · Judgment summaries S-4 measured: Qwen4 verifies 31 of 63; T0's quote locator skips private-use glyphs
 Area: L4 evaluation of the summary task (D-288–D-295) · Status: S-4 done (dev; read by the author); the 31 verified summaries are stored and served
 - **The run:** Qwen4-35B-A3B (Q4_K_M, thinking off, 64k slots, max 8,000 tokens) summarised the 63-judgment dev

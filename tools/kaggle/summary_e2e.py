@@ -83,13 +83,19 @@ def cmd_sample(a) -> int:
                                 messages=list(pr.messages), json_schema=inline_refs(pr.json_schema),
                                 prompt_sha256=pr.sha256, policy=pr.policy_version, packet=to_record(p)))
     repo.close()
-    ch = a.out / "chunk-00"
-    ch.mkdir(parents=True, exist_ok=True)
-    with open(ch / "prompts.jsonl", "w", encoding="utf-8", newline="\n") as f:
-        for p in prompts:
-            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+    # D-297: training candidates run k replies a prompt (the first at temperature 0, the rest at --temperature, as the
+    # statute chunks) and split into chunks of --chunk-size prompts, one Kaggle session each; S-4 is k=1, one chunk
     cfg = dict(GEN_CONFIG, parallel=4, max_tokens=MAX_TOKENS, models=[dict(GEN_CONFIG["models"][0], ctx=65536)])
-    (ch / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+    if a.k > 1:
+        cfg.update(k=a.k, temperature=a.temperature, time_budget_s=36000)
+    size = a.chunk_size or len(prompts) or 1
+    for n, i in enumerate(range(0, len(prompts), size)):
+        ch = a.out / f"chunk-{n:02d}"
+        ch.mkdir(parents=True, exist_ok=True)
+        with open(ch / "prompts.jsonl", "w", encoding="utf-8", newline="\n") as f:
+            for p in prompts[i:i + size]:
+                f.write(json.dumps(p, ensure_ascii=False) + "\n")
+        (ch / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
     (a.out / "sample.json").write_text(json.dumps(sample, indent=1), encoding="utf-8")
     by = collections.Counter((s["court"], s["band"]) for s in sample if "refused" not in s)
     print(json.dumps(dict(prompts=len(prompts), refused=[s for s in sample if "refused" in s],
@@ -228,6 +234,9 @@ def main() -> int:
     s.add_argument("--seed", default="s4-dev")
     s.add_argument("--exclude", nargs="*", help="sample.json files whose judgments this sample leaves out")
     s.add_argument("--long", action="store_true", help="S-6: every non-SC judgment over one pass, in sections")
+    s.add_argument("--k", type=int, default=1, help="replies a prompt (training candidates: 3)")
+    s.add_argument("--temperature", type=float, default=0.7, help="for replies after the first (k > 1)")
+    s.add_argument("--chunk-size", type=int, default=0, help="prompts a chunk (0: one chunk)")
     g = sub.add_parser("grade")
     g.add_argument("out", type=Path)
     a = ap.parse_args()
