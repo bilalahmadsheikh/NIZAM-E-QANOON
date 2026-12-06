@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from nizam.generation.contracts import GenerationRequest  # noqa: E402
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest  # noqa: E402
 from nizam.generation.packet import from_record  # noqa: E402
 from nizam.generation.prompt import compile_prompt  # noqa: E402
 from tools.finetune.grading import grade  # noqa: E402
@@ -81,7 +81,10 @@ def law_of(packet, q: dict) -> str | None:
 def check(task: str, row: dict, messages: list, reply: str, reader, gold: frozenset, judged_required: bool):
     """(reason or None, packet, grade) for one reply to one stored prompt: steps 1-4 above"""
     packet = from_record(row["packet"])
-    pr = compile_prompt(GenerationRequest(request_id=row["qid"], task=TASK_OF[task], packet=packet))
+    # D-309: compiled at the level the example was made with: its record's reading_level if it names one, else the
+    # training level (no audience section). The compiler's default (citizen, D-308) would mark every example changed
+    pr = compile_prompt(GenerationRequest(request_id=row["qid"], task=TASK_OF[task], packet=packet,
+                                          reading_level=row.get("reading_level") or TRAINING_READING_LEVEL))
     if [dict(m) for m in pr.messages] != [dict(m) for m in messages]:
         return "prompt_changed", packet, None
     if supreme_court(packet):

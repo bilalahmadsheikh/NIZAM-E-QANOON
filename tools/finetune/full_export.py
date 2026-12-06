@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from nizam.generation.contracts import GenerationRequest  # noqa: E402
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest  # noqa: E402
 from nizam.generation.packet import from_record  # noqa: E402
 from nizam.generation.prompt import POLICY_VERSION, compile_prompt  # noqa: E402
 from nizam.generation.providers.openai_compat import inline_refs  # noqa: E402
@@ -113,7 +113,8 @@ def main() -> int:
                     stats[f"garbled:{d.name}"] += 1
                     continue
                 pr = compile_prompt(GenerationRequest(request_id=r["qid"], task="legal_answer",
-                                                      packet=from_record(r["packet"])))
+                                                      packet=from_record(r["packet"]),
+                                                      reading_level=TRAINING_READING_LEVEL))
                 f = features(r, q.get("form"), q.get("seed_provision"), q.get("family"))
                 t = tier(sum(WEIGHTS[k] for k, v in f.items() if v))
                 row = dict(qid=r["qid"], request_id=r["qid"], messages=list(pr.messages),

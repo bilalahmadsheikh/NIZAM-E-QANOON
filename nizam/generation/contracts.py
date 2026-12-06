@@ -32,6 +32,9 @@ LANGUAGES = ("en", "ur")
 READING_LEVELS = ("citizen", "lawyer", "judge", "student")
 # before D-308: accepted only so a recorded run replays byte-identically (they compile no audience section)
 LEGACY_READING_LEVELS = ("plain", "professional")
+# D-309 (owner): the training set's prompts carry NO audience section; the four modes come from the served prompt
+# only. Every training tool compiles with this level, so every training example's prompt is the same kind.
+TRAINING_READING_LEVEL = "plain"
 
 BlockKind = Literal["short_answer", "rule", "interpretation", "conditional_application", "qualification", "conflict",
                     "procedure", "coverage_limit"]

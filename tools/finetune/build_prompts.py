@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("NIZAM_DENSE_PROFILE", "cpu")
 os.environ.setdefault("NIZAM_RERANK_PROFILE", "cpu")
 
-from nizam.generation.contracts import GenerationRequest  # noqa: E402
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest  # noqa: E402
 from nizam.generation.packet import from_grounding, to_record  # noqa: E402
 from nizam.generation.prompt import POLICY_VERSION, compile_prompt  # noqa: E402
 from nizam.generation.providers.openai_compat import inline_refs  # noqa: E402
@@ -98,7 +98,7 @@ def main() -> int:
                 ab.write(json.dumps(dict(qid=q["qid"], code="SEED_UNIT_NOT_RETRIEVED")) + "\n")
                 abst += 1
                 continue
-            pr = compile_prompt(GenerationRequest(request_id=q["qid"], task="legal_answer", packet=packet))
+            pr = compile_prompt(GenerationRequest(request_id=q["qid"], task="legal_answer", packet=packet, reading_level=TRAINING_READING_LEVEL))
             out.write(json.dumps(dict(qid=q["qid"], request_id=q["qid"], question=q["question"],
                                       messages=list(pr.messages), json_schema=inline_refs(pr.json_schema),
                                       prompt_sha256=pr.sha256, policy=POLICY_VERSION, packet=record),

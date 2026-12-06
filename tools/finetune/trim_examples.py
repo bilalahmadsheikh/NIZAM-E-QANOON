@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from nizam.generation.contracts import Draft, GenerationRequest  # noqa: E402
+from nizam.generation.contracts import TRAINING_READING_LEVEL, Draft, GenerationRequest  # noqa: E402
 from nizam.generation.draft import propose  # noqa: E402
 from nizam.generation.packet import EvidencePacket, from_record  # noqa: E402
 from nizam.generation.prompt import compile_prompt  # noqa: E402
@@ -89,7 +89,7 @@ def trim(packet: EvidencePacket, reply_text: str, qid: str, rng: random.Random, 
     while True:
         small, mapping = sub_packet(packet, sorted(cites) + extra)
         text = json.dumps(rewrite(reply, mapping), ensure_ascii=False)
-        req = GenerationRequest(request_id=qid, task="legal_answer", packet=small)
+        req = GenerationRequest(request_id=qid, task="legal_answer", packet=small, reading_level=TRAINING_READING_LEVEL)
         messages = [dict(m) for m in compile_prompt(req).messages]
         if sum(len(m["content"]) for m in messages) + len(text) <= max_chars:
             break
@@ -130,7 +130,7 @@ def trim_pair(packet: EvidencePacket, chosen: str, rejected: str, qid: str, rng:
         small, mapping = sub_packet(packet, sorted(cites) + extra)
         c_text = json.dumps(rewrite(good, mapping), ensure_ascii=False)
         r_text = json.dumps(rewrite(bad, mapping), ensure_ascii=False) if keep_bad else rejected
-        req = GenerationRequest(request_id=qid, task="legal_answer", packet=small)
+        req = GenerationRequest(request_id=qid, task="legal_answer", packet=small, reading_level=TRAINING_READING_LEVEL)
         messages = [dict(m) for m in compile_prompt(req).messages]
         if sum(len(m["content"]) for m in messages) + max(len(c_text), len(r_text)) <= max_chars:
             return small, messages, c_text, r_text

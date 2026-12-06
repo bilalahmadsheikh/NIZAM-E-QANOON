@@ -1172,6 +1172,54 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-309 · 2026-12-07 · Audience modes come from the served prompt only; the training set keeps its answers at the training level (no regeneration under modes, no anchor)
+Area: fine-tuning data, L4 prompt (owner; supersedes D-308's regeneration under modes) · Status: built; the 500 new situations are being answered at the training level, then assembly-4
+- **Owner (7 Dec):** do not regenerate the set under four modes. Handle the modes by the prompt and its rules; keep
+  every existing answer; cap templates at assembly; answer the new situations (rw2) under the same prompt as the
+  rest of the training set. The owner then declined the proposed anchor (a few examples per mode as insurance):
+  no mode examples are trained.
+- **Why it works:** a served prompt's audience section is compiled after the policy, and the packet, schema, handles
+  and checks are identical across modes (D-308). The fine-tune teaches the task (quote first, grounded claims,
+  register); the section tells the tuned writer how to word them. Risk recorded: a model tuned only on prompts
+  without the section may follow it less well than the base did. It is measured after training with the same 160
+  probe prompts (below); if a mode regresses, the remedy is a small mode set, decided then.
+- **Built:**
+  - `contracts.TRAINING_READING_LEVEL = "plain"` (a legacy level: it compiles no audience section, D-308). Every
+    training tool compiles at it: `build_prompts`, `full_export`, `generate_candidates`, `precedent_round`,
+    `recompile_chunks`, `rewrite_import`, `trim_examples`. Without this, the compiler's default (citizen, D-308)
+    would give every re-check a citizen section and `assemble.py` would mark every stored example
+    `prompt_changed`.
+  - `assemble.py` re-checks each example at its record's `reading_level`, else the training level.
+  - `rewrite_import.py`: a later round's rewrite id gives its round to the qid (`rw2-0001` → `sc2-0001`,
+    `ur2-0001`, `ro2-0001`); round 1's qids (`sc-0001`) are already trained, and the same qid twice would overwrite
+    an example. It records the prompt's policy version.
+  - `mode_export.py` (new): exports training prompts for generation; `--legacy` compiles at the training level (the
+    per-mode weights stay for a later mode set, unused now).
+  - The regeneration under modes (`regen1`) is abandoned before any push: no GPU time was spent on it.
+- **Checked:** statute chunk-00 recompiled at the training level is byte-identical to its stored prompts (sha256
+  `022ba933…`); every stored example in assembly-3's sources compiled again as `assemble.py` does equals its
+  stored prompt: 5,558 of 5,558 (statute 5,110, law + judgment 184, summaries 264), 0 `prompt_changed`. Tests: `test_finetune_assemble.py`
+  writes its fixtures at the training level as the tools do, +1 (stored prompts are re-checked at the training level,
+  not the citizen default); all generation and fine-tune suites pass.
+- **Probe (prompt-only modes on the base writer, Qwen4-35B-A3B Q4_K_M; 40 training questions × 4 modes, k=1):**
+
+  | mode | verified | clean | words/claim | claims > 30 words | term retention |
+  |---|---|---|---|---|---|
+  | citizen | 30/40 | 26 | 26.9 | 28% | .835 |
+  | lawyer | 28/40 | 26 | 33.8 | 57% | .939 |
+  | judge | 24/40 | 22 | 34.5 | 60% | .933 |
+  | student | 26/40 | 20 | 34.0 | 57% | .871 |
+
+  - Citizen is plainly different: shorter claims, fewer statutory words, the worry answered first. Read: the
+    factories question gets "not allowed without the permission of Government" for citizen and the rule-making
+    power with its proviso, verbatim, for the other three.
+  - Lawyer, judge and student read nearly alike on most questions; student defines terms more often (lower term
+    retention). The three professional sections differ less in practice than on paper.
+  - Judge loses most to `T0 SUPPORT_INVALID` (11 of 40: long verbatim-like claims whose quote span is not exact).
+    40 questions per mode: differences of a few replies are within noise.
+- Recorded in: this entry; `nizam/generation/contracts.py`, `tools/finetune/{assemble,rewrite_import,mode_export}.py`
+  and the training tools; `/mnt/e/nizam-data/finetune/audprobe/graded.json`.
+
 ### D-308 · 2026-12-07 · Four audience modes (citizen, lawyer, judge, student); template questions capped at 15%; more situation questions
 Area: L4 contract and prompt, fine-tuning data (owner; docs/13 reading control; D-281) · Status: modes and cap built; probe and the regeneration under modes in progress (the next entries)
 - **Owner (6–7 Dec):**

@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
-from nizam.generation.contracts import GenerationRequest
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest
 from nizam.generation.packet import to_record
 from nizam.generation.prompt import compile_prompt
 from tools.finetune.assemble import assemble, held_out_judgment
@@ -30,7 +30,9 @@ def _answer(keep_judgment=True):
 
 
 def _write(d, task, qid, packet, reply, questions=None):
-    pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=packet))
+    # written at the training level, as every training tool writes them (D-309)
+    pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=packet,
+                                          reading_level=TRAINING_READING_LEVEL))
     msgs = [dict(m) for m in pr.messages]
     d.mkdir(parents=True, exist_ok=True)
     with open(d / "prompts.jsonl", "a", encoding="utf-8") as f:
@@ -160,3 +162,12 @@ def test_template_questions_are_capped_but_a_laws_only_example_stays(tmp_path):
     t = out["report"]["templates"]["statute"]
     # breadth outranks the cap: each law taught only by templates keeps one
     assert t["templates"] <= max(round(0.15 * t["of"]) + 1, t["protected"]) and t["protected"] == 2 and t["dropped"] == 5
+
+
+def test_stored_training_prompts_are_checked_at_the_training_level(tmp_path):
+    """D-309: the training prompts carry no audience section; the compiler's default (citizen, D-308) would mark every
+    stored example changed and send it for regeneration"""
+    p = replace(_law(_packet(with_judgment=False), KEEP[0]), question="My neighbour built on my land. Can I object?")
+    _write(tmp_path / "st", "statute", "q1", p, _answer(False))
+    out = assemble({"statute": [tmp_path / "st"]}, FakeReader(), frozenset())
+    assert out["report"]["statute"]["counts"].get("prompt_changed", 0) == 0 and len(out["train"]) == 1
