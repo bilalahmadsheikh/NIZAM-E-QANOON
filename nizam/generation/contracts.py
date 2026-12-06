@@ -17,8 +17,16 @@ from nizam.generation.packet import EvidencePacket
 SCHEMA_VERSION = "nizam.draft/2"      # /2 (D-202): a support may carry the words it quotes; support precedes text
 
 # G0 builds the legal answer only. procedure_walkthrough and document_fill (D-187) are added with their L5 producers;
-# provision_explainer and judgment_summary with their own slices. A task that is not built is refused, not stubbed.
-TASKS = ("legal_answer",)
+# provision_explainer with its own slice. A task that is not built is refused, not stubbed.
+# judgment_summary (D-288, docs/JUDGMENT-SUMMARY.md): its own block kinds, schema and policy; the legal answer's
+# schema and policy are untouched by it.
+TASKS = ("legal_answer", "judgment_summary")
+SUMMARY_SCHEMA_VERSION = "nizam.summary/1"
+SummaryBlockKind = Literal["case_facts", "issues", "arguments", "holding", "reasoning", "observations", "law_applied",
+                           "outcome"]
+# every summary claim quotes the judgment (or, in law_applied, the provision) before it is written
+SUMMARY_QUOTE_REQUIRED = ("case_facts", "issues", "arguments", "holding", "reasoning", "observations", "law_applied",
+                          "outcome")
 LANGUAGES = ("en", "ur")
 READING_LEVELS = ("plain", "professional")
 
@@ -54,10 +62,13 @@ class Span(_Strict):
     end: int = Field(ge=1)
 
 
-def output_model(handles: tuple[str, ...]) -> type[BaseModel]:
-    """The reply's model for one packet: `handle` may only be one of `handles` (docs/05 §3, dynamic allow-list)."""
+def output_model(handles: tuple[str, ...], task: str = "legal_answer") -> type[BaseModel]:
+    """The reply's model for one packet: `handle` may only be one of `handles` (docs/05 §3, dynamic allow-list).
+    `task`: judgment_summary has its own block kinds and no missing_facts (D-288); legal_answer is as before."""
     if not handles:
         raise ValueError("a packet with no handles cannot be answered from")
+    if task == "judgment_summary":
+        return _summary_model(handles)
     H = Literal.__getitem__(tuple(handles))           # noqa: N806 -- a type built per request
     # field order is generation order under constrained decoding: the handle, then the quoted words, then the claim
     support = create_model("Support", __base__=_Strict, handle=(H, ...), role=(SupportRole, ...),
@@ -86,11 +97,30 @@ def output_model(handles: tuple[str, ...]) -> type[BaseModel]:
         missing_facts=(list[fact], Field(default_factory=list, max_length=MAX_FACTS)))
 
 
-def output_schema(handles: tuple[str, ...]) -> dict:
+def _summary_model(handles: tuple[str, ...]) -> type[BaseModel]:
+    H = Literal.__getitem__(tuple(handles))           # noqa: N806 -- a type built per request
+    support = create_model("SummarySupport", __base__=_Strict, handle=(H, ...),
+                           role=(Literal["primary", "definition", "qualification"], ...),
+                           quote=(str, Field(min_length=1, max_length=MAX_SPAN_CHARS)))
+    claim = create_model(
+        "SummaryClaim", __base__=_Strict,
+        claim_id=(str, Field(pattern=r"^C[1-9][0-9]?$")),
+        support=(list[support], Field(min_length=1, max_length=MAX_SUPPORT)),
+        text=(str, Field(min_length=1, max_length=MAX_CLAIM_CHARS)))
+    block = create_model(
+        "SummaryBlock", __base__=_Strict,
+        block_id=(str, Field(pattern=r"^B[1-9]$")),
+        kind=(SummaryBlockKind, ...),
+        claims=(list[claim], Field(min_length=1, max_length=MAX_CLAIMS_PER_BLOCK)))
+    return create_model("Summary", __base__=_Strict,
+                        blocks=(list[block], Field(min_length=1, max_length=MAX_BLOCKS)))
+
+
+def output_schema(handles: tuple[str, ...], task: str = "legal_answer") -> dict:
     """the JSON Schema (draft 2020-12) a provider decodes against"""
-    s = output_model(handles).model_json_schema()
+    s = output_model(handles, task).model_json_schema()
     s["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-    s["$id"] = SCHEMA_VERSION
+    s["$id"] = SUMMARY_SCHEMA_VERSION if task == "judgment_summary" else SCHEMA_VERSION
     return s
 
 
@@ -108,6 +138,11 @@ class GenerationRequest:
     def __post_init__(self):
         if self.task not in TASKS:
             raise ValueError(f"task {self.task!r} is not built (built: {', '.join(TASKS)})")
+        if self.task == "judgment_summary" and self.schema_version == SCHEMA_VERSION:
+            object.__setattr__(self, "schema_version", SUMMARY_SCHEMA_VERSION)
+        if self.task == "judgment_summary":
+            if not any(i.kind == "judgment_paragraph" for i in self.packet.items):
+                raise ValueError("a judgment summary's packet holds the judgment's paragraphs")
         if self.language not in LANGUAGES or self.reading_level not in READING_LEVELS:
             raise ValueError("language must be en|ur and reading level plain|professional")
         if not isinstance(self.packet, EvidencePacket):

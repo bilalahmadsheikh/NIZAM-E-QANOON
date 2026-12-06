@@ -1172,6 +1172,31 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-289 · 2026-12-06 · Judgment summaries, slice S-1 built: the task's contract, its own prompt, and the packet from a judgment id
+Area: L4/L5 judgment summaries (D-288, docs/JUDGMENT-SUMMARY.md) · Status: S-1 built; S-2 (checks) next
+- **Built:**
+  - `contracts.py`: task `judgment_summary` with its own block kinds and a schema `nizam.summary/1`. Every support
+    carries its quote (the contract refuses one without); no missing_facts. A summary request must hold the
+    judgment's paragraphs. The legal answer's schema is unchanged.
+  - `prompt.py`: `SUMMARY_POLICY` (`nizam.summary-policy/1`), compiled only for this task:
+    - the blocks in order, facts and holding required;
+    - quote first; nothing past the cited words;
+    - "held" only in holding;
+    - no names, numbers, dates or citations, which are rendered from records;
+    - no authority words; withheld names never guessed.
+  - `nizam/domain/precedent/summary.py`:
+    - `summary_packet(judgment_id)`: every released body paragraph as shown, in order (role `paragraph`), plus the
+      provisions it cites that resolve, each at the version the court read (the link's, else operative on the
+      decision date), with title and status now;
+    - as_of = the decision date;
+    - a judgment over 150,000 characters of body text is refused `TOO_LONG_FOR_ONE_PASS` (S-6), never cut.
+- **Measured:**
+  - An Islamabad High Court judgment gives 18 paragraphs and 13 cited provisions (a 52,632-character prompt).
+  - The longest released judgment (1,665,666 characters) is refused.
+  - Chunk 00's statute prompts are byte-identical. Tests: `tests/test_judgment_summary_s1.py` (4); the generation
+    suites pass (182).
+- **Recorded in:** this entry; nizam/generation/{contracts,prompt,packet}.py, nizam/domain/precedent/summary.py.
+
 ### D-288 · 2026-12-06 · The judgment-summary task, designed: its own schema, records for everything citable, one pass for 99.9% of judgments
 Area: L4 task, L5/L6/L7 path (D-279) · Status: proposed (docs/JUDGMENT-SUMMARY.md); built slice by slice
 - **Why now:** D-279's order. Precedent answers are measured (D-284–D-287), and their training answers (P3) are being

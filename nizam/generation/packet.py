@@ -23,7 +23,8 @@ PROVISION_ROLES = ("governing", "qualification", "definition", "reference", "sch
 # interpretation: the paragraph where the court read or applied the law (the one search matched); facts: the
 # judgment's opening paragraphs, usually who the parties were and what happened (D-280: a judgment is explained with
 # its situation, which one matched paragraph alone does not give)
-JUDGMENT_ROLES = ("interpretation", "facts")
+# paragraph: one paragraph of a judgment being summarised, in reading order (D-288)
+JUDGMENT_ROLES = ("interpretation", "facts", "paragraph")
 # a sanity ceiling, not a selection (D-209): assembly caps whole units at 20, but in-scope definitions only by its
 # 50,000-character budget (D-107), and they are short (one passing context held 56, the shortest 56 characters).
 # 60 refused a passing context of 72 items; the prompt's size is bounded by the budget, not by this count
