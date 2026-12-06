@@ -1172,6 +1172,35 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-286 · 2026-12-06 · j2 measured against j1: the explanation improves, use does not; P3 is written under j2, and a precedent example must keep a judgment claim
+Area: L4 precedent answers, P3 training data (D-284, D-285) · Status: decided; faithfulness filter proposed, to be measured
+- **Measured (P2, the same 69 law + judgment packets, Qwen4, 2× T4; j2 with 64k slots):**
+
+  | | j1 | j2 |
+  |---|---|---|
+  | verified answers | 54 | 51 |
+  | answers using a judgment | 33 | 31 |
+  | verified answers keeping a judgment claim | 21 | 22 |
+  | claims opening with the case's facts | 8 | 27 |
+  | prompts over the slot | 1 | 0 |
+
+  The extra incomplete answers under j2 are mostly undisclosed statutory conflicts, unrelated to the judgments. On
+  69 questions, differences of 1 to 3 are noise.
+- **Read (author):**
+  - j2 explains a judgment as facts, then holding (the dental-surgeon consumer case; diyat valued at the date of the
+    final judgment), and uses "observed" for restatements of the law.
+  - Some facts claims add a detail their quote does not hold: "returned unpaid"; "the trial and appellate courts
+    dismissed"; "held the confession inadmissible", quoted only from the facts. T1 catches numbers and modality,
+    not such words.
+- **Decided:**
+  1. j2 is the served judgment section, and P3 is generated under it.
+  2. A P3 example is kept only if its answer verifies AND keeps at least one rendered judgment claim. This is
+     rejection sampling for use: the base writer drops the judgments in about half of the packets.
+  3. Proposed: before P3's examples are accepted, a faithfulness filter on judgment claims only. The writer is asked
+     whether the quoted words state everything the claim says. It is used only if it agrees with the author's
+     reading of the P2 claims; until then, the precedent examples wait.
+- **Recorded in:** this entry; `p2devj2/` (answers, the read); nizam/generation/prompt.py (j2 served since D-285).
+
 ### D-285 · 2026-12-06 · P2 read: Qwen4 explains judgments faithfully but uses them in half the packets; judgment section j2; 64k slots
 Area: L4 precedent answers (D-280, D-282, D-284) · Status: j2 built; measured against j1 before P3's answers are written
 - **P2 (golden dev, GPU profile, situation gate with the writer's stored labels, Qwen4, policy /8+j1):**
