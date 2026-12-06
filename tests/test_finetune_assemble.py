@@ -1,0 +1,105 @@
+"""D-303: the training set's one assembly (D-281). Every example passes again: its prompt compiles byte-identical, its
+reply is still clean (a law + judgment one keeps a judgment claim), no Supreme Court judgment, never a golden gold
+unit; held out by law in every task and summaries by judgment; nothing trimmed."""
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+
+from nizam.generation.contracts import GenerationRequest
+from nizam.generation.packet import to_record
+from nizam.generation.prompt import compile_prompt
+from tools.finetune.assemble import assemble, held_out_judgment
+from tools.finetune.trim_examples import held_out
+
+from test_generation_g0 import _packet, _reply
+from test_generation_g1_render import FakeReader
+
+
+# law ids that are, and are not, in the held-out tenth (md5 % 10)
+KEEP = [f"law-k{i}" for i in range(200) if not held_out(f"law-k{i}")][:4]
+HELD = next(f"law-h{i}" for i in range(1000) if held_out(f"law-h{i}"))
+
+
+def _answer(keep_judgment=True):
+    r = _reply()
+    r["blocks"][1]["kind"] = "rule"
+    if not keep_judgment:
+        r["blocks"] = r["blocks"][:2]
+    return json.dumps(r)
+
+
+def _write(d, task, qid, packet, reply, questions=None):
+    pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=packet))
+    msgs = [dict(m) for m in pr.messages]
+    d.mkdir(parents=True, exist_ok=True)
+    with open(d / "prompts.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(dict(qid=qid, messages=msgs, packet=to_record(packet), task="legal_answer")) + "\n")
+    with open(d / "sft.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(dict(qid=qid, messages=msgs + [{"role": "assistant", "content": reply}],
+                                base_failed=False)) + "\n")
+    with open(d / "questions.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(questions or dict(qid=qid, form="citizen", jurisdiction="fed")) + "\n")
+
+
+def _law(packet, law):
+    """the packet with every provision under the given instrument id"""
+    items = tuple(replace(i, facts=tuple((k, v) for k, v in i.facts if k != "instrument_id") + (("instrument_id", law),))
+                  if i.kind == "provision" else i for i in packet.items)
+    return replace(packet, items=items)
+
+
+def test_a_clean_example_is_trained_and_the_mix_is_reported(tmp_path):
+    _write(tmp_path / "st", "statute", "q1", _law(_packet(with_judgment=False), KEEP[0]), _answer(False))
+    _write(tmp_path / "pr", "precedent", "q1+j", _law(_packet(), KEEP[0]), _answer(True),
+           dict(qid="q1+j", form=None))
+    out = assemble({"statute": [tmp_path / "st"], "precedent": [tmp_path / "pr"]}, FakeReader(), frozenset())
+    r = out["report"]
+    assert r["statute"]["counts"]["train"] == 1 and r["precedent"]["counts"]["train"] == 1
+    assert {t["task"] for t in out["train"]} == {"statute", "precedent"}
+    assert r["mix"]["precedent"]["share"] == 0.5 and r["longest_tokens"] > 0
+    # the law + judgment example takes its law and form from its statute question
+    assert r["precedent"]["shares"]["form"] == {"citizen": 1}
+
+
+def test_a_changed_prompt_is_sent_for_regeneration_not_trained(tmp_path):
+    d = tmp_path / "st"
+    _write(d, "statute", "q1", _law(_packet(with_judgment=False), KEEP[0]), _answer(False))
+    rows = [json.loads(x) for x in open(d / "sft.jsonl")]
+    rows[0]["messages"][0]["content"] += " (an older policy)"
+    (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    out = assemble({"statute": [d]}, FakeReader(), frozenset())
+    assert out["report"]["statute"]["counts"]["prompt_changed"] == 1 and out["regenerate"] == [
+        {"qid": "q1", "task": "statute"}] and not out["train"]
+
+
+def test_a_judgment_example_without_a_judgment_claim_and_a_gold_example_are_dropped(tmp_path):
+    _write(tmp_path / "pr", "precedent", "q2+j", _law(_packet(), KEEP[1]), _answer(False))
+    out = assemble({"precedent": [tmp_path / "pr"]}, FakeReader(), frozenset())
+    assert out["report"]["precedent"]["counts"]["failed_regrade"] == 1
+    p = _law(_packet(with_judgment=False), KEEP[1])
+    _write(tmp_path / "st", "statute", "q3", p, _answer(False))
+    gold = frozenset(i.key for i in p.items if i.kind == "provision")
+    out = assemble({"statute": [tmp_path / "st"]}, FakeReader(), gold)
+    assert out["report"]["statute"]["counts"]["cites_gold"] == 1
+
+
+def test_a_supreme_court_judgment_never_enters(tmp_path):
+    p = _law(_packet(), KEEP[2])
+    items = tuple(replace(i, facts=tuple((k, v) for k, v in i.facts if k != "court") +
+                          (("court", "Supreme Court of Pakistan"),)) if i.kind == "judgment_paragraph" else i
+                  for i in p.items)
+    _write(tmp_path / "pr", "precedent", "q4+j", replace(p, items=items), _answer(True))
+    out = assemble({"precedent": [tmp_path / "pr"]}, FakeReader(), frozenset())
+    assert out["report"]["precedent"]["counts"]["supreme_court"] == 1 and not out["train"]
+
+
+def test_a_held_out_law_is_held_out_and_the_per_law_cap_holds(tmp_path):
+    _write(tmp_path / "st", "statute", "q5", _law(_packet(with_judgment=False), HELD), _answer(False))
+    for n in range(3):
+        _write(tmp_path / "st", "statute", f"r{n}", _law(_packet(with_judgment=False), KEEP[3]), _answer(False))
+    out = assemble({"statute": [tmp_path / "st"]}, FakeReader(), frozenset(), per_law=2)
+    c = out["report"]["statute"]["counts"]
+    assert c["heldout"] == 1 and c["law_cap"] == 1 and c["train"] == 2
+    assert out["heldout"][0]["qid"] == "q5"
+    assert isinstance(held_out_judgment("x"), bool)

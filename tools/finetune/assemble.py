@@ -1,0 +1,214 @@
+"""assemble.py OUT [--statute DIR ...] [--precedent DIR ...] [--summary DIR ...] : the training set, assembled once (D-281).
+
+Each DIR is a graded chunk (select_examples.py output: prompts.jsonl, sft.jsonl, dpo.jsonl, questions.jsonl). The three
+tasks the one fine-tune trains (D-279): statute answers, law + judgment answers, judgment summaries. Every example
+passes again, against today's corpus and code:
+
+  1. its prompt compiles byte-identical from its stored packet (D-281.4: a changed shared rule or packet means the
+     answer is regenerated, never kept against a prompt the model did not read)        -> prompt_changed
+  2. its reply is graded again through the served checks (T0, render against the database, T1, T4) and is still clean;
+     a law + judgment example still keeps a rendered judgment claim (D-286)            -> failed_regrade
+  3. no judgment of the Supreme Court is in its packet (ai-train=no, D-144)           -> supreme_court
+  4. it does not rest on a golden gold unit (D-211: never the exam)                    -> cites_gold
+  5. held out, never trained: a law whose md5 % 10 == 0 (trim_examples.held_out), in every task alike; a summary by
+     its judgment's id the same way. Held-out examples keep their full prompt, for choosing the checkpoint -> heldout
+  6. no law teaches more than --per-law examples within a task (D-235), base-failed and hard examples first -> law_cap
+Nothing is trimmed (owner; FINETUNE-QWEN4 §4: full length, never trimmed). The report gives each task's token lengths,
+so the Colab probe's ladder covers the longest example. The DPO pairs pass the same bars; the chosen reply must still
+be clean and the rejected one still failing.
+
+Writes OUT/train.jsonl {qid, task, messages} (shuffled, tasks interleaved), OUT/heldout.jsonl, OUT/dpo_train.jsonl
+{qid, task, prompt, chosen, rejected, rejected_reason}, OUT/regenerate.jsonl (examples whose prompt changed) and
+OUT/report.json (every count and share).
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import json
+import random
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from nizam.generation.contracts import GenerationRequest  # noqa: E402
+from nizam.generation.packet import from_record  # noqa: E402
+from nizam.generation.prompt import compile_prompt  # noqa: E402
+from tools.finetune.grading import grade  # noqa: E402
+from tools.finetune.trim_examples import CHARS_PER_TOKEN, PER_LAW_CAP, cites_gold, held_out  # noqa: E402
+
+SC = "Supreme Court of Pakistan"
+TASK_OF = {"statute": "legal_answer", "precedent": "legal_answer", "summary": "judgment_summary"}
+
+
+def rows(p: Path) -> list[dict]:
+    return [json.loads(x) for x in open(p, encoding="utf-8")] if p.exists() else []
+
+
+def held_out_judgment(judgment_id: str | None) -> bool:
+    return bool(judgment_id) and int(hashlib.md5(judgment_id.encode()).hexdigest(), 16) % 10 == 0
+
+
+def supreme_court(packet) -> bool:
+    return any(i.kind == "judgment_paragraph" and dict(i.facts).get("court") == SC for i in packet.items)
+
+
+def law_of(packet, q: dict) -> str | None:
+    """the question's law (full_export.seed_law): a named law, else the seed provision's instrument, else the first
+    provision's (a law + judgment question whose seed is not in its record)"""
+    if q.get("law"):
+        return q["law"]
+    seed = next((i for i in packet.items if i.key == q.get("seed_provision")), None)
+    first = seed or next((i for i in packet.items if i.kind == "provision"), None)
+    return str(dict(first.facts).get("instrument_id")) if first and dict(first.facts).get("instrument_id") else None
+
+
+def check(task: str, row: dict, messages: list, reply: str, reader, gold: frozenset, judged_required: bool):
+    """(reason or None, packet, grade) for one reply to one stored prompt: steps 1-4 above"""
+    packet = from_record(row["packet"])
+    pr = compile_prompt(GenerationRequest(request_id=row["qid"], task=TASK_OF[task], packet=packet))
+    if [dict(m) for m in pr.messages] != [dict(m) for m in messages]:
+        return "prompt_changed", packet, None
+    if supreme_court(packet):
+        return "supreme_court", packet, None
+    g = grade(packet, row["qid"], reply, "stop", reader, task=TASK_OF[task])
+    if not g.clean or (judged_required and not g.judged_rendered):
+        return "failed_regrade", packet, g
+    if task != "summary" and cites_gold(packet, reply, gold):
+        return "cites_gold", packet, g
+    return None, packet, g
+
+
+def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0) -> dict:
+    """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}"""
+    train, heldout, dpo_out, regen = [], [], [], []
+    report: dict = {}
+    # every task's questions: a law + judgment question's own row holds only its qid; its law is its statute question's
+    allq = {r["qid"]: r for dirs in sources.values() for d in dirs for r in rows(Path(d) / "questions.jsonl")}
+    for task, dirs in sources.items():
+        c = collections.Counter()
+        prompts, questions, tiers, sft, dpo = {}, {}, {}, [], []
+        for d in dirs:
+            d = Path(d)
+            prompts.update({r["qid"]: r for r in rows(d / "prompts.jsonl")})
+            questions.update({r["qid"]: r for r in rows(d / "questions.jsonl")})
+            tiers.update({r["qid"]: r.get("tier") for r in rows(d / "difficulty.jsonl")})
+            sft += rows(d / "sft.jsonl")
+            dpo += rows(d / "dpo.jsonl")
+        # a law + judgment question (qid "<base>+j") is the statute question <base> with judgments: its law is the same
+        base = {q: allq.get(q.split("+")[0]) or questions.get(q, {}) for q in prompts}
+        # D-235: within a law's cap, examples the base writer failed and hard ones come first
+        sft.sort(key=lambda e: (not e.get("base_failed"), tiers.get(e["qid"]) != "hard", e["qid"]))
+        per: collections.Counter = collections.Counter()
+        tokens, kept_ids, shares = [], set(), collections.defaultdict(collections.Counter)
+        for ex in sft:
+            c["examples"] += 1
+            row = prompts[ex["qid"]]
+            why, packet, _ = check(task, row, ex["messages"][:-1], ex["messages"][-1]["content"], reader, gold,
+                                   judged_required=task == "precedent")
+            if why:
+                c[why] += 1
+                if why == "prompt_changed":
+                    regen.append(dict(qid=ex["qid"], task=task))
+                continue
+            if task == "summary":
+                jid = next(i.judgment_id for i in packet.items if i.kind == "judgment_paragraph")
+                out_ = held_out_judgment(jid)
+                key = None
+                court = dict(next(i for i in packet.items if i.kind == "judgment_paragraph").facts).get("court")
+                shares["court"][court] += 1
+            else:
+                key = law_of(packet, base.get(ex["qid"], {}))
+                out_ = held_out(key)
+                q = base.get(ex["qid"], {})
+                shares["form"][q.get("form") or "unknown"] += 1
+                shares["jurisdiction"][q.get("jurisdiction") or "unknown"] += 1
+                if task == "precedent":
+                    for i in packet.items:
+                        if i.kind == "judgment_paragraph":
+                            shares["court"][dict(i.facts).get("court")] += 1
+            if out_:
+                c["heldout"] += 1
+                heldout.append(dict(qid=ex["qid"], task=task, messages=ex["messages"]))
+                continue
+            if key and per[key] >= per_law:
+                c["law_cap"] += 1
+                continue
+            if key:
+                per[key] += 1
+            c["train"] += 1
+            kept_ids.add(ex["qid"])
+            train.append(dict(qid=ex["qid"], task=task, messages=ex["messages"]))
+            tokens.append(round(sum(len(m["content"]) for m in ex["messages"]) / CHARS_PER_TOKEN))
+            shares["tier"][tiers.get(ex["qid"]) or "unknown"] += 1
+        for pr in dpo:
+            c["pairs"] += 1
+            if pr["qid"] not in kept_ids:                     # its example was held out, capped or refused: same bars
+                c["pair_without_example"] += 1
+                continue
+            row = prompts[pr["qid"]]
+            why, packet, _ = check(task, row, pr["prompt"], pr["chosen"], reader, gold, task == "precedent")
+            if why:
+                c[f"pair_{why}"] += 1
+                continue
+            g = grade(packet, pr["qid"], pr["rejected"], "stop", reader, task=TASK_OF[task])
+            if g.clean and not (task == "precedent" and not g.judged_rendered):
+                c["pair_rejected_now_clean"] += 1
+                continue
+            c["pairs_train"] += 1
+            dpo_out.append(dict(qid=pr["qid"], task=task, prompt=pr["prompt"], chosen=pr["chosen"],
+                                rejected=pr["rejected"], rejected_reason=pr.get("rejected_reason")))
+        tok = sorted(tokens)
+        report[task] = dict(counts=dict(c), laws_capped=sum(1 for k, v in per.items() if k and v >= per_law),
+                            tokens=dict(n=len(tok), median=statistics.median(tok) if tok else None,
+                                        p90=tok[int(.9 * len(tok))] if tok else None, max=tok[-1] if tok else None),
+                            shares={k: dict(v.most_common()) for k, v in shares.items()})
+    rng = random.Random(seed)
+    rng.shuffle(train)
+    rng.shuffle(dpo_out)
+    total = len(train)
+    report["mix"] = {t: dict(train=report[t]["counts"].get("train", 0),
+                             share=round(report[t]["counts"].get("train", 0) / total, 4) if total else 0)
+                     for t in sources}
+    report["total_train"] = total
+    report["longest_tokens"] = max((report[t]["tokens"]["max"] or 0) for t in sources)
+    return dict(train=train, heldout=heldout, dpo=dpo_out, regenerate=regen, report=report)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--statute", nargs="*", default=[])
+    ap.add_argument("--precedent", nargs="*", default=[])
+    ap.add_argument("--summary", nargs="*", default=[])
+    ap.add_argument("--per-law", type=int, default=PER_LAW_CAP)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    from nizam.generation.render import DatabaseReader
+    from nizam.storage.db import connect
+    from tools.finetune.build_questions import gold_paths
+    with connect() as c, c.cursor() as cur:
+        cur.execute("""SELECT DISTINCT a.provision_id::text FROM provision_ancestor a
+                         JOIN provision p ON p.id = a.provision_id AND p.is_active
+                        WHERE a.ancestor_path = ANY(%s::ltree[])""", (sorted(gold_paths()),))
+        gold = frozenset(r[0] for r in cur.fetchall())
+    sources = {t: d for t, d in (("statute", a.statute), ("precedent", a.precedent), ("summary", a.summary)) if d}
+    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed)
+    a.out.mkdir(parents=True, exist_ok=True)
+    for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
+                      ("regenerate.jsonl", "regenerate")):
+        with open(a.out / name, "w", encoding="utf-8") as f:
+            for r in out[key]:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    out["report"]["gold_nodes"] = len(gold)
+    (a.out / "report.json").write_text(json.dumps(out["report"], indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(out["report"], indent=1, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

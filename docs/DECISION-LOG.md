@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-303 · 2026-12-06 · The training-set assembly tool, and a dry run: 5,203 examples, every prompt unchanged
+Area: fine-tuning data (D-281, D-286, D-292; FINETUNE-QWEN4 §4) · Status: tool built; the final assembly runs when summary round 2 lands
+- **Built:** `tools/finetune/assemble.py`, D-281's one assembly over the three tasks. Each example passes again,
+  against today's corpus and code:
+  1. its prompt compiles byte-identical from its stored packet (else it goes to `regenerate.jsonl`, never trained);
+  2. its reply re-grades clean, and a law + judgment reply still keeps a judgment claim (D-286);
+  3. no Supreme Court judgment is in its packet (ai-train=no);
+  4. it does not rest on a golden gold unit (D-211);
+  5. held out by law (md5 % 10, the export's rule) in every task alike, and summaries by judgment;
+  6. at most 12 examples per law within a task (D-235), base-failed and hard examples first.
+  **Nothing is trimmed** (owner; FINETUNE-QWEN4 §4). This supersedes `trim_examples.py`'s distractor trimming
+  (D-209) for the final set. The DPO pairs pass the same bars; the rejected reply must still fail.
+- **Dry run** (statute 20 chunks, P3, summary round 1; about 40 minutes local):
+  - prompts changed 0, re-grades failed 0, Supreme Court items 0.
+  - Trained: **statute 4,902** of 5,538 (gold 260, cap 333 in 68 laws, held out 43); **law + judgment 178** of 211
+    (gold 32, held out 1); **summary 123** of 140 (held out 17). Total 5,203: 94.2% / 3.4% / 2.4%.
+  - DPO pairs kept: 1,343 + 106 + 99. 251 rejected replies now pass the checks and are dropped.
+  - Tokens (median / p90 / max): statute 17.1k / 25.0k / 34.6k; law + judgment 24.1k / 33.0k / 41.1k; summary
+    10.2k / 28.9k / **48.9k**. The Colab probe's ladder reached 29,273 tokens (FINETUNE-QWEN4 §7). It must reach
+    about 49k before training, because nothing is cut.
+  - Summary courts: all 11 outside the Supreme Court (AJK SC 20 down to GB CC 5). Statute forms: scenario 2,494,
+    citizen 911, professional 815, and others. Tiers: hard 2,252, easy 1,529, medium 1,121.
+- **Open for the final assembly:** the mix. One pass, no duplication is the default (FINETUNE-QWEN4 §4: one pass
+  first). Whether the two small tasks (about 6% together after round 2) are weighted up is decided there, with the
+  shares recorded.
+- **Tests:** `tests/test_finetune_assemble.py` (5): a clean example trains and the mix is reported (a law + judgment
+  example takes its statute question's law); a changed prompt is regenerated, not trained; a dropped judgment claim
+  and a gold example are dropped; a Supreme Court judgment never enters; a held-out law is held out and the cap
+  holds.
+- **Recorded in:** this entry; tools/finetune/assemble.py; /mnt/e/nizam-data/finetune/assembly-dryrun/report.json.
+
 ### D-302 · 2026-12-06 · A summary's citations open their source in the app
 Area: L7 client (D-294; INV-1) · Status: built
 - **Gap found:** D-294 showed each summary citation (the record's own label, e.g. "Constitution of the Islamic
