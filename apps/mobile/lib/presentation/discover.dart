@@ -120,6 +120,10 @@ class DiscoverScreen extends StatelessWidget {
           const SizedBox(height: 26),
           const StitchRule(),
           const SizedBox(height: 26),
+          const _DocumentsCard(),
+          const SizedBox(height: 26),
+          const StitchRule(),
+          const SizedBox(height: 26),
           Text('Browse by jurisdiction', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 6),
           const Text(
@@ -213,6 +217,39 @@ class DiscoverScreen extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The document factory's way in from the home page (D-306): a reviewed template to fill, and what to do with it.
+class _DocumentsCard extends StatelessWidget {
+  const _DocumentsCard();
+  @override
+  Widget build(BuildContext context) => PaperCard(
+        onTap: () => context.go('/documents'),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.description_outlined, size: 32),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Eyebrow('Prepare a legal document'),
+                  const SizedBox(height: 8),
+                  Text('Need an affidavit, agreement or notice?', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Fill a reviewed template, download it as a Word file or PDF, and follow the steps: stamp paper, '
+                    'signing, witnesses, attestation and where to submit.',
+                    style: TextStyle(fontSize: 13, height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+            const Padding(padding: EdgeInsets.only(left: 8, top: 4), child: Icon(Icons.arrow_forward)),
+          ],
+        ),
+      );
 }
 
 /// Search law titles from the home page; the library opens with the query.

@@ -7,6 +7,10 @@ import 'design/theme.dart';
 import 'presentation/catalogue.dart';
 import 'presentation/constitution.dart';
 import 'presentation/discover.dart';
+import 'presentation/document_checklist.dart';
+import 'presentation/document_form.dart';
+import 'presentation/documents.dart';
+import 'presentation/documents_manage.dart';
 import 'presentation/heritage.dart';
 import 'presentation/judgment.dart';
 import 'presentation/library.dart';
@@ -81,6 +85,32 @@ final routerProvider = Provider<GoRouter>((ref) {
               order: state.uri.queryParameters['order'] ?? 'recent',
               noun: state.uri.queryParameters['noun'] ?? 'law',
             )),
+      ),
+      // the document factory (D-306): the Documents tab, one document's form, its checklist, and template management.
+      // /documents/manage is listed before /documents/:id so that "manage" is not read as a document id.
+      GoRoute(
+        path: '/documents',
+        pageBuilder: (context, state) {
+          final p = state.uri.queryParameters;
+          return _stitched(
+            state,
+            DocumentsScreen(
+              key: ValueKey(state.uri.toString()),
+              initialCategory: p['category'] ?? '',
+              initialQuery: p['q'] ?? '',
+            ),
+          );
+        },
+      ),
+      GoRoute(path: '/documents/manage', pageBuilder: (context, state) => _stitched(state, const DocumentsManageScreen())),
+      GoRoute(
+        path: '/documents/:id',
+        pageBuilder: (context, state) =>
+            _stitched(state, DocumentFormScreen(key: ValueKey(state.pathParameters['id']), documentId: state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/documents/:id/checklist',
+        pageBuilder: (context, state) => _stitched(state, DocumentChecklistScreen(documentId: state.pathParameters['id']!)),
       ),
       // ?region= opens a region's panel (the home page's craft of the day, D-079)
       GoRoute(

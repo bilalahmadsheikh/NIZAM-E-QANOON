@@ -60,12 +60,15 @@ class LibraryScaffold extends ConsumerWidget {
   final String title;
   final int selected;
   final List<Widget> actions;
+  /// The scope band (reading mode, territory, research date) belongs to reading law; the document factory hides it.
+  final bool showScope;
   const LibraryScaffold({
     super.key,
     required this.body,
     required this.title,
     this.selected = 1,
     this.actions = const [],
+    this.showScope = true,
   });
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,7 +110,7 @@ class LibraryScaffold extends ConsumerWidget {
     body: SafeArea(
       bottom: false,
       child: Column(children: [
-        const ScopeBand(),
+        if (showScope) const ScopeBand(),
         Expanded(child: body),
       ]),
     ),
@@ -121,7 +124,7 @@ class LibraryScaffold extends ConsumerWidget {
             height: 72,
             selectedIndex: selected,
             onDestinationSelected:
-                (index) => context.go(['/', '/library', '/judgments', '/heritage'][index]),
+                (index) => context.go(['/', '/library', '/judgments', '/heritage', '/documents'][index]),
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),
@@ -142,6 +145,12 @@ class LibraryScaffold extends ConsumerWidget {
                 // the Minar-e-Pakistan as the tab's mark (D-077), in the navigation's own icon colour
                 icon: LandmarkIcon(Landmark.minar),
                 label: 'Heritage',
+              ),
+              // the document factory (D-306): fill a reviewed template, then follow what to do with it
+              NavigationDestination(
+                icon: Icon(Icons.description_outlined),
+                selectedIcon: Icon(Icons.description),
+                label: 'Documents',
               ),
             ],
           ),

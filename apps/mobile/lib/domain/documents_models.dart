@@ -1,0 +1,308 @@
+/// Plain data returned by the document routes (`/v1/documents/*`, nizam/api/documents.py).
+library;
+
+typedef Json = Map<String, dynamic>;
+
+List<T> _list<T>(Object? value, T Function(Json) parse) => [
+      for (final item in (value as List? ?? const [])) parse(item as Json),
+    ];
+
+List<String> _strings(Object? value) => [for (final v in (value as List? ?? const [])) '$v'];
+
+class DocumentCategory {
+  const DocumentCategory({required this.id, required this.name, required this.count, this.icon = 'folder'});
+
+  factory DocumentCategory.fromJson(Json j) => DocumentCategory(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        count: j['count'] as int,
+        icon: j['icon'] as String? ?? 'folder',
+      );
+
+  final String id;
+  final String name;
+  final int count;
+
+  /// An icon name chosen by the server; the app maps it to its own icons.
+  final String icon;
+}
+
+class DocumentSummary {
+  const DocumentSummary({
+    required this.id,
+    required this.category,
+    required this.title,
+    required this.purpose,
+    required this.status,
+    this.categoryName = '',
+    this.documentKind = 'form',
+    this.needsLawyer = false,
+  });
+
+  factory DocumentSummary.fromJson(Json j) => DocumentSummary(
+        id: j['id'] as String,
+        category: j['category'] as String,
+        categoryName: j['category_name'] as String? ?? '',
+        title: j['title'] as String,
+        purpose: j['purpose'] as String,
+        status: j['status'] as String,
+        documentKind: j['document_kind'] as String? ?? 'form',
+        needsLawyer: j['needs_lawyer'] as bool? ?? false,
+      );
+
+  final String id;
+  final String category;
+  final String categoryName;
+  final String title;
+  final String purpose;
+  final String status;
+  final String documentKind;
+
+  /// An advocate usually drafts, signs or files this document.
+  final bool needsLawyer;
+
+  /// A draft has not been reviewed by a person. The app says so wherever it is shown.
+  bool get isDraft => status != 'approved';
+
+  String get kindLabel => documentKind.replaceAll('_', ' ');
+}
+
+enum FieldType { text, multiline, number, date, cnic, phone }
+
+class FieldSpec {
+  const FieldSpec({
+    required this.key,
+    required this.label,
+    required this.type,
+    required this.required,
+    this.help,
+    this.pattern,
+    this.maxLength,
+    this.min,
+    this.max,
+    this.message,
+  });
+
+  factory FieldSpec.fromJson(Json j) {
+    final rules = j['validation'] as Json? ?? const {};
+    return FieldSpec(
+      key: j['key'] as String,
+      label: j['label'] as String,
+      type: FieldType.values.asNameMap()[j['type']] ?? FieldType.text,
+      required: j['required'] as bool,
+      help: j['help'] as String?,
+      pattern: rules['pattern'] as String?,
+      maxLength: rules['max_length'] as int?,
+      min: rules['min'] as num?,
+      max: rules['max'] as num?,
+      message: rules['message'] as String?,
+    );
+  }
+
+  final String key;
+  final String label;
+  final FieldType type;
+  final bool required;
+  final String? help;
+  final String? pattern;
+  final int? maxLength;
+  final num? min;
+  final num? max;
+  final String? message;
+}
+
+class DocumentDetail {
+  const DocumentDetail({
+    required this.summary,
+    required this.fields,
+    this.estampMarginDefault = false,
+    this.lawyerNotice,
+    this.needsLawyerReason,
+  });
+
+  factory DocumentDetail.fromJson(Json j) => DocumentDetail(
+        summary: DocumentSummary.fromJson(j),
+        fields: _list(j['fields'], FieldSpec.fromJson),
+        estampMarginDefault: j['estamp_margin_default'] as bool? ?? false,
+        lawyerNotice: j['lawyer_notice'] as String?,
+        needsLawyerReason: j['needs_lawyer_reason'] as String?,
+      );
+
+  final DocumentSummary summary;
+  final List<FieldSpec> fields;
+
+  /// True only where stamp paper is confirmed as required.
+  final bool estampMarginDefault;
+
+  /// Shown before the form when an advocate usually handles the document.
+  final String? lawyerNotice;
+  final String? needsLawyerReason;
+}
+
+class StepSource {
+  const StepSource({required this.url, this.type, this.lastVerified, this.note});
+
+  factory StepSource.fromJson(Json j) => StepSource(
+        url: j['url'] as String,
+        type: j['source_type'] as String?,
+        lastVerified: j['last_verified'] as String?,
+        note: j['note'] as String?,
+      );
+
+  final String url;
+  final String? type;
+  final String? lastVerified;
+  final String? note;
+}
+
+class StepLink {
+  const StepLink({required this.label, required this.url, required this.official});
+
+  factory StepLink.fromJson(Json j) =>
+      StepLink(label: j['label'] as String, url: j['url'] as String, official: j['official'] as bool);
+
+  final String label;
+  final String url;
+  final bool official;
+}
+
+class ChecklistStep {
+  const ChecklistStep({
+    required this.order,
+    required this.id,
+    required this.title,
+    required this.detail,
+    required this.status,
+    this.items = const [],
+    this.links = const [],
+    this.sources = const [],
+    this.applicability,
+    this.verified = true,
+  });
+
+  factory ChecklistStep.fromJson(Json j) => ChecklistStep(
+        applicability: j['applicability'] as String?,
+        verified: j['verified'] as bool? ?? true,
+        order: j['order'] as int,
+        id: j['id'] as String,
+        title: j['title'] as String,
+        detail: j['detail'] as String,
+        status: j['status'] as String,
+        items: _strings(j['items']),
+        links: _list(j['links'], StepLink.fromJson),
+        sources: _list(j['sources'], StepSource.fromJson),
+      );
+
+  final int order;
+  final String id;
+  final String title;
+  final String detail;
+
+  /// info, sourced, unconfirmed or check ("Check with the office or an advocate").
+  final String status;
+
+  /// required, not_required, depends or unknown; null for steps that always apply.
+  final String? applicability;
+
+  /// False when the step rests on a starting guess for the kind of document.
+  final bool verified;
+  final List<String> items;
+  final List<StepLink> links;
+  final List<StepSource> sources;
+}
+
+class DocumentChecklist {
+  const DocumentChecklist({
+    required this.covered,
+    required this.coveredProvinces,
+    required this.steps,
+    required this.openQuestions,
+    this.needsLawyer = false,
+  });
+
+  factory DocumentChecklist.fromJson(Json j) => DocumentChecklist(
+        needsLawyer: j['needs_lawyer'] as bool? ?? false,
+        covered: j['covered'] as bool,
+        coveredProvinces: _strings(j['covered_provinces']),
+        steps: _list(j['steps'], ChecklistStep.fromJson),
+        openQuestions: _strings(j['open_questions']),
+      );
+
+  final bool covered;
+  final List<String> coveredProvinces;
+  final List<ChecklistStep> steps;
+  final List<String> openQuestions;
+  final bool needsLawyer;
+}
+
+/// What the server says about itself, including whether template management is switched on.
+class DocumentsHealth {
+  const DocumentsHealth({
+    required this.templates,
+    required this.pdfAvailable,
+    required this.managementEnabled,
+    required this.allowDrafts,
+  });
+
+  factory DocumentsHealth.fromJson(Json j) => DocumentsHealth(
+        templates: j['templates'] as int,
+        pdfAvailable: j['pdf_available'] as bool? ?? false,
+        managementEnabled: j['management_enabled'] as bool? ?? false,
+        allowDrafts: j['allow_drafts'] as bool? ?? false,
+      );
+
+  final int templates;
+  final bool pdfAvailable;
+  final bool managementEnabled;
+  final bool allowDrafts;
+}
+
+/// A template as the management screen sees it: any review status, and where the wording came from.
+class ManagedDocument {
+  const ManagedDocument({
+    required this.summary,
+    required this.origin,
+    required this.licence,
+    required this.fieldCount,
+    required this.hasProcessData,
+    this.reviewedBy,
+    this.reviewedOn,
+    this.reviewNote,
+  });
+
+  factory ManagedDocument.fromJson(Json j) => ManagedDocument(
+        summary: DocumentSummary.fromJson(j),
+        origin: j['origin'] as String? ?? '',
+        licence: j['licence'] as String? ?? 'unknown',
+        fieldCount: j['field_count'] as int? ?? 0,
+        hasProcessData: j['has_process_data'] as bool? ?? false,
+        reviewedBy: j['reviewed_by'] as String?,
+        reviewedOn: j['reviewed_on'] as String?,
+        reviewNote: j['review_note'] as String?,
+      );
+
+  final DocumentSummary summary;
+  final String origin;
+  final String licence;
+  final int fieldCount;
+  final bool hasProcessData;
+  final String? reviewedBy;
+  final String? reviewedOn;
+  final String? reviewNote;
+}
+
+class UploadResult {
+  const UploadResult({required this.document, required this.warnings, required this.replaced});
+
+  factory UploadResult.fromJson(Json j) => UploadResult(
+        document: ManagedDocument.fromJson(j['template'] as Json),
+        warnings: _strings(j['warnings']),
+        replaced: j['replaced'] as bool? ?? false,
+      );
+
+  final ManagedDocument document;
+  final List<String> warnings;
+  final bool replaced;
+}
+
+enum DocumentFormat { docx, pdf }
