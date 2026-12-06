@@ -904,5 +904,115 @@
   ],
   "coverage_gap": null,
   "coverage_note": "From 64,273 judgments of 12 courts held, decided 1981–2026. A judgment not held is not shown, so a short list is not proof that nothing else was decided."
+ },
+ "/v1/precedent/judgments/4ff38715-885a-48f4-8556-f312cfce5f27/summary": {
+  "judgment_id": "4ff38715-885a-48f4-8556-f312cfce5f27",
+  "as_of": "2026-11-27",
+  "records": {
+   "citation": "Lahore High Court, WRIT PETITION NO.2271 OF 2026, decided 17 Nov 2026",
+   "court": "Lahore High Court",
+   "court_code": "LHC",
+   "seat": "Rawalpindi",
+   "case_no_printed": "WRIT PETITION NO.2271 OF 2026",
+   "cases_decided": [
+    {
+     "case_key": "LHC/WP/2271/2026",
+     "role": "lead",
+     "case_type_name": "Writ Petition"
+    }
+   ],
+   "decided_on": "2026-11-17",
+   "undated": false,
+   "decided_no_later_than": null,
+   "decided_not_before": null,
+   "undated_reason": null,
+   "bench": [],
+   "bench_size": null,
+   "parties_display": "ZAHID BASHIR v. LEARNED SENIOR CIVIL JUDGE, SPECIAL JUDGE",
+   "privacy": {
+    "names_withheld": false,
+    "categories": []
+   },
+   "neutral_citation": null,
+   "source_url": "https://sys.lhc.gov.pk/appjudgments/2026LHC8844.pdf",
+   "laws_applied": [
+    {
+     "citation": "LIMITATION ACT, 1908, s. 3",
+     "title": "LIMITATION ACT, 1908",
+     "year": 1908,
+     "mentions": 3,
+     "status_now": "same_text",
+     "provision_id": "57b9fe6c-b091-48e2-8eb8-890360d4864c"
+    },
+    {
+     "citation": "PUNJAB RENTED PREMISES ACT 2009, s. 19",
+     "title": "PUNJAB RENTED PREMISES ACT 2009",
+     "year": 2009,
+     "mentions": 3,
+     "status_now": "same_text",
+     "provision_id": "54d074ac-b976-40a7-8b5a-a4d5c71465bb"
+    },
+    {
+     "citation": "PUNJAB RENTED PREMISES ACT 2009, s. 22",
+     "title": "PUNJAB RENTED PREMISES ACT 2009",
+     "year": 2009,
+     "mentions": 3,
+     "status_now": "same_text",
+     "provision_id": "d2551ebe-2eaf-4b6a-99d9-27be1583446f"
+    },
+    {
+     "citation": "Financial Institutions (Recovery of Finances) Ordinance, 2001, s. 10",
+     "title": "Financial Institutions (Recovery of Finances) Ordinance, 2001",
+     "year": 2001,
+     "mentions": 2,
+     "status_now": "same_text",
+     "provision_id": "586b35b3-159e-4f72-8dcb-5223c8b4d3f8"
+    },
+    {
+     "citation": "Constitution of the Islamic Republic of Pakistan, 1973, Art. 199",
+     "title": "Constitution of the Islamic Republic of Pakistan",
+     "year": 1973,
+     "mentions": 1,
+     "status_now": "same_text",
+     "provision_id": "ed178a43-e4a1-4a18-bd3c-8b945ef5534c"
+    },
+    {
+     "citation": "Financial Institutions (Recovery of Finances) Ordinance, 2001, s. 9",
+     "title": "Financial Institutions (Recovery of Finances) Ordinance, 2001",
+     "year": 2001,
+     "mentions": 1,
+     "status_now": "same_text",
+     "provision_id": "4b1ca9ea-d7de-4272-b82a-412760053075"
+    },
+    {
+     "citation": "LIMITATION ACT, 1908, Art. 159",
+     "title": "LIMITATION ACT, 1908",
+     "year": 1908,
+     "mentions": 1,
+     "status_now": "same_text",
+     "provision_id": "ece57b28-1fbf-4c45-8e1c-1de4cf0adbf0"
+    }
+   ],
+   "outcome": {
+    "disposition": "dismissed",
+    "printed": "Consequently, the instant petition, being devoid of any merits is dismissed, with no order as to costs.",
+    "basis": "read from the order's last two paragraphs"
+   },
+   "authority": null,
+   "later_history": [],
+   "adverse_verified": 0,
+   "adverse_awaiting_review": 0
+  },
+  "summary": {
+   "state": "not_summarised",
+   "pipeline_key": "nizam.summary-policy/1|nizam.summary/1|qwen4-35b-a3b-q4km|t0/1,render/1,t1/1+outcome,t4/1",
+   "blocks": [],
+   "citations": [],
+   "reasons": [],
+   "refusal": null,
+   "generated_at": null
+  },
+  "disclaimer": "nizam.disclaimer/1",
+  "note": "A summary of the judgment in its own words: every statement quotes the judgment, and the court, parties, date, laws and outcome above are from the records, not from the summary. Legal information, not advice: read the judgment before relying on it."
  }
 }

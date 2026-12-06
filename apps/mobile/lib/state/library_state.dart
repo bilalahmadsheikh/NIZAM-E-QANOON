@@ -222,6 +222,10 @@ final historyProvider = FutureProvider.autoDispose.family<HistoryPage, String>((
   _keepFiveMinutes(ref);
   return ref.watch(repositoryProvider).history(id, ref.watch(asOfProvider));
 });
+final summaryProvider = FutureProvider.autoDispose.family<SummaryPage, String>((ref, id) {
+  _keepFiveMinutes(ref);
+  return ref.watch(repositoryProvider).summary(id, ref.watch(asOfProvider));
+});
 
 /// Which decisions citing a section or a law, and in which order ('recent' newest first, or 'relevant').
 typedef CitingQuery = ({String scope, String id, String order});

@@ -58,6 +58,9 @@ void main() {
     expect((await r.citing('instrument', instrumentId, '2026-11-27')).scope, 'instrument');
     await r.citedBy(judgmentId, '2026-11-27');
     await r.history(judgmentId, '2026-11-27');
+    final summary = await r.summary(judgmentId, '2026-11-27');                       // D-293
+    expect(summary.summary.state, 'not_summarised');
+    expect(summary.records.citation, page.citation);
     expect((await r.precedentSearch('eviction of a tenant', '2026-11-27')).kind, 'precedent_discovery');
   });
 
@@ -216,6 +219,73 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  /// D-293: the summary body as the route serves a verified one, built from the fixture judgment's own paragraphs
+  /// (each quote is a slice of the paragraph it cites, as the renderer guarantees)
+  Map<String, dynamic> verified(Map<String, dynamic> body) {
+    final paras = ((fixture['/v1/precedent/judgments/$judgmentId'] as Map<String, dynamic>)['paragraphs'] as List)
+        .cast<Map<String, dynamic>>();
+    final first = paras.first, last = paras.last;
+    String slice(String t) => t.split(' ').take(9).join(' ');
+    body['summary'] = {
+      'state': 'verified',
+      'pipeline_key': body['summary']['pipeline_key'],
+      'blocks': [
+        {'kind': 'case_facts', 'claims': [
+          {'claim_id': 'C1', 'text': 'A petitioner challenged an order before the court.', 'citations': ['E1'],
+           'quotes': [{'handle': 'E1', 'text': slice(first['text'] as String)}]}]},
+        {'kind': 'holding', 'claims': [
+          {'claim_id': 'C2', 'text': 'The court decided the petition.', 'citations': ['E2'],
+           'quotes': [{'handle': 'E2', 'text': slice(last['text'] as String)}]}]},
+      ],
+      'citations': [
+        {'handle': 'E1', 'kind': 'judgment_paragraph', 'label': first['citation'], 'key': first['id'],
+         'judgment_id': judgmentId, 'unit_id': null, 'source_url': null, 'pages': null},
+        {'handle': 'E2', 'kind': 'judgment_paragraph', 'label': last['citation'], 'key': last['id'],
+         'judgment_id': judgmentId, 'unit_id': null, 'source_url': null, 'pages': null},
+      ],
+      'reasons': [],
+      'refusal': null,
+      'generated_at': '2026-12-06T12:00:00Z',
+    };
+    return body;
+  }
+
+  testWidgets('a verified summary shows each statement with the judgment’s own words and the record citation',
+      (tester) async {
+    await app(tester, '/judgment/$judgmentId', edit: (path, body) => path.endsWith('/summary') ? verified(body) : body);
+    await tester.scrollUntilVisible(find.text('What the court decided'), 300, scrollable: scroller(CustomScrollView));
+    expect(find.text('SUMMARY'), findsOneWidget);
+    expect(find.text('What happened'), findsOneWidget);
+    final paras = ((fixture['/v1/precedent/judgments/$judgmentId'] as Map<String, dynamic>)['paragraphs'] as List)
+        .cast<Map<String, dynamic>>();
+    expect(find.textContaining(paras.last['citation'] as String), findsWidgets);   // the record's citation (INV-1)
+    expect(find.textContaining('not legal advice'), findsOneWidget);                // the disclaimer, structural
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  testWidgets('a summary that did not pass, or is being prepared, is said quietly and never as an error',
+      (tester) async {
+    for (final state in ['incomplete', 'pending']) {
+      await app(tester, '/judgment/$judgmentId', edit: (path, body) {
+        if (path.endsWith('/summary')) body['summary']['state'] = state;
+        return body;
+      });
+      await tester.scrollUntilVisible(find.text('SUMMARY'), 300, scrollable: scroller(CustomScrollView));
+      expect(find.textContaining(state == 'pending' ? 'being prepared' : 'did not pass every check'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(find.text('What happened'), findsNothing);                             // no fragment is shown
+      await close(tester);
+    }
+  });
+
+  testWidgets('a judgment with no summary held reads exactly as before', (tester) async {
+    await app(tester, '/judgment/$judgmentId');
+    expect(find.text('SUMMARY'), findsNothing);
+    expect(find.text('LAWS THIS JUDGMENT CITES'), findsOneWidget);
     await close(tester);
   });
 }

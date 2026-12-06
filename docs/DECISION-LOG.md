@@ -1172,6 +1172,39 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-294 · 2026-12-06 · Judgment summaries S-5d: the summary in the app's judgment screen
+Area: L7 client (docs/08 screen states, docs/13 answer anatomy; D-293) · Status: built; S-4's graded run is next
+- **Built:**
+  - The judgment screen shows a Summary section between the laws cited and the judgment's text
+    (`JudgmentSummarySection`, `summaryProvider`, `LibraryRepository.summary`, which reads
+    `GET /v1/precedent/judgments/{id}/summary` with the chosen date).
+  - **A verified summary:** each block under a plain heading ("What happened", "The questions before the court",
+    "What the court decided", "Why", "Remarks in passing", "Laws applied", "Outcome"). Each statement is followed by
+    the judgment's own words it rests on and the record's citation for them, so the reader can check it (two taps,
+    docs/13). Court, parties, date, laws and outcome stay in the head, from records. The route's note and the
+    disclaimer are always shown.
+  - **The other states are said quietly, never as errors** (docs/08: abstained, stale and degraded are outcomes):
+    "being prepared" (pending); "did not pass every check, so none is shown" (incomplete or failure, and no fragment
+    is shown); "too long to summarise in one reading yet" (refused). Not summarised shows nothing, and the screen
+    reads exactly as before. A failed request hides the section and leaves the judgment unaffected.
+  - A lawyer-verified adverse treatment (`adverse_verified`) is stated above the summary. Machine readings are never
+    shown as fact.
+- **Decision, provisional:** the disclaimer is a versioned id (`nizam.disclaimer/1`, t4.DISCLAIMER) whose words the
+  client renders (`lib/domain/disclaimers.dart`). No counsel-approved text exists yet, so the wording is provisional
+  and marked as such: "Legal information, not legal advice. Nizam-e-Qanoon is not a lawyer and does not act for you.
+  For advice on your own matter, consult an advocate." An unknown id falls back to a plain statement, so a generated
+  surface is never shown without one. Counsel's text replaces it under the same id, or a new version.
+- **Tests:**
+  - The app fixture gains the real route's response for its judgment (recorded through the API, state
+    `not_summarised`).
+  - `test/precedent_test.dart` (+3, and the contract decode): a verified summary shows its headings, the record's
+    citation and the disclaimer; incomplete and pending are quiet notices with no retry and no fragment; no summary
+    held reads as before.
+  - `flutter analyze`: no issues. All 39 app tests pass.
+- **Recorded in:** this entry; docs/JUDGMENT-SUMMARY.md S-5 row; apps/mobile/lib/{presentation/judgment.dart,
+  data/library_repository.dart, state/library_state.dart, domain/disclaimers.dart},
+  apps/mobile/test/{precedent_test.dart, fixtures/precedent-responses.json}.
+
 ### D-293 · 2026-12-06 · Judgment summaries S-5: stored once and read by everyone; job queue, worker, route; the disposition kept from the writer (corrects D-291)
 Area: L2 storage, L5 worker, L6 route for judgment summaries (docs/07 §11; D-288–D-292) · Status: storage, worker and route built; the app view (S-5d) next; S-4 re-run on Kaggle
 - **Decision (docs/07 does not settle it):** a judgment summary takes no user input, since its inputs are a released

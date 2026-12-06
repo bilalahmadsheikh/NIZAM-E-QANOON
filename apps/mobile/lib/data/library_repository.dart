@@ -186,6 +186,11 @@ class LibraryRepository {
   Future<HistoryPage> history(String id, String asOf) async =>
       HistoryPage.fromJson(await _get('/v1/precedent/judgments/$id/history', {'as_of': asOf}));
 
+  /// The judgment's stored, verified summary and its records (D-293). Reading never generates one: its state says
+  /// whether one is held, being prepared, or could not be shown.
+  Future<SummaryPage> summary(String id, String asOf) async =>
+      SummaryPage.fromJson(await _get('/v1/precedent/judgments/$id/summary', {'as_of': asOf}));
+
   /// The decisions citing a section ([scope] 'provision') or a whole law ([scope] 'instrument'), [order] 'recent'
   /// (newest first) or 'relevant' (those construing it first, D-161), [offset] for the next page.
   Future<CitingPage> citing(String scope, String id, String asOf,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart';
 import '../design/components.dart';
+import '../domain/disclaimers.dart';
 import '../domain/law_units.dart';
 import '../state/library_state.dart';
 import 'precedent.dart';
@@ -44,6 +45,10 @@ class JudgmentScreen extends ConsumerWidget {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                   sliver: SliverToBoxAdapter(child: _LawsCited(items: page.statutes_cited)),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                  sliver: SliverToBoxAdapter(child: JudgmentSummarySection(id: id)),
                 ),
                 const SliverPadding(
                   padding: EdgeInsets.fromLTRB(24, 28, 24, 12),
@@ -518,6 +523,123 @@ class _Footer extends ConsumerWidget {
         ],
         Notice(page.note),
       ],
+    );
+  }
+}
+
+
+/// The judgment's summary (D-288, D-293): made once, verified, and stored; never written for this reader. Each
+/// statement is followed by the judgment's own words it rests on and the record's citation for them, so the reader can
+/// check it in two taps (docs/13 answer anatomy). Court, parties, date, laws and outcome stay in the head above, from
+/// records. A summary that is not held, still being prepared, or did not pass every check is said quietly: none of
+/// these is an error (docs/08 screen states), and the judgment below is unaffected.
+class JudgmentSummarySection extends ConsumerWidget {
+  final String id;
+  const JudgmentSummarySection({super.key, required this.id});
+
+  static const headings = {
+    'case_facts': 'What happened',
+    'issues': 'The questions before the court',
+    'arguments': 'What each side argued',
+    'holding': 'What the court decided',
+    'reasoning': 'Why',
+    'observations': 'Remarks in passing',
+    'law_applied': 'Laws applied',
+    'outcome': 'Outcome',
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ref.watch(summaryProvider(id)).when(
+        loading: () => const SizedBox.shrink(),
+        error: (e, s) => const SizedBox.shrink(),       // the judgment below is read without it
+        data: (page) => _body(context, page),
+      );
+
+  Widget _body(BuildContext context, SummaryPage page) {
+    final s = page.summary;
+    final quiet = switch (s.state) {
+      'pending' => 'A summary of this judgment is being prepared. The judgment is below.',
+      'not_summarised' => null,
+      'refused' => 'This judgment is too long to summarise in one reading yet. The judgment is below.',
+      _ => s.state == 'verified' ? null : 'A summary was written but did not pass every check, so none is shown. '
+          'The judgment is below.',
+    };
+    final warned = page.records.adverse_verified > 0;
+    if (s.state != 'verified') {
+      if (quiet == null && !warned) return const SizedBox.shrink();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (warned) const _AdverseNotice(),
+        if (quiet != null) ...[const Eyebrow('Summary'), const SizedBox(height: 10), Notice(quiet)],
+      ]);
+    }
+    final cites = {for (final c in s.citations) c.handle: c};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (warned) const _AdverseNotice(),
+        const Eyebrow('Summary'),
+        const SizedBox(height: 6),
+        Text(page.note, style: const TextStyle(fontSize: 13, height: 1.45)),
+        const SizedBox(height: 16),
+        for (final b in s.blocks) ...[
+          Text(headings[b.kind] ?? _human(b.kind),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          for (final c in b.claims) _SummaryClaimView(claim: c, cites: cites),
+          const SizedBox(height: 12),
+        ],
+        Notice(disclaimerText(page.disclaimer), icon: Icons.info_outline),
+      ],
+    );
+  }
+}
+
+class _AdverseNotice extends StatelessWidget {
+  const _AdverseNotice();
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.only(bottom: 16),
+        child: Notice('A later decision, verified by a lawyer, overruled or reversed this judgment. See what the '
+            'courts above did, below.', icon: Icons.report_outlined),
+      );
+}
+
+class _SummaryClaimView extends StatelessWidget {
+  final SummaryClaim claim;
+  final Map<String, SummaryCitation> cites;
+  const _SummaryClaimView({required this.claim, required this.cites});
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(claim.text, style: const TextStyle(fontFamily: 'Spectral', fontSize: 17, height: 1.5)),
+          for (final q in claim.quotes)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: solidTint(context, .08), borderRadius: BorderRadius.circular(12)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('“${q.text}”', style: const TextStyle(fontFamily: 'Spectral', fontSize: 15, height: 1.5)),
+                if (cites[q.handle] case final c?) ...[
+                  const SizedBox(height: 6),
+                  Text('\u2068${c.label}\u2069', style: TextStyle(fontSize: 12, color: scheme.secondary)),
+                ],
+              ]),
+            ),
+          if (claim.quotes.isEmpty)
+            for (final h in claim.citations)
+              if (cites[h] case final c?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('\u2068${c.label}\u2069', style: TextStyle(fontSize: 12, color: scheme.secondary)),
+                ),
+        ],
+      ),
     );
   }
 }

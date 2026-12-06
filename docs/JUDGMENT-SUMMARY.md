@@ -112,6 +112,6 @@ never generates.
 | S-2 | checks: T0/T1 reused, the summary gate | tests including the failures each check exists to stop |
 | S-3 | the renderer's header and records (court, case, date, parties, laws applied with status now, outcome, authority, later history) | tests against the database. **Built (D-291):** `summary_records()` in `nizam/domain/precedent/summary.py` |
 | S-4 | Qwen4 on a dev sample of non-Supreme-Court judgments (Kaggle), graded, read by the author | verified share; claims read faithful |
-| S-5 | the API route and the app view | contract tests; the screen. **Storage, worker and route built (D-293):** §3b |
+| S-5 | the API route and the app view | contract tests; the screen. **Storage, worker and route built (D-293):** §3b. **App view built (D-294)** |
 | S-6 | judgments over one pass: section by section, then combined | the 70 long ones |
 | then | training summaries (no Supreme Court) into the single fine-tune (D-279, D-281) | the final assembly's mix |
