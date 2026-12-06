@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-305 · 2026-12-06 · The training set assembled (assembly-1): 5,332 examples, 5,762 steps in one pass; the lawyer's sheet
+Area: fine-tuning data (D-281, D-303, D-304) · Status: assembled; waits for the lawyer spot-check (D-187) and the Colab probe
+- **Inputs:** statute 5,538 examples (20 chunks, re-selected with D-304's tie-break), law + judgment 211 (P3),
+  summaries 285 (round 1: 140 of 362 judgments; round 2: 145 of 304, 48%).
+- **Assembled** (`assemble.py --weight precedent=2 summary=2`, 7 minutes):
+  - prompts changed 0, so `regenerate.jsonl` is empty; every reply re-graded clean; Supreme Court items 0.
+  - **Statute 4,902** (gold 260, cap 333 in 68 laws, held out 43); **law + judgment 178** (gold 32, held out 1);
+    **summaries 252** (held out 33).
+  - **In the one pass: 5,762 steps.** Statute 4,902 (85.1%), law + judgment 356 (6.2%, ×2), summaries 504 (8.8%,
+    ×2).
+  - 1,661 DPO pairs (statute 1,343, law + judgment 106, summaries 212). 77 held-out examples for choosing the
+    checkpoint.
+  - Summary courts: all 11 outside the Supreme Court (AJK SC 43, LHC 39, IHC 35, PHC 33, SHC 32, AJK HC 28, GB SAC
+    27, FCC 19, FSC 14, BHC 8, GB CC 7).
+  - Tokens (median / p90 / max): statute 17.1k / 25.0k / 34.6k; law + judgment 24.1k / 33.0k / 41.1k; summaries
+    10.2k / 27.8k / **57.7k**.
+- **The Colab probe's ladder now goes to 57,726 tokens** (FINETUNE-QWEN4 §7 updated): nothing is cut (§4).
+- **D-304's tie-break, measured on the same questions:** statute `conditional_application` 222 → 319, `procedure`
+  278 → 386; summary `law_applied` 29 → 30. A summary rarely has a second clean reply that carries law_applied, so
+  only the fine-tune itself, or more candidates, raises it. Example counts per chunk were unchanged.
+- **The lawyer's sheet (D-187):** `docs/finetune-review/lawyer-assembly-1.csv` (`review_sheet.py lawyer-set`).
+  70 examples (statute 40, half of them high-risk; law + judgment 15; summaries 15), 573 claims. Each claim is
+  shown with its citation as the database renders it, the quoted words and the source's words; the lawyer fills
+  `faithful` (Y / N / PARTLY) and `problem`. Acceptance: at least 97% of claims faithful. A failing class is fixed
+  in the rule that let it through, before training.
+- **Next, both needing a person:** the lawyer's read; the Colab probe (the 40-layer load, the 57.7k ladder, seconds
+  per step, the adapter's GGUF conversion). Then upload privately, train one pass, convert, and measure the tuned
+  model against the base on held-out laws, golden dev, P2, S-4 and S-6, then golden test once.
+- **Recorded in:** this entry; /mnt/e/nizam-data/finetune/assembly-1/ (train, heldout, dpo_train, report.json; 419
+  MB); docs/finetune-review/lawyer-assembly-1.csv; tools/finetune/review_sheet.py; docs/FINETUNE-QWEN4.md §7.
+
 ### D-304 · 2026-12-06 · Two fixes to the training mix: under-shown blocks preferred, the two small tasks shown twice
 Area: fine-tuning data (D-233, D-281, D-303) · Status: built (owner approved both, 6 Dec); applied in the final assembly
 - **Owner (6 Dec):** asked whether the training set is good or skewed; approved both fixes proposed from the dry run

@@ -274,7 +274,7 @@ set is assembled once, at the end (D-281): every example re-checked against the 
 run over every training question, the mix by task, family, language, place and court chosen and recorded; answers
 are regenerated only where their prompt or evidence changed.
 
-Left for Colab's first run, in this order: the training ladder (2k → 29,273 tokens) on the 4 real layers, then the
+Left for Colab's first run, in this order: the training ladder (2k → 57,726 tokens, the longest assembled example, D-305; 29,273 was the longest real prompt when the ladder was set, and nothing is cut) on the 4 real layers, then the
 40-layer load, seconds per step and system RAM. The fla kernel needs a GPU with more than 68 KB of shared memory
 per block.
 
