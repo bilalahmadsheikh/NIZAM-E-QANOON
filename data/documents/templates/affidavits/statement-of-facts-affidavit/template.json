@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "id": "statement-of-facts-affidavit",
+  "category": "affidavits",
+  "language": "en",
+  "title": "Statement of Facts Affidavit",
+  "purpose": "Setting out a list of facts on oath",
+  "keywords": [
+    "statement of facts",
+    "facts",
+    "explanation",
+    "incident",
+    "dispute",
+    "record"
+  ],
+  "source": {
+    "file": "templates_raw/affidavits/statement-of-facts-affidavit-english.pdf",
+    "origin": "LegalDocs.pk (footer printed on the PDF); provided by FYP supervisor",
+    "licence": "unknown",
+    "sha256": "0b603b061ab82ee7e20dc4f09e1f42c2350410ee515a98770805aa8ed209cf59"
+  },
+  "document_kind": "affidavit",
+  "needs_lawyer": false,
+  "needs_lawyer_reason": "Sworn by the person themselves; not drafted or filed by an advocate.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "deponent_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "relative_name",
+      "label": "Father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "age",
+      "label": "Age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "profession",
+      "label": "Your profession",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "address_street",
+      "label": "Address: house and street",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "address_area",
+      "label": "Address: area or town",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "address_city",
+      "label": "Address: city or district",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "purpose",
+      "label": "What this affidavit is executed for",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "submit_to",
+      "label": "Authority it will be submitted before or with",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "fact_a",
+      "label": "Fact (a)",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "fact_b",
+      "label": "Fact (b)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "fact_c",
+      "label": "Fact (c)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "fact_d",
+      "label": "Fact (d)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "fact_e",
+      "label": "Fact (e)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "facts_basis",
+      "label": "What the facts are based on",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      },
+      "help": "For example personal knowledge or official record"
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": false,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "approved",
+    "reviewed_by": "Muzzammil Idrees",
+    "reviewed_on": "2026-12-02",
+    "note": "Approved by the owner after review",
+    "edited": false
+  }
+}

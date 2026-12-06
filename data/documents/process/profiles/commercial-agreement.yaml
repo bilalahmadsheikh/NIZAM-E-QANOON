@@ -1,0 +1,33 @@
+profile: commercial-agreement
+title: Commercial agreement kept by the parties
+description: >-
+  A contract between a business and a vendor or other party. Nothing is filed with an office unless
+  the parties register it.
+provinces:
+  punjab:
+    stamp_rule: punjab-agreement-not-otherwise-provided
+    applicability:
+      stamp_paper:
+        value: depends
+        reason: >-
+          An agreement for the purchase or sale of goods exclusively is exempt from stamp duty. Other
+          agreements are charged Rs 500 under Article 5(d), unless another article covers them.
+        source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+        source_type: government
+        last_verified: '2026-12-02'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: null
+      source_url: null
+      last_verified: null
+      note: Nothing is filed; each party keeps a signed copy. This is the usual practice, not confirmed by an official source.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - Does a vendor agreement for services (not goods) need e-stamp paper of Rs 500 or the value of the contract?
+  - Is a vendor agreement that covers both goods and services treated as exempt or chargeable?
+  - Do agreements need witnesses or a notary to be enforceable?
+  - When must an agreement be registered?

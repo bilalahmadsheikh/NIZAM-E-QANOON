@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "id": "affidavit-of-undertaking",
+  "category": "affidavits",
+  "language": "en",
+  "title": "Affidavit of Undertaking",
+  "purpose": "Binding yourself to terms and conditions on oath",
+  "keywords": [
+    "undertaking",
+    "promise",
+    "terms and conditions",
+    "compliance",
+    "admission",
+    "employer",
+    "institution"
+  ],
+  "source": {
+    "file": "templates_raw/affidavits/affidavit-of-undertaking-english.pdf",
+    "origin": "LegalDocs.pk (footer printed on the PDF); provided by FYP supervisor",
+    "licence": "unknown",
+    "sha256": "75694a30b61d52c31b19516686c08cc1f828cfe0691c3535d971faddb16ab03d"
+  },
+  "document_kind": "affidavit",
+  "needs_lawyer": false,
+  "needs_lawyer_reason": "Sworn by the person themselves; not drafted or filed by an advocate.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "deponent_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "relative_name",
+      "label": "Father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "age",
+      "label": "Age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "profession",
+      "label": "Your profession",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "address_street",
+      "label": "Address: house and street",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "address_area",
+      "label": "Address: area or town",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "address_city",
+      "label": "Address: city or district",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "purpose",
+      "label": "Purpose of this undertaking",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "submit_to",
+      "label": "Authority it will be submitted before or with",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "matter",
+      "label": "Matter it is connected with",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "term_a",
+      "label": "Undertaking (a)",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "term_b",
+      "label": "Undertaking (b)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "term_c",
+      "label": "Undertaking (c)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "term_d",
+      "label": "Undertaking (d)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "term_e",
+      "label": "Undertaking (e)",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "cooperate_with",
+      "label": "Authority you will cooperate with",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": false,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "approved",
+    "reviewed_by": "Muzzammil Idrees",
+    "reviewed_on": "2026-12-02",
+    "note": "Approved by the owner after review",
+    "edited": false
+  }
+}

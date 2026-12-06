@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Document template metadata (data/templates/<category>/<id>/template.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "category", "language", "title", "purpose", "keywords", "source", "document_kind", "needs_lawyer", "fields", "execution", "layout", "blank_text", "review"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "category": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "pattern": "^[a-z]{2}$"},
+    "title": {"type": "string", "minLength": 1},
+    "purpose": {"type": "string", "minLength": 1},
+    "keywords": {"type": "array", "items": {"type": "string"}},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "origin", "licence", "sha256"],
+      "properties": {
+        "file": {"type": "string"},
+        "origin": {"type": "string"},
+        "licence": {"type": "string"},
+        "sha256": {"type": "string"}
+      }
+    },
+    "document_kind": {"enum": ["affidavit", "declaration_undertaking", "agreement", "application_or_letter", "legal_notice", "petition_or_pleading", "complaint", "form"]},
+    "needs_lawyer": {"type": "boolean", "description": "Usually drafted, signed and filed by an advocate."},
+    "needs_lawyer_reason": {"type": "string"},
+    "source_footer": {"type": ["string", "null"], "description": "Footer line printed on the source file."},
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "type", "required", "validation"],
+        "properties": {
+          "key": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "label": {"type": "string", "minLength": 1},
+          "type": {"enum": ["text", "multiline", "number", "date", "cnic", "phone"]},
+          "required": {"type": "boolean"},
+          "help": {"type": "string"},
+          "validation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pattern": {"type": "string"},
+              "max_length": {"type": "integer", "minimum": 1},
+              "min": {"type": "number"},
+              "max": {"type": "number"},
+              "message": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "description": "Signing areas as printed on the form. Legal requirements live in data/process, not here.",
+      "additionalProperties": false,
+      "required": ["signature_lines", "thumb_impression_space", "witness_spaces", "attestation_block_printed"],
+      "properties": {
+        "signature_lines": {"type": "integer", "minimum": 0},
+        "thumb_impression_space": {"type": "boolean"},
+        "witness_spaces": {"type": "integer", "minimum": 0},
+        "attestation_block_printed": {"type": "boolean"}
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estamp_top_margin_mm"],
+      "properties": {"estamp_top_margin_mm": {"type": "number", "minimum": 0, "maximum": 200}}
+    },
+    "blank_text": {"type": "string"},
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reviewed_by", "reviewed_on", "note", "edited"],
+      "properties": {
+        "status": {"enum": ["draft", "approved", "rejected"]},
+        "reviewed_by": {"type": ["string", "null"]},
+        "reviewed_on": {"type": ["string", "null"]},
+        "note": {"type": ["string", "null"]},
+        "edited": {"type": "boolean"}
+      }
+    }
+  }
+}

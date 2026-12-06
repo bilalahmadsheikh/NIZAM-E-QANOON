@@ -1,0 +1,74 @@
+profile: partnership-firm
+title: Partnership deed and registration of a firm
+description: >-
+  A partnership agreement between partners, and the registration of the firm with the Registrar of
+  Firms.
+provinces:
+  punjab:
+    stamp_rule: punjab-partnership-instrument
+    applicability:
+      stamp_paper:
+        value: required
+        reason: An instrument of partnership is chargeable under Article 46 of the Stamp Act (Rs 200 or Rs 1,000 depending on the capital).
+        source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+        source_type: government
+        last_verified: '2026-12-02'
+      registration:
+        value: depends
+        reason: >-
+          Registering the firm is not compulsory under section 58 of the Partnership Act 1932, but an
+          unregistered firm cannot sue to enforce a contract (section 69), and the Punjab business portal
+          describes registration with the Registrar of Firms as mandatory.
+        source_url: https://pakistancode.gov.pk/pdffiles/administratorbbc0b5b0d78c35e99e3b94f6b77b69db.pdf
+        source_type: government
+        last_verified: '2026-12-02'
+      filing:
+        value: depends
+        reason: >-
+          The signed deed is kept by the partners. Registering the firm means sending a statement signed
+          by all partners to the Registrar of Firms, with the prescribed fee.
+        source_url: https://pakistancode.gov.pk/pdffiles/administratorbbc0b5b0d78c35e99e3b94f6b77b69db.pdf
+        source_type: government
+        last_verified: '2026-12-02'
+    advisory:
+      value: >-
+        To register the firm, a statement signed by all partners goes to the Registrar of Firms. It gives
+        the firm name, its principal place of business, other places of business, the date each partner
+        joined, each partner's full name and permanent address, and how long the firm will run. Each
+        person signing also verifies it in the prescribed manner.
+      source_url: https://pakistancode.gov.pk/pdffiles/administratorbbc0b5b0d78c35e99e3b94f6b77b69db.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: Partnership Act 1932, section 58(1) and (2). The prescribed form and fee were not found.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration:
+      value: >-
+        Register the firm with the Registrar of Firms through the Punjab Business Registration Portal
+        (Partnership Firm Registration, Industries, Commerce & Investment Department).
+      source_url: https://pitb.gov.pk/iasb
+      source_type: government
+      last_verified: '2026-12-02'
+      note: >-
+        The portal's page lists the service and says applications can be filed online. The step-by-step
+        guide on business.punjab.gov.pk could not be opened from this computer.
+    office:
+      value: >-
+        Registrar of Firms, Industries, Commerce & Investment Department, Punjab, through the Punjab
+        Business Registration Portal.
+      source_url: https://pitb.gov.pk/iasb
+      source_type: government
+      last_verified: '2026-12-02'
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab Business Registration Portal, url: 'https://register.business.punjab.gov.pk/'}
+      source_url: https://pitb.gov.pk/iasb
+      source_type: government
+      last_verified: '2026-12-02'
+open_questions:
+  - What is the Registrar of Firms' fee for registering a firm, and what documents must come with the statement?
+  - Do partnership deeds need witnesses, and may a notary attest them?
+  - Must the deed be on e-stamp paper, and is Rs 200 paper still sold by vendors?
+  - Is a registered deed (Registration Act) needed in addition to registering the firm?
+  - The portal calls registration mandatory while section 58 makes it optional. Which applies in practice?

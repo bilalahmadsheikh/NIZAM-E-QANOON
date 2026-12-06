@@ -1,0 +1,46 @@
+profile: police-lost-documents
+title: Police loss report (Khidmat Markaz)
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    advisory:
+      value: >-
+        The Police Khidmat Markaz loss report lists your CNIC and a written complaint, and does not
+        mention an affidavit. The office issuing the duplicate document may be the one that asks for it.
+      source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
+      source_type: government
+      last_verified: '2026-11-28'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        Report the loss at a Police Khidmat Markaz, then give the affidavit to the authority that
+        will issue the duplicate document.
+      source_url: https://lahorepolice.punjab.gov.pk/node/47
+      source_type: government
+      last_verified: '2026-11-28'
+      note: The source covers the loss report; where the affidavit goes depends on the lost document.
+    attachments:
+      value:
+        - "For the loss report: original and copy of your CNIC"
+        - "For the loss report: a written complaint"
+        - "For the loss report: copies of the lost document and supporting papers, if you have them"
+      source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
+      source_type: government
+      last_verified: '2026-11-28'
+    portal:
+      value: {name: Punjab Police Khidmat Markaz, url: 'https://pkm.punjab.gov.pk/'}
+      source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
+      source_type: government
+      last_verified: '2026-11-28'
+open_questions:
+  - Which issuing authorities require an affidavit for a duplicate document, and with what attestation?
+  - Does that affidavit need witnesses or a thumb impression?

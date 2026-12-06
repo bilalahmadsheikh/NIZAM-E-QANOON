@@ -1,0 +1,140 @@
+﻿# Stamp paper rules per document type and province. Fees and values live only here.
+# A null value means unknown; see open_questions. last_verified is the day the source was read.
+rules:
+  punjab-affidavit:
+    document_type: affidavit
+    province: punjab
+    value_pkr:
+      value: 300
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: >-
+        Stamp Act 1899, Schedule I, Article 4 (Affidavit) as printed on Punjab Laws Online, which
+        shows amendments up to the Stamp (Amendment) Act 2026: "Three hundred rupees". This replaces
+        the earlier news report (pakobserver.net, 22 Sep 2025) as the source.
+    legal_basis:
+      value: >-
+        Stamp Act 1899, Schedule I, Article 4 (Affidavit). Punjab Finance Act 2024, section 3(a):
+        for the word "One" substitute "Three"; in force 1 July 2024.
+      source_url: https://excise.punjab.gov.pk/system/files/punjab-finance-act-2024-pdf.pdf
+      source_type: government
+      last_verified: '2026-11-28'
+    paper:
+      value: e-Stamp paper
+      source_url: https://pakobserver.net/punjab-increases-e-stamp-paper-fee-for-affidavits-from-september-2025/
+      source_type: news
+      last_verified: '2026-11-28'
+      note: >-
+        The official e-Stamping FAQ (undated) says non-judicial papers below Rs 500 are sold by
+        stamp vendors and not issued by the e-Stamping system. Confirm before buying.
+    judicial_or_non_judicial:
+      value: null
+      source_url: null
+      last_verified: null
+    how_to_obtain:
+      value: >-
+        Generate Challan 32-A on the Punjab e-Stamping portal and pay at a designated bank branch,
+        or apply at an e-Khidmat Markaz with your CNIC and the challan form.
+      source_url: https://ekhidmat.punjab.gov.pk/services/e-khidmat-marakaz/issuance-of-estamp-paper
+      source_type: government
+      last_verified: '2026-11-28'
+    portal:
+      value: {name: Punjab e-Stamping, url: 'https://es.punjab-zameen.gov.pk/'}
+      source_url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/HelpFAQs
+      source_type: government
+      last_verified: '2026-11-28'
+    exemptions:
+      value: >-
+        No duty on an affidavit made for the immediate purpose of being filed or used in any Court
+        or before the officer of any Court, among other listed exemptions.
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: Article 4 exemptions (a) to (c), read in the Stamp Act text on Punjab Laws Online.
+  punjab-electricity-connection-affidavit:
+    document_type: affidavit (owner's affidavit for a new electricity connection)
+    province: punjab
+    value_pkr:
+      value: 50
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-11-28'
+      note: >-
+        NEPRA Consumer Service Manual (revised 2025), clause 2.3.2: Rs. 50 "as per schedule 1 of the
+        Stamp Act 1899 (or as amended ... from time to time)". Punjab's affidavit duty has since been
+        reported as Rs 300, so ask the distribution company which value it accepts.
+    judicial_or_non_judicial:
+      value: non-judicial
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-11-28'
+  punjab-partnership-instrument:
+    document_type: partnership deed (instrument of partnership)
+    province: punjab
+    value_pkr:
+      value: null
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: The duty depends on the partnership capital; see value_text.
+    value_text:
+      value: >-
+        Rs 200 if the partnership capital does not exceed Rs 10,000, and Rs 1,000 in any other case.
+        Rs 25 more is charged if the instrument is registered.
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: Stamp Act 1899, Schedule I, Article 46(A), as printed on Punjab Laws Online (shows amendments up to the Stamp (Amendment) Act 2026).
+    legal_basis:
+      value: Stamp Act 1899, Schedule I, Article 46 (Partnership), as amended for Punjab.
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+    paper: {value: null, source_url: null, last_verified: null}
+    judicial_or_non_judicial: {value: null, source_url: null, last_verified: null}
+    how_to_obtain: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab e-Stamping, url: 'https://es.punjab-zameen.gov.pk/'}
+      source_url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/HelpFAQs
+      source_type: government
+      last_verified: '2026-11-28'
+    exemptions: {value: null, source_url: null, last_verified: null}
+  punjab-agreement-not-otherwise-provided:
+    document_type: agreement not otherwise provided for
+    province: punjab
+    value_pkr:
+      value: 500
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: >-
+        Stamp Act 1899, Schedule I, Article 5(d), as printed on Punjab Laws Online. Other limbs of
+        Article 5 (for example sale of a bill of exchange or of immovable property) have their own duty. If the
+        agreement is registered, 0.1% additional duty is charged according to the same page.
+    value_text: {value: null, source_url: null, last_verified: null}
+    legal_basis:
+      value: Stamp Act 1899, Schedule I, Article 5 (Agreement or memorandum of an agreement), clause (d).
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+    paper: {value: null, source_url: null, last_verified: null}
+    judicial_or_non_judicial: {value: null, source_url: null, last_verified: null}
+    how_to_obtain: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab e-Stamping, url: 'https://es.punjab-zameen.gov.pk/'}
+      source_url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/HelpFAQs
+      source_type: government
+      last_verified: '2026-11-28'
+    exemptions:
+      value: >-
+        An agreement or memorandum of an agreement for or relating to the purchase or sale of goods or
+        merchandise exclusively is exempt from this duty.
+      source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: Exemption to Article 5. A note on the same page excludes a note or memorandum chargeable under Article 43.
+open_questions:
+  - Should the Rs 300 affidavit paper be a judicial or non-judicial stamp?
+  - Is it issued as an e-Stamp or as vendor stamp paper? The official FAQ and the news reports disagree.
+  - For a new electricity connection, is Rs 50 (NEPRA manual) or Rs 300 (Punjab affidavit duty) the value to use?

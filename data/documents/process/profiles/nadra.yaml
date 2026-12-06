@@ -1,0 +1,48 @@
+profile: nadra
+title: NADRA (lost or misplaced identity card)
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    advisory:
+      value: >-
+        For a resident, NADRA's registration policy lists only an application and the card number for
+        reprinting a CNIC, with no other document and no attestation. Check whether you need this
+        affidavit at all before buying stamp paper.
+      source_url: https://www.nadra.gov.pk/assests/downloadsPdf/registration-policy-6-0-2-english.pdf
+      source_type: regulator
+      last_verified: '2026-11-28'
+      note: >-
+        Read from a search-result excerpt of the policy. NADRA's site refused automated access, so
+        open the policy yourself to confirm.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: A NADRA Registration Centre, or apply online through the Pak ID service.
+      source_url: https://propakistani.pk/2026/10/22/nadra-clarifies-fir-rule-for-lost-cnic-applications/
+      source_type: news
+      last_verified: '2026-11-28'
+    attachments:
+      value:
+        - Your CNIC number
+        - A police report (FIR) is not compulsory for a replacement card; NADRA suggests it only as a precaution against misuse
+      source_url: https://propakistani.pk/2026/10/22/nadra-clarifies-fir-rule-for-lost-cnic-applications/
+      source_type: news
+      last_verified: '2026-11-28'
+    portal:
+      value: {name: Pak ID (NADRA), url: 'https://id.nadra.gov.pk/'}
+      source_url: https://mofa.gov.pk/montreal-nicop
+      source_type: government
+      last_verified: '2026-11-28'
+      note: Address read from a Pakistan mission's page in search results; confirm before use.
+open_questions:
+  - Is there any case in which NADRA still asks for an affidavit for a lost CNIC (for example a disputed record or an overseas applicant)?
+  - What are the current reprint fees? Press figures disagree.
+  - If an affidavit is asked for, does it need attestation, witnesses or a thumb impression?

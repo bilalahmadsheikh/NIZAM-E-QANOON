@@ -1,0 +1,33 @@
+profile: high-court-petition
+title: Petition to the High Court
+description: >-
+  A constitutional petition asking the Lahore High Court to protect fundamental rights. An advocate
+  usually drafts and files it.
+provinces:
+  punjab:
+    applicability:
+      attestation:
+        value: depends
+        reason: >-
+          A supporting affidavit is sworn before an Oath Commissioner appointed by the High Court.
+          Whether this petition needs one, and in what form, was not confirmed.
+        source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+        source_type: court
+        last_verified: '2026-11-28'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: null
+      source_url: null
+      last_verified: null
+      note: Filed in the Lahore High Court. Which seat or bench receives it was not confirmed.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - Which seat or bench of the Lahore High Court receives a petition, and where is the filing counter?
+  - What court fee and stamp apply, and must a Vakalatnama be filed with it?
+  - Must a petition be signed by an advocate, or may a person file it alone?
+  - What supporting documents and how many copies are filed?
+  - Which Rules and Orders (Vol. IV and V) govern the filing of the supporting affidavit?

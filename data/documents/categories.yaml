@@ -1,0 +1,14 @@
+# Optional display details per category id (the folder name under templates/). A category with no entry
+# still works: its name is made from the id and it gets the default icon, so new categories need no code.
+# Icons are plain names that the app maps to its own icon set; an unknown name falls back to "folder".
+categories:
+  affidavits: {icon: description}
+  banking_and_finance: {icon: account_balance}
+  business: {icon: business_center}
+  civil_law: {icon: balance}
+  constitutional_law: {icon: menu_book}
+  consumer_rights: {icon: shopping_cart}
+  court_documents: {icon: gavel}
+  criminal_law: {icon: local_police}
+  education: {icon: school}
+  environmental_law: {icon: eco}

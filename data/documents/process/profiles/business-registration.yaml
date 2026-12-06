@@ -1,0 +1,35 @@
+profile: business-registration
+title: Registering a business in Punjab
+description: >-
+  Forms and statements prepared when starting or registering a business. The Punjab Business
+  Registration Portal is the official online entry point.
+provinces:
+  punjab:
+    applicability:
+      filing:
+        value: required
+        reason: A registration form is submitted to the registering office through the portal.
+        source_url: https://pitb.gov.pk/iasb
+        source_type: government
+        last_verified: '2026-12-02'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        Apply through the Punjab Business Registration Portal, built by PITB with the Industries,
+        Commerce & Investment Department, the Labour & Human Resource Department and PESSI.
+      source_url: https://pitb.gov.pk/iasb
+      source_type: government
+      last_verified: '2026-12-02'
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab Business Registration Portal, url: 'https://register.business.punjab.gov.pk/'}
+      source_url: https://pitb.gov.pk/iasb
+      source_type: government
+      last_verified: '2026-12-02'
+open_questions:
+  - Which registrations does a sole proprietorship need in Punjab (tax, labour, social security, local licence)?
+  - What documents does the portal ask for, and what fees apply?
+  - Does a bank or the portal accept a self-made sole proprietorship affidavit, and on what stamp paper?

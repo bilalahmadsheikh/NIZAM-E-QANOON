@@ -1,0 +1,16 @@
+template_id: constitutional-rights-petition
+category: constitutional_law
+profile: high-court-petition
+overrides:
+  provinces:
+    punjab:
+      stamp_rule: null
+      applicability:
+        stamp_paper:
+          value: depends
+          reason: Court fee under the Court-fees Act 1870 applies to papers filed in court, not ordinary
+            stamp paper. The amount depends on the kind of paper and the value of the case.
+          source_url: https://bor.punjab.gov.pk/system/files/THE%20COURT%20FEES%20ACT%201870.pdf
+          last_verified: '2026-12-02'
+          source_type: government
+open_questions: []

@@ -1,0 +1,37 @@
+profile: police-complaint
+title: Complaint to the police
+description: Complaint about an offence made at a Punjab police station or to the Punjab Police.
+provinces:
+  punjab:
+    applicability:
+      filing:
+        value: required
+        reason: The complaint is given to a police station or lodged with the Punjab Police.
+        source_url: https://punjabpolice.gov.pk/cms
+        source_type: government
+        last_verified: '2026-12-02'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        Give the complaint at the front desk of a police station, where staff help with the application
+        and give an E-Tag for tracking, or lodge it with the IGP Police Complaint Center on 1787.
+      source_url: https://punjabpolice.gov.pk/cms
+      source_type: government
+      last_verified: '2026-12-02'
+      note: >-
+        Punjab Police Complaint Management System page; the page is not recent. This is a complaint,
+        not an FIR; whether it leads to an FIR was not checked.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab Police public complaint form, url: 'https://cms.punjabpolice.gov.pk/PublicComplaint/Register'}
+      source_url: https://punjabpolice.gov.pk/cms
+      source_type: government
+      last_verified: '2026-12-02'
+open_questions:
+  - Does this document serve as the application for an FIR under section 154 of the Code of Criminal Procedure?
+  - Which supporting documents (CNIC copy, evidence) does a police station expect?
+  - If the police do not act, how does a private complaint go to a Magistrate, and does it need an advocate?
+  - Is an affidavit or stamp paper required with the complaint?

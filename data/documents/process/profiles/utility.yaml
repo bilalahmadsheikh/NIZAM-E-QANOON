@@ -1,0 +1,51 @@
+profile: utility
+title: Utility company (new electricity, gas or water connection)
+description: >-
+  Facts come from the electricity regulator's manual. Gas and water providers were not checked.
+provinces:
+  punjab:
+    stamp_rule: punjab-electricity-connection-affidavit
+    advisory:
+      value: >-
+        For electricity, NEPRA's manual requires the owner's affidavit to say that no connection
+        existed before, that old dues of the premises will be paid, and that the applicant is not a
+        defaulter on any other electricity connection. This form does not contain the defaulter
+        statement. Ask the company whether it accepts the form or has its own.
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-11-28'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: Your electricity distribution company (DISCO), in person or online on its website.
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-11-28'
+    attachments:
+      value:
+        - Proof of ownership of the premises
+        - Attested copies of the CNIC of the applicant and of a witness (and of the owner, for a tenant)
+        - For a tenant, a No Objection Certificate from the owner and the owner's own affidavit
+        - Approved map, site plan or NOC (may be relaxed for houses and shops in rural areas)
+        - For a company, its incorporation certificate, board resolution and list of directors
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-11-28'
+    portal:
+      value: {name: Electricity New Connection (ENC), url: 'http://www.enc.com.pk/'}
+      source_url: https://www.zameen.com/blog/new-electricity-connection-lahore-islamabad.html
+      source_type: news
+      last_verified: '2026-11-28'
+open_questions:
+  - Will the distribution company accept this form, given that it lacks the defaulter statement required by NEPRA?
+  - Does the witness whose CNIC is attached also have to sign the affidavit?
+  - Who must attest the affidavit?
+  - What do gas (SNGPL) and water providers require?

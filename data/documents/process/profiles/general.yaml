@@ -1,0 +1,34 @@
+profile: general
+title: General affidavits (no fixed receiving authority)
+description: >-
+  Declarations and undertakings whose receiving office is named by the person filling the form.
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Sign and affirm before an Oath Commissioner, who attests the affidavit. A Notary Public is a
+        separate office; check that the receiving office accepts notarisation before using one.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+      note: >-
+        Lahore High Court bulletin (2023 LHC 503): Oath Commissioners are appointed by the High Court
+        under section 139(b) CPC; procedure in LHC Rules and Orders Vol. IV, Ch. 12-B. Notaries are
+        appointed by the Provincial Government under the Notaries Ordinance 1961.
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: null
+      source_url: null
+      last_verified: null
+      note: Submit to the office or person you named in the affidavit.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - Are signing witnesses required for a general affidavit in Punjab, and if so how many?
+  - Is a thumb impression required in addition to the signature?
+  - Does an affidavit need registration?
+  - When is a Notary Public acceptable instead of an Oath Commissioner (including the 1966 West Pakistan amendment to section 8 of the Notaries Ordinance)?
+  - Which documents (for example a CNIC copy) are usually attached?

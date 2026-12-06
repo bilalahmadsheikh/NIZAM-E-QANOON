@@ -1,0 +1,33 @@
+profile: trade-licence
+title: Trade licence from the local council
+description: Applications for a new, renewed or modified trade licence from the municipal authority.
+provinces:
+  punjab:
+    applicability:
+      filing:
+        value: required
+        reason: The application goes to the licensing authority of the local government.
+        source_url: https://lgcd.punjab.gov.pk/faq
+        source_type: government
+        last_verified: '2026-12-02'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        The licensing authority is the Municipal Officer (Regulation) or District Officer (Regulation).
+        The licence fee is deposited with the Municipal Officer (Finance) or District Officer (Finance).
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-02'
+      note: >-
+        Local Government and Community Development Department FAQ, roughly five years old; it names the
+        Punjab Local Government (Fee for Licensing of Profession and Vocation) Rules, 2017.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - Does the Local Government Act 2025 change which office issues trade licences and who collects the fee?
+  - What is the licence fee for each trade and each council, and is there an online application?
+  - Which documents (CNIC, shop ownership or rent deed, NOCs) are attached to the application?
+  - How long does a licence last, and when must it be renewed?

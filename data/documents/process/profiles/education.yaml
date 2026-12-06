@@ -1,0 +1,36 @@
+profile: education
+title: Education board records (name and father's name correction)
+description: >-
+  Written for corrections to board certificates. Only BISE Lahore pages were checked; other Punjab
+  boards may differ.
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        The Board of Intermediate and Secondary Education that issued the certificate. BISE Lahore
+        charges a correction fee through its challan form; the amount depends on how long ago you passed.
+      source_url: https://challan.biselahore.com/
+      source_type: government
+      last_verified: '2026-11-28'
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: BISE Lahore e-Correction (Lahore board only), url: 'https://correction.biselahore.com/'}
+      source_url: https://correction.biselahore.com/
+      source_type: government
+      last_verified: '2026-11-28'
+open_questions:
+  - Does each Punjab board require an affidavit for name or father's name correction, and on what stamp paper and attested by whom?
+  - Is a newspaper advertisement required? A third-party guide suggests BISE Lahore records one.
+  - Which attachments does the board require (CNIC copies, B-Form, Nikah Nama, original certificate)?
+  - If the correction is for a record other than a board certificate (for example NADRA or a university), where does it go?

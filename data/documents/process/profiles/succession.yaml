@@ -1,0 +1,46 @@
+profile: succession
+title: Heirship and succession (NADRA Succession Facilitation Unit or civil court)
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    advisory:
+      value: >-
+        A published explainer of the NADRA succession procedure names a letter of authorisation
+        signed by the heirs and attested by an Oath Commissioner, not an heirship affidavit. Ask the
+        office whether it needs this affidavit.
+      source_url: https://pakera.pk/succession-certificate-punjab-nadra-fee-civil-court/
+      source_type: news
+      last_verified: '2026-11-28'
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        A NADRA office notified as a Succession Facilitation Unit, where the deceased lived or the
+        property is; a civil court is the alternative (and is used where an heir is a minor).
+      source_url: https://pakera.pk/succession-certificate-punjab-nadra-fee-civil-court/
+      source_type: news
+      last_verified: '2026-11-28'
+    attachments:
+      value:
+        - Death certificate of the deceased
+        - List of all legal heirs with copies of their CNIC or NICOP
+        - Letter of authorisation signed by the heirs, attested by an Oath Commissioner
+        - Proof of ownership of the property
+      source_url: https://pakera.pk/succession-certificate-punjab-nadra-fee-civil-court/
+      source_type: news
+      last_verified: '2026-11-28'
+      note: Secondary explainer. The official Act page could not be opened.
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - Confirm the succession procedure and documents from the Punjab Letters of Administration and Succession Certificates Act 2021 and its Rules.
+  - Is an heirship affidavit needed at all, and if so for which office?
+  - Must witnesses sign it, and is it attested by an Oath Commissioner?
+  - The form has rows for only three heirs. How should more heirs be listed?

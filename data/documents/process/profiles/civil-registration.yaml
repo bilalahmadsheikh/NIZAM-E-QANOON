@@ -1,0 +1,35 @@
+profile: civil-registration
+title: Union Council (birth and death registration)
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    advisory:
+      value: >-
+        The Local Government FAQ page lists the registration documents and does not mention an
+        affidavit. Ask your Union Council whether it needs one before buying stamp paper.
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-11-28'
+      note: The page is undated and may predate newer birth and death registration rules.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: The office of the relevant Union Council (or Municipal Committee).
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-11-28'
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - When is an affidavit required for late birth or death registration, and what do the current Punjab Birth and Death Registration Rules say?
+  - Who approves a late entry after one year, and after seven years?
+  - Does the affidavit need witnesses, a thumb impression or attestation?
+  - Is there a late fee? A news report says it has been waived.

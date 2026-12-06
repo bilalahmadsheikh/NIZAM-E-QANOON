@@ -1,0 +1,64 @@
+# Starting guesses per document_kind for each execution step. NOT legal facts.
+# Every entry is unverified: the app never shows it as fact. When no sourced answer exists for a
+# template (data/process), the checklist shows the step as "Check with the office or an advocate",
+# adding the guess only as "usually ...". A sourced answer in a profile or mapping always wins.
+# Steps: stamp_paper, witnesses, thumb_impression, attestation, registration, filing.
+# filing: required = handed to an office; not_required = nothing is filed (kept or sent by the parties).
+verified: false
+kinds:
+  affidavit:
+    stamp_paper: {value: required, reason: "Affidavits are usually made on stamp paper."}
+    witnesses: {value: unknown, reason: "Depends on the receiving office."}
+    thumb_impression: {value: unknown, reason: "Depends on the receiving office."}
+    attestation: {value: required, reason: "An affidavit is usually sworn before an oath commissioner or notary."}
+    registration: {value: not_required, reason: "An affidavit is not usually registered."}
+    filing: {value: depends, reason: "Depends on who asked for the affidavit."}
+  declaration_undertaking:
+    stamp_paper: {value: depends, reason: "Depends on the receiving office or the amount involved."}
+    witnesses: {value: unknown, reason: "Depends on the receiving office."}
+    thumb_impression: {value: unknown, reason: "Depends on the receiving office."}
+    attestation: {value: depends, reason: "Some offices ask for attestation, others accept a plain signature."}
+    registration: {value: not_required, reason: "A declaration is not usually registered."}
+    filing: {value: depends, reason: "Depends on who asked for it."}
+  agreement:
+    stamp_paper: {value: required, reason: "Agreements are usually chargeable with stamp duty."}
+    witnesses: {value: depends, reason: "Agreements usually have two witnesses; the rule depends on the agreement."}
+    thumb_impression: {value: unknown, reason: "Depends on the parties."}
+    attestation: {value: depends, reason: "Notarisation is optional unless the agreement needs it."}
+    registration: {value: depends, reason: "Some agreements must be registered; this depends on the subject matter."}
+    filing: {value: not_required, reason: "The parties usually keep the signed agreement; nothing is filed."}
+  application_or_letter:
+    stamp_paper: {value: not_required, reason: "A plain letter or application is not usually on stamp paper."}
+    witnesses: {value: not_required, reason: "Not usually needed for a letter."}
+    thumb_impression: {value: not_required, reason: "Not usually needed for a letter."}
+    attestation: {value: not_required, reason: "Not usually needed for a letter."}
+    registration: {value: not_required, reason: "A letter is not registered."}
+    filing: {value: required, reason: "It is handed to the office it is addressed to."}
+  legal_notice:
+    stamp_paper: {value: not_required, reason: "A notice is not usually on stamp paper."}
+    witnesses: {value: not_required, reason: "Not usually needed for a notice."}
+    thumb_impression: {value: not_required, reason: "Not usually needed for a notice."}
+    attestation: {value: not_required, reason: "Not usually needed for a notice."}
+    registration: {value: not_required, reason: "A notice is not registered."}
+    filing: {value: not_required, reason: "A notice is sent to the other party, not filed with an office."}
+  petition_or_pleading:
+    stamp_paper: {value: depends, reason: "Court fee applies, not ordinary stamp paper; the amount depends on the case."}
+    witnesses: {value: not_required, reason: "Witnesses are not signed on a pleading."}
+    thumb_impression: {value: not_required, reason: "Not usually needed for a pleading."}
+    attestation: {value: depends, reason: "A supporting affidavit is usually sworn before an oath commissioner."}
+    registration: {value: not_required, reason: "A pleading is not registered."}
+    filing: {value: required, reason: "It is filed in the court."}
+  complaint:
+    stamp_paper: {value: not_required, reason: "A complaint is not usually on stamp paper."}
+    witnesses: {value: unknown, reason: "Depends on the office or court."}
+    thumb_impression: {value: unknown, reason: "Depends on the office or court."}
+    attestation: {value: depends, reason: "A supporting affidavit may be asked for."}
+    registration: {value: not_required, reason: "A complaint is not registered."}
+    filing: {value: required, reason: "It is submitted to the office or court."}
+  form:
+    stamp_paper: {value: not_required, reason: "An office form is not usually on stamp paper."}
+    witnesses: {value: not_required, reason: "Not usually needed for an office form."}
+    thumb_impression: {value: not_required, reason: "Not usually needed for an office form."}
+    attestation: {value: not_required, reason: "Not usually needed for an office form."}
+    registration: {value: not_required, reason: "A form is not registered."}
+    filing: {value: required, reason: "It is handed to the office that issued the form."}

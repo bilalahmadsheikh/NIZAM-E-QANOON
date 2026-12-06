@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "id": "marriage-affidavit",
+  "category": "affidavits",
+  "language": "en",
+  "title": "Marriage Affidavit",
+  "purpose": "Joint declaration by husband and wife that their Nikah or marriage is subsisting",
+  "keywords": [
+    "marriage",
+    "nikah",
+    "husband and wife",
+    "spouse visa",
+    "proof of marriage",
+    "haq mehr"
+  ],
+  "source": {
+    "file": "templates_raw/affidavits/marriage-affidavit-english.pdf",
+    "origin": "LegalDocs.pk (footer printed on the PDF); provided by FYP supervisor",
+    "licence": "unknown",
+    "sha256": "eef8e920abf38a1f50adbd4cb3a9de0600486866b24b42d6157dba298d6c7326"
+  },
+  "document_kind": "affidavit",
+  "needs_lawyer": false,
+  "needs_lawyer_reason": "Sworn by the person themselves; not drafted or filed by an advocate.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "husband_name",
+      "label": "Husband's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "husband_father_name",
+      "label": "Husband's father's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "husband_age",
+      "label": "Husband's age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "husband_cnic",
+      "label": "Husband's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "husband_address_street",
+      "label": "Husband's address: house and street",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "husband_address_area",
+      "label": "Husband's address: area or town",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "husband_address_city",
+      "label": "Husband's address: city or district",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "wife_name",
+      "label": "Wife's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "wife_father_name",
+      "label": "Wife's father's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "wife_age",
+      "label": "Wife's age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "wife_cnic",
+      "label": "Wife's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "wife_address_street",
+      "label": "Wife's address: house and street",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "wife_address_area",
+      "label": "Wife's address: area or town",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "wife_address_city",
+      "label": "Wife's address: city or district",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "nikah_date",
+      "label": "Date of Nikah or marriage",
+      "type": "date",
+      "required": true,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "nikah_place",
+      "label": "Place of Nikah or marriage",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "nikah_performed_by",
+      "label": "Nikah performed by",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "nikah_witness_a",
+      "label": "Nikah witness (a)",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "nikah_witness_b",
+      "label": "Nikah witness (b)",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "dower_amount",
+      "label": "Haq Mehr amount in PKR",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "dower_status",
+      "label": "Haq Mehr status: paid, deferred or partly paid",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "purpose",
+      "label": "Purpose of this affidavit",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "submit_to",
+      "label": "Authority it will be submitted before or with",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": false,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 2,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "approved",
+    "reviewed_by": "Muzzammil Idrees",
+    "reviewed_on": "2026-12-02",
+    "note": "Approved by the owner after review",
+    "edited": false
+  }
+}

@@ -1,0 +1,17 @@
+template_id: civil-affidavit
+category: civil_law
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      stamp_rule: punjab-affidavit
+      applicability:
+        stamp_paper:
+          value: depends
+          reason: An affidavit made for the immediate purpose of being filed or used in a court is exempt
+            from stamp duty (Article 4). Any other affidavit is charged Rs 300.
+          source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+          last_verified: '2026-12-02'
+          source_type: government
+open_questions:
+- Is this affidavit filed in a court, or used outside court (for example in a family settlement)?

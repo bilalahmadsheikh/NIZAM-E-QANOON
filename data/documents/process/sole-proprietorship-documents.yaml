@@ -1,0 +1,16 @@
+template_id: sole-proprietorship-documents
+category: business
+profile: business-registration
+overrides:
+  provinces:
+    punjab:
+      stamp_rule: punjab-affidavit
+      applicability:
+        stamp_paper:
+          value: required
+          reason: An affidavit is chargeable under Article 4 of the Stamp Act (Rs 300) unless an exemption
+            applies. The receiving office may name its own paper.
+          source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+          last_verified: '2026-12-02'
+          source_type: government
+open_questions: []

@@ -1,0 +1,25 @@
+profile: legal-notice
+title: Legal notice sent before a civil suit
+description: >-
+  A notice sent to the other party before a suit is filed. It is not filed with an office; this profile
+  holds no sourced facts yet.
+provinces:
+  punjab:
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: null
+      source_url: null
+      last_verified: null
+      note: >-
+        Not confirmed. A notice is usually sent to the other party, not filed with an office, but no
+        official source was found.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions:
+  - Must a notice be sent before a civil suit, and in which cases (for example against the government)?
+  - How should it be delivered (registered post, courier, in person) so that delivery can be proved?
+  - Must an advocate send it, or may the party send it?
+  - Does a notice need stamp paper or attestation?
