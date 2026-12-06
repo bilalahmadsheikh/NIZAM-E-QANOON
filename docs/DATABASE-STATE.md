@@ -1,6 +1,6 @@
 # The database as it stands — nizam_clean
 
-Generated 04 Dec 2026 00:16 PKT by `tools/db_state_report.py` from the live catalogue. **Never edit by hand**; rerun the tool. What each table *means* is in [SCHEMA.md](SCHEMA.md); this file is what is *there*.
+Generated 06 Dec 2026 12:32 PKT by `tools/db_state_report.py` from the live catalogue. **Never edit by hand**; rerun the tool. What each table *means* is in [SCHEMA.md](SCHEMA.md); this file is what is *there*.
 
 ## 1. Overview
 
@@ -9,11 +9,11 @@ Generated 04 Dec 2026 00:16 PKT by `tools/db_state_report.py` from the live cata
 | Database | `nizam_clean` — 14.6 GB on disk |
 | Postgres | 17.11 (Debian 17.11-1.pgdg13+2) |
 | Collation / ctype | en_US.UTF-8 / en_US.UTF-8 |
-| Migrations applied | 153 — last `0152_generation_run_prompt_index`, applied 2026-11-29 17:18:22 |
-| Migration files in git | 153; not applied: none; applied but not in git: none |
-| Objects (schema public) | 104 tables + 2 partitioned tables (38 partitions) · 62 views · 5 materialized views · 429 indexes · 54 sequences |
+| Migrations applied | 156 — last `0155_judgment_summary_section_runs`, applied 2026-12-06 07:21:04 |
+| Migration files in git | 156; not applied: none; applied but not in git: none |
+| Objects (schema public) | 106 tables + 2 partitioned tables (38 partitions) · 62 views · 5 materialized views · 436 indexes · 54 sequences |
 | WAL | 1.7 GB in 111 segments |
-| Oldest transaction-id age | 573,737 (wraparound at ~2,000,000,000) |
+| Oldest transaction-id age | 573,929 (wraparound at ~2,000,000,000) |
 
 ### Extensions
 
@@ -53,7 +53,7 @@ Generated 04 Dec 2026 00:16 PKT by `tools/db_state_report.py` from the live cata
 | Database | Size |
 |---|---|
 | nizam_clean | 15 GB |
-| postgres | 7510 kB |
+| postgres | 7353 kB |
 
 ## 2. What it holds (exact counts)
 
@@ -126,7 +126,7 @@ Generated 04 Dec 2026 00:16 PKT by `tools/db_state_report.py` from the live cata
 | Table data (heap) | 8.2 GB | 56.2% |
 | Indexes | 6.0 GB | 41.2% |
 | TOAST (long values) | 365.7 MB | 2.4% |
-| Catalogue, free space map, other | 31.0 MB | 0.2% |
+| Catalogue, free space map, other | 31.1 MB | 0.2% |
 | **Database** | **14.6 GB** | 100% |
 
 ### Every table and materialized view, largest first
@@ -135,117 +135,119 @@ Rows are the planner's estimate. Partitioned tables are shown once with their pa
 
 | Relation | Kind | Rows | Heap | Indexes | TOAST | Total | Dead % | Vacuumed | Analyzed |
 |---|---|---|---|---|---|---|---|---|---|
-| `judgment_block` | table | 16,859,604 | 2.2 GB | 506.2 MB | 4.3 MB | 2.7 GB | 0.0 | 2026-11-25 10:48:42 | 2026-11-26 08:46:43 |
-| `chunk_embedding_gpu` | table | 1,158,002 | 716.5 MB | 957.3 MB | 8 kB | 1.6 GB | 0.0 | 2026-12-03 16:32:07 | 2026-12-03 10:27:16 |
-| `provision_version` | table | 1,731,017 | 809.3 MB | 592.9 MB | 28.4 MB | 1.4 GB | 0.1 | 2026-12-03 16:30:43 | 2026-11-28 05:22:55 |
-| `judgment_chunk_embedding_gpu` | table | 770,840 | 430.2 MB | 631.9 MB | 0 B | 1.0 GB | 0.0 | 2026-11-26 16:41:27 | 2026-11-26 16:41:28 |
-| `chunk` | table | 1,161,401 | 449.8 MB | 574.4 MB | 8 kB | 1.0 GB | 0.0 | 2026-12-03 08:09:16 | 2026-12-02 10:43:17 |
+| `judgment_block` | table | 16,859,604 | 2.2 GB | 506.2 MB | 4.3 MB | 2.7 GB |  |  |  |
+| `chunk_embedding_gpu` | table | 1,158,002 | 716.5 MB | 957.3 MB | 8 kB | 1.6 GB | 100.0 |  |  |
+| `provision_version` | table | 1,731,017 | 809.3 MB | 592.9 MB | 28.4 MB | 1.4 GB |  |  |  |
+| `judgment_chunk_embedding_gpu` | table | 770,840 | 430.2 MB | 631.9 MB | 0 B | 1.0 GB |  |  |  |
+| `chunk` | table | 1,161,401 | 449.8 MB | 574.4 MB | 8 kB | 1.0 GB |  |  |  |
 | `judgment_paragraph` | partitioned table (19 partitions) | 1,043,456 | 478.3 MB | 455.9 MB | 111.9 MB | 1.0 GB |  |  |  |
-| `provision` | table | 1,819,275 | 377.4 MB | 586.0 MB | 56 kB | 963.5 MB | 0.0 | 2026-11-28 05:24:04 | 2026-12-02 09:43:16 |
-| `provision_ancestor` | table | 3,323,475 | 390.0 MB | 454.9 MB | 8 kB | 845.0 MB | 0.0 | 2026-12-03 16:30:48 | 2026-12-03 07:14:13 |
-| `text_block` | table | 2,902,270 | 603.0 MB | 237.2 MB | 1.1 MB | 841.5 MB | 0.0 | 2026-12-03 16:30:35 | 2026-12-03 16:30:36 |
-| `judgment_chunk` | table | 770,826 | 250.9 MB | 372.1 MB | 8 kB | 623.0 MB | 0.0 | 2026-11-25 17:20:04 | 2026-11-26 12:03:52 |
-| `provision_block` | table | 3,886,079 | 296.4 MB | 306.2 MB | 0 B | 602.7 MB | 0.1 | 2026-12-03 16:32:43 | 2026-12-03 16:32:43 |
-| `segmentation_curation_patch` | table | 184,297 | 248.2 MB | 52.2 MB | 35.3 MB | 335.9 MB | 0.1 | 2026-12-03 16:30:50 | 2026-12-03 16:30:52 |
-| `instrument_revision_archive_manifest` | table | 57,201 | 91.2 MB | 3.3 MB | 133.7 MB | 228.3 MB | 0.0 | 2026-12-03 16:30:28 | 2026-12-03 16:30:29 |
-| `judgment_statute_reference` | table | 437,377 | 133.8 MB | 50.8 MB | 8 kB | 184.6 MB | 0.0 | 2026-12-03 09:59:16 | 2026-12-03 10:00:14 |
-| `mv_provision_text_known_from` | materialized view | 1,178,338 | 110.8 MB | 35.8 MB | 8 kB | 146.6 MB | 0.0 | 2026-12-03 16:30:52 | 2026-12-03 07:23:13 |
-| `provision_link_state` | table | 1,141,931 | 90.8 MB | 38.0 MB | 8 kB | 128.9 MB | 0.0 | 2026-12-02 02:26:04 | 2026-12-03 08:10:13 |
-| `instrument_toc_entry` | table | 180,946 | 27.4 MB | 57.8 MB | 8 kB | 85.2 MB | 0.0 | 2026-12-03 16:32:48 | 2026-12-03 16:32:48 |
-| `judgment_source` | table | 100,444 | 40.1 MB | 36.5 MB | 8 kB | 76.6 MB | 0.0 | 2026-11-25 03:14:26 | 2026-11-25 03:14:27 |
-| `judgment_revision_archive_manifest` | table | 47,026 | 67.0 MB | 3.4 MB | 1,016 kB | 71.5 MB | 0.0 | 2026-11-28 05:25:43 | 2026-11-28 05:25:44 |
-| `judgment_document` | table | 136,542 | 59.2 MB | 10.5 MB | 8 kB | 69.8 MB | 0.0 | 2026-11-25 03:39:28 | 2026-11-25 10:25:08 |
-| `judgment_case_reference` | table | 205,437 | 39.6 MB | 25.5 MB | 8 kB | 65.1 MB | 0.0 | 2026-12-03 10:00:15 | 2026-12-03 10:01:14 |
-| `provision_reference` | table | 170,896 | 30.5 MB | 17.8 MB | 8 kB | 48.4 MB | 0.0 | 2026-12-01 23:01:59 | 2026-12-02 16:50:26 |
-| `segmentation_run` | table | 72,240 | 38.9 MB | 7.3 MB | 96 kB | 46.3 MB | 0.0 | 2026-12-03 16:30:49 | 2026-12-03 16:30:50 |
+| `provision` | table | 1,819,275 | 377.4 MB | 586.0 MB | 56 kB | 963.5 MB |  |  |  |
+| `provision_ancestor` | table | 3,323,475 | 390.0 MB | 454.9 MB | 8 kB | 845.0 MB |  |  |  |
+| `text_block` | table | 2,902,270 | 603.0 MB | 237.2 MB | 1.1 MB | 841.5 MB |  |  |  |
+| `judgment_chunk` | table | 770,826 | 250.9 MB | 372.1 MB | 8 kB | 623.0 MB |  |  |  |
+| `provision_block` | table | 3,886,079 | 296.4 MB | 306.2 MB | 0 B | 602.7 MB |  |  |  |
+| `segmentation_curation_patch` | table | 184,297 | 248.2 MB | 52.2 MB | 35.3 MB | 335.9 MB |  |  |  |
+| `instrument_revision_archive_manifest` | table | 57,201 | 91.2 MB | 3.3 MB | 133.7 MB | 228.3 MB |  |  |  |
+| `judgment_statute_reference` | table | 437,377 | 133.8 MB | 50.8 MB | 8 kB | 184.6 MB |  |  |  |
+| `mv_provision_text_known_from` | materialized view | 1,178,338 | 110.8 MB | 35.8 MB | 8 kB | 146.6 MB |  |  |  |
+| `provision_link_state` | table | 1,141,931 | 90.8 MB | 38.0 MB | 8 kB | 128.9 MB |  |  |  |
+| `instrument_toc_entry` | table | 180,946 | 27.4 MB | 57.8 MB | 8 kB | 85.2 MB |  |  |  |
+| `judgment_source` | table | 100,444 | 40.1 MB | 36.5 MB | 8 kB | 76.6 MB |  |  |  |
+| `judgment_revision_archive_manifest` | table | 47,026 | 67.0 MB | 3.4 MB | 1,016 kB | 71.5 MB |  |  |  |
+| `judgment_document` | table | 136,542 | 59.2 MB | 10.5 MB | 8 kB | 69.8 MB |  |  |  |
+| `judgment_case_reference` | table | 205,437 | 39.6 MB | 25.5 MB | 8 kB | 65.1 MB |  |  |  |
+| `provision_reference` | table | 170,896 | 30.5 MB | 17.8 MB | 8 kB | 48.4 MB |  |  |  |
+| `segmentation_run` | table | 72,240 | 38.9 MB | 7.3 MB | 96 kB | 46.3 MB |  |  |  |
 | `judgment` | partitioned table (19 partitions) | 64,310 | 37.1 MB | 7.8 MB | 376 kB | 45.8 MB |  |  |  |
-| `judgment_case` | table | 99,404 | 19.0 MB | 25.2 MB | 8 kB | 44.2 MB | 0.0 | 2026-11-26 13:20:55 | 2026-11-26 13:20:55 |
-| `extraction_verification` | table | 105,621 | 37.7 MB | 5.5 MB | 8 kB | 43.2 MB | 0.0 | 2026-12-03 16:32:10 | 2026-12-03 16:32:10 |
-| `instrument_metadata_assertion` | table | 58,836 | 31.2 MB | 4.6 MB | 8 kB | 35.9 MB | 0.0 | 2026-12-03 16:32:09 | 2026-12-03 16:32:10 |
-| `page_ocr_candidate` | table | 7,995 | 9.5 MB | 528 kB | 23.4 MB | 33.5 MB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `judicial_case` | table | 92,014 | 16.3 MB | 13.2 MB | 8 kB | 29.6 MB | 0.0 | 2026-11-26 13:20:55 | 2026-11-26 13:20:55 |
-| `page` | table | 158,176 | 24.2 MB | 4.8 MB | 8 kB | 29.0 MB | 0.0 | 2026-12-03 16:32:09 | 2026-12-03 16:32:09 |
-| `provision_definition` | table | 73,436 | 16.3 MB | 9.2 MB | 8 kB | 25.6 MB | 0.0 | 2026-12-03 16:32:29 | 2026-12-03 08:10:13 |
-| `judgment_display` | table | 64,273 | 15.6 MB | 5.6 MB | 8 kB | 21.2 MB | 0.0 | 2026-12-03 10:05:14 | 2026-12-03 10:05:14 |
-| `instrument_expression_manifest` | table | 4,977 | 2.7 MB | 328 kB | 18.0 MB | 21.1 MB | 0.0 | 2026-12-02 01:31:03 | 2026-12-03 07:14:14 |
-| `judgment_case_state` | table | 64,273 | 15.1 MB | 5.8 MB | 8 kB | 20.9 MB | 0.0 | 2026-11-26 13:20:55 | 2026-11-26 13:20:56 |
-| `instrument` | table | 13,950 | 9.9 MB | 9.3 MB | 216 kB | 19.4 MB | 0.0 | 2026-12-02 09:45:22 | 2026-12-03 07:15:13 |
-| `source_observation` | table | 10,887 | 8.0 MB | 8.6 MB | 8 kB | 16.6 MB | 0.0 | 2026-12-03 16:32:08 | 2026-12-03 16:32:08 |
-| `judgment_subject` | table | 45,253 | 8.9 MB | 6.6 MB | 8 kB | 15.5 MB | 0.0 | 2026-12-03 10:05:14 | 2026-12-03 10:05:14 |
-| `judgment_opinion` | table | 64,988 | 6.8 MB | 4.5 MB | 8 kB | 11.4 MB | 0.0 | 2026-11-28 05:25:41 | 2026-11-28 05:25:42 |
-| `document` | table | 11,819 | 7.5 MB | 2.4 MB | 80 kB | 10.0 MB | 0.0 | 2026-12-03 16:32:09 | 2026-12-03 16:32:09 |
-| `judgment_link_state` | table | 64,273 | 6.3 MB | 3.6 MB | 8 kB | 10.0 MB | 0.0 | 2026-12-02 03:50:06 | 2026-12-03 09:56:14 |
-| `mv_instrument_serving` | materialized view | 10,746 | 4.5 MB | 4.0 MB | 8 kB | 8.5 MB | 0.0 | 2026-12-03 16:32:27 | 2026-12-03 07:21:12 |
-| `segmentation_structural_adjudication` | table | 4,238 | 6.0 MB | 288 kB | 2.0 MB | 8.2 MB | 0.2 | 2026-12-03 16:32:45 | 2026-12-03 16:32:46 |
-| `reporter_citation` | table | 14,281 | 4.6 MB | 3.2 MB | 8 kB | 7.9 MB | 0.0 | 2026-11-26 16:43:10 | 2026-11-26 16:43:10 |
-| `toc_gap_adjudication` | table | 2,136 | 3.5 MB | 712 kB | 3.4 MB | 7.6 MB | 0.0 | 2026-11-29 17:32:36 | 2026-12-03 16:30:50 |
-| `amendment_reference` | table | 15,184 | 5.7 MB | 1.3 MB | 8 kB | 7.1 MB | 0.0 | 2026-12-03 16:30:50 | 2026-12-03 16:30:50 |
-| `page_ocr_adjudication` | table | 4,685 | 3.9 MB | 1.2 MB | 400 kB | 5.6 MB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `extraction_attempt` | table | 12,691 | 3.1 MB | 1.6 MB | 64 kB | 4.8 MB | 0.0 | 2026-12-03 16:30:53 | 2026-12-03 16:30:53 |
-| `segmentation_structural_candidate` | table | 5,334 | 3.3 MB | 1.1 MB | 8 kB | 4.5 MB | 0.0 | 2026-12-03 16:32:10 | 2026-12-03 16:32:10 |
-| `blob` | table | 10,681 | 2.3 MB | 1.0 MB | 8 kB | 3.4 MB | 0.0 | 2026-12-03 16:32:08 | 2026-12-03 16:32:09 |
-| `block_assignment_set` | table | 13,557 | 1.7 MB | 1.5 MB | 8 kB | 3.2 MB | 0.0 | 2026-12-03 16:32:44 | 2026-12-03 16:32:44 |
-| `instrument_facet` | table | 5,727 | 1.3 MB | 1,000 kB | 8 kB | 2.3 MB | 0.0 | 2026-12-03 10:05:14 | 2026-12-03 10:05:14 |
-| `segmentation_profile_pin` | table | 1,629 | 824 kB | 136 kB | 728 kB | 1.7 MB | 0.0 | 2026-12-03 16:32:10 | 2026-12-03 16:32:10 |
-| `instrument_source` | table | 13,950 | 824 kB | 720 kB | 8 kB | 1.5 MB | 0.0 | 2026-12-03 16:32:44 | 2026-12-03 07:15:13 |
-| `judgment_relation` | table | 2,256 | 1.1 MB | 312 kB | 8 kB | 1.4 MB | 0.0 | 2026-11-26 13:20:56 | 2026-11-26 13:20:56 |
-| `law_citation_count` | table | 10,342 | 944 kB | 336 kB | 8 kB | 1.3 MB | 0.0 | 2026-12-03 16:30:50 | 2026-12-03 16:30:50 |
-| `judgment_lineage_link` | table | 2,318 | 616 kB | 496 kB | 8 kB | 1.1 MB | 0.0 | 2026-11-26 18:46:11 | 2026-11-26 18:46:11 |
-| `judgment_sensitivity` | table | 2,204 | 568 kB | 272 kB | 8 kB | 880 kB | 0.0 | 2026-12-03 10:05:14 | 2026-12-03 10:05:14 |
-| `instrument_expression_span` | table | 5,374 | 448 kB | 384 kB | 0 B | 864 kB | 0.0 | 2026-12-03 16:32:10 | 2026-12-02 09:44:14 |
-| `delegation_record` | table | 1,042 | 576 kB | 128 kB | 8 kB | 744 kB | 0.0 | 2026-12-03 16:32:08 | 2026-12-03 16:32:08 |
-| `judgment_lineage` | table | 2,318 | 520 kB | 184 kB | 8 kB | 744 kB | 0.0 | 2026-11-28 05:25:55 | 2026-11-28 05:25:55 |
-| `law_alias` | table | 422 | 536 kB | 72 kB | 8 kB | 648 kB | 0.0 | 2026-11-25 21:04:07 | 2026-11-25 21:04:07 |
-| `segmentation_boundary_candidate` | table | 289 | 400 kB | 120 kB | 56 kB | 608 kB | 0.0 | 2026-12-03 16:32:10 | 2026-12-03 16:32:10 |
-| `instrument_identity_resolution` | table | 641 | 400 kB | 120 kB | 8 kB | 560 kB | 0.0 | 2026-12-03 16:32:10 | 2026-12-03 16:32:10 |
-| `extraction_assertion` | table | 253 | 256 kB | 56 kB | 200 kB | 544 kB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `case_treatment` | table | 498 | 240 kB | 240 kB | 8 kB | 520 kB | 0.0 | 2026-11-26 18:47:11 | 2026-11-26 18:47:11 |
-| `toc_disposition_assertion` | table | 289 | 256 kB | 104 kB | 8 kB | 400 kB | 0.0 | 2026-12-03 16:32:10 | 2026-12-03 16:32:10 |
-| `instrument_supersession` | table | 374 | 216 kB | 80 kB | 8 kB | 336 kB | 0.0 | 2026-12-03 16:30:49 | 2026-12-03 16:30:49 |
-| `source_incompleteness` | table | 58 | 80 kB | 80 kB | 144 kB | 336 kB | 0.0 | 2026-12-03 16:30:50 | 2026-12-03 16:30:50 |
-| `heading_mislabel_finding` | table | 486 | 184 kB | 88 kB | 8 kB | 312 kB | 0.0 | 2026-11-28 05:25:41 | 2026-12-03 16:32:10 |
-| `statutory_repeal` | table | 231 | 176 kB | 56 kB | 8 kB | 272 kB | 0.0 | 2026-12-03 16:30:50 | 2026-12-03 16:30:50 |
-| `segmentation_boundary_adjudication` | table | 245 | 192 kB | 32 kB | 8 kB | 264 kB | 0.0 | 2026-12-03 16:30:49 | 2026-12-03 16:30:49 |
-| `judicial_invalidation_candidate` | table | 140 | 72 kB | 88 kB | 8 kB | 200 kB | 0.0 | 2026-11-26 18:48:11 | 2026-11-26 18:48:11 |
-| `acquisition_attempt` | table | 224 | 104 kB | 48 kB | 8 kB | 192 kB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `source_same_text_copy` | table | 6 | 8 kB | 64 kB | 64 kB | 168 kB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `embedding_generation` | table | 2 | 8 kB | 32 kB | 72 kB | 144 kB | 0.0 | 2026-12-03 16:32:27 | 2026-12-03 16:32:27 |
-| `consolidated_twin` | table | 63 | 72 kB | 32 kB | 8 kB | 144 kB | 0.0 | 2026-12-03 16:30:50 | 2026-12-03 16:30:50 |
-| `acquisition_exception` | table | 66 | 64 kB | 32 kB | 8 kB | 136 kB | 0.0 | 2026-12-03 16:32:08 | 2026-12-03 16:32:08 |
-| `territorial_repeal` | table | 71 | 48 kB | 32 kB | 8 kB | 120 kB | 0.0 | 2026-12-03 16:30:50 | 2026-12-03 16:30:50 |
-| `generation_run` | table | 0 | 0 B | 64 kB | 32 kB | 112 kB |  | 2026-12-01 12:08:47 | 2026-12-01 12:16:47 |
-| `source_non_authoritative_copy` | table | 2 | 8 kB | 64 kB | 8 kB | 112 kB | 0.0 | 2026-12-03 16:30:49 | 2026-12-03 16:30:49 |
-| `case_type` | table | 212 | 48 kB | 16 kB | 8 kB | 104 kB | 0.0 | 2026-12-03 16:32:32 | 2026-11-26 08:26:40 |
-| `provision_repeal` | table | 35 | 32 kB | 32 kB | 8 kB | 104 kB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `heading_mislabel_census` | table | 62 | 24 kB | 32 kB | 8 kB | 96 kB | 0.0 | 2026-11-28 05:25:41 | 2026-12-03 16:32:10 |
-| `provision_survival` | table | 16 | 16 kB | 32 kB | 8 kB | 88 kB | 0.0 | 2026-12-03 16:32:09 | 2026-12-03 16:32:09 |
-| `judgment_recorded_outcome` | table | 42 | 16 kB | 32 kB | 8 kB | 88 kB | 0.0 | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `source_not_law` | table | 23 | 16 kB | 32 kB | 8 kB | 88 kB | 0.0 | 2026-12-03 16:32:30 | 2026-12-03 16:32:30 |
-| `mv_provision_repeal` | materialized view | 34 | 8 kB | 32 kB | 8 kB | 80 kB | 0.0 | 2026-12-03 16:30:53 | 2026-12-03 16:30:53 |
-| `schema_migration` | table | 153 | 24 kB | 16 kB | 8 kB | 80 kB | 0.0 | 2026-12-03 16:30:29 | 2026-12-03 16:30:29 |
-| `mv_provision_survival` | materialized view | 16 | 8 kB | 32 kB | 8 kB | 80 kB | 0.0 | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `court_alias` | table | 27 | 8 kB | 32 kB | 8 kB | 80 kB | 0.0 | 2026-12-03 16:32:30 | 2026-12-03 16:32:30 |
-| `toc_disposition_withdrawal` | table | 1 | 8 kB | 32 kB | 8 kB | 80 kB | 0.0 | 2026-11-28 05:25:41 | 2026-12-03 16:30:53 |
-| `authority_rule` | table | 11 | 8 kB | 24 kB | 8 kB | 72 kB | 0.0 | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `sensitive_category_rule` | table | 18 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `sensitive_category` | table | 4 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `sensitive_category_source` | table | 5 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `court_jurisdiction` | table | 6 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:30 | 2026-12-03 16:32:30 |
-| `court_superintendence` | table | 5 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:30 | 2026-12-03 16:32:30 |
-| `court` | table | 12 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:30 | 2026-12-03 16:32:30 |
-| `prompt_artifact` | table | 0 | 0 B | 16 kB | 32 kB | 64 kB |  | 2026-12-01 12:08:47 | 2026-12-01 12:16:47 |
-| `taxonomy_version` | table | 1 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:32:44 | 2026-12-03 16:32:44 |
-| `citation_abbreviation` | table | 2 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:30:49 | 2026-12-03 16:30:49 |
-| `revision_archive_batch` | table | 9 | 8 kB | 16 kB | 8 kB | 64 kB | 0.0 | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `answer_claim_evidence` | table | 0 | 0 B | 32 kB | 8 kB | 56 kB |  | 2026-12-01 15:16:52 | 2026-12-01 22:24:58 |
-| `judicial_invalidation_review` | table | 0 | 0 B | 32 kB | 8 kB | 56 kB |  | 2026-12-03 16:32:41 | 2026-12-03 16:32:41 |
-| `verification_result` | table | 0 | 0 B | 16 kB | 8 kB | 40 kB |  | 2026-12-03 16:27:23 | 2026-12-01 22:24:58 |
-| `provider_completion` | table | 0 | 0 B | 16 kB | 8 kB | 40 kB |  | 2026-12-01 12:08:47 | 2026-12-01 12:16:47 |
-| `answer_claim` | table | 0 | 0 B | 16 kB | 8 kB | 40 kB |  | 2026-12-01 13:22:49 | 2026-12-01 15:15:52 |
-| `case_treatment_review` | table | 0 | 0 B | 16 kB | 8 kB | 24 kB |  | 2026-12-03 16:32:40 | 2026-12-03 16:32:40 |
-| `document_revision_archive_manifest` | table | 0 | 0 B | 16 kB | 8 kB | 24 kB |  | 2026-12-03 16:30:36 | 2026-12-03 16:30:36 |
-| `mv_provision_invalidation` | materialized view | 0 | 0 B | 16 kB | 8 kB | 24 kB |  | 2026-12-03 16:32:41 | 2026-12-03 16:32:41 |
-| `instrument_status_assertion` | table | 0 | 0 B | 16 kB | 8 kB | 24 kB |  | 2026-12-03 16:32:45 | 2026-12-03 16:32:45 |
+| `judgment_case` | table | 99,404 | 19.0 MB | 25.2 MB | 8 kB | 44.2 MB |  |  |  |
+| `extraction_verification` | table | 105,621 | 37.7 MB | 5.5 MB | 8 kB | 43.2 MB |  |  |  |
+| `instrument_metadata_assertion` | table | 58,836 | 31.2 MB | 4.6 MB | 8 kB | 35.9 MB |  |  |  |
+| `page_ocr_candidate` | table | 7,995 | 9.5 MB | 528 kB | 23.4 MB | 33.5 MB |  |  |  |
+| `judicial_case` | table | 92,014 | 16.3 MB | 13.2 MB | 8 kB | 29.6 MB |  |  |  |
+| `page` | table | 158,176 | 24.2 MB | 4.8 MB | 8 kB | 29.0 MB |  |  |  |
+| `provision_definition` | table | 73,436 | 16.3 MB | 9.2 MB | 8 kB | 25.6 MB |  |  |  |
+| `judgment_display` | table | 64,273 | 15.6 MB | 5.6 MB | 8 kB | 21.2 MB |  |  |  |
+| `instrument_expression_manifest` | table | 4,977 | 2.7 MB | 328 kB | 18.0 MB | 21.1 MB |  |  |  |
+| `judgment_case_state` | table | 64,273 | 15.1 MB | 5.8 MB | 8 kB | 20.9 MB |  |  |  |
+| `instrument` | table | 13,950 | 9.9 MB | 9.3 MB | 216 kB | 19.4 MB |  |  |  |
+| `source_observation` | table | 10,887 | 8.0 MB | 8.6 MB | 8 kB | 16.6 MB |  |  |  |
+| `judgment_subject` | table | 45,253 | 8.9 MB | 6.6 MB | 8 kB | 15.5 MB |  |  |  |
+| `judgment_opinion` | table | 64,988 | 6.8 MB | 4.5 MB | 8 kB | 11.4 MB |  |  |  |
+| `document` | table | 11,819 | 7.5 MB | 2.4 MB | 80 kB | 10.0 MB |  |  |  |
+| `judgment_link_state` | table | 64,273 | 6.3 MB | 3.6 MB | 8 kB | 10.0 MB |  |  |  |
+| `mv_instrument_serving` | materialized view | 10,746 | 4.5 MB | 4.0 MB | 8 kB | 8.5 MB |  |  |  |
+| `segmentation_structural_adjudication` | table | 4,238 | 6.0 MB | 288 kB | 2.0 MB | 8.2 MB |  |  |  |
+| `reporter_citation` | table | 14,281 | 4.6 MB | 3.2 MB | 8 kB | 7.9 MB |  |  |  |
+| `toc_gap_adjudication` | table | 2,136 | 3.5 MB | 712 kB | 3.4 MB | 7.6 MB |  |  |  |
+| `amendment_reference` | table | 15,184 | 5.7 MB | 1.3 MB | 8 kB | 7.1 MB |  |  |  |
+| `page_ocr_adjudication` | table | 4,685 | 3.9 MB | 1.2 MB | 400 kB | 5.6 MB |  |  |  |
+| `extraction_attempt` | table | 12,691 | 3.1 MB | 1.6 MB | 64 kB | 4.8 MB |  |  |  |
+| `segmentation_structural_candidate` | table | 5,334 | 3.3 MB | 1.1 MB | 8 kB | 4.5 MB |  |  |  |
+| `blob` | table | 10,681 | 2.3 MB | 1.0 MB | 8 kB | 3.4 MB |  |  |  |
+| `block_assignment_set` | table | 13,557 | 1.7 MB | 1.5 MB | 8 kB | 3.2 MB |  |  |  |
+| `instrument_facet` | table | 5,727 | 1.3 MB | 1,000 kB | 8 kB | 2.3 MB |  |  |  |
+| `segmentation_profile_pin` | table | 1,629 | 824 kB | 136 kB | 728 kB | 1.7 MB |  |  |  |
+| `instrument_source` | table | 13,950 | 824 kB | 720 kB | 8 kB | 1.5 MB |  |  |  |
+| `judgment_relation` | table | 2,256 | 1.1 MB | 312 kB | 8 kB | 1.4 MB |  |  |  |
+| `law_citation_count` | table | 10,342 | 944 kB | 336 kB | 8 kB | 1.3 MB |  |  |  |
+| `judgment_lineage_link` | table | 2,318 | 616 kB | 496 kB | 8 kB | 1.1 MB |  |  |  |
+| `judgment_sensitivity` | table | 2,204 | 568 kB | 272 kB | 8 kB | 880 kB |  |  |  |
+| `instrument_expression_span` | table | 5,374 | 448 kB | 384 kB | 0 B | 864 kB |  |  |  |
+| `delegation_record` | table | 1,042 | 576 kB | 128 kB | 8 kB | 744 kB |  |  |  |
+| `judgment_lineage` | table | 2,318 | 520 kB | 184 kB | 8 kB | 744 kB |  |  |  |
+| `law_alias` | table | 422 | 536 kB | 72 kB | 8 kB | 648 kB |  |  |  |
+| `segmentation_boundary_candidate` | table | 289 | 400 kB | 120 kB | 56 kB | 608 kB |  |  |  |
+| `instrument_identity_resolution` | table | 641 | 400 kB | 120 kB | 8 kB | 560 kB |  |  |  |
+| `extraction_assertion` | table | 253 | 256 kB | 56 kB | 200 kB | 544 kB |  |  |  |
+| `case_treatment` | table | 498 | 240 kB | 240 kB | 8 kB | 520 kB |  |  |  |
+| `toc_disposition_assertion` | table | 289 | 256 kB | 104 kB | 8 kB | 400 kB |  |  |  |
+| `source_incompleteness` | table | 58 | 80 kB | 80 kB | 144 kB | 336 kB |  |  |  |
+| `instrument_supersession` | table | 374 | 216 kB | 80 kB | 8 kB | 336 kB |  |  |  |
+| `heading_mislabel_finding` | table | 486 | 184 kB | 88 kB | 8 kB | 312 kB |  |  |  |
+| `statutory_repeal` | table | 231 | 176 kB | 56 kB | 8 kB | 272 kB |  |  |  |
+| `segmentation_boundary_adjudication` | table | 245 | 192 kB | 32 kB | 8 kB | 264 kB |  |  |  |
+| `judicial_invalidation_candidate` | table | 140 | 72 kB | 88 kB | 8 kB | 200 kB |  |  |  |
+| `acquisition_attempt` | table | 224 | 104 kB | 48 kB | 8 kB | 192 kB |  |  |  |
+| `source_same_text_copy` | table | 6 | 8 kB | 64 kB | 64 kB | 168 kB |  |  |  |
+| `embedding_generation` | table | 2 | 8 kB | 32 kB | 72 kB | 144 kB |  |  |  |
+| `consolidated_twin` | table | 63 | 72 kB | 32 kB | 8 kB | 144 kB |  |  |  |
+| `generation_run` | table | 0 | 24 kB | 64 kB | 32 kB | 144 kB | 100.0 | 2026-12-06 07:23:47 | 2026-12-06 06:44:45 |
+| `acquisition_exception` | table | 66 | 64 kB | 32 kB | 8 kB | 136 kB |  |  |  |
+| `territorial_repeal` | table | 71 | 48 kB | 32 kB | 8 kB | 120 kB |  |  |  |
+| `job` | table | 0 | 16 kB | 64 kB | 8 kB | 112 kB | 100.0 | 2026-12-06 07:08:46 |  |
+| `judgment_summary` | table | 0 | 32 kB | 48 kB | 8 kB | 112 kB | 100.0 |  |  |
+| `source_non_authoritative_copy` | table | 2 | 8 kB | 64 kB | 8 kB | 112 kB |  |  |  |
+| `case_type` | table | 212 | 48 kB | 16 kB | 8 kB | 104 kB |  |  |  |
+| `prompt_artifact` | table | 0 | 24 kB | 16 kB | 32 kB | 104 kB | 100.0 | 2026-12-06 07:25:47 | 2026-12-06 06:44:45 |
+| `provision_repeal` | table | 35 | 32 kB | 32 kB | 8 kB | 104 kB |  |  |  |
+| `heading_mislabel_census` | table | 62 | 24 kB | 32 kB | 8 kB | 96 kB |  |  |  |
+| `provision_survival` | table | 16 | 16 kB | 32 kB | 8 kB | 88 kB |  |  |  |
+| `source_not_law` | table | 23 | 16 kB | 32 kB | 8 kB | 88 kB |  |  |  |
+| `judgment_recorded_outcome` | table | 42 | 16 kB | 32 kB | 8 kB | 88 kB |  |  |  |
+| `court_alias` | table | 27 | 8 kB | 32 kB | 8 kB | 80 kB |  |  |  |
+| `mv_provision_survival` | materialized view | 16 | 8 kB | 32 kB | 8 kB | 80 kB |  |  |  |
+| `toc_disposition_withdrawal` | table | 1 | 8 kB | 32 kB | 8 kB | 80 kB |  |  |  |
+| `mv_provision_repeal` | materialized view | 34 | 8 kB | 32 kB | 8 kB | 80 kB |  |  |  |
+| `schema_migration` | table | 153 | 24 kB | 16 kB | 8 kB | 80 kB | 0.0 |  |  |
+| `authority_rule` | table | 11 | 8 kB | 24 kB | 8 kB | 72 kB |  |  |  |
+| `provider_completion` | table | 0 | 16 kB | 16 kB | 8 kB | 72 kB | 100.0 | 2026-12-06 07:26:47 | 2026-12-06 06:44:45 |
+| `court` | table | 12 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `sensitive_category` | table | 4 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `sensitive_category_rule` | table | 18 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `court_superintendence` | table | 5 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `taxonomy_version` | table | 1 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `sensitive_category_source` | table | 5 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `citation_abbreviation` | table | 2 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `revision_archive_batch` | table | 9 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `court_jurisdiction` | table | 6 | 8 kB | 16 kB | 8 kB | 64 kB |  |  |  |
+| `judicial_invalidation_review` | table | 0 | 0 B | 32 kB | 8 kB | 56 kB |  |  |  |
+| `answer_claim_evidence` | table | 0 | 0 B | 32 kB | 8 kB | 56 kB |  | 2026-12-06 07:30:48 | 2026-12-06 07:25:47 |
+| `answer_claim` | table | 0 | 8 kB | 16 kB | 8 kB | 48 kB | 100.0 | 2026-12-06 07:08:46 | 2026-12-06 07:07:46 |
+| `verification_result` | table | 0 | 0 B | 16 kB | 8 kB | 40 kB |  | 2026-12-06 07:30:48 | 2026-12-06 07:24:47 |
+| `mv_provision_invalidation` | materialized view | 0 | 0 B | 16 kB | 8 kB | 24 kB |  |  |  |
+| `case_treatment_review` | table | 0 | 0 B | 16 kB | 8 kB | 24 kB |  |  |  |
+| `instrument_status_assertion` | table | 0 | 0 B | 16 kB | 8 kB | 24 kB |  |  |  |
+| `document_revision_archive_manifest` | table | 0 | 0 B | 16 kB | 8 kB | 24 kB |  |  |  |
 
 ### Partitions
 
@@ -294,7 +296,7 @@ Rows are the planner's estimate. Partitioned tables are shown once with their pa
 
 | Check | Result |
 |---|---|
-| Indexes (all schemas, incl. catalogue) | 740; invalid 0, not ready 0 |
+| Indexes (all schemas, incl. catalogue) | 749; invalid 0, not ready 0 |
 | Constraints not validated | none |
 | Other sessions working | 0 |
 
@@ -309,6 +311,8 @@ Indexes over 50 MB never scanned since statistics were reset (never reset) — c
 | `ix_provision_version_bm25 (BM25: searched through pg_search's own scan, which this counter may not see)` | `provision_version` | 235.8 MB |
 | `judgment_paragraph_p2026_id_text_idx (BM25: searched through pg_search's own scan, which this counter may not see)` | `judgment_paragraph_p2026` | 152.8 MB |
 | `ix_provision_bm25 (BM25: searched through pg_search's own scan, which this counter may not see)` | `provision` | 114.7 MB |
+| `ix_provision_version_fts` | `provision_version` | 108.5 MB |
+| `provision_block_provision` | `provision_block` | 54.2 MB |
 
 Row-level security (docs/11: FORCE, not only ENABLE):
 
@@ -317,6 +321,7 @@ Row-level security (docs/11: FORCE, not only ENABLE):
 | `answer_claim` | True | True | 0 |
 | `answer_claim_evidence` | True | True | 0 |
 | `generation_run` | True | True | 0 |
+| `job` | True | True | 0 |
 | `prompt_artifact` | True | True | 0 |
 | `provider_completion` | True | True | 0 |
 | `verification_result` | True | True | 0 |
@@ -325,11 +330,11 @@ Roles:
 
 | Role | Superuser | Can log in | Bypasses RLS | Tables/views granted in public |
 |---|---|---|---|---|
-| nizam | True | True | True | 206 |
+| nizam | True | True | True | 208 |
 
 ## 5. Migrations
 
-153 applied, in order. File names are the migration's subject.
+156 applied, in order. File names are the migration's subject.
 
 <details><summary>All applied migrations</summary>
 
@@ -488,6 +493,9 @@ Roles:
 | 0150_provision_kind_division | bc8fd5170aa0 | 2026-11-29 17:14:01 |
 | 0151_generation_record | b095efc9c8e7 | 2026-11-29 17:14:02 |
 | 0152_generation_run_prompt_index | 15af16b7e28d | 2026-11-29 17:18:22 |
+| 0153_judgment_summary_and_job | 7108854f73ad | 2026-12-06 07:00:16 |
+| 0154_judgment_summary_source_digest | a76ac651599f | 2026-12-06 07:03:39 |
+| 0155_judgment_summary_section_runs | 342b07009542 | 2026-12-06 07:21:04 |
 
 </details>
 
@@ -495,9 +503,9 @@ Roles:
 
 Every table in `public`: its columns, constraints, indexes, triggers and comment; then every view and materialized view with its columns and definition; then the functions. Partitions share their parent's columns and are listed in §3.
 
-### Tables (106)
+### Tables (108)
 
-Index: [`acquisition_attempt`](#table-acquisition-attempt) · [`acquisition_exception`](#table-acquisition-exception) · [`amendment_reference`](#table-amendment-reference) · [`answer_claim`](#table-answer-claim) · [`answer_claim_evidence`](#table-answer-claim-evidence) · [`authority_rule`](#table-authority-rule) · [`blob`](#table-blob) · [`block_assignment_set`](#table-block-assignment-set) · [`case_treatment`](#table-case-treatment) · [`case_treatment_review`](#table-case-treatment-review) · [`case_type`](#table-case-type) · [`chunk`](#table-chunk) · [`chunk_embedding_gpu`](#table-chunk-embedding-gpu) · [`citation_abbreviation`](#table-citation-abbreviation) · [`consolidated_twin`](#table-consolidated-twin) · [`court`](#table-court) · [`court_alias`](#table-court-alias) · [`court_jurisdiction`](#table-court-jurisdiction) · [`court_superintendence`](#table-court-superintendence) · [`delegation_record`](#table-delegation-record) · [`document`](#table-document) · [`document_revision_archive_manifest`](#table-document-revision-archive-manifest) · [`embedding_generation`](#table-embedding-generation) · [`extraction_assertion`](#table-extraction-assertion) · [`extraction_attempt`](#table-extraction-attempt) · [`extraction_verification`](#table-extraction-verification) · [`generation_run`](#table-generation-run) · [`heading_mislabel_census`](#table-heading-mislabel-census) · [`heading_mislabel_finding`](#table-heading-mislabel-finding) · [`instrument`](#table-instrument) · [`instrument_expression_manifest`](#table-instrument-expression-manifest) · [`instrument_expression_span`](#table-instrument-expression-span) · [`instrument_facet`](#table-instrument-facet) · [`instrument_identity_resolution`](#table-instrument-identity-resolution) · [`instrument_metadata_assertion`](#table-instrument-metadata-assertion) · [`instrument_revision_archive_manifest`](#table-instrument-revision-archive-manifest) · [`instrument_source`](#table-instrument-source) · [`instrument_status_assertion`](#table-instrument-status-assertion) · [`instrument_supersession`](#table-instrument-supersession) · [`instrument_toc_entry`](#table-instrument-toc-entry) · [`judgment`](#table-judgment) · [`judgment_block`](#table-judgment-block) · [`judgment_case`](#table-judgment-case) · [`judgment_case_reference`](#table-judgment-case-reference) · [`judgment_case_state`](#table-judgment-case-state) · [`judgment_chunk`](#table-judgment-chunk) · [`judgment_chunk_embedding_gpu`](#table-judgment-chunk-embedding-gpu) · [`judgment_display`](#table-judgment-display) · [`judgment_document`](#table-judgment-document) · [`judgment_lineage`](#table-judgment-lineage) · [`judgment_lineage_link`](#table-judgment-lineage-link) · [`judgment_link_state`](#table-judgment-link-state) · [`judgment_opinion`](#table-judgment-opinion) · [`judgment_paragraph`](#table-judgment-paragraph) · [`judgment_recorded_outcome`](#table-judgment-recorded-outcome) · [`judgment_relation`](#table-judgment-relation) · [`judgment_revision_archive_manifest`](#table-judgment-revision-archive-manifest) · [`judgment_sensitivity`](#table-judgment-sensitivity) · [`judgment_source`](#table-judgment-source) · [`judgment_statute_reference`](#table-judgment-statute-reference) · [`judgment_subject`](#table-judgment-subject) · [`judicial_case`](#table-judicial-case) · [`judicial_invalidation_candidate`](#table-judicial-invalidation-candidate) · [`judicial_invalidation_review`](#table-judicial-invalidation-review) · [`law_alias`](#table-law-alias) · [`law_citation_count`](#table-law-citation-count) · [`page`](#table-page) · [`page_ocr_adjudication`](#table-page-ocr-adjudication) · [`page_ocr_candidate`](#table-page-ocr-candidate) · [`prompt_artifact`](#table-prompt-artifact) · [`provider_completion`](#table-provider-completion) · [`provision`](#table-provision) · [`provision_ancestor`](#table-provision-ancestor) · [`provision_block`](#table-provision-block) · [`provision_definition`](#table-provision-definition) · [`provision_link_state`](#table-provision-link-state) · [`provision_reference`](#table-provision-reference) · [`provision_repeal`](#table-provision-repeal) · [`provision_survival`](#table-provision-survival) · [`provision_version`](#table-provision-version) · [`reporter_citation`](#table-reporter-citation) · [`revision_archive_batch`](#table-revision-archive-batch) · [`schema_migration`](#table-schema-migration) · [`segmentation_boundary_adjudication`](#table-segmentation-boundary-adjudication) · [`segmentation_boundary_candidate`](#table-segmentation-boundary-candidate) · [`segmentation_curation_patch`](#table-segmentation-curation-patch) · [`segmentation_profile_pin`](#table-segmentation-profile-pin) · [`segmentation_run`](#table-segmentation-run) · [`segmentation_structural_adjudication`](#table-segmentation-structural-adjudication) · [`segmentation_structural_candidate`](#table-segmentation-structural-candidate) · [`sensitive_category`](#table-sensitive-category) · [`sensitive_category_rule`](#table-sensitive-category-rule) · [`sensitive_category_source`](#table-sensitive-category-source) · [`source_incompleteness`](#table-source-incompleteness) · [`source_non_authoritative_copy`](#table-source-non-authoritative-copy) · [`source_not_law`](#table-source-not-law) · [`source_observation`](#table-source-observation) · [`source_same_text_copy`](#table-source-same-text-copy) · [`statutory_repeal`](#table-statutory-repeal) · [`taxonomy_version`](#table-taxonomy-version) · [`territorial_repeal`](#table-territorial-repeal) · [`text_block`](#table-text-block) · [`toc_disposition_assertion`](#table-toc-disposition-assertion) · [`toc_disposition_withdrawal`](#table-toc-disposition-withdrawal) · [`toc_gap_adjudication`](#table-toc-gap-adjudication) · [`verification_result`](#table-verification-result)
+Index: [`acquisition_attempt`](#table-acquisition-attempt) · [`acquisition_exception`](#table-acquisition-exception) · [`amendment_reference`](#table-amendment-reference) · [`answer_claim`](#table-answer-claim) · [`answer_claim_evidence`](#table-answer-claim-evidence) · [`authority_rule`](#table-authority-rule) · [`blob`](#table-blob) · [`block_assignment_set`](#table-block-assignment-set) · [`case_treatment`](#table-case-treatment) · [`case_treatment_review`](#table-case-treatment-review) · [`case_type`](#table-case-type) · [`chunk`](#table-chunk) · [`chunk_embedding_gpu`](#table-chunk-embedding-gpu) · [`citation_abbreviation`](#table-citation-abbreviation) · [`consolidated_twin`](#table-consolidated-twin) · [`court`](#table-court) · [`court_alias`](#table-court-alias) · [`court_jurisdiction`](#table-court-jurisdiction) · [`court_superintendence`](#table-court-superintendence) · [`delegation_record`](#table-delegation-record) · [`document`](#table-document) · [`document_revision_archive_manifest`](#table-document-revision-archive-manifest) · [`embedding_generation`](#table-embedding-generation) · [`extraction_assertion`](#table-extraction-assertion) · [`extraction_attempt`](#table-extraction-attempt) · [`extraction_verification`](#table-extraction-verification) · [`generation_run`](#table-generation-run) · [`heading_mislabel_census`](#table-heading-mislabel-census) · [`heading_mislabel_finding`](#table-heading-mislabel-finding) · [`instrument`](#table-instrument) · [`instrument_expression_manifest`](#table-instrument-expression-manifest) · [`instrument_expression_span`](#table-instrument-expression-span) · [`instrument_facet`](#table-instrument-facet) · [`instrument_identity_resolution`](#table-instrument-identity-resolution) · [`instrument_metadata_assertion`](#table-instrument-metadata-assertion) · [`instrument_revision_archive_manifest`](#table-instrument-revision-archive-manifest) · [`instrument_source`](#table-instrument-source) · [`instrument_status_assertion`](#table-instrument-status-assertion) · [`instrument_supersession`](#table-instrument-supersession) · [`instrument_toc_entry`](#table-instrument-toc-entry) · [`job`](#table-job) · [`judgment`](#table-judgment) · [`judgment_block`](#table-judgment-block) · [`judgment_case`](#table-judgment-case) · [`judgment_case_reference`](#table-judgment-case-reference) · [`judgment_case_state`](#table-judgment-case-state) · [`judgment_chunk`](#table-judgment-chunk) · [`judgment_chunk_embedding_gpu`](#table-judgment-chunk-embedding-gpu) · [`judgment_display`](#table-judgment-display) · [`judgment_document`](#table-judgment-document) · [`judgment_lineage`](#table-judgment-lineage) · [`judgment_lineage_link`](#table-judgment-lineage-link) · [`judgment_link_state`](#table-judgment-link-state) · [`judgment_opinion`](#table-judgment-opinion) · [`judgment_paragraph`](#table-judgment-paragraph) · [`judgment_recorded_outcome`](#table-judgment-recorded-outcome) · [`judgment_relation`](#table-judgment-relation) · [`judgment_revision_archive_manifest`](#table-judgment-revision-archive-manifest) · [`judgment_sensitivity`](#table-judgment-sensitivity) · [`judgment_source`](#table-judgment-source) · [`judgment_statute_reference`](#table-judgment-statute-reference) · [`judgment_subject`](#table-judgment-subject) · [`judgment_summary`](#table-judgment-summary) · [`judicial_case`](#table-judicial-case) · [`judicial_invalidation_candidate`](#table-judicial-invalidation-candidate) · [`judicial_invalidation_review`](#table-judicial-invalidation-review) · [`law_alias`](#table-law-alias) · [`law_citation_count`](#table-law-citation-count) · [`page`](#table-page) · [`page_ocr_adjudication`](#table-page-ocr-adjudication) · [`page_ocr_candidate`](#table-page-ocr-candidate) · [`prompt_artifact`](#table-prompt-artifact) · [`provider_completion`](#table-provider-completion) · [`provision`](#table-provision) · [`provision_ancestor`](#table-provision-ancestor) · [`provision_block`](#table-provision-block) · [`provision_definition`](#table-provision-definition) · [`provision_link_state`](#table-provision-link-state) · [`provision_reference`](#table-provision-reference) · [`provision_repeal`](#table-provision-repeal) · [`provision_survival`](#table-provision-survival) · [`provision_version`](#table-provision-version) · [`reporter_citation`](#table-reporter-citation) · [`revision_archive_batch`](#table-revision-archive-batch) · [`schema_migration`](#table-schema-migration) · [`segmentation_boundary_adjudication`](#table-segmentation-boundary-adjudication) · [`segmentation_boundary_candidate`](#table-segmentation-boundary-candidate) · [`segmentation_curation_patch`](#table-segmentation-curation-patch) · [`segmentation_profile_pin`](#table-segmentation-profile-pin) · [`segmentation_run`](#table-segmentation-run) · [`segmentation_structural_adjudication`](#table-segmentation-structural-adjudication) · [`segmentation_structural_candidate`](#table-segmentation-structural-candidate) · [`sensitive_category`](#table-sensitive-category) · [`sensitive_category_rule`](#table-sensitive-category-rule) · [`sensitive_category_source`](#table-sensitive-category-source) · [`source_incompleteness`](#table-source-incompleteness) · [`source_non_authoritative_copy`](#table-source-non-authoritative-copy) · [`source_not_law`](#table-source-not-law) · [`source_observation`](#table-source-observation) · [`source_same_text_copy`](#table-source-same-text-copy) · [`statutory_repeal`](#table-statutory-repeal) · [`taxonomy_version`](#table-taxonomy-version) · [`territorial_repeal`](#table-territorial-repeal) · [`text_block`](#table-text-block) · [`toc_disposition_assertion`](#table-toc-disposition-assertion) · [`toc_disposition_withdrawal`](#table-toc-disposition-withdrawal) · [`toc_gap_adjudication`](#table-toc-gap-adjudication) · [`verification_result`](#table-verification-result)
 
 <a id="table-acquisition-attempt"></a>
 #### `acquisition_attempt`
@@ -2041,6 +2049,51 @@ The statute's own printed contents list, entry by entry, linked to the provision
 | `toc_entry_source_page` | 7.3 MB | `btree (instrument_id, source_page, ordinal)` |
 | `toc_entry_unmatched` | 136 kB | `btree (instrument_id) WHERE (provision_id IS NULL)` |
 
+<a id="table-job"></a>
+#### `job`
+
+| Column | Type | Null | Default | Comment |
+|---|---|---|---|---|
+| `id` | uuid | not null | `gen_random_uuid()` |  |
+| `kind` | text | not null |  |  |
+| `actor_id` | uuid |  |  |  |
+| `scope_json` | jsonb | not null |  |  |
+| `input_digest` | character(64) | not null |  |  |
+| `payload_ciphertext` | bytea |  |  |  |
+| `status` | text | not null | `'queued'::text` |  |
+| `priority` | smallint | not null | `0` |  |
+| `attempts` | integer | not null | `0` |  |
+| `max_attempts` | integer | not null | `3` |  |
+| `available_at` | timestamp with time zone | not null | `now()` |  |
+| `lease_owner` | text |  |  |  |
+| `lease_until` | timestamp with time zone |  |  |  |
+| `heartbeat_at` | timestamp with time zone |  |  |  |
+| `result_ref` | text |  |  |  |
+| `error_code` | text |  |  |  |
+| `created_at` | timestamp with time zone | not null | `now()` |  |
+| `finished_at` | timestamp with time zone |  |  |  |
+
+| Constraint | Kind | Definition |
+|---|---|---|
+| `job_attempts_check` | check | `CHECK ((attempts >= 0))` |
+| `job_check` | check | `CHECK (((status = 'leased'::text) = ((lease_owner IS NOT NULL) AND (lease_until IS NOT NULL))))` |
+| `job_check1` | check | `CHECK (((status = ANY (ARRAY['succeeded'::text, 'failed'::text, 'dead'::text])) = (finished_at IS NOT NULL)))` |
+| `job_check2` | check | `CHECK (((status <> 'succeeded'::text) OR (result_ref IS NOT NULL)))` |
+| `job_check3` | check | `CHECK (((status <> ALL (ARRAY['failed'::text, 'dead'::text])) OR (error_code IS NOT NULL)))` |
+| `job_check4` | check | `CHECK (((kind <> 'judgment_summary'::text) OR ((actor_id IS NULL) AND (payload_ciphertext IS NULL))))` |
+| `job_input_digest_check` | check | `CHECK ((input_digest ~ '^[0-9a-f]{64}$'::text))` |
+| `job_kind_check` | check | `CHECK ((kind = 'judgment_summary'::text))` |
+| `job_max_attempts_check` | check | `CHECK ((max_attempts >= 1))` |
+| `job_status_check` | check | `CHECK ((status = ANY (ARRAY['queued'::text, 'leased'::text, 'succeeded'::text, 'failed'::text, 'dead'::text])))` |
+| `job_pkey` | primary key | `PRIMARY KEY (id)` |
+
+| Index | Size | Definition |
+|---|---|---|
+| `ix_job_lease` | 16 kB | `btree (lease_until) WHERE (status = 'leased'::text)` |
+| `ix_job_ready` | 16 kB | `btree (priority DESC, available_at) WHERE (status = 'queued'::text)` |
+| `job_pkey` | 16 kB | `btree (id)` |
+| `ux_job_open_input` | 16 kB | `btree (kind, input_digest) WHERE (status = ANY (ARRAY['queued'::text, 'leased'::text]))` |
+
 <a id="table-judgment"></a>
 #### `judgment`
 
@@ -3086,6 +3139,51 @@ A judgment's subject areas read from the laws it cites (D-163): share of the rol
 |---|---|---|
 | `ix_judgment_subject_value` | 1.4 MB | `btree (value)` |
 | `judgment_subject_pkey` | 5.1 MB | `btree (judgment_id, value)` |
+
+<a id="table-judgment-summary"></a>
+#### `judgment_summary`
+
+| Column | Type | Null | Default | Comment |
+|---|---|---|---|---|
+| `id` | uuid | not null | `gen_random_uuid()` |  |
+| `judgment_id` | uuid | not null |  |  |
+| `decided_on` | date | not null |  |  |
+| `pipeline_key` | text | not null |  |  |
+| `packet_digest` | character(64) | not null |  |  |
+| `run_id` | uuid | not null |  |  |
+| `job_id` | uuid |  |  |  |
+| `outcome` | text | not null |  |  |
+| `blocks` | jsonb |  |  |  |
+| `citations` | jsonb |  |  |  |
+| `dropped` | jsonb | not null | `'[]'::jsonb` |  |
+| `reasons` | jsonb | not null | `'[]'::jsonb` |  |
+| `failure_code` | text |  |  |  |
+| `created_at` | timestamp with time zone | not null | `now()` |  |
+| `source_digest` | character(64) | not null |  |  |
+| `section_runs` | uuid[] | not null | `'{}'::uuid[]` |  |
+
+| Constraint | Kind | Definition |
+|---|---|---|
+| `judgment_summary_check` | check | `CHECK (((outcome = 'verified'::text) = ((blocks IS NOT NULL) AND (citations IS NOT NULL))))` |
+| `judgment_summary_check1` | check | `CHECK (((outcome = 'failure'::text) = (failure_code IS NOT NULL)))` |
+| `judgment_summary_outcome_check` | check | `CHECK ((outcome = ANY (ARRAY['verified'::text, 'incomplete'::text, 'failure'::text])))` |
+| `judgment_summary_packet_digest_check` | check | `CHECK ((packet_digest ~ '^[0-9a-f]{64}$'::text))` |
+| `judgment_summary_section_runs_lead` | check | `CHECK (((cardinality(section_runs) = 0) OR (section_runs[1] = run_id)))` |
+| `judgment_summary_source_digest_check` | check | `CHECK ((source_digest ~ '^[0-9a-f]{64}$'::text))` |
+| `judgment_summary_job_id_fkey` | foreign key | `FOREIGN KEY (job_id) REFERENCES job(id)` |
+| `judgment_summary_run_id_fkey` | foreign key | `FOREIGN KEY (run_id) REFERENCES generation_run(id)` |
+| `judgment_summary_pkey` | primary key | `PRIMARY KEY (id)` |
+| `judgment_summary_run_id_key` | unique | `UNIQUE (run_id)` |
+
+| Index | Size | Definition |
+|---|---|---|
+| `ix_judgment_summary_lookup` | 16 kB | `btree (judgment_id, pipeline_key, source_digest, created_at DESC)` |
+| `judgment_summary_pkey` | 16 kB | `btree (id)` |
+| `judgment_summary_run_id_key` | 16 kB | `btree (run_id)` |
+
+| Trigger | Definition |
+|---|---|
+| `judgment_summary_append_only` | `CREATE TRIGGER judgment_summary_append_only BEFORE DELETE OR UPDATE ON public.judgment_summary FOR EACH ROW EXECUTE FUNCTION judgment_summary_append_only()` |
 
 <a id="table-judicial-case"></a>
 #### `judicial_case`
@@ -7666,7 +7764,7 @@ WITH law AS (
 
 </details>
 
-### Functions (52)
+### Functions (53)
 
 | Function | Arguments | Returns | Language | Comment |
 |---|---|---|---|---|
@@ -7708,6 +7806,7 @@ WITH law AS (
 | `is_number_citation` | cited text | boolean | sql |  |
 | `judgment_chunk_within_paragraph` |  | trigger | plpgsql |  |
 | `judgment_evidence_no_delete` |  | trigger | plpgsql |  |
+| `judgment_summary_append_only` |  | trigger | plpgsql |  |
 | `judicial_invalidation_review_append_only` |  | trigger | plpgsql |  |
 | `law_stem` | t text | text | plpgsql |  |
 | `law_unit_quote_found` | p_observation bigint, p_ordinal integer, p_unit text, p_quote text | boolean | sql |  |
