@@ -1172,6 +1172,31 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-301 · 2026-12-06 · Summary training round 1: 140 examples from 362 judgments; a second round of 304; S-6 on section/2
+Area: fine-tuning data for the summary task; long judgments (D-297, D-299) · Status: round 1 graded; round 2 generating; S-6 waits for the fine-tune
+- **Round 1 graded** (`select_examples.py`, task judgment_summary, D-292): 362 non-Supreme-Court judgments × 3
+  replies = 1,086 replies.
+  - 232 clean (21.4%), 161 verified with a claim dropped, 411 refused for forbidden content (37.8%: provision
+    numbers, law years and dates written into claims), 250 with a quote not found (23%), 32 incomplete.
+  - **140 examples** (38.7% of judgments; per chunk 31–46%), 121 DPO pairs. My estimate in D-297 was 270–300. The
+    replies at temperature 0.7 are clean less often than S-4's temperature-0 reply (21% against 37%).
+- **Decision (recommended option):** 140 examples are thin beside 5,538 statute and 211 law + judgment examples for a
+  task with its own schema. So **a second round**: 304 more judgments (seed `sumtrain-2`, none in round 1 or S-4,
+  10 courts, the GB Chief Court's 22 judgments now all used), 3 replies each, in 3 chunks on accounts 3, 4 and 7. It
+  should give about 120 more examples.
+- **S-6 on section/2 (D-299's revision):**
+  - 14 of 72 sections verified (section/1: 11).
+  - Repeated claim ids went from 15 to **0**; authority words from 11 to 8.
+  - Provision numbers (18), quotes not found (15), law years (7) and dates (7) remain: the same faults as for whole
+    judgments.
+  - Judgments with at least half their sections verified: 6 of 26 (was 3). With every section verified: 0, so none
+    joins.
+  - **Long-judgment summaries wait for the fine-tune**, which teaches exactly these faults. They are the 64
+    summarisable long judgments, about 0.1% of the corpus; until then their route state is `not_summarised`. The 8
+    clean section replies are too few to be a training stratum of their own; section prompts are left to the whole-
+    judgment examples to generalise to, and are measured again after training.
+- **Recorded in:** this entry; /mnt/e/nizam-data/finetune/sumtrain1/graded/, sumtrain2/, s6long2/graded.json.
+
 ### D-300 · 2026-12-06 · P3 graded: 211 law + judgment examples; a third of verified answers ignore the judgments
 Area: fine-tuning data, law + judgment answers (D-276, D-284, D-286, D-292) · Status: done; joins the single training set (D-281)
 - **What ran:** 498 combined prompts (law packet plus the judgments that passed the situation gate; Supreme Court
