@@ -1172,6 +1172,62 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-306 · 2026-12-06 · Training-set audit fixes: new checks, the quota, one example per prompt, the named-law tie-break; assembly-2
+Area: L4 checks (T0, T1) and fine-tuning data (D-233, D-281, D-303–D-305) · Status: built and applied (owner approved, 6 Dec); assembly-2 is the training set
+- **Owner (6 Dec):** asked for an in-depth check of the whole training set for flaws, whether each finding is a flaw
+  or by design, and approved fixing all of them. A reader's preliminary pass over the lawyer sheet
+  (lawyer-assembly-1.csv) raised further defects, verified here across the whole set.
+- **Flaws, now fixed:**
+  1. **Claims cut off by the decoder: 276 in clean examples** ("...under the Press and Publica-t"). The schema caps a
+     claim at 400 characters, schema-bound decoding stops the string there, and no check noticed; a cut claim can
+     lose the condition that qualifies it. The limit counts escapes and soft hyphens differently, so cuts also fell
+     at 398–399. **T0** now refuses a text at the limit, or within 3 characters of it without ending a sentence, for
+     claims and for missing-fact questions. These were reaching users too.
+  2. **Chinese characters in claims: 26** ("the Code of Criminal它"). **T0** refuses Chinese, Japanese or Korean
+     script (`foreign_script`); Urdu is unaffected.
+  3. **Evidence handles in claim text** ("as cited in E23", from summaries): T0 `handle_in_text`.
+  4. **The same claim twice in one reply: 22.** T0 refuses a repeated claim.
+  5. **"Only if" where the source says "if"** (the reader's flag). **T1_EXCLUSIVE:** a claim's only, solely or
+     exclusively needs an exclusive construction in its sources (only, unless, except, save, other than, a
+     "no person" rule, "not ... without/until/before"). Negation stays whole-item (D-204): a "No person shall" stem
+     carries it for a clause quoted below, and forcing it into the quote would refuse correct claims.
+  6. **Duplicate prompts: 78** (two question sets built the same question and packet). `assemble.py` keeps one
+     example per prompt.
+  7. **FINETUNE-PLAN §3's quota (D-233) was never applied:** only 27% of statute examples came from prompts the base
+     writer failed. `assemble.py` applies it (at least 40% base-failed, at least 35% medium or hard; easy-on-both
+     examples dropped at random), only for tasks with difficulty tiers. Without tiers the medium/hard share can
+     never be met, and the first version would have dropped most law + judgment and summary examples; a test now
+     holds this.
+  8. **Questions naming no law answered as if one Act were "the law"** (60% of 912; the questions themselves are by
+     design, D-207's citizen form). `select_examples.py` breaks ties among clean replies toward the one naming its
+     law (`names_its_law`).
+  9. **The lawyer sheet cut sources at 1,500 characters** (115 quotes not findable). The sheet now carries full
+     sources, and `docs/finetune-review/README.md` defines every column and "faithful".
+- **By design, kept:** 7,509 quote-less supports in `short_answer` and `coverage_limit` (the policy exempts them; the
+  3 elsewhere sit beside a quoted support); H5, the earlier-date family, is built after round 1 (FINETUNE-PLAN §2).
+- **Read by the author (not by script):** a mine-worker statute answer (faithful, but drops the quote's "if she is
+  entitled"); a CrPC law + judgment answer (correct, but lists whipping, which may have been abolished, so a
+  currency question for the lawyer; and one interpretation claim anchored on an FIR's date); a Sindh rent summary
+  (excellent); an Urdu land-rights question (very good, but its short answer names no Act). Dropped conditions,
+  weak anchors and a wrong actor cannot be checked mechanically; they are what the lawyer's read decides. The
+  reader flagged 23 of 573 claims (4%) as candidates.
+- **Re-selected** every graded chunk under the new checks: statute 5,538 → 5,160, law + judgment 211 → 189,
+  summaries 285 → 264.
+- **assembly-2:** **4,595 examples, 4,985 steps** in one pass:
+  - statute 4,205 (84.4%; base-failed 41.5% after the cap; quota dropped 371 easy; gold 244; cap 200; duplicate
+    prompts 78);
+  - law + judgment 157 (×2 = 314, 6.3%);
+  - summaries 233 (×2 = 466, 9.3%).
+  2,046 DPO pairs; 74 held out; 0 prompts changed; 0 Supreme Court items; longest 57,726 tokens. The defect checks
+  find 0 cut claims, 0 foreign script, 0 repeated claims, 0 duplicate prompts.
+- **Lawyer sheet:** `docs/finetune-review/lawyer-assembly-2.csv` (70 examples, 574 claims, full sources);
+  lawyer-assembly-1.csv withdrawn.
+- **Tests:** `tests/test_generation_d306_checks.py` (5); `tests/test_finetune_assemble.py` (+1: one per prompt, the
+  quota); `tests/test_finetune_precedent_select.py` (+1: the named-law tie-break). All generation, summary and
+  fine-tuning suites pass. Statute prompts are byte-identical; the checks touch no prompt.
+- **Recorded in:** this entry; nizam/generation/{t0,t1}.py; tools/finetune/{assemble,select_examples,review_sheet}.py;
+  docs/finetune-review/; /mnt/e/nizam-data/finetune/assembly-2/.
+
 ### D-305 · 2026-12-06 · The training set assembled (assembly-1): 5,332 examples, 5,762 steps in one pass; the lawyer's sheet
 Area: fine-tuning data (D-281, D-303, D-304) · Status: assembled; waits for the lawyer spot-check (D-187) and the Colab probe
 - **Inputs:** statute 5,538 examples (20 chunks, re-selected with D-304's tie-break), law + judgment 211 (P3),

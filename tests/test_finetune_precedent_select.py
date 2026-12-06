@@ -63,3 +63,16 @@ def test_law_applied_counts_only_where_the_judgment_applied_a_provision():
     reply = json.dumps({"blocks": [{"kind": "law_applied"}]})
     assert rich_blocks(reply, _packet(), "judgment_summary") == 1                    # the packet holds provisions
     assert rich_blocks(reply, _packet(with_judgment=False), "legal_answer") == 0     # not an answer's block
+
+
+def test_a_question_naming_no_law_prefers_the_reply_naming_its_law():
+    """D-306: "What does the law say about budget?" -> the reply saying which law it describes is the example"""
+    from dataclasses import replace
+    from tools.finetune.select_examples import names_its_law
+    p = replace(_packet(with_judgment=False), question="What does the law say about bribes?")
+    law = next(i.label for i in p.items if i.kind == "provision").split(",")[0]
+    named = json.dumps({"blocks": [{"kind": "short_answer", "claims": [{"text": f"Under the {law}, a bribe is an offence."}]}]})
+    bare = json.dumps({"blocks": [{"kind": "short_answer", "claims": [{"text": "The law makes a bribe an offence."}]}]})
+    assert names_its_law(named, p, "legal_answer") == 1 and names_its_law(bare, p, "legal_answer") == 0
+    asked = replace(p, question=f"What does the {law} say about bribes?")
+    assert names_its_law(named, asked, "legal_answer") == 0                 # the question named it: no preference

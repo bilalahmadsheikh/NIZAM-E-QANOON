@@ -189,6 +189,18 @@ _PLACES = [("punjab", r"punjab"), ("sindh", r"sindh?"), ("kp", r"khyber[\s-]+pak
            ("ajk", r"azad\s+(?:jammu\s+(?:and|&)\s+)?kashmir|\bajk\b"), ("gb", r"gilgit[\s-]*baltistan|\bgb\b")]
 
 
+# D-306 (training-set audit, a reader's flag): "only if" where the source says "if" turns a sufficient condition into
+# the only one. A claim's "only", "solely" or "exclusively" needs an exclusive construction in its sources: the word
+# itself, or "unless", "except", "save", "other than", a "no person / no one / none" rule, or "not ... without / until /
+# before". "Shall not ... unless" rightly reads as "only if". "Not only ... but also" is not exclusive.
+_EXCLUSIVE_CLAIM = re.compile(r"\b(?:only|solely|exclusively)\b", re.I)
+_NOT_ONLY = re.compile(r"\bnot\s+only\b", re.I)
+_EXCLUSIVE_SOURCE = re.compile(
+    r"\b(?:only|solely|exclusively|unless|except|excepting|save|other\s+than|no\s+(?:person|one|other|court|"
+    r"suit|appeal|application|order|officer)|none|nobody|nothing\s+(?:in|shall))\b|"
+    r"\bnot\b(?:\W+\w+){0,6}?\W+(?:without|until|till|before|unless)\b", re.I)
+
+
 def check(text: str, sources: list[str], jurisdictions: set[str], territory: str | None,
           block_kind: str | None = None, names: str = "") -> str | None:
     """the first T1 reason a claim fails, or None. sources: the cited items' texts; jurisdictions: theirs.
@@ -212,6 +224,8 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
         return "T1_MODALITY: the claim states a permission its sources do not"
     if _NEGATION.search(negated) and not (_NEGATION.search(src) or _EXCLUSION.search(src)):
         return "T1_NEGATION: the claim negates what its sources do not"
+    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(src):
+        return "T1_EXCLUSIVE: the claim says only/solely/exclusively where its sources state no such limit"
     for code, pat in _PLACES:
         if re.search(pat, text, re.I) and code != territory and code not in jurisdictions \
                 and not re.search(pat, src + "\n" + names, re.I):
