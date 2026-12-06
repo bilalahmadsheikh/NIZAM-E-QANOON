@@ -390,7 +390,7 @@ class _MetadataDialogState extends ConsumerState<_MetadataDialog> {
             TextField(controller: _purpose, decoration: const InputDecoration(labelText: 'What it is for (optional)')),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
-              initialValue: _kind,
+              value: _kind, // `initialValue` exists only from Flutter 3.33; the project's SDK is 3.29
               decoration: const InputDecoration(labelText: 'Kind of document'),
               items: [for (final e in _kinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
               onChanged: (v) => setState(() => _kind = v ?? 'form'),

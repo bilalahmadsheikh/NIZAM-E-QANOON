@@ -104,6 +104,19 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080        # Android emu
 flutter run --dart-define=API_BASE_URL=http://<PC-LAN-IP>:8080     # a real phone on the same Wi-Fi
 ```
 
+**Android build requirements (checked on an emulator, Windows).** The project's Android toolchain is pinned (AGP 8.7.0,
+Gradle 8.10.2, Kotlin 1.8.22), so it needs the Flutter it was written for and an older JDK than a new machine may have:
+
+- **Flutter 3.29.2** (see `apps/mobile/README.md`). Flutter 3.50 refuses Gradle 8.10.2 and its Gradle plugin cannot work
+  with AGP 8.7.0. A second SDK can sit next to your own: `git clone --depth 1 --branch 3.29.2 https://github.com/flutter/flutter.git %USERPROFILE%\flutter-3.29.2`,
+  then call `%USERPROFILE%\flutter-3.29.2\bin\flutter.bat` for this project only.
+- **JDK 17 to 21.** Gradle 8.10.2 cannot run on JDK 24 or 25 (the JDK bundled with a current Android Studio is 25).
+  Install Temurin 21, and while building add one local line to `apps/mobile/android/gradle.properties`
+  (do not commit it): `org.gradle.java.home=C:/path/to/jdk-21`.
+- The first build downloads Gradle, the NDK and build-tools (it took about 28 minutes the first time; later builds are fast).
+- Emulator: start any AVD, run the backend, and use `--dart-define=API_BASE_URL=http://10.0.2.2:8080`
+  (`10.0.2.2` is the PC from inside the emulator; the server needs no `--lan` for that).
+
 Open the app → **Documents** tab (fifth tab, `/documents`) or the "Documents" card on the home screen.
 Interactive API docs: `http://127.0.0.1:8080/docs` (tags *documents* and *management*).
 
@@ -245,7 +258,9 @@ flutter test test/documents_live_test.dart --dart-define=DOCUMENTS_LIVE_URL=http
 - Process facts are **Punjab only**; English only (`language` is on every template for Urdu later).
 - Template licence/origin is recorded as supplied by the project supervisor, licence `unknown`: settle before publication.
 - The admin token is a single shared secret with no rate limiting; keep management off on a public host, or put it behind a gateway.
-- Not verified here: an Android APK build (needs JDK ≤ 23 for Gradle 8.10.2), a run on a physical phone, the full API
+- Verified on an Android emulator (API 37), debug build: search, form, validation, date picker, Word file creation
+  and saving through Android's file dialog (the saved file held the typed values). Not verified: a release build, a
+  physical phone, opening a .docx/.pdf in another app (the emulator has none), the full API
   against the corpus database, and the app's golden images (adding the fifth tab changes them; regenerate on the reference machine).
 - Next: more provinces' process data, Urdu templates, saving a form draft on the device (privacy decision needed),
   a signed-in management role instead of the token.
