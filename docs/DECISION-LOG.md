@@ -1172,6 +1172,45 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-307 · 2026-12-06 · The author's second read of the training set: T1_QUALIFIER for dropped "subject to" qualifiers; assembly-3
+Area: L4 checks (T1) and fine-tuning data (D-306) · Status: built and applied (owner asked for the read and fixes, 6 Dec); assembly-3 is the training set
+- **Owner (6 Dec):** read the full set again for problems, fix what can be fixed for the dropped conditions, and say
+  whether more or different examples would improve the fine-tune.
+- **Measured, then read by the author** (heuristics to find candidates, reading to judge them):
+  - **Quote holds a condition the claim lacks:** 763 flagged (2.9% of quoted claims). Of 15 read, 1 real drop, 3
+    mild, 11 not drops (provisos, "if any", a condition restated in other words). Real drops are about 0.5% of
+    claims; **a broad check would refuse about four correct claims for each real one**, so none is added. Left to
+    the lawyer's read.
+  - **"Subject to" qualifiers:** of 12 read, 7 were real drops ("Subject to sections 10 and 13, the Court may award
+    mesne profits" as an unqualified rule; "subject to the provisions of sub-section (3)" on a widow's share;
+    "subject to regulations" on iddat benefit). **Built: T1_QUALIFIER** (`t1.dropped_qualifier`): a claim whose own
+    quoted words carry a substantive "subject to" qualifier must keep it. Excluded: the boilerplate "subject to the
+    provisions of this Act/Ordinance", "a person subject to this Act", "on any subject to any public servant";
+    conflict and coverage claims; a summary's narrative blocks (it applies to answers and a summary's law_applied).
+    Of the 12 it rejected on a fresh read, 10 were real drops (about 83% precision); 59 claims in assembly-2. It
+    applies in service too: a rule read without its qualifier misleads, as a failed qualification already does
+    (T4).
+  - **Weak anchors** (a short lead-in quote while the claim lists the provision's items): 3.5% of claims; faithful in
+    those read. List items are checked only for numbers, modality, negation and place. Left to the lawyer's read.
+  - **Knowledge from outside the evidence:** naming what sections 20, 49 and 86 are about where the provision gives
+    only their numbers. True in that case, against policy, and not checkable reliably. Lawyer.
+- **Re-selected and re-assembled (assembly-3):** **4,629 examples, 5,016 steps** in one pass:
+  - statute 4,242 (84.6%; base-failed 41.6%; quota dropped 290 easy);
+  - law + judgment 154 (×2 = 308, 6.1%);
+  - summaries 233 (×2 = 466, 9.3%).
+  2,067 DPO pairs; 0 cut claims, foreign script, repeated claims, duplicate prompts or T1_QUALIFIER drops (outside
+  the summary blocks it exempts); longest 57,726 tokens. Lawyer sheet: `docs/finetune-review/lawyer-assembly-3.csv`
+  (70 examples, 566 claims; full sources); lawyer-assembly-2.csv withdrawn.
+- **More examples, recommended (owner to confirm; GPU quota permitting):**
+  - a second round of 3 replies for the ~310 law + judgment questions that gave no example (expected +80–100; the
+    weakest behaviour is ignoring the judgment);
+  - a third summary round of ~300 judgments (+~140).
+  Not now: H5 (earlier date, after round 1 as planned), long-judgment sections (8 clean), more statute examples
+  (ample).
+- **Tests:** `tests/test_generation_d306_checks.py` (+1: the qualifier, its exclusions). All generation, summary and
+  fine-tuning suites pass. Statute prompts are byte-identical.
+- **Recorded in:** this entry; nizam/generation/t1.py; docs/finetune-review/; /mnt/e/nizam-data/finetune/assembly-3/.
+
 ### D-306 · 2026-12-06 · Training-set audit fixes: new checks, the quota, one example per prompt, the named-law tie-break; assembly-2
 Area: L4 checks (T0, T1) and fine-tuning data (D-233, D-281, D-303–D-305) · Status: built and applied (owner approved, 6 Dec); assembly-2 is the training set
 - **Owner (6 Dec):** asked for an in-depth check of the whole training set for flaws, whether each finding is a flaw

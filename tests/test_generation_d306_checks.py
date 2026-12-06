@@ -64,3 +64,18 @@ def test_a_claim_cut_just_short_of_the_limit_is_refused_too():
     assert not cut.endswith(".") and any("cut off" in e for e in t0.support_errors(_draft(cut), _packet()))
     whole = cut[:MAX_CLAIM_CHARS - 3].rstrip() + "."
     assert not any("cut off" in e for e in t0.support_errors(_draft(whole), _packet()))
+
+
+def test_a_claim_dropping_its_quotes_subject_to_qualifier_is_caught():
+    """D-307: read in the training set: "Subject to sections 10 and 13, the Court may ... award mesne profits" became
+    an unqualified rule. Boilerplate and "a person subject to this Act" are not qualifiers"""
+    from nizam.generation.t1 import dropped_qualifier
+    q = ["Subject to sections 10 and 13, the Court may, at the time of final settlement, award mesne profits"]
+    assert dropped_qualifier("The Court may award mesne profits at the final settlement.", q)
+    assert dropped_qualifier("Subject to two other provisions, the Court may award mesne profits.", q) is None
+    assert dropped_qualifier("The Board has power to regulate technical education.",
+                             ["Subject to the provisions of this Ordinance, the Board shall have power to organize"]) is None
+    assert dropped_qualifier("A court-martial trial cannot begin after three years.",
+                             ["no trial by Court-martial of any person subject to this Act for any offence"]) is None
+    assert dropped_qualifier("A local government may levy the taxes in the schedule.",
+                             ["A local government subject to the provisions of any other law may levy"])
