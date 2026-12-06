@@ -1172,6 +1172,25 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-310 · 2026-12-07 · The Qwen4 training probe on a Colab A100 40 GB: training works; 40 GB cannot hold the longest examples; two fixes before a paid run
+Area: fine-tuning (FINETUNE-QWEN4 §7d; D-272, D-275) · Status: measured; the run needs an A100 80 GB and two engineering items
+- **Owner (7 Dec):** a Colab A100 40 GB was available; use it or disconnect. Used for the training rows §7c could
+  not measure (a T4 cannot run fla's DeltaNet backward).
+- **Ran:** the 4-layer cut (real weights, NF4 experts, block attention, LoRA r 16, bf16), a length ladder to 57,726
+  tokens (the longest assembled example), 1- and 2-layer slopes, a 6-step loss run and save/resume in a fresh
+  process. Content synthetic at real lengths (copying a training example through notebook cells risked a silent
+  error; memory and time depend on length, not wording). About 20 minutes of A100 time.
+- **Measured:** training runs (166,912 bytes shared memory per block); every LoRA B gets a gradient; the loss falls
+  and a resumed run continues. Peak: 4 layers 13.3 GiB at 16k, 27.3 at 41k, out of memory at 57,726; **one layer
+  alone 28.1 GiB at 57,726**. Offload saves under 0.7 GiB and costs ~86 MB host memory per 1,000 tokens per layer.
+  ~1.1 s per layer per step at 16k, set by the per-expert NF4 dequantisation loop.
+- **Decided:** (1) A100 40 GB cannot train the set without cutting examples (owner: nothing is cut): the run needs
+  an A100 80 GB. (2) Before any paid run: one dequantisation and one grouped matmul per layer's experts (else ~70
+  A100 hours a pass), and checkpoints that offload only each layer's residual input. (3) Still to measure at full
+  depth on the 80 GB card: a streamed 40-layer load (the bf16 model and the 41 GB table do not fit 83.5 GiB RAM
+  through `from_pretrained`), seconds per step, GGUF conversion. Fine-tuning stays the last step (D-275).
+- Recorded in: `docs/FINETUNE-QWEN4.md` §7d; `tools/evidence/qwen4-colab-probe-2026-12-07/` (driver, worker, figures).
+
 ### D-309 · 2026-12-07 · Audience modes come from the served prompt only; the training set keeps its answers at the training level (no regeneration under modes, no anchor)
 Area: fine-tuning data, L4 prompt (owner; supersedes D-308's regeneration under modes) · Status: built; the 500 new situations are being answered at the training level, then assembly-4
 - **Owner (7 Dec):** do not regenerate the set under four modes. Handle the modes by the prompt and its rules; keep

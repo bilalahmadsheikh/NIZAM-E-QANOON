@@ -278,6 +278,32 @@ Left for Colab's first run, in this order: the training ladder (2k → 57,726 to
 40-layer load, seconds per step and system RAM. The fla kernel needs a GPU with more than 68 KB of shared memory
 per block.
 
+### 7d. What the Colab A100 40 GB measured (7 Dec, D-310; `tools/evidence/qwen4-colab-probe-2026-12-07/`)
+
+The training rows §7c could not measure, on the 4-layer cut (real weights, NF4 experts, block attention, LoRA r 16,
+bf16), with synthetic content of real lengths:
+
+| Question | Measured | Reading |
+|---|---|---|
+| Does training run (fla backward)? | yes: the A100 has 166,912 bytes shared memory per block | §7c's blocker was the T4 only |
+| Gradients, loss, resume | every LoRA B gets a gradient; loss 12.69 → 11.50 in 6 steps; resumed in a fresh process it continues (12.21 / 11.88 / 11.47 against 12.23 / 11.91 / 11.50) | the loop and checkpoint format are right |
+| Memory against length | 4 layers: 13.3 GiB at 16k, 20.6 at 29k, 27.3 at 41k, out of memory at 57,726 (plain and offload). **One layer alone: 28.1 GiB at 57,726**; two layers: out of memory | the peak is one layer's working memory during its recompute and backward, which grows with length; weights add ~0.48 GiB a layer (fixed ~1.9) |
+| Offload | lowers the peak by under 0.7 GiB; host memory +86 MB per 1,000 tokens per layer | `save_on_cpu` saves far more than the checkpoint inputs: at 40 layers and 57.7k it would need ~200 GB of host memory |
+| Seconds per step | ~1.1 s per layer at 16k, ~1.5 s at 57.7k (one DeltaNet layer) | at 40 layers ~45-60 s a step; dominated by the per-expert NF4 dequantisation loop (256 experts, three passes a step), not by FLOPs |
+
+**Readings for the plan:**
+- **A100 40 GB cannot train the set as it is.** The full model's weights are ~21 GiB, leaving ~18 GiB of working
+  memory: about 25k tokens. The longest examples (summaries, up to 57,726 tokens) need ~26 GiB of working memory
+  for one layer, and nothing is cut (owner). The run needs an **A100 80 GB** (~21 + ~30 GiB at 57.7k).
+- **Before a paid run, two engineering items:** (1) the expert loop: dequantise a layer's experts in one call and
+  run them as one grouped matmul, or the pass costs ~70 A100 hours instead of §6's estimate; (2) checkpoint storage:
+  offload only each layer's residual-stream input (hyper-connection streams), not every saved tensor. Both can be
+  built and checked on the 4-layer cut on a cheaper GPU than the A100, if its shared memory per block exceeds fla's
+  69.6 KB (the Colab L4's is not yet read: the probe's first cell reads it).
+- Still to measure on the A100 80 GB: the 40-layer load (streamed layer by layer: the bf16 model plus the 41 GB table
+  does not fit 83.5 GiB of RAM through `from_pretrained`), seconds per step and peak at full depth, GGUF conversion of
+  the full adapter.
+
 ## 8. Risks
 
 | Risk | If it happens |
