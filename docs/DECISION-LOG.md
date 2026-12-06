@@ -1172,6 +1172,25 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-300 · 2026-12-06 · P3 graded: 211 law + judgment examples; a third of verified answers ignore the judgments
+Area: fine-tuning data, law + judgment answers (D-276, D-284, D-286, D-292) · Status: done; joins the single training set (D-281)
+- **What ran:** 498 combined prompts (law packet plus the judgments that passed the situation gate; Supreme Court
+  excluded; `nizam.policy/8+j2`, 64k slots), 2 replies each by Qwen4 on Kaggle (accounts 3 and 4). All 996 replied;
+  3 were cut off.
+- **Graded** with `select_examples.py` under D-286's rule: an example is a clean reply that keeps at least one
+  rendered judgment claim (D-292 put the rule in code).
+  - **765 of 996 verified (76.8%).**
+  - **211 examples (42.4% of prompts)**, 135 DPO pairs.
+  - **271 verified replies kept no judgment claim** (`VERIFIED_NO_JUDGMENT_CLAIM`): clean answers from the law alone,
+    with the judgments given but unused. They are never SFT targets. As DPO rejected replies against a reply that
+    uses the judgment, they teach the behaviour D-276 asks for.
+  - Other failures: 187 verified with a rejected claim (T1 applies, quantities and the like), 76 incomplete, 90
+    refused at T0 (invalid support 69, forbidden content 21), 13 drafting conventions broken.
+- **For assembly (D-281):** about 3.5% of the examples gathered so far are law + judgment (211 beside 5,538 statute;
+  the summary candidates are still running). Whether to weight them up is the assembly's decision, recorded with
+  the mix.
+- **Recorded in:** this entry; /mnt/e/nizam-data/finetune/p3/graded/chunk-0{0,1}/report.json.
+
 ### D-299 · 2026-12-06 · S-6 measured on section/1: no long judgment joined; the section addendum is revised (section/2)
 Area: L4 summary task, long judgments (D-295, D-296) · Status: section/2 built and re-running on Kaggle (account 6); its result is the next entry
 - **Measured (section/1, base Qwen4):** 26 long non-Supreme-Court judgments, 72 section prompts, all replied.
