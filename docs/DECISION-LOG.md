@@ -1221,7 +1221,7 @@ Area: fine-tuning data, L4 prompt (owner; supersedes D-308's regeneration under 
   and the training tools; `/mnt/e/nizam-data/finetune/audprobe/graded.json`.
 
 ### D-308 · 2026-12-07 · Four audience modes (citizen, lawyer, judge, student); template questions capped at 15%; more situation questions
-Area: L4 contract and prompt, fine-tuning data (owner; docs/13 reading control; D-281) · Status: modes and cap built; probe and the regeneration under modes in progress (the next entries)
+Area: L4 contract and prompt, fine-tuning data (owner; docs/13 reading control; D-281) · Status: modes and cap built; probe done; the regeneration under modes superseded by D-309 (modes from the served prompt only)
 - **Owner (6–7 Dec):**
   - the writer writes for the reader's audience: very simple for a member of the public, the law's words for a
     lawyer, different again for a judge and for a law student, while citations and the answer pattern stay the
