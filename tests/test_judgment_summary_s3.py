@@ -98,6 +98,18 @@ def test_leave_words_are_read_before_the_bare_result_words():
     assert outcome_classes("The appeal is partly allowed.") == {"partly_allowed"}
 
 
+def test_a_verified_summary_grades_clean_for_training():
+    """D-292: tools/finetune/grading.grade reads a summary under its own task; the answer's governing-rule, community
+    and drafting-convention requirements are not applied to it"""
+    from tools.finetune.grading import grade
+    g = grade(_packet("dismissed"), "r", json.dumps(_reply("The petition was dismissed.")), "stop", Reader(),
+              task="judgment_summary")
+    assert g.verified and g.clean, g
+    bad = grade(_packet("dismissed"), "r", json.dumps(_reply("The petition was allowed.")), "stop", Reader(),
+                task="judgment_summary")
+    assert bad.verified and not bad.clean                       # served without the outcome; never a training target
+
+
 # ----------------------------------------------------------------------------------------------- the database
 
 @pytest.fixture(scope="module")

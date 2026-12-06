@@ -1172,6 +1172,38 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-292 · 2026-12-06 · Judgment summaries S-4 tooling; a law + judgment example must keep a judgment claim
+Area: L4 evaluation and fine-tuning data (D-279, D-281, D-286, D-288) · Status: built; S-4's run on Kaggle in progress (its result is the next entry)
+- **S-4 tool** `tools/kaggle/summary_e2e.py`:
+  - `sample` draws a stratified dev sample of non-Supreme-Court judgments. Per court, up to two per band of body text
+    (short ≤ 15k characters, medium ≤ 50k, long ≤ 150k, the one-pass ceiling), ordered by md5(seed‖id) so the sample
+    is reproducible. A later test sample excludes it with `--exclude`. Each judgment gets `summary_packet` and a
+    `judgment_summary` prompt.
+  - `grade` runs every reply through the served checks (T0, the renderer, T1 with the outcome check, T4) and reports
+    by court and band.
+  - The dev sample is 63 judgments from all 11 courts other than the Supreme Court (22 short, 21 medium, 20 long), the
+    longest prompt 154,040 characters. It runs on Kaggle account 6 (`gen_chain.sh 6 … sm 00`) with 64k slots.
+- **The kernel's reply limit** (`gen_smoke_kernel.py`): `max_tokens` comes from config.json, default 2,000 as before.
+  Summaries run at 8,000 so no reply is cut (owner rule: nothing trimmed). Kernels already pushed are unaffected.
+- **Grading is task-aware** (`tools/finetune/grading.grade(task=…)`, `model_compare_grade.py` reads the prompt's
+  task). For a summary, the legal answer's governing-rule, community-scope and drafting-convention requirements are not
+  applied. Term retention (the court's and the law's own words kept) is read for both. A verified summary with every
+  claim passing is clean. One whose outcome claim was dropped is served but never a training target.
+- **The precedent example rule** (D-286, now in code): in `select_examples.select`, a legal-answer prompt whose packet
+  holds judgment paragraphs yields an example only from a clean reply that keeps at least one rendered claim citing a
+  judgment (`Grade.judged_rendered`). A reply that verifies by dropping every judgment claim is counted as
+  `VERIFIED_NO_JUDGMENT_CLAIM`. It is never the SFT target, and it can be a DPO rejected reply against one that keeps
+  the judgment. Statute-only prompts are selected exactly as before. P3's chunks are graded with this rule.
+- **Tests:**
+  - `tests/test_finetune_precedent_select.py` (3): the judgment-keeping reply is chosen; a judgment-dropping reply
+    gives no example; a statute-only prompt is unchanged.
+  - `tests/test_judgment_summary_s3.py`: a verified summary grades clean; one with a contradicting outcome does not.
+  - `tests/test_finetune_pipeline.py`: the language-pair test now uses a statute-only packet, which is what it tests;
+    its old fixture held a judgment, which the new rule excludes.
+  - All 75 fine-tuning and summary tests pass.
+- **Recorded in:** this entry; tools/kaggle/{summary_e2e.py, gen_smoke_kernel.py, model_compare_grade.py},
+  tools/finetune/{grading.py, select_examples.py}, the tests named.
+
 ### D-291 · 2026-12-06 · Judgment summaries, slice S-3 built: everything citable comes from records
 Area: L5 precedent records and L4 verification for judgment summaries (D-288–D-290) · Status: S-3 built; S-4 (Qwen4 on a non-Supreme-Court dev sample) next
 - **Built:**

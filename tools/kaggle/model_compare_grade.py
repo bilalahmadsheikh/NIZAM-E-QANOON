@@ -55,7 +55,7 @@ def main() -> int:
                 continue
             answered += 1
             g = grade(from_record(p["packet"]), r["request_id"], unfence(r.get("text") or ""), r.get("finish") or "stop",
-                      reader)
+                      reader, task=p.get("task", "legal_answer"))
             verified += g.verified
             clean += g.clean
             claims += g.claims

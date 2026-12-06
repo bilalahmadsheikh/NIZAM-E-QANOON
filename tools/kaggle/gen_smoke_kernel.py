@@ -264,6 +264,8 @@ def run_prompts(m, cfg):
     # is at temperature 0, the rest at T with seeds 1..K-1 (FINETUNE-PLAN §3.4); no new prompt starts after S seconds,
     # so the session ends with its output saved. Without it: one reply at temperature 0, as the smoke runs.
     k, temp, budget = int(cfg.get("k", 1)), float(cfg.get("temperature", 0.0)), float(cfg.get("time_budget_s", 1e12))
+    # D-292: a judgment summary may need more than an answer's 2,000 tokens; the reply is never cut short (owner rule)
+    max_tokens = int(cfg.get("max_tokens", 2000))
     res["config"] = dict(k=k, temperature=temp, time_budget_s=budget)
     prompts = load_prompts()
     with urllib.request.urlopen(f"http://127.0.0.1:{m['port']}/v1/models", timeout=30) as r:
@@ -275,7 +277,7 @@ def run_prompts(m, cfg):
 
     def ask(p, j):
         body = {"model": m["alias"], "messages": as_messages(p["messages"], m.get("merge_system")),
-                "max_tokens": 2000,
+                "max_tokens": max_tokens,
                 "temperature": 0.0 if j == 0 else temp, "seed": j,
                 "chat_template_kwargs": {"enable_thinking": False}}
         # "grammar": false (legalcmp4: SaulLM-54B's GGUF could not build the schema's grammar, every request 400):

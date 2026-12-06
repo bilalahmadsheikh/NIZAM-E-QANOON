@@ -18,6 +18,7 @@ import argparse
 import collections
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,22 +47,32 @@ def select(prompts: dict, candidates: list[dict], reader, nli=None, t2_calibrati
         if p is None:
             continue
         packet = from_record(p["packet"])
+        task = p.get("task", "legal_answer")
+        # D-286 (owner D-279): a law + judgment answer is an example only if it keeps a rendered judgment claim -- a
+        # reply that verifies by dropping every judgment claim would teach the writer to ignore the judgments
+        judged = task == "legal_answer" and any(i.kind == "judgment_paragraph" for i in packet.items)
         scored = []
         for c in cs:
-            g = grade(packet, qid, c.get("text") or "", c.get("finish") or "stop", reader, nli, t2_calibration)
+            g = grade(packet, qid, c.get("text") or "", c.get("finish") or "stop", reader, nli, t2_calibration,
+                      task=task)
+            if judged and g.clean and not g.judged_rendered:
+                g = replace(g, outcome="VERIFIED_NO_JUDGMENT_CLAIM", reason="no judgment claim kept")
+                ok = False
+            else:
+                ok = g.clean
             graded += 1
-            reasons[g.outcome if not g.verified or g.clean else
+            reasons[g.outcome if not g.verified or ok or g.outcome == "VERIFIED_NO_JUDGMENT_CLAIM" else
                     "VERIFIED_WITH_REJECTED_CLAIM" if g.rejected else
                     "VERIFIED_SCOPE_NOT_NAMED" if g.scope_missing else
                     "VERIFIED_CONVENTION_BROKEN" if g.conventions else "VERIFIED_NO_RULE_CITED"] += 1
-            scored.append((g, c))
+            scored.append((g, c, ok))
         open_q = forms.get(qid) == "open"
         # D-233: among clean replies, the one that keeps the law's own terms (legal_terms.py), to a tenth, before
         # the count of verified claims and quotes: the tuned writer should speak the statute book's language
-        good = sorted((x for x in scored if x[0].clean),
+        good = sorted((x for x in scored if x[2]),
                       key=lambda x: ((x[0].asks_facts if open_q else 0), round(x[0].term_retention, 1))
                       + x[0].score, reverse=True)
-        bad = [x for x in scored if not x[0].clean and (x[1].get("text") or "").strip()]
+        bad = [x for x in scored if not x[2] and (x[1].get("text") or "").strip()]
         if not good:
             continue
         best = good[0][1]
@@ -69,7 +80,7 @@ def select(prompts: dict, candidates: list[dict], reader, nli=None, t2_calibrati
         # base_failed: the base writer failed this prompt at least once -- where training can teach (D-233)
         sft.append(dict(qid=qid, messages=messages, base_failed=bool(bad) or len(good) < len(scored)))
         if bad:
-            g, c = bad[0]
+            g, c, _ = bad[0]
             why = g.reason or ("; ".join(f"{cid}: {r}" for cid, r in g.rejected) if g.rejected else "no rule cited")
             dpo.append(dict(qid=qid, prompt=list(p["messages"]), chosen=best["text"], rejected=c["text"],
                             rejected_reason=f"{g.outcome}: {why}"[:300], kind="failure"))
@@ -77,7 +88,7 @@ def select(prompts: dict, candidates: list[dict], reader, nli=None, t2_calibrati
             # D-235, a language pair: both replies are clean, but one keeps the law's own terms and the other swaps
             # them for looser words. The preference teaches the statute book's language where SFT alone cannot
             hi = good[0][0]
-            lo_g, lo_c = min(good[1:], key=lambda x: x[0].term_retention)
+            lo_g, lo_c, _ = min(good[1:], key=lambda x: x[0].term_retention)
             if hi.term_retention - lo_g.term_retention >= LANGUAGE_GAP:
                 dpo.append(dict(qid=qid, prompt=list(p["messages"]), chosen=best["text"], rejected=lo_c["text"],
                                 rejected_reason=f"LANGUAGE: term retention {hi.term_retention:.2f} vs "

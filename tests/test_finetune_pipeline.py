@@ -251,7 +251,7 @@ def test_two_clean_replies_far_apart_in_the_laws_terms_make_a_language_pair(monk
     kept = {"keeps": (4, 4), "swaps": (1, 4), "close": (3, 4)}
     monkeypatch.setattr(S, "grade", lambda packet, qid, text, *a, **k: Grade(
         True, "VERIFIED", cites_rule=True, rendered=2, terms_kept=kept[text][0], terms_seen=kept[text][1]))
-    prompts = {q: dict(qid=q, messages=[], packet=to_record(_packet())) for q in ("tq-a", "tq-b")}
+    prompts = {q: dict(qid=q, messages=[], packet=to_record(_packet(with_judgment=False))) for q in ("tq-a", "tq-b")}
     cands = [dict(qid="tq-a", k=0, text="keeps"), dict(qid="tq-a", k=1, text="swaps"),
              dict(qid="tq-b", k=0, text="keeps"), dict(qid="tq-b", k=1, text="close")]
     sft, dpo, _ = S.select(prompts, cands, FakeReader())

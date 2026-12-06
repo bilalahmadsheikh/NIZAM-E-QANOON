@@ -44,6 +44,7 @@ class Grade:
     scope_missing: tuple = ()        # communities a cited law is limited to that the answer never names
     terms_kept: int = 0              # D-233: legal terms in a claim's quote that its text keeps (legal_terms.py)
     terms_seen: int = 0              # ... of those seen in the quotes
+    judged_rendered: int = 0         # D-286/D-292: rendered claims citing a judgment paragraph
     conventions: tuple = ()          # D-235: drafting conventions broken (conventions.py): a ceiling stated as fixed, ...
 
     @property
@@ -85,12 +86,13 @@ def scope_missing(packet, out) -> tuple:
                         and not re.search(rf"\b(?:{rx})\b", said, re.I)))
 
 
-def grade(packet, request_id: str, text: str, finish: str, reader, nli=None, t2_calibration=None) -> Grade:
+def grade(packet, request_id: str, text: str, finish: str, reader, nli=None, t2_calibration=None,
+          task: str = "legal_answer") -> Grade:
     """nli: when given, T2 (claim against its cited words) runs after T1, as generate() runs it with NIZAM_T2=on.
     Serving keeps T2 off (D-201). For training data it is opt-in only: on the 8 verified smoke replies it rejected
     6, with correct claims among them (a verbatim copy at entailment 0.03; legal exceptions read as contradictions)
     (D-211)."""
-    req = GenerationRequest(request_id=request_id, task="legal_answer", packet=packet)
+    req = GenerationRequest(request_id=request_id, task=task, packet=packet)       # judgment_summary: D-292
     out = propose(req, ScriptedProvider(ProviderCompletion(text=text or "", finish=finish or "stop", model="candidate")))
     if not isinstance(out, Draft):
         return Grade(False, f"T0 {out.code}", out.detail[:300], chars=len(text or ""))
@@ -102,13 +104,18 @@ def grade(packet, request_id: str, text: str, finish: str, reader, nli=None, t2_
     quotes = sum(1 for b in out.blocks for c in b.claims for s in c.support if s.quote)
     quals = sum(1 for b in out.blocks if b.kind == "qualification" for _ in b.claims)
     rej = tuple((c.claim_id, c.reason) for c in rendered.claims if c.status != "rendered")
-    rule = any(packet.item(s.handle).role in RULE_ROLES for b in out.blocks for c in b.claims for s in c.support)
+    rule = any(packet.item(s.handle).role in RULE_ROLES for b in out.blocks for c in b.claims for s in c.support)         or task != "legal_answer"
     asks = bool(out.missing_facts) or any(b.kind == "conditional_application" for b in out.blocks)
     ok = isinstance(final, t4.VerifiedAnswer)
-    kept, seen = retention(out, packet)
-    broken = tuple(conventions.violations(out, packet))
+    kept, seen = retention(out, packet)            # the court's and the law's own terms kept: summaries too (D-292)
+    # the answer's drafting conventions, governing rule and community scope (D-211, D-235) are a legal answer's; a
+    # judgment summary cites the judgment and the provisions it applied, so for it these are not read
+    answer = task == "legal_answer"
+    broken = tuple(conventions.violations(out, packet)) if answer else ()
     return Grade(ok, "VERIFIED" if ok else final.code, "" if ok else "; ".join(final.reasons)[:300],
                  claims=len(rendered.claims), rendered=sum(c.status == "rendered" for c in rendered.claims),
+                 judged_rendered=sum(c.status == "rendered" and any(packet.item(h).kind == "judgment_paragraph"
+                                                                    for h in c.citations) for c in rendered.claims),
                  quotes=quotes, qualifications=quals, chars=len(text or ""), rejected=rej, cites_rule=rule,
-                 asks_facts=asks, t2=nli is not None, scope_missing=scope_missing(packet, out),
+                 asks_facts=asks, t2=nli is not None, scope_missing=scope_missing(packet, out) if answer else (),
                  terms_kept=kept, terms_seen=seen, conventions=broken)
