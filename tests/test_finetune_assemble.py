@@ -134,6 +134,29 @@ def test_the_same_prompt_is_trained_once_and_the_quota_drops_easy_examples(tmp_p
     (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     (d / "difficulty.jsonl").write_text("\n".join(json.dumps(dict(qid=f"e{n}", tier="hard" if n == 0 else "easy"))
                                                   for n in range(5)) + "\n")
-    out = assemble({"statute": [d]}, FakeReader(), frozenset())
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), template_cap=None)   # not about templates
     q = out["report"]["quota"]["statute"]
     assert q["base_failed_share"] >= 0.4 and q["met"] and out["report"]["statute"]["counts"]["train"] < 5
+
+
+def test_template_questions_are_capped_but_a_laws_only_example_stays(tmp_path):
+    """D-308: at most 15% templates; a template that is its law's only example is kept"""
+    from tools.finetune.assemble import is_template
+    assert is_template("What does the law say about budget?") and is_template("What does section 5 of the Act provide?")
+    assert not is_template("My landlord locked my shop while I was away. Can he do that?")
+    d = tmp_path / "st"
+    for n in range(6):                                       # 6 templates on one law, 4 situations on another
+        _write(d, "statute", f"t{n}", replace(_law(_packet(with_judgment=False), KEEP[0]),
+                                               question=f"What does the law say about topic {n}?"), _answer(False))
+    for n in range(4):
+        _write(d, "statute", f"s{n}", replace(_law(_packet(with_judgment=False), KEEP[1]),
+                                               question=f"My neighbour built a wall on my land in case {n}. What now?"),
+               _answer(False))
+    _write(d, "statute", "only", replace(_law(_packet(with_judgment=False), KEEP[2]),
+                                         question="What does the law say about rare things?"), _answer(False))
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, per_law=99)
+    kept = {e["qid"] for e in out["train"]}
+    assert "only" in kept and all(f"s{n}" in kept for n in range(4))
+    t = out["report"]["templates"]["statute"]
+    # breadth outranks the cap: each law taught only by templates keeps one
+    assert t["templates"] <= max(round(0.15 * t["of"]) + 1, t["protected"]) and t["protected"] == 2 and t["dropped"] == 5

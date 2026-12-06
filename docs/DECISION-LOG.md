@@ -1172,6 +1172,52 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-308 · 2026-12-07 · Four audience modes (citizen, lawyer, judge, student); template questions capped at 15%; more situation questions
+Area: L4 contract and prompt, fine-tuning data (owner; docs/13 reading control; D-281) · Status: modes and cap built; probe and the regeneration under modes in progress (the next entries)
+- **Owner (6–7 Dec):**
+  - the writer writes for the reader's audience: very simple for a member of the public, the law's words for a
+    lawyer, different again for a judge and for a law student, while citations and the answer pattern stay the
+    same, and the fine-tune teaches this;
+  - fewer template questions ("What does the law say about X?" was 41% of statute examples), capped at 15%;
+  - more situation questions where no law is named;
+  - build the modes, probe them, then regenerate and re-assemble end to end on every available account.
+- **Built:**
+  - **Contract:** `READING_LEVELS = (citizen, lawyer, judge, student)`, default **citizen**. The levels before D-308
+    (plain, professional) stay valid only so a recorded run replays byte-identically; they compile no section.
+    **0156** lets generation_run record the four.
+  - **Prompt:** one audience section per mode (`prompt.AUDIENCE_ANSWER`, `AUDIENCE_SUMMARY`, version `aud/1`;
+    policy version `…+aud/1-<mode>`), compiled last.
+    - The packet, schema, evidence handles, quotes and every check are identical across modes. Only the claims'
+      wording changes, and every section restates the rules (quote first, no citation in a claim, no advice).
+    - Citizen: plain sentences of about 25 words, the worry answered first, a legal term explained where the quote
+      uses it, never thinner (every condition, limit and amount kept).
+    - Lawyer: statutory terms, rules by elements, provisos and "subject to" explicit, concise.
+    - Judge: neutral, framed by the issues and ingredients, what the law requires, permits or forbids; never how to
+      decide.
+    - Student: the structure and the why, terms defined, accuracy first.
+  - **Summaries** are made per audience: the pipeline key ends with the mode (`summary.pipeline_key(model, mode)`,
+    `mode_of`), the worker passes it, and `GET /v1/precedent/judgments/{id}/summary` takes `?mode=` (default
+    citizen). The 31 summaries stored under the old key are no longer served until regenerated. The OpenAPI and Dart
+    contract are regenerated.
+  - **Template cap:** `assemble.py --template-cap 0.15` (default). Template questions (`is_template`) are at most
+    15% of a task's examples; a template that is its law's only example is kept (breadth); the rest are dropped at
+    random.
+  - **More situations:** `rewrite_export.py --exclude --law-cap --prefix` takes a second round of seeds. 500 seeds
+    (`finetune/rw2`, none from round 1), rewritten on Kaggle as a person's situation in English, Urdu and Roman
+    Urdu (1,500 prompts), through the GPU retrieval path (`gpu_import.py`, D-236).
+  - **Probe:** `tools/finetune/audience_probe.py`: 40 training questions (20 situations, 10 templates, 10 Urdu or
+    Roman Urdu) × 4 modes = 160 prompts, graded per mode (verified, clean, term retention, words per claim).
+- **Why every prompt changes:** each prompt now carries an audience section, so the existing answers no longer match
+  their prompts (D-281.4: the owner is told, and approved the full regeneration on 7 Dec).
+- **Tests:** `tests/test_generation_d308_audience.py` (6: each mode adds only its section, same schema and evidence;
+  legacy compiles none; default citizen; the rules kept in every section); `tests/test_finetune_assemble.py` (+1:
+  the cap, breadth protected). Five tests pinning the old version strings were updated to include the default
+  audience. All generation, summary, fine-tuning and API suites pass.
+- **Recorded in:** this entry; nizam/generation/{contracts,prompt}.py; infra/postgres/migrations/0156;
+  nizam/domain/precedent/summary.py, nizam/workers/summary_jobs.py, nizam/api/precedent.py;
+  tools/finetune/{assemble,rewrite_export,audience_probe}.py; docs/05 (the request contract, as built);
+  openapi/library-preview.json.
+
 ### D-307 · 2026-12-06 · The author's second read of the training set: T1_QUALIFIER for dropped "subject to" qualifiers; assembly-3
 Area: L4 checks (T1) and fine-tuning data (D-306) · Status: built and applied (owner asked for the read and fixes, 6 Dec); assembly-3 is the training set
 - **Owner (6 Dec):** read the full set again for problems, fix what can be fixed for the dropped conditions, and say

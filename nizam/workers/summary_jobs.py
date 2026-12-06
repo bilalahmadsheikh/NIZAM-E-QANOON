@@ -42,7 +42,8 @@ def _blocks(out) -> list[dict]:
             for b in out.blocks]
 
 
-def summarise(judgment_id: str, provider, model: str, connect_fn=None, job_id: str | None = None):
+def summarise(judgment_id: str, provider, model: str, connect_fn=None, job_id: str | None = None,
+              mode: str = "citizen"):
     """one judgment through generate(); returns ('stored', None, row) | ('provider_fault', code, None) |
     ('refused', code, None). Storing the row and, for a job, its completion is the caller's one transaction.
     A judgment over one pass is read section by section (S-6, D-295): one recorded run per section, in reading order,
@@ -58,14 +59,14 @@ def summarise(judgment_id: str, provider, model: str, connect_fn=None, job_id: s
             return "refused", packets.code, None
         outs, runs = [], []
         for p in packets:
-            out, run_id = _one(judgment_id, p, provider, model, connect_fn, job_id)
+            out, run_id = _one(judgment_id, p, provider, model, connect_fn, job_id, mode)
             if isinstance(out, GenerationFailure) and out.code == "PROVIDER_UNAVAILABLE":
                 return "provider_fault", out.code, None
             outs.append((p, out))
             runs.append(run_id)
         import hashlib
         joined = combine(outs)
-        row = dict(judgment_id=str(judgment_id), decided_on=packets[0].as_of, pipeline_key=pipeline_key(model),
+        row = dict(judgment_id=str(judgment_id), decided_on=packets[0].as_of, pipeline_key=pipeline_key(model, mode),
                    packet_digest=hashlib.sha256("|".join(p.digest() for p in packets).encode()).hexdigest(),
                    source_digest=sections_digest(packets), run_id=runs[0], job_id=job_id, section_runs=runs,
                    outcome=joined["outcome"], blocks=joined.get("blocks"), citations=joined.get("citations"),
@@ -74,10 +75,10 @@ def summarise(judgment_id: str, provider, model: str, connect_fn=None, job_id: s
         return "stored", None, row
     if isinstance(packet, SummaryRefusal):
         return "refused", packet.code, None
-    out, run_id = _one(judgment_id, packet, provider, model, connect_fn, job_id)
+    out, run_id = _one(judgment_id, packet, provider, model, connect_fn, job_id, mode)
     if isinstance(out, GenerationFailure) and out.code == "PROVIDER_UNAVAILABLE":
         return "provider_fault", out.code, None
-    row = dict(judgment_id=str(judgment_id), decided_on=packet.as_of, pipeline_key=pipeline_key(model),
+    row = dict(judgment_id=str(judgment_id), decided_on=packet.as_of, pipeline_key=pipeline_key(model, mode),
                packet_digest=packet.digest(), source_digest=source_digest(packet), run_id=run_id, job_id=job_id)
     if isinstance(out, t4.VerifiedAnswer):
         row.update(outcome="verified", blocks=_blocks(out),
@@ -89,14 +90,14 @@ def summarise(judgment_id: str, provider, model: str, connect_fn=None, job_id: s
     return "stored", None, row
 
 
-def _one(judgment_id, packet, provider, model, connect_fn, job_id):
+def _one(judgment_id, packet, provider, model, connect_fn, job_id, mode="citizen"):
     """one packet (a whole judgment or one section) through generate(), recorded (INV-3)"""
     from nizam.generation.contracts import GenerationRequest
     from nizam.generation.generate import generate_recorded
     req = GenerationRequest(request_id=f"summary:{judgment_id}:{uuid.uuid4().hex[:12]}", task="judgment_summary",
-                            packet=packet)
+                            packet=packet, reading_level=mode)
     retrieval = dict(kind="judgment_summary", judgment_id=str(judgment_id), coverage=packet.coverage,
-                     job_id=job_id, pipeline_key=pipeline_key(model))
+                     job_id=job_id, pipeline_key=pipeline_key(model, mode))
     return generate_recorded(req, provider, retrieval, connect_fn=connect_fn)
 
 
@@ -110,11 +111,13 @@ def run_once(provider, model: str, owner: str, connect_fn=None) -> str | None:
         return None
     job = dict(job) if not isinstance(job, dict) else job
     scope = job["scope_json"] if isinstance(job["scope_json"], dict) else json.loads(job["scope_json"])
-    if scope.get("pipeline_key") != pipeline_key(model):
+    from nizam.domain.precedent.summary import mode_of
+    mode = mode_of(scope.get("pipeline_key") or "")
+    if scope.get("pipeline_key") != pipeline_key(model, mode):
         with cf() as conn:                      # a job for another writer or policy is not run by this one
             S.fail(conn, job["id"], owner, "PIPELINE_MISMATCH")
         return f"{job['id']} failed: PIPELINE_MISMATCH"
-    what, code, row = summarise(scope["judgment_id"], provider, model, connect_fn, job_id=job["id"])
+    what, code, row = summarise(scope["judgment_id"], provider, model, connect_fn, job_id=job["id"], mode=mode)
     with cf() as conn:
         if what == "provider_fault":
             st = S.fail(conn, job["id"], owner, code, retry_after_s=60 * int(job["attempts"]))
@@ -160,7 +163,9 @@ def import_replies(prompts_path: str, replies_path: str, model: str, connect_fn=
                 source_digest(n) != source_digest(from_record(p["packet"])) for n, p in zip(now, ps)):
             count("source_changed")
             continue
-        if any(compile_prompt(GenerationRequest(request_id="import", task="judgment_summary", packet=n)).sha256
+        mode = ps[0].get("reading_level", "citizen")
+        if any(compile_prompt(GenerationRequest(request_id="import", task="judgment_summary", packet=n,
+                                                reading_level=mode)).sha256
                != p.get("prompt_sha256") for n, p in zip(now, ps)):
             count("prompt_changed")
             continue
@@ -171,7 +176,7 @@ def import_replies(prompts_path: str, replies_path: str, model: str, connect_fn=
         provider = ScriptedProvider(*[ProviderCompletion(text=r["text"], finish=r.get("finish") or "stop",
                                                          model=model, usage=r.get("usage") or {}) for r in rs],
                                     model=model)
-        what, code, row = summarise(jid, provider, model, connect_fn)
+        what, code, row = summarise(jid, provider, model, connect_fn, mode=mode)
         if what != "stored":
             count(code)
             continue
@@ -189,6 +194,7 @@ def main() -> int:
     e.add_argument("--court")
     e.add_argument("--limit", type=int, default=100)
     e.add_argument("--model", default=WRITER_ALIAS)
+    e.add_argument("--mode", default="citizen", choices=("citizen", "lawyer", "judge", "student"))
     r = sub.add_parser("run")
     r.add_argument("--writer-url", default=os.environ.get("NIZAM_WRITER_URL"))
     r.add_argument("--model", default=WRITER_ALIAS)
@@ -207,8 +213,8 @@ def main() -> int:
                 ids += [str(x[0]) for x in conn.execute(
                     """SELECT j.id FROM v_release_judgment j WHERE j.court_code = %s
                         ORDER BY j.decided_on DESC, j.id LIMIT %s""", (a.court, a.limit)).fetchall()]
-            made = sum(S.enqueue(conn, j, pipeline_key(a.model))[1] for j in ids)
-        print(json.dumps(dict(asked=len(ids), enqueued=made, pipeline_key=pipeline_key(a.model))))
+            made = sum(S.enqueue(conn, j, pipeline_key(a.model, a.mode))[1] for j in ids)
+        print(json.dumps(dict(asked=len(ids), enqueued=made, pipeline_key=pipeline_key(a.model, a.mode))))
         return 0
     if a.cmd == "import":
         print(json.dumps(import_replies(a.prompts, a.replies, a.model), indent=1))

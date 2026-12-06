@@ -6,7 +6,7 @@
     GET /v1/precedent/judgments/{judgment_id}?as_of=
     GET /v1/precedent/judgments/{judgment_id}/cited-by?as_of=&limit=   later judgments citing its case (D-150)
     GET /v1/precedent/judgments/{judgment_id}/history?as_of=          what the courts above did with it (D-159)
-    GET /v1/precedent/judgments/{judgment_id}/summary?as_of=&forum=&forum_territory=   its stored, verified summary
+    GET /v1/precedent/judgments/{judgment_id}/summary?as_of=&forum=&forum_territory=&mode=   its stored, verified summary
                                                                       and its records (D-293)
     GET /v1/precedent/cases/{court}/{case_type}/{number}/{year}?as_of=   one case and every decision in it (D-125)
     GET /v1/law/provisions/{provision_id}/judgments?as_of=&order=&limit=&offset=   'decisions citing this section'
@@ -653,12 +653,13 @@ def register(app, repo, resolved) -> None:
 
     @app.get('/v1/precedent/judgments/{judgment_id}/summary', response_model=SummaryPage)
     def judgment_summary(judgment_id: UUID, as_of: date | None = None, forum: COURTS = '',
-                         forum_territory: TERRITORIES = ''):
+                         forum_territory: TERRITORIES = '',
+                         mode: Literal['citizen', 'lawyer', 'judge', 'student'] = 'citizen'):
         # a precomputed, verified summary and the records around it (D-293). Reading never generates: summaries are
         # made once per judgment text and pipeline by the job worker, so this route writes nothing (docs/11)
         from nizam.domain.precedent.summary import SummaryRefusal, summary_view
         day = resolved(as_of)
-        view = summary_view(str(judgment_id), as_of=day, forum=_forum(forum, forum_territory), repo=repo)
+        view = summary_view(str(judgment_id), as_of=day, forum=_forum(forum, forum_territory), repo=repo, mode=mode)
         if isinstance(view, SummaryRefusal):
             raise HTTPException(404, 'No released judgment with this id was decided on or before this date.')
         return summary_page(judgment_id, day, view)

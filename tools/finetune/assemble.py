@@ -28,6 +28,7 @@ import collections
 import hashlib
 import json
 import random
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -44,6 +45,15 @@ from tools.finetune.trim_examples import CHARS_PER_TOKEN, PER_LAW_CAP, cites_gol
 
 SC = "Supreme Court of Pakistan"
 TASK_OF = {"statute": "legal_answer", "precedent": "legal_answer", "summary": "judgment_summary"}
+
+
+_TEMPLATE = re.compile(r"(?i)^\s*(?:what does the law say about |what does section \S+ of |what does the .{3,160}? say about |"
+                       r"what is the (?:punishment|penalty) for )")
+
+
+def is_template(question: str | None) -> bool:
+    """D-308: a question built from a heading by template (build_questions.py), not a person's situation"""
+    return bool(_TEMPLATE.match(question or ""))
 
 
 def rows(p: Path) -> list[dict]:
@@ -85,7 +95,7 @@ def check(task: str, row: dict, messages: list, reply: str, reader, gold: frozen
 
 
 def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
-             weights: dict | None = None, quota: bool = True) -> dict:
+             weights: dict | None = None, quota: bool = True, template_cap: float | None = 0.15) -> dict:
     """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
     example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
     enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted"""
@@ -152,6 +162,29 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
             c["quota_dropped_easy"] = q["dropped_easy"]
             report.setdefault("quota", {})[task] = q
             eligible = [e for i, e in enumerate(eligible) if i in idx]
+        # D-308 (owner): template questions ("What does the law say about X?", "What does section N provide?") were
+        # 41% of statute examples; real people describe their situation. At most template_cap of a task's examples are
+        # templates; a template that is its law's only example is kept (breadth), the rest dropped at random
+        if template_cap is not None and task != "summary":
+            tmpl = [i for i, e in enumerate(eligible) if is_template(e[1].question)]
+            others = collections.Counter(e[2] for i, e in enumerate(eligible) if i not in set(tmpl))
+            sole = {i for i in tmpl if not others.get(eligible[i][2])}
+            seen_sole: set = set()
+            protected = set()
+            for i in tmpl:                                  # one protected template per law not otherwise taught
+                if i in sole and eligible[i][2] not in seen_sole:
+                    protected.add(i)
+                    seen_sole.add(eligible[i][2])
+            droppable = [i for i in tmpl if i not in protected]
+            random.Random(seed).shuffle(droppable)
+            drop: set = set()
+            while droppable and (len(tmpl) - len(drop)) > template_cap * (len(eligible) - len(drop)):
+                drop.add(droppable.pop())
+            if drop:
+                c["template_capped"] = len(drop)
+            report.setdefault("templates", {})[task] = dict(templates=len(tmpl) - len(drop), protected=len(protected),
+                                                            dropped=len(drop), of=len(eligible) - len(drop))
+            eligible = [e for i, e in enumerate(eligible) if i not in drop]
         for ex, packet, key in eligible:
             if key and per[key] >= per_law:
                 c["law_cap"] += 1
@@ -222,6 +255,7 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--weight", nargs="*", default=[], help="task=n: each example of the task n times (D-304)")
     ap.add_argument("--no-quota", action="store_true", help="skip FINETUNE-PLAN §3's quota (D-306: on by default)")
+    ap.add_argument("--template-cap", type=float, default=0.15, help="template questions' share at most (D-308)")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     from nizam.storage.db import connect
@@ -233,7 +267,8 @@ def main() -> int:
         gold = frozenset(r[0] for r in cur.fetchall())
     sources = {t: d for t, d in (("statute", a.statute), ("precedent", a.precedent), ("summary", a.summary)) if d}
     weights = {k: int(v) for k, v in (w.split("=") for w in a.weight)}
-    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota)
+    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota,
+                   template_cap=a.template_cap)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
                       ("regenerate.jsonl", "regenerate")):

@@ -58,5 +58,5 @@ def test_the_summary_prompt_is_the_summary_policy_and_schema_only():
     pr = compile_prompt(GenerationRequest(request_id="r", task="judgment_summary", packet=_summary_packet()))
     system = pr.messages[0]["content"]
     assert system.startswith(SUMMARY_POLICY) and POLICY[:80] not in system
-    assert pr.policy_version == SUMMARY_POLICY_VERSION and pr.json_schema["$id"] == SUMMARY_SCHEMA_VERSION
+    assert pr.policy_version == SUMMARY_POLICY_VERSION + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen" and pr.json_schema["$id"] == SUMMARY_SCHEMA_VERSION
     assert "TASK: judgment_summary" in pr.messages[1]["content"]

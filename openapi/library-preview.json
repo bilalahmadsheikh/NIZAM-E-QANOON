@@ -1591,6 +1591,22 @@
               "default": "",
               "title": "Forum Territory"
             }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "citizen",
+                "lawyer",
+                "judge",
+                "student"
+              ],
+              "type": "string",
+              "default": "citizen",
+              "title": "Mode"
+            }
           }
         ],
         "responses": {
