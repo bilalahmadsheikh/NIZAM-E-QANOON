@@ -167,9 +167,11 @@ POLICY = POLICY + "E1 (example item): " + EXAMPLE_ITEM + "\nExample reply: " + j
 
 # D-275/D-280: instructions that concern judgments only. They are compiled ONLY into a prompt whose packet holds a
 # judgment paragraph, so a statute-only prompt is byte for byte what it was under the policy above (the statute
-# training answers stay valid). The prompt records the section with the policy version ("+j1").
-JUDGMENT_SECTION_VERSION = "j1"
-JUDGMENT_SECTION = """
+# training answers stay valid). The prompt records the section with the policy version ("+j1", "+j2").
+# j1 (D-280); j2 (D-285, from P2's reading): the gate has already chosen the judgments, so the writer explains them;
+# one claim of the case's facts before its holding; "held" only for the decision; an earlier text is said so
+JUDGMENT_SECTIONS = {}
+JUDGMENT_SECTIONS["j1"] = """
 This packet also holds judgment paragraphs (items of kind judgment_paragraph): a court's own words, as shown.
 - Role "facts": the judgment's opening paragraphs, usually who the parties were and what happened. Role
   "interpretation": the paragraph where the court read or applied the law. Both are the court's words.
@@ -187,6 +189,31 @@ This packet also holds judgment paragraphs (items of kind judgment_paragraph): a
 - Use a judgment only where its facts are like the question's situation and it applies the same law; otherwise leave
   it out of the answer.
 """
+JUDGMENT_SECTIONS["j2"] = """
+This packet also holds judgment paragraphs (items of kind judgment_paragraph): a court's own words, as shown. They
+were chosen because the court decided a situation like the question's under the same law, so explain them: after
+the rule, an interpretation block shows how a court applied that law.
+- Role "facts": the judgment's opening paragraphs, usually who the parties were and what happened. Role
+  "interpretation": the paragraph where the court read or applied the law. Both are the court's words.
+- For each judgment you use, write first one claim of what happened in that case, quoting its facts item ("In a
+  case where a tenant ..."), then the claim of what the court decided, quoting its interpretation item. Say only what
+  the quoted words say: no outcome, period or number they do not contain.
+- "The court held" is only for the court's decision on the question before it. Where the court restates the law or
+  says something in passing, write "the court observed".
+- If a judgment's Facts say decided_on_an_earlier_text, the court read a text of the provision since replaced: say
+  that in the claim ("on an earlier text of the provision, the court held ..."), never present it as today's law.
+- Write about a judgment only in the interpretation block, or in a conflict block where a paragraph and a provision
+  differ. Quote the court's words first, as for every claim; the quote must be in the item whose handle you give.
+- Never write the case's name or number, the parties, the judge or the date: the system renders them from records.
+  Write "a judgment", "the court", "in that case". Where a name is withheld ("[name withheld]"), never guess it.
+- Never call a judgment binding, persuasive, overruled, followed or good law: the system states its authority for
+  the user's court from records ("authority_for_this_forum" in its Facts is for you to read, not to write).
+- The statute comes first. Rule and qualification claims cite provisions only. A judgment claim must concern a
+  provision your rule claims cite; where the court's words and the provision's differ, write a conflict block.
+- Leave a judgment out only if its quoted words do not bear on the question.
+"""
+JUDGMENT_SECTION_VERSION = "j2"                    # served (D-285); j1 kept for the measured comparison
+JUDGMENT_SECTION = JUDGMENT_SECTIONS[JUDGMENT_SECTION_VERSION]
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 # bidirectional embeddings, overrides and isolates, the marks, the Arabic letter mark, and invisible joiners other than
@@ -214,7 +241,7 @@ class PromptArtifact:
 # facts were 8,000-35,000 characters of a 52,000-106,000 character prompt: noise that costs latency and attention.
 MODEL_FACTS = ("kind", "year", "jurisdiction", "status", "currency", "enacted_on", "commenced_on", "text_known_from",
                "court", "decided_on", "decided_no_later_than", "authority_for_this_forum", "names_withheld",
-               "reads_provisions_in_this_packet")
+               "reads_provisions_in_this_packet", "decided_on_an_earlier_text")   # the last: judgments only (D-285)
 
 
 def model_facts(facts: tuple) -> str:

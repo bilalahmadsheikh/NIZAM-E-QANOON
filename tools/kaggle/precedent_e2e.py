@@ -151,7 +151,8 @@ def cmd_packets(a) -> int:
     g = a.out / "gen"
     g.mkdir(exist_ok=True)
     (g / "prompts.json").write_text(json.dumps(prompts, ensure_ascii=False), encoding="utf-8")
-    cfg = dict(GEN_CONFIG, parallel=4)
+    # D-285: a law + judgment prompt can pass 32k tokens (P2: one HTTP 400); 64k a slot, never a trimmed packet
+    cfg = dict(GEN_CONFIG, parallel=4, models=[dict(GEN_CONFIG["models"][0], ctx=65536)])
     (g / "config.json").write_text(json.dumps(cfg, indent=1), encoding="utf-8")
     (a.out / "precedent.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     c: dict = {}

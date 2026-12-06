@@ -18,7 +18,7 @@ makes what that check is fitted on, on golden DEV only (split-v1; test is never 
   rerank  OUT/rerank/pairs.jsonl ({pid, q, p}) for rerank_kernel.py (Qwen3-Reranker-8B, KG_TASK below): one row for
           the chosen paragraph and one per facts paragraph, so the scores are features of the same pair.
 
-Judgment text is DATA in every prompt (docs/11 Â§6): the labelling prompt says so and asks for a label only.
+Judgment text is DATA in every prompt (docs/11 §6): the labelling prompt says so and asks for a label only.
 """
 from __future__ import annotations
 

@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-285 · 2026-12-06 · P2 read: Qwen4 explains judgments faithfully but uses them in half the packets; judgment section j2; 64k slots
+Area: L4 precedent answers (D-280, D-282, D-284) · Status: j2 built; measured against j1 before P3's answers are written
+- **P2 (golden dev, GPU profile, situation gate with the writer's stored labels, Qwen4, policy /8+j1):**
+  - 245 law contexts passed; judgments passed the situation gate in 69 (28%). 207 candidates below the labelled first
+    5 had no stored label and were left out.
+  - Answers: 54 of 69 verified (41 clean), 402 of 420 claims rendered; 8 judgment claims rejected by the applies
+    check. One prompt passed the 32k slot (HTTP 400).
+  - **Qwen4 wrote an interpretation block in only 33 of 69.**
+  - Read by the author (about 50 judgment claims):
+    - every claim quotes the court's words and follows them; no case names, numbers, dates or authority words;
+    - the checks caught "took over two years" (T1) and judgments on another provision (applies);
+    - "held" is loose in about 5 claims (restatements of the law);
+    - a few claims go a word past their quote ("so the suit was time-barred");
+    - one answer gave a 1996 reading of an appeal provision since amended, unmarked.
+- **Decided (j2, compiled only when the packet holds a judgment; statute prompts byte-identical, chunk 00 checked):**
+  - the gate has chosen the judgments, so the writer explains them;
+  - per judgment, one claim of the case's facts quoting a facts item, then the holding quoting the interpretation
+    item, saying nothing past the quoted words;
+  - "held" only for the court's decision on its question, else "observed";
+  - a judgment whose units the court read on a since-replaced text carries the fact `decided_on_an_earlier_text`, and
+    the claim says so;
+  - a judgment claim must concern a provision the rule claims cite.
+  - Law + judgment prompts get 64k slots. Nothing is trimmed.
+- **Next:** P2 again on the same 69 packets under j2 (Kaggle), compared with j1 on interpretation use, verified,
+  applies rejections and a read of the claims. P3's training answers are generated under the better section.
+- **Recorded in:** this entry; nizam/generation/prompt.py (JUDGMENT_SECTIONS j1, j2), nizam/domain/precedent/packet.py,
+  tools/kaggle/precedent_e2e.py, `p2dev/` (answers and the read).
+
 ### D-284 · 2026-12-06 · The situation gate, adopted provisionally: Qwen4 judges "same situation" on judgments that cite the answer's law (precision .900 on fresh pairs)
 Area: L5 precedent context for law answers (D-276, D-277, D-282) · Status: adopted, provisional (two-person review, then test once)
 - **What was measured** (golden dev only; rule and addenda committed before each step's labels were read):

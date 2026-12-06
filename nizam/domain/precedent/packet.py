@@ -31,6 +31,10 @@ def packet_items(ctx: PrecedentContext) -> tuple:
         facts.append(("authority_for_this_forum", (it.authority or {}).get("status") or "not_recorded"))
         if it.interprets:
             facts.append(("reads_provisions_in_this_packet", len(it.interprets)))
+            # D-285: the court read a text of the provision since replaced (version notes, D-173 step 5): the writer
+            # is told, so the answer says so instead of presenting an old reading as the law today
+            if any(v == "earlier_text" for v in it.interprets.values()):
+                facts.append(("decided_on_an_earlier_text", True))
         if it.names_withheld:
             facts.append(("names_withheld", True))
         # D-280: the judgment's opening paragraphs first (its situation), then the paragraph that reads the law; each a
