@@ -1172,6 +1172,19 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-287 · 2026-12-06 · Correction to D-286: the "added details" are in the cited paragraphs; no faithfulness filter is needed
+Area: L4 precedent answers, P3 training data (D-286) · Status: decided (corrects D-286 point 3)
+- **What D-286 said:** some j2 facts claims added a detail their quote does not hold ("returned unpaid"; "the trial and
+  appellate courts dismissed"; "held the confession inadmissible"), so a faithfulness filter was proposed and the
+  precedent examples were held.
+- **What was found, checking the cited items' whole text:** each detail is in the paragraph the claim cites ("dismiss"
+  in the land-sale judgment's facts, "returned … unpaid" in the cheque judgment's facts, "inadmissible" in the
+  confession judgment's paragraph). D-286's read compared the claims with their quotes only. The policy lets a claim
+  state what its cited item states, the quote anchoring it, and T1 reads it against the whole item (D-204).
+- **Decided:** no faithfulness filter. The precedent examples are not held. They are kept by D-286's rule 2: verified,
+  and keeping at least one rendered judgment claim. D-286's points 1 and 2 stand.
+- **Recorded in:** this entry.
+
 ### D-286 · 2026-12-06 · j2 measured against j1: the explanation improves, use does not; P3 is written under j2, and a precedent example must keep a judgment claim
 Area: L4 precedent answers, P3 training data (D-284, D-285) · Status: decided; faithfulness filter proposed, to be measured
 - **Measured (P2, the same 69 law + judgment packets, Qwen4, 2× T4; j2 with 64k slots):**
