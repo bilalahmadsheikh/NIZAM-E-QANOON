@@ -44,7 +44,111 @@ class SummaryRefusal:
 def summary_packet(judgment_id: str, repo=None, as_of: date | None = None) -> EvidencePacket | SummaryRefusal:
     """as_of: the day the reader asks (today by default). It sets only each provision's status_now (amended or
     repealed since the decision, D-291); the provisions' text and the packet's own as_of are the decision date's."""
-    asked = as_of or date.today()
+    got = _read(judgment_id, repo, as_of or date.today())
+    if isinstance(got, SummaryRefusal):
+        return got
+    head, ids, hits, total, provisions = got
+    if total > MAX_ONE_PASS_CHARS:
+        return SummaryRefusal("TOO_LONG_FOR_ONE_PASS",
+                              f"{total} characters of body text; read section by section (S-6), never cut")
+    return _packet(judgment_id, head, ids, hits, provisions,
+                   coverage=dict(paragraphs=len(ids), body_chars=total, provisions_cited=len(provisions)))
+
+
+SECTION_CHARS = 100_000               # S-6 (D-295): a section's body text; with its provisions (<= 23k measured) and
+                                      # the policy, ~165k characters (~50k tokens): one 64k slot with an 8,000-token
+                                      # reply and a margin (120k gave a 185,743-character prompt, too close)
+
+
+def summary_sections(judgment_id: str, repo=None, as_of: date | None = None) -> tuple | SummaryRefusal:
+    """S-6 (D-295): a judgment over one pass, as consecutive sections of whole paragraphs, each at most SECTION_CHARS
+    of body text, each with every provision the judgment cites. Every paragraph is in exactly one section: nothing is
+    trimmed. A single paragraph longer than a section is refused (PARAGRAPH_TOO_LONG), never cut: it is a segmentation
+    defect (a paragraph number the parser missed) to repair in L1. A judgment that fits one pass is not sectioned."""
+    got = _read(judgment_id, repo, as_of or date.today())
+    if isinstance(got, SummaryRefusal):
+        return got
+    head, ids, hits, total, provisions = got
+    if total <= MAX_ONE_PASS_CHARS:
+        return SummaryRefusal("FITS_ONE_PASS", "read whole with summary_packet")
+    body = [p for p in ids if p in hits and hits[p]["text"].strip()]
+    longest = max(body, key=lambda p: len(hits[p]["text"]))
+    if len(hits[longest]["text"]) > SECTION_CHARS:
+        return SummaryRefusal("PARAGRAPH_TOO_LONG", f"paragraph {hits[longest]['citation']} has "
+                              f"{len(hits[longest]['text'])} characters: a segmentation defect to repair, never cut")
+    parts, cur, size = [], [], 0
+    for p in body:
+        n = len(hits[p]["text"])
+        if cur and size + n > SECTION_CHARS:
+            parts.append(cur)
+            cur, size = [], 0
+        cur.append(p)
+        size += n
+    parts.append(cur)
+    return tuple(_packet(judgment_id, head, part, hits, provisions,
+                         coverage=dict(paragraphs=len(part), body_chars=sum(len(hits[p]["text"]) for p in part),
+                                       provisions_cited=len(provisions), section=k, sections=len(parts),
+                                       judgment_paragraphs=len(body)))
+                 for k, part in enumerate(parts, 1))
+
+
+def sections_digest(packets: tuple) -> str:
+    """a sectioned summary's source digest: every section's items, in order (as source_digest for one packet)"""
+    import hashlib
+    return hashlib.sha256("|".join(source_digest(p) for p in packets).encode("utf-8")).hexdigest()
+
+
+BLOCK_ORDER = ("case_facts", "issues", "arguments", "holding", "reasoning", "observations", "law_applied", "outcome")
+
+
+def combine(sections: list) -> dict:
+    """S-6 (D-295): the section summaries joined, with no further model call. `sections` is [(packet, outcome)] in
+    reading order, each outcome a t4.VerifiedAnswer, AnswerIncomplete or GenerationFailure. Every section must have
+    verified: a joined summary missing a section could leave out what decided the case. The verified blocks are merged
+    by kind (BLOCK_ORDER), claims in reading order; handles are renumbered into one E-sequence over the distinct items
+    the claims cite (a provision cited in several sections is one handle). The joined summary must hold a verified
+    case_facts claim and a verified holding claim (the summary gate's rule, D-289).
+    -> {outcome: verified|incomplete|failure, blocks, citations, dropped, reasons, failure_code}"""
+    from nizam.generation import t4
+    reasons, failure = [], None
+    for k, (_, out) in enumerate(sections, 1):
+        if isinstance(out, t4.AnswerIncomplete):
+            reasons += [f"section {k}: {r}" for r in out.reasons]
+        elif not isinstance(out, t4.VerifiedAnswer):
+            failure = failure or getattr(out, "code", "FAILURE")
+            reasons.append(f"section {k}: {getattr(out, 'code', 'FAILURE')}")
+    if failure:
+        return dict(outcome="failure", failure_code=failure, reasons=reasons)
+    if reasons:
+        return dict(outcome="incomplete", reasons=reasons)
+    from dataclasses import asdict, replace
+    handle: dict = {}                                   # (item kind, key) -> global handle
+    citations, dropped = {}, []
+    merged: dict = {kind: [] for kind in BLOCK_ORDER}
+    for k, (packet, out) in enumerate(sections, 1):
+        local = {}
+        for h in sorted(out.citations, key=lambda h: int(h[1:])):
+            it = packet.item(h)
+            g = handle.setdefault((it.kind, it.key), f"E{len(handle) + 1}")
+            local[h] = g
+            citations.setdefault(g, asdict(replace(out.citations[h], handle=g)))
+        for b in out.blocks:
+            for c in b.claims:
+                merged.setdefault(b.kind, []).append(dict(
+                    claim_id=f"S{k}-{c.claim_id}", text=c.text, citations=[local[h] for h in c.citations],
+                    quotes=[dict(asdict(q), handle=local[q.handle]) for q in c.quotes]))
+        dropped += [(f"S{k}-{cid}", why) for cid, why in out.dropped]
+    blocks = [dict(block_id=f"B{i}", kind=kind, claims=claims)
+              for i, (kind, claims) in enumerate(((k_, v) for k_, v in merged.items() if v), 1)]
+    missing = [f"no verified {need} claim in any section" for need in ("case_facts", "holding")
+               if not any(b["kind"] == need for b in blocks)]
+    if missing:
+        return dict(outcome="incomplete", reasons=missing)
+    return dict(outcome="verified", blocks=blocks, citations=citations, dropped=dropped, reasons=[])
+
+
+def _read(judgment_id: str, repo, asked: date):
+    """(head, body paragraph ids in order, their hits, body characters, provision items) or a refusal"""
     from nizam.storage.judgment_read import JudgmentRead
     own = repo is None
     repo = repo or JudgmentRead()
@@ -64,9 +168,6 @@ def summary_packet(judgment_id: str, repo=None, as_of: date | None = None) -> Ev
                 return SummaryRefusal("NO_TEXT", "the judgment has no released body paragraphs")
             hits = {str(k): v for k, v in JudgmentRead.paragraph_hits(conn, ids).items()}
             total = sum(len(hits[p]["text"]) for p in ids if p in hits)
-            if total > MAX_ONE_PASS_CHARS:
-                return SummaryRefusal("TOO_LONG_FOR_ONE_PASS",
-                                      f"{total} characters of body text; read section by section (S-6), never cut")
             decided = head["decided_on"]
             # the text the court read: each provision's version at the decision date; its status: on the asked day
             sc = {str(k): v for k, v in JudgmentRead.statutes_cited(conn, [judgment_id], decided or asked).items()}
@@ -76,7 +177,12 @@ def summary_packet(judgment_id: str, repo=None, as_of: date | None = None) -> Ev
     finally:
         if own:
             repo.close()
+    return head, ids, hits, total, provisions
+
+
+def _packet(judgment_id, head, ids, hits, provisions, coverage: dict) -> EvidencePacket:
     first = hits[ids[0]]
+    decided = head["decided_on"]
     jfacts = (("court", first["court_name"]), ("decided_on", decided.isoformat() if decided else "undated"))
     items = [PacketItem(kind="judgment_paragraph", role="paragraph", key=p, label=hits[p]["citation"],
                         text=hits[p]["text"], judgment_id=str(judgment_id),
@@ -85,9 +191,8 @@ def summary_packet(judgment_id: str, repo=None, as_of: date | None = None) -> Ev
     items += provisions
     return EvidencePacket(question="Summarise this judgment.", as_of=decided or date.today(), territory=None,
                           jurisdictions=(), items=tuple(items),
-                          coverage=dict(paragraphs=len(ids), body_chars=total, provisions_cited=len(provisions),
-                                        supreme_court=first["court_name"] == SC,
-                                        # read by T1's outcome check (D-291); not compiled into the prompt
+                          coverage=dict(coverage, supreme_court=first["court_name"] == SC,
+                                        # read by T1's outcome check (D-291); kept from the writer (RECORDS_ONLY, D-293)
                                         disposition=head["disposition"]))
 
 
@@ -222,7 +327,8 @@ def summary_view(judgment_id: str, as_of: date | None = None, forum=None, model:
                      failure       the writer's reply failed T0 or was cut; nothing of it is shown
                      pending       a job is queued or running
                      not_summarised none stored and none queued
-                     refused       the judgment cannot be summarised in one pass (S-6) or has no text
+                     refused       the judgment cannot be summarised: no text, or a paragraph longer than a section
+                                   (a segmentation defect to repair, S-6); a long judgment is read in sections
     """
     from nizam.storage import summary_store as S
     from nizam.storage.db import connect
@@ -231,13 +337,16 @@ def summary_view(judgment_id: str, as_of: date | None = None, forum=None, model:
         return records
     key = pipeline_key(model or WRITER_ALIAS)
     packet = summary_packet(judgment_id, repo=repo, as_of=records.as_of)
+    if isinstance(packet, SummaryRefusal) and packet.code == "TOO_LONG_FOR_ONE_PASS":
+        packet = summary_sections(judgment_id, repo=repo, as_of=records.as_of)      # S-6: read in sections
     out = dict(state="not_summarised", pipeline_key=key, blocks=[], citations={}, reasons=[], refusal=None,
                generated_at=None)
     if isinstance(packet, SummaryRefusal):
         out.update(state="refused", refusal=packet.code, reasons=[packet.detail])
         return dict(records=records, summary=out)
+    digest = sections_digest(packet) if isinstance(packet, tuple) else source_digest(packet)
     with (connect_fn or connect)() as conn:
-        stored = S.latest(conn, str(judgment_id), key, source_digest(packet))
+        stored = S.latest(conn, str(judgment_id), key, digest)
         job = None if stored else S.job_state(conn, str(judgment_id), key)
     if stored:
         # a failure's detail can carry the writer's own words; only its code is shown (the run keeps the rest, INV-3)

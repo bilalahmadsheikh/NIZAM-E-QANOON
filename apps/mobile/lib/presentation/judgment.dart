@@ -560,7 +560,7 @@ class JudgmentSummarySection extends ConsumerWidget {
     final quiet = switch (s.state) {
       'pending' => 'A summary of this judgment is being prepared. The judgment is below.',
       'not_summarised' => null,
-      'refused' => 'This judgment is too long to summarise in one reading yet. The judgment is below.',
+      'refused' => 'This judgment cannot be summarised until its text is repaired. The judgment is below.',
       _ => s.state == 'verified' ? null : 'A summary was written but did not pass every check, so none is shown. '
           'The judgment is below.',
     };

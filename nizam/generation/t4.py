@@ -117,9 +117,14 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
         kinds[c.block_id] = c.block_kind
     passed = {b: [c for c in cs if c.status == "rendered"] for b, cs in by_block.items()}
     reasons = []
-    for need in (SUMMARY_REQUIRED_BLOCKS if summary else REQUIRED_BLOCKS):
+    # S-6 (D-295): one section of a long judgment need not hold its facts or decision; the joined summary must
+    # (summary.combine). A section still needs one verified claim
+    section = summary and "section" in (packet.coverage or {})
+    for need in (() if section else SUMMARY_REQUIRED_BLOCKS if summary else REQUIRED_BLOCKS):
         if not any(kinds[b] == need and passed[b] for b in by_block):
             reasons.append(f"no verified {need} claim")
+    if section and not any(passed.values()):
+        reasons.append("no verified claim in this section")
     for b, cs in by_block.items():
         if kinds[b] == "qualification":
             for c in cs:

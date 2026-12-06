@@ -91,16 +91,17 @@ def _close(conn, job_id, owner, status, result_ref=None, error_code=None):
 
 def store(conn, *, judgment_id: str, decided_on, pipeline_key: str, packet_digest: str, source_digest: str, run_id: str,
           job_id: str | None, outcome: str, blocks=None, citations=None, dropped=(), reasons=(),
-          failure_code: str | None = None) -> str:
+          failure_code: str | None = None, section_runs=()) -> str:
     row = _q(conn, """INSERT INTO judgment_summary (judgment_id, decided_on, pipeline_key, packet_digest, source_digest,
-                                 run_id, job_id, outcome, blocks, citations, dropped, reasons, failure_code)
-                          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s)
+                                 run_id, job_id, outcome, blocks, citations, dropped, reasons, failure_code, section_runs)
+                          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s,
+                                  %s::uuid[])
                           RETURNING id::text""",
                        (judgment_id, decided_on, pipeline_key, packet_digest, source_digest, run_id, job_id, outcome,
                         None if blocks is None else json.dumps(blocks, ensure_ascii=False, default=str),
                         None if citations is None else json.dumps(citations, ensure_ascii=False, default=str),
                         json.dumps(list(dropped), default=str), json.dumps(list(reasons), default=str),
-                        failure_code)).fetchone()
+                        failure_code, list(section_runs))).fetchone()
     return _first(row)
 
 

@@ -99,6 +99,25 @@ never generates.
 - **Records only:** the recorded disposition reaches the outcome check but never the writer. `prompt.RECORDS_ONLY`
   keeps it out of FINDINGS, so the writer finds the outcome in the judgment's own words.
 
+### 3c. Judgments longer than one pass (S-6, as built, D-295)
+
+- **Sections:** `summary_sections()` splits the body into consecutive sections of whole paragraphs, each at most
+  100,000 characters. Each section carries every provision the judgment cites (at most 23k characters measured), so
+  the largest prompt is about 165k characters (about 50k tokens) in a 64k slot. Every paragraph is in exactly one
+  section. Nothing is trimmed.
+- **A paragraph longer than a section** is refused (`PARAGRAPH_TOO_LONG`), never cut. Such a paragraph is a
+  segmentation defect: the parser missed a paragraph number, as with "para 181" of 656k characters. 11 of the 70 long
+  judgments have one (6 of 32 outside the Supreme Court, 5 of 38 in it); they wait for an L1 re-parse.
+- **Each section** is summarised under the summary policy plus a section addendum (`nizam.summary-policy/1+section/1`,
+  compiled only for a section packet). It summarises only what the section says, writes facts or a decision only where
+  the section states them, and needs at least one verified claim, not facts and holding.
+- **Joined** by `combine()`, with no further model call. Every section must verify, because a joined summary missing
+  a section could leave out what decided the case. Blocks are merged by kind, claims kept in reading order (`S2-C4`),
+  and handles renumbered into one sequence. The joined summary needs a verified case_facts claim and a verified
+  holding claim, like any summary.
+- **Stored** as one `judgment_summary` row (0155 `section_runs`: every section's INV-3 run, in order). It is found by
+  the digest of all sections.
+
 ## 4. Rules carried over
 
 - Supreme Court judgments may be summarised in service. Their text and their summaries never enter a training set (ai-train=no, D-144).
@@ -113,5 +132,5 @@ never generates.
 | S-3 | the renderer's header and records (court, case, date, parties, laws applied with status now, outcome, authority, later history) | tests against the database. **Built (D-291):** `summary_records()` in `nizam/domain/precedent/summary.py` |
 | S-4 | Qwen4 on a dev sample of non-Supreme-Court judgments (Kaggle), graded, read by the author | verified share; claims read faithful |
 | S-5 | the API route and the app view | contract tests; the screen. **Storage, worker and route built (D-293):** §3b. **App view built (D-294)** |
-| S-6 | judgments over one pass: section by section, then combined | the 70 long ones |
+| S-6 | judgments over one pass: section by section, then combined | the 70 long ones. **Built (D-295):** §3c |
 | then | training summaries (no Supreme Court) into the single fine-tune (D-279, D-281) | the final assembly's mix |

@@ -256,6 +256,20 @@ Before you end the reply, check every claim once more: its quote is present and 
 outside the quoted words; "held" only in holding claims. Rewrite any claim that fails.
 """
 
+# S-6 (D-295): a judgment longer than one pass is read in sections, each summarised under this addendum, then joined
+# deterministically (nizam.domain.precedent.summary.combine). Compiled only for a section packet (coverage carries
+# `section` and `sections`), so a whole judgment's prompt is unchanged.
+SUMMARY_SECTION_VERSION = "section/1"
+SUMMARY_SECTION = """
+This judgment is too long to read at once, so you are given one section of it. FINDINGS gives `section` (this
+section's number) and `sections` (how many there are). The sections are read in order and their summaries joined.
+- Summarise only what this section's paragraphs say. Never guess what another section says or decides.
+- Write case_facts only where this section states facts, and holding or outcome only where this section states the
+  court's decision. A section with neither has no such block: that is expected. The rule that a summary has a
+  case_facts and a holding claim applies to the joined summary, not to one section.
+- A section summary has at least one claim.
+"""
+
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 # bidirectional embeddings, overrides and isolates, the marks, the Arabic letter mark, and invisible joiners other than
 # the zero-width non-joiner (U+200C), which Urdu spelling uses
@@ -415,7 +429,9 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     summary = req.task == "judgment_summary"                     # D-288: its own policy and schema
     schema = output_schema(p.handles, req.task) if summary else output_schema(p.handles)
     judged = any(it.kind == "judgment_paragraph" for it in p.items)
-    policy = SUMMARY_POLICY if summary else POLICY + (JUDGMENT_SECTION if judged else "")
+    sectioned = summary and "section" in (p.coverage or {})
+    policy = (SUMMARY_POLICY + (SUMMARY_SECTION if sectioned else "")) if summary else \
+        POLICY + (JUDGMENT_SECTION if judged else "")
     system = (f"{policy}\nOutput schema ({req.schema_version}):\n"
               f"{json.dumps(schema, sort_keys=True, ensure_ascii=False)}")
     user = "\n\n".join([
@@ -430,7 +446,7 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     messages = ({"role": "system", "content": system}, {"role": "user", "content": user})
     sha = hashlib.sha256(json.dumps(dict(messages=list(messages), schema=schema), sort_keys=True,
                                     ensure_ascii=False).encode("utf-8")).hexdigest()
-    version = SUMMARY_POLICY_VERSION if summary else \
+    version = (SUMMARY_POLICY_VERSION + (f"+{SUMMARY_SECTION_VERSION}" if sectioned else "")) if summary else \
         POLICY_VERSION + (f"+{JUDGMENT_SECTION_VERSION}" if judged else "")
     return PromptArtifact(messages=messages, json_schema=schema, sha256=sha, policy_version=version,
                           schema_version=req.schema_version, nonce=nonce)

@@ -1172,6 +1172,50 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-295 · 2026-12-06 · Judgment summaries S-6: judgments longer than one pass, read in sections and joined
+Area: L5 summary packets, L4 prompt and gate, L2 storage (D-288–D-294) · Status: built; the run of the 26 summarisable long non-Supreme-Court judgments is on Kaggle (its result is the next entry)
+- **Decision:** docs/JUDGMENT-SUMMARY.md committed S-6 to "section by section and combined; nothing is trimmed".
+  Combining by a second model pass over a selection of paragraphs would drop input. So:
+  - every paragraph is read once, in a section;
+  - the sections are joined deterministically: verified blocks merged by kind, claims in reading order (`S2-C4`),
+    handles renumbered into one sequence, with no further model call;
+  - every section must verify (a joined summary missing a section could leave out what decided the case), and the
+    joined summary needs verified facts and a verified holding (D-289's rule).
+- **Built:**
+  - `summary_sections()`: consecutive sections of whole paragraphs, at most 100,000 characters of body text each,
+    every cited provision in each. 120,000 gave a 185,743-character prompt, too close to a 64k slot with an
+    8,000-token reply; at 100,000 the largest is 165,557 characters (about 50k tokens).
+  - A paragraph longer than a section is refused (`PARAGRAPH_TOO_LONG`), never cut. It is a segmentation defect (the
+    parser missed paragraph numbers: "para 181" runs 656,280 characters). 11 of the 70 long judgments have one: 6 of
+    32 outside the Supreme Court, 5 of 38 in it. They wait for an L1 re-parse, recorded as an open item.
+  - The section addendum (`SUMMARY_SECTION`, policy `nizam.summary-policy/1+section/1`) is compiled only for a section
+    packet. A whole judgment's prompt is unchanged: all 63 S-4 prompts recompile byte-identical.
+  - T4: a section needs one verified claim, not facts and holding.
+  - `combine()`, `sections_digest()`.
+  - **0155** `judgment_summary.section_runs` (every section's run, in order; `run_id` is the first).
+  - The worker reads a long judgment in sections, recording one run each, and stores the joined row. `import` replays
+    a sectioned judgment only when every section has its reply and its prompt is unchanged. `summary_view` finds a
+    sectioned summary by the digest of all sections. The app's "refused" wording now says the text needs repair.
+  - `summary_e2e.py sample --long`: every long non-Supreme-Court judgment as section prompts. Grading joins each
+    judgment's sections.
+- **The run:** 26 judgments, 72 section prompts (10 in 2 sections, 12 in 3, 4 in 4), on Kaggle account 6's second
+  session (`gen_chain.sh 6 … sl 00`).
+- **Tests:** `tests/test_judgment_summary_s6.py` (8):
+  - the addendum is compiled for sections only;
+  - a middle section verifies with arguments alone;
+  - verified sections join in block order with one handle sequence and the quotes kept;
+  - a failed section leaves the joined summary incomplete, and so does one with no holding;
+  - on real judgments: every paragraph is in exactly one section, in order, each section within its size and with
+    every provision;
+  - a defect paragraph is refused;
+  - a long judgment runs through the worker in sections, is stored with every run, and is served by the view.
+  The audit passes 59/59 after 0153–0155. Every generation, summary, API and fine-tuning suite passes, and statute
+  prompts are byte-identical.
+- **Recorded in:** this entry; docs/JUDGMENT-SUMMARY.md §3c; nizam/domain/precedent/summary.py,
+  nizam/generation/{prompt,t4}.py, nizam/workers/summary_jobs.py, nizam/storage/summary_store.py,
+  infra/postgres/migrations/0155, tools/kaggle/summary_e2e.py, apps/mobile/lib/presentation/judgment.dart,
+  tests/test_judgment_summary_s6.py.
+
 ### D-294 · 2026-12-06 · Judgment summaries S-5d: the summary in the app's judgment screen
 Area: L7 client (docs/08 screen states, docs/13 answer anatomy; D-293) · Status: built; S-4's graded run is next
 - **Built:**
