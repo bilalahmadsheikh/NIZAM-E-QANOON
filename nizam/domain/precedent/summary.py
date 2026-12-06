@@ -29,7 +29,10 @@ class SummaryRefusal:
     detail: str
 
 
-def summary_packet(judgment_id: str, repo=None) -> EvidencePacket | SummaryRefusal:
+def summary_packet(judgment_id: str, repo=None, as_of: date | None = None) -> EvidencePacket | SummaryRefusal:
+    """as_of: the day the reader asks (today by default). It sets only each provision's status_now (amended or
+    repealed since the decision, D-291); the provisions' text and the packet's own as_of are the decision date's."""
+    asked = as_of or date.today()
     from nizam.storage.judgment_read import JudgmentRead
     own = repo is None
     repo = repo or JudgmentRead()
@@ -37,7 +40,7 @@ def summary_packet(judgment_id: str, repo=None) -> EvidencePacket | SummaryRefus
         repo.open()
     try:
         with repo.transaction() as conn:
-            head = conn.execute("""SELECT j.id, j.decided_on, j.court_code FROM judgment j
+            head = conn.execute("""SELECT j.id, j.decided_on, j.court_code, r.disposition FROM judgment j
                                     JOIN v_release_judgment r ON r.id = j.id
                                    WHERE j.id = %s::uuid""", (judgment_id,)).fetchone()
             if not head:
@@ -53,8 +56,11 @@ def summary_packet(judgment_id: str, repo=None) -> EvidencePacket | SummaryRefus
                 return SummaryRefusal("TOO_LONG_FOR_ONE_PASS",
                                       f"{total} characters of body text; read section by section (S-6), never cut")
             decided = head["decided_on"]
-            sc = {str(k): v for k, v in JudgmentRead.statutes_cited(conn, [judgment_id], decided or date.today()).items()}
-            provisions = _provisions(conn, sc.get(str(judgment_id), []), decided)
+            # the text the court read: each provision's version at the decision date; its status: on the asked day
+            sc = {str(k): v for k, v in JudgmentRead.statutes_cited(conn, [judgment_id], decided or asked).items()}
+            now = {str(k): v for k, v in JudgmentRead.statutes_cited(conn, [judgment_id], asked).items()}
+            status = {str(c["dst_provision_id"]): c["status_now"] for c in now.get(str(judgment_id), [])}
+            provisions = _provisions(conn, sc.get(str(judgment_id), []), decided, status)
     finally:
         if own:
             repo.close()
@@ -68,11 +74,14 @@ def summary_packet(judgment_id: str, repo=None) -> EvidencePacket | SummaryRefus
     return EvidencePacket(question="Summarise this judgment.", as_of=decided or date.today(), territory=None,
                           jurisdictions=(), items=tuple(items),
                           coverage=dict(paragraphs=len(ids), body_chars=total, provisions_cited=len(provisions),
-                                        supreme_court=first["court_name"] == SC))
+                                        supreme_court=first["court_name"] == SC,
+                                        # read by T1's outcome check (D-291); not compiled into the prompt
+                                        disposition=head["disposition"]))
 
 
-def _provisions(conn, cited: list[dict], decided: date | None) -> list[PacketItem]:
-    """each resolved cited provision once, as the court read it, with its status now"""
+def _provisions(conn, cited: list[dict], decided: date | None, status: dict) -> list[PacketItem]:
+    """each resolved cited provision once, as the court read it, with its status on the asked day (`status`, by
+    provision id)"""
     out, seen = [], set()
     for c in cited:
         pid = str(c["dst_provision_id"])
@@ -96,6 +105,83 @@ def _provisions(conn, cited: list[dict], decided: date | None) -> list[PacketIte
                               unit_id=str(unit["id"]) if unit else pid, version_ids=(str(vid),), node_ids=(pid,),
                               facts=(("title", c.get("short_title") or ""), ("year", c.get("year")),
                                      ("instrument_id", str(c.get("instrument_id") or c.get("short_title"))),
-                                     ("status_now", c.get("status_now") or "unknown"),
+                                     ("status_now", status.get(pid, "unknown")),
                                      ("mentions_in_judgment", int(c.get("mentions") or 1)))))
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------- records
+
+@dataclass(frozen=True)
+class SummaryRecords:
+    """Everything citable about the judgment a summary describes, read from records, never from the writer (D-291,
+    docs/JUDGMENT-SUMMARY.md §1). The view shows these around the verified claim blocks."""
+    judgment_id: str
+    as_of: date                        # the asked day: status_now, later history and authority are as at it
+    citation: str                      # rendered from records (render_judgment_citation)
+    court: str
+    court_code: str
+    seat: str | None
+    case_no_printed: str | None
+    cases_decided: tuple               # ({case_key, role, case_type_name}, ...), the case record (D-125)
+    dates: dict                        # dates_shown: decided_on, or undated with its bounds and reason (D-124)
+    bench: tuple                       # the judges as printed
+    bench_size: int | None
+    parties_display: str | None        # withheld names stay withheld (D-131)
+    privacy: dict                      # names_withheld and each category's basis
+    neutral_citation: str | None
+    source_url: str | None
+    laws_applied: tuple                # ({citation, title, year, mentions, status_now}, ...), most mentioned first
+    outcome: dict | None               # {disposition, printed, basis}: the parser's reading, the court's sentence
+    authority: dict | None             # only when a forum is named: binding / not_binding / not_recorded (A24)
+    later_history: tuple               # the appeal chain above it; a machine-read reversal withheld (D-159)
+    adverse: dict                      # {verified, awaiting_review}: lawyer-verified treatments are facts (D-160)
+
+
+def summary_records(judgment_id: str, as_of: date | None = None, forum=None,
+                    repo=None) -> SummaryRecords | SummaryRefusal:
+    """The records of one released judgment as at `as_of` (today by default). A judgment decided after `as_of` did
+    not exist then and is refused (INV-5). The outcome is the recorded disposition only, with the sentence it was read
+    from; 'disposed' and 'adjourned' are shown as recorded. Authority is computed only for a named forum: a court
+    code, or authority.Subordinate(territory) for the courts below a High Court, as precedent search takes it."""
+    from nizam.retrieval.precedent import _authority
+    from nizam.storage import authority as A
+    from nizam.storage.judgment_read import JudgmentRead
+    asked = as_of or date.today()
+    own = repo is None
+    repo = repo or JudgmentRead()
+    if own:
+        repo.open()
+    try:
+        d = repo.judgment(judgment_id, asked)
+        if d is None:
+            return SummaryRefusal("NOT_RELEASED", f"no released judgment with this id was decided by {asked}")
+        history = repo.later_history(judgment_id, asked)
+        adverse = repo.adverse_status([judgment_id], asked).get(str(judgment_id)) or {"verified": [],
+                                                                                    "awaiting_review": []}
+        authority = None
+        if forum is not None:
+            with repo.transaction() as conn:
+                authority = _authority(d["judgment"]["court_code"], forum, asked, A.load(repo.tuple_cursor(conn)))
+    finally:
+        if own:
+            repo.close()
+    j = d["judgment"]
+    laws = sorted(d["statutes_cited"], key=lambda c: (-int(c.get("mentions") or 1), c["citation"]))
+    disposition = j.get("disposition")
+    return SummaryRecords(
+        judgment_id=str(judgment_id), as_of=asked, citation=d["citation"], court=j["court_name"],
+        court_code=j["court_code"], seat=j.get("seat"), case_no_printed=j.get("case_no_printed"),
+        cases_decided=tuple(dict(case_key=k["case_key"], role=k["role"], case_type_name=k.get("case_type_name"))
+                            for k in (d["case"] or {}).get("cases_decided") or ()),
+        dates={k: j.get(k) for k in ("decided_on", "undated", "decided_no_later_than", "decided_not_before",
+                                     "undated_reason")},
+        bench=tuple(j.get("bench_printed") or ()), bench_size=j.get("bench_size"),
+        parties_display=j.get("parties_display"), privacy=d["privacy"], neutral_citation=j.get("neutral_citation"),
+        source_url=j.get("source_url"),
+        laws_applied=tuple(dict(citation=c["citation"], title=c.get("short_title"), year=c.get("year"),
+                                mentions=int(c.get("mentions") or 1), status_now=c["status_now"],
+                                provision_id=str(c["dst_provision_id"])) for c in laws),
+        outcome=(dict(disposition=disposition, printed=j.get("disposition_printed"),
+                      basis="read from the order's last two paragraphs") if disposition else None),
+        authority=authority, later_history=tuple(history), adverse=adverse)

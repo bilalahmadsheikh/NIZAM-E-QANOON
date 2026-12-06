@@ -222,6 +222,50 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
 RULE_BLOCKS = ("rule", "qualification", "conditional_application")
 
 
+# A judgment summary's outcome against the recorded disposition (D-291, docs/JUDGMENT-SUMMARY.md §3). The recorded
+# disposition is the parser's reading of the order's last two paragraphs (nizam/corpus/judgment.py _disposition), left
+# None where two readings conflict; 'disposed' and 'adjourned' name no result and are not checked. An outcome claim
+# naming a result is rejected when none of the results it names is compatible with the recorded one: rejecting drops
+# an optional claim, and the reader still sees the recorded disposition with the court's own sentence.
+_OUTCOME_WORDS = (                       # most specific first; a matched span is blanked before the next is tried
+    ("leave_refused", re.compile(r"\bleave\b[^.;]{0,40}?\b(?:refused|declined|dismissed|rejected)\b|\b(?:refused|"
+                                 r"declined)\s+(?:to\s+grant\s+)?leave\b", re.I)),
+    ("leave_granted", re.compile(r"\bleave\b[^.;]{0,40}?\bgranted\b|\bgranted\s+leave\b", re.I)),
+    ("partly_allowed", re.compile(r"\b(?:partly|partially|in part)\s+(?:allowed|accepted|succeed\w*)\b|\ballowed\s+"
+                                  r"(?:in part|partly|partially|to the extent)\b", re.I)),
+    ("remanded", re.compile(r"\bremand\w*\b|\bsent\s+back\b|\bfor\s+(?:a\s+)?(?:fresh|de novo)\s+decision\b", re.I)),
+    ("allowed", re.compile(r"\b(?:allowed|accepted|granted|succeed(?:s|ed))\b", re.I)),
+    ("dismissed", re.compile(r"\b(?:dismiss(?:ed|es)?|rejected|refused|fail(?:s|ed))\b", re.I)),
+)
+_OUTCOME_COMPATIBLE = {
+    "allowed": {"allowed", "remanded"},                       # "allowed and the case remanded" is one order
+    "dismissed": {"dismissed"},
+    "remanded": {"remanded", "allowed", "partly_allowed"},
+    "partly_allowed": {"partly_allowed", "allowed", "dismissed"},
+    "leave_refused": {"leave_refused", "dismissed"},
+    "leave_granted": {"leave_granted", "allowed"},
+}
+
+
+def outcome_classes(text: str) -> set:
+    found, rest = set(), text
+    for name, rx in _OUTCOME_WORDS:
+        if rx.search(rest):
+            found.add(name)
+            rest = rx.sub(" ", rest)
+    return found
+
+
+def outcome_disagrees(text: str, recorded: str | None) -> str | None:
+    compatible = _OUTCOME_COMPATIBLE.get(recorded or "")
+    if not compatible:
+        return None
+    named = outcome_classes(text)
+    if named and not named & compatible:
+        return f"T1_OUTCOME: the claim says {', '.join(sorted(named))}; the recorded disposition is {recorded}"
+    return None
+
+
 def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
     """T1 over every rendered claim; a rejected one keeps its first reason. Returns the draft with the verdicts added.
 
@@ -261,6 +305,8 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
             reads = {u for it in items if it.kind == "judgment_paragraph" for u in it.reads}
             if not reads & ruled:
                 why = "T1_APPLIES: the judgment reads no provision the answer's rule claims cite"
+        if not why and summary and c.block_kind == "outcome":
+            why = outcome_disagrees(c.text, (packet.coverage or {}).get("disposition"))
         verdicts.append((c.claim_id, "T1", "reject" if why else "pass", why))
         if why:
             claims[i] = replace(c, status="rejected", reason=why, quotes=())

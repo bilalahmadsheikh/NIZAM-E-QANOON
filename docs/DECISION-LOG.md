@@ -1172,6 +1172,44 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-291 · 2026-12-06 · Judgment summaries, slice S-3 built: everything citable comes from records
+Area: L5 precedent records and L4 verification for judgment summaries (D-288–D-290) · Status: S-3 built; S-4 (Qwen4 on a non-Supreme-Court dev sample) next
+- **Built:**
+  - `summary_records(judgment_id, as_of, forum)` in `nizam/domain/precedent/summary.py` returns
+    `SummaryRecords | SummaryRefusal`. It reuses the judgment reader and the recorded authority rules (A24) and adds no
+    new query of its own. It holds:
+    - the citation, court, seat, case number, cases decided, dates as shown (D-124), bench, parties as displayed and
+      privacy (D-131), neutral citation and source;
+    - the laws applied, each with `status_now` as at the asked day;
+    - the recorded disposition, with the court's sentence it was read from;
+    - authority, only for a named forum;
+    - the later history (a machine-read reversal withheld, D-159) and adverse treatments (verified ones only as
+      facts).
+    A judgment decided after `as_of` is refused (INV-5).
+  - **T1_OUTCOME:** a summary's `outcome` claim that names a result is rejected when none of the results it names
+    fits the recorded disposition. It sits in T1 so its verdict is in the INV-3 record. `disposed`, `adjourned` and an
+    unrecorded disposition are not checked. The recorded disposition travels in `packet.coverage`, which is in the
+    digest but not in the prompt.
+- **Corrected (S-1):** `summary_packet` read each provision's `status_now` at the decision date, so a law repealed
+  after the decision was marked unchanged. It now takes the asked day (`as_of`, today by default) for the status only.
+  The provision text and the packet's own `as_of` stay at the decision date.
+- **Measured:**
+  - Of 61,068 released non-Supreme-Court judgments, 33,586 (55%) carry a recorded result that the outcome check reads.
+    12,961 are `disposed` or `adjourned`, and 14,521 have no disposition.
+  - None of the 28,216 dated statute references names a version that has since been superseded, so `amended_since`
+    does not occur yet. 22 non-Supreme-Court judgments cite a law repealed after their decision, and the test reads
+    three of them.
+- **Why:** docs/JUDGMENT-SUMMARY.md §1 assigns every citable part to records. The recorded disposition is a parser
+  reading (`nizam/corpus/judgment.py _disposition`), so a disagreement only drops the optional claim, and the reader
+  still sees the court's sentence.
+- **Tests:** `tests/test_judgment_summary_s3.py` (19): the outcome rule, without the database (agreeing, contradicting,
+  not checked, each disposition's words); and against the database (records match the judgment reader, refused before
+  the decision, authority only for a forum, withheld names stay withheld, a machine-read reversal withheld, a law
+  repealed since marked `not_operative` today with the court's text unchanged). Every generation and summary suite
+  passes (251). Chunk 00's statute prompts are byte-identical (`022ba933…`).
+- **Recorded in:** this entry; docs/JUDGMENT-SUMMARY.md §3 and §3a; nizam/domain/precedent/summary.py,
+  nizam/generation/t1.py, tests/test_judgment_summary_s3.py.
+
 ### D-290 · 2026-12-06 · Judgment summaries, slice S-2 built: the checks a summary passes
 Area: L4 verification for judgment summaries (D-288, D-289) · Status: S-2 built; S-3 (records) next
 - **Built:**

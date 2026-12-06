@@ -41,6 +41,34 @@ A summary is a claim graph like an answer (docs/05 §3), never prose. Every clai
   - every `law_applied` claim cites a provision the judgment's records cite;
   - the `outcome` agrees with the recorded disposition where one exists.
 
+  *As built (D-291):* the outcome check runs in T1 (`T1_OUTCOME`), so its verdict is in the INV-3 record. An `outcome`
+  claim that names a result is rejected when none of the results it names fits the recorded one ("allowed and
+  remanded" fits a recorded `allowed` or `remanded`; "leave refused" fits `leave_refused` or `dismissed`). The recorded
+  disposition is the parser's reading of the order's last two paragraphs, so rejecting only drops an optional claim, and
+  the view still shows the recorded disposition with the court's own sentence. `disposed`, `adjourned` and an
+  unrecorded disposition are not checked. Of 61,068 released non-Supreme-Court judgments, 33,586 (55%) carry a result
+  that is checked.
+
+### 3a. The records a summary shows (S-3, as built)
+
+`summary_records(judgment_id, as_of, forum)` returns `SummaryRecords | SummaryRefusal`. It reuses the judgment reader
+(`JudgmentRead.judgment`, `later_history`, `adverse_status`) and the recorded authority rules. Nothing in it comes from
+the writer:
+
+- the citation, court, seat, case number as printed, the cases decided (`case_key`, D-125), the dates as shown (an
+  undated judgment shows its bounds, never a date, D-124), the bench as printed, the parties as displayed and the
+  privacy categories (D-131), the neutral citation and the source;
+- the laws applied, most mentioned first, each with `status_now` as at the asked day: `same_text`, `amended_since`,
+  `not_operative` (repealed, uncommenced or out of extent) or `text_at_decision_not_held`;
+- the outcome: the recorded disposition, with the sentence it was read from and its basis;
+- authority, only when a forum is named;
+- the later history: a machine-read reversal is listed with its outcome withheld until a lawyer verifies it (D-159);
+- adverse treatments: `verified` ones are facts, the others are `awaiting_review`.
+
+A judgment decided after `as_of` is refused (INV-5). The packet (S-1) now takes the asked day as well. Its provision
+text and its own `as_of` stay at the decision date, and only each provision's `status_now` is read at the asked day.
+S-1 read the status at the decision date too, which marked a law repealed since as unchanged.
+
 ## 4. Rules carried over
 
 - Supreme Court judgments may be summarised in service. Their text and their summaries never enter a training set (ai-train=no, D-144).
@@ -52,7 +80,7 @@ A summary is a claim graph like an answer (docs/05 §3), never prose. Every clai
 |---|---|---|
 | S-1 | contract (task, block kinds, schema), packet builder from a judgment id, summary-only prompt section | tests; a statute prompt's bytes unchanged |
 | S-2 | checks: T0/T1 reused, the summary gate | tests including the failures each check exists to stop |
-| S-3 | the renderer's header and records (court, case, date, parties, laws applied with status now, outcome, authority, later history) | tests against the database |
+| S-3 | the renderer's header and records (court, case, date, parties, laws applied with status now, outcome, authority, later history) | tests against the database. **Built (D-291):** `summary_records()` in `nizam/domain/precedent/summary.py` |
 | S-4 | Qwen4 on a dev sample of non-Supreme-Court judgments (Kaggle), graded, read by the author | verified share; claims read faithful |
 | S-5 | the API route and the app view | contract tests; the screen |
 | S-6 | judgments over one pass: section by section, then combined | the 70 long ones |
