@@ -1172,6 +1172,19 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-302 · 2026-12-06 · A summary's citations open their source in the app
+Area: L7 client (D-294; INV-1) · Status: built
+- **Gap found:** D-294 showed each summary citation (the record's own label, e.g. "Constitution of the Islamic
+  Republic of Pakistan, 1973, Art. 199") as plain text, so a reader could not open it.
+- **Built:** `_CitationLink` in the judgment screen's summary section, with a 48 dp target and a screen-reader label.
+  - A provision opens the law at that unit as served on the chosen date (`/provision/{unit}`).
+  - A judgment paragraph opens the judgment with that paragraph highlighted (`/judgment/{id}?paragraph=`).
+  The label, section number, title and year are rendered from records. The writer never types them (INV-1, docs/05);
+  it cites the item by handle, and the renderer turns the handle into this link.
+- **Tests:** `test/precedent_test.dart`: tapping a summary's provision citation opens `/provision/<id>`. All 40 app
+  tests pass; `flutter analyze` is clean.
+- **Recorded in:** this entry; apps/mobile/lib/presentation/judgment.dart, apps/mobile/test/precedent_test.dart.
+
 ### D-301 · 2026-12-06 · Summary training round 1: 140 examples from 362 judgments; a second round of 304; S-6 on section/2
 Area: fine-tuning data for the summary task; long judgments (D-297, D-299) · Status: round 1 graded; round 2 generating; S-6 waits for the fine-tune
 - **Round 1 graded** (`select_examples.py`, task judgment_summary, D-292): 362 non-Supreme-Court judgments × 3

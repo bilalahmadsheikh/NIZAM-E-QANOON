@@ -610,7 +610,6 @@ class _SummaryClaimView extends StatelessWidget {
   const _SummaryClaimView({required this.claim, required this.cites});
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
@@ -627,18 +626,52 @@ class _SummaryClaimView extends StatelessWidget {
                 Text('“${q.text}”', style: const TextStyle(fontFamily: 'Spectral', fontSize: 15, height: 1.5)),
                 if (cites[q.handle] case final c?) ...[
                   const SizedBox(height: 6),
-                  Text('\u2068${c.label}\u2069', style: TextStyle(fontSize: 12, color: scheme.secondary)),
+                  _CitationLink(citation: c),
                 ],
               ]),
             ),
           if (claim.quotes.isEmpty)
             for (final h in claim.citations)
               if (cites[h] case final c?)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text('\u2068${c.label}\u2069', style: TextStyle(fontSize: 12, color: scheme.secondary)),
-                ),
+                Padding(padding: const EdgeInsets.only(top: 6), child: _CitationLink(citation: c)),
         ],
+      ),
+    );
+  }
+}
+
+/// A summary citation, rendered from records (INV-1), that opens its source (D-302): a provision opens the law at
+/// that unit as served on the chosen date; a judgment paragraph opens the judgment with that paragraph highlighted.
+/// The section number, the law's title and year are the record's own words, never the writer's.
+class _CitationLink extends StatelessWidget {
+  final SummaryCitation citation;
+  const _CitationLink({required this.citation});
+  @override
+  Widget build(BuildContext context) {
+    final c = citation;
+    final provision = c.kind == 'provision';
+    final target = provision
+        ? '/provision/${c.unit_id ?? c.key}'
+        : (c.judgment_id == null ? null : '/judgment/${c.judgment_id}?paragraph=${c.key}');
+    final text = Text('\u2068${c.label}\u2069',
+        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.secondary));
+    if (target == null) return text;
+    return Semantics(
+      button: true,
+      label: '${c.label}. ${provision ? 'Opens the law.' : 'Opens the paragraph.'}',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => context.push(target),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),          // the 48 dp target (docs/08)
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(provision ? Icons.menu_book_outlined : Icons.format_quote_outlined, size: 16),
+            const SizedBox(width: 6),
+            Flexible(child: text),
+            const Icon(Icons.chevron_right, size: 16),
+          ]),
+        ),
       ),
     );
   }

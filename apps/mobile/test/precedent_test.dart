@@ -228,6 +228,8 @@ void main() {
     final paras = ((fixture['/v1/precedent/judgments/$judgmentId'] as Map<String, dynamic>)['paragraphs'] as List)
         .cast<Map<String, dynamic>>();
     final first = paras.first, last = paras.last;
+    final law = ((fixture['/v1/precedent/judgments/$judgmentId'] as Map<String, dynamic>)['statutes_cited'] as List)
+        .first as Map<String, dynamic>;
     String slice(String t) => t.split(' ').take(9).join(' ');
     body['summary'] = {
       'state': 'verified',
@@ -239,12 +241,17 @@ void main() {
         {'kind': 'holding', 'claims': [
           {'claim_id': 'C2', 'text': 'The court decided the petition.', 'citations': ['E2'],
            'quotes': [{'handle': 'E2', 'text': slice(last['text'] as String)}]}]},
+        {'kind': 'law_applied', 'claims': [
+          {'claim_id': 'C3', 'text': 'The court applied the provision it cites.', 'citations': ['E3'],
+           'quotes': [{'handle': 'E3', 'text': 'the provision'}]}]},
       ],
       'citations': [
         {'handle': 'E1', 'kind': 'judgment_paragraph', 'label': first['citation'], 'key': first['id'],
          'judgment_id': judgmentId, 'unit_id': null, 'source_url': null, 'pages': null},
         {'handle': 'E2', 'kind': 'judgment_paragraph', 'label': last['citation'], 'key': last['id'],
          'judgment_id': judgmentId, 'unit_id': null, 'source_url': null, 'pages': null},
+        {'handle': 'E3', 'kind': 'provision', 'label': law['citation'], 'key': law['provision_id'],
+         'judgment_id': null, 'unit_id': law['provision_id'], 'source_url': null, 'pages': null},
       ],
       'reasons': [],
       'refusal': null,
@@ -264,6 +271,20 @@ void main() {
     expect(find.textContaining(paras.last['citation'] as String), findsWidgets);   // the record's citation (INV-1)
     expect(find.textContaining('not legal advice'), findsOneWidget);                // the disclaimer, structural
     expect(tester.takeException(), isNull);
+    await close(tester);
+  });
+
+  testWidgets('a summary citation opens its source: the law at that unit, or the paragraph', (tester) async {
+    final (c, _) = await app(tester, '/judgment/$judgmentId',
+        edit: (path, body) => path.endsWith('/summary') ? verified(body) : body);
+    final law = ((fixture['/v1/precedent/judgments/$judgmentId'] as Map<String, dynamic>)['statutes_cited'] as List)
+        .first as Map<String, dynamic>;
+    final link = find.bySemanticsLabel('${law['citation']}. Opens the law.').last;   // the law chip above reads the same
+    await tester.scrollUntilVisible(find.text('Laws applied'), 300, scrollable: scroller(CustomScrollView));
+    await raise(tester, link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(here(c), '/provision/${law['provision_id']}');             // the record's citation, opened in the db
     await close(tester);
   });
 
