@@ -9340,3 +9340,8 @@ These were found and deliberately left open. Each will become an entry when it i
   6. **OCR:** run the OCR lane on the 874 AJK and 151 GB scans?
   7. **Judgments:** when to build the judgment pipeline for about 69,000 SCP, LHC, PHC and SHC judgments?
   8. **Acquisition exceptions:** re-check the remaining 40 against the new drops and Internet Archive?
+- **Judgment paragraphs the parser did not split (D-295).** 11 released judgments hold a "paragraph" longer than a
+  summary section (100,000 characters, up to 656,280: "para 181" running to the end), because the parser missed
+  later paragraph numbers. 6 are outside the Supreme Court (FSC 2, LHC 1, SHC 3) and 5 are in it. Their summaries
+  are refused (`PARAGRAPH_TOO_LONG`), never cut, and their paragraph citations are coarse. To decide: re-parse them in
+  L1 (a parser rule for the missed numbering, proved per judgment), or record a reviewed split.
