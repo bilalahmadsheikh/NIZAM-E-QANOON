@@ -113,7 +113,10 @@ def forbidden(text: str, about_a_judgment: bool = False) -> str | None:
 # D-225 (pilot3): the OCR also reads a marker's "1[" as "l[" (PPC s.419 "may extend to l[seven] years"), and the
 # record keeps zero-width spaces, which no reader sees, and soft hyphens where the page printed a hyphen
 # ("the Chairman, ex­officio" is printed "ex-officio"): a soft hyphen reads as a hyphen.
-_IGNORABLE = re.compile(r"\d{1,2}\[|(?<!\w)l\[|[\[\]*“”‘’\"'​]")
+# D-296: Unicode private-use characters (U+E000-U+F8FF) are symbol-font glyphs a PDF's text layer kept (706 released
+# judgments, a third of the AJK High Court's: 'marks are to be "   " obtained'). They carry no words; a
+# writer quoting the court skips them. Ignored on both sides like quotation marks; the span stays in the record's text.
+_IGNORABLE = re.compile(r"\d{1,2}\[|(?<!\w)l\[|[\[\]*“”‘’\"'​-]")
 # D-217: the record prints a clause's lead-in dash as "___", "—" or "⸻" ("unless___\n (a) such nomination"); a model
 # copying the words writes "unless (a) such nomination". A dash run reads as a space on both sides.
 _DASH_RUN = re.compile(r"_{2,}|[—–⸻]+")

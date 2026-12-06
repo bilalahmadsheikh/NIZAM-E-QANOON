@@ -1172,6 +1172,41 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-296 · 2026-12-06 · Judgment summaries S-4 measured: Qwen4 verifies 31 of 63; T0's quote locator skips private-use glyphs
+Area: L4 evaluation of the summary task (D-288–D-295) · Status: S-4 done (dev; read by the author); the 31 verified summaries are stored and served
+- **The run:** Qwen4-35B-A3B (Q4_K_M, thinking off, 64k slots, max 8,000 tokens) summarised the 63-judgment dev
+  sample (11 courts other than the Supreme Court; 22 short, 21 medium, 20 long). Its prompts kept the disposition from
+  the writer (D-293). All 63 replied, none cut off (longest 2,130 tokens).
+- **Graded through the served checks (T0, render, T1 with the outcome check, T4):**
+  - **31 verified** (49%): short 13 of 22, medium 10 of 21, long 8 of 20. **23 clean** (every claim passed: the
+    training rule).
+  - 2 incomplete (no verified holding).
+  - 30 refused at T0, where one bad claim refuses the whole summary (D-202):
+    - **17 forbidden content.** A citation in the claim text: a provision number ("section 4", 11), a law's title
+      with its year (3), a date (2), an authority word ("overruling", 1).
+    - **13 quotes not in their item.** Read one by one, most are real edits inside the quote ("there were
+      independent witnesses" for "there were *certain* independent witnesses"). Some sit in judgments whose text
+      layer carries symbol-font glyphs, below.
+  - Within the 33 replies that parsed: 409 of 422 claims rendered. The rejections were T1 quantity 5,
+    "held" outside the holding 5, modality 1, place 1, negation 1.
+- **Read by the author:** 5 verified summaries (PHC, FCC, GBSAC, SHC, BHC), 57 claims, against their quotes and
+  paragraphs. No claim was unfaithful. One mild inference: an FCC claim names "the reinstatement Act" and the Supreme
+  Court from the paragraphs around its quote. T1 correctly dropped an outcome claim with a number its words lack.
+- **Fix: T0 ignores Unicode private-use characters** (U+E000–U+F8FF) when locating a quote, as it already ignores
+  quotation marks. They are symbol-font glyphs a PDF's text layer kept, carrying no words: 706 released judgments, a
+  third of the AJK High Court's ('marks are to be " \uf07a \uf05b " obtained'). The span stays in the record's own
+  text, so the rendered quote is still exact. The change can only locate more true quotes. Re-graded, S-4 is
+  unchanged: each affected reply also fails on other quotes. Test in `tests/test_generation_d234_checks.py`.
+- **Stored:** `summary_jobs import` replayed all 63 through `generate()`, giving 63 INV-3 runs and 63
+  `judgment_summary` rows (31 verified, 2 incomplete, 30 failure), exactly the grade. The route serves them.
+- **What it means for the fine-tune (D-279, D-281):**
+  - The base writer's two summary faults are the policy's own rules: no provision number or law year in a claim, and
+    the quote copied exactly. Both are measured, and both are what rejection-sampled training teaches.
+  - About 37% of base replies are clean, so summary training data needs about 3 candidates per judgment
+    (non-Supreme-Court only, ai-train=no). It joins the single training set assembled at the end (D-281).
+- **Recorded in:** this entry; nizam/generation/t0.py; tests/test_generation_d234_checks.py;
+  /mnt/e/nizam-data/finetune/s4dev/graded.json.
+
 ### D-295 · 2026-12-06 · Judgment summaries S-6: judgments longer than one pass, read in sections and joined
 Area: L5 summary packets, L4 prompt and gate, L2 storage (D-288–D-294) · Status: built; the run of the 26 summarisable long non-Supreme-Court judgments is on Kaggle (its result is the next entry)
 - **Decision:** docs/JUDGMENT-SUMMARY.md committed S-6 to "section by section and combined; nothing is trimmed".

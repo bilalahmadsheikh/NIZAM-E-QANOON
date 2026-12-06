@@ -96,3 +96,14 @@ def test_a_ceiling_is_not_a_permission():
     # and without a ceiling in the source, "may extend" is still a permission to check
     flat = ["shall be punishable with a fine of one hundred rupees"]
     assert t1.check("The fine may extend to one hundred rupees.", flat, {"fed"}, None).startswith("T1_MODALITY")
+
+
+def test_a_quote_steps_over_private_use_glyphs_and_the_span_is_the_records_text():
+    """D-296: a PDF's symbol-font glyphs (U+E000-U+F8FF) carry no words; a quote of the court's words skipping them is
+    located, and the span returned still covers the record's own characters"""
+    from nizam.generation.t0 import locate
+    text = 'Half the marks are to be "   " obtained from 75 marks of Part-B, which, stand calculated.'
+    span = locate("marks are to be obtained from 75 marks of Part-B", text)
+    assert span is not None and text[span[0]:span[1]].startswith("marks are to be") \
+        and text[span[0]:span[1]].endswith("Part-B")
+    assert locate("marks are to be found from 75 marks", text) is None        # other words are still refused
