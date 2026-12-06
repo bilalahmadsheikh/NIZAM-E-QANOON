@@ -103,3 +103,14 @@ def test_a_held_out_law_is_held_out_and_the_per_law_cap_holds(tmp_path):
     assert c["heldout"] == 1 and c["law_cap"] == 1 and c["train"] == 2
     assert out["heldout"][0]["qid"] == "q5"
     assert isinstance(held_out_judgment("x"), bool)
+
+
+def test_a_small_task_is_weighted_and_the_shares_count_the_copies(tmp_path):
+    """D-304: weights repeat a task's verified examples in the one pass; held-out examples are never repeated"""
+    _write(tmp_path / "st", "statute", "q1", _law(_packet(with_judgment=False), KEEP[0]), _answer(False))
+    _write(tmp_path / "pr", "precedent", "q1+j", _law(_packet(), KEEP[0]), _answer(True), dict(qid="q1+j", form=None))
+    out = assemble({"statute": [tmp_path / "st"], "precedent": [tmp_path / "pr"]}, FakeReader(), frozenset(),
+                   weights={"precedent": 2})
+    m = out["report"]["mix"]
+    assert m["precedent"] == {"examples": 1, "weight": 2, "in_pass": 2, "share": round(2 / 3, 4)}
+    assert sorted(e["copy"] for e in out["train"] if e["task"] == "precedent") == [0, 1]

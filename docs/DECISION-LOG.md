@@ -1172,6 +1172,30 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-304 · 2026-12-06 · Two fixes to the training mix: under-shown blocks preferred, the two small tasks shown twice
+Area: fine-tuning data (D-233, D-281, D-303) · Status: built (owner approved both, 6 Dec); applied in the final assembly
+- **Owner (6 Dec):** asked whether the training set is good or skewed; approved both fixes proposed from the dry run
+  (D-303).
+- **Skew 1, task mix:** statute 94.2%, law + judgment 3.4%, summary 2.4%. In one pass the writer would meet a summary
+  once in about 40 steps, while the faults left to teach (ignoring the judgments, citations typed into summaries)
+  sit in the small tasks.
+  **Fix:** `assemble.py --weight precedent=2 summary=2`. Each verified example of those tasks appears twice in the
+  one shuffled pass, about 13% together once summary round 2 lands. Held-out examples and DPO pairs are not
+  repeated. The report gives each task's examples, weight, appearances and share.
+- **Skew 2, rejection sampling keeps what the base writer already does well:** only 29 of 123 kept summaries carry
+  `law_applied` (most law-applied claims typed a section number and were refused); statute answers carry 227
+  `conditional_application` and 302 `procedure` blocks in 4,902. The tuned writer could learn to leave these out
+  rather than write them right.
+  **Fix:** `select_examples.py` breaks ties among clean replies toward the one carrying the task's under-shown blocks
+  (`rich_blocks`): a summary's `law_applied` where the packet holds a provision, an answer's
+  `conditional_application` and `procedure`. Its order: after the open question's deciding fact, before term
+  retention (D-233). Every reply in the choice is clean, so no quality is traded. Every graded chunk is re-selected
+  with it.
+- **Tests:** `tests/test_finetune_precedent_select.py` (+2: the reply with a procedure block is chosen; law_applied
+  counts only where the judgment applied a provision); `tests/test_finetune_assemble.py` (+1: weights repeat a task's
+  examples and the shares count the copies). All 63 fine-tuning tests pass.
+- **Recorded in:** this entry; tools/finetune/{select_examples.py, assemble.py}.
+
 ### D-303 · 2026-12-06 · The training-set assembly tool, and a dry run: 5,203 examples, every prompt unchanged
 Area: fine-tuning data (D-281, D-286, D-292; FINETUNE-QWEN4 §4) · Status: tool built; the final assembly runs when summary round 2 lands
 - **Built:** `tools/finetune/assemble.py`, D-281's one assembly over the three tasks. Each example passes again,

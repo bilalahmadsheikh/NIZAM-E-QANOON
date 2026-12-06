@@ -83,8 +83,11 @@ def check(task: str, row: dict, messages: list, reply: str, reader, gold: frozen
     return None, packet, g
 
 
-def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0) -> dict:
-    """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}"""
+def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
+             weights: dict | None = None) -> dict:
+    """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
+    example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
+    enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted"""
     train, heldout, dpo_out, regen = [], [], [], []
     report: dict = {}
     # every task's questions: a law + judgment question's own row holds only its qid; its law is its statute question's
@@ -167,13 +170,15 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
                             tokens=dict(n=len(tok), median=statistics.median(tok) if tok else None,
                                         p90=tok[int(.9 * len(tok))] if tok else None, max=tok[-1] if tok else None),
                             shares={k: dict(v.most_common()) for k, v in shares.items()})
+    weights = weights or {}
+    train = [dict(ex, copy=k) for ex in train for k in range(int(weights.get(ex["task"], 1)))]
     rng = random.Random(seed)
     rng.shuffle(train)
     rng.shuffle(dpo_out)
     total = len(train)
-    report["mix"] = {t: dict(train=report[t]["counts"].get("train", 0),
-                             share=round(report[t]["counts"].get("train", 0) / total, 4) if total else 0)
-                     for t in sources}
+    seen = collections.Counter(ex["task"] for ex in train)
+    report["mix"] = {t: dict(examples=report[t]["counts"].get("train", 0), weight=int(weights.get(t, 1)),
+                             in_pass=seen[t], share=round(seen[t] / total, 4) if total else 0) for t in sources}
     report["total_train"] = total
     report["longest_tokens"] = max((report[t]["tokens"]["max"] or 0) for t in sources)
     return dict(train=train, heldout=heldout, dpo=dpo_out, regenerate=regen, report=report)
@@ -187,6 +192,7 @@ def main() -> int:
     ap.add_argument("--summary", nargs="*", default=[])
     ap.add_argument("--per-law", type=int, default=PER_LAW_CAP)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--weight", nargs="*", default=[], help="task=n: each example of the task n times (D-304)")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     from nizam.storage.db import connect
@@ -197,7 +203,8 @@ def main() -> int:
                         WHERE a.ancestor_path = ANY(%s::ltree[])""", (sorted(gold_paths()),))
         gold = frozenset(r[0] for r in cur.fetchall())
     sources = {t: d for t, d in (("statute", a.statute), ("precedent", a.precedent), ("summary", a.summary)) if d}
-    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed)
+    weights = {k: int(v) for k, v in (w.split("=") for w in a.weight)}
+    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
                       ("regenerate.jsonl", "regenerate")):

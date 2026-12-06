@@ -42,3 +42,24 @@ def test_a_statute_only_prompt_is_selected_as_before():
     sft, _, report = select(_prompts(_packet(with_judgment=False)),
                             [dict(qid="q", k=0, text=_answer(False), finish="stop")], FakeReader())
     assert len(sft) == 1 and "VERIFIED_NO_JUDGMENT_CLAIM" not in report["outcomes"]
+
+
+def test_among_clean_replies_the_one_with_an_under_shown_block_is_chosen(monkeypatch):
+    """D-304: both replies are clean; the one carrying a procedure block is the example"""
+    import tools.finetune.select_examples as S
+    from tools.finetune.grading import Grade
+    monkeypatch.setattr(S, "grade", lambda packet, qid, text, *a, **k: Grade(True, "VERIFIED", cites_rule=True, rendered=2))
+    plain = json.dumps({"blocks": [{"block_id": "B1", "kind": "rule", "claims": []}]})
+    rich = json.dumps({"blocks": [{"block_id": "B1", "kind": "rule", "claims": []},
+                                  {"block_id": "B2", "kind": "procedure", "claims": []}]})
+    sft, _, _ = select(_prompts(_packet(with_judgment=False)),
+                       [dict(qid="q", k=0, text=plain, finish="stop"), dict(qid="q", k=1, text=rich, finish="stop")],
+                       FakeReader())
+    assert sft[0]["messages"][-1]["content"] == rich
+
+
+def test_law_applied_counts_only_where_the_judgment_applied_a_provision():
+    from tools.finetune.select_examples import rich_blocks
+    reply = json.dumps({"blocks": [{"kind": "law_applied"}]})
+    assert rich_blocks(reply, _packet(), "judgment_summary") == 1                    # the packet holds provisions
+    assert rich_blocks(reply, _packet(with_judgment=False), "legal_answer") == 0     # not an answer's block

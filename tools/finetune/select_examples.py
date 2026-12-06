@@ -28,6 +28,22 @@ from nizam.generation.packet import from_record  # noqa: E402
 from tools.finetune.grading import grade  # noqa: E402
 
 
+UNDER_SHOWN = {"legal_answer": ("conditional_application", "procedure"), "judgment_summary": ("law_applied",)}
+
+
+def rich_blocks(text: str | None, packet, task: str) -> int:
+    """how many of the task's under-represented block kinds a reply carries (D-304); a summary's law_applied counts
+    only where the packet holds a provision the judgment applied"""
+    try:
+        kinds = {b.get("kind") for b in json.loads(text or "{}").get("blocks") or ()}
+    except (ValueError, AttributeError):
+        return 0
+    want = UNDER_SHOWN.get(task, ())
+    if task == "judgment_summary" and not any(i.kind == "provision" for i in packet.items):
+        want = ()
+    return sum(k in kinds for k in want)
+
+
 LANGUAGE_GAP = 0.3       # D-235: a language pair needs the chosen reply to keep this much more of the law's terms
 
 
@@ -69,8 +85,13 @@ def select(prompts: dict, candidates: list[dict], reader, nli=None, t2_calibrati
         open_q = forms.get(qid) == "open"
         # D-233: among clean replies, the one that keeps the law's own terms (legal_terms.py), to a tenth, before
         # the count of verified claims and quotes: the tuned writer should speak the statute book's language
+        # D-304: rejection sampling keeps the blocks the base writer already gets right; among clean replies, prefer
+        # the one carrying the blocks it under-represents (a summary's law_applied where the judgment applied a
+        # provision; an answer's conditional_application and procedure), so the tuned writer does not learn to leave
+        # them out. Every reply in this choice is clean: the preference costs no quality
         good = sorted((x for x in scored if x[2]),
-                      key=lambda x: ((x[0].asks_facts if open_q else 0), round(x[0].term_retention, 1))
+                      key=lambda x: ((x[0].asks_facts if open_q else 0), rich_blocks(x[1].get("text"), packet, task),
+                                     round(x[0].term_retention, 1))
                       + x[0].score, reverse=True)
         bad = [x for x in scored if not x[2] and (x[1].get("text") or "").strip()]
         if not good:
