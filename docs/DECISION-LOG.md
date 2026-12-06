@@ -1172,6 +1172,26 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-288 · 2026-12-06 · The judgment-summary task, designed: its own schema, records for everything citable, one pass for 99.9% of judgments
+Area: L4 task, L5/L6/L7 path (D-279) · Status: proposed (docs/JUDGMENT-SUMMARY.md); built slice by slice
+- **Why now:** D-279's order. Precedent answers are measured (D-284–D-287), and their training answers (P3) are being
+  generated.
+- **Proposed:**
+  - Task `judgment_summary` with its own block kinds (case_facts, issues, arguments, holding, reasoning,
+    observations, law_applied, outcome) and its own schema and policy. The legal answer's schema and policy are
+    untouched, so statute and precedent prompts stay byte-identical.
+  - Packet: one released judgment's body paragraphs, as shown (D-131), plus the provisions it cites that resolve, as
+    read at the decision date.
+  - Rendered from records: court, bench, date, case number, parties as displayed; laws applied with their status now;
+    the recorded outcome; authority for a named forum; verified later history.
+  - Checks: T0 and T1 reused, plus a summary gate: facts and holding required, "held" only in holding, the laws
+    applied among the judgment's own citations, the outcome agreeing with the recorded disposition.
+- **Measured for it:** 64,203 of 64,273 released judgments (99.9%) are at most 150,000 characters of body text,
+  about 45k tokens, one pass in a 64k slot. The median is 4,257 characters; p99 58,433. The other 70, up to 1.67M
+  characters, are read section by section (S-6). Nothing is trimmed.
+- **Supreme Court:** summarised in service; never in a training set (ai-train=no).
+- **Recorded in:** docs/JUDGMENT-SUMMARY.md (slices S-1 to S-6).
+
 ### D-287 · 2026-12-06 · Correction to D-286: the "added details" are in the cited paragraphs; no faithfulness filter is needed
 Area: L4 precedent answers, P3 training data (D-286) · Status: decided (corrects D-286 point 3)
 - **What D-286 said:** some j2 facts claims added a detail their quote does not hold ("returned unpaid"; "the trial and
