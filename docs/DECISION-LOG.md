@@ -1172,6 +1172,21 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-298 · 2026-12-06 · The statute training candidates rebuilt on Qwen4: 20 chunks, 5,538 clean examples
+Area: fine-tuning data (D-273, D-274, D-278, D-281) · Status: done; the statute part of the single training set is generated
+- **What ran:** every statute training prompt of the full export (`finetune/full1q4`, 20 chunks, 6,389 prompts) with
+  2 replies each by Qwen4-35B-A3B Q4_K_M (thinking off), on Kaggle across all seven accounts (sched3, the queue
+  rule). No reply failed.
+- **Graded** (`select_examples.py`, the served checks; D-211, D-233, D-235):
+  - **12,778 candidates, 9,640 verified (75.4%).** Per chunk, 73.8–75.2%.
+  - **5,538 clean examples** (86.7% of prompts give one; per chunk 84.9–86.7%).
+  - **1,724 DPO pairs.**
+  - Qwen3.8-27B gave 77–84% clean on the chunks both ran (D-278). Qwen4 gives 85–87%.
+- **Still to come before assembly (D-281):** P3 (law + judgment, 498 prompts, graded with the judgment-claim rule,
+  D-292), the summary candidates (D-297), and the long-judgment sections (S-6). The training set is assembled once,
+  from all of them, with the quota rules (D-233), and SC text never enters it (ai-train=no).
+- **Recorded in:** this entry; /mnt/e/nizam-data/finetune/full1q4/graded/chunk-*/report.json.
+
 ### D-297 · 2026-12-06 · Summary training candidates: 362 non-Supreme-Court judgments, 3 replies each
 Area: fine-tuning data for the summary task (D-279, D-281, D-296) · Status: generating on Kaggle; graded with select_examples when it lands
 - **Decision (owner delegates to the recommended option):** the summary task's training candidates are generated now,
