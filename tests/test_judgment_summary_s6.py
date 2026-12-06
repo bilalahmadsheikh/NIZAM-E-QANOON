@@ -13,7 +13,7 @@ from nizam.generation import t1, t4
 from nizam.generation.contracts import Draft, GenerationRequest
 from nizam.generation.draft import propose
 from nizam.generation.packet import EvidencePacket, PacketItem
-from nizam.generation.prompt import SUMMARY_POLICY_VERSION, SUMMARY_SECTION, compile_prompt
+from nizam.generation.prompt import SUMMARY_POLICY_VERSION, SUMMARY_SECTION, SUMMARY_SECTION_VERSION, compile_prompt
 from nizam.generation.providers.fake import ScriptedProvider
 from nizam.generation.render import render
 
@@ -74,7 +74,7 @@ def _three_sections():
 def test_the_section_addendum_is_compiled_for_a_section_only():
     pr = compile_prompt(GenerationRequest(request_id="r", task="judgment_summary", packet=_section(2, 3, P)))
     assert SUMMARY_SECTION.strip()[:60] in pr.messages[0]["content"]
-    assert pr.policy_version == SUMMARY_POLICY_VERSION + "+section/1"
+    assert pr.policy_version == SUMMARY_POLICY_VERSION + "+" + SUMMARY_SECTION_VERSION
     whole = EvidencePacket(question="Summarise this judgment.", as_of=date(2024, 1, 1), territory=None,
                            jurisdictions=(), items=_section(1, 1, P).items, coverage=dict(paragraphs=3))
     pw = compile_prompt(GenerationRequest(request_id="r", task="judgment_summary", packet=whole))

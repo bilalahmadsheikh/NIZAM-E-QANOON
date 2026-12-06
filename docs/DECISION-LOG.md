@@ -1172,6 +1172,33 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-299 · 2026-12-06 · S-6 measured on section/1: no long judgment joined; the section addendum is revised (section/2)
+Area: L4 summary task, long judgments (D-295, D-296) · Status: section/2 built and re-running on Kaggle (account 6); its result is the next entry
+- **Measured (section/1, base Qwen4):** 26 long non-Supreme-Court judgments, 72 section prompts, all replied.
+  - **11 of 72 sections verified** (15%), against 49% for whole judgments (S-4).
+  - **0 of 26 judgments joined:** every judgment had at least one section refused at T0, and joining needs every
+    section (D-295).
+  - The T0 refusals:
+    - forbidden content 38: provision numbers, law titles with years, dates, and authority words ("persuasive",
+      "binding", "followed", "overruled", "controlling", 14);
+    - support invalid 23, of which **17 replies repeated claim ids**, restarting C1 in each block. That never
+      happened in the 63 whole-judgment replies.
+- **Why section prompts fail more:**
+  - Long judgments discuss many precedents. The policy's rule 5 forbids authority words for "this judgment", and the
+    writer applies them to the judgments the court discusses, which T0 refuses everywhere.
+  - The id restarts look like the long context losing the numbering.
+- **Change: section/2.** Two rules added to the section addendum only:
+  - number claims and blocks once through the whole reply;
+  - rule 5 covers every judgment the court discusses: say what the court did with it ("relied on", "distinguished",
+    "did not apply"), never the authority words.
+  The whole-judgment policy is unchanged (all 63 S-4 prompts recompile byte-identical). The summary training
+  candidates now generating (D-297) are whole-judgment prompts and stay valid. Statute prompts are byte-identical.
+- **Not changed:** every section must still verify before joining. The holding requirement alone would not stop a
+  joined summary from leaving out a section that decided the case. The base writer's per-section rate is what
+  fine-tuning raises. Section examples join the training set only from non-Supreme-Court judgments.
+- **Recorded in:** this entry; nizam/generation/prompt.py (SUMMARY_SECTION, `nizam.summary-policy/1+section/2`);
+  tests/test_judgment_summary_s6.py; /mnt/e/nizam-data/finetune/s6long/graded.json (section/1), s6long2 (section/2).
+
 ### D-298 · 2026-12-06 · The statute training candidates rebuilt on Qwen4: 20 chunks, 5,538 clean examples
 Area: fine-tuning data (D-273, D-274, D-278, D-281) · Status: done; the statute part of the single training set is generated
 - **What ran:** every statute training prompt of the full export (`finetune/full1q4`, 20 chunks, 6,389 prompts) with

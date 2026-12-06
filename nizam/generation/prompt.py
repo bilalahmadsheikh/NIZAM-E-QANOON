@@ -259,7 +259,10 @@ outside the quoted words; "held" only in holding claims. Rewrite any claim that 
 # S-6 (D-295): a judgment longer than one pass is read in sections, each summarised under this addendum, then joined
 # deterministically (nizam.domain.precedent.summary.combine). Compiled only for a section packet (coverage carries
 # `section` and `sections`), so a whole judgment's prompt is unchanged.
-SUMMARY_SECTION_VERSION = "section/1"
+SUMMARY_SECTION_VERSION = "section/2"
+# section/2 (D-299, S-6 measured on section/1: 11 of 72 sections verified): 17 replies restarted claim ids in each block
+# and 14 called a judgment the court discusses binding, followed, overruled or persuasive. Both rules are stated here,
+# for sections only, so the whole-judgment policy and the candidates generated under it are unchanged.
 SUMMARY_SECTION = """
 This judgment is too long to read at once, so you are given one section of it. FINDINGS gives `section` (this
 section's number) and `sections` (how many there are). The sections are read in order and their summaries joined.
@@ -268,6 +271,11 @@ section's number) and `sections` (how many there are). The sections are read in 
   court's decision. A section with neither has no such block: that is expected. The rule that a summary has a
   case_facts and a holding claim applies to the joined summary, not to one section.
 - A section summary has at least one claim.
+- Number the claims C1, C2, C3 ... once through the whole reply, and the blocks B1, B2 ... the same way. Never start
+  again at C1 in a new block: a repeated id refuses the reply.
+- Rule 5 covers every judgment the court discusses, not only this one. Write what the court did with it ("the court
+  relied on an earlier judgment", "the court distinguished it", "the court did not apply it"); never the words
+  binding, persuasive, followed, overruled, controlling or good law.
 """
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
