@@ -1515,6 +1515,108 @@
         }
       }
     },
+    "/v1/precedent/judgments/{judgment_id}/summary": {
+      "get": {
+        "summary": "Judgment Summary",
+        "operationId": "judgment_summary_v1_precedent_judgments__judgment_id__summary_get",
+        "parameters": [
+          {
+            "name": "judgment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Judgment Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          },
+          {
+            "name": "forum",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "",
+                "FCC",
+                "SC",
+                "FSC",
+                "LHC",
+                "SHC",
+                "PHC",
+                "BHC",
+                "IHC",
+                "AJKSC",
+                "AJKHC",
+                "GBSAC",
+                "GBCC"
+              ],
+              "type": "string",
+              "default": "",
+              "title": "Forum"
+            }
+          },
+          {
+            "name": "forum_territory",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "",
+                "punjab",
+                "sindh",
+                "kp",
+                "balochistan",
+                "ict",
+                "ajk",
+                "gb"
+              ],
+              "type": "string",
+              "default": "",
+              "title": "Forum Territory"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/law/provisions/{provision_id}/judgments": {
       "get": {
         "summary": "Provision Judgments",
@@ -5438,6 +5540,665 @@
         ],
         "title": "SubjectUnit",
         "description": "A unit whose heading or marginal note matched the subject; its label and heading come from the record."
+      },
+      "SummaryAuthority": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "subject_to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Subject To"
+          },
+          "source_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Quote"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "basis",
+          "subject_to",
+          "source_quote",
+          "reason"
+        ],
+        "title": "SummaryAuthority"
+      },
+      "SummaryBlock": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryClaim"
+            },
+            "type": "array",
+            "title": "Claims"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "claims"
+        ],
+        "title": "SummaryBlock"
+      },
+      "SummaryCaseDecided": {
+        "properties": {
+          "case_key": {
+            "type": "string",
+            "title": "Case Key"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "case_type_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Type Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_key",
+          "role",
+          "case_type_name"
+        ],
+        "title": "SummaryCaseDecided"
+      },
+      "SummaryCitation": {
+        "properties": {
+          "handle": {
+            "type": "string",
+            "title": "Handle"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "judgment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Judgment Id"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "handle",
+          "kind",
+          "label",
+          "key",
+          "judgment_id",
+          "unit_id",
+          "source_url",
+          "pages"
+        ],
+        "title": "SummaryCitation"
+      },
+      "SummaryClaim": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryQuote"
+            },
+            "type": "array",
+            "title": "Quotes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim_id",
+          "text",
+          "citations",
+          "quotes"
+        ],
+        "title": "SummaryClaim"
+      },
+      "SummaryLaw": {
+        "properties": {
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "mentions": {
+            "type": "integer",
+            "title": "Mentions"
+          },
+          "status_now": {
+            "type": "string",
+            "title": "Status Now"
+          },
+          "provision_id": {
+            "type": "string",
+            "title": "Provision Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citation",
+          "title",
+          "year",
+          "mentions",
+          "status_now",
+          "provision_id"
+        ],
+        "title": "SummaryLaw"
+      },
+      "SummaryOut": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "incomplete",
+              "failure",
+              "pending",
+              "not_summarised",
+              "refused"
+            ],
+            "title": "State"
+          },
+          "pipeline_key": {
+            "type": "string",
+            "title": "Pipeline Key"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryBlock"
+            },
+            "type": "array",
+            "title": "Blocks"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "pipeline_key",
+          "blocks",
+          "citations",
+          "reasons",
+          "refusal",
+          "generated_at"
+        ],
+        "title": "SummaryOut"
+      },
+      "SummaryOutcome": {
+        "properties": {
+          "disposition": {
+            "type": "string",
+            "title": "Disposition"
+          },
+          "printed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "disposition",
+          "printed",
+          "basis"
+        ],
+        "title": "SummaryOutcome"
+      },
+      "SummaryPage": {
+        "properties": {
+          "judgment_id": {
+            "type": "string",
+            "title": "Judgment Id"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "records": {
+            "$ref": "#/components/schemas/SummaryRecordsOut"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SummaryOut"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "judgment_id",
+          "as_of",
+          "records",
+          "summary",
+          "disclaimer",
+          "note"
+        ],
+        "title": "SummaryPage"
+      },
+      "SummaryQuote": {
+        "properties": {
+          "handle": {
+            "type": "string",
+            "title": "Handle"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "handle",
+          "text"
+        ],
+        "title": "SummaryQuote"
+      },
+      "SummaryRecordsOut": {
+        "properties": {
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "court": {
+            "type": "string",
+            "title": "Court"
+          },
+          "court_code": {
+            "type": "string",
+            "title": "Court Code"
+          },
+          "seat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat"
+          },
+          "case_no_printed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case No Printed"
+          },
+          "cases_decided": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryCaseDecided"
+            },
+            "type": "array",
+            "title": "Cases Decided"
+          },
+          "decided_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided On"
+          },
+          "undated": {
+            "type": "boolean",
+            "title": "Undated"
+          },
+          "decided_no_later_than": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided No Later Than"
+          },
+          "decided_not_before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided Not Before"
+          },
+          "undated_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undated Reason"
+          },
+          "bench": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Bench"
+          },
+          "bench_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bench Size"
+          },
+          "parties_display": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parties Display"
+          },
+          "privacy": {
+            "$ref": "#/components/schemas/JudgmentPrivacy"
+          },
+          "neutral_citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neutral Citation"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "laws_applied": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryLaw"
+            },
+            "type": "array",
+            "title": "Laws Applied"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "authority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryAuthority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "later_history": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "type": "array",
+            "title": "Later History"
+          },
+          "adverse_verified": {
+            "type": "integer",
+            "title": "Adverse Verified"
+          },
+          "adverse_awaiting_review": {
+            "type": "integer",
+            "title": "Adverse Awaiting Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citation",
+          "court",
+          "court_code",
+          "seat",
+          "case_no_printed",
+          "cases_decided",
+          "decided_on",
+          "undated",
+          "decided_no_later_than",
+          "decided_not_before",
+          "undated_reason",
+          "bench",
+          "bench_size",
+          "parties_display",
+          "privacy",
+          "neutral_citation",
+          "source_url",
+          "laws_applied",
+          "outcome",
+          "authority",
+          "later_history",
+          "adverse_verified",
+          "adverse_awaiting_review"
+        ],
+        "title": "SummaryRecordsOut"
       },
       "UnitNode": {
         "properties": {

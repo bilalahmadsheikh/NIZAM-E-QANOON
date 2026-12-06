@@ -1144,3 +1144,207 @@ class PrecedentSearchPage {
     coverage_note: json['coverage_note'] as String,
   );
 }
+
+class SummaryLaw {
+  final String citation;
+  final String? title;
+  final int? year;
+  final int mentions;
+  final String status_now;
+  final String provision_id;
+  const SummaryLaw({required this.citation, required this.title, required this.year, required this.mentions, required this.status_now, required this.provision_id});
+  factory SummaryLaw.fromJson(Map<String, dynamic> json) => SummaryLaw(
+    citation: json['citation'] as String,
+    title: json['title'] == null ? null : json['title'] as String,
+    year: json['year'] == null ? null : json['year'] as int,
+    mentions: json['mentions'] as int,
+    status_now: json['status_now'] as String,
+    provision_id: json['provision_id'] as String,
+  );
+}
+
+class SummaryOutcome {
+  final String disposition;
+  final String? printed;
+  final String basis;
+  const SummaryOutcome({required this.disposition, required this.printed, required this.basis});
+  factory SummaryOutcome.fromJson(Map<String, dynamic> json) => SummaryOutcome(
+    disposition: json['disposition'] as String,
+    printed: json['printed'] == null ? null : json['printed'] as String,
+    basis: json['basis'] as String,
+  );
+}
+
+class SummaryAuthority {
+  final String status;
+  final String? basis;
+  final List<String> subject_to;
+  final String? source_quote;
+  final String? reason;
+  const SummaryAuthority({required this.status, required this.basis, required this.subject_to, required this.source_quote, required this.reason});
+  factory SummaryAuthority.fromJson(Map<String, dynamic> json) => SummaryAuthority(
+    status: json['status'] as String,
+    basis: json['basis'] == null ? null : json['basis'] as String,
+    subject_to: (json['subject_to'] as List).map((v) => v as String).toList(),
+    source_quote: json['source_quote'] == null ? null : json['source_quote'] as String,
+    reason: json['reason'] == null ? null : json['reason'] as String,
+  );
+}
+
+class SummaryCaseDecided {
+  final String case_key;
+  final String? role;
+  final String? case_type_name;
+  const SummaryCaseDecided({required this.case_key, required this.role, required this.case_type_name});
+  factory SummaryCaseDecided.fromJson(Map<String, dynamic> json) => SummaryCaseDecided(
+    case_key: json['case_key'] as String,
+    role: json['role'] == null ? null : json['role'] as String,
+    case_type_name: json['case_type_name'] == null ? null : json['case_type_name'] as String,
+  );
+}
+
+class SummaryRecordsOut {
+  final String citation;
+  final String court;
+  final String court_code;
+  final String? seat;
+  final String? case_no_printed;
+  final List<SummaryCaseDecided> cases_decided;
+  final String? decided_on;
+  final bool undated;
+  final String? decided_no_later_than;
+  final String? decided_not_before;
+  final String? undated_reason;
+  final List<String> bench;
+  final int? bench_size;
+  final String? parties_display;
+  final JudgmentPrivacy privacy;
+  final String? neutral_citation;
+  final String? source_url;
+  final List<SummaryLaw> laws_applied;
+  final SummaryOutcome? outcome;
+  final SummaryAuthority? authority;
+  final List<HistoryItem> later_history;
+  final int adverse_verified;
+  final int adverse_awaiting_review;
+  const SummaryRecordsOut({required this.citation, required this.court, required this.court_code, required this.seat, required this.case_no_printed, required this.cases_decided, required this.decided_on, required this.undated, required this.decided_no_later_than, required this.decided_not_before, required this.undated_reason, required this.bench, required this.bench_size, required this.parties_display, required this.privacy, required this.neutral_citation, required this.source_url, required this.laws_applied, required this.outcome, required this.authority, required this.later_history, required this.adverse_verified, required this.adverse_awaiting_review});
+  factory SummaryRecordsOut.fromJson(Map<String, dynamic> json) => SummaryRecordsOut(
+    citation: json['citation'] as String,
+    court: json['court'] as String,
+    court_code: json['court_code'] as String,
+    seat: json['seat'] == null ? null : json['seat'] as String,
+    case_no_printed: json['case_no_printed'] == null ? null : json['case_no_printed'] as String,
+    cases_decided: (json['cases_decided'] as List).map((v) => SummaryCaseDecided.fromJson(v as Map<String, dynamic>)).toList(),
+    decided_on: json['decided_on'] == null ? null : json['decided_on'] as String,
+    undated: json['undated'] as bool,
+    decided_no_later_than: json['decided_no_later_than'] == null ? null : json['decided_no_later_than'] as String,
+    decided_not_before: json['decided_not_before'] == null ? null : json['decided_not_before'] as String,
+    undated_reason: json['undated_reason'] == null ? null : json['undated_reason'] as String,
+    bench: (json['bench'] as List).map((v) => v as String).toList(),
+    bench_size: json['bench_size'] == null ? null : json['bench_size'] as int,
+    parties_display: json['parties_display'] == null ? null : json['parties_display'] as String,
+    privacy: JudgmentPrivacy.fromJson(json['privacy'] as Map<String, dynamic>),
+    neutral_citation: json['neutral_citation'] == null ? null : json['neutral_citation'] as String,
+    source_url: json['source_url'] == null ? null : json['source_url'] as String,
+    laws_applied: (json['laws_applied'] as List).map((v) => SummaryLaw.fromJson(v as Map<String, dynamic>)).toList(),
+    outcome: json['outcome'] == null ? null : SummaryOutcome.fromJson(json['outcome'] as Map<String, dynamic>),
+    authority: json['authority'] == null ? null : SummaryAuthority.fromJson(json['authority'] as Map<String, dynamic>),
+    later_history: (json['later_history'] as List).map((v) => HistoryItem.fromJson(v as Map<String, dynamic>)).toList(),
+    adverse_verified: json['adverse_verified'] as int,
+    adverse_awaiting_review: json['adverse_awaiting_review'] as int,
+  );
+}
+
+class SummaryQuote {
+  final String handle;
+  final String text;
+  const SummaryQuote({required this.handle, required this.text});
+  factory SummaryQuote.fromJson(Map<String, dynamic> json) => SummaryQuote(
+    handle: json['handle'] as String,
+    text: json['text'] as String,
+  );
+}
+
+class SummaryClaim {
+  final String claim_id;
+  final String text;
+  final List<String> citations;
+  final List<SummaryQuote> quotes;
+  const SummaryClaim({required this.claim_id, required this.text, required this.citations, required this.quotes});
+  factory SummaryClaim.fromJson(Map<String, dynamic> json) => SummaryClaim(
+    claim_id: json['claim_id'] as String,
+    text: json['text'] as String,
+    citations: (json['citations'] as List).map((v) => v as String).toList(),
+    quotes: (json['quotes'] as List).map((v) => SummaryQuote.fromJson(v as Map<String, dynamic>)).toList(),
+  );
+}
+
+class SummaryBlock {
+  final String kind;
+  final List<SummaryClaim> claims;
+  const SummaryBlock({required this.kind, required this.claims});
+  factory SummaryBlock.fromJson(Map<String, dynamic> json) => SummaryBlock(
+    kind: json['kind'] as String,
+    claims: (json['claims'] as List).map((v) => SummaryClaim.fromJson(v as Map<String, dynamic>)).toList(),
+  );
+}
+
+class SummaryCitation {
+  final String handle;
+  final String kind;
+  final String label;
+  final String key;
+  final String? judgment_id;
+  final String? unit_id;
+  final String? source_url;
+  final List<int>? pages;
+  const SummaryCitation({required this.handle, required this.kind, required this.label, required this.key, required this.judgment_id, required this.unit_id, required this.source_url, required this.pages});
+  factory SummaryCitation.fromJson(Map<String, dynamic> json) => SummaryCitation(
+    handle: json['handle'] as String,
+    kind: json['kind'] as String,
+    label: json['label'] as String,
+    key: json['key'] as String,
+    judgment_id: json['judgment_id'] == null ? null : json['judgment_id'] as String,
+    unit_id: json['unit_id'] == null ? null : json['unit_id'] as String,
+    source_url: json['source_url'] == null ? null : json['source_url'] as String,
+    pages: json['pages'] == null ? null : (json['pages'] as List).map((v) => v as int).toList(),
+  );
+}
+
+class SummaryOut {
+  final String state;
+  final String pipeline_key;
+  final List<SummaryBlock> blocks;
+  final List<SummaryCitation> citations;
+  final List<String> reasons;
+  final String? refusal;
+  final String? generated_at;
+  const SummaryOut({required this.state, required this.pipeline_key, required this.blocks, required this.citations, required this.reasons, required this.refusal, required this.generated_at});
+  factory SummaryOut.fromJson(Map<String, dynamic> json) => SummaryOut(
+    state: json['state'] as String,
+    pipeline_key: json['pipeline_key'] as String,
+    blocks: (json['blocks'] as List).map((v) => SummaryBlock.fromJson(v as Map<String, dynamic>)).toList(),
+    citations: (json['citations'] as List).map((v) => SummaryCitation.fromJson(v as Map<String, dynamic>)).toList(),
+    reasons: (json['reasons'] as List).map((v) => v as String).toList(),
+    refusal: json['refusal'] == null ? null : json['refusal'] as String,
+    generated_at: json['generated_at'] == null ? null : json['generated_at'] as String,
+  );
+}
+
+class SummaryPage {
+  final String judgment_id;
+  final String as_of;
+  final SummaryRecordsOut records;
+  final SummaryOut summary;
+  final String disclaimer;
+  final String note;
+  const SummaryPage({required this.judgment_id, required this.as_of, required this.records, required this.summary, required this.disclaimer, required this.note});
+  factory SummaryPage.fromJson(Map<String, dynamic> json) => SummaryPage(
+    judgment_id: json['judgment_id'] as String,
+    as_of: json['as_of'] as String,
+    records: SummaryRecordsOut.fromJson(json['records'] as Map<String, dynamic>),
+    summary: SummaryOut.fromJson(json['summary'] as Map<String, dynamic>),
+    disclaimer: json['disclaimer'] as String,
+    note: json['note'] as String,
+  );
+}

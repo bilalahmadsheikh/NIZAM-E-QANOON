@@ -69,6 +69,36 @@ A judgment decided after `as_of` is refused (INV-5). The packet (S-1) now takes 
 text and its own `as_of` stay at the decision date, and only each provision's `status_now` is read at the asked day.
 S-1 read the status at the decision date too, which marked a law repealed since as unchanged.
 
+### 3b. Stored once, read by everyone (S-5, as built, D-293)
+
+A summary takes no user input: its inputs are a released judgment and the pipeline. So it is made once per judgment
+text and pipeline, verified, stored, and served to every reader, like the precomputed explainers of docs/05. Reading
+never generates.
+
+- **Storage** (0153, 0154): `judgment_summary` is append-only. Each row names its INV-3 run (`generation_run`), its
+  pipeline key (summary policy, schema, writer, checks) and two digests. `packet_digest` is the exact packet, for the
+  record. `source_digest` covers the paragraphs' texts and the provisions' versions, and is what a reader looks up by,
+  because `status_now` changes with the day asked and the writer never reads it.
+- **Jobs** (0153, docs/07 §11): `job`, with its columns as docs/07 specifies. Work is leased with `FOR UPDATE SKIP
+  LOCKED`; an expired lease returns the job to the queue. A provider fault is retried with backoff within
+  `max_attempts`. A quality outcome (T0 refusal, truncation, an incomplete summary) is stored as it is, never retried.
+  A refusal before the writer (too long, no text) closes the job as failed.
+- **Worker** `python -m nizam.workers.summary_jobs`:
+  - `enqueue` (by judgment or court);
+  - `run` (the pinned writer at `NIZAM_WRITER_URL`);
+  - `import` (a Kaggle run's replies, replayed through the same `generate()`). A reply is imported only if the
+    judgment's source digest and the compiled prompt are unchanged since.
+- **Who enqueues:** an operator. The anonymous container binds no durable writer (docs/11), and identity does not exist
+  yet, so no reader's request writes. A signed-in request path comes with L6 identity.
+- **Route** `GET /v1/precedent/judgments/{id}/summary?as_of=&forum=&forum_territory=` returns `SummaryPage`:
+  - the records, live as at `as_of` (§3a);
+  - the summary's state: `verified` (the blocks, each claim's exact quotes, the records' citations), `incomplete`
+    (reasons only, no blocks), `failure` (its code only), `pending`, `not_summarised` or `refused`;
+  - the disclaimer and a note.
+  The Dart models are regenerated (`tools/generate_library_contract.py`).
+- **Records only:** the recorded disposition reaches the outcome check but never the writer. `prompt.RECORDS_ONLY`
+  keeps it out of FINDINGS, so the writer finds the outcome in the judgment's own words.
+
 ## 4. Rules carried over
 
 - Supreme Court judgments may be summarised in service. Their text and their summaries never enter a training set (ai-train=no, D-144).
@@ -82,6 +112,6 @@ S-1 read the status at the decision date too, which marked a law repealed since 
 | S-2 | checks: T0/T1 reused, the summary gate | tests including the failures each check exists to stop |
 | S-3 | the renderer's header and records (court, case, date, parties, laws applied with status now, outcome, authority, later history) | tests against the database. **Built (D-291):** `summary_records()` in `nizam/domain/precedent/summary.py` |
 | S-4 | Qwen4 on a dev sample of non-Supreme-Court judgments (Kaggle), graded, read by the author | verified share; claims read faithful |
-| S-5 | the API route and the app view | contract tests; the screen |
+| S-5 | the API route and the app view | contract tests; the screen. **Storage, worker and route built (D-293):** §3b |
 | S-6 | judgments over one pass: section by section, then combined | the 70 long ones |
 | then | training summaries (no Supreme Court) into the single fine-tune (D-279, D-281) | the final assembly's mix |

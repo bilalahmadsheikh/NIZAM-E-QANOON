@@ -1172,6 +1172,58 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-293 · 2026-12-06 · Judgment summaries S-5: stored once and read by everyone; job queue, worker, route; the disposition kept from the writer (corrects D-291)
+Area: L2 storage, L5 worker, L6 route for judgment summaries (docs/07 §11; D-288–D-292) · Status: storage, worker and route built; the app view (S-5d) next; S-4 re-run on Kaggle
+- **Decision (docs/07 does not settle it):** a judgment summary takes no user input, since its inputs are a released
+  judgment and the pipeline. So it is generated once per judgment text and pipeline, verified, stored and served to
+  every reader, like docs/05's precomputed explainers. What changes with the day it is read (each law's status now,
+  later history, authority) is never stored; the reader computes it live (D-291). Reading never generates: the
+  anonymous container binds no durable writer (docs/11), and with no identity yet, an operator enqueues summaries.
+  A signed-in request path waits for L6 identity.
+- **Built:**
+  - **0153** `job`: docs/07 §11's columns. Work is leased with `FOR UPDATE SKIP LOCKED`, one open job per input digest
+    (idempotent enqueue), RLS forced with no policy as in 0151. Also `judgment_summary`: append-only, each row naming
+    its INV-3 run, the pipeline key, its outcome (verified blocks with the records' citations, or incomplete with
+    reasons, or failure with a code).
+  - **0154** `source_digest`: a summary is found by what the writer read (paragraph texts, provision versions), not by
+    the packet digest, which includes `status_now` as at the day built. Without it, a law repealed later would have
+    hidden every summary citing it.
+  - `nizam/storage/summary_store.py` (SQL), `nizam/workers/summary_jobs.py`:
+    - `enqueue`; `run` against the pinned writer;
+    - `import` of a Kaggle run through the same `generate()`, only when the source digest and the compiled prompt are
+      unchanged (INV-3: the record holds the prompt the model read).
+    - A provider fault is retried with backoff within `max_attempts`, then the job is dead. A quality outcome is
+      stored as it is, with no retry (docs/07 §11). A refusal before the writer closes the job as failed.
+    - The model call holds no transaction (docs/07 §6).
+  - `generate_recorded()` returns the run id beside the outcome; `generate()` is unchanged. A summary run records the
+    summary's own policy and schema in its pipeline (it recorded the answer's before), and its reply may run to 8,000
+    tokens.
+  - `summary_view()` and `GET /v1/precedent/judgments/{id}/summary` (`SummaryPage`): the live records, plus the
+    summary's state (verified / incomplete / failure / pending / not_summarised / refused). An incomplete summary shows
+    no blocks; a failure shows only its code. The Dart models are regenerated.
+- **Correction to D-291:** D-291 said the recorded disposition in `packet.coverage` "is not compiled into the prompt".
+  It was: the coverage reaches the writer in FINDINGS. The outcome check would then have compared the parser's reading
+  with itself, and a wrong reading would have been copied. `prompt.RECORDS_ONLY` now keeps `disposition` out of the
+  model's view. Statute prompts have no such key and stay byte-identical (`022ba933…`).
+  - The S-4 run started at 11:49 on account 6 was built with the disposition visible. I stopped it, deleted the
+    kernel, and kept its inputs as `finetune/s4dev-withdrawn-disposition-shown`.
+  - The same 63 judgments were rebuilt (0 of 63 prompts now show a disposition) and re-pushed; the run started at
+    12:01.
+- **Tests:** `tests/test_judgment_summary_s5.py` (11), every database test in one rolled-back transaction:
+  - the disposition never reaches the writer;
+  - a job runs once, stored with its run and its own policy, append-only;
+  - provider faults retried, then dead, nothing stored;
+  - a quality failure stored and not retried;
+  - another pipeline's job is not run;
+  - an expired lease is re-leased and the dead worker cannot complete it;
+  - the route: records with no summary; a verified summary with the records' citations and quotes that are the
+    judgment's exact words; found on any day; authority for a forum; 404 before the decision; reading writes nothing.
+  Every generation, summary, API and fine-tuning suite passes. Chunk 00's statute prompts are byte-identical.
+- **Recorded in:** this entry; docs/JUDGMENT-SUMMARY.md §3b; infra/postgres/migrations/0153–0154;
+  nizam/storage/summary_store.py, nizam/workers/summary_jobs.py, nizam/domain/precedent/summary.py,
+  nizam/generation/{generate,prompt}.py, nizam/api/precedent.py, openapi/library-preview.json,
+  apps/mobile/lib/contracts/library_models.g.dart, tools/generate_library_contract.py.
+
 ### D-292 · 2026-12-06 · Judgment summaries S-4 tooling; a law + judgment example must keep a judgment claim
 Area: L4 evaluation and fine-tuning data (D-279, D-281, D-286, D-288) · Status: built; S-4's run on Kaggle in progress (its result is the next entry)
 - **S-4 tool** `tools/kaggle/summary_e2e.py`:

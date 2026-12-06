@@ -289,11 +289,17 @@ def model_facts(facts: tuple) -> str:
     return "; ".join(f"{k}: {clean(str(v))}" for k, v in facts if k in MODEL_FACTS)
 
 
+# D-293: coverage keys a check reads that the model must not. A summary's recorded disposition (the parser's reading,
+# D-291) is what T1_OUTCOME compares the writer's outcome claim against; shown to the writer, the check would compare
+# the reading with itself, and a wrong reading would be copied. The writer finds the outcome in the judgment's words.
+RECORDS_ONLY = frozenset({"disposition"})
+
+
 def _model_coverage(coverage: dict | None) -> dict:
     """the coverage findings the model reads. D-216: wall-clock timings (assembly_ms, timings_ms) say nothing about
     the law and differ on every run of the same evidence, so they reach neither the prompt nor its delimiter"""
     out = {k: v for k, v in (coverage or {}).items()
-           if isinstance(v, (str, int, float, bool, list)) and not k.endswith("_ms")}
+           if isinstance(v, (str, int, float, bool, list)) and not k.endswith("_ms") and k not in RECORDS_ONLY}
     # D-233 (C9 step 4): `omitted` and `continued_definitions` list provision ids the model cannot cite or use (the
     # median FINDINGS was 1,197 characters, most of it these ids; p90 3,099). What the model can use is how much was
     # left out and why ("2 governing units for budget" is a coverage_limit to state), so it reads counts; the packet

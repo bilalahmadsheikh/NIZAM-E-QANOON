@@ -6,6 +6,8 @@
     GET /v1/precedent/judgments/{judgment_id}?as_of=
     GET /v1/precedent/judgments/{judgment_id}/cited-by?as_of=&limit=   later judgments citing its case (D-150)
     GET /v1/precedent/judgments/{judgment_id}/history?as_of=          what the courts above did with it (D-159)
+    GET /v1/precedent/judgments/{judgment_id}/summary?as_of=&forum=&forum_territory=   its stored, verified summary
+                                                                      and its records (D-293)
     GET /v1/precedent/cases/{court}/{case_type}/{number}/{year}?as_of=   one case and every decision in it (D-125)
     GET /v1/law/provisions/{provision_id}/judgments?as_of=&order=&limit=&offset=   'decisions citing this section'
     GET /v1/law/instruments/{instrument_id}/judgments?as_of=&order=&limit=&offset= 'decisions citing this law'
@@ -23,7 +25,7 @@ from __future__ import annotations
 
 import base64
 import json
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -264,6 +266,108 @@ class HistoryPage(BaseModel):
     coverage_note: str
 
 
+class SummaryLaw(BaseModel):
+    citation: str
+    title: str | None
+    year: int | None
+    mentions: int
+    status_now: str                      # same_text | amended_since | not_operative | text_at_decision_not_held
+    provision_id: str
+
+
+class SummaryOutcome(BaseModel):
+    disposition: str                     # the recorded disposition, as read from the order's last paragraphs
+    printed: str | None                  # the court's own sentence it was read from
+    basis: str
+
+
+class SummaryAuthority(BaseModel):
+    status: str                          # binding | not_binding | not_recorded, for the forum asked (A24)
+    basis: str | None
+    subject_to: list[str]
+    source_quote: str | None
+    reason: str | None
+
+
+class SummaryCaseDecided(BaseModel):
+    case_key: str
+    role: str | None
+    case_type_name: str | None
+
+
+class SummaryRecordsOut(BaseModel):
+    citation: str
+    court: str
+    court_code: str
+    seat: str | None
+    case_no_printed: str | None
+    cases_decided: list[SummaryCaseDecided]
+    decided_on: date | None
+    undated: bool
+    decided_no_later_than: date | None
+    decided_not_before: date | None
+    undated_reason: str | None
+    bench: list[str]
+    bench_size: int | None
+    parties_display: str | None
+    privacy: JudgmentPrivacy
+    neutral_citation: str | None
+    source_url: str | None
+    laws_applied: list[SummaryLaw]
+    outcome: SummaryOutcome | None
+    authority: SummaryAuthority | None
+    later_history: list[HistoryItem]
+    adverse_verified: int                # lawyer-verified overruling or reversal (D-160): shown as fact
+    adverse_awaiting_review: int         # machine readings, never shown as fact
+
+
+class SummaryQuote(BaseModel):
+    handle: str
+    text: str                            # the judgment's or the law's own words, exactly (rendered from records)
+
+
+class SummaryClaim(BaseModel):
+    claim_id: str
+    text: str
+    citations: list[str]                 # handles into `citations`
+    quotes: list[SummaryQuote]
+
+
+class SummaryBlock(BaseModel):
+    kind: str                            # case_facts | issues | arguments | holding | reasoning | observations | ...
+    claims: list[SummaryClaim]
+
+
+class SummaryCitation(BaseModel):
+    handle: str
+    kind: str                            # judgment_paragraph | provision
+    label: str                           # the record's own citation (INV-1)
+    key: str
+    judgment_id: str | None
+    unit_id: str | None
+    source_url: str | None
+    pages: list[int] | None
+
+
+class SummaryOut(BaseModel):
+    state: Literal['verified', 'incomplete', 'failure', 'pending', 'not_summarised', 'refused']
+    pipeline_key: str
+    blocks: list[SummaryBlock]
+    citations: list[SummaryCitation]
+    reasons: list[str]
+    refusal: str | None
+    generated_at: datetime | None
+
+
+class SummaryPage(BaseModel):
+    judgment_id: str
+    as_of: date
+    records: SummaryRecordsOut
+    summary: SummaryOut
+    disclaimer: str
+    note: str
+
+
 class PrecedentHitOut(BaseModel):
     judgment_id: str
     paragraph_id: str
@@ -380,6 +484,60 @@ def judgment_page(out: dict, day: date) -> JudgmentPage:
                                             for c in out["privacy"]["categories"]]))
 
 
+def _history_item(h: dict) -> HistoryItem:
+    return HistoryItem(source=h["source"], judgment_id=str(h["judgment_id"]) if h.get("judgment_id") else None,
+                       court=h["court"], relation=h.get("relation"), outcome=h.get("outcome"),
+                       outcome_withheld=bool(h.get("outcome_withheld")), outcome_printed=h.get("outcome_printed"),
+                       decided_on=h.get("decided_on"), citation=h.get("citation"),
+                       upper_file_url=h.get("upper_file_url"))
+
+
+SUMMARY_NOTE = ('A summary of the judgment in its own words: every statement quotes the judgment, and the court, '
+                'parties, date, laws and outcome above are from the records, not from the summary. Legal information, '
+                'not advice: read the judgment before relying on it.')
+
+
+def summary_page(judgment_id, day: date, view: dict) -> SummaryPage:
+    r, s = view["records"], view["summary"]
+    a = r.authority
+    d = r.dates
+    records = SummaryRecordsOut(
+        citation=r.citation, court=r.court, court_code=r.court_code, seat=r.seat, case_no_printed=r.case_no_printed,
+        cases_decided=[SummaryCaseDecided(**c) for c in r.cases_decided],
+        decided_on=d.get("decided_on"), undated=bool(d.get("undated")),
+        decided_no_later_than=d.get("decided_no_later_than"), decided_not_before=d.get("decided_not_before"),
+        undated_reason=d.get("undated_reason"), bench=list(r.bench), bench_size=r.bench_size,
+        parties_display=r.parties_display,
+        privacy=JudgmentPrivacy(names_withheld=bool(r.privacy["names_withheld"]),
+                                categories=[PrivacyCategory(code=c["code"], name=c.get("name"),
+                                                            basis_kind=c.get("basis_kind"), basis=c.get("basis"))
+                                            for c in r.privacy["categories"]]),
+        neutral_citation=r.neutral_citation, source_url=r.source_url,
+        laws_applied=[SummaryLaw(**x) for x in r.laws_applied],
+        outcome=SummaryOutcome(**r.outcome) if r.outcome else None,
+        authority=(SummaryAuthority(status=a["status"], basis=a.get("basis"), subject_to=list(a.get("subject_to") or []),
+                                    source_quote=a.get("source_quote"), reason=a.get("reason")) if a else None),
+        later_history=[_history_item(h) for h in r.later_history],
+        adverse_verified=len(r.adverse.get("verified") or ()),
+        adverse_awaiting_review=len(r.adverse.get("awaiting_review") or ()))
+    cites = s.get("citations") or {}
+    summary = SummaryOut(
+        state=s["state"], pipeline_key=s["pipeline_key"],
+        blocks=[SummaryBlock(kind=b["kind"], claims=[
+            SummaryClaim(claim_id=c["claim_id"], text=c["text"], citations=list(c["citations"]),
+                         quotes=[SummaryQuote(handle=q["handle"], text=q["text"]) for q in c.get("quotes") or ()])
+            for c in b["claims"]]) for b in s.get("blocks") or ()],
+        citations=[SummaryCitation(handle=h, kind=c["kind"], label=c["label"], key=str(c["key"]),
+                                   judgment_id=str(c["judgment_id"]) if c.get("judgment_id") else None,
+                                   unit_id=str(c["unit_id"]) if c.get("unit_id") else None,
+                                   source_url=c.get("source_url"), pages=list(c["pages"]) if c.get("pages") else None)
+                   for h, c in sorted(cites.items(), key=lambda kv: int(kv[0][1:]))],
+        reasons=[str(x) for x in s.get("reasons") or ()], refusal=s.get("refusal"), generated_at=s.get("generated_at"))
+    from nizam.generation.t4 import DISCLAIMER
+    return SummaryPage(judgment_id=str(judgment_id), as_of=day, records=records, summary=summary,
+                       disclaimer=DISCLAIMER, note=SUMMARY_NOTE)
+
+
 def _cursor_out(key: tuple | None) -> str | None:
     if key is None:
         return None
@@ -489,14 +647,21 @@ def register(app, repo, resolved) -> None:
         # what the courts above did with this judgment's case, in their own words (D-159). Only appeals the corpus
         # holds are known, so an empty list says 'none held'; a machine-read reversal is withheld until verified
         day = resolved(as_of)
-        items = [HistoryItem(source=h["source"], judgment_id=str(h["judgment_id"]) if h.get("judgment_id") else None,
-                             court=h["court"], relation=h.get("relation"), outcome=h.get("outcome"),
-                             outcome_withheld=bool(h.get("outcome_withheld")), outcome_printed=h.get("outcome_printed"),
-                             decided_on=h.get("decided_on"), citation=h.get("citation"),
-                             upper_file_url=h.get("upper_file_url"))
-                 for h in repo.later_history(judgment_id, day)]
+        items = [_history_item(h) for h in repo.later_history(judgment_id, day)]
         return HistoryPage(judgment_id=str(judgment_id), as_of=day, items=items,
                            coverage_note=coverage_note(repo.courts()))
+
+    @app.get('/v1/precedent/judgments/{judgment_id}/summary', response_model=SummaryPage)
+    def judgment_summary(judgment_id: UUID, as_of: date | None = None, forum: COURTS = '',
+                         forum_territory: TERRITORIES = ''):
+        # a precomputed, verified summary and the records around it (D-293). Reading never generates: summaries are
+        # made once per judgment text and pipeline by the job worker, so this route writes nothing (docs/11)
+        from nizam.domain.precedent.summary import SummaryRefusal, summary_view
+        day = resolved(as_of)
+        view = summary_view(str(judgment_id), as_of=day, forum=_forum(forum, forum_territory), repo=repo)
+        if isinstance(view, SummaryRefusal):
+            raise HTTPException(404, 'No released judgment with this id was decided on or before this date.')
+        return summary_page(judgment_id, day, view)
 
     def _citing(kind: str, ident: UUID, as_of: date | None, order: str, limit: int, offset: int) -> CitingPage:
         day = resolved(as_of)

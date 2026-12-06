@@ -19,6 +19,18 @@ from datetime import date
 
 from nizam.generation.packet import EvidencePacket, PacketItem
 
+WRITER_ALIAS = "qwen4-35b-a3b-q4km"          # D-278: Qwen4-35B-A3B Q4_K_M, the served id (gpu_e2e.GEN_CONFIG)
+CHECKS = "t0/1,render/1,t1/1+outcome,t4/1"   # the tiers a stored summary passed (T2 off, D-201)
+
+
+def pipeline_key(model: str = WRITER_ALIAS) -> str:
+    """what a stored summary depends on besides the judgment (D-293): the summary policy and schema, the writer, the
+    checks. A change to any of them is a new key, so old summaries are never served as the new pipeline's"""
+    from nizam.generation.contracts import SUMMARY_SCHEMA_VERSION
+    from nizam.generation.prompt import SUMMARY_POLICY_VERSION
+    return f"{SUMMARY_POLICY_VERSION}|{SUMMARY_SCHEMA_VERSION}|{model}|{CHECKS}"
+
+
 MAX_ONE_PASS_CHARS = 150_000          # about 45k tokens: 64,203 of 64,273 released judgments (D-288)
 SC = "Supreme Court of Pakistan"
 
@@ -77,6 +89,15 @@ def summary_packet(judgment_id: str, repo=None, as_of: date | None = None) -> Ev
                                         supreme_court=first["court_name"] == SC,
                                         # read by T1's outcome check (D-291); not compiled into the prompt
                                         disposition=head["disposition"]))
+
+
+def source_digest(packet: EvidencePacket) -> str:
+    """what a summary rests on (D-293): the judgment's paragraphs (key, text) and the cited provisions (key, versions
+    read), in order. Not the packet's facts: status_now changes with the day asked and the writer never reads it"""
+    import hashlib
+    import json
+    src = [[i.kind, i.key, i.text, list(i.version_ids)] for i in packet.items]
+    return hashlib.sha256(json.dumps(src, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def _provisions(conn, cited: list[dict], decided: date | None, status: dict) -> list[PacketItem]:
@@ -185,3 +206,47 @@ def summary_records(judgment_id: str, as_of: date | None = None, forum=None,
         outcome=(dict(disposition=disposition, printed=j.get("disposition_printed"),
                       basis="read from the order's last two paragraphs") if disposition else None),
         authority=authority, later_history=tuple(history), adverse=adverse)
+
+
+# ------------------------------------------------------------------------------------------------------------ view
+
+def summary_view(judgment_id: str, as_of: date | None = None, forum=None, model: str | None = None,
+                 repo=None, connect_fn=None) -> dict | SummaryRefusal:
+    """What a reader is shown (S-5, D-293): the records as at `as_of` (summary_records, live) and the stored summary
+    for this judgment's text under the current pipeline, or its state. Nothing is generated here: a reader's request
+    never writes (the anonymous container binds no durable writer, docs/11), and summaries are precomputed.
+
+      summary.state  verified      the verified blocks, with the records' citations for the handles they cite
+                     incomplete    the summary gate's reasons; no block is shown (a collection of true fragments can
+                                   still mislead, docs/05 §7)
+                     failure       the writer's reply failed T0 or was cut; nothing of it is shown
+                     pending       a job is queued or running
+                     not_summarised none stored and none queued
+                     refused       the judgment cannot be summarised in one pass (S-6) or has no text
+    """
+    from nizam.storage import summary_store as S
+    from nizam.storage.db import connect
+    records = summary_records(judgment_id, as_of=as_of, forum=forum, repo=repo)
+    if isinstance(records, SummaryRefusal):
+        return records
+    key = pipeline_key(model or WRITER_ALIAS)
+    packet = summary_packet(judgment_id, repo=repo, as_of=records.as_of)
+    out = dict(state="not_summarised", pipeline_key=key, blocks=[], citations={}, reasons=[], refusal=None,
+               generated_at=None)
+    if isinstance(packet, SummaryRefusal):
+        out.update(state="refused", refusal=packet.code, reasons=[packet.detail])
+        return dict(records=records, summary=out)
+    with (connect_fn or connect)() as conn:
+        stored = S.latest(conn, str(judgment_id), key, source_digest(packet))
+        job = None if stored else S.job_state(conn, str(judgment_id), key)
+    if stored:
+        # a failure's detail can carry the writer's own words; only its code is shown (the run keeps the rest, INV-3)
+        out.update(state=stored["outcome"], generated_at=stored["created_at"], run_id=stored["run_id"],
+                   reasons=[stored["failure_code"]] if stored["outcome"] == "failure" else list(stored["reasons"] or []))
+        if stored["outcome"] == "verified":
+            out.update(blocks=stored["blocks"], citations=stored["citations"], dropped=stored["dropped"])
+    elif job and job["status"] in ("queued", "leased"):
+        out.update(state="pending")
+    elif job:
+        out.update(reasons=[f"the last job {job['status']}: {job['error_code']}"])
+    return dict(records=records, summary=out)

@@ -22,10 +22,23 @@ def t2_enabled() -> bool:
     return os.environ.get("NIZAM_T2", "off") == "on"
 
 
+# D-293: a judgment summary's reply may run past an answer's 2,000 tokens; it is never cut (S-4 ran at 8,000)
+SUMMARY_MAX_TOKENS = 8000
+
+
 def generate(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
              t2_calibration: dict | None = None, record: bool = True, connect_fn=None, t2_check: bool | None = None):
+    return generate_recorded(req, provider, retrieval, reader, nli, t2_calibration, record, connect_fn, t2_check)[0]
+
+
+def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
+                      t2_calibration: dict | None = None, record: bool = True, connect_fn=None,
+                      t2_check: bool | None = None) -> tuple:
+    """generate(), returning (outcome, the INV-3 run id or None when not recorded): a stored artefact names its run
+    (judgment_summary.run_id, D-293)"""
     use_t2 = t2_enabled() if t2_check is None else t2_check
-    draft = propose(req, provider)
+    summary = req.task == "judgment_summary"
+    draft = propose(req, provider, **({"max_tokens": SUMMARY_MAX_TOKENS} if summary else {}))
     rendered = None
     out = draft
     if isinstance(draft, Draft):
@@ -37,12 +50,16 @@ def generate(req: GenerationRequest, provider: LLMProvider, retrieval: dict, rea
             rendered = t2.apply(rendered, req.packet, nli, t2_calibration)
         rendered = t4.register(rendered)
         out = t4.gate(rendered, req.packet)
+    run_id = None
     if record and not req.anonymous:
         from nizam.generation.record import PIPELINE, build
         from nizam.storage.generation_record import write_run
         pipeline = dict(PIPELINE, t2=getattr(getattr(nli, "info", None), "key", None) if use_t2 else None,
                         t2_mode="on" if use_t2 else "off (D-201)", t4="nizam.t4/1",
                         answer="verified" if isinstance(out, t4.VerifiedAnswer) else getattr(out, "code", None))
+        if summary:                                     # the summary's own schema and policy ran (D-289), not the answer's
+            from nizam.generation.prompt import SUMMARY_POLICY_VERSION
+            pipeline.update(schema=req.schema_version, policy=SUMMARY_POLICY_VERSION)
         rec = build(req, draft, rendered, retrieval, pipeline=pipeline)       # sealed with the pipeline it ran
-        write_run(rec, **({"connect_fn": connect_fn} if connect_fn else {}))
-    return out
+        run_id = write_run(rec, **({"connect_fn": connect_fn} if connect_fn else {}))
+    return out, run_id
