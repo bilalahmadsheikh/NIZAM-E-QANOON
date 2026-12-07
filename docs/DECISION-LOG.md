@@ -1172,6 +1172,12 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-321 · 2026-12-08 · The home page shows the documents card above "Most consulted laws"
+Area: L7 client · Status: standing (owner request)
+- **Decision:** on Discover, the "Prepare a legal document" card sits directly under the Constitution card and above
+  "Most consulted laws"; before, it came after "Find a law by its title".
+- **Why:** the owner wants it seen earlier on the home page.
+- **Where:** apps/mobile/lib/presentation/discover.dart; golden discover_tall.
 ### D-320 · 2026-12-08 · Documents: preview inside the app, paper sizes, and a sourced submission procedure
 Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing (owner request) · Extends D-319
 - **Preview:** `POST /v1/documents/templates/{id}/preview` returns the filled pages as images (LibreOffice, then
