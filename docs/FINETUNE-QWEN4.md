@@ -385,6 +385,15 @@ at most 6 a law (−3.5 h), at most 4 (−5.9 h); the remaining template family 
 them together and removes the medium and hard practice the fine-tune is for. The review-driven filter (D-316) removes
 unfaithful examples and shortens the run by itself; a faster GPU is the other lever (to be priced).
 
+**As built (8 Dec, D-319): to 28 hours.** Assembly-5 (D-318) was 3,540 steps, ~31.1 h. Measured by real dry
+assemblies, not estimates: at most 7 a law −0.3 h, at most 6 −0.9 h (the assembler's law key counts more laws than the
+estimate's, so few reach the cap). The lever that works: **medium questions the base writer answered clean on every
+try are dropped** (their target is one of the base's own clean replies, so they teach little and cost a full step),
+except one per law that would otherwise have none (125 anchors). With at most 6 a law: **assembly-6, 3,153 steps,
+50.8 M tokens, ~27.7 A100 hours**; base-failed share .636, medium or hard .838 after the drop; all 8 jurisdictions and
+8 question forms kept; Urdu 436 → 410 and Roman Urdu 458 → 449 (the drop falls mostly on English scenarios); hard
+1,984 → 1,922 (the per-law cap); law + judgment and summaries still counted twice; longest example 57,726 tokens.
+
 ## 9. A second adapter for the court simulation (proposed, D-315)
 
 The simulation (judge and advocate dialogue) is a different behaviour from the writer's: the writer answers "the law

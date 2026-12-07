@@ -5,8 +5,8 @@ every one before use):
   data/train.jsonl, data/heldout.jsonl, data/report.json, data/audit.json   the assembled training set
   code/qwen4_probe_worker.py, code/qwen4_train.py                           the training code, LF line ends
 The notebook (tools/kaggle/colab/qwen4_train.ipynb, also copied to OUT_DIR) runs, in order: Drive, hardware, install,
-unpack + verify, tokenize (cached on Drive), the L4 tests (kernel fusion benchmark; checkpoint and resume through
-Drive), the A100 80 GB training run (resumes by itself), a monitor, and the result.
+unpack + verify, tokenize (cached on Drive), the A100 80 GB training run (resumes by itself; refuses a second copy),
+a monitor, and the result (D-319: the L4 tests ran on 7 Dec and left the notebook).
 Upload the zip to Google Drive as MyDrive/nizam-ft/nizam-train-bundle.zip.
 """
 from __future__ import annotations
@@ -25,18 +25,18 @@ PINS = ("transformers==5.26.0 peft==0.22.0 bitsandbytes==0.50.2 accelerate flash
         "safetensors 'huggingface_hub>=0.25' sentencepiece 'jinja2>=3.1.6'")
 
 CELLS = [
-    ("markdown", """# Nizam-e-Qanoon: the writer's fine-tune (Qwen4-35B-A3B, LoRA), D-313
+    ("markdown", """# Nizam-e-Qanoon: the writer's fine-tune (Qwen4-35B-A3B, LoRA)
 
-**Before the first run:** upload `nizam-train-bundle.zip` to Google Drive as `MyDrive/nizam-ft/nizam-train-bundle.zip`.
+**Bundle:** `MyDrive/nizam-ft/nizam-train-bundle.zip` (copied there from the laptop's Google Drive folder).
 
 | Runtime | Run cells |
 |---|---|
-| any (CPU is enough) | 1 Drive · 2 hardware · 3 install · 4 unpack · 5 tokenize (cached on Drive) |
-| **L4** (tests) | 1–4 · 6 kernel-fusion benchmark · 7 checkpoint + resume through Drive |
-| **A100 80 GB** (the run) | 1–4 · 8 start or resume the training · 9 monitor (re-run any time) · 10 result |
+| **CPU now (optional, saves A100 time)** | 1 → 2 → 3 → 4 → 5 (tokenize; cached on Drive) |
+| **A100 80 GB (the run)** | 1 → 2 → 3 → 4 → 6 (start or resume) → 7 (monitor, re-run any time) → 8 (result) |
 
-If a session ends, start a new one and run 1–4 and 8 again: training resumes from the newest checkpoint on Drive
-(saved every 30 minutes). Nothing is trimmed; the Supreme Court is in no example; tokens stay in files."""),
+If the session or quota ends, open a new A100 session and run 1 → 2 → 3 → 4 → 6 again. Training resumes from the newest
+checkpoint on Drive (saved every 30 minutes, the last 2 kept). Keep this browser tab open while it trains.
+The L4 tests (kernel fusion, resume through Drive) ran on 7 Dec (D-314); they are in git history before D-319."""),
     ("code", """# 1. Google Drive and paths
 from google.colab import drive
 drive.mount('/content/drive')
@@ -47,7 +47,7 @@ RUN = f'{DRIVE}/run-1'            # checkpoints, logs, adapter
 WORK = '/content/nizam'           # code and data, unpacked
 SRC = '/content/q4src'            # model config, tokenizer, streamed shards
 os.makedirs(RUN, exist_ok=True)
-print('bundle on Drive:', os.path.exists(BUNDLE))"""),
+print('bundle on Drive:', os.path.exists(BUNDLE), '| run folder:', sorted(os.listdir(RUN))[:10])"""),
     ("code", """# 2. Hardware: GPU, shared memory per block (fla's DeltaNet backward needs > 69,640 bytes), RAM, disk
 import shutil, subprocess, torch
 print(subprocess.run('nvidia-smi --query-gpu=name,memory.total --format=csv,noheader', shell=True,
@@ -60,15 +60,16 @@ if torch.cuda.is_available():
     print(f'{p.name}: {GPU_GIB:.1f} GiB, sm {p.major}.{p.minor}, shared memory per block {SMEM}')
 print(f'RAM {RAM:.1f} GiB, disk free {shutil.disk_usage("/content").free / 2**30:.0f} GiB, CPUs {os.cpu_count()}')
 if GPU_GIB > 70 and SMEM > 69640:
-    print('-> A100 80 GB class: run cell 8 (training). Host RAM needed: ~41 GB n-gram table + layer inputs beyond the GPU budget.')
-elif GPU_GIB > 20 and SMEM > 69640:
-    print('-> L4 class: run the tests, cells 6 and 7.')
+    print('-> A100 80 GB class: run cell 6 (training).', '' if RAM >= 64 else
+          f'WARNING: {RAM:.0f} GiB RAM; the run needs ~55 GiB of host memory (n-gram table 38 GiB). Ask before starting.')
+elif GPU_GIB > 20:
+    print('-> not an 80 GB GPU: the full model does not fit. CPU cells 1-5 only.')
 else:
-    print('-> this GPU cannot train Qwen4 (memory or shared memory): CPU cells 1-5 only.')"""),
+    print('-> no training GPU: CPU cells 1-5 only (tokenizing is fine here).')"""),
     ("code", f"""# 3. Install (pinned as the probes ran them)
 !pip install -q {PINS} 2>&1 | tail -n 2"""),
     ("code", """# 4. Unpack the bundle and check every file against its sha256
-import hashlib, json, zipfile
+import hashlib, json, sys, zipfile
 shutil.rmtree(WORK, ignore_errors=True)
 zipfile.ZipFile(BUNDLE).extractall(WORK)
 man = json.load(open(f'{WORK}/manifest.json'))
@@ -76,84 +77,41 @@ bad = [f for f, h in man['files'].items() if hashlib.sha256(open(f'{WORK}/{f}', 
 assert not bad, f'sha256 mismatch: {bad}'
 print('bundle', man['assembly'], 'built', man['built'], '| files verified:', len(man['files']))
 print(json.dumps(man['counts'], indent=1))
-import sys
 sys.path.insert(0, f'{WORK}/code')
 TRAIN = f'python {WORK}/code/qwen4_train.py'
 DATA = f'{WORK}/data'"""),
-    ("code", """# 5. Tokenize train and held-out (CPU; cached on Drive by the data file's sha256, so it runs once)
-!{TRAIN} tokenize --data {DATA} --out {RUN} --src {SRC}"""),
-    ("code", """# 6. L4 TEST (optional: measured 7 Dec, D-313; the run uses 'residual' unless this cell says otherwise)
-# Kernel fusion on the first 4 real layers: speed at 16k and 29k tokens (eager vs residual; 'layer' ran out of memory),
-# then precision: one step at ~7k tokens in float32 as the reference, eager bf16 and residual bf16 against it.
-# Rule: residual if its distance from fp32 is within 1.5x of eager's own (loss, median and max gradient).
-import json, statistics, subprocess, torch
-BENCH = '/content/bench'
-def run(tag, extra):
-    out = f'{BENCH}/{tag}'
-    shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-    for f in os.listdir(RUN):                     # the token cache, so the bench does not tokenize again
-        if f.startswith('tokens-'): os.symlink(f'{RUN}/{f}', f'{out}/{f}')
-    cmd = (f'{TRAIN} train --data {DATA} --out {out} --src {SRC} --keep-shards --layers 4 --small-ngram --accum 1 '
-           f'--ckpt-minutes 100000 --ckpt-gpu-gib 0 --no-eval --fresh --grads-out {out}/g.pt ' + extra)
-    p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    log = [json.loads(x) for x in open(f'{out}/train_log.jsonl')] if os.path.exists(f'{out}/train_log.jsonl') else []
-    by = {}
-    for r in log: by.setdefault(r['tokens'], []).append(r['seconds'])
-    r = dict(ok=p.returncode == 0, steady={t: statistics.median(s[1:]) for t, s in by.items() if len(s) > 1},
-             peak=max((x['peak_gib'] or 0) for x in log) if log else None, out=out)
-    print(tag, json.dumps({k: v for k, v in r.items() if k != 'out'}), '' if r['ok'] else p.stderr[-1200:])
-    return r
-res = {m: run(f'speed-{m}', f'--pick-tokens 16384,29273 --pick-repeat 3 --compile {m}') for m in ('none', 'residual')}
-ref = torch.load(run('fp32', '--pick-tokens 7183 --pick-repeat 1 --dtype fp32 --compile none')['out'] + '/g.pt')
-def dist(r):
-    g = torch.load(r['out'] + '/g.pt')
-    d = sorted(float((g['grads'][k] - ref['grads'][k]).norm() / (ref['grads'][k].norm() + 1e-12)) for k in ref['grads'])
-    return dict(loss_diff=abs(g['loss'] - ref['loss']), median_rel=d[len(d) // 2], max_rel=d[-1])
-e = dist(run('bf16', '--pick-tokens 7183 --pick-repeat 1 --compile none'))
-c = dist(run('bf16-residual', '--pick-tokens 7183 --pick-repeat 1 --compile residual'))
-ok = res['residual']['ok'] and all(c[k] <= 1.5 * e[k] for k in ('loss_diff', 'median_rel', 'max_rel'))
-best = 'residual' if ok else 'none'
-json.dump(dict(speed=res, eager_vs_fp32=e, residual_vs_fp32=c, best=best), open(f'{RUN}/bench.json', 'w'), indent=1, default=str)
-print('eager vs fp32', e, '\nresidual vs fp32', c, '\nmode for the run:', best)"""),
-    ("code", """# 7. L4 TEST: checkpoint and resume through Drive on the GPU (4 layers, NF4 experts, 8 examples, 4 optimizer steps):
-# 2 steps and a checkpoint, then a new process resumes and finishes; the log must show steps 3 and 4 after the resume.
-T7 = f'{DRIVE}/test-resume'
-shutil.rmtree(T7, ignore_errors=True)
-os.makedirs(T7)
-for f in os.listdir(RUN):                         # the token cache, linked, not copied
-    if f.startswith('tokens-'):
-        os.symlink(f'{RUN}/{f}', f'{T7}/{f}')
-base = (f'{TRAIN} train --data {DATA} --out {T7} --src {SRC} --keep-shards --layers 4 --small-ngram --max-examples 8 '
-        f'--accum 2 --ckpt-minutes 0 --ckpt-gpu-gib 0 --no-eval')
-a = subprocess.run(base + ' --fresh --stop-after-steps 2', shell=True, capture_output=True, text=True)
-b = subprocess.run(base, shell=True, capture_output=True, text=True)
-print(a.stdout[-800:], a.stderr[-800:] if a.returncode else '')
-print(b.stdout[-1500:], b.stderr[-800:] if b.returncode else '')
-print('checkpoints:', sorted(os.listdir(f'{T7}/ckpt')), '| adapter:', os.path.exists(f'{T7}/adapter/adapter_model.safetensors'))"""),
-    ("code", """# 8. A100 80 GB: START OR RESUME THE TRAINING (runs in the background; the newest checkpoint on Drive is resumed)
-assert GPU_GIB > 70, 'the full model needs an A100 80 GB class GPU (21 GiB weights + up to ~30 GiB working memory at 57.7k tokens)'
-best = json.load(open(f'{RUN}/bench.json'))['best'] if os.path.exists(f'{RUN}/bench.json') else 'residual'   # D-313
+    ("code", """# 5. Tokenize train and held-out (CPU is enough; cached on Drive by the data file's sha256, so it runs once).
+# Optional: cell 6 tokenizes by itself if the cache is missing, but on A100 time.
+!{TRAIN} tokenize --data {DATA} --out {RUN} --src {SRC}
+!ls -la {RUN} | grep tokens-"""),
+    ("code", """# 6. A100 80 GB: START OR RESUME THE TRAINING (background process; the newest checkpoint on Drive is resumed)
+assert GPU_GIB > 70, 'the full model needs an A100 80 GB class GPU'
+running = subprocess.run("pgrep -f 'qwen4_train.py train'", shell=True, capture_output=True, text=True).stdout.split()
+assert not running, f'training is already running (pids {running}): run cell 7 to watch it'
+best = json.load(open(f'{RUN}/bench.json'))['best'] if os.path.exists(f'{RUN}/bench.json') else 'residual'   # D-314
 cmd = (f'nohup {TRAIN} train --data {DATA} --out {RUN} --src {SRC} --compile {best} --ckpt-gpu-gib 24 '
        f'--ckpt-minutes 30 --keep 2 >> {RUN}/console.log 2>&1 &')
 print(cmd)
 subprocess.Popen(cmd, shell=True)
-print('started: run cell 9 to watch it')"""),
-    ("code", """# 9. MONITOR (re-run any time)
-import json, statistics, time
+print('started. First ~20 min: model streams in (~10 min), kernels compile (~3 min), then the preflight runs the '
+      'longest example once. Run cell 7 to watch.')"""),
+    ("code", """# 7. MONITOR (re-run any time)
+import json, statistics
 print(open(f'{RUN}/console.log').read()[-1500:] if os.path.exists(f'{RUN}/console.log') else 'no console log yet')
 if os.path.exists(f'{RUN}/train_log.jsonl'):
     log = [json.loads(x) for x in open(f'{RUN}/train_log.jsonl')]
-    man = json.load(open(f'{WORK}/manifest.json'))
-    n = man['counts']['train_rows']
+    n = json.load(open(f'{WORK}/manifest.json'))['counts']['train_rows']
     done = log[-1]['example'] + 1
     recent = log[-50:]
     spe = statistics.mean(r['seconds'] for r in recent)
     print(f"examples {done}/{n} ({100 * done / n:.1f}%), optimizer step {log[-1]['opt_step']}, "
           f"last 50: {spe:.1f} s an example, loss {statistics.mean(r['loss'] for r in recent):.4f}, "
           f"peak {max(r['peak_gib'] or 0 for r in recent):.1f} GiB; ~{(n - done) * spe / 3600:.1f} h left")
+print('training process:', subprocess.run("pgrep -f 'qwen4_train.py train'", shell=True, capture_output=True, text=True).stdout.split() or 'NOT running')
 !ls -la {RUN}/ckpt 2>/dev/null | tail -n 3
-!nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader"""),
-    ("code", """# 10. RESULT: the run summary, held-out loss and the adapter (PEFT format, on Drive)
+!nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
+!free -g | head -n 2"""),
+    ("code", """# 8. RESULT: the run summary, held-out loss and the adapter (PEFT format, on Drive)
 print(open(f'{RUN}/summary.json').read() if os.path.exists(f'{RUN}/summary.json') else 'not finished yet')
 !ls -la {RUN}/adapter 2>/dev/null"""),
 ]

@@ -1172,6 +1172,27 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-319 · 2026-12-08 · assembly-6 is the training set: medium questions the base passed are dropped, at most 6 a law: 3,153 steps, ~27.7 A100 hours
+Area: fine-tuning data (supersedes D-318's choice of assembly-5) · Status: assembled, audited, bundled, on Drive (owner: bring the run to 28 hours safely)
+- **Measured, not estimated:** the per-law cap alone does little (cap 7 −0.3 h, cap 6 −0.9 h; the assembler's law key
+  counts more laws than D-315's estimate did). New rule `--drop-medium-passed`: a medium question the base writer
+  answered clean on every try is trained on one of its own clean replies, so it teaches little and costs a full step;
+  dropped (573), except one per law that would otherwise be left with none (125 anchors). Alone: 28.4 h; with
+  `--per-law 6`: **3,153 steps, 50.8 M tokens, ~27.7 A100 hours** (D-314's rate).
+- **Kept:** every hard and every base-failed question but per-law overflow (hard 1,984 → 1,922); base-failed share .636,
+  medium/hard .838 after the drop; all 8 jurisdictions and 8 forms; Urdu 436 → 410, Roman Urdu 458 → 449; law +
+  judgment (83) and summaries (176) still twice; 0 prompts changed; held out 62; longest 57,726 tokens.
+- **Audit** (`assembly-6/audit.json`): the categories of D-318, each count equal or lower (same question under two ids
+  33 → 34); no contract, handle, privacy, Supreme Court, golden or Python-repr finding.
+- **Bundle:** 41.5 MB, train 3,153 rows, the committed trainer (sha256 fdc79dd9…); copied to Google Drive as
+  `My Drive/nizam-ft/nizam-train-bundle.zip` (hash checked) with the notebook. The notebook drops the L4 tests (run 7 Dec,
+  D-314): cells 1–5 prepare (CPU is enough; 5 caches the tokens on Drive), 6 starts or resumes on an A100 80 GB and
+  refuses a second copy, 7 monitors, 8 shows the result; cell 2 warns under 64 GB of host RAM.
+- **Lawyer sheet:** `docs/finetune-review/lawyer-assembly-6.csv` (70 answers, 598 claims) for a later spot check;
+  `lawyer-assembly-5.csv` removed.
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7g as built; docs/finetune-review/README.md; tools/finetune/assemble.py
+  (step 10); tests/test_finetune_assemble.py; tools/kaggle/colab_bundle.py; /mnt/e/nizam-data/finetune/{assembly-6,colab}/.
+
 ### D-318 · 2026-12-07 · assembly-5 is the training set: 3,540 steps, ~31 A100 hours a pass; the final bundle
 Area: fine-tuning data (D-313–D-317) · Status: assembled, checked, bundled; trained without a second review (owner, D-317)
 - **Inputs:** `full1q4`, `sit1x` (statute), `p4` (law + judgment, regenerated with plain coverage, D-313: 996 replies,

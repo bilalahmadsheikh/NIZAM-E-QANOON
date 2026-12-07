@@ -18,6 +18,8 @@ passes again, against today's corpus and code:
      evidence, the language dropped rotated by situation (D-313)                    -> language_versions_capped
   9. with --drop-easy-passed, no easy question the base writer answered clean on every try (D-315)
                                                                                       -> easy_base_passed_dropped
+ 10. with --drop-medium-passed, no medium question the base answered clean on every try, but one per law that would
+     otherwise have none (D-319)                          -> medium_base_passed_dropped, medium_base_passed_anchors
 Nothing is trimmed (owner; FINETUNE-QWEN4 §4: full length, never trimmed). The report gives each task's token lengths,
 so the Colab probe's ladder covers the longest example. The DPO pairs pass the same bars; the chosen reply must still
 be clean and the rejected one still failing.
@@ -133,7 +135,8 @@ def language_variants(eligible: list, per_situation: int) -> tuple[set, collecti
 def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
              weights: dict | None = None, quota: bool = True, template_cap: float | None = 0.15,
              withheld: frozenset = frozenset(), languages_per_situation: int | None = 2,
-             drop_easy_passed: bool = False, exclude: frozenset = frozenset()) -> dict:
+             drop_easy_passed: bool = False, exclude: frozenset = frozenset(),
+             drop_medium_passed: bool = False) -> dict:
     """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
     example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
     enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted.
@@ -222,6 +225,27 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
             if len(keep) < len(eligible):
                 c["easy_base_passed_dropped"] = len(eligible) - len(keep)
             eligible = keep
+        if drop_medium_passed and tiers:
+            # D-319 (owner: 28 hours): a medium question the base writer answered clean on every try is trained on one of
+            # its own clean replies, so it teaches little and costs a full step; dropped, except one per law that would
+            # otherwise be left with no example (breadth kept)
+            passed = [not e[0].get("base_failed") and tiers.get(e[0]["qid"]) == "medium" for e in eligible]
+            kept_laws = {e[2] for e, p in zip(eligible, passed) if not p}
+            anchored: set = set()
+            keep = []
+            for e, p in zip(eligible, passed):
+                if p and (not e[2] or e[2] in kept_laws or e[2] in anchored):
+                    continue
+                if p:
+                    anchored.add(e[2])
+                keep.append(e)
+            c["medium_base_passed_dropped"] = len(eligible) - len(keep)
+            c["medium_base_passed_anchors"] = len(anchored)
+            eligible = keep
+            n = len(eligible) or 1
+            report.setdefault("after_medium_drop", {})[task] = dict(
+                examples=len(eligible), base_failed_share=round(sum(bool(e[0].get("base_failed")) for e in eligible) / n, 3),
+                medium_hard_share=round(sum(tiers.get(e[0]["qid"]) in ("medium", "hard") for e in eligible) / n, 3))
         # D-308 (owner): template questions ("What does the law say about X?", "What does section N provide?") were
         # 41% of statute examples; real people describe their situation. At most template_cap of a task's examples are
         # templates; a template that is its law's only example is kept (breadth), the rest dropped at random
@@ -321,6 +345,8 @@ def main() -> int:
     ap.add_argument("--exclude", help="D-317: a file of qids a reviewer found unfaithful (one a line, '#' comments)")
     ap.add_argument("--drop-easy-passed", action="store_true",
                     help="D-315: drop easy questions the base writer answered clean on every try")
+    ap.add_argument("--drop-medium-passed", action="store_true",
+                    help="D-319: drop medium questions the base answered clean on every try (one kept per law left bare)")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     from nizam.storage.db import connect
@@ -337,6 +363,7 @@ def main() -> int:
     out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota,
                    template_cap=a.template_cap, withheld=withheld,
                    languages_per_situation=a.languages_per_situation or None, drop_easy_passed=a.drop_easy_passed,
+                   drop_medium_passed=a.drop_medium_passed,
                    exclude=frozenset(x.split()[0] for x in open(a.exclude, encoding="utf-8") if x.strip()
                                      and not x.startswith("#")) if a.exclude else frozenset())
     a.out.mkdir(parents=True, exist_ok=True)

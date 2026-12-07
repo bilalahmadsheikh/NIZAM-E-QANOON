@@ -215,6 +215,30 @@ def test_easy_questions_the_base_passed_can_be_dropped(tmp_path):
     assert out["report"]["statute"]["counts"]["easy_base_passed_dropped"] == 1
 
 
+def test_medium_questions_the_base_passed_can_be_dropped_but_no_law_is_left_bare(tmp_path):
+    """D-319: --drop-medium-passed drops medium questions the base answered clean on every try; a law left with no other
+    example keeps one; hard and base-failed questions stay"""
+    d = tmp_path / "st"
+    plan = [("m0", KEEP[0], "medium", False), ("m1", KEEP[0], "medium", True), ("m2", KEEP[1], "medium", False),
+            ("m3", KEEP[1], "medium", False), ("h0", KEEP[2], "hard", False)]
+    for qid, law, _, _ in plan:
+        _write(d, "statute", qid, replace(_law(_packet(with_judgment=False), law),
+                                          question=f"My neighbour built on my land, case {qid}. Can I object?"),
+               _answer(False))
+    rows = [json.loads(x) for x in open(d / "sft.jsonl")]
+    for r, (_, _, _, failed) in zip(rows, plan):
+        r["base_failed"] = failed
+    (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    (d / "difficulty.jsonl").write_text("\n".join(json.dumps(dict(qid=q, tier=t)) for q, _, t, _ in plan) + "\n")
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, template_cap=None, drop_medium_passed=True)
+    kept = {e["qid"] for e in out["train"]}
+    assert {"m1", "h0"} <= kept and "m0" not in kept and len(kept & {"m2", "m3"}) == 1
+    c = out["report"]["statute"]["counts"]
+    assert c["medium_base_passed_dropped"] == 2 and c["medium_base_passed_anchors"] == 1
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, template_cap=None)
+    assert len(out["train"]) == 5
+
+
 def test_stored_training_prompts_are_checked_at_the_training_level(tmp_path):
     """D-309: the training prompts carry no audience section; the compiler's default (citizen, D-308) would mark every
     stored example changed and send it for regeneration"""
