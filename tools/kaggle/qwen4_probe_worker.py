@@ -70,6 +70,10 @@ class NF4Experts(torch.nn.Module):
                           for p, q in self.gu + self.dn)
 
     def forward(self, hidden_states, top_k_index, top_k_weights):
+        if ROUTING == "grouped":
+            return self.forward_grouped(hidden_states, top_k_index, top_k_weights)
+        if ROUTING == "sorted":
+            return self.forward_sorted(hidden_states, top_k_index, top_k_weights)
         out = torch.zeros_like(hidden_states)
         with torch.no_grad():
             mask = F.one_hot(top_k_index, num_classes=self.num_experts + 1).permute(2, 1, 0)
@@ -84,6 +88,139 @@ class NF4Experts(torch.nn.Module):
             y = _DeqLinear.apply(self.act_fn(gate) * up, *self.dn[e])
             out.index_add_(0, tok, (y * top_k_weights[tok, pos, None]).to(out.dtype))
         return out
+
+    def forward_sorted(self, hidden_states, top_k_index, top_k_weights):
+        """D-311 fix 1: the same experts, in the same order, on the same rows, without the per-expert host syncs
+        (forward() pays one int() and one torch.where per expert, ~512 a layer a pass) and without the
+        [experts+1, k, tokens] int64 one-hot (~1 GB at 57.7k tokens). The (slot, token) pairs are sorted by expert
+        once, p-major as torch.where(mask[e]) lists them; one .tolist() of the counts is the only sync."""
+        n = top_k_index.shape[0]
+        out = torch.zeros_like(hidden_states)
+        with torch.no_grad():
+            flat = top_k_index.t().reshape(-1)                       # slot-major: i = slot * n + token
+            order = torch.argsort(flat, stable=True)
+            counts = torch.bincount(flat, minlength=self.num_experts + 1).tolist()
+            pos_all, tok_all = order // n, order % n
+        start = 0
+        for e, c in enumerate(counts):
+            if c and e < self.num_experts:
+                pos, tok = pos_all[start:start + c], tok_all[start:start + c]
+                x = hidden_states[tok]
+                gate, up = _DeqLinear.apply(x, *self.gu[e]).chunk(2, dim=-1)
+                y = _DeqLinear.apply(self.act_fn(gate) * up, *self.dn[e])
+                out.index_add_(0, tok, (y * top_k_weights[tok, pos, None]).to(out.dtype))
+            start += c
+        return out
+
+    def forward_grouped(self, hidden_states, top_k_index, top_k_weights):
+        """D-311 fix 1, as profiled on the L4: the loops' cost was not the syncs (sorted: 5%) but the backward of
+        hidden_states[tok] once per expert, each a zero-filled [tokens, hidden] gradient added to the total (256
+        full-size fills and adds a layer a step). Here every (slot, token) row and its routing weight are gathered once
+        and split by expert (torch.split: its backward is one concatenation); each expert adds its rows into the output
+        with index_add_, whose backward is a small index_select. The same experts, rows, products and summation order
+        as forward() and forward_sorted(). (A first version concatenated the outputs and summed over the k slots: 18%
+        faster but ~1.5 GiB more at 29k tokens; out of memory on the L4 where this fits.)"""
+        n = top_k_index.shape[0]
+        out = torch.zeros_like(hidden_states)
+        with torch.no_grad():
+            flat = top_k_index.t().reshape(-1)                       # slot-major: i = slot * n + token
+            order = torch.argsort(flat, stable=True)
+            counts = torch.bincount(flat, minlength=self.num_experts + 1).tolist()
+            pos_all, tok_all = order // n, order % n
+        # one gather per group of EXPERT_GROUP experts: all experts at once held [n*k, hidden] for the whole loop
+        # (0.96 GB at 29k tokens: out of memory on the L4 where the per-expert loop fits); a group holds 1/8 of it
+        start = 0
+        for g0 in range(0, self.num_experts, EXPERT_GROUP):
+            cs = counts[g0:min(g0 + EXPERT_GROUP, self.num_experts)]
+            end = start + sum(cs)
+            if end > start:
+                tg, pg = tok_all[start:end], pos_all[start:end]
+                rows, weights = hidden_states[tg], top_k_weights[tg, pg]
+                for i, (xe, te, we) in enumerate(zip(torch.split(rows, cs), torch.split(tg, cs),
+                                                     torch.split(weights, cs))):
+                    if xe.shape[0]:
+                        e = g0 + i
+                        gate, up = _DeqLinear.apply(xe, *self.gu[e]).chunk(2, dim=-1)
+                        y = _DeqLinear.apply(self.act_fn(gate) * up, *self.dn[e])
+                        out.index_add_(0, te, (y * we[:, None]).to(out.dtype))
+                del rows, weights
+            start = end
+        return out
+
+
+ROUTING = "loop"                                         # set by --experts loop|sorted|grouped (D-311)
+EXPERT_GROUP = 32                                        # --expert-group: experts per gather in grouped routing
+
+
+class _HostCheckpoint(torch.autograd.Function):
+    """D-311 fix 2: a layer checkpoint that keeps only the layer's positional tensor inputs (the residual stream), in
+    host memory, and recomputes the layer in the backward pass. `save_on_cpu` around the whole forward (the "offload"
+    mode) moved every saved tensor to the host, ~86 MB per 1,000 tokens per layer; here a layer costs its inputs only.
+    Keyword arguments (position embeddings, masks) stay as the layer was given them, shared by every layer. As in
+    torch's reentrant checkpoint, gradients reach the parameters inside the layer and the positional inputs; dropout
+    is 0, so no RNG state is replayed."""
+
+    @staticmethod
+    def forward(ctx, run, *args):
+        ctx.run, ctx.spec, host = run, [], []
+        for x in args:
+            if torch.is_tensor(x):
+                nbytes = x.numel() * x.element_size()
+                if x.is_cuda and CKPT["used"] + nbytes <= CKPT["gpu_budget"]:
+                    h = x.detach()                           # within the GPU budget: kept where it is
+                    CKPT["used"] += nbytes
+                    CKPT["gpu_bytes"] += nbytes
+                else:
+                    h = torch.empty(x.shape, dtype=x.dtype, device="cpu", pin_memory=x.is_cuda)
+                    h.copy_(x, non_blocking=True)
+                    CKPT["host_bytes"] += nbytes
+                ctx.spec.append((True, x.device, x.requires_grad))
+                host.append(h)
+            else:
+                ctx.spec.append((False, x, None))
+        ctx.host = host
+        with torch.no_grad():
+            return run(*args)
+
+    @staticmethod
+    def backward(ctx, *grads):
+        it, inputs = iter(ctx.host), []
+        for is_t, v, req in ctx.spec:
+            if is_t:
+                x = next(it).to(v, non_blocking=True).detach()
+                inputs.append(x.requires_grad_(req))
+            else:
+                inputs.append(v)
+        ctx.host = None
+        with torch.enable_grad():
+            out = ctx.run(*inputs)
+        outs = out if isinstance(out, tuple) else (out,)
+        pairs = [(o, g) for o, g in zip(outs, grads) if torch.is_tensor(o) and o.requires_grad and g is not None]
+        if pairs:
+            torch.autograd.backward([o for o, _ in pairs], [g for _, g in pairs])
+        return (None, *[x.grad if torch.is_tensor(x) and x.requires_grad else None for x in inputs])
+
+
+# --ckpt-gpu-gib: how much of the layer inputs may stay on the GPU in one step (the rest go to host memory); "used" is
+# reset at each step. At 57.7k tokens one layer's input is ~0.94 GB (4 hyper-connection streams x 2,048 x bf16), so
+# the 40 layers' ~37 GB are split between an 80 GB card's free memory and the host (beside the 41 GB n-gram table)
+CKPT = {"gpu_budget": 0, "used": 0, "gpu_bytes": 0, "host_bytes": 0}
+
+
+def host_checkpoint(run, *args):
+    return _HostCheckpoint.apply(run, *args)
+
+
+def use_host_checkpoint(model):
+    """every checkpointed layer (transformers' GradientCheckpointingLayer) calls host_checkpoint instead of torch's
+    checkpoint; returns how many layers were switched"""
+    from transformers.modeling_layers import GradientCheckpointingLayer
+    n = 0
+    for m in model.modules():
+        if isinstance(m, GradientCheckpointingLayer) and getattr(m, "gradient_checkpointing", False):
+            m._gradient_checkpointing_func = host_checkpoint
+            n += 1
+    return n
 
 
 BLOCK = 1024
@@ -229,7 +366,11 @@ def train(a):
     # offload: the reentrant checkpoint saves each layer's input through autograd's saved-tensor hooks, which
     # save_on_cpu moves to pinned host memory; the non-reentrant one keeps them on the GPU (plain)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": a.mode == "offload"})
+    if a.mode == "resid":                                    # D-311 fix 2: only each layer's inputs, on the host
+        info["host_checkpoint_layers"] = use_host_checkpoint(model)
+    info["experts"] = a.experts
     model.enable_input_require_grads()
+    torch.manual_seed(0)                                     # LoRA A is drawn at random: the same A in every run
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules=LORA_TARGETS,
                                              task_type="CAUSAL_LM"))
     info["trainable_params"] = sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -255,13 +396,25 @@ def train(a):
         else contextlib.nullcontext
     model.train()
     steps = []
+    CKPT["gpu_budget"] = int(a.ckpt_gpu_gib * 2**30)
     for s in range(start, start + a.steps):
+        CKPT.update(used=0, gpu_bytes=0, host_bytes=0)
         torch.cuda.reset_peak_memory_stats(0)
         torch.cuda.synchronize()
         t = time.time()
-        with ctx():
-            loss = reply_loss(model, ids, n_prompt)
-        loss.backward()
+        prof = (torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
+                                                   torch.profiler.ProfilerActivity.CUDA])
+                if a.profile and s == start + a.steps - 1 else contextlib.nullcontext())
+        with prof:
+            with ctx():
+                loss = reply_loss(model, ids, n_prompt)
+            loss.backward()
+        if a.profile and s == start + a.steps - 1:           # D-311: where the last step's GPU time goes
+            ka = sorted(prof.key_averages(), key=lambda e: -e.self_device_time_total)
+            total = sum(e.self_device_time_total for e in ka) or 1
+            info["profile"] = [dict(name=e.key[:90], calls=e.count, gpu_ms=round(e.self_device_time_total / 1000, 1),
+                                    share=round(e.self_device_time_total / total, 3)) for e in ka[:20]]
+            info["profile_gpu_ms"] = round(total / 1000, 1)
         if s == start:
             # B starts at zero, so at the first step only the B matrices get a gradient: a layer whose B got none
             # was cut out of the graph (a checkpoint that dropped its input's grad)
@@ -269,12 +422,17 @@ def train(a):
             info["lora_B_with_grad"] = sum(p.grad is not None and bool(p.grad.abs().sum() > 0) for _, p in bs)
             info["lora_B_total"] = len(bs)
             info["lora_B_without_grad"] = [n for n, p in bs if p.grad is None or not bool(p.grad.abs().sum() > 0)][:20]
+            if a.grads_out:                                  # D-311: the first step's loss and LoRA gradients, to compare
+                torch.save(dict(loss=float(loss), grads={n: p.grad.detach().float().cpu() for n, p in
+                                                          model.named_parameters() if p.grad is not None}), a.grads_out)
         opt.step()
         opt.zero_grad(set_to_none=True)
         torch.cuda.synchronize()
         steps.append(dict(step=s + 1, loss=float(loss), seconds=round(time.time() - t, 2),
                           peak_alloc_gib=round(torch.cuda.max_memory_allocated(0) / 2**30, 3),
-                          peak_reserved_gib=round(torch.cuda.max_memory_reserved(0) / 2**30, 3)))
+                          peak_reserved_gib=round(torch.cuda.max_memory_reserved(0) / 2**30, 3),
+                          ckpt_gpu_gib=round(CKPT["gpu_bytes"] / 2**30, 3),
+                          ckpt_host_gib=round(CKPT["host_bytes"] / 2**30, 3)))
         print("step", steps[-1], flush=True)
     if a.save:
         torch.save(dict(lora=get_peft_model_state_dict(model), opt=opt.state_dict(), step=start + a.steps), a.save)
@@ -395,16 +553,63 @@ def hfref(a):
     return dict(written=a.out, base_ids=[s["id"] for s in out["base"]], lora_ids=[s["id"] for s in out["lora"]])
 
 
+def census(a):
+    """D-311: what one training forward keeps for the backward pass, grouped by shape (each storage once), under
+    the --mode given: the tensors autograd's saved-tensor hooks see are what "offload" moved to the host"""
+    from peft import LoraConfig, get_peft_model
+    global ROUTING
+    ROUTING = a.experts
+    model, info = load(a.layers, torch.bfloat16)
+    qsa_blocks(True)
+    set_attn(model, "qsa_blocks")
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": a.mode != "plain"})
+    if a.mode == "resid":
+        use_host_checkpoint(model)
+    model.enable_input_require_grads()
+    model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules=LORA_TARGETS,
+                                             task_type="CAUSAL_LM"))
+    ex = examples()[a.example]
+    ids, n_prompt = ex["ids"], ex["n_prompt"]
+    if a.tokens and a.tokens < len(ids):
+        keep = max(a.tokens - (len(ids) - n_prompt), 256)
+        ids, n_prompt = ids[:keep] + ids[n_prompt:], keep
+    seen, groups = set(), {}
+
+    def pack(t):
+        key = (t.untyped_storage().data_ptr(), t.device.type)
+        if key not in seen:
+            seen.add(key)
+            g = groups.setdefault((tuple(t.shape), str(t.dtype), t.device.type), [0, 0])
+            g[0] += 1
+            g[1] += t.untyped_storage().nbytes()
+        return t
+
+    model.train()
+    with torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t):
+        loss = reply_loss(model, ids, n_prompt)
+    top = sorted(groups.items(), key=lambda kv: -kv[1][1])[:25]
+    info.update(tokens=len(ids), mode=a.mode, layers=a.layers, saved_total_mib=round(sum(v[1] for v in groups.values())
+                / 2**20, 1), saved_groups=[dict(shape=k[0], dtype=k[1], device=k[2], count=v[0],
+                                                mib=round(v[1] / 2**20, 1)) for k, v in top], loss=float(loss))
+    return info
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("train", "quant", "qsacheck", "hfref"))
+    ap.add_argument("what", choices=("train", "quant", "qsacheck", "hfref", "census"))
+    ap.add_argument("--experts", default="loop", choices=("loop", "sorted", "grouped"),
+                    help="D-311 fix 1: sorted routing; grouped: one gather and one scatter a layer")
+    ap.add_argument("--grads-out", help="D-311: save the first step's loss and LoRA gradients here")
+    ap.add_argument("--ckpt-gpu-gib", type=float, default=0.0, help="D-311 resid mode: layer inputs kept on the GPU")
+    ap.add_argument("--profile", action="store_true", help="D-311: profile the last step's GPU time by kernel")
+    ap.add_argument("--expert-group", type=int, default=32, help="D-311: experts per gather (grouped routing)")
     ap.add_argument("--attn", default="blocks", choices=("blocks", "transformers"))
     ap.add_argument("--ids")
     ap.add_argument("--lora")
     ap.add_argument("--out")
     ap.add_argument("--layers", type=int, default=4)
     ap.add_argument("--example", type=int, default=0)
-    ap.add_argument("--mode", default="plain", choices=("plain", "offload"))
+    ap.add_argument("--mode", default="plain", choices=("plain", "offload", "resid"))
     ap.add_argument("--dtype", default="bf16", choices=("bf16", "fp16"))
     ap.add_argument("--steps", type=int, default=1)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -412,8 +617,9 @@ if __name__ == "__main__":
     ap.add_argument("--save")
     ap.add_argument("--resume")
     a = ap.parse_args()
+    ROUTING, EXPERT_GROUP = a.experts, a.expert_group
     try:
-        r = dict(ok=True, **dict(train=train, quant=quant, qsacheck=qsacheck, hfref=hfref)[a.what](a))
+        r = dict(ok=True, **dict(train=train, quant=quant, qsacheck=qsacheck, hfref=hfref, census=census)[a.what](a))
     except Exception as e:                                       # noqa: BLE001
         import traceback
         r = dict(ok=False, error=repr(e)[:2000], trace=traceback.format_exc()[-3000:],

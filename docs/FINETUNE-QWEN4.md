@@ -304,6 +304,25 @@ bf16), with synthetic content of real lengths:
   does not fit 83.5 GiB of RAM through `from_pretrained`), seconds per step and peak at full depth, GGUF conversion of
   the full adapter.
 
+### 7e. The two fixes, built and measured on a Colab L4 (7 Dec, D-311; `tools/evidence/qwen4-colab-probe-2026-12-07/L4-fixes.md`)
+
+**Correction to §7d:** the per-step time was **not** the NF4 dequantisation (a guess, not profiled). The profile shows
+the backward of `hidden_states[tok]` once per expert: 256 zero-filled [tokens, 2,048] gradients added to the total, a
+layer a step. Removing the per-expert syncs alone gained 5%.
+
+| | Built | Same results | Measured (4 layers, L4) |
+|---|---|---|---|
+| Expert routing | `--experts grouped`: the (slot, token) rows sorted by expert once, gathered once per 32 experts, each expert's output added with `index_add_` | loss identical; gradients within twice the run-to-run noise (median 9.4e-4 against 4.8e-4) | 16k: 8.17 → 6.92 s a step (−15%); 29k: 15.05 → 13.20 s (−12%); peak unchanged |
+| Checkpoint storage | `--mode resid`: each layer keeps only its input (16 KB a token), on the host or, up to `--ckpt-gpu-gib`, on the GPU; recomputed in the backward | identical gradients on CPU; on the GPU within the noise | host +16 KB a token a layer, exactly (old offload grew ~5×); fits 29k where offload ran out of memory; 16k 7.65 s against offload's 9.20 |
+
+**What it means for the pass:** at ~1.7 s a layer a step on the L4 at 16k (about 0.95 s on an A100, which ran the old
+code 1.8× faster than the L4), 40 layers take ~38 s a step at the median length: ~50 A100 hours a pass (from ~60
+with the old routing; the ~70 in §7d used the A100 40 GB per-layer time). The rest of the time is transformers' Qwen4
+code (fp32 hyper-connection arithmetic, dtype copies, the 248k-vocabulary log-softmax): the next lever is kernel
+fusion (`torch.compile` on the decoder layer), measured before any paid run. Checkpoint inputs at 57.7k tokens are
+~37 GB for 40 layers: on an A100 80 GB (~21 GiB weights, ~26–30 GiB working memory) about 25 GiB of them can stay on
+the GPU and the rest go to host memory beside the n-gram table.
+
 ## 8. Risks
 
 | Risk | If it happens |

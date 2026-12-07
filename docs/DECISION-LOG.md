@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-311 · 2026-12-07 · The two training fixes built and measured on a Colab L4: grouped expert routing (−12–15% a step) and layer-input checkpoints (16 KB a token a layer); D-310's "dequantisation dominates" corrected
+Area: fine-tuning (FINETUNE-QWEN4 §7e; D-310) · Status: built and measured on the 4-layer cut; the next lever is kernel fusion
+- **Owner (7 Dec):** build both fixes D-310 named and test them on an L4.
+- **Built** (`tools/kaggle/qwen4_probe_worker.py`):
+  - `--experts grouped`: the (slot, token) pairs are sorted by expert once (one host sync), the rows gathered once per
+    32 experts (`--expert-group`), and each expert's output added with `index_add_`, in the old order. `sorted`
+    (the same without the grouped gather) is kept for comparison.
+  - `--mode resid`: `_HostCheckpoint`, installed on every transformers checkpointed layer: a layer keeps only its
+    positional input (the hidden state with its 4 hyper-connection streams, 16 KB a token) and recomputes in the
+    backward; `--ckpt-gpu-gib` keeps inputs on the GPU up to a budget, the rest on the host.
+  - `census` (what the backward keeps, by shape), `--profile` (GPU time by kernel), `--grads-out`; LoRA A seeded.
+- **Checked:** `tools/kaggle/qwen4_fix_check.py` on CPU (tiny random Qwen4 with DeltaNet, indexed attention, PLE,
+  4 streams, MoE): sorted bit-identical to the loop, grouped to 4e-8 (also with groups smaller than the expert count),
+  the host checkpoint's loss and 50 LoRA gradients identical to no checkpointing and to transformers' checkpointing.
+  On the L4: loss identical; gradients within the old code's own run-to-run noise (sorted, host checkpoint) or within
+  twice it (grouped: median 9.4e-4 against 4.8e-4).
+- **Measured on the L4 (4 layers):** 16k tokens 8.17 → 6.92 s a step, 29k 15.05 → 13.20 s, peak unchanged; the host
+  checkpoint stores exactly 16 KB a token a layer (old offload grew with length, ~5×) and fits 29k where offload ran
+  out of memory. The first version of grouped (all experts in one gather) was faster (6.69 s) but ran out of memory
+  at 29k (the gathered rows lived through the whole loop): replaced by the 32-expert groups.
+- **Correction (D-310):** the step time was not the NF4 dequantisation, which D-310 named without a profile. The
+  profile shows 256 zero-filled full-size gradients a layer from the per-expert gather; the syncs were worth 5%. After
+  the fix the remaining time is transformers' Qwen4 code (fp32 hyper-connection arithmetic, dtype copies, the
+  248k-vocabulary log-softmax). Estimate: ~38 s a step at the median length on an A100, ~50 A100 hours a pass (from
+  ~60). The first test comparison was void: without a seed, LoRA A differed per run (median 1.4 between identical
+  runs); seeded and re-run.
+- **Next:** kernel fusion (`torch.compile` on the decoder layer) measured on the L4 before any paid run; then the
+  streamed 40-layer load on an A100 80 GB (D-310).
+- Recorded in: `docs/FINETUNE-QWEN4.md` §7e; `tools/evidence/qwen4-colab-probe-2026-12-07/L4-fixes.md`;
+  `tools/kaggle/qwen4_probe_worker.py`, `tools/kaggle/qwen4_fix_check.py`.
+
 ### D-310 · 2026-12-07 · The Qwen4 training probe on a Colab A100 40 GB: training works; 40 GB cannot hold the longest examples; two fixes before a paid run
 Area: fine-tuning (FINETUNE-QWEN4 §7d; D-272, D-275) · Status: measured; the run needs an A100 80 GB and two engineering items
 - **Owner (7 Dec):** a Colab A100 40 GB was available; use it or disconnect. Used for the training rows §7c could
