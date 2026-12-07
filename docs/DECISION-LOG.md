@@ -1172,6 +1172,32 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-315 · 2026-12-07 · Two cuts applied (~1 hour, not 4.5); where the hours go; the trainer's preflight and pinned-cache bound; a second adapter proposed for the simulation, its offered data held (Supreme Court source)
+Area: fine-tuning (FINETUNE-QWEN4 §7g, §9; D-313, D-314) · Status: built; the simulation adapter is a proposal
+- **Owner (7 Dec):** apply both cuts (easy questions the base passed; at most 8 examples a law); say how far the run
+  can safely go towards 20 hours and what takes the time; consider the court-simulation data
+  (`nomosphere_finetune_data.zip`) as a separate behaviour; a new Kaggle key (account 9, `alimuntazir`; token in
+  `C:/Users/bilaa/.kaggle9/access_token`, never printed).
+- **Cuts:** `assemble.py --drop-easy-passed` (after the quota) and `--per-law 8` (D-235's 12). Dry assembly: 4,012 →
+  **3,878 steps, 62.1 M tokens, ~34 A100 hours** (from ~35). Measured one by one the cuts promised 4.5 hours; together
+  they give ~1: dropping 802 easy examples let the 15% template cap drop 664 templates instead of 1,405. Recorded so
+  the next estimate is measured on the assembled set, not cut by cut.
+- **Where the hours go:** evidence 69%, the fixed system prompt 24% (8.1 h), answers 6.8%; statute 28.7 h. Further
+  cuts (law + judgment and summaries once −2.6 h; medium questions the base passes −4.7 h; at most 4 a law −5.9 h;
+  templates −3.7 h) reach 20 hours only together and remove the practice the run is for. Recommendation: no further
+  data cut; the review filter (D-316) shortens the run by removing unfaithful examples, and a faster GPU is to be priced.
+- **Trainer:** a preflight runs the longest example's forward and backward once before any step (memory too tight fails
+  in minutes); the pinned host cache is emptied every optimizer step (on the L4 it settled at ~1.8× one step's buffers
+  over 30 random sizes, which at 57.7k tokens would be ~20 GiB beside the 38 GiB n-gram table); host RSS logged. CPU
+  checks pass (loader, compile, resume).
+- **Simulation:** a separate LoRA adapter, never mixed into the writer's (judge/advocate dialogue teaches uncited
+  authority, against INV-1), loaded only for simulation requests. The offered data is transcribed from 63 Supreme Court
+  hearings: held (D-144, the Supreme Court is in no training set; the set's own README asks for the Court's terms).
+  Alternatives: hearings simulated by our writer from non-Supreme-Court judgments, or another court's recordings where
+  its terms allow; withheld-name rules apply either way.
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7g, §9; tools/finetune/assemble.py, tests/test_finetune_assemble.py;
+  tools/kaggle/qwen4_train.py.
+
 ### D-314 · 2026-12-07 · Kernel fusion measured on the L4 and adopted (residual: −17% a step, lower peak, within bf16 rounding); the allocator fix; the withheld-name repair (builder /3, 0157)
 Area: fine-tuning (FINETUNE-QWEN4 §7f; D-311, D-313) and L2/L5 privacy (D-131, PRECEDENT-MODEL §6.3) · Status: built, measured, applied; audit 59/59
 - **Owner (7 Dec):** Colab is on an L4: check what is needed, and fix where needed.

@@ -363,6 +363,44 @@ smaller set (§7f's two-version rule, −15% tokens) about **35 A100 hours a pas
 **The notebook** (`tools/kaggle/colab/qwen4_train.ipynb`, the same cells in the Colab notebook): one upload,
 `nizam-train-bundle.zip` (data + code, each file's sha256 checked), built by `tools/kaggle/colab_bundle.py`.
 
+### 7g. Where the hours go, and what a further cut costs (7 Dec, D-315)
+
+Measured on the dry assembly with both owner-approved cuts (assembly-5's rules, the old precedent answers standing
+in): **3,878 steps, 62.1 M tokens, ~34 A100 hours** (~38 s a step at the median, D-311, × 0.83 with the fusion, D-314).
+
+| Of every example | Share | Hours |
+|---|---|---|
+| evidence and question | 69% | ~23 |
+| the fixed system prompt (policy + schema, identical in every example) | 24% | 8.1 |
+| the answer (the only tokens with a loss) | 6.8% | 2.3 |
+
+By task: statute 28.7 h, summaries 2.7, law + judgment 2.5. By length: 10–20k tokens 21.4 h, 20–30k 10.4 h. The time is
+reading evidence; nothing in a prompt is cut (owner), and caching the shared system prompt across steps would stop
+gradients through it (the answer attends to its keys and values, which the LoRA changes), so it is not exact.
+
+The two cuts (easy questions the base already passed; at most 8 examples a law) saved ~1 hour, not the 4.5 measured
+one by one: dropping easy non-template examples let the 15% template cap keep more templates. Further cuts, each
+measured on that set: counting law + judgment and summaries once (−2.6 h); medium questions the base passes (−4.7 h);
+at most 6 a law (−3.5 h), at most 4 (−5.9 h); the remaining template family (−3.7 h). Reaching 20 hours needs most of
+them together and removes the medium and hard practice the fine-tune is for. The review-driven filter (D-316) removes
+unfaithful examples and shortens the run by itself; a faster GPU is the other lever (to be priced).
+
+## 9. A second adapter for the court simulation (proposed, D-315)
+
+The simulation (judge and advocate dialogue) is a different behaviour from the writer's: the writer answers "the law
+provides", quotes its evidence and cites only through handles; a simulated judge or advocate speaks in a voice and
+argues. Mixed into one adapter, the dialogue data would pull the writer towards uncited authority ("in light of Asad
+Ali …"), the failure INV-1 and the checks exist to prevent. **Proposal:** a separate LoRA adapter on the same 4-bit
+base, trained after the writer, loaded only for simulation requests (llama.cpp can hold several adapters and set each
+one's scale per request: to verify on the pinned build); the writer adapter is never trained on dialogue.
+
+**Its data, not yet:** the offered set (`nomosphere_finetune_data.zip`, 2,942 judge/advocate turns, ~2 M tokens, ~1 A100
+hour) is transcribed from 63 streamed hearings of the Supreme Court of Pakistan. The Supreme Court is in no training
+set (D-144: the Court's own site says ai-train=no), and the set's own README asks for the Court's terms to be checked.
+It needs an owner decision, or other data: simulated hearings written by our own writer from the non-Supreme-Court
+judgments we hold (their facts, issues and arguments), or another court's recordings where its terms allow. Either
+way the turns name parties and counsel, so the withheld-name rules (D-131, D-314) apply before training.
+
 ## 8. Risks
 
 | Risk | If it happens |

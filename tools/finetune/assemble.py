@@ -16,6 +16,8 @@ passes again, against today's corpus and code:
   7. no judgment whose names are withheld (D-131) is in its packet (D-313)            -> withheld_names
   8. at most --languages-per-situation (2) of one situation's English, Urdu and Roman Urdu versions with the same
      evidence, the language dropped rotated by situation (D-313)                    -> language_versions_capped
+  9. with --drop-easy-passed, no easy question the base writer answered clean on every try (D-315)
+                                                                                      -> easy_base_passed_dropped
 Nothing is trimmed (owner; FINETUNE-QWEN4 §4: full length, never trimmed). The report gives each task's token lengths,
 so the Colab probe's ladder covers the longest example. The DPO pairs pass the same bars; the chosen reply must still
 be clean and the rejected one still failing.
@@ -130,7 +132,8 @@ def language_variants(eligible: list, per_situation: int) -> tuple[set, collecti
 
 def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
              weights: dict | None = None, quota: bool = True, template_cap: float | None = 0.15,
-             withheld: frozenset = frozenset(), languages_per_situation: int | None = 2) -> dict:
+             withheld: frozenset = frozenset(), languages_per_situation: int | None = 2,
+             drop_easy_passed: bool = False) -> dict:
     """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
     example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
     enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted.
@@ -209,6 +212,13 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
             c["quota_dropped_easy"] = q["dropped_easy"]
             report.setdefault("quota", {})[task] = q
             eligible = [e for i, e in enumerate(eligible) if i in idx]
+        if drop_easy_passed and tiers:
+            # D-315 (owner: cut to save training time): an easy question the base writer already answered clean on
+            # every try teaches the least; dropped after the quota, so its shares only rise
+            keep = [e for e in eligible if not (tiers.get(e[0]["qid"]) == "easy" and not e[0].get("base_failed"))]
+            if len(keep) < len(eligible):
+                c["easy_base_passed_dropped"] = len(eligible) - len(keep)
+            eligible = keep
         # D-308 (owner): template questions ("What does the law say about X?", "What does section N provide?") were
         # 41% of statute examples; real people describe their situation. At most template_cap of a task's examples are
         # templates; a template that is its law's only example is kept (breadth), the rest dropped at random
@@ -305,6 +315,8 @@ def main() -> int:
     ap.add_argument("--template-cap", type=float, default=0.15, help="template questions' share at most (D-308)")
     ap.add_argument("--languages-per-situation", type=int, default=2,
                     help="language versions of one situation kept at most (D-313); 0 keeps all")
+    ap.add_argument("--drop-easy-passed", action="store_true",
+                    help="D-315: drop easy questions the base writer answered clean on every try")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     from nizam.storage.db import connect
@@ -320,7 +332,7 @@ def main() -> int:
     weights = {k: int(v) for k, v in (w.split("=") for w in a.weight)}
     out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota,
                    template_cap=a.template_cap, withheld=withheld,
-                   languages_per_situation=a.languages_per_situation or None)
+                   languages_per_situation=a.languages_per_situation or None, drop_easy_passed=a.drop_easy_passed)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
                       ("regenerate.jsonl", "regenerate")):

@@ -198,6 +198,23 @@ def test_at_most_two_language_versions_of_a_situation(tmp_path):
     assert len(out["train"]) == 6 * 3 + 1
 
 
+def test_easy_questions_the_base_passed_can_be_dropped(tmp_path):
+    """D-315: --drop-easy-passed keeps hard ones and easy ones the base failed"""
+    d = tmp_path / "st"
+    for n, (tier, failed) in enumerate((("easy", False), ("easy", True), ("hard", False))):
+        _write(d, "statute", f"e{n}", replace(_law(_packet(with_judgment=False), KEEP[n]),
+                                              question=f"My neighbour built on my land, case {n}. Can I object?"),
+               _answer(False))
+    rows = [json.loads(x) for x in open(d / "sft.jsonl")]
+    rows[1]["base_failed"] = True
+    (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    (d / "difficulty.jsonl").write_text("\n".join(json.dumps(dict(qid=f"e{n}", tier=t)) for n, t in
+                                                  enumerate(("easy", "easy", "hard"))) + "\n")
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, template_cap=None, drop_easy_passed=True)
+    assert {e["qid"] for e in out["train"]} == {"e1", "e2"}
+    assert out["report"]["statute"]["counts"]["easy_base_passed_dropped"] == 1
+
+
 def test_stored_training_prompts_are_checked_at_the_training_level(tmp_path):
     """D-309: the training prompts carry no audience section; the compiler's default (citizen, D-308) would mark every
     stored example changed and send it for regeneration"""

@@ -59,6 +59,13 @@ def say(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+def host_rss_gib() -> float | None:
+    try:
+        return round(int(open("/proc/self/statm").read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2**30, 2)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def sha256(path: str) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -378,6 +385,22 @@ def train(a):
     model.train()
     last_save = time.time()
     W.CKPT["gpu_budget"] = int(a.ckpt_gpu_gib * 2**30)
+    if a.preflight and state["next_example"] < len(rows):
+        # D-314: the longest example's forward and backward once, before any step (no optimizer step; gradients
+        # dropped): memory too tight for it fails here, in the first minutes, not hours later where the example falls
+        r = max(rows, key=lambda x: len(x["ids"]))
+        W.CKPT.update(used=0, gpu_bytes=0, host_bytes=0)
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+        t = time.time()
+        reply_loss(model, r["ids"], r["n_prompt"], device).backward()
+        opt.zero_grad(set_to_none=True)
+        info["preflight"] = dict(qid=r["qid"], tokens=len(r["ids"]), seconds=round(time.time() - t, 1),
+                                 peak_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2)
+                                 if torch.cuda.is_available() else None,
+                                 ckpt_gpu_gib=round(W.CKPT["gpu_bytes"] / 2**30, 2),
+                                 ckpt_host_gib=round(W.CKPT["host_bytes"] / 2**30, 2), host_rss_gib=host_rss_gib())
+        say("preflight (the longest example, no step):", info["preflight"])
     i = state["next_example"]
     first = True
     while i < len(rows):
@@ -405,13 +428,19 @@ def train(a):
                 loss=round(float(loss), 5), seconds=round(time.time() - t, 2), opt_step=state["opt_step"],
                 lr=opt.param_groups[0]["lr"],
                 peak_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch.cuda.is_available() else None,
-                ckpt_gpu_gib=round(W.CKPT["gpu_bytes"] / 2**30, 3), ckpt_host_gib=round(W.CKPT["host_bytes"] / 2**30, 3)
+                ckpt_gpu_gib=round(W.CKPT["gpu_bytes"] / 2**30, 3), ckpt_host_gib=round(W.CKPT["host_bytes"] / 2**30, 3),
+                host_rss_gib=host_rss_gib()
             )) + "\n")
             log.flush()
             i += 1
         torch.nn.utils.clip_grad_norm_(params, a.clip)
         opt.step()
         opt.zero_grad(set_to_none=True)
+        if torch.cuda.is_available() and hasattr(torch._C, "_host_emptyCache"):
+            # D-314: the host checkpoint pins buffers of a new size every example; the pinned cache settled at ~1.8x
+            # a step's buffers on the L4 (30 random sizes): emptied every optimizer step, so host memory stays one
+            # step's worth beside the n-gram table
+            torch._C._host_emptyCache()
         state.update(next_example=i, opt_step=state["opt_step"] + 1, last_loss=acc)
         say(f"step {state['opt_step']}/{total_steps}  examples {i}/{len(rows)}  loss {acc:.4f}  "
             f"lr {opt.param_groups[0]['lr']:.2e}")
@@ -467,6 +496,8 @@ def args(argv=None):
     ap.add_argument("--grads-out", help="tests: the first example's loss and LoRA gradients")
     ap.add_argument("--fresh", action="store_true", help="ignore existing checkpoints in --out")
     ap.add_argument("--no-eval", action="store_true")
+    ap.add_argument("--no-preflight", dest="preflight", action="store_false",
+                    help="skip the longest example's trial forward/backward at the start (D-314)")
     a = ap.parse_args(argv)
     a.nf4 = a.experts_dtype == "nf4"
     a.torch_dtype = dict(bf16=torch.bfloat16, fp32=torch.float32)[a.dtype]
