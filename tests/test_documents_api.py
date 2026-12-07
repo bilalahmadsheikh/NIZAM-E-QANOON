@@ -3,6 +3,7 @@
 No database is needed: the factory reads template files. Review states are changed only on a temporary copy of the
 data folder, never on the real one.
 """
+import base64
 import io
 import json
 import logging
@@ -287,7 +288,7 @@ def test_every_checklist_is_ordered_sourced_and_honest(template_id):
     assert checklist["covered"] is True
     ids = [s["id"] for s in checklist["steps"]]
     order = ["lawyer", "before", "fill", "stamp", "sign", "witnesses", "attestation", "registration", "submit",
-             "attachments", "portal", "other"]
+             "procedure", "attachments", "portal", "other"]
     assert ids == sorted(ids, key=order.index) and len(set(ids)) == len(ids)
     assert {"fill", "sign", "submit"} <= set(ids)
     assert [s["order"] for s in checklist["steps"]] == list(range(1, len(checklist["steps"]) + 1))
@@ -353,12 +354,87 @@ def test_other_provinces_are_not_yet_covered():
     assert checklist["covered_provinces"] == ["punjab"]
 
 
+# --- paper, preview and the procedure (D-320) ----------------------------------------------------------------------
+
+def detail_of(template_id):
+    return client().get(f"{BASE}/templates/{template_id}").json()
+
+
+@pytest.mark.parametrize("template_id", [t.id for t in REAL.all()])
+def test_every_template_says_which_paper_and_how_to_submit(template_id):
+    paper = detail_of(template_id)["paper"]
+    offered = {o["id"]: (o["width_mm"], o["height_mm"]) for o in paper["options"]}
+    assert offered == {"a4": (210, 297), "legal": (215.9, 355.6), "foolscap": (215.9, 342.9)}
+    assert paper["recommended"] in offered and paper["advice"]
+    # a size is called confirmed only with a source that says so
+    if paper["verified"]:
+        assert paper["sources"] and all(s["url"].startswith("https://") and s["last_verified"] for s in paper["sources"])
+    steps = steps_of(template_id)
+    items = steps["procedure"]["items"]
+    assert items and all(item.startswith(f"{n}. ") for n, item in enumerate(items, 1))
+    sourced = {s["url"] for s in steps["procedure"]["sources"]}
+    if not sourced:
+        assert all("no official source" in item for item in items)
+
+
+def test_court_paper_is_foolscap_with_the_rule_it_comes_from():
+    paper = detail_of("court-affidavit")["paper"]
+    assert paper["recommended"] == "foolscap" and paper["verified"] is True
+    assert paper["sources"][0]["url"].startswith("https://lhc.gov.pk/")
+
+
+@pytest.mark.parametrize("size, width, height", [("a4", 210, 297), ("legal", 215.9, 355.6),
+                                                 ("foolscap", 215.9, 342.9)])
+def test_the_file_has_the_chosen_page_size(size, width, height):
+    response = client().post(f"{BASE}/templates/{ID}/render", json={"values": sample(), "paper_size": size})
+    assert response.status_code == 200, response.text
+    for section in Document(io.BytesIO(response.content)).sections:
+        assert abs(section.page_width.mm - width) < 0.5 and abs(section.page_height.mm - height) < 0.5
+
+
+def test_an_unknown_paper_size_is_refused():
+    for route in ("render", "preview"):
+        response = client().post(f"{BASE}/templates/{ID}/{route}", json={"values": sample(), "paper_size": "poster"})
+        assert response.status_code == 422
+        assert response.json()["detail"]["fields"][0]["field"] == "paper_size"
+
+
+@pytest.mark.skipif(pdf.find_soffice() is None, reason="LibreOffice not installed")
+def test_preview_returns_page_images_and_stores_nothing(tmp_path, monkeypatch):
+    pytest.importorskip("pymupdf")
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    monkeypatch.setattr(pdf, "_base", None)
+    response = client().post(f"{BASE}/templates/{ID}/preview",
+                             json={"values": {**sample(), "deponent_name": "Zzyzx Qwerty"}, "paper_size": "legal"})
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    body = response.json()
+    assert body["page_count"] >= 1 and len(body["pages"]) == body["page_count"] and body["paper_size"] == "legal"
+    image = base64.b64decode(body["pages"][0])
+    assert image[:8] == b"\x89PNG\r\n\x1a\n"
+    # the picture has the proportions of the sheet that was asked for
+    wide, high = int.from_bytes(image[16:20], "big"), int.from_bytes(image[20:24], "big")
+    assert abs(high / wide - 355.6 / 215.9) < 0.01
+    assert [p.name for p in tmp_path.iterdir() if not p.name.startswith("lo-base-")] == []
+
+
+def test_preview_without_libreoffice_is_a_clear_error(monkeypatch):
+    monkeypatch.setenv("SOFFICE_PATH", "missing.exe")
+    response = client().post(f"{BASE}/templates/{ID}/preview", json={"values": sample()})
+    assert response.status_code == 503 and response.json()["detail"]["code"] == "pdf_unavailable"
+
+
+def test_preview_checks_the_form_like_render_does():
+    response = client().post(f"{BASE}/templates/{ID}/preview", json={"values": {"cnic": "SECRET"}})
+    assert response.status_code == 422 and "SECRET" not in response.text
+
 def test_openapi_describes_every_documents_endpoint():
     paths = client(token="t").get("/openapi.json").json()["paths"]
     mine = {p: ops for p, ops in paths.items() if p.startswith(BASE)}
     assert set(mine) == {
         f"{BASE}/health", f"{BASE}/categories", f"{BASE}/templates", f"{BASE}/templates/{{template_id}}",
         f"{BASE}/templates/{{template_id}}/render", f"{BASE}/templates/{{template_id}}/checklist",
+        f"{BASE}/templates/{{template_id}}/preview",
         f"{BASE}/admin/templates", f"{BASE}/admin/templates/{{template_id}}/review",
         f"{BASE}/admin/templates/{{template_id}}"}
     assert all(op.get("summary") for ops in mine.values() for op in ops.values())

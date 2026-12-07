@@ -29,6 +29,7 @@ documents = [
     "PyYAML>=6",               # process data (stamp, witnesses, attestation, office) is YAML
     "jsonschema>=4.20",        # an uploaded template package is checked against data/documents/schema
     "python-multipart>=0.0.9", # reads the template upload on /v1/documents/admin/templates
+    "pymupdf>=1.26",           # page images for the in-app preview (D-320)
 ]
 export = [
     "onnx>=1.17,<2",      # one-off graph tools only (tools/nli_quantize.py); never needed to serve (D-196)

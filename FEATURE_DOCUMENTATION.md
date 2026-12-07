@@ -124,10 +124,15 @@ Interactive API docs: `http://127.0.0.1:8080/docs` (tags *documents* and *manage
 
 1. **Find:** Documents tab → search ("cnic", "rent", "bank") or pick a category.
 2. **Fill:** open a template → fill the form. Required fields are marked `*`; the server's messages appear under the
-   field. Optional "Leave space for the e-stamp header" adds room at the top of page 1.
-3. **Download:** *Create document* → save, open or share the Word file (PDF if the server has LibreOffice).
-4. **Checklist:** the Checklist screen lists the steps that apply, with sources, official links, and a province
-   switch (only Punjab has data; other provinces say so).
+   field. **Paper size to print on** is preselected (A4, Legal or Foolscap), with a note saying whether an official
+   source states that size and links to what was read. "Leave space for the e-stamp header" adds room at the top of
+   page 1; type the height you measured on your stamp paper, or leave it empty for the template's own.
+3. **Preview:** *Create document* → **Preview before downloading** shows the pages inside the app (tap one to zoom).
+   The first preview after the server starts can take about a minute. Needs LibreOffice on the server.
+4. **Download and print:** save, share or "Open with…" the Word file or PDF. Print on the chosen size at
+   **Actual size (100%)**, not "Fit to page". To change paper or answers, use *Change my answers*.
+5. **Checklist:** the steps that apply, including **How and where to submit, step by step**, with source links and a
+   province switch (only Punjab has data; other provinces say so).
 
 ## 5. API (`/v1/documents`)
 
@@ -136,8 +141,9 @@ Interactive API docs: `http://127.0.0.1:8080/docs` (tags *documents* and *manage
 | GET | `/health` | `{templates, allow_drafts, pdf_available, management_enabled}` |
 | GET | `/categories` | categories with at least one served template |
 | GET | `/templates?category=&q=` | every word of `q` must match title/purpose/keywords/category/kind |
-| GET | `/templates/{id}` | fields, validation rules, signing areas, advocate notice, source and licence |
-| POST | `/templates/{id}/render?format=docx\|pdf` | body `{"values": {...}, "estamp_margin": false, "top_margin_mm": null}`; returns the file (`Content-Disposition`, `Cache-Control: no-store`) |
+| GET | `/templates/{id}` | fields, validation rules, signing areas, advocate notice, source and licence, and `paper` (`recommended`, `verified`, `advice`, `sources`, `options` with mm sizes) |
+| POST | `/templates/{id}/render?format=docx\|pdf` | body `{"values": {...}, "estamp_margin": false, "top_margin_mm": null, "paper_size": null}` (`a4`, `legal`, `foolscap`; null keeps the template's A4); returns the file (`Content-Disposition`, `Cache-Control: no-store`) |
+| POST | `/templates/{id}/preview` | same body; `{"pages": [base64 PNG], "page_count", "paper_size"}`, at most 12 pages, `no-store`; 503 without LibreOffice |
 | GET | `/templates/{id}/checklist?province=punjab` | ordered steps, applicability, sources, links, open questions |
 | GET | `/admin/templates` | all templates with review status (token) |
 | POST | `/admin/templates` | multipart: `file` (.docx or .zip), `metadata` (JSON), `replace` (bool) (token) |
@@ -171,8 +177,8 @@ All in `.env.example`; none is required.
 
 ## 8. Dependencies
 
-Python (`documents` extra in `pyproject.toml`): python-docx, docxtpl, PyYAML, jsonschema, python-multipart.
-LibreOffice (system) for PDF. Flutter: file_picker 8.3.7, share_plus 10.1.4, open_filex 4.7.0, path_provider 2.1.5
+Python (`documents` extra in `pyproject.toml`): python-docx, docxtpl, PyYAML, jsonschema, python-multipart, pymupdf
+(preview images). LibreOffice (system) for PDF and preview. Flutter: file_picker 8.3.7, share_plus 10.1.4, open_filex 4.7.0, path_provider 2.1.5
 (pinned to the repository's Android toolchain; newer releases need newer AGP/Kotlin).
 
 **Manual step:** `uv.lock` was not regenerated (uv was not available while integrating). Run `uv lock` once and commit it.
@@ -230,12 +236,17 @@ Edit `data/documents/process/profiles/<authority>.yaml` (shared) or `process/<id
 `source_url` and `last_verified` from an official page; unknown stays `null` and goes under `open_questions`.
 Stamp values: `reference/stamp_values.yaml` only.
 
+A profile's `procedure` is the ordered list behind "How and where to submit": each step has `text` and, where one was
+found, `source_url`, `source_type`, `last_verified` and `note`. A step without a source is labelled as general
+guidance. `procedure_note` says what could not be confirmed. Paper sizes and the suggestion per profile are in
+`reference/paper.yaml`; set `verified: true` only when an official source states the size for that use.
+
 ## 10. Tests
 
 ```powershell
-python -m pytest tests/test_documents_api.py tests/test_documents_management.py -q     # 142 with the library API tests
+python -m pytest tests/test_documents_api.py tests/test_documents_management.py -q     # paper, preview and procedure included
 python -c "from importlinter.cli import lint_imports_command as c; c()"                # layer contracts
-cd apps/mobile; flutter test test/documents_test.dart                                  # 18 tests
+cd apps/mobile; flutter test test/documents_test.dart                                  # 21 tests
 # live contract test against a running server (use a COPY of the data: it adds and removes a template)
 python tools/documents_dev_server.py --port 8091 --admin-token dev-token --data-dir <copy of data/documents>
 flutter test test/documents_live_test.dart --dart-define=DOCUMENTS_LIVE_URL=http://127.0.0.1:8091 --dart-define=DOCUMENTS_LIVE_TOKEN=dev-token
@@ -248,7 +259,8 @@ flutter test test/documents_live_test.dart --dart-define=DOCUMENTS_LIVE_URL=http
 | Documents tab says it can't load | wrong `API_BASE_URL`, backend not running, or the phone is not on the PC's network (`--lan`, firewall) |
 | `/v1/documents/*` is 404 | the `documents` extra is not installed (the log says so) or `NIZAM_DOCUMENTS=off` |
 | A new template does not appear | it is a draft (approve it, or run with `--drafts`), or its `template.json` failed validation |
-| PDF fails with 503 | LibreOffice not found: install it or set `SOFFICE_PATH`; Word still works |
+| PDF or preview fails with 503 | LibreOffice not found: install it or set `SOFFICE_PATH`; Word still works. Preview also needs `pymupdf` (the `documents` extra) |
+| "Open with…" does nothing useful | the phone has no app for that file type; use *Preview before downloading* |
 | Management screen says "not enabled" / 401 | no token on the server / wrong token |
 | `lxml` import blocked on Windows | Smart App Control can block unsigned wheels; use a signed Python build or turn the policy off |
 | Upload refused | the message names the reason (macro, size, schema, undeclared placeholder, sample does not render) |
@@ -256,6 +268,10 @@ flutter test test/documents_live_test.dart --dart-define=DOCUMENTS_LIVE_URL=http
 ## 12. Limits and future updates
 
 - Process facts are **Punjab only**; English only (`language` is on every template for Urdu later).
+- **Paper and procedure, not confirmed (D-320):** the size of stamp paper under Rs 500 and the height of any stamp
+  header are not published officially; High Court petition paper size is unconfirmed; the NADRA replacement-card and
+  succession steps rest on unofficial guides; legal notices and commercial agreements have no official procedure.
+  No lawyer has reviewed any of it. Verify before relying on it.
 - Template licence/origin is recorded as supplied by the project supervisor, licence `unknown`: settle before publication.
 - The admin token is a single shared secret with no rate limiting; keep management off on a public host, or put it behind a gateway.
 - Verified on an Android emulator (API 37), debug build: search, form, validation, date picker, Word file creation

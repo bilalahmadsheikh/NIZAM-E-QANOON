@@ -1,6 +1,9 @@
 /// Plain data returned by the document routes (`/v1/documents/*`, nizam/api/documents.py).
 library;
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 typedef Json = Map<String, dynamic>;
 
 List<T> _list<T>(Object? value, T Function(Json) parse) => [
@@ -116,6 +119,8 @@ class DocumentDetail {
     required this.summary,
     required this.fields,
     this.estampMarginDefault = false,
+    this.estampTopMarginMm = 0,
+    this.paper,
     this.lawyerNotice,
     this.needsLawyerReason,
   });
@@ -124,6 +129,8 @@ class DocumentDetail {
         summary: DocumentSummary.fromJson(j),
         fields: _list(j['fields'], FieldSpec.fromJson),
         estampMarginDefault: j['estamp_margin_default'] as bool? ?? false,
+        estampTopMarginMm: j['estamp_top_margin_mm'] as num? ?? 0,
+        paper: j['paper'] == null ? null : PaperAdvice.fromJson(j['paper'] as Json),
         lawyerNotice: j['lawyer_notice'] as String?,
         needsLawyerReason: j['needs_lawyer_reason'] as String?,
       );
@@ -134,9 +141,72 @@ class DocumentDetail {
   /// True only where stamp paper is confirmed as required.
   final bool estampMarginDefault;
 
+  /// How much room the template leaves at the top of page 1 for a stamp header.
+  final num estampTopMarginMm;
+
+  /// Which paper to print on; null when the server does not say.
+  final PaperAdvice? paper;
+
   /// Shown before the form when an advocate usually handles the document.
   final String? lawyerNotice;
   final String? needsLawyerReason;
+}
+
+class PaperSize {
+  const PaperSize({required this.id, required this.label, required this.widthMm, required this.heightMm});
+
+  factory PaperSize.fromJson(Json j) => PaperSize(
+        id: j['id'] as String,
+        label: j['label'] as String,
+        widthMm: j['width_mm'] as num,
+        heightMm: j['height_mm'] as num,
+      );
+
+  final String id;
+  final String label;
+  final num widthMm;
+  final num heightMm;
+}
+
+class PaperAdvice {
+  const PaperAdvice({
+    required this.recommended,
+    required this.verified,
+    required this.advice,
+    required this.options,
+    this.sources = const [],
+  });
+
+  factory PaperAdvice.fromJson(Json j) => PaperAdvice(
+        recommended: j['recommended'] as String,
+        verified: j['verified'] as bool? ?? false,
+        advice: j['advice'] as String? ?? '',
+        options: _list(j['options'], PaperSize.fromJson),
+        sources: _list(j['sources'], StepSource.fromJson),
+      );
+
+  final String recommended;
+
+  /// True only when an official source states this size for this use.
+  final bool verified;
+  final String advice;
+  final List<PaperSize> options;
+  final List<StepSource> sources;
+
+  PaperSize? size(String id) => options.where((o) => o.id == id).firstOrNull;
+}
+
+/// The filled document as page images. Held in memory only.
+class DocumentPreview {
+  const DocumentPreview({required this.pages, required this.pageCount});
+
+  factory DocumentPreview.fromJson(Json j) => DocumentPreview(
+        pages: [for (final page in (j['pages'] as List)) base64Decode(page as String)],
+        pageCount: j['page_count'] as int,
+      );
+
+  final List<Uint8List> pages;
+  final int pageCount;
 }
 
 class StepSource {

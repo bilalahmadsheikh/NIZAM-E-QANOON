@@ -8,7 +8,9 @@ import '../domain/documents_models.dart';
 import '../domain/documents_validators.dart';
 import '../platform/document_files.dart';
 import '../state/documents_state.dart';
+import 'document_checklist.dart';
 import 'document_fields.dart';
+import 'document_preview.dart';
 import 'documents.dart';
 
 /// The form, and then the finished document. What the user types lives only in this screen's state; it is dropped,
@@ -29,8 +31,15 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
 
   /// null until the user touches the switch; then the template's default applies.
   bool? _estampOverride;
+
+  /// null until the user picks a size; then the server's recommendation applies.
+  String? _paperChoice;
+  final _marginController = TextEditingController();
   bool _lawyerAcknowledged = false;
   bool _busy = false;
+
+  /// The server lays the pages out with LibreOffice, which can take a while; the button says so.
+  bool _previewing = false;
 
   /// Set once the document is made. The bytes stay in this state only.
   Uint8List? _word;
@@ -50,6 +59,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
         ..clear()
         ..dispose();
     }
+    _marginController.dispose();
     _word = null;
     _pdf = null;
     unawaited(_files.clear());
@@ -78,6 +88,18 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
 
   bool _estamp(DocumentDetail document) => _estampOverride ?? document.estampMarginDefault;
 
+  String? _paper(DocumentDetail document) => _paperChoice ?? document.paper?.recommended;
+
+  /// The user's own header space; null keeps the template's.
+  num? _topMargin() => num.tryParse(_marginController.text.trim());
+
+  String? _marginError(String? text) {
+    final value = (text ?? '').trim();
+    if (value.isEmpty) return null;
+    final number = num.tryParse(value);
+    return number == null || number < 0 || number > 200 ? 'Enter a height from 0 to 200 millimetres.' : null;
+  }
+
   Future<void> _create(DocumentDetail document) async {
     FocusScope.of(context).unfocus();
     setState(() => _serverErrors = {});
@@ -92,6 +114,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             widget.documentId,
             _values(document),
             estampMargin: _estamp(document),
+            topMarginMm: _topMargin(),
+            paperSize: _paper(document),
           );
       if (!mounted) return;
       setState(() {
@@ -206,6 +230,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                     },
                   ),
                 ),
+              if (detail.paper != null) _paperChooser(detail, detail.paper!),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Leave space for the e-stamp header'),
@@ -217,6 +242,18 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                 value: _estamp(detail),
                 onChanged: (value) => setState(() => _estampOverride = value),
               ),
+              if (_estamp(detail))
+                TextFormField(
+                  key: const Key('top-margin'),
+                  controller: _marginController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: _marginError,
+                  decoration: InputDecoration(
+                    labelText: 'Height of the stamp header (mm)',
+                    helperText: 'Measure your stamp paper. Leave empty to use ${detail.estampTopMarginMm} mm.',
+                    helperMaxLines: 2,
+                  ),
+                ),
               const SizedBox(height: 8),
               FilledButton.icon(
                 key: const Key('create-document'),
@@ -233,7 +270,74 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
         ),
       );
 
+  /// Which sheet the document will be laid out for, with what is known about it and where that comes from.
+  Widget _paperChooser(DocumentDetail detail, PaperAdvice paper) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DropdownButtonFormField<String>(
+            key: const Key('paper-size'),
+            value: _paper(detail),
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Paper size to print on'),
+            items: [
+              for (final size in paper.options)
+                DropdownMenuItem(
+                  value: size.id,
+                  child: Text(size.id == paper.recommended ? '${size.label} (suggested)' : size.label,
+                      overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) => setState(() => _paperChoice = value),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            paper.verified ? 'Size stated by an official source.' : 'Size not confirmed by an official source.',
+            key: const Key('paper-status'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: paper.verified ? theme.colorScheme.primary : theme.colorScheme.error,
+            ),
+          ),
+          Text(paper.advice, style: theme.textTheme.bodySmall),
+          for (final source in paper.sources) SourceLink(source),
+        ],
+      ),
+    );
+  }
+
   // -- the finished document ------------------------------------------------------------------------------------
+
+  /// The pages as the server laid them out, shown inside the app. The images are dropped when it is closed.
+  Future<void> _preview(DocumentDetail detail) => _run(() async {
+        setState(() => _previewing = true);
+        try {
+          final preview = await ref.read(documentsRepositoryProvider).preview(
+                widget.documentId,
+                _values(detail),
+                estampMargin: _estamp(detail),
+                topMarginMm: _topMargin(),
+                paperSize: _paper(detail),
+              );
+          if (!mounted) return null;
+          unawaited(Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute<void>(builder: (_) => DocumentPreviewScreen(preview: preview)),
+          ));
+          return null;
+        } finally {
+          if (mounted) setState(() => _previewing = false);
+        }
+      });
+
+  /// What to set in the print dialog so the sheet comes out at its true size.
+  String _printAdvice(DocumentDetail detail) {
+    final size = detail.paper?.size(_paper(detail) ?? '');
+    final sheet = size == null ? 'the paper size of the document' : '${size.label} (${size.widthMm} × ${size.heightMm} mm)';
+    return 'To print, choose $sheet and "Actual size" (100%), not "Fit to page".';
+  }
 
   String _name(DocumentFormat format) => '${widget.documentId}.${format.name}';
 
@@ -319,6 +423,16 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           if (detail.summary.isDraft) ...[const SizedBox(height: 8), const Center(child: DraftChip())],
           const SizedBox(height: 20),
           if (_busy) const LinearProgressIndicator(),
+          FilledButton.icon(
+            key: const Key('preview'),
+            onPressed: _busy ? null : () => _preview(detail),
+            icon: const Icon(Icons.visibility_outlined),
+            label: Text(_previewing ? 'Preparing the preview, up to a minute…' : 'Preview before downloading'),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(_printAdvice(detail), key: const Key('print-advice'), textAlign: TextAlign.center),
+          ),
           for (final (format, label, icon) in const [
             (DocumentFormat.docx, 'Download Word file', Icons.description_outlined),
             (DocumentFormat.pdf, 'Download PDF', Icons.picture_as_pdf_outlined),
@@ -342,7 +456,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                   OutlinedButton(
                     key: Key('open-${format.name}'),
                     onPressed: _busy ? null : () => _deliver(detail, format, (files, name, bytes) => files.open(name, bytes)),
-                    child: const Text('Open'),
+                    child: const Text('Open with…'),
                   ),
                 ],
               ),

@@ -105,6 +105,17 @@ def docx_to_pdf(docx: Path, out_dir: Path) -> Path:
     return pdf
 
 
+def page_images(pdf: bytes, dpi: int = 110, max_pages: int = 12) -> tuple[list[bytes], int]:
+    """The first pages of a PDF as PNG images, and how many pages it has. Nothing touches the disk."""
+    try:
+        import pymupdf
+    except ImportError:
+        raise PdfUnavailable("PyMuPDF is not installed") from None
+    with pymupdf.open(stream=pdf, filetype="pdf") as document:
+        shown = min(len(document), max_pages)
+        return [document[n].get_pixmap(dpi=dpi).tobytes("png") for n in range(shown)], len(document)
+
+
 def convert_bytes(docx: bytes) -> bytes:
     """Convert a filled document held in memory. It exists on disk only for the conversion, under
     a fixed name, and is deleted before returning."""

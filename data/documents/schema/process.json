@@ -59,7 +59,24 @@
         "registration": {"$ref": "#/$defs/fact"},
         "office": {"$ref": "#/$defs/fact"},
         "attachments": {"$ref": "#/$defs/fact"},
-        "portal": {"$ref": "#/$defs/fact"}
+        "portal": {"$ref": "#/$defs/fact"},
+        "procedure": {
+          "type": "array",
+          "description": "How and where to submit, in order. A step that states an official fact carries its source; a step without one is the app's own guidance.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": {"type": "string", "minLength": 1},
+              "source_url": {"type": "string"},
+              "source_type": {"type": "string"},
+              "last_verified": {"type": "string"},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "procedure_note": {"type": "string", "description": "What could not be confirmed about the procedure."}
       }
     },
     "provinces": {"type": "object", "additionalProperties": {"$ref": "#/$defs/province"}},

@@ -97,6 +97,7 @@ class ProcessData:
         # the repository's .gitignore ignores data/**/Rules/ (case-insensitively on Windows).
         self.rules = Path(data_dir) / "reference" / "stamp_values.yaml"
         self.defaults = Path(data_dir) / "reference" / "kind_defaults.yaml"
+        self.paper_rules = Path(data_dir) / "reference" / "paper.yaml"
 
     def lookup(self, template: Template, province: str) -> tuple[dict, dict | None, list[str]] | None:
         """(facts for the province, stamp rule, open questions), or None if not covered."""
@@ -175,7 +176,62 @@ class ProcessData:
         answer = self.answer("stamp_paper", facts, stamp, template.document_kind)
         return answer.verified and answer.value == "required"
 
+    # -- paper ---------------------------------------------------------------------------------
+
+    def paper_sizes(self) -> dict[str, dict]:
+        return (_load(self.paper_rules) or {}).get("sizes", {})
+
+    def paper(self, template: Template, province: str) -> dict | None:
+        """Which paper to print on, how well that is known, and the sizes to choose from (None: no data)."""
+        data = _load(self.paper_rules)
+        if not data:
+            return None
+        rule = None
+        found = self.lookup(template, province)
+        if found is not None:
+            facts, stamp, _ = found
+            mapping = _load(self.process / f"{template.id}.yaml") or {}
+            rule = data.get("profiles", {}).get(mapping.get("profile"))
+            if rule is None:
+                answer = self.answer("stamp_paper", facts, stamp, template.document_kind)
+                if answer.verified and answer.value == "required":
+                    rule = data.get("stamp_paper")
+        rule = rule or data["default"]
+        return {
+            "recommended": rule["size"], "verified": rule["verified"], "advice": " ".join(rule["advice"].split()),
+            "sources": [{**s, "last_verified": str(s["last_verified"])} for s in rule.get("sources", [])],
+            "options": [{"id": key, **size} for key, size in data["sizes"].items()],
+        }
+
     # -- checklist -----------------------------------------------------------------------------
+
+    @staticmethod
+    def _procedure_step(facts: dict) -> dict | None:
+        """The ordered 'how and where to submit' steps, each source saying which steps rest on it."""
+        steps = facts.get("procedure")
+        if not steps:
+            return None
+        items, sources, numbers = [], {}, {}
+        for number, step in enumerate(steps, 1):
+            text = " ".join(step["text"].split())
+            url = step.get("source_url")
+            if url:
+                key = (url, step.get("note"))
+                numbers.setdefault(key, []).append(str(number))
+                sources.setdefault(key, {"url": url, "source_type": step.get("source_type"),
+                                         "last_verified": str(step["last_verified"]) if step.get("last_verified") else None,
+                                         "note": step.get("note")})
+            else:
+                text += " (General guidance, no official source.)"
+            items.append(f"{number}. {text}")
+        for key, source in sources.items():
+            which = f"For step{'s' if len(numbers[key]) > 1 else ''} {', '.join(numbers[key])}."
+            source["note"] = f"{which} {source['note']}" if source["note"] else which
+        detail = " ".join((facts.get("procedure_note") or "Follow these in order.").split())
+        if not sources:
+            detail = f"{CHECK} Not confirmed. {detail}"
+        return _step("procedure", "How and where to submit, step by step", detail,
+                     "sourced" if sources else "check", list(sources.values()), items=items, verified=bool(sources))
 
     def checklist(self, template: Template, province: str) -> dict:
         result = {
@@ -294,6 +350,10 @@ class ProcessData:
             extra = str(_value(office) or (office or {}).get("note") or "")
             steps.append(self._check("submit", "Where to submit", a, extra, [*_sources(office)]))
 
+        procedure = self._procedure_step(facts)
+        if procedure:
+            steps.append(procedure)
+
         if filed:
             attachments = facts.get("attachments")
             if _value(attachments) is None:
@@ -348,7 +408,8 @@ class ProcessData:
     @staticmethod
     def _stamp_step(stamp: dict | None, answer: Answer) -> dict:
         title = "Get stamp paper and print"
-        printing = "When you download, turn on the e-stamp top margin so the text clears the stamp header."
+        printing = ("When you download, choose the paper size that matches your sheet and turn on the e-stamp "
+                    "top margin so the text clears the stamp header.")
         value = _value(stamp.get("value_pkr")) if stamp else None
         text = _value(stamp.get("value_text")) if stamp else None
         if not stamp or (value is None and not text):

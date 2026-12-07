@@ -26,6 +26,21 @@ provinces:
         Punjab Local Government (Fee for Licensing of Profession and Vocation) Rules, 2017.
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Get the application form from the Municipal Officer (Regulation) or District Officer (Regulation),
+        who is the licensing authority.
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Deposit the licence fee with the Municipal Officer (Finance) or District Officer (Finance).
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Submit the application to the licensing authority. By the bye-laws it normally takes a week.
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    procedure_note: The official page does not give the fee amount or the documents to attach.
 open_questions:
   - Does the Local Government Act 2025 change which office issues trade licences and who collects the fee?
   - What is the licence fee for each trade and each council, and is there an online application?

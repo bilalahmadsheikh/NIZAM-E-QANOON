@@ -44,6 +44,22 @@ provinces:
       note: Filed in the court where your case is pending. Ask that court's filing counter how to submit it.
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Write or print applications and petitions for a civil or criminal court on water-marked plain
+        (petition) paper, foolscap size. It is sold at the treasury.
+      source_url: https://lhc.gov.pk/system/files/volume4_0.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. IV, Chapter 16-A, rules 1 and 2.
+    - text: Pay the court fee that applies under the Court-fees Act 1870. The amount depends on the kind
+        of paper and the value of the case.
+      source_url: https://bor.punjab.gov.pk/system/files/THE%20COURT%20FEES%20ACT%201870.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+    - text: File it in the court hearing your case, through that court's filing branch or reader, and
+        keep a receiving copy.
+    procedure_note: How a particular court's filing branch receives papers was not found in an official
+      source. Ask the reader of the court or your advocate.
 open_questions:
   - What is the court fee for an application, and does the amount depend on the relief asked for?
   - Does a civil application need a supporting affidavit, and who attests it?

@@ -47,15 +47,20 @@ def render_docx(
     meta: Mapping[str, Any],
     values: Mapping[str, Any],
     top_margin_mm: float | None = None,
+    page_size_mm: tuple[float, float] | None = None,
 ) -> bytes:
     """Return the filled document.
 
     top_margin_mm leaves that much room at the top of the first page only, for the printed header of e-stamp
-    paper. Later pages keep the normal margin.
+    paper. Later pages keep the normal margin. page_size_mm (width, height) sets the paper every section is
+    laid out and printed on; margins are kept, so the wording reflows without changing.
     """
     document = DocxTemplate(io.BytesIO(template) if isinstance(template, bytes) else template)
     # autoescape: user text is data, never markup or template code.
     document.render(build_context(meta, values), SandboxedEnvironment(autoescape=True))
+    if page_size_mm is not None:
+        for section in document.docx.sections:
+            section.page_width, section.page_height = Mm(page_size_mm[0]), Mm(page_size_mm[1])
     if top_margin_mm is not None:
         normal = document.docx.sections[0].top_margin or Emu(0)
         extra = int(Mm(top_margin_mm)) - int(normal)

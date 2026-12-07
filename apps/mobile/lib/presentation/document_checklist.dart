@@ -30,6 +30,8 @@ Future<void> openDocumentLink(BuildContext context, String url) async {
   if (!opened) messenger.showSnackBar(SnackBar(content: Text('Could not open $url')));
 }
 
+final _numbered = RegExp(r'^\d+\. ');
+
 const _checkLead = 'Check with the office or an advocate.';
 
 /// The badge above a "check" step already says this, so the sentence is not repeated in the text.
@@ -145,7 +147,12 @@ class _DocumentChecklistScreenState extends ConsumerState<DocumentChecklistScree
                 ],
               ),
             Text(_withoutLead(step.detail), style: const TextStyle(height: 1.5)),
-            for (final item in step.items) Text('• $item', style: const TextStyle(height: 1.5)),
+            // The procedure's lines arrive numbered; other lists get a bullet.
+            for (final item in step.items)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(_numbered.hasMatch(item) ? item : '• $item', style: const TextStyle(height: 1.5)),
+              ),
             for (final link in step.links)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -165,14 +172,22 @@ class _DocumentChecklistScreenState extends ConsumerState<DocumentChecklistScree
                         : 'App guidance, no legal source.',
                 style: theme.textTheme.bodySmall,
               ),
-            for (final source in step.sources) _source(context, source),
+            for (final source in step.sources) SourceLink(source),
           ],
         ),
       ),
     );
   }
 
-  Widget _source(BuildContext context, StepSource source) {
+}
+
+/// Where a fact comes from: the site, what kind of source it is, and when it was last checked. Tapping opens it.
+class SourceLink extends StatelessWidget {
+  final StepSource source;
+  const SourceLink(this.source, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final host = Uri.tryParse(source.url)?.host ?? source.url;
     return InkWell(

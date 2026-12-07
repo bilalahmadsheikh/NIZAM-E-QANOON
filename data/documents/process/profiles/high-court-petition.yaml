@@ -25,6 +25,56 @@ provinces:
       note: Filed in the Lahore High Court. Which seat or bench receives it was not confirmed.
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Check that the petition states the facts in numbered paragraphs, the grounds, and exactly
+        what relief you want, and says whether you asked the High Court for the same relief before.
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 4-J, rules 2, 4 and 10.
+        Read by text recognition from a scanned copy; later amendments were not checked.
+    - text: Attach an affidavit proving the facts, and certified copies of the pleadings, documents and
+        orders you rely on.
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 4-J, rules 2, 4 and 10.
+        Read by text recognition from a scanned copy; later amendments were not checked.
+    - text: Have it signed by you or your counsel, properly stamped, naming the law it is filed under,
+        and within the time limit (with an application to excuse delay if late).
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 1-A, rule 1. Read by text
+        recognition from a scanned copy; later amendments were not checked.
+    - text: Place it in the prescribed folder with a photocopy of your CNIC and a certificate that no
+        such petition was filed in the High Court before.
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 1-A, rule 1. Read by text
+        recognition from a scanned copy; later amendments were not checked.
+    - text: Deposit it at the High Court. Matters that are not urgent go in the petition box.
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 1-A, rule 1. Read by text
+        recognition from a scanned copy; later amendments were not checked.
+    - text: 'Pay the court fee: Rs 500 in the 2010 edition of the rules (none for a petition about a person''s
+        detention). Confirm the current amount.'
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 4-J, rules 2, 4 and 10.
+        Read by text recognition from a scanned copy; later amendments were not checked.
+    - text: If the court admits it, file copies for every respondent with the process fee within a week,
+        and deposit the typing and binding charges within seven days, or it can be dismissed.
+      source_url: https://lhc.gov.pk/system/files/Rules%20%26%20Orders%20of%20Lahore%20High%20Court%20V-5%20%282010%20edition%29.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. V (2010 edition), Chapter 4-J, rules 2, 4 and 10.
+        Read by text recognition from a scanned copy; later amendments were not checked.
+    procedure_note: Have an advocate prepare and file this petition.
 open_questions:
   - Which seat or bench of the Lahore High Court receives a petition, and where is the filing counter?
   - What court fee and stamp apply, and must a Vakalatnama be filed with it?

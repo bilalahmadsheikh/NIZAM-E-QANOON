@@ -28,6 +28,34 @@ provinces:
       last_verified: '2026-11-28'
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Go to the office of the Union Council (or Municipal Committee) for the area. A birth is to
+        be reported within 60 days.
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: 'For a birth: take copies of the parents'' identity cards, the certificate from the hospital
+        or birth attendant, and the Union Council''s form, signed and thumb-marked.'
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: 'For a death: use Form-D of the Union Council or Municipal Committee Birth and Death Registration
+        (Model) Bye-Laws 2016, with evidence such as the slip of the graveyard keeper (gorkan).'
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Registration of a birth is free; the NADRA computerised certificate costs Rs 100, paid to
+        the Secretary Union Council.
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Birth registration takes 3 working days normally, 7 if late (61 days to 7 years) and 20 beyond
+        the age of 7.
+      source_url: https://lgcd.punjab.gov.pk/faq
+      source_type: government
+      last_verified: '2026-12-08'
+    procedure_note: The fee and time for a death registration are not stated on the official page. The
+      page does not mention an affidavit; ask the Union Council whether it wants one.
 open_questions:
   - When is an affidavit required for late birth or death registration, and what do the current Punjab Birth and Death Registration Rules say?
   - Who approves a late entry after one year, and after seven years?

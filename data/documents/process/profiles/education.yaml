@@ -29,6 +29,21 @@ provinces:
       source_url: https://correction.biselahore.com/
       source_type: government
       last_verified: '2026-11-28'
+    procedure:
+    - text: Apply online on the BISE Lahore e-correction portal. The Board lists Name Change and Father's
+        Name Correction there.
+      source_url: https://www.biselahore.com
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Pay the correction fee with the Board's challan form. The amount depends on how long ago the
+        examination was.
+      source_url: https://challan.biselahore.com/
+      source_type: government
+      last_verified: '2026-11-28'
+    - text: Submit the affidavit with the supporting papers the portal asks for.
+    procedure_note: This is for BISE Lahore. Another board or a university has its own procedure. The
+      correction portal showed no readable instructions on 8 December 2026, so the list of attachments
+      is not confirmed.
 open_questions:
   - Does each Punjab board require an affidavit for name or father's name correction, and on what stamp paper and attested by whom?
   - Is a newspaper advertisement required? A third-party guide suggests BISE Lahore records one.

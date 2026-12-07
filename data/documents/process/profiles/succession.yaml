@@ -39,6 +39,19 @@ provinces:
       last_verified: '2026-11-28'
       note: Secondary explainer. The official Act page could not be opened.
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Apply at a NADRA office notified as a Succession Facilitation Unit, where the deceased lived
+        or the property is. A civil court is the alternative, and is used where an heir is a minor.
+      source_url: https://pakera.pk/succession-certificate-punjab-nadra-fee-civil-court/
+      source_type: news
+      last_verified: '2026-11-28'
+    - text: Take the death certificate, the list of all legal heirs with their CNIC copies, and a letter
+        of authorisation signed by the heirs and attested by an Oath Commissioner.
+      source_url: https://pakera.pk/succession-certificate-punjab-nadra-fee-civil-court/
+      source_type: news
+      last_verified: '2026-11-28'
+    procedure_note: 'These two facts come from an unofficial guide: NADRA''s website refused automated
+      access on 8 December 2026. Confirm the procedure and fee with NADRA before applying.'
 open_questions:
   - Confirm the succession procedure and documents from the Punjab Letters of Administration and Succession Certificates Act 2021 and its Rules.
   - Is an heirship affidavit needed at all, and if so for which office?

@@ -30,6 +30,22 @@ provinces:
       source_url: https://punjabpolice.gov.pk/cms
       source_type: government
       last_verified: '2026-12-02'
+    procedure:
+    - text: Take the written complaint to the Front Desk of a police station. The staff help you file
+        it and give you an E-Tag to track it.
+      source_url: https://punjabpolice.gov.pk/cms
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Or lodge it online from the police complaint page, or call or text the IGP Police Complaint
+        Centre on 1787.
+      source_url: https://punjabpolice.gov.pk/cms
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Track the complaint online or by SMS.
+      source_url: https://punjabpolice.gov.pk/cms
+      source_type: government
+      last_verified: '2026-12-08'
+    procedure_note: The official pages read do not describe registering an FIR, or the documents to attach.
 open_questions:
   - Does this document serve as the application for an FIR under section 154 of the Code of Criminal Procedure?
   - Which supporting documents (CNIC copy, evidence) does a police station expect?

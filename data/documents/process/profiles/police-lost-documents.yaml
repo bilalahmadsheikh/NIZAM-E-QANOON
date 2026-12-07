@@ -41,6 +41,23 @@ provinces:
       source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
       source_type: government
       last_verified: '2026-11-28'
+    procedure:
+    - text: Go to a Police Khidmat Markaz to report the lost document.
+      source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Take your original CNIC and a copy, a written complaint, and copies of the lost document and
+        any supporting paper if you have them.
+      source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Collect your copy of the loss report. It is free and registered on the spot.
+      source_url: https://pkm.punjab.gov.pk/public/home/services?id=a
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: Give the affidavit and the loss report to the authority that will issue the duplicate document.
+    procedure_note: What the issuing authority wants with the duplicate application differs by document;
+      ask that authority.
 open_questions:
   - Which issuing authorities require an affidavit for a duplicate document, and with what attestation?
   - Does that affidavit need witnesses or a thumb impression?

@@ -28,6 +28,15 @@ provinces:
     office: {value: null, source_url: null, last_verified: null}
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Get the Fard (record of ownership) from a Punjab Land Records Authority Arazi Record Centre;
+        an affidavit alone does not prove ownership.
+      source_url: https://www.punjab-zameen.gov.pk/fardInfo
+      source_type: government
+      last_verified: '2026-11-28'
+    - text: Hand the signed original to the person or office that asked for it, and keep a copy for yourself.
+    procedure_note: No official submission procedure was found for this affidavit. The office that asked
+      for it decides what must come with it.
 open_questions:
   - Which offices ask for a possession or ownership affidavit, and in what circumstances?
   - Must it be attested, witnessed or registered?

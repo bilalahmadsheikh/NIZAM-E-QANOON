@@ -47,6 +47,26 @@ provinces:
       last_verified: '2026-12-02'
       note: Section 28(3). Other attachments were not found in the Act.
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: First send the manufacturer or service provider a written notice asking them to fix the defect
+        or pay damages. Keep proof that it was delivered.
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-08'
+      note: Punjab Consumer Protection Act 2005, section 28.
+    - text: 'Wait for the reply: they have fifteen days from receiving the notice.'
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-08'
+      note: Punjab Consumer Protection Act 2005, section 28.
+    - text: If there is no reply, file the claim in the Consumer Court with the proof of delivery. A claim
+        is to be filed within thirty days of the cause of action; the court may allow more time for good
+        reason, within limits.
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-08'
+      note: Punjab Consumer Protection Act 2005, section 28.
+    procedure_note: The court fee and the number of copies were not read from an official source.
 open_questions:
   - Is a court fee or stamp payable on a claim in a Consumer Court, and how much?
   - Does the claim have to be in a prescribed form, and does it need an affidavit?

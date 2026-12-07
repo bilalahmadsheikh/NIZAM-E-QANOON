@@ -42,6 +42,19 @@ provinces:
       source_type: government
       last_verified: '2026-11-28'
       note: Address read from a Pakistan mission's page in search results; confirm before use.
+    procedure:
+    - text: Go to a NADRA Registration Centre, or apply online through the Pak ID service.
+      source_url: https://propakistani.pk/2026/10/22/nadra-clarifies-fir-rule-for-lost-cnic-applications/
+      source_type: news
+      last_verified: '2026-11-28'
+    - text: Give your CNIC number. A police report (FIR) is not compulsory for a replacement card; NADRA
+        suggests it only as a precaution.
+      source_url: https://propakistani.pk/2026/10/22/nadra-clarifies-fir-rule-for-lost-cnic-applications/
+      source_type: news
+      last_verified: '2026-11-28'
+    procedure_note: NADRA's website refused automated access on 8 December 2026, so the fee and processing
+      time are not confirmed, and the first two facts rest partly on a news report. NADRA's policy does
+      not ask for an affidavit; check before buying stamp paper.
 open_questions:
   - Is there any case in which NADRA still asks for an affidavit for a lost CNIC (for example a disputed record or an overseas applicant)?
   - What are the current reprint fees? Press figures disagree.

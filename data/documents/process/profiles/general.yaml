@@ -26,6 +26,16 @@ provinces:
       note: Submit to the office or person you named in the affidavit.
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Fill in the document, print it and check every name, number and date.
+    - text: If it is an affidavit, sign and affirm it before an Oath Commissioner, who attests it. Do
+        not sign before you are in front of the Commissioner.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    - text: Hand the signed original to the person or office that asked for it, and keep a copy for yourself.
+    procedure_note: No single office receives this kind of document, so there is no official submission
+      procedure for it. The office you name in it decides what else it needs.
 open_questions:
   - Are signing witnesses required for a general affidavit in Punjab, and if so how many?
   - Is a thumb impression required in addition to the signature?

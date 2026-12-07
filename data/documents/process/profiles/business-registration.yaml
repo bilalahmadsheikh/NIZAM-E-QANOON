@@ -29,6 +29,19 @@ provinces:
       source_url: https://pitb.gov.pk/iasb
       source_type: government
       last_verified: '2026-12-02'
+    procedure:
+    - text: Create an account on the Punjab Business Registration Portal (New Registration) and file the
+        application online.
+      source_url: https://pitb.gov.pk/iasb
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: For income tax registration (NTN), an individual can register online through FBR's Iris portal.
+      source_url: https://fbr.gov.pk/categ/register-income-tax/51147/30846/61149
+      source_type: government
+      last_verified: '2026-12-08'
+    procedure_note: The official pages read do not list the documents or the fee. The Punjab portal page
+      names partnership firms, shops and establishments, and social security registration; it does not
+      name sole proprietorships.
 open_questions:
   - Which registrations does a sole proprietorship need in Punjab (tax, labour, social security, local licence)?
   - What documents does the portal ask for, and what fees apply?

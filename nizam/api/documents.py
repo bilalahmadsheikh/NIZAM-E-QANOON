@@ -19,6 +19,7 @@ unchanged: this module only adds ``/v1/documents/*`` and two exception handlers 
 """
 from __future__ import annotations
 
+import base64
 import hmac
 import json
 import logging
@@ -101,7 +102,36 @@ class SourceInfo(BaseModel):
     licence: str
 
 
+class PaperSize(BaseModel):
+    id: str
+    label: str
+    width_mm: float
+    height_mm: float
+
+
+class PaperSource(BaseModel):
+    url: str
+    source_type: str | None = None
+    last_verified: str | None = None
+    note: str | None = None
+
+
+class Paper(BaseModel):
+    recommended: str
+    verified: bool = Field(description="True only when an official source states this size for this use.")
+    advice: str
+    sources: list[PaperSource]
+    options: list[PaperSize]
+
+
+class Preview(BaseModel):
+    pages: list[str] = Field(description="The first pages as base64 PNG images.")
+    page_count: int
+    paper_size: str | None
+
+
 class TemplateDetail(TemplateSummary):
+    paper: Paper | None = Field(None, description="Which paper to print on; null if the server has no paper data.")
     keywords: list[str]
     fields: list[TemplateField]
     execution: Execution
@@ -127,6 +157,8 @@ class RenderRequest(BaseModel):
     estamp_margin: bool = Field(False, description="Leave room at the top of page 1 for the e-stamp header.")
     top_margin_mm: float | None = Field(None, ge=0, le=200,
                                         description="Override the height of that room, in millimetres.")
+    paper_size: str | None = Field(None, max_length=20, description=(
+        "a4, legal or foolscap (see the template's paper options). Left out, the template's own A4 layout is used."))
 
 
 class ChecklistSource(BaseModel):
@@ -306,6 +338,7 @@ def register(app: FastAPI, service: DocumentService | None = None) -> DocumentSe
                 "execution": meta["execution"],
                 "estamp_top_margin_mm": meta["layout"]["estamp_top_margin_mm"],
                 "estamp_margin_default": service.process.stamp_default_margin(template, "punjab"),
+                "paper": service.process.paper(template, "punjab"),
                 "needs_lawyer_reason": meta.get("needs_lawyer_reason"), "lawyer_notice": template.lawyer_notice,
                 "source": {"origin": meta["source"]["origin"], "licence": meta["source"]["licence"]}}
 
@@ -319,9 +352,23 @@ def register(app: FastAPI, service: DocumentService | None = None) -> DocumentSe
     def render(template_id: str, body: RenderRequest,
                format: Literal["docx", "pdf"] = Query("docx", description="docx (default) or pdf.")):
         template = service.get(template_id)
-        data, media_type = service.render(template, body.values, format, body.estamp_margin, body.top_margin_mm)
+        data, media_type = service.render(template, body.values, format, body.estamp_margin, body.top_margin_mm,
+                                          body.paper_size)
         return Response(data, media_type=media_type, headers={
             "Content-Disposition": f'attachment; filename="{template.id}.{format}"', "Cache-Control": "no-store"})
+
+    @router.post(
+        "/templates/{template_id}/preview", tags=["documents"], summary="See the filled document before downloading",
+        description="Returns the pages as images. Needs LibreOffice on the server. Nothing is stored or logged.",
+        response_model=Preview, dependencies=[Depends(_body_limit(lambda: service.settings.max_body_bytes))],
+    )
+    def preview(template_id: str, body: RenderRequest, response: Response):
+        template = service.get(template_id)
+        pages, count = service.preview(template, body.values, body.estamp_margin, body.top_margin_mm,
+                                       body.paper_size)
+        response.headers["Cache-Control"] = "no-store"
+        return Preview(pages=[base64.b64encode(p).decode("ascii") for p in pages], page_count=count,
+                       paper_size=body.paper_size)
 
     @router.get("/templates/{template_id}/checklist", response_model=Checklist, tags=["documents"],
                 summary="Ordered steps after filling the form, with sources")

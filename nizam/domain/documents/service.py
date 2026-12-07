@@ -71,15 +71,23 @@ class DocumentService:
     # -- fill
 
     def render(self, template: Template, values: Mapping[str, Any], fmt: Literal["docx", "pdf"],
-               estamp_margin: bool = False, top_margin_mm: float | None = None) -> tuple[bytes, str]:
+               estamp_margin: bool = False, top_margin_mm: float | None = None,
+               paper_size: str | None = None) -> tuple[bytes, str]:
         errors = validate_values(template.meta["fields"], values)
         if errors:
             raise DocumentError("validation_failed", "Some fields need attention.", errors)
+        page = None
+        if paper_size is not None:
+            size = self.process.paper_sizes().get(paper_size)
+            if size is None:
+                raise DocumentError("validation_failed", "Some fields need attention.",
+                                    [{"field": "paper_size", "message": "Choose one of the offered paper sizes."}])
+            page = (size["width_mm"], size["height_mm"])
         margin = top_margin_mm
         if margin is None and estamp_margin:
             margin = template.meta["layout"]["estamp_top_margin_mm"]
         try:
-            data = render_docx(template.docx, template.meta, values, top_margin_mm=margin)
+            data = render_docx(template.docx, template.meta, values, top_margin_mm=margin, page_size_mm=page)
         except Exception as error:                                           # noqa: BLE001
             # Only the kind of error is logged, and the cause is not chained: a message or a traceback could
             # carry what the user typed.
@@ -96,6 +104,17 @@ class DocumentService:
         except Exception as error:                                           # noqa: BLE001
             logger.error("PDF conversion failed: %s", type(error).__name__)
             raise DocumentError("pdf_failed", "The PDF could not be made. Download the Word file.",
+                                status=503) from None
+
+    def preview(self, template: Template, values: Mapping[str, Any], estamp_margin: bool = False,
+                top_margin_mm: float | None = None, paper_size: str | None = None) -> tuple[list[bytes], int]:
+        """The filled document as page images, so it can be read on any phone without another app."""
+        data, _ = self.render(template, values, "pdf", estamp_margin, top_margin_mm, paper_size)
+        try:
+            return pdf.page_images(data)
+        except Exception as error:                                           # noqa: BLE001
+            logger.error("preview failed: %s", type(error).__name__)
+            raise DocumentError("preview_unavailable", "A preview is not available. Download the Word file.",
                                 status=503) from None
 
     def checklist(self, template: Template, province: str) -> dict:

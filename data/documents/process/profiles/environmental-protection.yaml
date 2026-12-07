@@ -27,6 +27,22 @@ provinces:
       last_verified: '2026-12-02'
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Do not start construction or operation until the environmental assessment report has been
+        filed and approved.
+      source_url: https://epd.punjab.gov.pk/system/files/2025%20144.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+    - text: File with the Punjab Environmental Protection Agency, whose EIA section reviews IEE and EIA
+        reports and issues environmental approvals.
+      source_url: https://epd.punjab.gov.pk/eia_section
+      source_type: government
+      last_verified: '2026-12-08'
+    - text: The Agency's office is at the Green Building, 27 College Road, Block H, Gulberg 2, Lahore.
+      source_url: https://epd.punjab.gov.pk
+      source_type: government
+      last_verified: '2026-12-08'
+    procedure_note: The official page does not describe how to submit, what to attach or the fee.
 open_questions:
   - Is a self-made environmental compliance affidavit accepted by EPA Punjab, and in what form?
   - Does the affidavit need stamp paper, witnesses or attestation?

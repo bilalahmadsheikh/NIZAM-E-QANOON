@@ -18,6 +18,13 @@ provinces:
         official source was found.
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Print the notice, sign it, and make a copy for yourself.
+    - text: Send it to the other party in a way that proves delivery, for example registered post with
+        acknowledgement due, and keep the proof.
+    - text: Wait for the period stated in the notice before taking the next step with your advocate.
+    procedure_note: A notice is not filed in any office. No official rule on how it must be sent was read;
+      notices against the Government have extra legal requirements, so ask an advocate.
 open_questions:
   - Must a notice be sent before a civil suit, and in which cases (for example against the government)?
   - How should it be delivered (registered post, courier, in person) so that delivery can be proved?

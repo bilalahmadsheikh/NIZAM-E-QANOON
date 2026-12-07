@@ -124,18 +124,47 @@ class DocumentsRepository {
     Map<String, Object> values, {
     DocumentFormat format = DocumentFormat.docx,
     bool estampMargin = false,
+    num? topMarginMm,
+    String? paperSize,
   }) async {
     final response = await _send(
       () => _client.post(
         _uri('/templates/${Uri.encodeComponent(id)}/render', {'format': format.name}),
         headers: const {'Content-Type': 'application/json'},
-        body: jsonEncode({'values': values, 'estamp_margin': estampMargin}),
+        body: _fill(values, estampMargin, topMarginMm, paperSize),
       ),
       timeout: format == DocumentFormat.pdf ? const Duration(seconds: 120) : const Duration(seconds: 40),
     );
     if (response.statusCode != 200) throw _failure(response);
     return response.bodyBytes;
   }
+
+  /// The filled document as page images, to read before downloading.
+  Future<DocumentPreview> preview(
+    String id,
+    Map<String, Object> values, {
+    bool estampMargin = false,
+    num? topMarginMm,
+    String? paperSize,
+  }) async {
+    final response = await _send(
+      () => _client.post(
+        _uri('/templates/${Uri.encodeComponent(id)}/preview'),
+        headers: const {'Content-Type': 'application/json'},
+        body: _fill(values, estampMargin, topMarginMm, paperSize),
+      ),
+      timeout: const Duration(seconds: 120),
+    );
+    if (response.statusCode != 200) throw _failure(response);
+    return DocumentPreview.fromJson(_json(response) as Json);
+  }
+
+  String _fill(Map<String, Object> values, bool estampMargin, num? topMarginMm, String? paperSize) => jsonEncode({
+        'values': values,
+        'estamp_margin': estampMargin,
+        if (estampMargin && topMarginMm != null) 'top_margin_mm': topMarginMm,
+        if (paperSize != null) 'paper_size': paperSize,
+      });
 
   // -- management: every call carries the token, which is typed by the person who manages the templates --------
 

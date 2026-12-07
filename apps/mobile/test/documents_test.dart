@@ -19,6 +19,8 @@ import 'package:nizam_app/state/documents_state.dart';
 final _fixture = jsonDecode(File('test/fixtures/documents-responses.json').readAsStringSync()) as Map<String, dynamic>;
 const _base = 'http://fixture.invalid';
 const _id = 'affidavit-for-cnic-loss';
+// a one-pixel PNG, standing in for a page of the preview
+const _pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 String _key(Uri uri) => uri.path + (uri.hasQuery ? '?${uri.query}' : '');
 
@@ -56,6 +58,10 @@ class Backend {
         requests.add(request);
         final path = request.url.path;
         final key = _key(request.url);
+        if (path.endsWith('/preview')) {
+          if (renderError != null) return _json(renderError, renderStatus);
+          return _json({'pages': [_pixel], 'page_count': 1, 'paper_size': (jsonDecode(request.body) as Map)['paper_size']});
+        }
         if (path.endsWith('/render')) {
           if (renderError != null) return _json(renderError, renderStatus);
           return http.Response.bytes(Uint8List.fromList(request.url.queryParameters['format'] == 'pdf' ? [37, 80, 68, 70] : [80, 75, 3, 4]), 200);
@@ -328,6 +334,70 @@ void main() {
       }
     });
 
+    testWidgets('previews inside the app, without another app and without saving anything', (tester) async {
+      final backend = Backend();
+      final files = FakeFiles();
+      await _open(tester, backend, files, at: '/documents/$_id');
+      await _fill(tester);
+      await tester.ensureVisible(find.byKey(const Key('create-document')));
+      await tester.tap(find.byKey(const Key('create-document')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('preview')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('preview-page-1')), findsOneWidget);
+      expect(find.text('Preview · 1 page'), findsOneWidget);
+      expect(files.saved, isEmpty);
+      expect(files.opened, isEmpty);
+      final sent = backend.requests.singleWhere((r) => r.url.path.endsWith('/preview'));
+      expect(sent.method, 'POST');
+      expect(sent.url.toString(), isNot(contains('35202')));
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('document-ready')), findsOneWidget);
+    });
+
+    testWidgets('lays the document out for the chosen paper and header height', (tester) async {
+      final backend = Backend();
+      await _open(tester, backend, FakeFiles(), at: '/documents/$_id');
+      final paper = DocumentDetail.fromJson(_fixture['/v1/documents/templates/$_id'] as Map<String, dynamic>).paper!;
+      // the advice says whether an official source backs the size, and links to what was read
+      expect(find.byKey(const Key('paper-size')), findsOneWidget);
+      expect(find.text(paper.advice), findsOneWidget);
+      expect(find.text('Size not confirmed by an official source.'), findsOneWidget);
+      expect(find.textContaining('Source: '), findsWidgets);
+
+      await _fill(tester);
+      await tester.ensureVisible(find.byKey(const Key('paper-size')));
+      await tester.tap(find.byKey(const Key('paper-size')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Foolscap').last);
+      await tester.pumpAndSettle();
+      if (find.byKey(const Key('top-margin')).evaluate().isEmpty) {
+        await tester.ensureVisible(find.byType(SwitchListTile));
+        await tester.tap(find.byType(SwitchListTile));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.byKey(const Key('top-margin')));
+      await tester.enterText(find.byKey(const Key('top-margin')), '999');
+      await tester.ensureVisible(find.byKey(const Key('create-document')));
+      await tester.tap(find.byKey(const Key('create-document')));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a height from 0 to 200 millimetres.'), findsOneWidget);
+      expect(backend.requests.where((r) => r.url.path.endsWith('/render')), isEmpty);
+
+      await tester.enterText(find.byKey(const Key('top-margin')), '95');
+      await tester.ensureVisible(find.byKey(const Key('create-document')));
+      await tester.tap(find.byKey(const Key('create-document')));
+      await tester.pumpAndSettle();
+      final body = jsonDecode(backend.requests.singleWhere((r) => r.url.path.endsWith('/render')).body) as Map;
+      expect(body['paper_size'], 'foolscap');
+      expect(body['top_margin_mm'], 95);
+      expect(body['estamp_margin'], true);
+      expect(find.textContaining('Foolscap'), findsOneWidget);
+      expect(find.textContaining('Actual size'), findsOneWidget);
+    });
+
     testWidgets('a server refusal marks the field it names', (tester) async {
       final backend = Backend()
         ..renderStatus = 422
@@ -369,6 +439,14 @@ void main() {
       await tester.tap(find.byKey(const Key('tick-fill')));
       await tester.pumpAndSettle();
       expect(find.textContaining('1 of'), findsOneWidget);
+    });
+
+    testWidgets('says how and where to submit, step by step, with the sources', (tester) async {
+      await _open(tester, Backend(), FakeFiles(), at: '/documents/$_id/checklist');
+      final step = find.byKey(const Key('step-procedure'));
+      expect(step, findsOneWidget);
+      expect(find.descendant(of: step, matching: find.textContaining(RegExp(r'^1\. '))), findsOneWidget);
+      expect(find.descendant(of: step, matching: find.textContaining('Source: ')), findsWidgets);
     });
   });
 

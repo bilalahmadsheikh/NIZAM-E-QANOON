@@ -44,6 +44,32 @@ provinces:
       source_url: https://www.zameen.com/blog/new-electricity-connection-lahore-islamabad.html
       source_type: news
       last_verified: '2026-11-28'
+    procedure:
+    - text: Get the Application Form (Annex-I) and Power Supply Contract (Annex-II), free from your electricity
+        company's offices or website.
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-12-08'
+      note: NEPRA Consumer Service Manual 2025, chapter 2.
+    - text: Fill them in and attach the documents they list, with this affidavit.
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-12-08'
+      note: NEPRA Consumer Service Manual 2025, chapter 2.
+    - text: Submit in person or online on the company's website, and keep the acknowledgement with its
+        tracking number.
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-12-08'
+      note: NEPRA Consumer Service Manual 2025, chapter 2.
+    - text: Pay the Demand Notice when it is issued (online or at a designated bank). The connection is
+        then energised within the set period. If you applied online you may be asked to bring original
+        documents first.
+      source_url: https://nepra.org.pk/Legislation/7-Manuals/2025/CONSUMER%20SERVICE%20MANUAL%20(CSM)%20REVISED%202025.pdf
+      source_type: regulator
+      last_verified: '2026-12-08'
+      note: NEPRA Consumer Service Manual 2025, chapter 2.
+    procedure_note: This is the electricity procedure. Gas and water connections have their own.
 open_questions:
   - Will the distribution company accept this form, given that it lacks the defaulter statement required by NEPRA?
   - Does the witness whose CNIC is attached also have to sign the affidavit?

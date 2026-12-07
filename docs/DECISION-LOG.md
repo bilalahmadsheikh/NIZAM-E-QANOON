@@ -1172,6 +1172,30 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-320 · 2026-12-08 · Documents: preview inside the app, paper sizes, and a sourced submission procedure
+Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing (owner request) · Extends D-319
+- **Preview:** `POST /v1/documents/templates/{id}/preview` returns the filled pages as images (LibreOffice, then
+  PyMuPDF), and the app shows them itself. Why: the only way to look was "Open", which hands the file to another app,
+  and a phone without a Word reader showed nothing. Values go in the body, nothing is stored or logged, and the images
+  live only in the app's memory.
+- **Paper:** `data/documents/reference/paper.yaml` holds the sizes (A4 210x297, Legal 215.9x355.6, Foolscap
+  215.9x342.9 mm) and what each process profile is suggested to print on. Word and PDF are laid out on the chosen
+  size, and the stamp-header height can be set. A size is marked **verified only when an official source states it
+  for that use**. Verified: civil-court applications on foolscap petition paper (Lahore High Court Rules and Orders
+  Vol. IV, Ch. 16-A rr.1-2). Not verified: Legal for stamp paper (the Punjab e-Stamp site says certificates are
+  printed on legal sized paper; stamp paper under Rs 500 comes from vendors and no official page gives its size),
+  Legal for High Court petitions (no size found in Vol. V), and A4 (the template's own layout) everywhere else. No
+  official header height was found, so the user measures it.
+- **Procedure:** each profile has ordered `procedure` steps, shown as the checklist step "How and where to submit,
+  step by step". Of 62 steps, 43 rest on government, court or regulator pages, 4 on unofficial guides (NADRA,
+  succession), and 15 on no source; those say so on the line. A profile with no sourced step shows as "Check with
+  the office or an advocate" (legal notice, commercial agreement).
+- **Gaps, not worked around:** the NADRA and State Bank sites refused automated access, the Banking Mohtasib site
+  answered with an error, and the High Court rules are a 2010 scanned edition read by OCR (so the Rs 500 writ court
+  fee needs checking against a current schedule). No lawyer has reviewed the procedures.
+- **Where:** nizam/api/documents.py, nizam/domain/documents/{process,rendering,pdf,service}.py, data/documents/,
+  apps/mobile (document_form, document_preview, document_checklist); tests/test_documents_api.py,
+  apps/mobile/test/documents_test.dart.
 ### D-319 · 2026-12-06 · The document factory (L5) joins the repository: fill-in templates, Word/PDF, checklist, upload
 Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing
 - **Decision:** a separately built "Legal Document Assistant" (affidavits and other fill-in documents; 44 reviewed

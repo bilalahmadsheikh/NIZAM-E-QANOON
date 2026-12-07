@@ -33,6 +33,18 @@ provinces:
       note: Submit to the branch of the bank that asked for the document.
     attachments: {value: null, source_url: null, last_verified: null}
     portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Take the filled document to the branch of the bank you are dealing with, with your original
+        CNIC.
+    - text: For a new account the bank must verify your identity biometrically (finger or thumb, iris
+        or face), so be ready to be verified.
+      source_url: https://www.sbp.org.pk/assets/documents/circulars/CL9-Consolidated-Customer-Onboarding-Framework.pdf
+      source_type: regulator
+      last_verified: '2026-12-02'
+    - text: Ask the branch for its own list of attachments and keep the branch's receipt.
+    procedure_note: The State Bank and Banking Mohtasib websites refused automated access on 8 December
+      2026. No official page setting out how loan, guarantee or declaration papers are submitted was read;
+      each bank's own procedure applies.
 open_questions:
   - Which documents does each bank require with an account opening or loan application (CNIC copy, proof of income, photographs)?
   - Do banks require stamp paper or attestation on loan undertakings and guarantees, and of what value?
