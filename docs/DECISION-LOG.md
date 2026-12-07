@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-312 · 2026-12-07 · The second situation round answered and graded (1,128 clean examples); assembly-4 under the 15% template cap: 4,893 steps a pass
+Area: fine-tuning data (D-308, D-309; D-281 assembly) · Status: assembled; assembly-4 is the training set; waits for the lawyer spot-check (D-187)
+- **Answered:** the 1,419 situation prompts of D-309 (473 each in English, Urdu and Roman Urdu: `sc2`, `ur2`, `ro2`;
+  training level, no audience section) on Kaggle in four budget-limited batches (accounts 7, main, 8 and 8; 2–5.5 h
+  each, all private): 2,838 replies, 0 failed, 0 prompts unstarted.
+- **Graded** (`select_examples.py`, the same checks as `full1q4`: T0 with quotes located, render against the database,
+  T1, T4; `finetune/sit1x/graded/chunk-00..03`): 1,851 of 2,838 replies verified (.652); clean examples **1,128 of 1,419
+  prompts (yield .795)**: English 372, Urdu 382, Roman Urdu 374. Failure mix as in `full1q4` (support invalid 414,
+  incomplete after verification 238, a rejected claim 244, forbidden content 68).
+- **assembly-4** (`assemble.py`: assembly-3's inputs plus `sit1x/graded`; `--weight precedent=2 summary=2`,
+  `--template-cap 0.15`): **4,893 examples in one pass** (assembly-3: 5,016): statute 4,205, precedent 111 (×2 = 222),
+  summary 233 (×2 = 466).
+  - Template cap: statute 1,168 templates dropped, 641 kept of 4,277 (15.0%; 278 of them protected as their law's only
+    example). Statute questions in the scenario form 2,239 → 3,325.
+  - Quota met: base-failed .40, medium or hard .786 (409 easy examples dropped). Law cap 72 (26 laws).
+  - Precedent: the cap took 43 of 154 (6.1% → 4.5% of the pass); its 57 remaining templates are each their law's only
+    example, so the precedent share of templates stays at 51%: the rule as D-308 wrote it (every task but summaries).
+  - Checked: 0 prompts changed (`regenerate.jsonl` empty), 0 failed regrades, 0 system prompts with an audience
+    section, no judgment of the Supreme Court of Pakistan as a source item (judgment headers counted by court; the 312
+    mentions of the Court are High Court and other courts' paragraphs quoting it, or statutes naming it, as in assembly-3).
+    Held out 74; DPO pairs 2,019. Statute median 17,240 tokens (max 33,278); longest example 57,726 (a summary).
+  - Training cost: 2% fewer steps than assembly-3; D-311's ~50 A100 hours a pass stands.
+- **Lawyer sheet:** `docs/finetune-review/lawyer-assembly-4.csv` (70 answers, 579 claims; 20 touch liberty, a deadline,
+  custody or eviction); lawyer-assembly-3.csv withdrawn.
+- **Open:** precedent is the scarcest task and lost 28% to the cap. Recommendation: keep the cap (its purpose holds) and
+  restore the task with situation questions over law and judgments, as the statute round did, rather than exempting it.
+- Recorded in: this entry; docs/finetune-review/; /mnt/e/nizam-data/finetune/{sit1x/graded,assembly-4}/.
+
 ### D-311 · 2026-12-07 · The two training fixes built and measured on a Colab L4: grouped expert routing (−12–15% a step) and layer-input checkpoints (16 KB a token a layer); D-310's "dequantisation dominates" corrected
 Area: fine-tuning (FINETUNE-QWEN4 §7e; D-310) · Status: built and measured on the 4-layer cut; the next lever is kernel fusion
 - **Owner (7 Dec):** build both fixes D-310 named and test them on an L4.

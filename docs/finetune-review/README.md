@@ -3,7 +3,10 @@
 Written for the reviewing lawyer. Each sheet holds claims the writer produced for training examples. A claim is used
 to train the model only if it is right, so your verdict decides what the model learns.
 
-## `lawyer-assembly-3.csv`
+## `lawyer-assembly-4.csv`
+
+The sheet for the current training set (assembly-4, D-312): 70 answers, 579 claims; 20 of the answers touch
+liberty, a deadline, custody or eviction. It replaces `lawyer-assembly-3.csv`.
 
 One row per claim. Excel opens it correctly (UTF-8 with a byte-order mark, so Urdu displays).
 
