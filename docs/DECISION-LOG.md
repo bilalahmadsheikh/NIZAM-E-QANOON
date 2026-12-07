@@ -1172,6 +1172,28 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-316 · 2026-12-07 · The assembly-4 review read: 31 of 34 flagged claims are real, the set is not accepted, the fine-tune is held until the checks that let them through are fixed
+Area: fine-tuning data and L4 checks (docs/finetune-review/README acceptance rule; D-187, D-307) · Status: decided; the checks are being built and measured against the review
+- **The review** (owner, 7 Dec; `Assembly 4 Problems Full.md`, of `lawyer-assembly-4.csv`): 545 of 579 claims faithful
+  (94.1%) against the README's 97%: 8 wrong, 26 partly right.
+- **Read, claim by claim, against the source text the reviewer showed:** all 8 "wrong" are real (two reversed rules:
+  "No notice ... shall be valid" written as "shall be valid", s.75A's "otherwise than by a crossed cheque" written as a
+  duty; three party submissions, a prayer or an allegation given to the court; a law the evidence does not hold named;
+  two answers mixing two laws' rules). 23 of 26 "partly" are real, mostly dropped conditions, several on the very point
+  asked (PPC s.339's good-faith exception where the neighbour claims that right; the Hindu bigamous-marriage Act applied
+  to any parent; the superannuation proviso the officer asked about; s.75A read as an outright ban). Three are
+  debatable (an ambiguous proviso copied faithfully; a conflict claim that does name the Provincial Government; a
+  short answer whose missing s.23(5) is in the same answer's C5). At 31 of 579 (94.6%) the set still fails the rule.
+- **Decided:** not accepted; no training on it. As the README requires, each class of error is fixed in the check that
+  let it through and the examples carrying it are removed, then a fresh sample goes to the lawyer.
+- **The checks' gaps, found in t1.py:** T1_NEGATION read only a claim that adds a negation, never one that drops its
+  quote's; D-307's T1_QUALIFIER read only "subject to" inside the quote; nothing read who spoke a quoted judgment
+  passage, or whether a named law is in the packet.
+- **Recommendation for what deterministic checks cannot read** (a short answer's dropped condition with no quote, two
+  laws' rules mixed, an added detail): docs/05's strict tier, a second model reading each claim against its cited text
+  to refute it, measured first against these 579 labelled claims before it removes anything.
+- Recorded in: this entry; /mnt/e/nizam-data/finetune/review-assembly-4.md (the review, as received).
+
 ### D-315 · 2026-12-07 · Two cuts applied (~1 hour, not 4.5); where the hours go; the trainer's preflight and pinned-cache bound; a second adapter proposed for the simulation, its offered data held (Supreme Court source)
 Area: fine-tuning (FINETUNE-QWEN4 §7g, §9; D-313, D-314) · Status: built; the simulation adapter is a proposal
 - **Owner (7 Dec):** apply both cuts (easy questions the base passed; at most 8 examples a law); say how far the run
