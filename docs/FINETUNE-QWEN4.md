@@ -323,6 +323,37 @@ fusion (`torch.compile` on the decoder layer), measured before any paid run. Che
 ~37 GB for 40 layers: on an A100 80 GB (~21 GiB weights, ~26–30 GiB working memory) about 25 GiB of them can stay on
 the GPU and the rest go to host memory beside the n-gram table.
 
+### 7f. The training program, the set read in full, and the notebook (7 Dec, D-313)
+
+**The training set, read example by example** (`tools/finetune/audit_set.py`, assembly-4: 4,549 examples):
+
+| Checked | Found |
+|---|---|
+| reply parses and validates against its task's contract; every handle in the manifest | all |
+| advice words, a reply repeated under two ids, a training question in a golden set | none |
+| Python reprs in prompts | **all 111 law + judgment prompts**: `precedent_coverage` was `str()` of each court's row (`datetime.date(…)`, `Decimal('…')`), in the served prompt too. Fixed in `coverage_of` (one plain line a court); the 498 precedent prompts recompiled (only that line differs) and answered again |
+| withheld names (D-131) | the redaction misses spelling variants of a withheld name (an FSC 1983 Zina judgment prints the accused persons' names while its parties line withholds them), and 65 of 1,980 withheld lists hold non-names ("Mardan", "Advocate"). Every example whose packet holds a judgment with withheld names is now kept out of training (24); the builder's repair is open |
+| language versions of one situation | English, Urdu and Roman Urdu versions share the same evidence in all 1,039 groups; the English replies are 91% alike (median). At most two versions a situation are kept, the language dropped rotated: −737 examples, −15.3% of the tokens (assembly-4's measure) |
+| internal fields in FINDINGS (`budget_chars`, `used_chars`, a "D-110" note) | in every prompt, served alike; not fixed now (every answer would be regenerated) |
+| Gazette running heads in evidence | 967 prompts; a corpus repair, served alike |
+
+**The training program** (`tools/kaggle/qwen4_train.py`): the streamed 40-layer load §7d asked for (meta model,
+shard by shard, experts quantised to NF4 on the GPU, the n-gram table into one host tensor in numeric part order, the
+shard deleted after use, vision and MTP never read); D-311's grouped routing and layer-input checkpoints; LoRA r 16
+/ alpha 16 on §4's targets; AdamW 1e-4, 3% warm-up, cosine; batch 1 × accumulation 16; a checkpoint to Drive every 30
+minutes, resumed by itself; the adapter in PEFT format and the held-out loss at the end. Its CPU check
+(`qwen4_train_check.py`, a tiny random Qwen4 saved in Qwen's layout, n-gram parts scattered over files out of order):
+the loader's logits equal transformers' `from_pretrained` exactly; 2 steps + checkpoint + a fresh model + 2 steps
+equal 4 steps exactly (losses and adapter); tokens: the answer decodes back to the stored reply + `<|im_end|>` on 5 of
+5 real examples, the prompt ending in the served `<|im_start|>assistant\n<think></think>`.
+
+**Kernel fusion** (`--compile residual|layer`, `apply_compile` in the worker): on CPU both give the eager loss and
+LoRA gradients within 7e-7. Speed is measured on the L4 (notebook cell 6) before the A100 run; the run uses the
+fastest mode that keeps the loss within 1e-3 and gradients within 1e-2 of eager.
+
+**The notebook** (`tools/kaggle/colab/qwen4_train.ipynb`, the same cells in the Colab notebook): one upload,
+`nizam-train-bundle.zip` (data + code, each file's sha256 checked), built by `tools/kaggle/colab_bundle.py`.
+
 ## 8. Risks
 
 | Risk | If it happens |

@@ -1,0 +1,491 @@
+"""qwen4_train.py: the writer's LoRA fine-tune, Qwen4-35B-A3B on one GPU (FINETUNE-QWEN4 §4; D-310, D-311, D-313).
+
+  python qwen4_train.py train    --data DIR --out DRIVE_DIR [options]   one pass over DIR/train.jsonl, resumable
+  python qwen4_train.py tokenize --data DIR --out DRIVE_DIR             the token cache only (CPU)
+  python qwen4_train.py eval     --data DIR --out DRIVE_DIR             held-out loss of the last checkpoint
+
+What it does, in order (each step what the probes measured):
+  1. Tokens: every example as llama.cpp serves it (the compat chat template, thinking off; FINETUNE-QWEN4 §7c: the
+     template equals the official encoder): prompt = system + user with the generation prompt, answer = the assistant
+     text + <|im_end|>. Nothing is trimmed (owner). Cached in OUT, keyed by the data file's sha256.
+  2. The model, streamed shard by shard (§7d: the bf16 model and the 41 GB n-gram table do not fit host memory through
+     from_pretrained): the text-only model is built on the meta device; each shard is downloaded, its tensors placed
+     (experts quantised to NF4 on the GPU, expert by expert; the n-gram table into one host tensor; the rest bf16 on
+     the GPU) and the shard deleted, so the disk holds one shard at a time. Vision and MTP weights are never read.
+  3. Training as D-311 measured it: grouped expert routing, block sparse attention, each layer's input kept for the
+     backward (on the GPU up to --ckpt-gpu-gib, the rest pinned on the host), LoRA r 16 on the DeltaNet in/out
+     projections, sparse-attention q/k/v/o and the shared expert; loss on the answer tokens only, the output head run
+     on those alone. --compile picks the kernel fusion D-313 measured.
+  4. AdamW, lr 1e-4, linear warm-up over 3% of the optimizer steps then cosine to zero; batch 1, gradient accumulation
+     16 (each example weighs the same).
+  5. A checkpoint (adapter, optimizer, schedule, position in the pass, RNG states, the log) every --ckpt-minutes at an
+     optimizer-step boundary, written to OUT/ckpt as a temporary file then renamed, the last --keep kept. A new session
+     resumes from the newest one by itself: the same examples in the same order, the step it stopped at.
+  6. At the end: the adapter in PEFT format (OUT/adapter), the held-out loss (OUT/eval.jsonl), the run summary
+     (OUT/summary.json). GGUF conversion (with the DeltaNet LoRA merge, §7a.3) is a separate, proven step.
+Every micro-step writes one line to OUT/train_log.jsonl: loss, tokens, seconds, peak GPU memory, host checkpoint bytes.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import glob
+import hashlib
+import json
+import math
+import os
+import random
+import re
+import sys
+import time
+
+import torch
+import torch.nn.functional as F
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qwen4_probe_worker as W  # noqa: E402
+
+REPO, REV = "Qwen/Qwen4-35B-A3B", "849378c"
+LORA_TARGETS = W.LORA_TARGETS.replace(r"language_model\.", "")      # the text-only model names layers model.layers.N
+SMALL_NGRAM_BASE = 4099                                              # --small-ngram: the cut's small random table
+
+
+def say(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# ---------------------------------------------------------------------------------------------------------- tokens
+def source_files(src: str):
+    from huggingface_hub import snapshot_download
+    snapshot_download(REPO, revision=REV, local_dir=src,
+                      allow_patterns=["*.json", "*.py", "tiktoken.model", "tokenizer-compat/*"])
+
+
+def encoder(src: str):
+    from transformers import PreTrainedTokenizerFast
+    tc = json.load(open(f"{src}/tokenizer-compat/tokenizer_config.json"))
+    tok = PreTrainedTokenizerFast(tokenizer_file=f"{src}/tokenizer-compat/tokenizer.json")
+    tmpl = tc.get("chat_template") or open(glob.glob(f"{src}/tokenizer-compat/*.jinja")[0]).read()
+
+    def ids(x):
+        if hasattr(x, "keys"):
+            x = x["input_ids"]
+        x = list(x)
+        return list(x[0]) if x and isinstance(x[0], (list, tuple)) else x
+
+    def encode(messages: list) -> tuple[list, int]:
+        assert [m["role"] for m in messages] == ["system", "user", "assistant"], [m["role"] for m in messages]
+        p = ids(tok.apply_chat_template(messages[:2], chat_template=tmpl, tokenize=True, add_generation_prompt=True,
+                                        enable_thinking=False))
+        a = tok(messages[2]["content"] + "<|im_end|>", add_special_tokens=False)["input_ids"]
+        return p + a, len(p)
+    return encode
+
+
+def tokenized(data: str, out: str, src: str, name: str) -> list[dict]:
+    """[{qid, task, ids (int32 tensor), n_prompt}] for DATA/NAME, from the cache when the file is unchanged"""
+    path = f"{data}/{name}"
+    key = sha256(path)[:16]
+    cache = f"{out}/tokens-{name.split('.')[0]}-{key}.pt"
+    if os.path.exists(cache):
+        return torch.load(cache, weights_only=False)
+    source_files(src)
+    encode = encoder(src)
+    rows = []
+    t = time.time()
+    for x in open(path, encoding="utf-8"):
+        r = json.loads(x)
+        ids, n_prompt = encode(r["messages"])
+        rows.append(dict(qid=r["qid"], task=r["task"], ids=torch.tensor(ids, dtype=torch.int32), n_prompt=n_prompt))
+    torch.save(rows, cache + ".tmp")
+    os.replace(cache + ".tmp", cache)
+    n = [len(r["ids"]) for r in rows]
+    say(f"tokenized {name}: {len(rows)} examples, {sum(n):,} tokens (max {max(n):,}) in {time.time() - t:.0f}s")
+    return rows
+
+
+# ----------------------------------------------------------------------------------------------------------- model
+class _Dense(torch.autograd.Function):
+    """x W^T with W dense and frozen: --experts-dtype bf16 (CPU checks), the same module and routing as NF4"""
+
+    @staticmethod
+    def forward(ctx, x, w, _qs):
+        ctx.save_for_backward(w)
+        return x @ w.to(x.dtype).t()
+
+    @staticmethod
+    def backward(ctx, g):
+        (w,) = ctx.saved_tensors
+        return g @ w.to(g.dtype), None, None
+
+
+def expert_placeholder(old, n: int):
+    m = W.NF4Experts.__new__(W.NF4Experts)
+    torch.nn.Module.__init__(m)
+    m.num_experts, m.act_fn = n, old.act_fn
+    m.gu, m.dn, m.nbytes = [None] * n, [None] * n, 0
+    return m
+
+
+def pack_experts(m, which: str, w: torch.Tensor, device, nf4: bool, dtype=torch.bfloat16):
+    """one layer's fused expert tensor [experts, out, in] into the placeholder, one expert at a time"""
+    dst = m.gu if which == "gate_up_proj" else m.dn
+    for e in range(w.shape[0]):
+        x = w[e].to(device, torch.bfloat16 if nf4 else dtype)
+        if nf4:
+            import bitsandbytes.functional as bf
+            q = bf.quantize_4bit(x, blocksize=64, compress_statistics=True, quant_type="nf4")
+            m.nbytes += q[0].numel() * q[0].element_size() + q[1].absmax.numel() * q[1].absmax.element_size()
+            dst[e] = q
+        else:
+            dst[e] = (x, None)
+            m.nbytes += x.numel() * x.element_size()
+
+
+def load_model(src: str, layers: int, device: str, nf4: bool = True, small_ngram: bool = False,
+               shard_dir: str | None = None, keep_shards: bool = False, dtype=torch.bfloat16):
+    """the text-only Qwen4, streamed (module docstring, step 2). shard_dir: read shards already on disk there (CPU checks
+    and reruns) instead of downloading them. Returns (model, info)."""
+    from accelerate import init_empty_weights
+    from accelerate.utils import set_module_tensor_to_device
+    from safetensors import safe_open
+    from transformers import AutoConfig
+    from transformers.models.qwen4_moe.modeling_qwen4_moe import Qwen4MoeForCausalLM
+    t0 = time.time()
+    cfg = AutoConfig.from_pretrained(src)
+    tc = cfg.text_config if hasattr(cfg, "text_config") else cfg
+    if layers < tc.num_hidden_layers:
+        tc.num_hidden_layers, tc.layer_types = layers, tc.layer_types[:layers]
+    if small_ngram:
+        tc.ngram_vocab_size_base = SMALL_NGRAM_BASE
+    prev = torch.get_default_dtype()
+    torch.set_default_dtype(dtype)
+    try:
+        with init_empty_weights(include_buffers=False):
+            model = Qwen4MoeForCausalLM(tc)
+    finally:
+        torch.set_default_dtype(prev)
+    lm = model.model
+    for layer in lm.layers:
+        layer.mlp.experts = expert_placeholder(layer.mlp.experts, tc.num_experts)
+    tables = {n: m for n, m in model.named_modules() if n.endswith("ple_embedding")}
+    table_rows = {}
+    for n, m in tables.items():
+        rows, width = m.ngram_embedding.weight.shape
+        if small_ngram:                                      # the probes' small random table (lookups only)
+            g = torch.Generator().manual_seed(7)
+            w = (torch.randn(rows, width, generator=g) * 0.02).to(dtype)
+        else:
+            w = torch.empty(rows, width, dtype=dtype)                    # filled from the shards below
+        m.ngram_embedding.weight = torch.nn.Parameter(w, requires_grad=False)
+        table_rows[n] = [0, rows]
+    index = json.load(open(f"{src}/model.safetensors.index.json"))["weight_map"]
+
+    def target(key: str) -> str | None:
+        if key.startswith(("model.visual.", "mtp.")):
+            return None
+        name = key.replace("model.language_model.", "model.", 1)
+        m = re.match(r"model\.layers\.(\d+)\.", name)
+        if m and int(m.group(1)) >= layers:
+            return None
+        if small_ngram and ".ple.ple_embedding." in name:   # the small table keeps its own computed buffers
+            return None
+        return name
+
+    shards = sorted({f for k, f in index.items() if target(k)})
+    placed, expert_parts, table_parts = 0, 0, 0
+    for i, f in enumerate(shards):
+        path = f"{shard_dir or src}/{f}"
+        if not os.path.exists(path):
+            from huggingface_hub import hf_hub_download
+            hf_hub_download(REPO, f, revision=REV, local_dir=src)
+            path = f"{src}/{f}"
+        with safe_open(path, "pt") as s:
+            for key in s.keys():
+                name = target(key)
+                if name is None:
+                    continue
+                w = s.get_tensor(key)
+                m = re.match(r"(model\.layers\.\d+)\.mlp\.experts\.(gate_up_proj|down_proj)$", name)
+                if m:
+                    pack_experts(model.get_submodule(m.group(1) + ".mlp.experts"), m.group(2), w, device, nf4, dtype)
+                    expert_parts += 1
+                    continue
+                m = re.match(r"(.+\.ple_embedding)\.ngram_embedding\.shard_(\d+)\.weight$", name)
+                if m:
+                    # transformers joins the parts in numeric order (shard_2 before shard_11; core_model_loading's
+                    # dot_natural_key, Concatenate over split_ngram_parts): part i holds rows i*per .. (i+1)*per
+                    tbl = model.get_submodule(m.group(1)).ngram_embedding.weight
+                    part, parts = int(m.group(2)), tc.split_ngram_parts
+                    per = tbl.shape[0] // parts
+                    if tbl.shape[0] % parts or w.shape != (per, tbl.shape[1]) or part >= parts:
+                        raise RuntimeError(f"n-gram part {part}: shape {tuple(w.shape)}, table {tuple(tbl.shape)}, "
+                                           f"{parts} parts")
+                    with torch.no_grad():
+                        tbl[part * per: (part + 1) * per].copy_(w)
+                    table_parts += 1
+                    continue
+                set_module_tensor_to_device(model, name, device, value=w.to(dtype)
+                                            if w.is_floating_point() else w)
+                placed += 1
+        if not keep_shards and not (shard_dir and path.startswith(shard_dir)):
+            os.remove(path)
+        say(f"shard {i + 1}/{len(shards)} {f}: {placed} tensors, {expert_parts} expert parts, {table_parts} table parts"
+            + (f", GPU {torch.cuda.memory_allocated() / 2**30:.1f} GiB" if torch.cuda.is_available() else ""))
+    # computed buffers (rotary, the small table's hashing) to the device; the n-gram table stays on the host
+    for name, b in list(model.named_buffers()):
+        if b.device.type == "meta":
+            raise RuntimeError(f"buffer {name} was never materialised")
+        if str(b.device) != str(torch.device(device)):
+            mod, _, leaf = name.rpartition(".")
+            model.get_submodule(mod).register_buffer(leaf, b.to(device),
+                                                     persistent=leaf not in model.get_submodule(mod)._non_persistent_buffers_set)
+    missing = [n for n, p in model.named_parameters() if p.device.type == "meta"]
+    empty = [f"layer {i}" for i, layer in enumerate(lm.layers)
+             if any(x is None for x in layer.mlp.experts.gu + layer.mlp.experts.dn)]
+    if missing or empty:
+        raise RuntimeError(f"not loaded: {missing[:10]} {empty[:10]}")
+    if not small_ngram and tables and table_parts != tc.split_ngram_parts * len(tables):
+        raise RuntimeError(f"the n-gram table: {table_parts} parts read of {tc.split_ngram_parts * len(tables)}")
+    info = dict(load_seconds=round(time.time() - t0, 1), layers=layers, shards=len(shards), tensors=placed,
+                expert_parts=expert_parts, table_parts=table_parts, small_ngram=small_ngram, nf4=nf4,
+                expert_bytes=sum(layer.mlp.experts.nbytes for layer in lm.layers),
+                gpu_gib=round(torch.cuda.memory_allocated() / 2**30, 2) if torch.cuda.is_available() else None,
+                host_peak_mib=W.vm_hwm_mib())
+    say("loaded", info)
+    return model, info
+
+
+def prepare(model, a):
+    """block attention, host checkpoints, kernel fusion, LoRA (seeded): the D-311 training setup"""
+    from peft import LoraConfig, get_peft_model
+    W.ROUTING, W.EXPERT_GROUP = a.experts, a.expert_group
+    if not a.nf4:
+        W._DeqLinear = _Dense
+    W.qsa_blocks(True)
+    W.set_attn(model, "qsa_blocks")
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    switched = W.use_host_checkpoint(model)
+    W.apply_compile(a.compile)
+    model.enable_input_require_grads()
+    torch.manual_seed(a.seed)
+    model = get_peft_model(model, LoraConfig(r=a.rank, lora_alpha=a.alpha, lora_dropout=0.0,
+                                             target_modules=LORA_TARGETS, task_type="CAUSAL_LM"))
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    return model, dict(host_checkpoint_layers=switched, trainable_params=sum(p.numel() for p in trainable),
+                       lora_tensors=len(trainable), compile=a.compile, experts=a.experts)
+
+
+def reply_loss(model, ids: torch.Tensor, n_prompt: int, device) -> torch.Tensor:
+    x = ids.to(device, torch.long).unsqueeze(0)
+    keep = x.shape[1] - n_prompt + 1                        # the last prompt position predicts the first answer token
+    out = model(input_ids=x, logits_to_keep=keep, use_cache=False)
+    logits = out.logits[:, :-1, :].float()
+    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), x[:, n_prompt:].reshape(-1))
+
+
+# ------------------------------------------------------------------------------------------------------- schedule
+def lr_at(step: int, total: int, base: float, warmup: float) -> float:
+    w = max(1, math.ceil(warmup * total))
+    if step < w:
+        return base * (step + 1) / w
+    return base * 0.5 * (1 + math.cos(math.pi * min(1.0, (step - w) / max(1, total - w))))
+
+
+# ---------------------------------------------------------------------------------------------------- checkpoints
+def checkpoints(out: str) -> list[str]:
+    return sorted(glob.glob(f"{out}/ckpt/step-*.pt"))
+
+
+def save_checkpoint(out: str, model, opt, state: dict, keep: int):
+    from peft import get_peft_model_state_dict
+    os.makedirs(f"{out}/ckpt", exist_ok=True)
+    path = f"{out}/ckpt/step-{state['opt_step']:06d}.pt"
+    rng = dict(torch=torch.get_rng_state(), python=random.getstate(),
+               cuda=torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None)
+    torch.save(dict(lora=get_peft_model_state_dict(model), opt=opt.state_dict(), state=state, rng=rng), path + ".tmp")
+    os.replace(path + ".tmp", path)
+    for old in checkpoints(out)[:-keep]:
+        os.remove(old)
+    return path
+
+
+def load_checkpoint(path: str, model, opt):
+    from peft import set_peft_model_state_dict
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    set_peft_model_state_dict(model, ck["lora"])
+    opt.load_state_dict(ck["opt"])
+    torch.set_rng_state(ck["rng"]["torch"])
+    random.setstate(ck["rng"]["python"])
+    if ck["rng"].get("cuda") and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(ck["rng"]["cuda"])
+    return ck["state"]
+
+
+# ----------------------------------------------------------------------------------------------------------- train
+def held_out_loss(model, rows: list, device) -> dict:
+    model.eval()
+    losses = []
+    with torch.no_grad():
+        for r in rows:
+            losses.append(float(reply_loss(model, r["ids"], r["n_prompt"], device)))
+    model.train()
+    return dict(n=len(losses), mean=sum(losses) / max(1, len(losses)),
+                by_task={t: sum(l for l, r in zip(losses, rows) if r["task"] == t) /
+                         max(1, sum(r["task"] == t for r in rows)) for t in sorted({r["task"] for r in rows})})
+
+
+def train(a):
+    os.makedirs(a.out, exist_ok=True)
+    device = a.device
+    rows = a.rows if getattr(a, "rows", None) is not None else tokenized(a.data, a.out, a.src, "train.jsonl")
+    if a.pick_tokens:                                        # benchmarks: the real example nearest each length
+        want = [int(x) for x in a.pick_tokens.split(",")]
+        rows = [min(rows, key=lambda r: abs(len(r["ids"]) - n)) for n in want for _ in range(a.pick_repeat)]
+    if a.max_examples:
+        rows = rows[:a.max_examples]
+    total_steps = math.ceil(len(rows) / a.accum)
+    model, info = (a.model, {}) if getattr(a, "model", None) is not None else \
+        load_model(a.src, a.layers, device, nf4=a.nf4, small_ngram=a.small_ngram, shard_dir=a.shard_dir,
+                   keep_shards=a.keep_shards)
+    model, pinfo = prepare(model, a)
+    info.update(pinfo)
+    params = [p for p in model.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW(params, lr=a.lr, betas=(0.9, 0.999), weight_decay=0.0)
+    state = dict(next_example=0, opt_step=0, total_steps=total_steps, examples=len(rows), data=a.data_key)
+    ck = checkpoints(a.out)
+    if ck and not a.fresh:
+        state = load_checkpoint(ck[-1], model, opt)
+        if state.get("data") != a.data_key or state["examples"] != len(rows):
+            raise SystemExit(f"{ck[-1]} was made from other data ({state.get('data')}, {state['examples']} examples): "
+                             f"use another --out, or --fresh")
+        say(f"resumed from {ck[-1]}: optimizer step {state['opt_step']} of {total_steps}, "
+            f"example {state['next_example']} of {len(rows)}")
+    log = open(f"{a.out}/train_log.jsonl", "a", encoding="utf-8")
+    model.train()
+    last_save = time.time()
+    W.CKPT["gpu_budget"] = int(a.ckpt_gpu_gib * 2**30)
+    i = state["next_example"]
+    first = True
+    while i < len(rows):
+        step_rows = rows[i: i + a.accum]
+        for g in opt.param_groups:
+            g["lr"] = lr_at(state["opt_step"], total_steps, a.lr, a.warmup)
+        acc = 0.0
+        for r in step_rows:
+            W.CKPT.update(used=0, gpu_bytes=0, host_bytes=0)
+            if torch.cuda.is_available():
+                torch.cuda.reset_peak_memory_stats()
+                torch.cuda.synchronize()
+            t = time.time()
+            loss = reply_loss(model, r["ids"], r["n_prompt"], device)
+            (loss / len(step_rows)).backward()
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            if first and a.grads_out:                        # the first example's loss and gradients, to compare
+                torch.save(dict(loss=float(loss), grads={n: p.grad.detach().float().cpu() for n, p in
+                                                          model.named_parameters() if p.grad is not None}), a.grads_out)
+            first = False
+            acc += float(loss) / len(step_rows)
+            log.write(json.dumps(dict(
+                example=i, qid=r["qid"], task=r["task"], tokens=len(r["ids"]), answer=len(r["ids"]) - r["n_prompt"],
+                loss=round(float(loss), 5), seconds=round(time.time() - t, 2), opt_step=state["opt_step"],
+                lr=opt.param_groups[0]["lr"],
+                peak_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch.cuda.is_available() else None,
+                ckpt_gpu_gib=round(W.CKPT["gpu_bytes"] / 2**30, 3), ckpt_host_gib=round(W.CKPT["host_bytes"] / 2**30, 3)
+            )) + "\n")
+            log.flush()
+            i += 1
+        torch.nn.utils.clip_grad_norm_(params, a.clip)
+        opt.step()
+        opt.zero_grad(set_to_none=True)
+        state.update(next_example=i, opt_step=state["opt_step"] + 1, last_loss=acc)
+        say(f"step {state['opt_step']}/{total_steps}  examples {i}/{len(rows)}  loss {acc:.4f}  "
+            f"lr {opt.param_groups[0]['lr']:.2e}")
+        if a.stop_after_steps and state["opt_step"] >= a.stop_after_steps:
+            save_checkpoint(a.out, model, opt, state, a.keep)
+            say("stopped after", state["opt_step"], "steps (--stop-after-steps)")
+            return dict(info, state=state, stopped=True)
+        if time.time() - last_save >= a.ckpt_minutes * 60 or i >= len(rows):
+            say("checkpoint", save_checkpoint(a.out, model, opt, state, a.keep))
+            last_save = time.time()
+    model.save_pretrained(f"{a.out}/adapter")
+    summary = dict(info, state=state, adapter=f"{a.out}/adapter")
+    if a.data and os.path.exists(f"{a.data}/heldout.jsonl") and not a.no_eval:
+        ev = held_out_loss(model, tokenized(a.data, a.out, a.src, "heldout.jsonl"), device)
+        open(f"{a.out}/eval.jsonl", "a").write(json.dumps(dict(opt_step=state["opt_step"], **ev)) + "\n")
+        summary["heldout"] = ev
+    json.dump(summary, open(f"{a.out}/summary.json", "w"), indent=1, default=str)
+    say("done", json.dumps(summary, default=str)[:2000])
+    return summary
+
+
+def args(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=("train", "tokenize", "eval"))
+    ap.add_argument("--data", help="the assembly: train.jsonl, heldout.jsonl")
+    ap.add_argument("--out", required=True, help="checkpoints, logs, adapter (Google Drive)")
+    ap.add_argument("--src", default="/content/q4src", help="config, tokenizer and (streamed) shards")
+    ap.add_argument("--shard-dir", help="read shards from here instead of downloading them")
+    ap.add_argument("--keep-shards", action="store_true", help="keep downloaded shards (benchmarks run the model again)")
+    ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--layers", type=int, default=40)
+    ap.add_argument("--small-ngram", action="store_true", help="tests: a small random n-gram table")
+    ap.add_argument("--experts-dtype", default="nf4", choices=("nf4", "bf16"))
+    ap.add_argument("--experts", default="grouped", choices=("loop", "sorted", "grouped"))
+    ap.add_argument("--expert-group", type=int, default=32)
+    ap.add_argument("--compile", default="none", choices=("none", "residual", "layer"))
+    ap.add_argument("--ckpt-gpu-gib", type=float, default=24.0, help="layer inputs kept on the GPU, the rest on host")
+    ap.add_argument("--rank", type=int, default=16)
+    ap.add_argument("--alpha", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--warmup", type=float, default=0.03)
+    ap.add_argument("--accum", type=int, default=16)
+    ap.add_argument("--clip", type=float, default=1.0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--ckpt-minutes", type=float, default=30)
+    ap.add_argument("--keep", type=int, default=2)
+    ap.add_argument("--max-examples", type=int, default=0, help="tests: the first N examples only")
+    ap.add_argument("--pick-tokens", help="benchmarks: e.g. 16384,29273: the real example nearest each length")
+    ap.add_argument("--pick-repeat", type=int, default=3, help="benchmarks: each picked example this many times")
+    ap.add_argument("--stop-after-steps", type=int, default=0, help="tests: checkpoint and stop after N steps")
+    ap.add_argument("--grads-out", help="tests: the first example's loss and LoRA gradients")
+    ap.add_argument("--fresh", action="store_true", help="ignore existing checkpoints in --out")
+    ap.add_argument("--no-eval", action="store_true")
+    a = ap.parse_args(argv)
+    a.nf4 = a.experts_dtype == "nf4"
+    a.data_key = sha256(f"{a.data}/train.jsonl")[:16] if a.data and os.path.exists(f"{a.data}/train.jsonl") else None
+    return a
+
+
+def main(argv=None):
+    a = args(argv)
+    if a.what == "tokenize":
+        for name in ("train.jsonl", "heldout.jsonl"):
+            tokenized(a.data, a.out, a.src, name)
+        return 0
+    if a.what == "eval":
+        model, _ = load_model(a.src, a.layers, a.device, nf4=a.nf4, small_ngram=a.small_ngram, shard_dir=a.shard_dir,
+                              keep_shards=a.keep_shards)
+        model, _ = prepare(model, a)
+        from peft import set_peft_model_state_dict
+        ck = checkpoints(a.out)[-1]
+        set_peft_model_state_dict(model, torch.load(ck, map_location="cpu", weights_only=False)["lora"])
+        ev = held_out_loss(model, tokenized(a.data, a.out, a.src, "heldout.jsonl"), a.device)
+        print(json.dumps(dict(checkpoint=ck, **ev)))
+        return 0
+    train(a)
+    return 0
+
+
+if __name__ == "__main__":
+    with contextlib.suppress(KeyboardInterrupt):
+        raise SystemExit(main())

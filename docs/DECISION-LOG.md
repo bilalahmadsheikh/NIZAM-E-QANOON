@@ -1172,6 +1172,64 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-313 · 2026-12-07 · The training set read in full (precedent coverage repr fixed in the served code, withheld-name judgments kept out, two language versions a situation); the training program, its CPU check and the Colab notebook
+Area: fine-tuning (FINETUNE-QWEN4 §7f; D-281, D-308, D-311) and L5 precedent packet (D-131) · Status: built and checked on CPU; the precedent answers are being regenerated; L4 speed of kernel fusion and the A100 run wait for a Colab slot
+- **Owner (7 Dec):** do the torch.compile test on the L4; reduce the training set a bit further; prepare everything
+  in notebook cells with checkpoints saved to Drive, ready for the next slot; read the whole training set and fix
+  what needs fixing.
+- **Read in full** (`tools/finetune/audit_set.py`, assembly-4, 4,549 examples; `assembly-4/audit.json`):
+  - Clean: every reply parses and validates against its task's contract, every support and missing-fact handle is in
+    the manifest, no advice words, no reply under two ids, no training question in a golden set.
+  - **Python reprs in all 111 law + judgment prompts:** `coverage_of` put `str()` of each court's coverage row into
+    FINDINGS (`{'court_code': 'LHC', 'first_decided': datetime.date(…), 'judgments': Decimal('…')}`), in the served
+    prompt as well. Fixed: `coverage_line` writes "LHC: 8063 judgments released (… undated), … cases, decided
+    2009-01-05 to 2026-11-24" (`nizam/domain/precedent/packet.py`; tests/test_precedent_coverage_line.py, 3).
+    `tools/finetune/coverage_regen.py` rewrote the 498 stored p3 packets' coverage (only date and Decimal literals
+    accepted) and recompiled them: the user message differs from the stored one only in its FINDINGS line (the DATA
+    nonce follows the digest). A changed prompt means a new answer (D-281.4): `finetune/p4`, 996 replies, on Kaggle
+    account 8 (account 7's weekly 30 h are spent).
+  - **Withheld names (D-131) leak through spelling variants:** a 1983 FSC Zina judgment prints the accused persons'
+    names in its body while its parties line withholds them (the withheld list stores "Essa Khan Dhoond 2",
+    "Khan-i-Zaman"; the text says "Essa Khan", "Khan-e-Zaman"); 65 of the 1,980 withheld lists hold non-names
+    ("Mardan", "Abbottabad", "Advocate", "Counsel"), which over-redact. In the served text too. Training: `assemble.py`
+    keeps out every example whose packet holds a judgment with withheld names (`withheld_names`; 24 in assembly-4).
+  - **Language versions:** a situation's English, Urdu and Roman Urdu versions hold identical evidence in all 1,039
+    groups and the writer answers each in English: replies 91% alike (median; p10 .77). **The reduction:**
+    `assemble.py --languages-per-situation 2` (default) keeps at most two versions with identical evidence, the
+    language dropped rotated by situation (md5), so no language is taught less: −737 examples, −15.3% of the tokens
+    on assembly-4 (~50 → ~42 A100 hours a pass). Near-duplicates teach nothing new; nothing is trimmed and no form,
+    law or language is lost. Tests: tests/test_finetune_assemble.py (+2).
+  - Left as found: FINDINGS carries pipeline fields (`budget_chars`, `used_chars`, `max_units`, a "(… D-110)" note)
+    in every prompt, served alike: removing them changes every prompt, so every answer would be regenerated; folded
+    into the next full regeneration. Gazette running heads ("THE GAZETTE OF PAKISTAN, EXTRA., OCT. 16, 1976") in the
+    evidence of 967 prompts: a corpus repair (L1), served alike; no reply quotes one.
+- **The training program** (`tools/kaggle/qwen4_train.py`): streamed 40-layer load (meta model; shard by shard;
+  experts to NF4 on the GPU expert by expert; the n-gram table into one host tensor, parts placed in numeric order as
+  transformers joins them, sizes checked; each shard deleted after use; vision and MTP never read); D-311's grouped
+  routing and layer-input checkpoints (`--ckpt-gpu-gib 24` on the A100); LoRA r 16 / alpha 16 (§4); AdamW 1e-4, 3%
+  warm-up, cosine; batch 1 × 16; a checkpoint to Drive every 30 minutes at an optimizer-step boundary (temporary file
+  then rename, last 2 kept), resumed by itself and refused if the data differ; adapter (PEFT) and held-out loss at
+  the end; one log line per example.
+- **Checked on CPU** (`tools/kaggle/qwen4_train_check.py`, tiny random Qwen4 written in Qwen's layout: fused
+  experts, the table in 16 parts scattered over 7 files out of order): loader logits equal `from_pretrained`'s
+  exactly (relative 0.0, table identical); 2 steps + checkpoint + a fresh model + 2 steps equal 4 steps exactly
+  (losses and adapter); D-311's check still passes. Tokens on real rows: 5 of 5 answers decode back to the reply +
+  `<|im_end|>`; the prompt ends in the served `<|im_start|>assistant\n<think></think>`.
+- **Kernel fusion** (`apply_compile`, `--compile residual|layer`, class-level `torch.compile`, dynamic shapes; the NF4
+  experts, DeltaNet, the sparse attention and the PLE lookup left eager in `layer`): on CPU both equal eager (loss
+  identical, 50 LoRA gradients within 7e-7). **The L4 measurement is not run yet:** the Colab runtime was recycled to
+  CPU. Notebook cell 6 measures it (16k and 29k, 3 steps each, equality against eager) and picks the mode for the run.
+- **Notebook:** `tools/kaggle/colab/qwen4_train.ipynb`, the same cells placed in the Colab notebook: Drive, hardware,
+  install, unpack + sha256 check, tokenize (cached on Drive), L4 tests (fusion benchmark; checkpoint/resume through
+  Drive), the A100 80 GB run, monitor, result. One upload: `nizam-train-bundle.zip` (`tools/kaggle/colab_bundle.py`;
+  provisional bundle from assembly-4 for the L4 tests, 63.9 MB; the final one follows the regenerated precedent
+  answers).
+- **Open:** repair the withheld-name builder (variants of a withheld name; drop non-names) and re-redact, then measure
+  how many released judgments change; assembly-5 with the regenerated precedent answers and the two new rules.
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7f; nizam/domain/precedent/packet.py; tools/finetune/{assemble,
+  audit_set,coverage_regen}.py; tools/kaggle/{qwen4_train,qwen4_train_check,qwen4_probe_worker,colab_bundle}.py;
+  tools/kaggle/colab/qwen4_train.ipynb; tests/test_precedent_coverage_line.py, tests/test_finetune_assemble.py.
+
 ### D-312 · 2026-12-07 · The second situation round answered and graded (1,128 clean examples); assembly-4 under the 15% template cap: 4,893 steps a pass
 Area: fine-tuning data (D-308, D-309; D-281 assembly) · Status: assembled; assembly-4 is the training set; waits for the lawyer spot-check (D-187)
 - **Answered:** the 1,419 situation prompts of D-309 (473 each in English, Urdu and Roman Urdu: `sc2`, `ur2`, `ro2`;

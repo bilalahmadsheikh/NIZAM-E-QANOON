@@ -303,6 +303,44 @@ def qsa_blocks(on=True, block=BLOCK):
     mq.Qwen4MoeTextQSAIndexer.forward = indexer
 
 
+_EAGER = {}
+
+
+def apply_compile(mode: str) -> str:
+    """D-313: kernel fusion for what D-311's profile left: transformers' fp32 hyper-connection arithmetic, dtype copies
+    and small elementwise kernels. Patched at class level (torch.compile of the class's forward, dynamic shapes), so
+    one graph serves all 40 layers: parameters are graph inputs (inline_inbuilt_nn_modules), not guarded by identity.
+      none      eager, as D-311
+      residual  the gated residual (hyper-connection) modules and the RMS norms
+      layer     the whole decoder layer, with the parts that cannot or should not be traced left eager: the NF4 experts
+                (data-dependent routing, bitsandbytes), DeltaNet (fla's Triton kernels), the sparse attention (blocked
+                and checkpointed, D-272) and the PLE layer (its n-gram lookup runs on the host)
+    Returns the mode applied. Calling it again with another mode restores eager first."""
+    from transformers.models.qwen4_moe import modeling_qwen4_moe as mq
+    for (cls, name), fn in _EAGER.items():                 # back to eager
+        setattr(cls, name, fn)
+    _EAGER.clear()
+    if mode == "none":
+        return mode
+    import torch._dynamo
+    torch._dynamo.config.cache_size_limit = max(torch._dynamo.config.cache_size_limit, 64)
+
+    def patch(cls, name, new):
+        _EAGER.setdefault((cls, name), getattr(cls, name))
+        setattr(cls, name, new)
+
+    if mode == "residual":
+        for cls in (mq.Qwen4MoeTextGatedResidual, mq.Qwen4MoeTextRMSNorm, mq.Qwen4MoeTextRMSNormGated):
+            patch(cls, "forward", torch.compile(cls.forward, dynamic=True))
+    elif mode == "layer":
+        for cls in (NF4Experts, mq.Qwen4MoeTextGatedDeltaNet, mq.Qwen4MoeTextAttention, mq.Qwen4MoeTextPLELayer):
+            patch(cls, "forward", torch.compiler.disable(cls.forward))
+        patch(mq.Qwen4MoeTextDecoderLayer, "forward", torch.compile(mq.Qwen4MoeTextDecoderLayer.forward, dynamic=True))
+    else:
+        raise ValueError(f"compile mode {mode!r}")
+    return mode
+
+
 def set_attn(model, name):
     if hasattr(model, "set_attn_implementation"):
         try:
@@ -369,6 +407,7 @@ def train(a):
     if a.mode == "resid":                                    # D-311 fix 2: only each layer's inputs, on the host
         info["host_checkpoint_layers"] = use_host_checkpoint(model)
     info["experts"] = a.experts
+    info["compile"] = apply_compile(a.compile)               # D-313
     model.enable_input_require_grads()
     torch.manual_seed(0)                                     # LoRA A is drawn at random: the same A in every run
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules=LORA_TARGETS,
@@ -603,6 +642,7 @@ if __name__ == "__main__":
     ap.add_argument("--ckpt-gpu-gib", type=float, default=0.0, help="D-311 resid mode: layer inputs kept on the GPU")
     ap.add_argument("--profile", action="store_true", help="D-311: profile the last step's GPU time by kernel")
     ap.add_argument("--expert-group", type=int, default=32, help="D-311: experts per gather (grouped routing)")
+    ap.add_argument("--compile", default="none", choices=("none", "residual", "layer"), help="D-313: kernel fusion")
     ap.add_argument("--attn", default="blocks", choices=("blocks", "transformers"))
     ap.add_argument("--ids")
     ap.add_argument("--lora")

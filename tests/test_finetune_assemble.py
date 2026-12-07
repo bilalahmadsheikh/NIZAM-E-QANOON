@@ -164,6 +164,40 @@ def test_template_questions_are_capped_but_a_laws_only_example_stays(tmp_path):
     assert t["templates"] <= max(round(0.15 * t["of"]) + 1, t["protected"]) and t["protected"] == 2 and t["dropped"] == 5
 
 
+def test_a_judgment_with_withheld_names_never_enters(tmp_path):
+    """D-313: an example whose packet holds a judgment whose names are withheld (D-131) is not trained"""
+    p = _law(_packet(), KEEP[0])
+    jid = next(i.judgment_id for i in p.items if i.judgment_id)
+    _write(tmp_path / "pr", "precedent", "q1+j", p, _answer(True), dict(qid="q1+j", form=None))
+    out = assemble({"precedent": [tmp_path / "pr"]}, FakeReader(), frozenset(), withheld=frozenset({jid}))
+    assert out["report"]["precedent"]["counts"]["withheld_names"] == 1 and not out["train"]
+    out = assemble({"precedent": [tmp_path / "pr"]}, FakeReader(), frozenset(), withheld=frozenset({"other"}))
+    assert len(out["train"]) == 1
+
+
+def test_at_most_two_language_versions_of_a_situation(tmp_path):
+    """D-313: the English, Urdu and Roman Urdu versions of one situation, with the same evidence, keep two; a version
+    with other evidence is another situation; which language goes rotates by situation"""
+    from tools.finetune.assemble import language_variants
+    d = tmp_path / "st"
+    base = _law(_packet(with_judgment=False), KEEP[0])
+    for n in range(6):
+        for lang, q in (("sc", f"My shop was sealed, case {n}."), ("ur", f"میری دکان سیل کر دی گئی، کیس {n}"),
+                        ("ro", f"Meri dukaan seal kar di gayi, case {n}.")):
+            _write(d, "statute", f"{lang}2-{n:04d}", replace(base, question=q), _answer(False))
+    other = replace(_law(_packet(with_judgment=False), KEEP[1]), question="Meri zameen par qabza hai.")
+    _write(d, "statute", "ro2-0000x", other, _answer(False))
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, per_law=99, template_cap=None)
+    kept = {e["qid"] for e in out["train"]}
+    assert len(kept) == 6 * 2 + 1 and "ro2-0000x" in kept
+    lv = out["report"]["language_versions"]["statute"]
+    assert lv["dropped"] == 6 and len(lv["by_language"]) >= 2      # rotated, not always the same language
+    assert language_variants([], 2) == (set(), {})
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, per_law=99, template_cap=None,
+                   languages_per_situation=None)
+    assert len(out["train"]) == 6 * 3 + 1
+
+
 def test_stored_training_prompts_are_checked_at_the_training_level(tmp_path):
     """D-309: the training prompts carry no audience section; the compiler's default (citizen, D-308) would mark every
     stored example changed and send it for regeneration"""

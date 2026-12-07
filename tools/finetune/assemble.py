@@ -13,6 +13,9 @@ passes again, against today's corpus and code:
   5. held out, never trained: a law whose md5 % 10 == 0 (trim_examples.held_out), in every task alike; a summary by
      its judgment's id the same way. Held-out examples keep their full prompt, for choosing the checkpoint -> heldout
   6. no law teaches more than --per-law examples within a task (D-235), base-failed and hard examples first -> law_cap
+  7. no judgment whose names are withheld (D-131) is in its packet (D-313)            -> withheld_names
+  8. at most --languages-per-situation (2) of one situation's English, Urdu and Roman Urdu versions with the same
+     evidence, the language dropped rotated by situation (D-313)                    -> language_versions_capped
 Nothing is trimmed (owner; FINETUNE-QWEN4 §4: full length, never trimmed). The report gives each task's token lengths,
 so the Colab probe's ladder covers the longest example. The DPO pairs pass the same bars; the chosen reply must still
 be clean and the rejected one still failing.
@@ -97,11 +100,43 @@ def check(task: str, row: dict, messages: list, reply: str, reader, gold: frozen
     return None, packet, g
 
 
+_VARIANT = re.compile(r"^(sc|ur|ro)(\d*)-(.+)$")
+LANGS = ("sc", "ur", "ro")
+
+
+def language_variants(eligible: list, per_situation: int) -> tuple[set, collections.Counter]:
+    """D-313: a situation is asked in English (sc), Urdu (ur) and Roman Urdu (ro); the three prompts hold the same
+    evidence and the writer answers each in English, so their replies are ~91% alike (median over 1,039 seeds). At most
+    per_situation of one situation's language versions are kept, and only versions with identical evidence count as
+    one situation. Which language goes is rotated by the situation (md5 of its id), so no language is taught less than
+    another. Returns the indices to drop and the languages dropped."""
+    groups = collections.defaultdict(list)
+    for i, (ex, packet, _key) in enumerate(eligible):
+        m = _VARIANT.match(ex["qid"])
+        if m:
+            groups[(m.group(2), m.group(3), tuple(it.key for it in packet.items))].append((m.group(1), i))
+    drop, langs = set(), collections.Counter()
+    for (rnd, rest, _), members in groups.items():
+        if len(members) <= per_situation:
+            continue
+        start = int(hashlib.md5(f"{rnd}-{rest}".encode()).hexdigest(), 16) % len(LANGS)
+        order = LANGS[start:] + LANGS[:start]           # the first languages in this order are the ones dropped
+        members.sort(key=lambda li: order.index(li[0]) if li[0] in order else len(order))
+        for lang, i in members[:len(members) - per_situation]:
+            drop.add(i)
+            langs[lang] += 1
+    return drop, langs
+
+
 def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
-             weights: dict | None = None, quota: bool = True, template_cap: float | None = 0.15) -> dict:
+             weights: dict | None = None, quota: bool = True, template_cap: float | None = 0.15,
+             withheld: frozenset = frozenset(), languages_per_situation: int | None = 2) -> dict:
     """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
     example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
-    enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted"""
+    enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted.
+    withheld: judgment ids whose names are withheld (D-131); an example whose packet holds one is never trained (D-313:
+    the redaction misses spelling variants of a withheld name, so the text may still carry it).
+    languages_per_situation: at most this many language versions of one situation (D-313; None keeps all)"""
     train, heldout, dpo_out, regen = [], [], [], []
     report: dict = {}
     # every task's questions: a law + judgment question's own row holds only its qid; its law is its statute question's
@@ -134,6 +169,9 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
                 if why == "prompt_changed":
                     regen.append(dict(qid=ex["qid"], task=task))
                 continue
+            if withheld and any(i.judgment_id in withheld for i in packet.items if i.judgment_id):
+                c["withheld_names"] += 1
+                continue
             if task == "summary":
                 jid = next(i.judgment_id for i in packet.items if i.kind == "judgment_paragraph")
                 out_, key = held_out_judgment(jid), None
@@ -152,6 +190,12 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
                 continue
             seen_prompts.add(ph)
             eligible.append((ex, packet, key))
+        if languages_per_situation and task != "summary":
+            drop, langs = language_variants(eligible, languages_per_situation)
+            if drop:
+                c["language_versions_capped"] = len(drop)
+                report.setdefault("language_versions", {})[task] = dict(dropped=len(drop), by_language=dict(langs))
+                eligible = [e for i, e in enumerate(eligible) if i not in drop]
         # D-306: FINETUNE-PLAN §3's quota (D-233), never applied before: at least 40% of a task's examples from prompts
         # the base writer failed at least once, at least 35% from the medium and hard tiers; examples easy on both
         # counts are dropped at random until both hold. Hard examples are never padded
@@ -259,6 +303,8 @@ def main() -> int:
     ap.add_argument("--weight", nargs="*", default=[], help="task=n: each example of the task n times (D-304)")
     ap.add_argument("--no-quota", action="store_true", help="skip FINETUNE-PLAN §3's quota (D-306: on by default)")
     ap.add_argument("--template-cap", type=float, default=0.15, help="template questions' share at most (D-308)")
+    ap.add_argument("--languages-per-situation", type=int, default=2,
+                    help="language versions of one situation kept at most (D-313); 0 keeps all")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     from nizam.storage.db import connect
@@ -268,10 +314,13 @@ def main() -> int:
                          JOIN provision p ON p.id = a.provision_id AND p.is_active
                         WHERE a.ancestor_path = ANY(%s::ltree[])""", (sorted(gold_paths()),))
         gold = frozenset(r[0] for r in cur.fetchall())
+        cur.execute("SELECT judgment_id::text FROM judgment_display WHERE redacted")
+        withheld = frozenset(r[0] for r in cur.fetchall())
     sources = {t: d for t, d in (("statute", a.statute), ("precedent", a.precedent), ("summary", a.summary)) if d}
     weights = {k: int(v) for k, v in (w.split("=") for w in a.weight)}
     out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota,
-                   template_cap=a.template_cap)
+                   template_cap=a.template_cap, withheld=withheld,
+                   languages_per_situation=a.languages_per_situation or None)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
                       ("regenerate.jsonl", "regenerate")):
