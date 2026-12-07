@@ -97,7 +97,8 @@ def test_a_supreme_court_judgment_never_enters(tmp_path):
 def test_a_held_out_law_is_held_out_and_the_per_law_cap_holds(tmp_path):
     _write(tmp_path / "st", "statute", "q5", _law(_packet(with_judgment=False), HELD), _answer(False))
     for n in range(3):
-        _write(tmp_path / "st", "statute", f"r{n}", _law(_packet(with_judgment=False), KEEP[3]), _answer(False))
+        _write(tmp_path / "st", "statute", f"r{n}", replace(_law(_packet(with_judgment=False), KEEP[3]),
+                                                           question=f"A distinct question {n}?"), _answer(False))
     out = assemble({"statute": [tmp_path / "st"]}, FakeReader(), frozenset(), per_law=2)
     c = out["report"]["statute"]["counts"]
     assert c["heldout"] == 1 and c["law_cap"] == 1 and c["train"] == 2
@@ -114,3 +115,25 @@ def test_a_small_task_is_weighted_and_the_shares_count_the_copies(tmp_path):
     m = out["report"]["mix"]
     assert m["precedent"] == {"examples": 1, "weight": 2, "in_pass": 2, "share": round(2 / 3, 4)}
     assert sorted(e["copy"] for e in out["train"] if e["task"] == "precedent") == [0, 1]
+
+
+def test_the_same_prompt_is_trained_once_and_the_quota_drops_easy_examples(tmp_path):
+    """D-306: a duplicated prompt (two question sets, one packet) is kept once; FINETUNE-PLAN §3's quota drops examples
+    easy on both counts until 40% are base-failed"""
+    p = _law(_packet(with_judgment=False), KEEP[0])
+    _write(tmp_path / "st", "statute", "a1", p, _answer(False))
+    _write(tmp_path / "st", "statute", "a1-twin", p, _answer(False))
+    out = assemble({"statute": [tmp_path / "st"]}, FakeReader(), frozenset(), quota=False)
+    assert out["report"]["statute"]["counts"] == {"examples": 2, "duplicate_prompt": 1, "train": 1}
+    d = tmp_path / "q"
+    for n in range(5):                                  # 5 easy examples on 5 laws, 1 base-failed hard example
+        _write(d, "statute", f"e{n}", _law(_packet(with_judgment=False), KEEP[n % 4] + str(n)), _answer(False),
+               dict(qid=f"e{n}", form="citizen", jurisdiction="fed"))
+    rows = [json.loads(x) for x in open(d / "sft.jsonl")]
+    rows[0]["base_failed"] = True
+    (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    (d / "difficulty.jsonl").write_text("\n".join(json.dumps(dict(qid=f"e{n}", tier="hard" if n == 0 else "easy"))
+                                                  for n in range(5)) + "\n")
+    out = assemble({"statute": [d]}, FakeReader(), frozenset())
+    q = out["report"]["quota"]["statute"]
+    assert q["base_failed_share"] >= 0.4 and q["met"] and out["report"]["statute"]["counts"]["train"] < 5

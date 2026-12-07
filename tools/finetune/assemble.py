@@ -39,6 +39,7 @@ from nizam.generation.contracts import GenerationRequest  # noqa: E402
 from nizam.generation.packet import from_record  # noqa: E402
 from nizam.generation.prompt import compile_prompt  # noqa: E402
 from tools.finetune.grading import grade  # noqa: E402
+from tools.finetune.select_examples import apply_quota  # noqa: E402
 from tools.finetune.trim_examples import CHARS_PER_TOKEN, PER_LAW_CAP, cites_gold, held_out  # noqa: E402
 
 SC = "Supreme Court of Pakistan"
@@ -84,7 +85,7 @@ def check(task: str, row: dict, messages: list, reply: str, reader, gold: frozen
 
 
 def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
-             weights: dict | None = None) -> dict:
+             weights: dict | None = None, quota: bool = True) -> dict:
     """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
     example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
     enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted"""
@@ -92,6 +93,7 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
     report: dict = {}
     # every task's questions: a law + judgment question's own row holds only its qid; its law is its statute question's
     allq = {r["qid"]: r for dirs in sources.values() for d in dirs for r in rows(Path(d) / "questions.jsonl")}
+    seen_prompts: set = set()
     for task, dirs in sources.items():
         c = collections.Counter()
         prompts, questions, tiers, sft, dpo = {}, {}, {}, [], []
@@ -108,6 +110,7 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
         sft.sort(key=lambda e: (not e.get("base_failed"), tiers.get(e["qid"]) != "hard", e["qid"]))
         per: collections.Counter = collections.Counter()
         tokens, kept_ids, shares = [], set(), collections.defaultdict(collections.Counter)
+        eligible = []                                   # (example, packet, law key) that passed steps 1-5
         for ex in sft:
             c["examples"] += 1
             row = prompts[ex["qid"]]
@@ -120,24 +123,36 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
                 continue
             if task == "summary":
                 jid = next(i.judgment_id for i in packet.items if i.kind == "judgment_paragraph")
-                out_ = held_out_judgment(jid)
-                key = None
-                court = dict(next(i for i in packet.items if i.kind == "judgment_paragraph").facts).get("court")
-                shares["court"][court] += 1
+                out_, key = held_out_judgment(jid), None
             else:
                 key = law_of(packet, base.get(ex["qid"], {}))
                 out_ = held_out(key)
-                q = base.get(ex["qid"], {})
-                shares["form"][q.get("form") or "unknown"] += 1
-                shares["jurisdiction"][q.get("jurisdiction") or "unknown"] += 1
-                if task == "precedent":
-                    for i in packet.items:
-                        if i.kind == "judgment_paragraph":
-                            shares["court"][dict(i.facts).get("court")] += 1
             if out_:
                 c["heldout"] += 1
                 heldout.append(dict(qid=ex["qid"], task=task, messages=ex["messages"]))
                 continue
+            # D-306: one example per prompt. Two question sets can build the same question and the same packet (66
+            # groups in assembly-1); the same prompt trained twice weighs it double for nothing
+            ph = hashlib.md5((ex["messages"][0]["content"] + "\n" + ex["messages"][1]["content"]).encode()).hexdigest()
+            if ph in seen_prompts:
+                c["duplicate_prompt"] += 1
+                continue
+            seen_prompts.add(ph)
+            eligible.append((ex, packet, key))
+        # D-306: FINETUNE-PLAN §3's quota (D-233), never applied before: at least 40% of a task's examples from prompts
+        # the base writer failed at least once, at least 35% from the medium and hard tiers; examples easy on both
+        # counts are dropped at random until both hold. Hard examples are never padded
+        # only a task with difficulty tiers (the statute export's difficulty.jsonl): without tiers every example reads
+        # "easy" and the medium/hard share can never be met, so the quota would drop every example the base passed
+        if quota and not tiers:
+            report.setdefault("quota", {})[task] = "not applied: the task has no difficulty tiers"
+        if quota and tiers:
+            kept, q = apply_quota([dict(e[0], _i=i) for i, e in enumerate(eligible)], tiers)
+            idx = {r["_i"] for r in kept}
+            c["quota_dropped_easy"] = q["dropped_easy"]
+            report.setdefault("quota", {})[task] = q
+            eligible = [e for i, e in enumerate(eligible) if i in idx]
+        for ex, packet, key in eligible:
             if key and per[key] >= per_law:
                 c["law_cap"] += 1
                 continue
@@ -148,6 +163,18 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
             train.append(dict(qid=ex["qid"], task=task, messages=ex["messages"]))
             tokens.append(round(sum(len(m["content"]) for m in ex["messages"]) / CHARS_PER_TOKEN))
             shares["tier"][tiers.get(ex["qid"]) or "unknown"] += 1
+            shares["base_failed"][bool(ex.get("base_failed"))] += 1
+            if task == "summary":
+                shares["court"][dict(next(i for i in packet.items if i.kind == "judgment_paragraph").facts)
+                                .get("court")] += 1
+            else:
+                q_ = base.get(ex["qid"], {})
+                shares["form"][q_.get("form") or "unknown"] += 1
+                shares["jurisdiction"][q_.get("jurisdiction") or "unknown"] += 1
+                if task == "precedent":
+                    for i in packet.items:
+                        if i.kind == "judgment_paragraph":
+                            shares["court"][dict(i.facts).get("court")] += 1
         for pr in dpo:
             c["pairs"] += 1
             if pr["qid"] not in kept_ids:                     # its example was held out, capped or refused: same bars
@@ -166,10 +193,11 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
             dpo_out.append(dict(qid=pr["qid"], task=task, prompt=pr["prompt"], chosen=pr["chosen"],
                                 rejected=pr["rejected"], rejected_reason=pr.get("rejected_reason")))
         tok = sorted(tokens)
+        shares = {k: {str(kk): vv for kk, vv in v.items()} for k, v in shares.items()}
         report[task] = dict(counts=dict(c), laws_capped=sum(1 for k, v in per.items() if k and v >= per_law),
                             tokens=dict(n=len(tok), median=statistics.median(tok) if tok else None,
                                         p90=tok[int(.9 * len(tok))] if tok else None, max=tok[-1] if tok else None),
-                            shares={k: dict(v.most_common()) for k, v in shares.items()})
+                            shares={k: dict(sorted(v.items(), key=lambda kv: -kv[1])) for k, v in shares.items()})
     weights = weights or {}
     train = [dict(ex, copy=k) for ex in train for k in range(int(weights.get(ex["task"], 1)))]
     rng = random.Random(seed)
@@ -193,6 +221,7 @@ def main() -> int:
     ap.add_argument("--per-law", type=int, default=PER_LAW_CAP)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--weight", nargs="*", default=[], help="task=n: each example of the task n times (D-304)")
+    ap.add_argument("--no-quota", action="store_true", help="skip FINETUNE-PLAN §3's quota (D-306: on by default)")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     from nizam.storage.db import connect
@@ -204,7 +233,7 @@ def main() -> int:
         gold = frozenset(r[0] for r in cur.fetchall())
     sources = {t: d for t, d in (("statute", a.statute), ("precedent", a.precedent), ("summary", a.summary)) if d}
     weights = {k: int(v) for k, v in (w.split("=") for w in a.weight)}
-    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights)
+    out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
                       ("regenerate.jsonl", "regenerate")):

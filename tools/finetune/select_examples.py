@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -42,6 +43,27 @@ def rich_blocks(text: str | None, packet, task: str) -> int:
     if task == "judgment_summary" and not any(i.kind == "provision" for i in packet.items):
         want = ()
     return sum(k in kinds for k in want)
+
+
+_NAMES_A_LAW = re.compile(r"\b(?:act|ordinance|order|code|rules|regulations|constitution|law)\s+of\b|\b(?:act|"
+                          r"ordinance|order|code|rules|regulations|constitution)\b", re.I)
+
+
+def names_its_law(text: str | None, packet, task: str) -> int:
+    """D-306: a question naming no law ("What does the law say about budget?", D-207's citizen form) is answered from
+    the law retrieval found; the reply should say which law it describes ("Under the Karachi Improvement Trust Act
+    ...", "Several laws provide ..."), not state one Act's rule as "the law". 1 when the question names no law and the
+    reply's short answer or rule claims name one of the packet's laws (or say "several laws"); else 0"""
+    if task != "legal_answer" or _NAMES_A_LAW.search(packet.question or ""):
+        return 0
+    laws = {re.split(r",\s*(?:\d{4}|s\.|Art\.|r\.|para)", i.label or "")[0].strip().lower()
+            for i in packet.items if i.kind == "provision" and i.label}
+    try:
+        said = " ".join(c.get("text", "") for b in json.loads(text or "{}").get("blocks") or ()
+                        if b.get("kind") in ("short_answer", "rule") for c in b.get("claims") or ()).lower()
+    except (ValueError, AttributeError):
+        return 0
+    return int(any(l and l[:30] in said for l in laws) or "several laws" in said or "different laws" in said)
 
 
 LANGUAGE_GAP = 0.3       # D-235: a language pair needs the chosen reply to keep this much more of the law's terms
@@ -91,6 +113,7 @@ def select(prompts: dict, candidates: list[dict], reader, nli=None, t2_calibrati
         # them out. Every reply in this choice is clean: the preference costs no quality
         good = sorted((x for x in scored if x[2]),
                       key=lambda x: ((x[0].asks_facts if open_q else 0), rich_blocks(x[1].get("text"), packet, task),
+                                     names_its_law(x[1].get("text"), packet, task),        # D-306
                                      round(x[0].term_retention, 1))
                       + x[0].score, reverse=True)
         bad = [x for x in scored if not x[2] and (x[1].get("text") or "").strip()]

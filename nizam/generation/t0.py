@@ -10,7 +10,8 @@ from __future__ import annotations
 import json
 import re
 
-from nizam.generation.contracts import (MAX_CLAIMS, MAX_SPAN_CHARS, MIN_QUOTE_WORDS, QUOTE_REQUIRED,
+from nizam.generation.contracts import (MAX_CLAIM_CHARS, MAX_CLAIMS, MAX_QUESTION_CHARS, MAX_SPAN_CHARS, MIN_QUOTE_WORDS,
+                                        QUOTE_REQUIRED,
                                         SUMMARY_QUOTE_REQUIRED)
 from nizam.generation.packet import EvidencePacket
 from nizam.generation.prompt import _BIDI, _CONTROL
@@ -87,6 +88,12 @@ _RULES = [
                              r"(?:[\"“”«»„]|['’](?!\w))")),
     # a judgment's treatment is rendered from records (ANSWER-COMPOSITION §5): words that only describe a judgment
     ("authority_word", re.compile(r"\b(?:persuasive|overrul\w*|good law|bad law|per incuriam)\b", re.I)),
+    # D-306 (training-set audit): an evidence handle is the packet's label, meaningless to a reader ("as cited in E23",
+    # "(E2, applying E11)", written by summaries); the renderer shows the record's citation beside the claim
+    ("handle_in_text", re.compile(r"\bE[1-9]\d{0,2}\b")),
+    # D-306: Chinese, Japanese or Korean characters in an English claim are a decoding fault (26 clean training replies
+    # carried one, most at a claim cut off at its limit: "the Code of Criminal它")
+    ("foreign_script", re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]")),
 ]
 # words a statute uses too ("the award shall be binding"), forbidden only where a claim speaks of a judgment
 _AUTHORITY_OF_A_JUDGMENT = re.compile(r"\b(?:binding|binds|bound by|controlling|followed|not followed)\b", re.I)
@@ -214,11 +221,21 @@ def locate(quote: str, text: str) -> tuple[int, int] | None:
     return None
 
 
+_SENTENCE_END = (".", "?", "!", ")", "\"", "'", "”", "’", ";")
+
+
+def _cut_off(text: str, limit: int) -> bool:
+    """D-306: the decoder stops a string at the schema's maxLength, which counts a few characters differently from
+    Python (escapes, soft hyphens): claims were cut at 398-399 characters as well as 400. A text at the limit, or within
+    3 characters of it without ending a sentence, was cut ("... the Islamabad Healthcare Regula")"""
+    return len(text) >= limit or (len(text) >= limit - 3 and not text.rstrip().endswith(_SENTENCE_END))
+
+
 def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
     """What T0 checks beyond the schema: ids unique, every claim supported, spans inside their items, each block
     citing its kind of evidence (rule and qualification: provisions; interpretation: at least one judgment)."""
     errs: list[str] = []
-    seen_claims, seen_blocks = set(), set()
+    seen_claims, seen_blocks, seen_texts = set(), set(), set()
     total = 0
     for b in draft["blocks"]:
         if b["block_id"] in seen_blocks:
@@ -229,6 +246,16 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
             if c["claim_id"] in seen_claims:
                 errs.append(f"claim id {c['claim_id']} repeated")
             seen_claims.add(c["claim_id"])
+            # D-306 (training-set audit): the schema caps a claim at MAX_CLAIM_CHARS and schema-bound decoding stops
+            # the string there, mid-word ("under the Press and Publica-t"): 276 clean training replies held one. A cut
+            # claim can lose the very condition that qualifies it ("except under a licence issued"); it is refused
+            if _cut_off(c["text"], MAX_CLAIM_CHARS):
+                errs.append(f"{c['claim_id']}: the claim reaches the {MAX_CLAIM_CHARS}-character limit (cut off)")
+            # D-306: the same claim twice in one reply (22 clean training replies) teaches padding
+            norm = " ".join(c["text"].lower().split())
+            if norm in seen_texts:
+                errs.append(f"{c['claim_id']}: the same claim text is repeated")
+            seen_texts.add(norm)
             if not c["support"] and b["kind"] != "coverage_limit":
                 errs.append(f"{c['claim_id']}: no support")
             kinds = []
@@ -272,6 +299,8 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
         if f["fact_id"] in seen_facts:
             errs.append(f"fact id {f['fact_id']} repeated")
         seen_facts.add(f["fact_id"])
+        if _cut_off(f["question"], MAX_QUESTION_CHARS):              # D-306: a question cut at its limit
+            errs.append(f"{f['fact_id']}: the question reaches the {MAX_QUESTION_CHARS}-character limit (cut off)")
     return errs
 
 

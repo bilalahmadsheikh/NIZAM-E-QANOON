@@ -9,6 +9,8 @@ opens Urdu correctly; one row per thing to judge, blank columns for the reviewer
   review_sheet.py lawyer-set ASSEMBLY_DIR OUT.csv GRADED_DIR... [--statute 40 --precedent 15 --summary 15]
       D-305: the assembled training set (assemble.py's train.jsonl), every task: statute answers (half high-risk),
       law + judgment answers and judgment summaries, each example once (weighted copies are the same example). Rows
+      carry each cited source in FULL (D-306: a 1,500-character cut hid 115 quotes from the reader); columns are
+      defined in docs/finetune-review/README.md.
       as `lawyer`; for a judgment paragraph the source words are the judgment's. Acceptance as above.
   review_sheet.py urdu REWRITE_DIR RESULTS_JSON OUT.csv [--n 60] [--seed 0]
       rewrites (rewrite_export seeds, the kernel's results.json) that pass rewrite_import.check, spread over places.
@@ -111,7 +113,7 @@ def lawyer_set(a) -> int:
             rows.append(dict(task=ex["task"], example=ex["qid"], question=packet.question, block=c.block_kind,
                              claim_id=c.claim_id, claim=c.text, citation="; ".join(x.label for x in cites),
                              quoted_words=" | ".join(q.text for q in c.quotes),
-                             source_words=" || ".join(packet.item(h).text[:1500] for h in c.citations),
+                             source_words=" || ".join(packet.item(h).text for h in c.citations),
                              faithful="", problem=""))
     _write(a.out, rows)
     print(json.dumps(dict(examples=len(pick), by_task=dict(collections.Counter(r["task"] for r in pick)),

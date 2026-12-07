@@ -86,7 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               noun: state.uri.queryParameters['noun'] ?? 'law',
             )),
       ),
-      // the document factory (D-306): the Documents tab, one document's form, its checklist, and template management.
+      // the document factory (D-308): the Documents tab, one document's form, its checklist, and template management.
       // /documents/manage is listed before /documents/:id so that "manage" is not read as a document id.
       GoRoute(
         path: '/documents',

@@ -5,7 +5,7 @@ import '../design/components.dart';
 import '../domain/documents_models.dart';
 import '../state/documents_state.dart';
 
-/// The documents tab (D-306): search or browse reviewed templates, fill one, then follow the steps that come after.
+/// The documents tab (D-308): search or browse reviewed templates, fill one, then follow the steps that come after.
 /// The scope band (research date, territory) is for reading law and is not shown here.
 
 const documentsNotAdvice =

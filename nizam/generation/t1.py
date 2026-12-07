@@ -189,6 +189,45 @@ _PLACES = [("punjab", r"punjab"), ("sindh", r"sindh?"), ("kp", r"khyber[\s-]+pak
            ("ajk", r"azad\s+(?:jammu\s+(?:and|&)\s+)?kashmir|\bajk\b"), ("gb", r"gilgit[\s-]*baltistan|\bgb\b")]
 
 
+# D-306 (training-set audit, a reader's flag): "only if" where the source says "if" turns a sufficient condition into
+# the only one. A claim's "only", "solely" or "exclusively" needs an exclusive construction in its sources: the word
+# itself, or "unless", "except", "save", "other than", a "no person / no one / none" rule, or "not ... without / until /
+# before". "Shall not ... unless" rightly reads as "only if". "Not only ... but also" is not exclusive.
+_EXCLUSIVE_CLAIM = re.compile(r"\b(?:only|solely|exclusively)\b", re.I)
+_NOT_ONLY = re.compile(r"\bnot\s+only\b", re.I)
+_EXCLUSIVE_SOURCE = re.compile(
+    r"\b(?:only|solely|exclusively|unless|except|excepting|save|other\s+than|no\s+(?:person|one|other|court|"
+    r"suit|appeal|application|order|officer)|none|nobody|nothing\s+(?:in|shall))\b|"
+    r"\bnot\b(?:\W+\w+){0,6}?\W+(?:without|until|till|before|unless)\b", re.I)
+
+
+# D-307 (the author's read of the training set: 7 of 12 sampled were real drops): a claim whose OWN quoted words carry a
+# "subject to" qualifier ("subject to sub-section (3)", "subject to such conditions as may be prescribed", "subject to the
+# provisions of any other law", "Subject to sections 10 and 13") must keep it: dropped, the rule reads as unqualified.
+# Not a qualifier: the boilerplate "subject to the provisions of this Act/Ordinance", "a person subject to this Act" (one
+# within its reach), "on any subject to any public servant".
+_SUBJECT_TO = re.compile(
+    r"\bsubject\s+to\s+(?!the\s+provisions\s+of\s+this\s+(?:act|ordinance|order|code|regulation|law)\b)"
+    r"(?!this\s+(?:act|ordinance|order|code)\b)(?!any\s+public\s+servant)"
+    r"(?:the\s+(?:other\s+)?provisions?\s+of\s+|such\s+|any\s+|the\s+)?"
+    r"(?:sub-?sections?|sections?|clauses?|articles?|rules?|paragraphs?|regulations?|conditions?|restrictions?|limitations?|"
+    r"exceptions?|right|rights|approval|prior|previous|other|any\s+other|terms?|orders?|directions?|control|"
+    r"the\s+rules|such\s+conditions|payment|sanction)", re.I)
+_PERSON_SUBJECT_TO = re.compile(r"\b(?:person|persons|officer|member|members|employee|anyone)\s+subject\s+to\b", re.I)
+_KEEPS_QUALIFIER = re.compile(r"\b(?:subject\s+to|except|unless|save|conditions?|other\s+law|provisions?\s+of|"
+                              r"restrictions?|limitations?|approval|sanction|right\s+of\s+appeal|right\s+of\s+objection|"
+                              r"as\s+may\s+be\s+prescribed|prescribed)\b", re.I)
+
+
+def dropped_qualifier(claim: str, quotes: list[str]) -> str | None:
+    """D-307: the "subject to" qualifier the claim's own quote carries and the claim drops, or None"""
+    for q in quotes:
+        m = _SUBJECT_TO.search(_PERSON_SUBJECT_TO.sub(" ", q or ""))
+        if m and not _KEEPS_QUALIFIER.search(claim):
+            return m.group(0)
+    return None
+
+
 def check(text: str, sources: list[str], jurisdictions: set[str], territory: str | None,
           block_kind: str | None = None, names: str = "") -> str | None:
     """the first T1 reason a claim fails, or None. sources: the cited items' texts; jurisdictions: theirs.
@@ -212,6 +251,8 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
         return "T1_MODALITY: the claim states a permission its sources do not"
     if _NEGATION.search(negated) and not (_NEGATION.search(src) or _EXCLUSION.search(src)):
         return "T1_NEGATION: the claim negates what its sources do not"
+    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(src):
+        return "T1_EXCLUSIVE: the claim says only/solely/exclusively where its sources state no such limit"
     for code, pat in _PLACES:
         if re.search(pat, text, re.I) and code != territory and code not in jurisdictions \
                 and not re.search(pat, src + "\n" + names, re.I):
@@ -307,6 +348,13 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
                 why = "T1_APPLIES: the judgment reads no provision the answer's rule claims cite"
         if not why and summary and c.block_kind == "outcome":
             why = outcome_disagrees(c.text, (packet.coverage or {}).get("disposition"))
+        # a conflict claim states the relation itself; a summary's narrative blocks restate a condition as a fact ("the
+        # college was approved as self-financing"): the rule reads statements of law (answers, a summary's law_applied)
+        if not why and c.block_kind not in ("coverage_limit", "conflict") and \
+                (not summary or c.block_kind == "law_applied"):
+            dq = dropped_qualifier(c.text, [q.text for q in c.quotes])
+            if dq:
+                why = f"T1_QUALIFIER: the claim drops its quote's {dq!r}"
         verdicts.append((c.claim_id, "T1", "reject" if why else "pass", why))
         if why:
             claims[i] = replace(c, status="rejected", reason=why, quotes=())

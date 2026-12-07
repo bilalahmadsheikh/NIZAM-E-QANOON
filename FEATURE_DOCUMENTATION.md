@@ -3,7 +3,7 @@
 A citizen picks a legal document (an affidavit, an agreement, a letter, a notice, …), fills a form, downloads it as
 a Word file (or PDF), and gets a checklist for what comes next: stamp paper, signing, witnesses, attestation, and
 where to submit it. 44 reviewed templates in 9 categories ship with it. It is the "document factory" of
-`docs/06 §9`, decision **D-306** in `docs/DECISION-LOG.md`.
+`docs/06 §9`, decision **D-308** in `docs/DECISION-LOG.md`.
 
 It is a feature of its own. The law search, judgments and answers are untouched; the documents need **no database,
 no migration, no embeddings and no model**.
