@@ -82,45 +82,39 @@ TRAIN = f'python {WORK}/code/qwen4_train.py'
 DATA = f'{WORK}/data'"""),
     ("code", """# 5. Tokenize train and held-out (CPU; cached on Drive by the data file's sha256, so it runs once)
 !{TRAIN} tokenize --data {DATA} --out {RUN} --src {SRC}"""),
-    ("code", """# 6. L4 TEST: kernel fusion (torch.compile) on the first 4 real layers, real examples at 16k and 29k tokens.
-# Each mode in its own process; equality against eager by the first example's loss and LoRA gradients.
+    ("code", """# 6. L4 TEST (optional: measured 7 Dec, D-313; the run uses 'residual' unless this cell says otherwise)
+# Kernel fusion on the first 4 real layers: speed at 16k and 29k tokens (eager vs residual; 'layer' ran out of memory),
+# then precision: one step at ~7k tokens in float32 as the reference, eager bf16 and residual bf16 against it.
+# Rule: residual if its distance from fp32 is within 1.5x of eager's own (loss, median and max gradient).
 import json, statistics, subprocess, torch
 BENCH = '/content/bench'
-os.makedirs(BENCH, exist_ok=True)
-res = {}
-for mode in ('none', 'residual', 'layer'):
-    out = f'{BENCH}/{mode}'
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out)
+def run(tag, extra):
+    out = f'{BENCH}/{tag}'
+    shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     for f in os.listdir(RUN):                     # the token cache, so the bench does not tokenize again
-        if f.startswith('tokens-'):
-            os.symlink(f'{RUN}/{f}', f'{out}/{f}')
-    cmd = (f'{TRAIN} train --data {DATA} --out {out} --src {SRC} --keep-shards --layers 4 --small-ngram '
-           f'--pick-tokens 16384,29273 --pick-repeat 3 --accum 1 --ckpt-minutes 100000 --ckpt-gpu-gib 0 --no-eval '
-           f'--fresh --compile {mode} --grads-out {out}/g.pt')
+        if f.startswith('tokens-'): os.symlink(f'{RUN}/{f}', f'{out}/{f}')
+    cmd = (f'{TRAIN} train --data {DATA} --out {out} --src {SRC} --keep-shards --layers 4 --small-ngram --accum 1 '
+           f'--ckpt-minutes 100000 --ckpt-gpu-gib 0 --no-eval --fresh --grads-out {out}/g.pt ' + extra)
     p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     log = [json.loads(x) for x in open(f'{out}/train_log.jsonl')] if os.path.exists(f'{out}/train_log.jsonl') else []
     by = {}
-    for r in log:
-        by.setdefault(r['tokens'], []).append(r['seconds'])
-    res[mode] = dict(ok=p.returncode == 0, steady={t: statistics.median(s[1:]) for t, s in by.items() if len(s) > 1},
-                     first={t: s[0] for t, s in by.items()}, peak=max((r['peak_gib'] or 0) for r in log) if log else None,
-                     tail=p.stdout[-600:] + p.stderr[-1500:] if p.returncode else '')
-    print(mode, json.dumps({k: v for k, v in res[mode].items() if k != 'tail'}), res[mode]['tail'])
-ref = torch.load(f'{BENCH}/none/g.pt')
-for mode in ('residual', 'layer'):
-    if os.path.exists(f'{BENCH}/{mode}/g.pt'):
-        g = torch.load(f'{BENCH}/{mode}/g.pt')
-        rel = sorted(float((g['grads'][k] - ref['grads'][k]).norm() / (ref['grads'][k].norm() + 1e-12)) for k in ref['grads'])
-        res[mode]['equal'] = dict(loss_diff=abs(g['loss'] - ref['loss']), median_rel=rel[len(rel) // 2], max_rel=rel[-1])
-        print(mode, 'vs none:', res[mode]['equal'])
-# the fastest mode whose loss matches eager to 1e-3 and whose gradients stay within 1e-2 (run-to-run noise was ~1e-3)
-ok = [m for m in ('residual', 'layer') if res[m]['ok'] and res[m].get('equal', {}).get('loss_diff', 1) < 1e-3
-      and res[m]['equal']['max_rel'] < 1e-2]
-speed = lambda m: sum(res[m]['steady'].values())
-best = min(['none'] + ok, key=speed) if res['none']['ok'] else 'none'
-json.dump(dict(results=res, best=best), open(f'{RUN}/bench.json', 'w'), indent=1, default=str)
-print('best mode:', best, '(saved to', f'{RUN}/bench.json)')"""),
+    for r in log: by.setdefault(r['tokens'], []).append(r['seconds'])
+    r = dict(ok=p.returncode == 0, steady={t: statistics.median(s[1:]) for t, s in by.items() if len(s) > 1},
+             peak=max((x['peak_gib'] or 0) for x in log) if log else None, out=out)
+    print(tag, json.dumps({k: v for k, v in r.items() if k != 'out'}), '' if r['ok'] else p.stderr[-1200:])
+    return r
+res = {m: run(f'speed-{m}', f'--pick-tokens 16384,29273 --pick-repeat 3 --compile {m}') for m in ('none', 'residual')}
+ref = torch.load(run('fp32', '--pick-tokens 7183 --pick-repeat 1 --dtype fp32 --compile none')['out'] + '/g.pt')
+def dist(r):
+    g = torch.load(r['out'] + '/g.pt')
+    d = sorted(float((g['grads'][k] - ref['grads'][k]).norm() / (ref['grads'][k].norm() + 1e-12)) for k in ref['grads'])
+    return dict(loss_diff=abs(g['loss'] - ref['loss']), median_rel=d[len(d) // 2], max_rel=d[-1])
+e = dist(run('bf16', '--pick-tokens 7183 --pick-repeat 1 --compile none'))
+c = dist(run('bf16-residual', '--pick-tokens 7183 --pick-repeat 1 --compile residual'))
+ok = res['residual']['ok'] and all(c[k] <= 1.5 * e[k] for k in ('loss_diff', 'median_rel', 'max_rel'))
+best = 'residual' if ok else 'none'
+json.dump(dict(speed=res, eager_vs_fp32=e, residual_vs_fp32=c, best=best), open(f'{RUN}/bench.json', 'w'), indent=1, default=str)
+print('eager vs fp32', e, '\nresidual vs fp32', c, '\nmode for the run:', best)"""),
     ("code", """# 7. L4 TEST: checkpoint and resume through Drive on the GPU (4 layers, NF4 experts, 8 examples, 4 optimizer steps):
 # 2 steps and a checkpoint, then a new process resumes and finishes; the log must show steps 3 and 4 after the resume.
 T7 = f'{DRIVE}/test-resume'
@@ -138,7 +132,7 @@ print(b.stdout[-1500:], b.stderr[-800:] if b.returncode else '')
 print('checkpoints:', sorted(os.listdir(f'{T7}/ckpt')), '| adapter:', os.path.exists(f'{T7}/adapter/adapter_model.safetensors'))"""),
     ("code", """# 8. A100 80 GB: START OR RESUME THE TRAINING (runs in the background; the newest checkpoint on Drive is resumed)
 assert GPU_GIB > 70, 'the full model needs an A100 80 GB class GPU (21 GiB weights + up to ~30 GiB working memory at 57.7k tokens)'
-best = json.load(open(f'{RUN}/bench.json'))['best'] if os.path.exists(f'{RUN}/bench.json') else 'none'
+best = json.load(open(f'{RUN}/bench.json'))['best'] if os.path.exists(f'{RUN}/bench.json') else 'residual'   # D-313
 cmd = (f'nohup {TRAIN} train --data {DATA} --out {RUN} --src {SRC} --compile {best} --ckpt-gpu-gib 24 '
        f'--ckpt-minutes 30 --keep 2 >> {RUN}/console.log 2>&1 &')
 print(cmd)

@@ -348,8 +348,17 @@ equal 4 steps exactly (losses and adapter); tokens: the answer decodes back to t
 5 real examples, the prompt ending in the served `<|im_start|>assistant\n<think></think>`.
 
 **Kernel fusion** (`--compile residual|layer`, `apply_compile` in the worker): on CPU both give the eager loss and
-LoRA gradients within 7e-7. Speed is measured on the L4 (notebook cell 6) before the A100 run; the run uses the
-fastest mode that keeps the loss within 1e-3 and gradients within 1e-2 of eager.
+LoRA gradients within 7e-7. **Measured on the L4** (D-314, `tools/evidence/qwen4-colab-probe-2026-12-07/L4-compile.md`):
+`residual` takes a step at 16k tokens from 7.06 to 5.88 s and at 29k from 13.63 to 11.32 s (−17%), with a lower peak
+(17.7 against 20.1 GiB at 29k); `layer` runs out of memory at 16k and is rejected. Against a float32 run of the same
+step, residual bf16 is as far as eager bf16 is (loss 6.4e-4 against 6.6e-4; gradients median 6.5e-3 against 5.8e-3,
+max 4.3e-2 against 3.5e-2): bf16 rounding either way. The run uses `residual` (the trainer's default). Also found:
+every example has its own length, and without expandable segments a 29k example after 16k ones ran out of memory
+(2.5 GiB reserved and unusable); the trainer now sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. A fresh
+process's first step takes ~3 minutes (fla's kernels compile, then are cached).
+
+**Pass estimate with the fusion:** ~38 s a step at the median length on an A100 (§7e) × 0.83 ≈ 32 s; with assembly-5's
+smaller set (§7f's two-version rule, −15% tokens) about **35 A100 hours a pass** (from ~50).
 
 **The notebook** (`tools/kaggle/colab/qwen4_train.ipynb`, the same cells in the Colab notebook): one upload,
 `nizam-train-bundle.zip` (data + code, each file's sha256 checked), built by `tools/kaggle/colab_bundle.py`.

@@ -83,6 +83,35 @@ def test_a_child_victim_is_found_and_a_sentence_opener_is_not_a_name():
     assert "Oftentimes" not in victim_names(["Oftentimes the victim’s husband or family are the perpetrators."])
 
 
+def test_residences_castes_roles_and_numbering_are_not_names():
+    """D-313: forms read from released withheld lists"""
+    from nizam.storage.privacy import with_variants
+    assert names_of("Kamran Khan father; Ayub Khan r/o Jan Khan Kalay Takh Bhai") == ["Kamran Khan", "Ayub Khan"]
+    assert names_of("Jan Muhammad, Resident of village Malikdino Deh 258, Taluka Kot Ghulam Muhammad") == ["Jan Muhammad"]
+    assert names_of("Jano 2 & Kaloo") == ["Jano", "Kaloo"]
+    assert names_of("Essa Khan Dhoond 2, caste Dhoond") == ["Essa Khan Dhoond"]
+    assert names_of("Muhammad Inayat, Advocate") == ["Muhammad Inayat"] and names_of("Counsel") == []
+    assert with_variants(["Essa Khan Dhoond", "Mardan", "Kaloo"], frozenset({"mardan"})) == \
+        ["Essa Khan Dhoond", "Essa Khan", "Kaloo"]
+
+
+def test_the_body_forms_of_a_withheld_name_are_redacted():
+    """D-313: an FSC Zina judgment withheld 'Essa Khan Dhoond 2' and 'Khan-i-Zaman' on its parties line while its body
+    printed 'Essa Khan' and 'Khan-e-Zaman'"""
+    from nizam.storage.privacy import with_variants
+    names = with_variants(names_of("Essa Khan Dhoond 2 & Khan-i-Zaman"))
+    body = "The Sessions Judge tried Essa Khan, Mian Dad and Khan-e-Zaman; Khan Zaman was acquitted."
+    out = redact(body, names)
+    assert "Essa" not in out and "Zaman" not in out and out.count(WITHHELD) == 3 and "Mian Dad" in out
+    assert redact("Zia-ul-Haq and Zia Haq", ["Zia ul Haq"]) == f"{WITHHELD} and {WITHHELD}"
+    assert redact("Muhammad appeared.", ["Muhammad"], common=frozenset({"muhammad"})) == "Muhammad appeared."
+    # a common one-word name after Mst./Miss is still the person; a title-like word kept with the name it carries
+    assert redact("Mst. Muhammadi and Muhammadi Masjid", ["Muhammadi"], common=frozenset({"muhammadi"})) == \
+        f"Mst. {WITHHELD} and Muhammadi Masjid"
+    assert "Mian Dad" in names_of("Mian Dad & Khan-i-Zaman")
+    assert redact("Mian Dad and Allah Dad", names_of("Mian Dad"), common=frozenset({"dad"})) == f"{WITHHELD} and Allah Dad"
+
+
 def test_column_labels_stuck_to_a_name_are_not_part_of_it():
     assert names_of("that of parties or counsel, where necessary. Munawar Hussain") == ["Munawar Hussain"]
     assert names_of("Mst. Nadia Farooq") == ["Nadia Farooq"]

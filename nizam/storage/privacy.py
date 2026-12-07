@@ -84,20 +84,90 @@ def is_institution(side: str) -> bool:
     return bool(_INSTITUTION.search(side))
 
 
+# D-313: a residence, a caste or a role is not a person. Read from released withheld lists: 'r/o Jan Khan Kalay Takh
+# Bhai', 'Resident of village Malikdino Deh 258', 'Taluka Kot Ghulam Muhammad', 'Advocate', 'Counsel', 'father; Ayub
+# Khan'. The clause runs to the next comma, semicolon or ampersand.
+# 'r/o' as OCR reads it too: 'rio', 'rIo', 'r1o', 'R o'
+_RESIDENCE = re.compile(r"(?i:\b(?:r\s*[/il1|]\s*o|r\.\s*o\.|residents?(?:\s+of)?|(?:by\s+)?caste|villages?|vill\.|"
+                        r"moha\s?l?lah?|mauza|moza|tehsil|teshil|taluka|deh|distt\.?|police\s+station|p\.\s?s\.|"
+                        r"post\s+office|presently|now\s+confined|confined|ward\s+no|house\s+no|street\s+no|chak\s+no|"
+                        r"block)\b[^,;&]*)|\bR\s+o\b[^,;&]*")
+_ROLE_WORD = re.compile(r"(?i)^(?:learned\s+)?(?:advocates?(?:[- ]general)?|counsel(?:\s+for)?|attorney(?:[- ]general)?|"
+                        r"prosecutor(?:[- ]general)?|amicus(?:\s+curiae)?|proxy|guardian|minors?|appellants?|"
+                        r"respondents?|petitioners?|applicants?|complainants?|accused|convicts?|both|all)$")
+_KIN_LEAD = re.compile(r"(?i)^(?:(?:real\s+)?(?:father|mother|husband|wife|guardian|brother|sister|son|daughter)|"
+                       r"appellants?|respondents?|petitioners?|applicants?|complainants?|accused|convicts?|both|all)"
+                       r"\b\s*[:;,-]?\s*")
+_KIN_TRAIL = re.compile(r"(?i)\s+(?:through\s+)?(?:(?:his|her|the)\s+)?(?:real\s+)?(?:father|mother|husband|wife|guardian|"
+                        r"brother|sister)$")
+# the Urdu and Arabic joining words inside a name: 'Khan-i-Zaman' is 'Khan-e-Zaman' and 'Khan Zaman' in another hand
+CONNECTORS = frozenset({"i", "e", "ul", "ud", "un", "ur", "al", "el", "bin", "binte", "bint"})
+_SEP = r"(?:[\s.\-]+(?:i|e|ul|ud|un|ur|al|el|bin|binte|bint)[\s.\-]+|[\s.\-]+)"
+
+
+def name_words(name: str) -> list[str]:
+    """a name's words without joining words, digits or punctuation: 'Khan-i-Zaman' -> ['Khan', 'Zaman']"""
+    return [w for w in re.findall(r"[A-Za-z][A-Za-z']*", name) if w.lower() not in CONNECTORS]
+
+
+def _tidy(name: str) -> str | None:
+    """one name as withheld: residence clauses, kinship and role words, party numbering cut away; None when nothing
+    of a person is left ('Counsel for', 'R o', 'Appellants 1'). Every finder's names pass here (D-313)"""
+    n = _RESIDENCE.sub(" ", name)
+    n = _KIN_TRAIL.sub("", _KIN_LEAD.sub("", n.strip(" .,;:()-/")))
+    n = re.sub(r"^\d+\s*[.)-]?\s*|\s+\d+$|(?i:\s+(?:both|all|etc))$", "", n.strip(" .,;:()-/")).strip(" .,;:()-/")
+    n = " ".join(n.split())
+    if len(n) < 3 or _ROLE_WORD.match(n) or not re.search(r"[A-Za-z]{3}", n) or _COUNSEL_LINE.match(n):
+        return None
+    return n
+
+
+# a counsel line read as a party ('Counsel for appellant Mr X', 'Counsels/ Representatives for Respondents: ...'): the
+# advocate is not a party, and the words are not a name
+_COUNSEL_LINE = re.compile(r"(?i)^(?:learned\s+)?(?:counsels?|advocates?|representatives?)\b")
+
+
+def with_variants(names: list[str], places: frozenset[str] = frozenset()) -> list[str]:
+    """D-313: the forms a withheld name takes in the body. A party line prints the full name with caste or numbering
+    ('Essa Khan Dhoond 2') while the body says 'Essa Khan': a name of three words or more is also withheld as its first
+    two. A district or city name ('Mardan') is never a name (places: lower-case gazetteer names). Over-marking only
+    withholds names (D-131)."""
+    out = []
+    for n in names:
+        n = _tidy(n)
+        if not n or n.lower() in places:
+            continue
+        out.append(n)
+        words = name_words(n)
+        short = _tidy(" ".join(words[:2])) if len(words) >= 3 else None
+        if short and short.lower() not in places:
+            out.append(short)
+    return list(dict.fromkeys(out))
+
+
 def names_of(side: str) -> list[str]:
     """The persons named on one side, each as printed without an honorific, 'etc.' or 'and others'."""
     s = re.sub(r"(?i)\(\s*deceased\s*\)|\b(?:etc\.?|and\s+(?:\d+\s+)?(?:another|others?))|&\s*(?:\d+\s+)?(?:another|others?)"
                r"|\b\d+\s+others?\b", " ", side)
+    s = _RESIDENCE.sub(" ", s)
     # an order sheet's column labels can stick to a name ('where necessary. Munawar Hussain'); an honorific's stop is
     # kept, every other full stop ends a part
     s = re.sub(r"(?i)order\s+with\s+signatures?\s+of\s+(?:the\s+)?judges?|(?:and\s+)?that\s+of\s+parties(?:\s+or\s+counsel)?|"
                r"where\s+necessary|s\.?\s*no\.?\s+of\s+order|date\s+of\s+order|proceedings?", " ", s)
     s = re.sub(r"(?i)\b(Mst|Mrs|Mr|Ms|Dr|Ch|Sh|Kh|M)\.\s*", r"\1 ", s)
     out = []
-    for part in re.split(r"(?i)\s*(?:,|&|\.\s+|\band\b|\bthrough\s+(?:his|her|their)?\s*\w*|\balias\b|\bs/o\b|\bd/o\b|"
+    for part in re.split(r"(?i)\s*(?:,|;|&|\.\s+|\band\b|\bthrough\s+(?:his|her|their)?\s*\w*|\balias\b|\bs/o\b|\bd/o\b|"
                          r"\bw/o\b|\bson\s+of\b|\bdaughter\s+of\b|\bwife\s+of\b|\bwidow\b)\s*", s):
+        part = _KIN_TRAIL.sub("", _KIN_LEAD.sub("", part.strip(" .,;:()-")))
+        printed = re.sub(r"^\d+\s*[.)-]?\s*|\s+\d+$", "", part.strip(" .,;:()-")).strip(" .,;:()-")
         part = _HONORIFIC.sub("", part.strip(" .,;:()-")).strip(" .,;:()-")
-        if len(part) >= 3 and not is_institution(part) and re.search(r"[A-Za-z]{3}", part):
+        # D-313: 'Mian Dad' is a name; stripping a title-like word leaves 'Dad', a common word never redacted alone,
+        # so the printed form is kept too (as _clean does for the body's names)
+        if len(part.split()) == 1 and len(printed.split()) == 2 and not re.match(r"(?i)^(?:mst|mrs|mr|miss|ms)\b", printed):
+            out.append(" ".join(printed.split()))
+        part = re.sub(r"^\d+\s*[.)-]?\s*|\s+\d+$", "", part).strip(" .,;:()-")     # party numbering: '2. X', 'Jano 2'
+        if (len(part) >= 3 and not is_institution(part) and not _ROLE_WORD.match(part)
+                and re.search(r"[A-Za-z]{3}", part)):
             out.append(" ".join(part.split()))
     return list(dict.fromkeys(out))
 
@@ -153,10 +223,17 @@ def redact(text: str, names: list[str], common: frozenset[str] = frozenset()) ->
     if not text or not names:
         return text
     for n in sorted(set(names), key=len, reverse=True):
-        words = n.split()
-        if len(words) == 1 and (len(n) < 3 or n.lower() in common):     # 3, as audit A29 counts a name (D-138)
+        words = name_words(n) or n.split()
+        if len(words) == 1 and len(words[0]) >= 3 and words[0].lower() in common:
+            # D-313: a common one-word name is still a name after 'Mst.', 'Mrs.' or 'Miss' ('Mst. Muhammadi')
+            text = re.sub(r"(?i)(?<![\w])((?:Mst|Mrs|Miss|Ms)\.?\s+)" + re.escape(words[0]) + r"(?![\w])",
+                          lambda m: m.group(1) + WITHHELD, text)
             continue
-        text = re.sub(r"(?<![\w])" + r"\.?\s+".join(map(re.escape, words)) + r"(?![\w])", WITHHELD, text, flags=re.I)
+        if len(words) == 1 and len(words[0]) < 3:                    # 3, as audit A29 counts a name (D-138)
+            continue
+        # D-313: the words in order, joined by spaces, dots, hyphens or a joining word ('Khan-i-Zaman' finds
+        # 'Khan-e-Zaman', 'Khan Zaman', 'Khan ul Zaman')
+        text = re.sub(r"(?<![\w])" + _SEP.join(map(re.escape, words)) + r"(?![\w])", WITHHELD, text, flags=re.I)
     return text
 
 

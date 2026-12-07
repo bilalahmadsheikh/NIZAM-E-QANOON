@@ -15,7 +15,9 @@ citations it reads. A29 asserts the tables are exactly the release.
    a person is withheld; the State, a government, an office or a company is not.
 3. **Names withheld** (internal): the persons on the parties line, and for a sexual offence the persons the body
    names as victim, prosecutrix or abductee and every 'Mst.'/'Miss' name, and for a minor the persons named as minor
-   or juvenile. Readers replace them in the text they return and refuse a search that names one.
+   or juvenile. Readers replace them in the text they return and refuse a search that names one. D-313: each name
+   also in its short form (a name of three words or more by its first two: 'Essa Khan Dhoond 2' is 'Essa Khan' in the
+   body); a residence, a caste, a role word or a district name is never a name; readers match joining words loosely.
 """
 from __future__ import annotations
 
@@ -27,10 +29,13 @@ import time
 from nizam.storage import privacy as P
 from nizam.storage.db import connect
 
-BUILDER = "nizam.judgment_privacy/2"     # /2: the shown line is redacted of every withheld name (D-138)
+BUILDER = "nizam.judgment_privacy/3"     # /2: the shown line is redacted of every withheld name (D-138); /3: name
+                                         # variants, residences and roles are not names, districts dropped (D-313)
 
 
 def build(cur):
+    from nizam.retrieval.places import GAZETTEER, PROVINCE_NAMES     # districts and provinces are never names
+    places = frozenset(n.lower() for n in list(GAZETTEER) + [x for v in PROVINCE_NAMES.values() for x in v])
     counts: collections.Counter = collections.Counter()
     cur.execute("""
         SELECT DISTINCT ON (r.judgment_id, sr.category) r.judgment_id, r.decided_on, sr.category, sr.id, r.raw
@@ -103,7 +108,7 @@ def build(cur):
             if "sexual_offence" in cats:
                 names += P.victim_names(body)
             names += P.minor_names(body)          # a minor, and a child victim of a sexual offence
-        names = list(dict.fromkeys(names))
+        names = P.with_variants(list(dict.fromkeys(names)), places)
         if cats and line:
             # no withheld name is ever in the line shown (audit A29), whatever the side-cutting above kept: a header
             # joining two cases can carry the second case's parties on a side read as 'The State' (D-138, SHC Crl.

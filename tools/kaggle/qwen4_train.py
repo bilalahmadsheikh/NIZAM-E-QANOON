@@ -39,8 +39,13 @@ import re
 import sys
 import time
 
-import torch
-import torch.nn.functional as F
+# D-313 (L4): every example has its own length, so freed blocks of one length do not fit the next: a 29,273-token
+# example ran out of memory after three 16,384-token ones with 2.5 GiB reserved but unusable (the same example fits a
+# fresh process at 20.1 GiB, D-311). Expandable segments let the allocator grow and reuse blocks across sizes.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qwen4_probe_worker as W  # noqa: E402
@@ -354,7 +359,7 @@ def train(a):
         rows = rows[:a.max_examples]
     total_steps = math.ceil(len(rows) / a.accum)
     model, info = (a.model, {}) if getattr(a, "model", None) is not None else \
-        load_model(a.src, a.layers, device, nf4=a.nf4, small_ngram=a.small_ngram, shard_dir=a.shard_dir,
+        load_model(a.src, a.layers, device, nf4=a.nf4, small_ngram=a.small_ngram, shard_dir=a.shard_dir, dtype=a.torch_dtype,
                    keep_shards=a.keep_shards)
     model, pinfo = prepare(model, a)
     info.update(pinfo)
@@ -440,9 +445,11 @@ def args(argv=None):
     ap.add_argument("--layers", type=int, default=40)
     ap.add_argument("--small-ngram", action="store_true", help="tests: a small random n-gram table")
     ap.add_argument("--experts-dtype", default="nf4", choices=("nf4", "bf16"))
+    ap.add_argument("--dtype", default="bf16", choices=("bf16", "fp32"), help="tests: fp32 is the precision reference")
     ap.add_argument("--experts", default="grouped", choices=("loop", "sorted", "grouped"))
     ap.add_argument("--expert-group", type=int, default=32)
-    ap.add_argument("--compile", default="none", choices=("none", "residual", "layer"))
+    ap.add_argument("--compile", default="residual", choices=("none", "residual", "layer"),
+                    help="D-313: residual measured on the L4: -17% a step, less memory, within bf16 rounding of eager")
     ap.add_argument("--ckpt-gpu-gib", type=float, default=24.0, help="layer inputs kept on the GPU, the rest on host")
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--alpha", type=int, default=16)
@@ -462,6 +469,7 @@ def args(argv=None):
     ap.add_argument("--no-eval", action="store_true")
     a = ap.parse_args(argv)
     a.nf4 = a.experts_dtype == "nf4"
+    a.torch_dtype = dict(bf16=torch.bfloat16, fp32=torch.float32)[a.dtype]
     a.data_key = sha256(f"{a.data}/train.jsonl")[:16] if a.data and os.path.exists(f"{a.data}/train.jsonl") else None
     return a
 

@@ -45,6 +45,12 @@ Corrections to the sections below, as built:
   Marked by the laws a judgment cites, header words, and for sexual offences the body's words. The parties line
   withholds any side naming a person; victims, "Mst." names and minors named in the body are withheld too; readers
   replace them in every paragraph and hit, and a search naming a withheld person never returns the judgment (A29).
+  **As built since D-314 (7 Dec, builder `/3`, 0157):** a withheld name is also withheld in its body forms (a name of
+  three words or more by its first two: "Essa Khan Dhoond 2" on the parties line is "Essa Khan" in the body; a
+  title-like word kept with a one-word name: "Mian Dad"; joining words matched loosely: "Khan-i-Zaman" finds
+  "Khan-e-Zaman"; a common one-word name after "Mst."/"Miss"); residences, castes, role words ("Advocate",
+  "Counsel"), party numbers and district names are never names; the Zina Ordinance under any section marks a sexual
+  offence (it was s.10 only). Still not withheld: co-accused named only in the body, who are not on the parties line.
 - **§6.1:** `judgment_chunk` is one table, not partitioned, until a second court lands. (The second court, Lahore,
   landed on 23 Nov; the table stays one table, because judgment search filters by court through the judgment row and
   the chunk count is still under 200k.)

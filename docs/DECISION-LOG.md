@@ -1172,6 +1172,50 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-314 · 2026-12-07 · Kernel fusion measured on the L4 and adopted (residual: −17% a step, lower peak, within bf16 rounding); the allocator fix; the withheld-name repair (builder /3, 0157)
+Area: fine-tuning (FINETUNE-QWEN4 §7f; D-311, D-313) and L2/L5 privacy (D-131, PRECEDENT-MODEL §6.3) · Status: built, measured, applied; audit 59/59
+- **Owner (7 Dec):** Colab is on an L4: check what is needed, and fix where needed.
+- **Kernel fusion on the L4** (the training program itself, first 4 real layers, NF4 experts; examples sized exactly with
+  the real template; `tools/evidence/qwen4-colab-probe-2026-12-07/L4-compile.md`): `residual` (gated residual + RMS
+  norms compiled) 16k 7.06 → 5.88 s a step, 29k 13.63 → 11.32 s (−17%), peak 17.7 GiB against 20.1 at 29k; `layer`
+  ran out of memory at 16k: rejected.
+- **Precision:** against a float32 run of one step (7,183 tokens), eager bf16 differs by loss 6.6e-4, gradients median
+  5.8e-3 / max 3.5e-2; residual bf16 by 6.4e-4, 6.5e-3 / 4.3e-2. The bar set before the run (max 1e-2 against eager)
+  was below bf16's own rounding; the rule applied after seeing the figures, recorded as such, is "within 1.5× of
+  eager's distance from float32" (residual: 1.0× / 1.12× / 1.24×). **Adopted:** `--compile residual` is the trainer's
+  default; notebook cell 6 now measures speed and the float32 rule; cell 8 falls back to residual.
+- **Allocator:** every example has its own length; a 29,273-token example after 16,384-token ones ran out of memory
+  with 2.48 GiB reserved and unusable. The trainer sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` before torch
+  loads: the same sequence then fits (20.07 GiB). `--dtype fp32` added for the precision reference.
+- **Resume on the GPU:** 2 steps, checkpoint, a new process resumed at step 2 of 4 and finished; last two checkpoints
+  kept; adapter written. A fresh process's first step takes ~3 minutes (fla's Triton kernels compile, then cached).
+- **Pass estimate:** ~38 s a step at the median length on an A100 (D-311) × 0.83 with the fusion, on assembly-5's
+  smaller set (D-313): about 35 A100 hours a pass (from ~50).
+- **Withheld names (D-313's open item), builder `nizam.judgment_privacy/3`** (`nizam/storage/privacy.py`,
+  `nizam/workers/judgment_privacy.py`; tests/test_privacy.py +3):
+  - a name is also withheld in its body forms: a name of three words or more by its first two ("Essa Khan Dhoond 2"
+    is "Essa Khan" in the body); a title-like word kept with a one-word name ("Mian Dad", not only "Dad", a common
+    word never redacted alone); joining words matched loosely by the readers ("Khan-i-Zaman" finds "Khan-e-Zaman",
+    "Zia ul Haq" finds "Zia-ul-Haq"); a common one-word name after "Mst."/"Miss" ("Mst. Muhammadi");
+  - never names: residence clauses (r/o and its OCR forms "rio", "rIo", "R o"; resident of, village, mohallah, tehsil,
+    taluka, deh, Distt), castes, role words (Advocate, Counsel, Appellant, Respondent, "Counsel for …" lines), party
+    numbers ("Jano 2"), district and province names (`nizam.retrieval.places`' gazetteer, read by the worker);
+  - **0157:** the Zina Ordinance cited under any section marks a sexual offence (rule 3 covered s.10 only; a 1983 FSC
+    s.16 enticing case was marked family only, so the woman's name and every "Mst." name were shown): 13 more
+    judgments marked.
+  - Applied: 1,992 judgments with names withheld (1,980), 4,448 names (3,995): 528 judgments gained names (body forms),
+    288 lost non-names (105 district names, ~60 "Advocate"/"Counsel", castes, residences). The FSC case: every party
+    and "Mst." name now withheld. **Audit 59/59 (A29: 0 withheld names in any line shown).** Reader and route tests
+    pass.
+  - Still not withheld (a limit of D-131's rule, not changed here): co-accused named only in the body and not on the
+    parties line ("Allah Dad", "Muhammad Bashir" in the FSC case). Recommendation: for a sexual-offence judgment,
+    withhold every person the body names as accused too; measure the over-redaction first.
+  - Training: D-313's exclusion of every example holding a withheld-name judgment stays (the repair is best effort).
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7f; docs/PRECEDENT-MODEL.md (§6.3 as built);
+  tools/evidence/qwen4-colab-probe-2026-12-07/L4-compile.md; tools/kaggle/{qwen4_train,colab_bundle}.py,
+  tools/kaggle/colab/qwen4_train.ipynb; nizam/storage/privacy.py; nizam/workers/judgment_privacy.py;
+  infra/postgres/migrations/0157_zina_ordinance_any_section.sql; tests/test_privacy.py.
+
 ### D-313 · 2026-12-07 · The training set read in full (precedent coverage repr fixed in the served code, withheld-name judgments kept out, two language versions a situation); the training program, its CPU check and the Colab notebook
 Area: fine-tuning (FINETUNE-QWEN4 §7f; D-281, D-308, D-311) and L5 precedent packet (D-131) · Status: built and checked on CPU; the precedent answers are being regenerated; L4 speed of kernel fusion and the A100 run wait for a Colab slot
 - **Owner (7 Dec):** do the torch.compile test on the L4; reduce the training set a bit further; prepare everything
