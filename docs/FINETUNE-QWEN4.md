@@ -278,6 +278,129 @@ Left for Colab's first run, in this order: the training ladder (2k → 57,726 to
 40-layer load, seconds per step and system RAM. The fla kernel needs a GPU with more than 68 KB of shared memory
 per block.
 
+### 7d. What the Colab A100 40 GB measured (7 Dec, D-310; `tools/evidence/qwen4-colab-probe-2026-12-07/`)
+
+The training rows §7c could not measure, on the 4-layer cut (real weights, NF4 experts, block attention, LoRA r 16,
+bf16), with synthetic content of real lengths:
+
+| Question | Measured | Reading |
+|---|---|---|
+| Does training run (fla backward)? | yes: the A100 has 166,912 bytes shared memory per block | §7c's blocker was the T4 only |
+| Gradients, loss, resume | every LoRA B gets a gradient; loss 12.69 → 11.50 in 6 steps; resumed in a fresh process it continues (12.21 / 11.88 / 11.47 against 12.23 / 11.91 / 11.50) | the loop and checkpoint format are right |
+| Memory against length | 4 layers: 13.3 GiB at 16k, 20.6 at 29k, 27.3 at 41k, out of memory at 57,726 (plain and offload). **One layer alone: 28.1 GiB at 57,726**; two layers: out of memory | the peak is one layer's working memory during its recompute and backward, which grows with length; weights add ~0.48 GiB a layer (fixed ~1.9) |
+| Offload | lowers the peak by under 0.7 GiB; host memory +86 MB per 1,000 tokens per layer | `save_on_cpu` saves far more than the checkpoint inputs: at 40 layers and 57.7k it would need ~200 GB of host memory |
+| Seconds per step | ~1.1 s per layer at 16k, ~1.5 s at 57.7k (one DeltaNet layer) | at 40 layers ~45-60 s a step; dominated by the per-expert NF4 dequantisation loop (256 experts, three passes a step), not by FLOPs |
+
+**Readings for the plan:**
+- **A100 40 GB cannot train the set as it is.** The full model's weights are ~21 GiB, leaving ~18 GiB of working
+  memory: about 25k tokens. The longest examples (summaries, up to 57,726 tokens) need ~26 GiB of working memory
+  for one layer, and nothing is cut (owner). The run needs an **A100 80 GB** (~21 + ~30 GiB at 57.7k).
+- **Before a paid run, two engineering items:** (1) the expert loop: dequantise a layer's experts in one call and
+  run them as one grouped matmul, or the pass costs ~70 A100 hours instead of §6's estimate; (2) checkpoint storage:
+  offload only each layer's residual-stream input (hyper-connection streams), not every saved tensor. Both can be
+  built and checked on the 4-layer cut on a cheaper GPU than the A100, if its shared memory per block exceeds fla's
+  69.6 KB (the Colab L4's is not yet read: the probe's first cell reads it).
+- Still to measure on the A100 80 GB: the 40-layer load (streamed layer by layer: the bf16 model plus the 41 GB table
+  does not fit 83.5 GiB of RAM through `from_pretrained`), seconds per step and peak at full depth, GGUF conversion of
+  the full adapter.
+
+### 7e. The two fixes, built and measured on a Colab L4 (7 Dec, D-311; `tools/evidence/qwen4-colab-probe-2026-12-07/L4-fixes.md`)
+
+**Correction to §7d:** the per-step time was **not** the NF4 dequantisation (a guess, not profiled). The profile shows
+the backward of `hidden_states[tok]` once per expert: 256 zero-filled [tokens, 2,048] gradients added to the total, a
+layer a step. Removing the per-expert syncs alone gained 5%.
+
+| | Built | Same results | Measured (4 layers, L4) |
+|---|---|---|---|
+| Expert routing | `--experts grouped`: the (slot, token) rows sorted by expert once, gathered once per 32 experts, each expert's output added with `index_add_` | loss identical; gradients within twice the run-to-run noise (median 9.4e-4 against 4.8e-4) | 16k: 8.17 → 6.92 s a step (−15%); 29k: 15.05 → 13.20 s (−12%); peak unchanged |
+| Checkpoint storage | `--mode resid`: each layer keeps only its input (16 KB a token), on the host or, up to `--ckpt-gpu-gib`, on the GPU; recomputed in the backward | identical gradients on CPU; on the GPU within the noise | host +16 KB a token a layer, exactly (old offload grew ~5×); fits 29k where offload ran out of memory; 16k 7.65 s against offload's 9.20 |
+
+**What it means for the pass:** at ~1.7 s a layer a step on the L4 at 16k (about 0.95 s on an A100, which ran the old
+code 1.8× faster than the L4), 40 layers take ~38 s a step at the median length: ~50 A100 hours a pass (from ~60
+with the old routing; the ~70 in §7d used the A100 40 GB per-layer time). The rest of the time is transformers' Qwen4
+code (fp32 hyper-connection arithmetic, dtype copies, the 248k-vocabulary log-softmax): the next lever is kernel
+fusion (`torch.compile` on the decoder layer), measured before any paid run. Checkpoint inputs at 57.7k tokens are
+~37 GB for 40 layers: on an A100 80 GB (~21 GiB weights, ~26–30 GiB working memory) about 25 GiB of them can stay on
+the GPU and the rest go to host memory beside the n-gram table.
+
+### 7f. The training program, the set read in full, and the notebook (7 Dec, D-313)
+
+**The training set, read example by example** (`tools/finetune/audit_set.py`, assembly-4: 4,549 examples):
+
+| Checked | Found |
+|---|---|
+| reply parses and validates against its task's contract; every handle in the manifest | all |
+| advice words, a reply repeated under two ids, a training question in a golden set | none |
+| Python reprs in prompts | **all 111 law + judgment prompts**: `precedent_coverage` was `str()` of each court's row (`datetime.date(…)`, `Decimal('…')`), in the served prompt too. Fixed in `coverage_of` (one plain line a court); the 498 precedent prompts recompiled (only that line differs) and answered again |
+| withheld names (D-131) | the redaction misses spelling variants of a withheld name (an FSC 1983 Zina judgment prints the accused persons' names while its parties line withholds them), and 65 of 1,980 withheld lists hold non-names ("Mardan", "Advocate"). Every example whose packet holds a judgment with withheld names is now kept out of training (24); the builder's repair is open |
+| language versions of one situation | English, Urdu and Roman Urdu versions share the same evidence in all 1,039 groups; the English replies are 91% alike (median). At most two versions a situation are kept, the language dropped rotated: −737 examples, −15.3% of the tokens (assembly-4's measure) |
+| internal fields in FINDINGS (`budget_chars`, `used_chars`, a "D-110" note) | in every prompt, served alike; not fixed now (every answer would be regenerated) |
+| Gazette running heads in evidence | 967 prompts; a corpus repair, served alike |
+
+**The training program** (`tools/kaggle/qwen4_train.py`): the streamed 40-layer load §7d asked for (meta model,
+shard by shard, experts quantised to NF4 on the GPU, the n-gram table into one host tensor in numeric part order, the
+shard deleted after use, vision and MTP never read); D-311's grouped routing and layer-input checkpoints; LoRA r 16
+/ alpha 16 on §4's targets; AdamW 1e-4, 3% warm-up, cosine; batch 1 × accumulation 16; a checkpoint to Drive every 30
+minutes, resumed by itself; the adapter in PEFT format and the held-out loss at the end. Its CPU check
+(`qwen4_train_check.py`, a tiny random Qwen4 saved in Qwen's layout, n-gram parts scattered over files out of order):
+the loader's logits equal transformers' `from_pretrained` exactly; 2 steps + checkpoint + a fresh model + 2 steps
+equal 4 steps exactly (losses and adapter); tokens: the answer decodes back to the stored reply + `<|im_end|>` on 5 of
+5 real examples, the prompt ending in the served `<|im_start|>assistant\n<think></think>`.
+
+**Kernel fusion** (`--compile residual|layer`, `apply_compile` in the worker): on CPU both give the eager loss and
+LoRA gradients within 7e-7. **Measured on the L4** (D-314, `tools/evidence/qwen4-colab-probe-2026-12-07/L4-compile.md`):
+`residual` takes a step at 16k tokens from 7.06 to 5.88 s and at 29k from 13.63 to 11.32 s (−17%), with a lower peak
+(17.7 against 20.1 GiB at 29k); `layer` runs out of memory at 16k and is rejected. Against a float32 run of the same
+step, residual bf16 is as far as eager bf16 is (loss 6.4e-4 against 6.6e-4; gradients median 6.5e-3 against 5.8e-3,
+max 4.3e-2 against 3.5e-2): bf16 rounding either way. The run uses `residual` (the trainer's default). Also found:
+every example has its own length, and without expandable segments a 29k example after 16k ones ran out of memory
+(2.5 GiB reserved and unusable); the trainer now sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. A fresh
+process's first step takes ~3 minutes (fla's kernels compile, then are cached).
+
+**Pass estimate with the fusion:** ~38 s a step at the median length on an A100 (§7e) × 0.83 ≈ 32 s; with assembly-5's
+smaller set (§7f's two-version rule, −15% tokens) about **35 A100 hours a pass** (from ~50).
+
+**The notebook** (`tools/kaggle/colab/qwen4_train.ipynb`, the same cells in the Colab notebook): one upload,
+`nizam-train-bundle.zip` (data + code, each file's sha256 checked), built by `tools/kaggle/colab_bundle.py`.
+
+### 7g. Where the hours go, and what a further cut costs (7 Dec, D-315)
+
+Measured on the dry assembly with both owner-approved cuts (assembly-5's rules, the old precedent answers standing
+in): **3,878 steps, 62.1 M tokens, ~34 A100 hours** (~38 s a step at the median, D-311, × 0.83 with the fusion, D-314).
+
+| Of every example | Share | Hours |
+|---|---|---|
+| evidence and question | 69% | ~23 |
+| the fixed system prompt (policy + schema, identical in every example) | 24% | 8.1 |
+| the answer (the only tokens with a loss) | 6.8% | 2.3 |
+
+By task: statute 28.7 h, summaries 2.7, law + judgment 2.5. By length: 10–20k tokens 21.4 h, 20–30k 10.4 h. The time is
+reading evidence; nothing in a prompt is cut (owner), and caching the shared system prompt across steps would stop
+gradients through it (the answer attends to its keys and values, which the LoRA changes), so it is not exact.
+
+The two cuts (easy questions the base already passed; at most 8 examples a law) saved ~1 hour, not the 4.5 measured
+one by one: dropping easy non-template examples let the 15% template cap keep more templates. Further cuts, each
+measured on that set: counting law + judgment and summaries once (−2.6 h); medium questions the base passes (−4.7 h);
+at most 6 a law (−3.5 h), at most 4 (−5.9 h); the remaining template family (−3.7 h). Reaching 20 hours needs most of
+them together and removes the medium and hard practice the fine-tune is for. The review-driven filter (D-316) removes
+unfaithful examples and shortens the run by itself; a faster GPU is the other lever (to be priced).
+
+## 9. A second adapter for the court simulation (proposed, D-315)
+
+The simulation (judge and advocate dialogue) is a different behaviour from the writer's: the writer answers "the law
+provides", quotes its evidence and cites only through handles; a simulated judge or advocate speaks in a voice and
+argues. Mixed into one adapter, the dialogue data would pull the writer towards uncited authority ("in light of Asad
+Ali …"), the failure INV-1 and the checks exist to prevent. **Proposal:** a separate LoRA adapter on the same 4-bit
+base, trained after the writer, loaded only for simulation requests (llama.cpp can hold several adapters and set each
+one's scale per request: to verify on the pinned build); the writer adapter is never trained on dialogue.
+
+**Its data, not yet:** the offered set (`nomosphere_finetune_data.zip`, 2,942 judge/advocate turns, ~2 M tokens, ~1 A100
+hour) is transcribed from 63 streamed hearings of the Supreme Court of Pakistan. The Supreme Court is in no training
+set (D-144: the Court's own site says ai-train=no), and the set's own README asks for the Court's terms to be checked.
+It needs an owner decision, or other data: simulated hearings written by our own writer from the non-Supreme-Court
+judgments we hold (their facts, issues and arguments), or another court's recordings where its terms allow. Either
+way the turns name parties and counsel, so the withheld-name rules (D-131, D-314) apply before training.
+
 ## 8. Risks
 
 | Risk | If it happens |

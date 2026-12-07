@@ -54,6 +54,19 @@ def packet_items(ctx: PrecedentContext) -> tuple:
     return tuple(out)
 
 
+def coverage_line(c: dict) -> str:
+    """one court's holding as the writer reads it (D-313): 'LHC: 8063 judgments released (1240 undated), 9120 cases,
+    decided 2009-01-05 to 2026-11-24'. The coverage rows carry dates and Decimal sums; str() of the row put a Python
+    repr ("datetime.date(2007, 2, 13)", "Decimal('45615')") into every precedent prompt, served and trained alike."""
+    def n(x):
+        return "?" if x is None else str(int(x))
+
+    def d(x):
+        return x.isoformat() if hasattr(x, "isoformat") else (str(x) if x else "?")
+    return (f"{c.get('court_code') or '?'}: {n(c.get('judgments'))} judgments released ({n(c.get('undated'))} undated), "
+            f"{n(c.get('cases'))} cases, decided {d(c.get('first_decided'))} to {d(c.get('last_decided'))}")
+
+
 def coverage_of(ctx: PrecedentContext) -> tuple:
-    """the courts and years the library holds, as the context reported them"""
-    return tuple(str(c) if not isinstance(c, (str, int, float)) else c for c in (ctx.coverage or []))
+    """the courts and years the library holds, as the context reported them: one plain line per court"""
+    return tuple(c if isinstance(c, (str, int, float)) else coverage_line(c) for c in (ctx.coverage or []))

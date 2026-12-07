@@ -74,7 +74,7 @@
   requestId; task: "legal_answer" | "provision_explainer" |
                    "judgment_summary" | "draft_phrase";
   context: GroundingContext; contextDigest;
-  language: "en" | "ur"; readingLevel: "plain" | "professional";
+  language: "en" | "ur"; readingLevel: "citizen" | "lawyer" | "judge" | "student";  <i>// as built, D-308: four audiences, the same payload; "plain" | "professional" only replay pre-D-308 records</i>
   register: "legal_information"; riskClass; schemaVersion; anonymous;
 <b>}</b>
 

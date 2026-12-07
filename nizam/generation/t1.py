@@ -228,6 +228,186 @@ def dropped_qualifier(claim: str, quotes: list[str]) -> str | None:
     return None
 
 
+# D-316 (the lawyer-style review of assembly-4: 34 of 579 claims unfaithful, 31 real; README rule 97%). Four classes
+# the checks let through, each read from the reviewed claims:
+#
+# 1. POLARITY: the quote prohibits and the claim permits. "No notice of dismissal ... shall be valid or operative"
+#    became "A notice ... shall be valid or operative"; T1_NEGATION read only a claim that ADDS a negation. A quote
+#    carrying a negation needs a claim that carries one (or "only", an exclusion, a prohibition word). And "no person
+#    shall purchase ... otherwise than by a crossed cheque" read as "the purchase must be made otherwise than by ...":
+#    a claim pairing a duty with "otherwise than" where its source pairs a prohibition with it reverses the rule.
+# a RULE's negation only: "No notice ... shall be valid", "shall not", "may not", "cannot", "is prohibited"; never "No."
+# before a number ("Respondent No. 1", "survey No.219"), "whether or not", "not limited to", "not only"
+_NEG_IN_QUOTE = re.compile(r"\bno\b(?!\.)(?!\s*\d)[^.;]{1,220}?\s(?:shall|may|can|will|is|are|be)\b|"
+                           r"\b(?:shall|may|must|can|will|is|are)\s+not\b(?!\s+(?:only|limited))|\bcannot\b|"
+                           r"\bshall\s+in\s+no\b|\bprohibit(?:ed|s)?\b|\bforbid(?:den|s)?\b", re.I)
+_NEG_HARMLESS = re.compile(r"\bwhether\s+or\s+not\b|\bnot\s+(?:only|limited\s+to)\b", re.I)
+# a negation paired with an exception is a condition ("shall not be confiscated unless it is proved"; "shall not be a
+# person other than the relatives"): the claim may state it positively; the condition check reads the exception
+_NEG_WITH_EXCEPTION = re.compile(r"\b(?:unless|except|other\s+than|save|otherwise\s+than|without)\b", re.I)
+_KEEPS_NEGATION = re.compile(r"\b(?:no|not|never|nothing|none|neither|nor|cannot|without|prohibit\w*|forbid\w*|bar\w*|"
+                             r"only|unless|except|save|other\s+than|otherwise\s+than|invalid|void|inoperative|illegal|"
+                             r"unlawful|offence|penal\w*|punish\w*|restrain\w*|precluded|disqualif\w*|ineligible|"
+                             r"unavailab\w*|inapplicab\w*|barred|fail\w*|refus\w*|declin\w*|reject\w*|denied|lack\w*|"
+                             r"withh[oe]ld\w*|absence|absent)\b|n't\b", re.I)
+_DUTY_OTHERWISE = re.compile(r"\b(?:must|shall|is\s+required\s+to|has\s+to)\b[^.;]{0,60}\botherwise\s+than\b", re.I)
+_BAN_OTHERWISE = re.compile(r"\bno\s+\w+(?:\s+\w+)?\s+shall\b[\s\S]{0,400}?\botherwise\s+than\b", re.I)
+
+
+def polarity_reversed(claim: str, quotes: list[str], src: str) -> str | None:
+    """D-316: the negation the claim's own quote carries and the claim drops, or a duty read from a ban"""
+    if _DUTY_OTHERWISE.search(claim) and _BAN_OTHERWISE.search(src):
+        return "otherwise than"
+    for q in quotes:
+        q = _NEG_HARMLESS.sub(" ", q or "")
+        m = _NEG_IN_QUOTE.search(q)
+        if m and not _NEG_WITH_EXCEPTION.search(q) and not _KEEPS_NEGATION.search(claim):
+            return m.group(0)
+    return None
+
+
+# 2. CONDITION: the sentence the quote comes from carries a condition or exception the claim drops: "unless no person
+#    authorized to give such consent be resident in Pakistan", "if known", "otherwise than by ...", "on satisfactory
+#    performance", "Provided that ... only if he has not attained the age of superannuation", "save as provided by
+#    sub-section (4)", "if he is not required or involved in any other case". 20 of the 31 real problems. Read in the
+#    quote's own sentence (and a proviso that opens the next): a claim keeping no condition word drops it.
+_CONDITION = re.compile(r"\b(?:unless|except(?:\s+(?:where|when|in|as|that|for))?|excepting|save(?:\s+as|\s+where|\s+in)?|"
+                        r"if\s+known|otherwise\s+than|only\s+if|only\s+where|only\s+when|"
+                        r"on\s+satisfactory|if\s+(?:he|she|it|they|the\s+\w+)\s+(?:is|are|has|have|be)\s+not\b|"
+                        r"should\s+(?:the\s+)?\w+\s+consider|in\s+the\s+case\s+of\s+an?\s+\w+\s+other\s+than|"
+                        r"other\s+than\s+an?\b)", re.I)
+_KEEPS_CONDITION = re.compile(r"\b(?:unless|except\w*|save|provided|if|only|where|when|whenever|condition\w*|subject\s+to|"
+                              r"otherwise\s+than|other\s+than|limited|limit\w*|exception|proviso|so\s+long\s+as|until|"
+                              r"provided\s+that|as\s+long\s+as|in\s+the\s+case\s+of|on\s+satisfactory|consider\w*)\b", re.I)
+# a clause ends at a full stop, semicolon or colon before a new clause (a capital, a digit, an opening bracket or quote
+# mark), and before "Explanation", "Exception" or "Provided": a definition list's opening "unless the context otherwise
+# requires" is not part of each definition, and a proviso is read as its own clause
+_SENTENCE_END = re.compile(r"(?<!\bs)(?<!\bNo)(?<!\bno)(?<!\bArt)(?<!\bsub)(?<!\bcl)[.;:—–](?=\s*(?:[(\[“\"‘'‟]|[A-Z\d]|$))|"
+                           r"(?=\b(?:Explanation|Exception|Provided)\b)")
+_NEAR = 220                 # a condition counts within this many characters of the quote, in its clause
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"\d+\[|\]", "", s or "")).strip()
+
+
+def quote_sentence(quote: str, source: str) -> str | None:
+    """the sentence of SOURCE that holds QUOTE (footnote markers and spacing ignored), with a proviso that opens the next
+    sentence; None when the quote is not found"""
+    s, q = _norm(source), _norm(quote)
+    i = s.find(q) if q else -1
+    if i < 0:
+        return None
+    starts = [m.end() for m in _SENTENCE_END.finditer(s, 0, i) if m.end() <= i]
+    a = max(starts[-1] if starts else 0, i - _NEAR)
+    m = _SENTENCE_END.search(s, i + len(q))
+    b = min(m.start() if m else len(s), i + len(q) + _NEAR)
+    return s[a:b]
+
+
+_STOP = frozenset("the a an of to in on for by or and any such his her its their be is are was were has have had shall "
+                  "may this that which who whom with as at from under said same other than been being not no".split())
+
+
+def _content(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]{4,}", s.lower()) if w not in _STOP}
+
+
+def condition_kept(claim: str, marker: str, clause: str) -> bool:
+    """the claim keeps a condition when it carries its marker ('unless', 'otherwise than', 'if known') or at least half
+    of the condition's own content words ('resident', 'pakistan'): a claim's unrelated 'if' or 'where' does not keep it"""
+    if re.search(r"\b" + re.escape(marker.split()[0]) + r"\b", claim, re.I):
+        return True
+    words = _content(clause) - _content(marker)
+    return bool(words) and len(words & _content(claim)) * 2 >= len(words)
+
+
+def dropped_condition(claim: str, quotes: list[str], sources: list[str]) -> str | None:
+    """D-316: a condition or exception in the quote's own clause, near it, that the claim does not keep, or None.
+    Every condition there is read: keeping one ('except where livestock') does not keep another ('save as provided by
+    sub-section (4)')"""
+    for q in quotes:
+        for src in sources:
+            sent = quote_sentence(q, src)
+            if sent is None:
+                continue
+            nq = _norm(q)
+            j = sent.find(nq)
+            outside = sent[:j] + " " * len(nq) + sent[j + len(nq):] if j >= 0 else sent
+            for m in _CONDITION.finditer(outside):
+                clause = re.split(r"[,;:]", outside[m.start():m.start() + 160])[0]
+                if not condition_kept(claim, m.group(0), clause):
+                    return m.group(0)
+            break
+    return None
+
+
+# 3. ATTRIBUTION: a party's argument, prayer or allegation reported as what the court observed, found or directed
+#    ("learned counsel for the respondents argues that civil court was having no jurisdiction" became "the court
+#    observed that the civil court had no jurisdiction"; a petitioner's prayer became the court's direction). Read in the
+#    judgment paragraph before the quote: a party speaking there, and a claim giving the words to the court.
+_PARTY_SPEAKS = re.compile(r"\b(?:learned\s+counsel|counsel\s+for|argue[sd]?|arguments?|contend\w*|submi(?:t|ts|tted|ssions?)|"
+                           r"prayed|prayer|pray(?:s|ing)?|grievance|alleg\w*|averr\w*|it\s+is\s+the\s+case\s+of|"
+                           r"(?:petitioner|appellant|respondent|plaintiff|defendant|complainant)s?\s+(?:has|have|had)\s+"
+                           r"(?:stated|claimed|asserted|urged)|urged|maintained\s+that|stance\s+of)\b", re.I)
+_COURT_SAYS = re.compile(r"\b(?:the\s+)?court\s+(?:observed|held|found|directed|ordered|noted|stated|reasoned|ruled|"
+                         r"concluded|declared|said|explained|considered|decided|recorded)\b|\bcourt's\s+(?:view|finding|"
+                         r"observation|direction)|\b(?:the\s+)?(?:bench|judge|high\s+court)\s+(?:observed|held|found|"
+                         r"directed|ordered)\b", re.I)
+_CLAIM_GIVES_PARTY = re.compile(r"\b(?:argu\w*|contend\w*|submi\w*|pray\w*|alleg\w*|claim\w*|sought|asked|urged|challeng\w*|"
+                                r"grievance|counsel)\b", re.I)
+
+
+def misattributed(claim: str, block_kind: str | None, quotes: list[str], paragraphs: list[str]) -> bool:
+    """D-316: True when the quote sits in a party's submission and the claim gives the words to the court"""
+    court_voice = bool(_COURT_SAYS.search(claim)) or block_kind in ("interpretation", "holding", "reasoning")
+    if not court_voice or _CLAIM_GIVES_PARTY.search(claim):
+        return False
+    for q in quotes:
+        for p in paragraphs:
+            s, nq = _norm(p), _norm(q)
+            i = s.find(nq) if nq else -1
+            if i < 0:
+                continue
+            before = s[max(0, i - 300):i]
+            starts = [m.end() for m in _SENTENCE_END.finditer(before)]
+            lead = before[starts[-1]:] if starts else before                 # the quote's own sentence
+            if _PARTY_SPEAKS.search(lead) and not re.search(r"\b(?:we|this\s+court)\s+(?:find|hold|are\s+of)", lead, re.I):
+                return True
+    return False
+
+
+# 4. LAW NAME: a claim names a law the evidence does not hold ("the Pakistan (Control of Entry) Act", in none of the
+#    sources): the prompt's LAWS list is the only names a claim may give a law, now enforced.
+_LAW_NAME = re.compile(r"\b((?:[A-Z][\w'’&.-]*|\([^()]{1,60}\))(?:\s+(?:[A-Z][\w'’&.-]*|\([^()]{1,60}\)|"
+                       r"of|and|for|the|on|in|to|&)){0,9}\s+(?:Act|Ordinance|Order|Code|Rules|Regulations))\b")
+_LAW_GENERIC = re.compile(r"^(?:the|this|that|an?|such|said|any|every|each|same|parent|principal|relevant|later|earlier|"
+                          r"other|new|old|amending|repealed|federal|provincial)(?:\s+\w+)?\s+(?:act|ordinance|order|code|"
+                          r"rules|regulations)$", re.I)
+
+
+def _law_key(s: str) -> str:
+    s = re.sub(r",?\s*\(?\d{4}\)?.*$", "", s.lower())
+    s = re.sub(r"^(?:the\s+)+", "", s)
+    return re.sub(r"[^a-z]+", " ", s).strip()
+
+
+def unknown_law_name(claim: str, known: set[str]) -> str | None:
+    """D-316: a law the claim names that is not among the packet's laws (by title, ignoring year and 'The'), or None"""
+    for m in _LAW_NAME.finditer(claim):
+        # a sentence-opening preposition is not part of the name ("Under the Code of Criminal Procedure")
+        name = re.sub(r"^(?:(?:Under|In|By|Of|For|As|Per|With|From|To|At|On|Unlike|Like|Whereas|While|Also|And|Both|"
+                      r"Section|Sections|Article|Articles|Rule|Rules)\s+)+(?:the\s+)?", "", m.group(1))
+        if not name or _LAW_GENERIC.match(name):
+            continue
+        k = _law_key(name)
+        if len(k.split()) < 2:
+            continue
+        if not any(k in kn or kn in k for kn in known):
+            return name
+    return None
+
+
 def check(text: str, sources: list[str], jurisdictions: set[str], territory: str | None,
           block_kind: str | None = None, names: str = "") -> str | None:
     """the first T1 reason a claim fails, or None. sources: the cited items' texts; jurisdictions: theirs.
@@ -329,6 +509,8 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
     # the units the surviving rule claims cite are known before any judgment claim is read
     order = sorted(range(len(claims)), key=lambda i: bool(claims[i].citations) and judged(claims[i]))
     ruled: set = set()
+    # D-316: the laws the packet holds, by title (the prompt's LAWS list is built from these labels)
+    laws_known = {_law_key(i.label or "") for i in packet.items if i.kind == "provision" and i.label} - {""}
     for i in order:
         c = claims[i]
         if c.status != "rendered" or not c.citations:
@@ -355,6 +537,25 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
             dq = dropped_qualifier(c.text, [q.text for q in c.quotes])
             if dq:
                 why = f"T1_QUALIFIER: the claim drops its quote's {dq!r}"
+        # D-316: the four classes the assembly-4 review found (polarity, condition, attribution, law name)
+        quotes = [q.text for q in c.quotes]
+        if not why and (c.block_kind in RULE_BLOCKS + ("short_answer",) or (summary and c.block_kind == "law_applied")):
+            pr = polarity_reversed(c.text, quotes, "\n".join(sources))
+            if pr:
+                why = f"T1_POLARITY: the claim drops its quote's {pr!r}"
+        if not why and c.block_kind not in ("coverage_limit", "conflict") and \
+                (not summary or c.block_kind in ("law_applied", "outcome")):
+            dc = dropped_condition(c.text, quotes, sources)
+            if dc:
+                why = f"T1_CONDITION: the claim drops the quoted sentence's {dc!r}"
+        if not why and judged(c) and misattributed(
+                c.text, c.block_kind, quotes, [it.text for it in items if it.kind == "judgment_paragraph"]):
+            why = "T1_ATTRIBUTION: the quoted words are a party's submission, given to the court"
+        if not why and not summary:
+            src_all = "\n".join(sources).lower()
+            ln = unknown_law_name(c.text, laws_known)
+            if ln and ln.lower() not in src_all:
+                why = f"T1_LAWNAME: the claim names {ln!r}, which the evidence does not hold"
         verdicts.append((c.claim_id, "T1", "reject" if why else "pass", why))
         if why:
             claims[i] = replace(c, status="rejected", reason=why, quotes=())

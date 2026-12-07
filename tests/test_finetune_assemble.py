@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
-from nizam.generation.contracts import GenerationRequest
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest
 from nizam.generation.packet import to_record
 from nizam.generation.prompt import compile_prompt
 from tools.finetune.assemble import assemble, held_out_judgment
@@ -30,7 +30,9 @@ def _answer(keep_judgment=True):
 
 
 def _write(d, task, qid, packet, reply, questions=None):
-    pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=packet))
+    # written at the training level, as every training tool writes them (D-309)
+    pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=packet,
+                                          reading_level=TRAINING_READING_LEVEL))
     msgs = [dict(m) for m in pr.messages]
     d.mkdir(parents=True, exist_ok=True)
     with open(d / "prompts.jsonl", "a", encoding="utf-8") as f:
@@ -134,6 +136,89 @@ def test_the_same_prompt_is_trained_once_and_the_quota_drops_easy_examples(tmp_p
     (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     (d / "difficulty.jsonl").write_text("\n".join(json.dumps(dict(qid=f"e{n}", tier="hard" if n == 0 else "easy"))
                                                   for n in range(5)) + "\n")
-    out = assemble({"statute": [d]}, FakeReader(), frozenset())
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), template_cap=None)   # not about templates
     q = out["report"]["quota"]["statute"]
     assert q["base_failed_share"] >= 0.4 and q["met"] and out["report"]["statute"]["counts"]["train"] < 5
+
+
+def test_template_questions_are_capped_but_a_laws_only_example_stays(tmp_path):
+    """D-308: at most 15% templates; a template that is its law's only example is kept"""
+    from tools.finetune.assemble import is_template
+    assert is_template("What does the law say about budget?") and is_template("What does section 5 of the Act provide?")
+    assert not is_template("My landlord locked my shop while I was away. Can he do that?")
+    d = tmp_path / "st"
+    for n in range(6):                                       # 6 templates on one law, 4 situations on another
+        _write(d, "statute", f"t{n}", replace(_law(_packet(with_judgment=False), KEEP[0]),
+                                               question=f"What does the law say about topic {n}?"), _answer(False))
+    for n in range(4):
+        _write(d, "statute", f"s{n}", replace(_law(_packet(with_judgment=False), KEEP[1]),
+                                               question=f"My neighbour built a wall on my land in case {n}. What now?"),
+               _answer(False))
+    _write(d, "statute", "only", replace(_law(_packet(with_judgment=False), KEEP[2]),
+                                         question="What does the law say about rare things?"), _answer(False))
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, per_law=99)
+    kept = {e["qid"] for e in out["train"]}
+    assert "only" in kept and all(f"s{n}" in kept for n in range(4))
+    t = out["report"]["templates"]["statute"]
+    # breadth outranks the cap: each law taught only by templates keeps one
+    assert t["templates"] <= max(round(0.15 * t["of"]) + 1, t["protected"]) and t["protected"] == 2 and t["dropped"] == 5
+
+
+def test_a_judgment_with_withheld_names_never_enters(tmp_path):
+    """D-313: an example whose packet holds a judgment whose names are withheld (D-131) is not trained"""
+    p = _law(_packet(), KEEP[0])
+    jid = next(i.judgment_id for i in p.items if i.judgment_id)
+    _write(tmp_path / "pr", "precedent", "q1+j", p, _answer(True), dict(qid="q1+j", form=None))
+    out = assemble({"precedent": [tmp_path / "pr"]}, FakeReader(), frozenset(), withheld=frozenset({jid}))
+    assert out["report"]["precedent"]["counts"]["withheld_names"] == 1 and not out["train"]
+    out = assemble({"precedent": [tmp_path / "pr"]}, FakeReader(), frozenset(), withheld=frozenset({"other"}))
+    assert len(out["train"]) == 1
+
+
+def test_at_most_two_language_versions_of_a_situation(tmp_path):
+    """D-313: the English, Urdu and Roman Urdu versions of one situation, with the same evidence, keep two; a version
+    with other evidence is another situation; which language goes rotates by situation"""
+    from tools.finetune.assemble import language_variants
+    d = tmp_path / "st"
+    base = _law(_packet(with_judgment=False), KEEP[0])
+    for n in range(6):
+        for lang, q in (("sc", f"My shop was sealed, case {n}."), ("ur", f"میری دکان سیل کر دی گئی، کیس {n}"),
+                        ("ro", f"Meri dukaan seal kar di gayi, case {n}.")):
+            _write(d, "statute", f"{lang}2-{n:04d}", replace(base, question=q), _answer(False))
+    other = replace(_law(_packet(with_judgment=False), KEEP[1]), question="Meri zameen par qabza hai.")
+    _write(d, "statute", "ro2-0000x", other, _answer(False))
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, per_law=99, template_cap=None)
+    kept = {e["qid"] for e in out["train"]}
+    assert len(kept) == 6 * 2 + 1 and "ro2-0000x" in kept
+    lv = out["report"]["language_versions"]["statute"]
+    assert lv["dropped"] == 6 and len(lv["by_language"]) >= 2      # rotated, not always the same language
+    assert language_variants([], 2) == (set(), {})
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, per_law=99, template_cap=None,
+                   languages_per_situation=None)
+    assert len(out["train"]) == 6 * 3 + 1
+
+
+def test_easy_questions_the_base_passed_can_be_dropped(tmp_path):
+    """D-315: --drop-easy-passed keeps hard ones and easy ones the base failed"""
+    d = tmp_path / "st"
+    for n, (tier, failed) in enumerate((("easy", False), ("easy", True), ("hard", False))):
+        _write(d, "statute", f"e{n}", replace(_law(_packet(with_judgment=False), KEEP[n]),
+                                              question=f"My neighbour built on my land, case {n}. Can I object?"),
+               _answer(False))
+    rows = [json.loads(x) for x in open(d / "sft.jsonl")]
+    rows[1]["base_failed"] = True
+    (d / "sft.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    (d / "difficulty.jsonl").write_text("\n".join(json.dumps(dict(qid=f"e{n}", tier=t)) for n, t in
+                                                  enumerate(("easy", "easy", "hard"))) + "\n")
+    out = assemble({"statute": [d]}, FakeReader(), frozenset(), quota=False, template_cap=None, drop_easy_passed=True)
+    assert {e["qid"] for e in out["train"]} == {"e1", "e2"}
+    assert out["report"]["statute"]["counts"]["easy_base_passed_dropped"] == 1
+
+
+def test_stored_training_prompts_are_checked_at_the_training_level(tmp_path):
+    """D-309: the training prompts carry no audience section; the compiler's default (citizen, D-308) would mark every
+    stored example changed and send it for regeneration"""
+    p = replace(_law(_packet(with_judgment=False), KEEP[0]), question="My neighbour built on my land. Can I object?")
+    _write(tmp_path / "st", "statute", "q1", p, _answer(False))
+    out = assemble({"statute": [tmp_path / "st"]}, FakeReader(), frozenset())
+    assert out["report"]["statute"]["counts"].get("prompt_changed", 0) == 0 and len(out["train"]) == 1

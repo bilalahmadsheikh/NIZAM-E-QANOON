@@ -219,7 +219,7 @@ class DiscoverScreen extends StatelessWidget {
   );
 }
 
-/// The document factory's way in from the home page (D-308): a reviewed template to fill, and what to do with it.
+/// The document factory's way in from the home page (D-319): a reviewed template to fill, and what to do with it.
 class _DocumentsCard extends StatelessWidget {
   const _DocumentsCard();
   @override

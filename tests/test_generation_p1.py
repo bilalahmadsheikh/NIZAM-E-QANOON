@@ -145,9 +145,10 @@ def test_the_policy_states_the_drafting_rules_and_quote_first():
                  "as may be prescribed", "previous sanction", "within N days", "Quote first", "not evidence"):
         assert rule in POLICY, rule
     # a statute-only prompt is policy /8; one whose packet holds a judgment adds the judgment section (D-275, D-280)
-    assert compile_prompt(_req(_packet(with_judgment=False))).policy_version == "nizam.policy/8"
+    # D-308: the default audience (citizen) adds its section last
+    assert compile_prompt(_req(_packet(with_judgment=False))).policy_version == "nizam.policy/8" + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen"
     from nizam.generation.prompt import JUDGMENT_SECTION_VERSION
-    assert compile_prompt(_req()).policy_version == f"nizam.policy/8+{JUDGMENT_SECTION_VERSION}"
+    assert compile_prompt(_req()).policy_version == f"nizam.policy/8+{JUDGMENT_SECTION_VERSION}" + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen"
     assert "the law's own language" in POLICY and "gratification (a bribe)" in POLICY                # D-233
     for lesson in ("with its year", "ONLY for items of kind", "At most 8 claims",          # D-204, the smoke test's
                    "under another's handle",                                              # D-205

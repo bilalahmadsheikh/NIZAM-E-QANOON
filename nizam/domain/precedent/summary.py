@@ -23,12 +23,19 @@ WRITER_ALIAS = "qwen4-35b-a3b-q4km"          # D-278: Qwen4-35B-A3B Q4_K_M, the 
 CHECKS = "t0/1,render/1,t1/1+outcome,t4/1"   # the tiers a stored summary passed (T2 off, D-201)
 
 
-def pipeline_key(model: str = WRITER_ALIAS) -> str:
+def pipeline_key(model: str = WRITER_ALIAS, mode: str = "citizen") -> str:
     """what a stored summary depends on besides the judgment (D-293): the summary policy and schema, the writer, the
     checks. A change to any of them is a new key, so old summaries are never served as the new pipeline's"""
     from nizam.generation.contracts import SUMMARY_SCHEMA_VERSION
     from nizam.generation.prompt import SUMMARY_POLICY_VERSION
-    return f"{SUMMARY_POLICY_VERSION}|{SUMMARY_SCHEMA_VERSION}|{model}|{CHECKS}"
+    return f"{SUMMARY_POLICY_VERSION}|{SUMMARY_SCHEMA_VERSION}|{model}|{CHECKS}|{mode}"      # D-308: one per audience
+
+
+def mode_of(key: str) -> str:
+    """the audience a pipeline key was made for (D-308)"""
+    from nizam.generation.contracts import READING_LEVELS
+    m = key.rsplit("|", 1)[-1]
+    return m if m in READING_LEVELS else "citizen"
 
 
 MAX_ONE_PASS_CHARS = 150_000          # about 45k tokens: 64,203 of 64,273 released judgments (D-288)
@@ -316,7 +323,7 @@ def summary_records(judgment_id: str, as_of: date | None = None, forum=None,
 # ------------------------------------------------------------------------------------------------------------ view
 
 def summary_view(judgment_id: str, as_of: date | None = None, forum=None, model: str | None = None,
-                 repo=None, connect_fn=None) -> dict | SummaryRefusal:
+                 repo=None, connect_fn=None, mode: str = "citizen") -> dict | SummaryRefusal:
     """What a reader is shown (S-5, D-293): the records as at `as_of` (summary_records, live) and the stored summary
     for this judgment's text under the current pipeline, or its state. Nothing is generated here: a reader's request
     never writes (the anonymous container binds no durable writer, docs/11), and summaries are precomputed.
@@ -335,7 +342,7 @@ def summary_view(judgment_id: str, as_of: date | None = None, forum=None, model:
     records = summary_records(judgment_id, as_of=as_of, forum=forum, repo=repo)
     if isinstance(records, SummaryRefusal):
         return records
-    key = pipeline_key(model or WRITER_ALIAS)
+    key = pipeline_key(model or WRITER_ALIAS, mode)
     packet = summary_packet(judgment_id, repo=repo, as_of=records.as_of)
     if isinstance(packet, SummaryRefusal) and packet.code == "TOO_LONG_FOR_ONE_PASS":
         packet = summary_sections(judgment_id, repo=repo, as_of=records.as_of)      # S-6: read in sections

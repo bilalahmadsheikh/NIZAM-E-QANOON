@@ -62,15 +62,25 @@ def main() -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--n", type=int, default=600)
     ap.add_argument("--seed", type=int, default=20261201)
+    ap.add_argument("--exclude", nargs="*", default=[], help="seeds.jsonl of earlier rounds: their seeds and laws are "
+                    "not taken again (D-308: a second situation round)")
+    ap.add_argument("--law-cap", type=int, default=1, help="seeds a law outside the small places (FLOOR) may give")
+    ap.add_argument("--prefix", default="rw", help="request id prefix, distinct per round")
     a = ap.parse_args()
     v1 = DATA / "finetune/v1"
     qs = {json.loads(x)["qid"]: json.loads(x) for x in open(v1 / "questions.jsonl", encoding="utf-8")}
     pilot = {json.loads(x)["qid"] for x in open(DATA / "finetune/pilot3/prompts.jsonl", encoding="utf-8")}
+    done_q, done_law = set(), collections.Counter()
+    for f in a.exclude:                                     # an earlier round's seeds: never the same seed twice
+        for x in open(f, encoding="utf-8"):
+            d = json.loads(x)
+            done_q.add(d["seed_qid"])
+            done_law[d["law"]] += 1
     cands = collections.defaultdict(list)
     for x in open(v1 / "prompts.jsonl", encoding="utf-8"):
         r = json.loads(x)
         q = qs[r["qid"]]
-        if r["qid"] in pilot:
+        if r["qid"] in pilot or r["qid"] in done_q:
             continue
         it = seed_item(r, q["seed_provision"])
         if it is None:
@@ -88,11 +98,11 @@ def main() -> int:
     picked, laws, used = [], collections.Counter(), set()
 
     def take(place: str, k: int):
-        cap = 4 if place in FLOOR else 1          # the small places have few laws: up to 4 seeds a law
+        cap = 4 if place in FLOOR else a.law_cap   # the small places have few laws: up to 4 seeds a law
         for c in cands[place]:
             if k <= 0 or len(picked) >= a.n:
                 return
-            if c["qid"] in used or laws[c["law"]] >= cap:
+            if c["qid"] in used or laws[c["law"]] + done_law[c["law"]] >= cap:   # across every round
                 continue
             laws[c["law"]] += 1
             used.add(c["qid"])
@@ -112,7 +122,7 @@ def main() -> int:
         name = law_name(c["title"] or "") or "this law"
         user = (f"Place: {PLACE.get(c['place'], c['place'])}\nLaw: {name}\nHeading: {clean(c['heading'] or '')}\n"
                 f"Provision:\n{clean(c['text'])[:1800]}")
-        rows.append(dict(request_id=f"rw-{i:04d}", seed_qid=c["qid"], messages=[
+        rows.append(dict(request_id=f"{a.prefix}-{i:04d}", seed_qid=c["qid"], messages=[
             {"role": "system", "content": SYSTEM}, {"role": "user", "content": user}], json_schema=SCHEMA))
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "prompts.json").write_text(json.dumps(

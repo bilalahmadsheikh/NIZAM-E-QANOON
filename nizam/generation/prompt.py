@@ -256,6 +256,76 @@ Before you end the reply, check every claim once more: its quote is present and 
 outside the quoted words; "held" only in holding claims. Rewrite any claim that fails.
 """
 
+# D-308 (owner): four audiences. The same grounded payload is written for a member of the public, an advocate, a judge
+# or a law student (docs/13: a reading-level control, never a second retrieval). Only the claims' wording changes;
+# every rule of the policy above still holds in every mode (quote first, no citation in a claim, no advice).
+AUDIENCE_VERSION = "aud/1"
+_AUD_RULES = ("Every rule above still holds: quote first, no section number, date or law year in a claim, no advice "
+              "or prediction, one sentence a claim. ")
+AUDIENCE_ANSWER = {
+    "citizen": f"""
+AUDIENCE: a member of the public with no legal training (citizen mode). {_AUD_RULES}
+- Write each claim in plain, everyday English: a short sentence (about 25 words), common words, one idea.
+- Answer the person's actual worry first, in the short_answer, in one plain sentence.
+- Use a legal term only where the quoted words use it, and explain it in the same claim in plain words ("dying
+  intestate, that is, without a will").
+- Plain is never thinner: keep every condition, exception, time limit and amount the quoted words state.
+- Speak of people by their role in the situation ("the tenant", "the court", "a woman worker"), never "you should".
+""",
+    "lawyer": f"""
+AUDIENCE: an advocate (lawyer mode). {_AUD_RULES}
+- Write precisely in the statute's own terms; do not explain ordinary legal vocabulary.
+- State each rule by its elements: who, which act, under what conditions, with what consequence. Keep every proviso,
+  "subject to", "notwithstanding" and exception explicit.
+- Put forward what an advocate checks: conditions and exceptions, procedure and time, which provision prevails, and
+  the fact the answer turns on.
+- Be concise: do not restate the question or explain why the law exists.
+""",
+    "judge": f"""
+AUDIENCE: a judge or judicial officer (judge mode). {_AUD_RULES}
+- Write neutrally, framed by the issues the question raises: the ingredients the law requires, its conditions and
+  exceptions, jurisdiction and procedure, and which provision prevails where two meet.
+- Use the statute's terms exactly, and keep apart what the law requires, what it permits and what it forbids.
+- Never suggest how the matter should be decided and never weigh the facts: state what the law provides for each
+  element, and put a fact the outcome turns on in missing_facts.
+""",
+    "student": f"""
+AUDIENCE: a law student (student mode). {_AUD_RULES}
+- Explain the structure, not only the result: say in words what kind of provision each is (a definition, a duty, a
+  power, a penalty, an exception, a finality rule) and how the provisions fit together.
+- Define a legal term the first time it appears, from the quoted words.
+- Say what an exception or condition does to the rule it qualifies, using only what the items state.
+- Accuracy first: an explanation never adds law the items do not state.
+""",
+}
+AUDIENCE_SUMMARY = {
+    "citizen": f"""
+AUDIENCE: a member of the public with no legal training (citizen mode). {_AUD_RULES}
+- Write each claim in plain, everyday English: a short sentence, common words, one idea.
+- Tell what happened, what the court was asked, and what it decided, in plain words; explain a legal term in the
+  same claim the first time it appears.
+- Plain is never thinner: keep every condition, number and period the quoted words state.
+""",
+    "lawyer": f"""
+AUDIENCE: an advocate (lawyer mode). {_AUD_RULES}
+- Write precisely in the court's and the statute's terms: the procedural posture, the issues, the holding and its
+  ratio, the provisions applied and how they were read, and the disposition.
+- Keep each argument with the side that made it; be concise.
+""",
+    "judge": f"""
+AUDIENCE: a judge or judicial officer (judge mode). {_AUD_RULES}
+- Write neutrally: frame the issues as the court framed them, keep the holding apart from remarks in passing, and
+  state how each provision was read and applied.
+- Never praise, criticise or rank the judgment.
+""",
+    "student": f"""
+AUDIENCE: a law student (student mode). {_AUD_RULES}
+- Show the court's reasoning step by step: the issue, the rule it applied, how it applied it to the facts, and the
+  result; keep the holding apart from remarks in passing.
+- Define a legal term the first time it appears, from the quoted words.
+""",
+}
+
 # S-6 (D-295): a judgment longer than one pass is read in sections, each summarised under this addendum, then joined
 # deterministically (nizam.domain.precedent.summary.combine). Compiled only for a section packet (coverage carries
 # `section` and `sections`), so a whole judgment's prompt is unchanged.
@@ -440,6 +510,12 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     sectioned = summary and "section" in (p.coverage or {})
     policy = (SUMMARY_POLICY + (SUMMARY_SECTION if sectioned else "")) if summary else \
         POLICY + (JUDGMENT_SECTION if judged else "")
+    # D-308: the reader's audience changes the claims' wording only: the packet, schema, citations, quotes and every
+    # check are the same in each mode. A legacy level (plain, professional) compiles no section: a run recorded before
+    # D-308 replays byte-identically
+    audience = (AUDIENCE_SUMMARY if summary else AUDIENCE_ANSWER).get(req.reading_level)
+    if audience:
+        policy += audience
     system = (f"{policy}\nOutput schema ({req.schema_version}):\n"
               f"{json.dumps(schema, sort_keys=True, ensure_ascii=False)}")
     user = "\n\n".join([
@@ -456,5 +532,7 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
                                     ensure_ascii=False).encode("utf-8")).hexdigest()
     version = (SUMMARY_POLICY_VERSION + (f"+{SUMMARY_SECTION_VERSION}" if sectioned else "")) if summary else \
         POLICY_VERSION + (f"+{JUDGMENT_SECTION_VERSION}" if judged else "")
+    if audience:
+        version += f"+{AUDIENCE_VERSION}-{req.reading_level}"
     return PromptArtifact(messages=messages, json_schema=schema, sha256=sha, policy_version=version,
                           schema_version=req.schema_version, nonce=nonce)

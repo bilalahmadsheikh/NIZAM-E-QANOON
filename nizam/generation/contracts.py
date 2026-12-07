@@ -28,7 +28,13 @@ SummaryBlockKind = Literal["case_facts", "issues", "arguments", "holding", "reas
 SUMMARY_QUOTE_REQUIRED = ("case_facts", "issues", "arguments", "holding", "reasoning", "observations", "law_applied",
                           "outcome")
 LANGUAGES = ("en", "ur")
-READING_LEVELS = ("plain", "professional")
+# D-308 (owner): the reader's audience. Each writes the same grounded payload in its own register (prompt.AUDIENCE_*).
+READING_LEVELS = ("citizen", "lawyer", "judge", "student")
+# before D-308: accepted only so a recorded run replays byte-identically (they compile no audience section)
+LEGACY_READING_LEVELS = ("plain", "professional")
+# D-309 (owner): the training set's prompts carry NO audience section; the four modes come from the served prompt
+# only. Every training tool compiles with this level, so every training example's prompt is the same kind.
+TRAINING_READING_LEVEL = "plain"
 
 BlockKind = Literal["short_answer", "rule", "interpretation", "conditional_application", "qualification", "conflict",
                     "procedure", "coverage_limit"]
@@ -130,7 +136,7 @@ class GenerationRequest:
     task: str
     packet: EvidencePacket
     language: str = "en"
-    reading_level: str = "plain"
+    reading_level: str = "citizen"
     anonymous: bool = False
     register: str = "legal_information"
     schema_version: str = SCHEMA_VERSION
@@ -143,8 +149,8 @@ class GenerationRequest:
         if self.task == "judgment_summary":
             if not any(i.kind == "judgment_paragraph" for i in self.packet.items):
                 raise ValueError("a judgment summary's packet holds the judgment's paragraphs")
-        if self.language not in LANGUAGES or self.reading_level not in READING_LEVELS:
-            raise ValueError("language must be en|ur and reading level plain|professional")
+        if self.language not in LANGUAGES or self.reading_level not in READING_LEVELS + LEGACY_READING_LEVELS:
+            raise ValueError(f"language must be en|ur and reading level {'|'.join(READING_LEVELS)}")
         if not isinstance(self.packet, EvidencePacket):
             raise TypeError("a generation request carries a sealed EvidencePacket")
 

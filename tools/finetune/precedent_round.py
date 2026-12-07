@@ -134,7 +134,7 @@ def cmd_packets(a) -> int:
     from dataclasses import replace
     from nizam.domain.precedent import PrecedentContext, context_for
     from nizam.domain.precedent.packet import coverage_of, packet_items
-    from nizam.generation.contracts import GenerationRequest
+    from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest
     from nizam.generation.packet import MAX_ITEMS, from_record, to_record
     from nizam.generation.prompt import compile_prompt
     from nizam.generation.providers.openai_compat import inline_refs
@@ -174,7 +174,7 @@ def cmd_packets(a) -> int:
                 stats["skipped_too_many_items"] += 1
                 continue
             pk = replace(law, items=law.items + extra, precedent_coverage=coverage_of(ctx))
-            pr = compile_prompt(GenerationRequest(request_id=f"{qid}+j", task="legal_answer", packet=pk))
+            pr = compile_prompt(GenerationRequest(request_id=f"{qid}+j", task="legal_answer", packet=pk, reading_level=TRAINING_READING_LEVEL))
             rows.append(dict(qid=f"{qid}+j", request_id=f"{qid}+j", messages=list(pr.messages),
                              json_schema=inline_refs(pr.json_schema), k=2, policy=pr.policy_version,
                              _packet=to_record(pk)))

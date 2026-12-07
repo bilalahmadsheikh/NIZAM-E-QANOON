@@ -1172,7 +1172,7 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
-### D-308 · 2026-12-06 · The document factory (L5) joins the repository: fill-in templates, Word/PDF, checklist, upload
+### D-319 · 2026-12-06 · The document factory (L5) joins the repository: fill-in templates, Word/PDF, checklist, upload
 Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing
 - **Decision:** a separately built "Legal Document Assistant" (affidavits and other fill-in documents; 44 reviewed
   templates) is integrated as the document factory that docs/06 §9 already names. It is a feature of its own, not a
@@ -1219,6 +1219,379 @@ Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing
   `pyproject.toml` (`documents` extra), tests/test_documents_api.py, tests/test_documents_management.py,
   apps/mobile/test/documents_test.dart, apps/mobile/test/documents_live_test.dart,
   tools/documents_dev_server.py (runs the real API without the database).
+
+### D-318 · 2026-12-07 · assembly-5 is the training set: 3,540 steps, ~31 A100 hours a pass; the final bundle
+Area: fine-tuning data (D-313–D-317) · Status: assembled, checked, bundled; trained without a second review (owner, D-317)
+- **Inputs:** `full1q4`, `sit1x` (statute), `p4` (law + judgment, regenerated with plain coverage, D-313: 996 replies,
+  0 failed; 137 clean of 498 prompts under the new checks), `sumtrain1`/`sumtrain2` (summaries); every graded set
+  re-selected under D-317's checks first (9,347 clean examples from 13,073 prompts).
+- **Rules:** two language versions a situation (D-313); no withheld-name judgment (D-313/D-314); easy questions the
+  base passed dropped and at most 8 a law (D-315); the 28 reviewed-unfaithful answers excluded and every example
+  re-graded under the four new checks (D-317); template cap 15%; quota; held out by law and judgment.
+- **assembly-5:** **3,540 steps in one pass** (statute 3,022; law + judgment 83 × 2; summaries 176 × 2), 57 M tokens,
+  ~31 A100 hours (D-314's rate); longest 57,726 tokens; 0 prompts changed; quota met (base-failed .431, medium or
+  hard .691); held out 62; DPO pairs 1,787. The new checks took 338 steps out of the set they would otherwise have made
+  (3,878).
+- **Audit** (`assembly-5/audit.json`): no contract, handle, privacy, Supreme Court, golden or Python-repr finding;
+  left as recorded (D-313): FINDINGS' pipeline fields, Gazette running heads in 818 prompts' evidence (served alike).
+- **Bundle:** `nizam-train-bundle.zip` (46.5 MB; train 3,540 rows, held out 62; code sha256-checked, the committed
+  trainer); upload to Drive as `MyDrive/nizam-ft/nizam-train-bundle.zip`; run cells 1–4 and 8 on an A100 80 GB.
+- **Lawyer sheet:** `docs/finetune-review/lawyer-assembly-5.csv` (70 answers, 575 claims) for a later spot check.
+- Recorded in: this entry; docs/finetune-review/{README.md,lawyer-assembly-5.csv};
+  /mnt/e/nizam-data/finetune/{assembly-5,colab}/.
+
+### D-317 · 2026-12-07 · The review's errors corrected without a new lawyer sheet: the 28 flagged answers kept out, four new T1 checks run over the whole set, every set re-selected under them
+Area: L4 checks (t1.py; D-307, D-316) and fine-tuning data · Status: built and measured against the review; applied in assembly-5
+- **Owner (7 Dec):** no new lawyer sheet: correct the problems the review found and go; run the check across the whole
+  set too.
+- **The flagged answers:** all 28 with a claim the review marked WRONG or PARTLY are kept out of training
+  (`assemble.py --exclude`, `docs/finetune-review/excluded-assembly-4.txt`, each with its claims and kinds; the review
+  kept as `review-assembly-4.md`). The 42 answers it passed stay.
+- **The same classes across the whole set** (the review was a sample of 70 of ~3,800), four T1 checks
+  (`nizam/generation/t1.py`, served as well as graded; tests/test_generation_d316_checks.py, 5):
+  - `T1_POLARITY`: a rule's negation in the claim's own quote ("No notice ... shall be valid", "shall not", "cannot")
+    that the claim drops, and a duty read from a ban with "otherwise than"; never "No." before a number, "whether or
+    not", "not limited to", or a negation paired with an exception; read in statements of law only (rule,
+    qualification, conditional application, short answer; a summary's law applied);
+  - `T1_CONDITION`: a condition or exception in the quote's own clause within 220 characters ("unless", "except
+    where", "save as", "if known", "otherwise than", "only if", "on satisfactory ...", "if he is not ...", "should the
+    X consider", "in the case of an X other than"), kept only by its marker or half its own words; every one read;
+    clauses end at a stop, semicolon, colon, dash, "Explanation", "Exception" or "Provided" (provisos are their own);
+  - `T1_ATTRIBUTION`: a quoted judgment passage whose own sentence is a party's submission, prayer or allegation,
+    given to the court ("the court observed", or an interpretation, holding or reasoning block) and not to the party;
+  - `T1_LAWNAME`: a law named in a claim that the packet does not hold (the prompt's LAWS list, now enforced).
+- **Measured on the 579 reviewed claims** (`tools/finetune/review_eval.py`): the first version caught 11 of the 34 but
+  rejected ~58 faithful claims (numbers as "No.", narrative negations, provisos, definition-list openings); tuned on
+  those cases: **catches 8 of the 34, rejects 5 the reviewer passed** (sibling claims of answers the reviewer flagged
+  for the same provision, read as likely drops too). What a pattern cannot read (a short answer with no quote, two laws
+  mixed, an added detail) is left to the exclusion of the reviewed answers and, later, docs/05's strict tier.
+- **Applied:** every graded set re-selected under the new checks (a prompt keeps its best candidate that passes), then
+  assembly-5 with `--exclude`; the assembly re-grades every example, so an example failing a new check is not trained.
+- Recorded in: this entry; nizam/generation/t1.py; tools/finetune/assemble.py; docs/finetune-review/
+  {excluded-assembly-4.txt,review-assembly-4.md}; tests/test_generation_d316_checks.py.
+
+### D-316 · 2026-12-07 · The assembly-4 review read: 31 of 34 flagged claims are real, the set is not accepted, the fine-tune is held until the checks that let them through are fixed
+Area: fine-tuning data and L4 checks (docs/finetune-review/README acceptance rule; D-187, D-307) · Status: decided; the checks are being built and measured against the review
+- **The review** (owner, 7 Dec; `Assembly 4 Problems Full.md`, of `lawyer-assembly-4.csv`): 545 of 579 claims faithful
+  (94.1%) against the README's 97%: 8 wrong, 26 partly right.
+- **Read, claim by claim, against the source text the reviewer showed:** all 8 "wrong" are real (two reversed rules:
+  "No notice ... shall be valid" written as "shall be valid", s.75A's "otherwise than by a crossed cheque" written as a
+  duty; three party submissions, a prayer or an allegation given to the court; a law the evidence does not hold named;
+  two answers mixing two laws' rules). 23 of 26 "partly" are real, mostly dropped conditions, several on the very point
+  asked (PPC s.339's good-faith exception where the neighbour claims that right; the Hindu bigamous-marriage Act applied
+  to any parent; the superannuation proviso the officer asked about; s.75A read as an outright ban). Three are
+  debatable (an ambiguous proviso copied faithfully; a conflict claim that does name the Provincial Government; a
+  short answer whose missing s.23(5) is in the same answer's C5). At 31 of 579 (94.6%) the set still fails the rule.
+- **Decided:** not accepted; no training on it. As the README requires, each class of error is fixed in the check that
+  let it through and the examples carrying it are removed, then a fresh sample goes to the lawyer.
+- **The checks' gaps, found in t1.py:** T1_NEGATION read only a claim that adds a negation, never one that drops its
+  quote's; D-307's T1_QUALIFIER read only "subject to" inside the quote; nothing read who spoke a quoted judgment
+  passage, or whether a named law is in the packet.
+- **Recommendation for what deterministic checks cannot read** (a short answer's dropped condition with no quote, two
+  laws' rules mixed, an added detail): docs/05's strict tier, a second model reading each claim against its cited text
+  to refute it, measured first against these 579 labelled claims before it removes anything.
+- Recorded in: this entry; /mnt/e/nizam-data/finetune/review-assembly-4.md (the review, as received).
+
+### D-315 · 2026-12-07 · Two cuts applied (~1 hour, not 4.5); where the hours go; the trainer's preflight and pinned-cache bound; a second adapter proposed for the simulation, its offered data held (Supreme Court source)
+Area: fine-tuning (FINETUNE-QWEN4 §7g, §9; D-313, D-314) · Status: built; the simulation adapter is a proposal
+- **Owner (7 Dec):** apply both cuts (easy questions the base passed; at most 8 examples a law); say how far the run
+  can safely go towards 20 hours and what takes the time; consider the court-simulation data
+  (`nomosphere_finetune_data.zip`) as a separate behaviour; a new Kaggle key (account 9, `alimuntazir`; token in
+  `C:/Users/bilaa/.kaggle9/access_token`, never printed).
+- **Cuts:** `assemble.py --drop-easy-passed` (after the quota) and `--per-law 8` (D-235's 12). Dry assembly: 4,012 →
+  **3,878 steps, 62.1 M tokens, ~34 A100 hours** (from ~35). Measured one by one the cuts promised 4.5 hours; together
+  they give ~1: dropping 802 easy examples let the 15% template cap drop 664 templates instead of 1,405. Recorded so
+  the next estimate is measured on the assembled set, not cut by cut.
+- **Where the hours go:** evidence 69%, the fixed system prompt 24% (8.1 h), answers 6.8%; statute 28.7 h. Further
+  cuts (law + judgment and summaries once −2.6 h; medium questions the base passes −4.7 h; at most 4 a law −5.9 h;
+  templates −3.7 h) reach 20 hours only together and remove the practice the run is for. Recommendation: no further
+  data cut; the review filter (D-316) shortens the run by removing unfaithful examples, and a faster GPU is to be priced.
+- **Trainer:** a preflight runs the longest example's forward and backward once before any step (memory too tight fails
+  in minutes); the pinned host cache is emptied every optimizer step (on the L4 it settled at ~1.8× one step's buffers
+  over 30 random sizes, which at 57.7k tokens would be ~20 GiB beside the 38 GiB n-gram table); host RSS logged. CPU
+  checks pass (loader, compile, resume).
+- **Simulation:** a separate LoRA adapter, never mixed into the writer's (judge/advocate dialogue teaches uncited
+  authority, against INV-1), loaded only for simulation requests. The offered data is transcribed from 63 Supreme Court
+  hearings: held (D-144, the Supreme Court is in no training set; the set's own README asks for the Court's terms).
+  Alternatives: hearings simulated by our writer from non-Supreme-Court judgments, or another court's recordings where
+  its terms allow; withheld-name rules apply either way.
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7g, §9; tools/finetune/assemble.py, tests/test_finetune_assemble.py;
+  tools/kaggle/qwen4_train.py.
+
+### D-314 · 2026-12-07 · Kernel fusion measured on the L4 and adopted (residual: −17% a step, lower peak, within bf16 rounding); the allocator fix; the withheld-name repair (builder /3, 0157)
+Area: fine-tuning (FINETUNE-QWEN4 §7f; D-311, D-313) and L2/L5 privacy (D-131, PRECEDENT-MODEL §6.3) · Status: built, measured, applied; audit 59/59
+- **Owner (7 Dec):** Colab is on an L4: check what is needed, and fix where needed.
+- **Kernel fusion on the L4** (the training program itself, first 4 real layers, NF4 experts; examples sized exactly with
+  the real template; `tools/evidence/qwen4-colab-probe-2026-12-07/L4-compile.md`): `residual` (gated residual + RMS
+  norms compiled) 16k 7.06 → 5.88 s a step, 29k 13.63 → 11.32 s (−17%), peak 17.7 GiB against 20.1 at 29k; `layer`
+  ran out of memory at 16k: rejected.
+- **Precision:** against a float32 run of one step (7,183 tokens), eager bf16 differs by loss 6.6e-4, gradients median
+  5.8e-3 / max 3.5e-2; residual bf16 by 6.4e-4, 6.5e-3 / 4.3e-2. The bar set before the run (max 1e-2 against eager)
+  was below bf16's own rounding; the rule applied after seeing the figures, recorded as such, is "within 1.5× of
+  eager's distance from float32" (residual: 1.0× / 1.12× / 1.24×). **Adopted:** `--compile residual` is the trainer's
+  default; notebook cell 6 now measures speed and the float32 rule; cell 8 falls back to residual.
+- **Allocator:** every example has its own length; a 29,273-token example after 16,384-token ones ran out of memory
+  with 2.48 GiB reserved and unusable. The trainer sets `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` before torch
+  loads: the same sequence then fits (20.07 GiB). `--dtype fp32` added for the precision reference.
+- **Resume on the GPU:** 2 steps, checkpoint, a new process resumed at step 2 of 4 and finished; last two checkpoints
+  kept; adapter written. A fresh process's first step takes ~3 minutes (fla's Triton kernels compile, then cached).
+- **Pass estimate:** ~38 s a step at the median length on an A100 (D-311) × 0.83 with the fusion, on assembly-5's
+  smaller set (D-313): about 35 A100 hours a pass (from ~50).
+- **Withheld names (D-313's open item), builder `nizam.judgment_privacy/3`** (`nizam/storage/privacy.py`,
+  `nizam/workers/judgment_privacy.py`; tests/test_privacy.py +3):
+  - a name is also withheld in its body forms: a name of three words or more by its first two ("Essa Khan Dhoond 2"
+    is "Essa Khan" in the body); a title-like word kept with a one-word name ("Mian Dad", not only "Dad", a common
+    word never redacted alone); joining words matched loosely by the readers ("Khan-i-Zaman" finds "Khan-e-Zaman",
+    "Zia ul Haq" finds "Zia-ul-Haq"); a common one-word name after "Mst."/"Miss" ("Mst. Muhammadi");
+  - never names: residence clauses (r/o and its OCR forms "rio", "rIo", "R o"; resident of, village, mohallah, tehsil,
+    taluka, deh, Distt), castes, role words (Advocate, Counsel, Appellant, Respondent, "Counsel for …" lines), party
+    numbers ("Jano 2"), district and province names (`nizam.retrieval.places`' gazetteer, read by the worker);
+  - **0157:** the Zina Ordinance cited under any section marks a sexual offence (rule 3 covered s.10 only; a 1983 FSC
+    s.16 enticing case was marked family only, so the woman's name and every "Mst." name were shown): 13 more
+    judgments marked.
+  - Applied: 1,992 judgments with names withheld (1,980), 4,448 names (3,995): 528 judgments gained names (body forms),
+    288 lost non-names (105 district names, ~60 "Advocate"/"Counsel", castes, residences). The FSC case: every party
+    and "Mst." name now withheld. **Audit 59/59 (A29: 0 withheld names in any line shown).** Reader and route tests
+    pass.
+  - Still not withheld (a limit of D-131's rule, not changed here): co-accused named only in the body and not on the
+    parties line ("Allah Dad", "Muhammad Bashir" in the FSC case). Recommendation: for a sexual-offence judgment,
+    withhold every person the body names as accused too; measure the over-redaction first.
+  - Training: D-313's exclusion of every example holding a withheld-name judgment stays (the repair is best effort).
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7f; docs/PRECEDENT-MODEL.md (§6.3 as built);
+  tools/evidence/qwen4-colab-probe-2026-12-07/L4-compile.md; tools/kaggle/{qwen4_train,colab_bundle}.py,
+  tools/kaggle/colab/qwen4_train.ipynb; nizam/storage/privacy.py; nizam/workers/judgment_privacy.py;
+  infra/postgres/migrations/0157_zina_ordinance_any_section.sql; tests/test_privacy.py.
+
+### D-313 · 2026-12-07 · The training set read in full (precedent coverage repr fixed in the served code, withheld-name judgments kept out, two language versions a situation); the training program, its CPU check and the Colab notebook
+Area: fine-tuning (FINETUNE-QWEN4 §7f; D-281, D-308, D-311) and L5 precedent packet (D-131) · Status: built and checked on CPU; the precedent answers are being regenerated; L4 speed of kernel fusion and the A100 run wait for a Colab slot
+- **Owner (7 Dec):** do the torch.compile test on the L4; reduce the training set a bit further; prepare everything
+  in notebook cells with checkpoints saved to Drive, ready for the next slot; read the whole training set and fix
+  what needs fixing.
+- **Read in full** (`tools/finetune/audit_set.py`, assembly-4, 4,549 examples; `assembly-4/audit.json`):
+  - Clean: every reply parses and validates against its task's contract, every support and missing-fact handle is in
+    the manifest, no advice words, no reply under two ids, no training question in a golden set.
+  - **Python reprs in all 111 law + judgment prompts:** `coverage_of` put `str()` of each court's coverage row into
+    FINDINGS (`{'court_code': 'LHC', 'first_decided': datetime.date(…), 'judgments': Decimal('…')}`), in the served
+    prompt as well. Fixed: `coverage_line` writes "LHC: 8063 judgments released (… undated), … cases, decided
+    2009-01-05 to 2026-11-24" (`nizam/domain/precedent/packet.py`; tests/test_precedent_coverage_line.py, 3).
+    `tools/finetune/coverage_regen.py` rewrote the 498 stored p3 packets' coverage (only date and Decimal literals
+    accepted) and recompiled them: the user message differs from the stored one only in its FINDINGS line (the DATA
+    nonce follows the digest). A changed prompt means a new answer (D-281.4): `finetune/p4`, 996 replies, on Kaggle
+    account 8 (account 7's weekly 30 h are spent).
+  - **Withheld names (D-131) leak through spelling variants:** a 1983 FSC Zina judgment prints the accused persons'
+    names in its body while its parties line withholds them (the withheld list stores "Essa Khan Dhoond 2",
+    "Khan-i-Zaman"; the text says "Essa Khan", "Khan-e-Zaman"); 65 of the 1,980 withheld lists hold non-names
+    ("Mardan", "Abbottabad", "Advocate", "Counsel"), which over-redact. In the served text too. Training: `assemble.py`
+    keeps out every example whose packet holds a judgment with withheld names (`withheld_names`; 24 in assembly-4).
+  - **Language versions:** a situation's English, Urdu and Roman Urdu versions hold identical evidence in all 1,039
+    groups and the writer answers each in English: replies 91% alike (median; p10 .77). **The reduction:**
+    `assemble.py --languages-per-situation 2` (default) keeps at most two versions with identical evidence, the
+    language dropped rotated by situation (md5), so no language is taught less: −737 examples, −15.3% of the tokens
+    on assembly-4 (~50 → ~42 A100 hours a pass). Near-duplicates teach nothing new; nothing is trimmed and no form,
+    law or language is lost. Tests: tests/test_finetune_assemble.py (+2).
+  - Left as found: FINDINGS carries pipeline fields (`budget_chars`, `used_chars`, `max_units`, a "(… D-110)" note)
+    in every prompt, served alike: removing them changes every prompt, so every answer would be regenerated; folded
+    into the next full regeneration. Gazette running heads ("THE GAZETTE OF PAKISTAN, EXTRA., OCT. 16, 1976") in the
+    evidence of 967 prompts: a corpus repair (L1), served alike; no reply quotes one.
+- **The training program** (`tools/kaggle/qwen4_train.py`): streamed 40-layer load (meta model; shard by shard;
+  experts to NF4 on the GPU expert by expert; the n-gram table into one host tensor, parts placed in numeric order as
+  transformers joins them, sizes checked; each shard deleted after use; vision and MTP never read); D-311's grouped
+  routing and layer-input checkpoints (`--ckpt-gpu-gib 24` on the A100); LoRA r 16 / alpha 16 (§4); AdamW 1e-4, 3%
+  warm-up, cosine; batch 1 × 16; a checkpoint to Drive every 30 minutes at an optimizer-step boundary (temporary file
+  then rename, last 2 kept), resumed by itself and refused if the data differ; adapter (PEFT) and held-out loss at
+  the end; one log line per example.
+- **Checked on CPU** (`tools/kaggle/qwen4_train_check.py`, tiny random Qwen4 written in Qwen's layout: fused
+  experts, the table in 16 parts scattered over 7 files out of order): loader logits equal `from_pretrained`'s
+  exactly (relative 0.0, table identical); 2 steps + checkpoint + a fresh model + 2 steps equal 4 steps exactly
+  (losses and adapter); D-311's check still passes. Tokens on real rows: 5 of 5 answers decode back to the reply +
+  `<|im_end|>`; the prompt ends in the served `<|im_start|>assistant\n<think></think>`.
+- **Kernel fusion** (`apply_compile`, `--compile residual|layer`, class-level `torch.compile`, dynamic shapes; the NF4
+  experts, DeltaNet, the sparse attention and the PLE lookup left eager in `layer`): on CPU both equal eager (loss
+  identical, 50 LoRA gradients within 7e-7). **The L4 measurement is not run yet:** the Colab runtime was recycled to
+  CPU. Notebook cell 6 measures it (16k and 29k, 3 steps each, equality against eager) and picks the mode for the run.
+- **Notebook:** `tools/kaggle/colab/qwen4_train.ipynb`, the same cells placed in the Colab notebook: Drive, hardware,
+  install, unpack + sha256 check, tokenize (cached on Drive), L4 tests (fusion benchmark; checkpoint/resume through
+  Drive), the A100 80 GB run, monitor, result. One upload: `nizam-train-bundle.zip` (`tools/kaggle/colab_bundle.py`;
+  provisional bundle from assembly-4 for the L4 tests, 63.9 MB; the final one follows the regenerated precedent
+  answers).
+- **Open:** repair the withheld-name builder (variants of a withheld name; drop non-names) and re-redact, then measure
+  how many released judgments change; assembly-5 with the regenerated precedent answers and the two new rules.
+- Recorded in: this entry; docs/FINETUNE-QWEN4.md §7f; nizam/domain/precedent/packet.py; tools/finetune/{assemble,
+  audit_set,coverage_regen}.py; tools/kaggle/{qwen4_train,qwen4_train_check,qwen4_probe_worker,colab_bundle}.py;
+  tools/kaggle/colab/qwen4_train.ipynb; tests/test_precedent_coverage_line.py, tests/test_finetune_assemble.py.
+
+### D-312 · 2026-12-07 · The second situation round answered and graded (1,128 clean examples); assembly-4 under the 15% template cap: 4,893 steps a pass
+Area: fine-tuning data (D-308, D-309; D-281 assembly) · Status: assembled; assembly-4 is the training set; waits for the lawyer spot-check (D-187)
+- **Answered:** the 1,419 situation prompts of D-309 (473 each in English, Urdu and Roman Urdu: `sc2`, `ur2`, `ro2`;
+  training level, no audience section) on Kaggle in four budget-limited batches (accounts 7, main, 8 and 8; 2–5.5 h
+  each, all private): 2,838 replies, 0 failed, 0 prompts unstarted.
+- **Graded** (`select_examples.py`, the same checks as `full1q4`: T0 with quotes located, render against the database,
+  T1, T4; `finetune/sit1x/graded/chunk-00..03`): 1,851 of 2,838 replies verified (.652); clean examples **1,128 of 1,419
+  prompts (yield .795)**: English 372, Urdu 382, Roman Urdu 374. Failure mix as in `full1q4` (support invalid 414,
+  incomplete after verification 238, a rejected claim 244, forbidden content 68).
+- **assembly-4** (`assemble.py`: assembly-3's inputs plus `sit1x/graded`; `--weight precedent=2 summary=2`,
+  `--template-cap 0.15`): **4,893 examples in one pass** (assembly-3: 5,016): statute 4,205, precedent 111 (×2 = 222),
+  summary 233 (×2 = 466).
+  - Template cap: statute 1,168 templates dropped, 641 kept of 4,277 (15.0%; 278 of them protected as their law's only
+    example). Statute questions in the scenario form 2,239 → 3,325.
+  - Quota met: base-failed .40, medium or hard .786 (409 easy examples dropped). Law cap 72 (26 laws).
+  - Precedent: the cap took 43 of 154 (6.1% → 4.5% of the pass); its 57 remaining templates are each their law's only
+    example, so the precedent share of templates stays at 51%: the rule as D-308 wrote it (every task but summaries).
+  - Checked: 0 prompts changed (`regenerate.jsonl` empty), 0 failed regrades, 0 system prompts with an audience
+    section, no judgment of the Supreme Court of Pakistan as a source item (judgment headers counted by court; the 312
+    mentions of the Court are High Court and other courts' paragraphs quoting it, or statutes naming it, as in assembly-3).
+    Held out 74; DPO pairs 2,019. Statute median 17,240 tokens (max 33,278); longest example 57,726 (a summary).
+  - Training cost: 2% fewer steps than assembly-3; D-311's ~50 A100 hours a pass stands.
+- **Lawyer sheet:** `docs/finetune-review/lawyer-assembly-4.csv` (70 answers, 579 claims; 20 touch liberty, a deadline,
+  custody or eviction); lawyer-assembly-3.csv withdrawn.
+- **Open:** precedent is the scarcest task and lost 28% to the cap. Recommendation: keep the cap (its purpose holds) and
+  restore the task with situation questions over law and judgments, as the statute round did, rather than exempting it.
+- Recorded in: this entry; docs/finetune-review/; /mnt/e/nizam-data/finetune/{sit1x/graded,assembly-4}/.
+
+### D-311 · 2026-12-07 · The two training fixes built and measured on a Colab L4: grouped expert routing (−12–15% a step) and layer-input checkpoints (16 KB a token a layer); D-310's "dequantisation dominates" corrected
+Area: fine-tuning (FINETUNE-QWEN4 §7e; D-310) · Status: built and measured on the 4-layer cut; the next lever is kernel fusion
+- **Owner (7 Dec):** build both fixes D-310 named and test them on an L4.
+- **Built** (`tools/kaggle/qwen4_probe_worker.py`):
+  - `--experts grouped`: the (slot, token) pairs are sorted by expert once (one host sync), the rows gathered once per
+    32 experts (`--expert-group`), and each expert's output added with `index_add_`, in the old order. `sorted`
+    (the same without the grouped gather) is kept for comparison.
+  - `--mode resid`: `_HostCheckpoint`, installed on every transformers checkpointed layer: a layer keeps only its
+    positional input (the hidden state with its 4 hyper-connection streams, 16 KB a token) and recomputes in the
+    backward; `--ckpt-gpu-gib` keeps inputs on the GPU up to a budget, the rest on the host.
+  - `census` (what the backward keeps, by shape), `--profile` (GPU time by kernel), `--grads-out`; LoRA A seeded.
+- **Checked:** `tools/kaggle/qwen4_fix_check.py` on CPU (tiny random Qwen4 with DeltaNet, indexed attention, PLE,
+  4 streams, MoE): sorted bit-identical to the loop, grouped to 4e-8 (also with groups smaller than the expert count),
+  the host checkpoint's loss and 50 LoRA gradients identical to no checkpointing and to transformers' checkpointing.
+  On the L4: loss identical; gradients within the old code's own run-to-run noise (sorted, host checkpoint) or within
+  twice it (grouped: median 9.4e-4 against 4.8e-4).
+- **Measured on the L4 (4 layers):** 16k tokens 8.17 → 6.92 s a step, 29k 15.05 → 13.20 s, peak unchanged; the host
+  checkpoint stores exactly 16 KB a token a layer (old offload grew with length, ~5×) and fits 29k where offload ran
+  out of memory. The first version of grouped (all experts in one gather) was faster (6.69 s) but ran out of memory
+  at 29k (the gathered rows lived through the whole loop): replaced by the 32-expert groups.
+- **Correction (D-310):** the step time was not the NF4 dequantisation, which D-310 named without a profile. The
+  profile shows 256 zero-filled full-size gradients a layer from the per-expert gather; the syncs were worth 5%. After
+  the fix the remaining time is transformers' Qwen4 code (fp32 hyper-connection arithmetic, dtype copies, the
+  248k-vocabulary log-softmax). Estimate: ~38 s a step at the median length on an A100, ~50 A100 hours a pass (from
+  ~60). The first test comparison was void: without a seed, LoRA A differed per run (median 1.4 between identical
+  runs); seeded and re-run.
+- **Next:** kernel fusion (`torch.compile` on the decoder layer) measured on the L4 before any paid run; then the
+  streamed 40-layer load on an A100 80 GB (D-310).
+- Recorded in: `docs/FINETUNE-QWEN4.md` §7e; `tools/evidence/qwen4-colab-probe-2026-12-07/L4-fixes.md`;
+  `tools/kaggle/qwen4_probe_worker.py`, `tools/kaggle/qwen4_fix_check.py`.
+
+### D-310 · 2026-12-07 · The Qwen4 training probe on a Colab A100 40 GB: training works; 40 GB cannot hold the longest examples; two fixes before a paid run
+Area: fine-tuning (FINETUNE-QWEN4 §7d; D-272, D-275) · Status: measured; the run needs an A100 80 GB and two engineering items
+- **Owner (7 Dec):** a Colab A100 40 GB was available; use it or disconnect. Used for the training rows §7c could
+  not measure (a T4 cannot run fla's DeltaNet backward).
+- **Ran:** the 4-layer cut (real weights, NF4 experts, block attention, LoRA r 16, bf16), a length ladder to 57,726
+  tokens (the longest assembled example), 1- and 2-layer slopes, a 6-step loss run and save/resume in a fresh
+  process. Content synthetic at real lengths (copying a training example through notebook cells risked a silent
+  error; memory and time depend on length, not wording). About 20 minutes of A100 time.
+- **Measured:** training runs (166,912 bytes shared memory per block); every LoRA B gets a gradient; the loss falls
+  and a resumed run continues. Peak: 4 layers 13.3 GiB at 16k, 27.3 at 41k, out of memory at 57,726; **one layer
+  alone 28.1 GiB at 57,726**. Offload saves under 0.7 GiB and costs ~86 MB host memory per 1,000 tokens per layer.
+  ~1.1 s per layer per step at 16k, set by the per-expert NF4 dequantisation loop.
+- **Decided:** (1) A100 40 GB cannot train the set without cutting examples (owner: nothing is cut): the run needs
+  an A100 80 GB. (2) Before any paid run: one dequantisation and one grouped matmul per layer's experts (else ~70
+  A100 hours a pass), and checkpoints that offload only each layer's residual input. (3) Still to measure at full
+  depth on the 80 GB card: a streamed 40-layer load (the bf16 model and the 41 GB table do not fit 83.5 GiB RAM
+  through `from_pretrained`), seconds per step, GGUF conversion. Fine-tuning stays the last step (D-275).
+- Recorded in: `docs/FINETUNE-QWEN4.md` §7d; `tools/evidence/qwen4-colab-probe-2026-12-07/` (driver, worker, figures).
+
+### D-309 · 2026-12-07 · Audience modes come from the served prompt only; the training set keeps its answers at the training level (no regeneration under modes, no anchor)
+Area: fine-tuning data, L4 prompt (owner; supersedes D-308's regeneration under modes) · Status: built; the 500 new situations are being answered at the training level, then assembly-4
+- **Owner (7 Dec):** do not regenerate the set under four modes. Handle the modes by the prompt and its rules; keep
+  every existing answer; cap templates at assembly; answer the new situations (rw2) under the same prompt as the
+  rest of the training set. The owner then declined the proposed anchor (a few examples per mode as insurance):
+  no mode examples are trained.
+- **Why it works:** a served prompt's audience section is compiled after the policy, and the packet, schema, handles
+  and checks are identical across modes (D-308). The fine-tune teaches the task (quote first, grounded claims,
+  register); the section tells the tuned writer how to word them. Risk recorded: a model tuned only on prompts
+  without the section may follow it less well than the base did. It is measured after training with the same 160
+  probe prompts (below); if a mode regresses, the remedy is a small mode set, decided then.
+- **Built:**
+  - `contracts.TRAINING_READING_LEVEL = "plain"` (a legacy level: it compiles no audience section, D-308). Every
+    training tool compiles at it: `build_prompts`, `full_export`, `generate_candidates`, `precedent_round`,
+    `recompile_chunks`, `rewrite_import`, `trim_examples`. Without this, the compiler's default (citizen, D-308)
+    would give every re-check a citizen section and `assemble.py` would mark every stored example
+    `prompt_changed`.
+  - `assemble.py` re-checks each example at its record's `reading_level`, else the training level.
+  - `rewrite_import.py`: a later round's rewrite id gives its round to the qid (`rw2-0001` → `sc2-0001`,
+    `ur2-0001`, `ro2-0001`); round 1's qids (`sc-0001`) are already trained, and the same qid twice would overwrite
+    an example. It records the prompt's policy version.
+  - `mode_export.py` (new): exports training prompts for generation; `--legacy` compiles at the training level (the
+    per-mode weights stay for a later mode set, unused now).
+  - The regeneration under modes (`regen1`) is abandoned before any push: no GPU time was spent on it.
+- **Checked:** statute chunk-00 recompiled at the training level is byte-identical to its stored prompts (sha256
+  `022ba933…`); every stored example in assembly-3's sources compiled again as `assemble.py` does equals its
+  stored prompt: 5,558 of 5,558 (statute 5,110, law + judgment 184, summaries 264), 0 `prompt_changed`. Tests: `test_finetune_assemble.py`
+  writes its fixtures at the training level as the tools do, +1 (stored prompts are re-checked at the training level,
+  not the citizen default); all generation and fine-tune suites pass.
+- **Probe (prompt-only modes on the base writer, Qwen4-35B-A3B Q4_K_M; 40 training questions × 4 modes, k=1):**
+
+  | mode | verified | clean | words/claim | claims > 30 words | term retention |
+  |---|---|---|---|---|---|
+  | citizen | 30/40 | 26 | 26.9 | 28% | .835 |
+  | lawyer | 28/40 | 26 | 33.8 | 57% | .939 |
+  | judge | 24/40 | 22 | 34.5 | 60% | .933 |
+  | student | 26/40 | 20 | 34.0 | 57% | .871 |
+
+  - Citizen is plainly different: shorter claims, fewer statutory words, the worry answered first. Read: the
+    factories question gets "not allowed without the permission of Government" for citizen and the rule-making
+    power with its proviso, verbatim, for the other three.
+  - Lawyer, judge and student read nearly alike on most questions; student defines terms more often (lower term
+    retention). The three professional sections differ less in practice than on paper.
+  - Judge loses most to `T0 SUPPORT_INVALID` (11 of 40: long verbatim-like claims whose quote span is not exact).
+    40 questions per mode: differences of a few replies are within noise.
+- Recorded in: this entry; `nizam/generation/contracts.py`, `tools/finetune/{assemble,rewrite_import,mode_export}.py`
+  and the training tools; `/mnt/e/nizam-data/finetune/audprobe/graded.json`.
+
+### D-308 · 2026-12-07 · Four audience modes (citizen, lawyer, judge, student); template questions capped at 15%; more situation questions
+Area: L4 contract and prompt, fine-tuning data (owner; docs/13 reading control; D-281) · Status: modes and cap built; probe done; the regeneration under modes superseded by D-309 (modes from the served prompt only)
+- **Owner (6–7 Dec):**
+  - the writer writes for the reader's audience: very simple for a member of the public, the law's words for a
+    lawyer, different again for a judge and for a law student, while citations and the answer pattern stay the
+    same, and the fine-tune teaches this;
+  - fewer template questions ("What does the law say about X?" was 41% of statute examples), capped at 15%;
+  - more situation questions where no law is named;
+  - build the modes, probe them, then regenerate and re-assemble end to end on every available account.
+- **Built:**
+  - **Contract:** `READING_LEVELS = (citizen, lawyer, judge, student)`, default **citizen**. The levels before D-308
+    (plain, professional) stay valid only so a recorded run replays byte-identically; they compile no section.
+    **0156** lets generation_run record the four.
+  - **Prompt:** one audience section per mode (`prompt.AUDIENCE_ANSWER`, `AUDIENCE_SUMMARY`, version `aud/1`;
+    policy version `…+aud/1-<mode>`), compiled last.
+    - The packet, schema, evidence handles, quotes and every check are identical across modes. Only the claims'
+      wording changes, and every section restates the rules (quote first, no citation in a claim, no advice).
+    - Citizen: plain sentences of about 25 words, the worry answered first, a legal term explained where the quote
+      uses it, never thinner (every condition, limit and amount kept).
+    - Lawyer: statutory terms, rules by elements, provisos and "subject to" explicit, concise.
+    - Judge: neutral, framed by the issues and ingredients, what the law requires, permits or forbids; never how to
+      decide.
+    - Student: the structure and the why, terms defined, accuracy first.
+  - **Summaries** are made per audience: the pipeline key ends with the mode (`summary.pipeline_key(model, mode)`,
+    `mode_of`), the worker passes it, and `GET /v1/precedent/judgments/{id}/summary` takes `?mode=` (default
+    citizen). The 31 summaries stored under the old key are no longer served until regenerated. The OpenAPI and Dart
+    contract are regenerated.
+  - **Template cap:** `assemble.py --template-cap 0.15` (default). Template questions (`is_template`) are at most
+    15% of a task's examples; a template that is its law's only example is kept (breadth); the rest are dropped at
+    random.
+  - **More situations:** `rewrite_export.py --exclude --law-cap --prefix` takes a second round of seeds. 500 seeds
+    (`finetune/rw2`, none from round 1), rewritten on Kaggle as a person's situation in English, Urdu and Roman
+    Urdu (1,500 prompts), through the GPU retrieval path (`gpu_import.py`, D-236).
+  - **Probe:** `tools/finetune/audience_probe.py`: 40 training questions (20 situations, 10 templates, 10 Urdu or
+    Roman Urdu) × 4 modes = 160 prompts, graded per mode (verified, clean, term retention, words per claim).
+- **Why every prompt changes:** each prompt now carries an audience section, so the existing answers no longer match
+  their prompts (D-281.4: the owner is told, and approved the full regeneration on 7 Dec).
+- **Tests:** `tests/test_generation_d308_audience.py` (6: each mode adds only its section, same schema and evidence;
+  legacy compiles none; default citizen; the rules kept in every section); `tests/test_finetune_assemble.py` (+1:
+  the cap, breadth protected). Five tests pinning the old version strings were updated to include the default
+  audience. All generation, summary, fine-tuning and API suites pass.
+- **Recorded in:** this entry; nizam/generation/{contracts,prompt}.py; infra/postgres/migrations/0156;
+  nizam/domain/precedent/summary.py, nizam/workers/summary_jobs.py, nizam/api/precedent.py;
+  tools/finetune/{assemble,rewrite_export,audience_probe}.py; docs/05 (the request contract, as built);
+  openapi/library-preview.json.
+
 
 ### D-307 · 2026-12-06 · The author's second read of the training set: T1_QUALIFIER for dropped "subject to" qualifiers; assembly-3
 Area: L4 checks (T1) and fine-tuning data (D-306) · Status: built and applied (owner asked for the read and fixes, 6 Dec); assembly-3 is the training set

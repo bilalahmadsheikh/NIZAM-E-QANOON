@@ -369,7 +369,7 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
 
     app = FastAPI(title='Nizam Library — research preview', version='0.1.0', lifespan=lifespan)
     # Explicit development origin. Never a wildcard public/authenticated policy.
-    # DELETE, the management token header and Content-Disposition belong to the document factory (D-308)
+    # DELETE, the management token header and Content-Disposition belong to the document factory (D-319)
     app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173'],
                        allow_methods=['GET', 'POST', 'DELETE'],
                        allow_headers=['If-None-Match', 'Content-Type', 'X-Documents-Admin-Token'],
@@ -525,7 +525,7 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
         from nizam.api import precedent
         precedent.register(app, jrepo, resolved)
 
-    # document factory (docs/06 §9, D-308): template packs are files, so these routes need no database and are on in
+    # document factory (docs/06 §9, D-319): template packs are files, so these routes need no database and are on in
     # every mode. A test passes its own service; documents=False (or NIZAM_DOCUMENTS=off) leaves them out.
     if documents is not False and os.environ.get('NIZAM_DOCUMENTS', 'on').lower() != 'off':
         try:

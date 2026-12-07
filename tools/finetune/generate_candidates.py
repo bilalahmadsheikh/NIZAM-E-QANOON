@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from nizam.generation.contracts import GenerationRequest  # noqa: E402
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest  # noqa: E402
 from nizam.generation.draft import propose  # noqa: E402
 from nizam.generation.packet import from_record  # noqa: E402
 from nizam.generation.providers.openai_compat import OpenAICompatProvider  # noqa: E402
@@ -30,7 +30,7 @@ def run(prompts: list[dict], provider, k: int, temperature: float, sink, done: s
         if p["qid"] in done:
             continue
         packet = from_record(p["packet"])
-        req = GenerationRequest(request_id=p["qid"], task="legal_answer", packet=packet)
+        req = GenerationRequest(request_id=p["qid"], task="legal_answer", packet=packet, reading_level=TRAINING_READING_LEVEL)
         for j in range(k):
             t = time.time()
             out = propose(req, provider, temperature=temperature if k > 1 else 0.0)

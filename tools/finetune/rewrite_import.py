@@ -86,7 +86,7 @@ def main() -> int:
         enc = encoder_for(a.gpu)
         rr = PrecomputedReranker(gpu_reranker_info(), a.gpu / "rr-kaggle" / "pairs.jsonl", a.rerank_scores)
         as_of = date.fromisoformat(a.as_of or json.loads((a.gpu / "config.json").read_text())["as_of"])
-    from nizam.generation.contracts import GenerationRequest
+    from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest
     from nizam.generation.packet import from_grounding, to_record
     from nizam.generation.prompt import POLICY_VERSION, compile_prompt
     from nizam.generation.providers.openai_compat import inline_refs
@@ -156,10 +156,14 @@ def main() -> int:
             langs = (("en", "situation_en", "sc"), ("ur", "urdu", "ur"), ("roman", "roman_urdu", "ro"))
             if fam and fam not in TWINNED:
                 langs = langs[:1]
+            # D-309: a later round's rewrite ids ("rw2-0001") give their round to the qid ("sc2-0001"): round 1's qids
+            # ("sc-0001", from "rw-0001") are in the training set, and the same qid twice would overwrite an example
+            head = rid.split("-", 1)[0]
+            round_tag = head[2:] if head.startswith("rw") else ""
             for lang, key, prefix in langs:
-                qid = f"{prefix}-{n}"
+                qid = f"{prefix}{round_tag}-{n}"
                 pk = packet if lang == "en" else replace(packet, question=reply[key].strip())
-                pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=pk))
+                pr = compile_prompt(GenerationRequest(request_id=qid, task="legal_answer", packet=pk, reading_level=TRAINING_READING_LEVEL))
                 q = dict(qid=qid, question=reply[key].strip(), jurisdiction=s["place"], form="scenario", lang=lang,
                          seed_qid=s.get("seed_qid"), seed_request=rid, law=s["law"],
                          seed_provision=(s.get("need_units") or [None])[0] or seed_sections.get(s.get("seed_qid")),
@@ -167,7 +171,7 @@ def main() -> int:
                 qf.write(json.dumps(q, ensure_ascii=False) + "\n")
                 pf.write(json.dumps(dict(qid=qid, request_id=qid, question=q["question"], messages=list(pr.messages),
                                          json_schema=inline_refs(pr.json_schema), prompt_sha256=pr.sha256,
-                                         policy=POLICY_VERSION, packet=to_record(pk)), ensure_ascii=False) + "\n")
+                                         policy=pr.policy_version, packet=to_record(pk)), ensure_ascii=False) + "\n")
             stats["kept"] += 1
             qf.flush()
             pf.flush()

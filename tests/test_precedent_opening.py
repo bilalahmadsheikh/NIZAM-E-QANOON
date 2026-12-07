@@ -63,15 +63,17 @@ def test_a_statute_only_prompt_has_no_judgment_section_and_keeps_its_policy_vers
     pr = compile_prompt(GenerationRequest(request_id="r", task="legal_answer", packet=_packet()))
     system = pr.messages[0]["content"]
     assert JUDGMENT_SECTION not in system
-    assert system.startswith(POLICY + "\nOutput schema (")
-    assert pr.policy_version == POLICY_VERSION
+    from nizam.generation.prompt import AUDIENCE_ANSWER, AUDIENCE_VERSION
+    assert system.startswith(POLICY + AUDIENCE_ANSWER["citizen"] + "\nOutput schema (")      # D-308: default audience
+    assert pr.policy_version == f"{POLICY_VERSION}+{AUDIENCE_VERSION}-citizen"
 
 
 def test_a_prompt_with_a_judgment_carries_the_section_and_says_so():
     extra = packet_items(_ctx(_item(opening=(dict(paragraph_id="p1", citation="c1", text=FACTS1),))))
     pr = compile_prompt(GenerationRequest(request_id="r", task="legal_answer", packet=_packet(extra)))
     system = pr.messages[0]["content"]
-    assert system.startswith(POLICY + JUDGMENT_SECTION + "\nOutput schema (")
-    assert pr.policy_version == f"{POLICY_VERSION}+{JUDGMENT_SECTION_VERSION}"
+    from nizam.generation.prompt import AUDIENCE_ANSWER, AUDIENCE_VERSION
+    assert system.startswith(POLICY + JUDGMENT_SECTION + AUDIENCE_ANSWER["citizen"] + "\nOutput schema (")
+    assert pr.policy_version == f"{POLICY_VERSION}+{JUDGMENT_SECTION_VERSION}+{AUDIENCE_VERSION}-citizen"
     user = pr.messages[1]["content"]
     assert "judgment_paragraph facts" in user and "judgment_paragraph interpretation" in user

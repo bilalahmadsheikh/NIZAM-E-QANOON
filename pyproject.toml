@@ -24,7 +24,7 @@ generation = [
     "httpx>=0.28,<1",     # L4: the self-hosted generator's OpenAI-compatible adapter, no vendor SDK (D-195)
 ]
 documents = [
-    "python-docx>=1.1",        # L5 document factory (D-308): read and fill Word templates
+    "python-docx>=1.1",        # L5 document factory (D-319): read and fill Word templates
     "docxtpl>=0.18",           # {{ placeholders }} in a .docx, rendered in a Jinja sandbox
     "PyYAML>=6",               # process data (stamp, witnesses, attestation, office) is YAML
     "jsonschema>=4.20",        # an uploaded template package is checked against data/documents/schema

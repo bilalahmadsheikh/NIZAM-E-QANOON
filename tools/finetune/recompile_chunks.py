@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from nizam.generation.contracts import GenerationRequest  # noqa: E402
+from nizam.generation.contracts import TRAINING_READING_LEVEL, GenerationRequest  # noqa: E402
 from nizam.generation.packet import from_record  # noqa: E402
 from nizam.generation.prompt import POLICY_VERSION, compile_prompt  # noqa: E402
 from nizam.generation.providers.openai_compat import inline_refs  # noqa: E402
@@ -73,7 +73,8 @@ def recompile(export: Path, out: Path, sets: Path, config: dict, chunks: list[st
         new, same_policy = [], 0
         for r in old:
             pr = compile_prompt(GenerationRequest(request_id=r["qid"], task="legal_answer",
-                                                  packet=from_record(packets[r["qid"]])))
+                                                  packet=from_record(packets[r["qid"]]),
+                                                  reading_level=TRAINING_READING_LEVEL))
             msgs = list(pr.messages)
             if evidence(msgs) != evidence(r["messages"]):
                 raise SystemExit(f"chunk {c} {r['qid']}: the recompiled EVIDENCE differs from the exported one")

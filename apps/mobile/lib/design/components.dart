@@ -146,7 +146,7 @@ class LibraryScaffold extends ConsumerWidget {
                 icon: LandmarkIcon(Landmark.minar),
                 label: 'Heritage',
               ),
-              // the document factory (D-308): fill a reviewed template, then follow what to do with it
+              // the document factory (D-319): fill a reviewed template, then follow what to do with it
               NavigationDestination(
                 icon: Icon(Icons.description_outlined),
                 selectedIcon: Icon(Icons.description),
