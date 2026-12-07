@@ -86,7 +86,7 @@ DATA = f'{WORK}/data'"""),
 !ls -la {RUN} | grep tokens-"""),
     ("code", """# 6. A100 80 GB: START OR RESUME THE TRAINING (background process; the newest checkpoint on Drive is resumed)
 assert GPU_GIB > 70, 'the full model needs an A100 80 GB class GPU'
-running = subprocess.run("pgrep -f 'qwen4_train.py train'", shell=True, capture_output=True, text=True).stdout.split()
+running = subprocess.run("pgrep -f 'qwen4_train[.]py train'", shell=True, capture_output=True, text=True).stdout.split()
 assert not running, f'training is already running (pids {running}): run cell 7 to watch it'
 best = json.load(open(f'{RUN}/bench.json'))['best'] if os.path.exists(f'{RUN}/bench.json') else 'residual'   # D-314
 cmd = (f'nohup {TRAIN} train --data {DATA} --out {RUN} --src {SRC} --compile {best} --ckpt-gpu-gib 24 '
@@ -98,8 +98,8 @@ print('started. First ~20 min: model streams in (~10 min), kernels compile (~3 m
     ("code", """# 7. MONITOR (re-run any time)
 import json, statistics
 print(open(f'{RUN}/console.log').read()[-1500:] if os.path.exists(f'{RUN}/console.log') else 'no console log yet')
-if os.path.exists(f'{RUN}/train_log.jsonl'):
-    log = [json.loads(x) for x in open(f'{RUN}/train_log.jsonl')]
+log = [json.loads(x) for x in open(f'{RUN}/train_log.jsonl') if x.strip()] if os.path.exists(f'{RUN}/train_log.jsonl') else []
+if log:
     n = json.load(open(f'{WORK}/manifest.json'))['counts']['train_rows']
     done = log[-1]['example'] + 1
     recent = log[-50:]
@@ -107,7 +107,9 @@ if os.path.exists(f'{RUN}/train_log.jsonl'):
     print(f"examples {done}/{n} ({100 * done / n:.1f}%), optimizer step {log[-1]['opt_step']}, "
           f"last 50: {spe:.1f} s an example, loss {statistics.mean(r['loss'] for r in recent):.4f}, "
           f"peak {max(r['peak_gib'] or 0 for r in recent):.1f} GiB; ~{(n - done) * spe / 3600:.1f} h left")
-print('training process:', subprocess.run("pgrep -f 'qwen4_train.py train'", shell=True, capture_output=True, text=True).stdout.split() or 'NOT running')
+else:
+    print('no training steps logged yet (loading, compiling or preflight)')
+print('training process:', subprocess.run("pgrep -f 'qwen4_train[.]py train'", shell=True, capture_output=True, text=True).stdout.split() or 'NOT running')
 !ls -la {RUN}/ckpt 2>/dev/null | tail -n 3
 !nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
 !free -g | head -n 2"""),
