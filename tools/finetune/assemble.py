@@ -133,7 +133,7 @@ def language_variants(eligible: list, per_situation: int) -> tuple[set, collecti
 def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP, seed: int = 0,
              weights: dict | None = None, quota: bool = True, template_cap: float | None = 0.15,
              withheld: frozenset = frozenset(), languages_per_situation: int | None = 2,
-             drop_easy_passed: bool = False) -> dict:
+             drop_easy_passed: bool = False, exclude: frozenset = frozenset()) -> dict:
     """sources {task: [graded dir, ...]} -> {train, heldout, dpo, regenerate, report}. weights {task: n}: each trained
     example of the task appears n times in the one pass (D-304: the two small tasks, so the writer meets them often
     enough); the copies are the same verified example, spread through the shuffled pass. Held-out, pairs: unweighted.
@@ -171,6 +171,9 @@ def assemble(sources: dict, reader, gold: frozenset, per_law: int = PER_LAW_CAP,
                 c[why] += 1
                 if why == "prompt_changed":
                     regen.append(dict(qid=ex["qid"], task=task))
+                continue
+            if exclude and ex["qid"] in exclude:          # D-317: an answer a reviewer found unfaithful
+                c["review_excluded"] += 1
                 continue
             if withheld and any(i.judgment_id in withheld for i in packet.items if i.judgment_id):
                 c["withheld_names"] += 1
@@ -315,6 +318,7 @@ def main() -> int:
     ap.add_argument("--template-cap", type=float, default=0.15, help="template questions' share at most (D-308)")
     ap.add_argument("--languages-per-situation", type=int, default=2,
                     help="language versions of one situation kept at most (D-313); 0 keeps all")
+    ap.add_argument("--exclude", help="D-317: a file of qids a reviewer found unfaithful (one a line, '#' comments)")
     ap.add_argument("--drop-easy-passed", action="store_true",
                     help="D-315: drop easy questions the base writer answered clean on every try")
     a = ap.parse_args()
@@ -332,7 +336,9 @@ def main() -> int:
     weights = {k: int(v) for k, v in (w.split("=") for w in a.weight)}
     out = assemble(sources, DatabaseReader(), gold, a.per_law, a.seed, weights, quota=not a.no_quota,
                    template_cap=a.template_cap, withheld=withheld,
-                   languages_per_situation=a.languages_per_situation or None, drop_easy_passed=a.drop_easy_passed)
+                   languages_per_situation=a.languages_per_situation or None, drop_easy_passed=a.drop_easy_passed,
+                   exclude=frozenset(x.split()[0] for x in open(a.exclude, encoding="utf-8") if x.strip()
+                                     and not x.startswith("#")) if a.exclude else frozenset())
     a.out.mkdir(parents=True, exist_ok=True)
     for name, key in (("train.jsonl", "train"), ("heldout.jsonl", "heldout"), ("dpo_train.jsonl", "dpo"),
                       ("regenerate.jsonl", "regenerate")):

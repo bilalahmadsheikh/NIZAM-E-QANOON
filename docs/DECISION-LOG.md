@@ -1172,6 +1172,36 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-317 · 2026-12-07 · The review's errors corrected without a new lawyer sheet: the 28 flagged answers kept out, four new T1 checks run over the whole set, every set re-selected under them
+Area: L4 checks (t1.py; D-307, D-316) and fine-tuning data · Status: built and measured against the review; applied in assembly-5
+- **Owner (7 Dec):** no new lawyer sheet: correct the problems the review found and go; run the check across the whole
+  set too.
+- **The flagged answers:** all 28 with a claim the review marked WRONG or PARTLY are kept out of training
+  (`assemble.py --exclude`, `docs/finetune-review/excluded-assembly-4.txt`, each with its claims and kinds; the review
+  kept as `review-assembly-4.md`). The 42 answers it passed stay.
+- **The same classes across the whole set** (the review was a sample of 70 of ~3,800), four T1 checks
+  (`nizam/generation/t1.py`, served as well as graded; tests/test_generation_d316_checks.py, 5):
+  - `T1_POLARITY`: a rule's negation in the claim's own quote ("No notice ... shall be valid", "shall not", "cannot")
+    that the claim drops, and a duty read from a ban with "otherwise than"; never "No." before a number, "whether or
+    not", "not limited to", or a negation paired with an exception; read in statements of law only (rule,
+    qualification, conditional application, short answer; a summary's law applied);
+  - `T1_CONDITION`: a condition or exception in the quote's own clause within 220 characters ("unless", "except
+    where", "save as", "if known", "otherwise than", "only if", "on satisfactory ...", "if he is not ...", "should the
+    X consider", "in the case of an X other than"), kept only by its marker or half its own words; every one read;
+    clauses end at a stop, semicolon, colon, dash, "Explanation", "Exception" or "Provided" (provisos are their own);
+  - `T1_ATTRIBUTION`: a quoted judgment passage whose own sentence is a party's submission, prayer or allegation,
+    given to the court ("the court observed", or an interpretation, holding or reasoning block) and not to the party;
+  - `T1_LAWNAME`: a law named in a claim that the packet does not hold (the prompt's LAWS list, now enforced).
+- **Measured on the 579 reviewed claims** (`tools/finetune/review_eval.py`): the first version caught 11 of the 34 but
+  rejected ~58 faithful claims (numbers as "No.", narrative negations, provisos, definition-list openings); tuned on
+  those cases: **catches 8 of the 34, rejects 5 the reviewer passed** (sibling claims of answers the reviewer flagged
+  for the same provision, read as likely drops too). What a pattern cannot read (a short answer with no quote, two laws
+  mixed, an added detail) is left to the exclusion of the reviewed answers and, later, docs/05's strict tier.
+- **Applied:** every graded set re-selected under the new checks (a prompt keeps its best candidate that passes), then
+  assembly-5 with `--exclude`; the assembly re-grades every example, so an example failing a new check is not trained.
+- Recorded in: this entry; nizam/generation/t1.py; tools/finetune/assemble.py; docs/finetune-review/
+  {excluded-assembly-4.txt,review-assembly-4.md}; tests/test_generation_d316_checks.py.
+
 ### D-316 · 2026-12-07 · The assembly-4 review read: 31 of 34 flagged claims are real, the set is not accepted, the fine-tune is held until the checks that let them through are fixed
 Area: fine-tuning data and L4 checks (docs/finetune-review/README acceptance rule; D-187, D-307) · Status: decided; the checks are being built and measured against the review
 - **The review** (owner, 7 Dec; `Assembly 4 Problems Full.md`, of `lawyer-assembly-4.csv`): 545 of 579 claims faithful
