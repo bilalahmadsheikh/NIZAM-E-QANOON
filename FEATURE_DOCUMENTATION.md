@@ -261,6 +261,8 @@ flutter test test/documents_live_test.dart --dart-define=DOCUMENTS_LIVE_URL=http
 - Verified on an Android emulator (API 37), debug build: search, form, validation, date picker, Word file creation
   and saving through Android's file dialog (the saved file held the typed values). Not verified: a release build, a
   physical phone, opening a .docx/.pdf in another app (the emulator has none), the full API
-  against the corpus database, and the app's golden images (adding the fifth tab changes them; regenerate on the reference machine).
+  against the corpus database. The four screenshot tests that show the navigation bar (discover, discover_tall,
+  heritage, reader) were regenerated with Flutter 3.29.2 because the bar now has a fifth tab; with that SDK the whole
+  app suite passes (58 passed, 5 live tests skipped unless a server is named).
 - Next: more provinces' process data, Urdu templates, saving a form draft on the device (privacy decision needed),
   a signed-in management role instead of the token.
