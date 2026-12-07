@@ -3,10 +3,12 @@
 Written for the reviewing lawyer. Each sheet holds claims the writer produced for training examples. A claim is used
 to train the model only if it is right, so your verdict decides what the model learns.
 
-## `lawyer-assembly-4.csv`
+## `lawyer-assembly-5.csv`
 
-The sheet for the current training set (assembly-4, D-312): 70 answers, 579 claims; 20 of the answers touch
-liberty, a deadline, custody or eviction. It replaces `lawyer-assembly-3.csv`.
+The sheet for the training set that is trained (assembly-5, D-318): 70 answers, 575 claims. The owner trains without a
+second review (D-317): the assembly-4 review (`review-assembly-4.md`, 94.6% faithful) was corrected by excluding its 28
+flagged answers (`excluded-assembly-4.txt`) and by four new checks run over the whole set. This sheet is for a later
+spot check. `lawyer-assembly-4.csv` is kept as the sheet that review read.
 
 One row per claim. Excel opens it correctly (UTF-8 with a byte-order mark, so Urdu displays).
 

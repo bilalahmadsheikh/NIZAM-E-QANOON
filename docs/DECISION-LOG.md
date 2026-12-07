@@ -1172,6 +1172,26 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-318 · 2026-12-07 · assembly-5 is the training set: 3,540 steps, ~31 A100 hours a pass; the final bundle
+Area: fine-tuning data (D-313–D-317) · Status: assembled, checked, bundled; trained without a second review (owner, D-317)
+- **Inputs:** `full1q4`, `sit1x` (statute), `p4` (law + judgment, regenerated with plain coverage, D-313: 996 replies,
+  0 failed; 137 clean of 498 prompts under the new checks), `sumtrain1`/`sumtrain2` (summaries); every graded set
+  re-selected under D-317's checks first (9,347 clean examples from 13,073 prompts).
+- **Rules:** two language versions a situation (D-313); no withheld-name judgment (D-313/D-314); easy questions the
+  base passed dropped and at most 8 a law (D-315); the 28 reviewed-unfaithful answers excluded and every example
+  re-graded under the four new checks (D-317); template cap 15%; quota; held out by law and judgment.
+- **assembly-5:** **3,540 steps in one pass** (statute 3,022; law + judgment 83 × 2; summaries 176 × 2), 57 M tokens,
+  ~31 A100 hours (D-314's rate); longest 57,726 tokens; 0 prompts changed; quota met (base-failed .431, medium or
+  hard .691); held out 62; DPO pairs 1,787. The new checks took 338 steps out of the set they would otherwise have made
+  (3,878).
+- **Audit** (`assembly-5/audit.json`): no contract, handle, privacy, Supreme Court, golden or Python-repr finding;
+  left as recorded (D-313): FINDINGS' pipeline fields, Gazette running heads in 818 prompts' evidence (served alike).
+- **Bundle:** `nizam-train-bundle.zip` (46.5 MB; train 3,540 rows, held out 62; code sha256-checked, the committed
+  trainer); upload to Drive as `MyDrive/nizam-ft/nizam-train-bundle.zip`; run cells 1–4 and 8 on an A100 80 GB.
+- **Lawyer sheet:** `docs/finetune-review/lawyer-assembly-5.csv` (70 answers, 575 claims) for a later spot check.
+- Recorded in: this entry; docs/finetune-review/{README.md,lawyer-assembly-5.csv};
+  /mnt/e/nizam-data/finetune/{assembly-5,colab}/.
+
 ### D-317 · 2026-12-07 · The review's errors corrected without a new lawyer sheet: the 28 flagged answers kept out, four new T1 checks run over the whole set, every set re-selected under them
 Area: L4 checks (t1.py; D-307, D-316) and fine-tuning data · Status: built and measured against the review; applied in assembly-5
 - **Owner (7 Dec):** no new lawyer sheet: correct the problems the review found and go; run the check across the whole
