@@ -175,6 +175,7 @@ pre u{color:var(--rubric);text-decoration:none}
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Machine<br>or job</span></div>
   <div class="body">
     <h2>There is one machine and one job</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): running the app live on this machine</h4><p>The database, the API and Nomosphere&rsquo;s service run here; the GPU models do not (owner, D-338): the Qwen4 writer and the 8B encoder and reranker run on Kaggle sessions, reached through token-protected tunnels and local relays (<code>tools/kaggle/nq_live.sh</code>, <code>nq_connect.sh</code>; D-333, D-335). With 15.4 GB of RAM, WSL (6 GB cap) and the Android emulator together leave little commit memory: a Gradle build and the emulator need the pagefile on C: to grow, which it now can (C: has room).</p></div>
     <p class="lede">The distinction matters more than any spec. <strong>Parsing the corpus is a job that runs a handful of times in the project&rsquo;s entire life.</strong> Every developer machine restores the result instead &mdash; and never opens a PDF at all.</p>
 
     <div class="scroll">

@@ -1,5 +1,10 @@
 # Corpus state — 17 November 2026
 
+> **Update, 8 Dec 2026.** The procedures and rules below still govern every corpus mutation. The figures are
+> 17 Nov's: today 10,809 laws are released (none held), 64,273 judgments are held, and the audit runs 59 criteria,
+> all passing. Live counts: [DATABASE-STATE.md](DATABASE-STATE.md); what changed since: D-100 onwards in
+> [DECISION-LOG.md](DECISION-LOG.md); what is still not held: [PENDING-REGISTER.md](PENDING-REGISTER.md).
+
 **This is the live continuation point.** Read it before any corpus mutation. It
 supersedes `RELEASE-ALL-HANDOFF-2026-09-23.md` and
 `RELEASE-QUEUE-HANDOFF-2026-11-06.md`; those, and the other dated reports in

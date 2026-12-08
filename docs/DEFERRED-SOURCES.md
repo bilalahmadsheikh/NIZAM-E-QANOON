@@ -1,5 +1,10 @@
 # Deferred sources: decide when retrieval is finished
 
+> **Historical (D-100, 21 Nov 2026).** Retrieval was finished and these sources were taken up: most landed
+> (D-113 regulator drops, D-115 notifications, D-116–D-166 judgments). What is still not held, and why, is
+> generated in [PENDING-REGISTER.md](PENDING-REGISTER.md); laws the courts cite that no source carries are in
+> [SOURCES-NOT-HELD-2026-11-26.md](SOURCES-NOT-HELD-2026-11-26.md).
+
 ## Taken up 21 Nov 2026 (DECISION-LOG D-113): what landed, what is left
 
 **Landed and released: 230 laws.** 251 landed. 21 were then found not to be law (19 drafts, a circular, a press

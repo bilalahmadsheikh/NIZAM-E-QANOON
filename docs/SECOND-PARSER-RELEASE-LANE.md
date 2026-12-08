@@ -2,11 +2,13 @@
 
 <!-- superseded-banner -->
 > **Historical record — superseded.** The counts, queues and next steps below describe the
-> corpus at the date of this report and are no longer current: the release queue it
-> describes has since closed. On 17 Nov 2026, 10,339 laws are released, none is held, and
-> all 40 audit criteria pass. The live state and continuation point is
-> [CORPUS-STATE-2026-11-17.md](CORPUS-STATE-2026-11-17.md). This file is kept unchanged as
-> the record of how those decisions were made.
+> corpus at the date of this report and are no longer current. As of 8 Dec 2026: 10,809 laws
+> released and none held, 64,273 judgments, 59 audit criteria passing, and the layers above the
+> corpus built (retrieval, the grounded writer, the API and the app). The current state is in
+> [CLAUDE.md](../CLAUDE.md) ("Where things stand"), the live counts in
+> [DATABASE-STATE.md](DATABASE-STATE.md), and every decision since in
+> [DECISION-LOG.md](DECISION-LOG.md). This file is kept unchanged as the record of how those
+> decisions were made.
 
 > **Current continuation point (23 September 2026):** the measured pilot below
 > is historical. Its `current-pages` manifest predates a full replay and must not

@@ -379,8 +379,7 @@ Every run is recorded in `segmentation_run` with its missing and extra labels.
 
 ## What exists now, and what does not
 
-As of 17 Nov 2026: PostgreSQL 17.11 with pgvector 0.8 and pg_search 0.25.6, 101
-migrations, and 10,339 released laws served through `operative_provision`. All
-40 audit criteria pass. Retrieval indexing (the `chunk` table, BM25, then
-embeddings) is the next engineering slice. It must read only released law
-through `operative_provision`. See `docs/CORPUS-STATE-2026-11-17.md`.
+As of 8 Dec 2026: PostgreSQL 17 with pgvector and pg_search, migrations 0000–0157, 10,809 released laws served
+through `operative_provision` and 64,273 judgments; all 59 audit criteria pass. Retrieval storage (chunks, BM25, both
+dense spaces) and everything above it are built; the current state is in `CLAUDE.md` and the live counts in
+`docs/DATABASE-STATE.md`. (On 17 Nov: 101 migrations, 10,339 laws, 40 criteria.)

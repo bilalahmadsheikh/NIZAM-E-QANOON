@@ -1,5 +1,15 @@
 # Clean corpus rebuild — final measured state
 
+<!-- superseded-banner -->
+> **Historical record — superseded.** The counts, queues and next steps below describe the
+> corpus at the date of this report and are no longer current. As of 8 Dec 2026: 10,809 laws
+> released and none held, 64,273 judgments, 59 audit criteria passing, and the layers above the
+> corpus built (retrieval, the grounded writer, the API and the app). The current state is in
+> [CLAUDE.md](../CLAUDE.md) ("Where things stand"), the live counts in
+> [DATABASE-STATE.md](DATABASE-STATE.md), and every decision since in
+> [DECISION-LOG.md](DECISION-LOG.md). This file is kept unchanged as the record of how those
+> decisions were made.
+
 > Current checkpoint, **15 September 2026, 13:37 UTC**: **4,198/4,688** canonical instruments releasable; **490** withheld; **935 TOC gaps**, **885 S7 units in 173 observations**, **29/30 audit criteria passing**, database **2702 MB**. Installed segmenter is `/59`; reviewed bounded replays of 1927/2960/3485/4495/4235 preserve all 7,832 source blocks and predecessor trees. Claude also continued its source-reading loop; most findings still require structural repair. The service-rules table in 3201 remains held despite zero-queue dry run because page review found broken associations. The dated measurements and pruning discussion below are historical, not today's state or authorization to prune. See [current readiness and source-backed proof](CORPUS-READINESS-2026-09-15.md) and regenerate [agent context](AGENT-CONTEXT.md) with `./nz context` for fresh counts. The complete corpus remains unqualified; use only legal release views in the app.
 
 Status date: 10 September 2026  
@@ -377,11 +387,4 @@ was written; that tree is retained so the link stays valid. Instrument
 `16f6e7b7…` (9361 e0) has two `segmented` runs, so `v_release_instrument`
 returns 8,852 rows for 8,851 instruments.
 
-<!-- superseded-banner -->
-> **Historical record — superseded.** The counts, queues and next steps below describe the
-> corpus at the date of this report and are no longer current: the release queue it
-> describes has since closed. On 17 Nov 2026, 10,339 laws are released, none is held, and
-> all 40 audit criteria pass. The live state and continuation point is
-> [CORPUS-STATE-2026-11-17.md](CORPUS-STATE-2026-11-17.md). This file is kept unchanged as
-> the record of how those decisions were made.
 

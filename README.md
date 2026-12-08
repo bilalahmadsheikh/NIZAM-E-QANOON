@@ -61,10 +61,10 @@ provision that passes its calibrated gate. Abstaining is a first-class outcome, 
 | **L1 Corpus** | Done. 10,809 laws released, 0 held; 64,273 judgments from 12 courts. |
 | **L2 Storage** | Done. PostgreSQL 17 with temporal serving, BM25, two dense vector spaces, link tables. |
 | **L3 Retrieval** | Closed for the statute book (`docs/RETRIEVAL-STATE-2026-11-21.md`); precedent search, rerank and gate built. |
-| **L4 Generation** | G0–G2 built: sealed evidence packets, typed answers, database-rendered citations, checks T0/T1/T4 (T2 optional). The writer's fine-tune is **running** (Qwen4-35B-A3B LoRA, A100 80 GB, ~26 h). |
+| **L4 Generation** | G0–G2 built: sealed evidence packets, typed answers, database-rendered citations, checks T0/T1/T4 (T2 optional). The writer, Qwen4-35B-A3B, is served 4-bit on Kaggle; its LoRA fine-tune is paused at step 110 of 198 and resumes on a new Colab account. |
 | **L5 Services** | Precedent context and gate built; **document factory** built (templates, Word/PDF, checklist, management); **Nomosphere** courtroom simulation (service, Unity client, app entry). |
-| **L6 API** | Library, search, citation, precedent and documents routes (FastAPI). |
-| **L7 Clients** | Flutter app: library, reader, constitution, precedent, heritage, documents. |
+| **L6 API** | Library, search, citation, **answers** (the gate, the writer, the checks), precedent and documents routes (FastAPI), with an answer and search cache. |
+| **L7 Clients** | Flutter app: the Ask Nizam chat, header search, library and reader, judgments, the Simulation (Nomosphere) tab, documents. |
 
 Measured facts (4 Dec 2026, `docs/DATABASE-STATE.md`):
 
@@ -77,7 +77,7 @@ Measured facts (4 Dec 2026, `docs/DATABASE-STATE.md`):
 - **Retrieval storage:** 1,160,408 law chunks and 770,840 judgment chunks, each with its vectors; 170,896 provision
   references; 73,436 scoped definitions.
 - **Database:** 14.6 GB, 158 migrations (0000–0157), **59 audit criteria, all passing**.
-- **Decisions logged:** 323 (`docs/DECISION-LOG.md`).
+- **Decisions logged:** 338 (`docs/DECISION-LOG.md`).
 
 ---
 
@@ -118,8 +118,10 @@ boundaries.
 
 - **Shared inference worker** (`nizam/inference/`): the query encoder and reranker on the CPU (int8 ONNX), or the
   8B encoder and reranker behind a GPU service (`nizam/inference/gpu_service.py`); the NLI checker for T2.
-- **Two serving profiles:** a CPU profile (bge-m3 + mMiniLM, runs on a laptop or a small VPS) and a GPU profile
-  (Qwen3-Embedding-8B + Qwen3-Reranker-8B, 4-bit NF4 on one card). Each has its own calibrated gate.
+- **Two profiles, one served:** a CPU profile (bge-m3 + mMiniLM) and a GPU profile (Qwen3-Embedding-8B +
+  Qwen3-Reranker-8B, 4-bit NF4), each with its own calibrated gate. **The GPU profile is the one served** (owner,
+  D-338): the CPU gate answers about 3 in 10 answerable questions, the GPU gate about 9 in 10 at the same precision.
+  The CPU models stay for evaluation only (`NIZAM_CPU_MODELS=off` when serving).
 
 ---
 
@@ -249,7 +251,7 @@ FastAPI, `nizam/api/` (entry point `nizam.api.library:create_app`). The contract
 | Group | Routes |
 |---|---|
 | Law library | `GET /v1/law/instruments`, `/v1/law/instruments/{id}`, `/children`, `/sections`, `/judgments`; `GET /v1/law/provisions/{id}`, `/text`, `/neighbours`, `/judgments`; `GET /v1/law/search`; collections `popular`, `constitution`, `heritage` |
-| Search | `POST /v1/search` (grounded law search through the gate), `POST /v1/citations/resolve` |
+| Search and answers | `POST /v1/search` (the combined retrieval, most relevant first; discovery, not an answer), `POST /v1/citations/resolve`, `POST /v1/answers` (retrieve → gate → the writer → the checks; answers from every area when none is chosen; cached) |
 | Precedent | `GET /v1/precedent/search`, `/courts`, `/courts/{court}/judgments`, `/judgments/{id}` (+ `/cited-by`, `/history`, `/summary`), `/cases/{court}/{type}/{number}/{year}`, `/authority`, `/coverage` |
 | Documents | `GET /v1/documents/categories`, `/templates`, `/templates/{id}`, `/templates/{id}/checklist`, `/health`; render and preview; admin `/admin/templates` (token) |
 
@@ -262,9 +264,17 @@ The API never writes to the corpus; the application role has no write grant on c
 Flutter, `apps/mobile/` (Flutter 3.29). Seven sublayers (presentation → state → domain → data → local/remote →
 platform); a widget never imports a repository or a platform service.
 
-Screens: Discover (home, with the Nomosphere intro), law catalogue and reader (statute text with status banners, as-at date), the Constitution,
-sections, precedent and judgment views, heritage (crafts and makers' law by region), and Documents (search, form,
-checklist, preview, management).
+Footer: **Discover · Library · Judgments · Simulation · Documents.**
+
+- **Discover:** Ask Nizam (the chat's entry), the Nomosphere intro (a 720p loop decoded only while on screen), the
+  Constitution, documents, most-consulted laws, title search, jurisdictions and the craft of the day (Heritage, the
+  crafts and makers' law by region, opens from it).
+- **Ask (chat):** ask in your own words; an area filter (remembered on the device) or all areas; the sections found
+  appear in seconds, then the written answer in plain prose with numbered sources, or the abstention with the areas
+  to ask again.
+- **Header search** on every tab: laws from the combined retrieval, judgments, and a written answer on request.
+- **Library and reader** (statute text with status banners, as-at date), **Judgments** (search, courts, cited-by,
+  history), **Simulation** (the Nomosphere hearing), **Documents** (search, form, checklist, preview, management).
 
 Design: the stamp-paper palette (parchment, pine, brass, oxide), Spectral for law text, Karla for interface, Noto
 Nastaliq Urdu for every Urdu run, Western digits in every statutory identifier, bidi isolates around foreign runs
@@ -383,15 +393,24 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=http://<WSL-IP>:8080     # WSL IP from: wsl hostname -I
 ```
 
-**Nomosphere** (courtroom): `cd simulation && python -m uvicorn service.app.main:app --port 8100` (dependencies in
+**Live, with the GPU models** (Kaggle sessions; tokens stay in files, never printed):
+
+```bash
+bash tools/kaggle/nq_live.sh push                   # Qwen4: the writer and Nomosphere's model (~20 min to load)
+KG_ACCOUNT=8 bash tools/kaggle/nq_live.sh gpupush   # the 8B encoder + reranker (~20 min)
+bash tools/kaggle/nq_connect.sh                     # local relays, the API with the writer and 8B retrieval, Nomosphere on :8100
+```
+
+**Nomosphere on its own:** `cd simulation && python -m uvicorn service.app.main:app --port 8100` (dependencies in
 `simulation/service/requirements.txt`; `NQ_LLM_MODE=scripted` for a labelled offline demo), then open `unity/` in
 Unity 6000.0.25f1 or run `simulation/courtroom_app` (needs Flutter with Dart 3.8 or later).
 
 **Documents without the database** (for demos): `python tools/documents_dev_server.py` (add `--drafts` to serve drafts).
 
-**Optional services:** the GPU host for the 8B encoder and reranker (`NIZAM_GPU_ENCODER_URL`,
-`NIZAM_GPU_RERANKER_URL`), the writer (`NIZAM_WRITER_URL`), T2 (`NIZAM_T2=on`). Without the encoder, retrieval serves
-`lexical_only`; without a reranker, `unreranked`; both are marked in the response.
+**What `nq_connect.sh` sets:** the 8B host (`NIZAM_GPU_ENCODER_URL`, `NIZAM_GPU_RERANKER_URL`, `NIZAM_GPU_TOKEN`),
+the writer (`NIZAM_WRITER_URL`, `NIZAM_WRITER_TOKEN`), `NIZAM_CPU_MODELS=off`; T2 stays off unless `NIZAM_T2=on`.
+Without the 8B host, search serves `lexical_only` and `unreranked`, marked, and answers say the gate could not run;
+without the writer, `/v1/answers` answers 503 `WRITER_UNAVAILABLE`.
 
 Never expose the development API to the internet: it binds to the local network and carries no authentication yet.
 

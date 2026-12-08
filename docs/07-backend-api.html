@@ -32,6 +32,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;0</span><span class="tag">Mandate<br>&amp; proof</span></div>
  <div class="body">
   <h2>The API coordinates legal truth; it never manufactures it</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the routes as built</h4><p>Served today (FastAPI, <code>nizam.api.library:create_app</code>; contract <code>openapi/library-preview.json</code>): the law library (<code>/v1/law/*</code>), <code>POST /v1/search</code> and <code>POST /v1/citations/resolve</code> (D-179), <code>POST /v1/answers</code> (D-334: the gate, the writer, the checks; 503 <code>WRITER_UNAVAILABLE</code> when no writer is connected, never another path), <code>/v1/precedent/*</code> and <code>/v1/documents/*</code>. Search and answers keep an in-memory reply cache (D-336). Identity, accounts, rate limits and the sync engines are not built; the preview binds to the development network only.</p></div>
   <p class="lede">L6 is the sole synchronous entry point and the sole authority for identity, persistence and release. It converts stable layer contracts into a client-safe protocol while preserving every abstention, qualification, source version and inability returned below it.</p>
   <div class="scroll"><table>
    <thead><tr><th>Inherited rule</th><th>Backend enforcement</th><th>Acceptance evidence</th></tr></thead>

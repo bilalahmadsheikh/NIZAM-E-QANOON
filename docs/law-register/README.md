@@ -1,6 +1,6 @@
 # The law register
 
-Every law released in the corpus, **10,809 laws**, generated 2026-12-04 by `tools/law_register.py` from the database. Do not edit these files by hand: change the database (through its recorders and migrations) and regenerate.
+Every law released in the corpus, **10,809 laws**, generated 2026-12-08 by `tools/law_register.py` from the database. Do not edit these files by hand: change the database (through its recorders and migrations) and regenerate.
 
 - [laws.csv](laws.csv): every law, every column below (UTF-8 with BOM; opens in Excel with Urdu intact)
 - [Federal (incl. Islamabad Capital Territory)](federal.md)

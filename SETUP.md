@@ -6,7 +6,7 @@ pick the one that matches what you need.
 | | You want | Time | You need |
 |---|---|---|---|
 | **Kit** | Everything set up for you, from one file | ~30 min, mostly downloads | `nizam-kit-<date>.zip` and `SETUP-NIZAM.ps1` from a teammate |
-| **A** | The database, to build against | ~30 min | An export folder from a teammate (1.6 GB dump, or a larger exact copy) |
+| **A** | The database, to build against | ~30 min | An export folder from a teammate (a ~4 GB dump, or a larger exact copy; 4 Dec) |
 | **B** | To build the corpus from source | many hours | The source archives and recrawl captures |
 
 **The kit** (D-087) does all of path A unattended. Put the two files in one folder, open PowerShell
@@ -119,15 +119,15 @@ session. Reopen WSL and run `./nz bootstrap` again.
 There are two ways to get the database from a teammate. Both carry everything:
 every table and row (old revisions and evidence included), every view and
 materialized view, every function, trigger, foreign key and index, the
-extensions and the migration history. Both were tested on 17 Nov 2026 by
-restoring into a scratch copy, comparing the corpus signature and passing all
-39 audit criteria.
+extensions and the migration history. Both were last restore-tested on 3 Dec 2026
+(the teammate kit, D-262): restored into a scratch copy, the corpus signature compared,
+all 59 audit criteria passing.
 
 | | **Dump** (`./nz export`) — recommended | **Exact copy** (`./nz export --physical`) |
 |---|---|---|
 | What it is | A logical `pg_dump` of the `nizam_clean` database | A byte-for-byte copy of the whole PostgreSQL cluster (`pg_basebackup`) |
-| Size | **1.6 GB** (20 Nov, with both vector spaces; 624 MB on 17 Nov) | **1.3 GB** (17 Nov; larger now) |
-| Restore time | ~6 min (indexes and statistics rebuilt) | **~1 min** (nothing rebuilt) |
+| Size | **4.0 GB** (3 Dec, the whole 14.6 GB database with both vector spaces) | **7.1 GB** (3 Dec) |
+| Restore time | tens of minutes (indexes and statistics rebuilt) | a few minutes (nothing rebuilt) |
 | Indexes | rebuilt on arrival, identical definitions | arrive as built |
 | Exactness | every row and object identical; physical layout fresh | identical down to the disk pages, planner statistics included |
 | Receiver needs | the repo + `./nz up` | the repo + `./nz up`, the **same image digest** and CPU type (x86-64) |
@@ -353,21 +353,29 @@ Full reference and the reasoning behind each choice: [infra/README.md](infra/REA
 
 ---
 
-## What exists today (17 Nov 2026)
+## What exists today (8 Dec 2026)
 
-- **PostgreSQL 17.11** (ParadeDB image, digest-pinned) with pgvector, pg_search,
-  ltree, btree_gist, pg_trgm and pgcrypto: the same stack the VPS will run
-- **10,339 laws released, none held**: federal, the four provinces, ICT, AJK and
-  Gilgit-Baltistan. 1,172,566 released provisions over 134,982 pages
-- **Every law answered as at a date and in a territory** through
-  `operative_provision` (`SET nzq.as_of`, optionally `SET nzq.territory`), with
-  in-force status, dates, extent and repeals recorded
-- **40 audit criteria, all passing**; 103 migrations
-- **A 4.8 GB database that exports to a 624 MB dump or a 1.3 GB exact copy**, plus automatic snapshots
-  that fire only after a real change settles
-- **Golden sets 1–4**: 200 evaluation cases with text-checked answers
+- **PostgreSQL 17** (ParadeDB image, digest-pinned) with pgvector, pg_search, ltree, btree_gist, pg_trgm and pgcrypto;
+  migrations 0000–0157; `./nz audit` runs 59 criteria, all passing
+- **10,809 laws released, none held**, every one served as at a date and in a territory through `operative_provision`;
+  **64,273 judgments** from 12 courts with case records, paragraphs and statute links; both dense spaces (bge-m3 and
+  Qwen3-Embedding-8B) for every law chunk and the 8B space for every judgment chunk
+- **The whole stack above it:** retrieval with the calibrated gate (L3), the grounded writer and its checks (L4), the
+  document factory and the Nomosphere courtroom (L5), the API (L6) and the Flutter app (L7). The project end to end is
+  in [README.md](README.md); the current state in [CLAUDE.md](CLAUDE.md); every decision in
+  [docs/DECISION-LOG.md](docs/DECISION-LOG.md)
+- **The database is 14.6 GB** (4 Dec); a teammate receives it as the kit (11.9 GB zip, D-262) or as a dump / exact
+  copy (above)
 
-Not built yet: the retrieval layer (chunks, embeddings, search indexes) and
-everything above it. The current state and the next step are in
-[docs/CORPUS-STATE-2026-11-17.md](docs/CORPUS-STATE-2026-11-17.md); run
-`./nz audit` and `./nz state` for measured truth.
+**Running the app live** needs GPU models, which are served from Kaggle, never from this machine's CPU (owner, D-338):
+
+```bash
+# in WSL, from the repository root, after ./nz up
+bash tools/kaggle/nq_live.sh push                   # the Qwen4 writer (also Nomosphere's model); ~20 min to load
+KG_ACCOUNT=8 bash tools/kaggle/nq_live.sh gpupush   # the 8B encoder + reranker; ~20 min
+bash tools/kaggle/nq_connect.sh                     # relays, the API with the writer, Nomosphere on :8100
+```
+
+Then build the app with `--dart-define=API_BASE_URL=http://<WSL-IP>:8080 --dart-define=NOMOSPHERE_BASE_URL=http://<WSL-IP>:8100`
+([apps/mobile/README.md](apps/mobile/README.md)). Kaggle tokens are read from `C:\Users\<you>\.kaggleN\` files and
+never printed; the tunnel tokens live in `~/.nq/`.

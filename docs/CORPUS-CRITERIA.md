@@ -208,7 +208,7 @@ never failed has not been tested.
 The command prints every result and exits non-zero if any row is `FAIL`, so CI
 cannot mistake a complete report for permission to release.
 
-`./nz audit` prints all 44 criteria (A21 added 19 Nov, D-098; A22 20 Nov, D-099) including A1, A2 and A6, which it cannot
+`./nz audit` prints all 59 criteria (8 Dec 2026; A21 added 19 Nov, D-098; A22 20 Nov, D-099; A23–A33 with the links, judgments and judgment vectors) including A1, A2 and A6, which it cannot
 compute: A1 and A2 need an independent extractor, and A6 is enforced by an
 `EXCLUDE` constraint rather than measured. They appear in the table anyway, with
 where their answer comes from. A table that silently omits what it cannot check

@@ -1903,6 +1903,26 @@ One run per **non-anonymous** request. An anonymous request writes nothing; `niz
   paragraphs are partitioned. Node and version ids are kept as values.
   - Open: the prune workflow (D-024) must keep the versions a stored answer cites.
 
+- **The reader's audience (0156, D-308):** `generation_run.reading_level` is `citizen`, `lawyer`, `judge` or
+  `student`; runs recorded before D-308 keep `plain` / `professional` and replay with the prompt they were compiled with.
+
+### Stored judgment summaries (0153–0155, D-293, D-295)
+
+A judgment summary takes no user input, so it is generated once per judgment and pipeline, verified, stored and read
+by everyone (like docs/05's precomputed explainers). What changes with the day it is read (each law's status now,
+later history, authority for a forum) is never stored: the reader computes it live.
+
+| table / column | holds |
+|---|---|
+| `judgment_summary` | one verified summary, append-only: the judgment (kept as a value, no foreign key into the corpus), its claims as rendered, `run_id` (the INV-3 run), `packet_digest` and `source_digest`, the pipeline |
+| `job` | the durable job queue (docs/07 §11), kind `judgment_summary`: scope, input digest, status (`queued` / `leased` / `succeeded` / `failed` / `dead`), priority, attempts, lease |
+| `source_digest` (0154) | how a stored summary is found: the digest of what the writer read (the judgment's paragraphs and the cited provisions' keys and text), not of facts that only change with the day (`status_now`) |
+| `section_runs` (0155) | for a judgment summarised section by section (S-6), every section's run in reading order, so each joined claim (`S2-C4`) replays from the run that wrote it |
+
+- **Withheld names, Zina Ordinance (0157, D-313):** a judgment citing the Offence of Zina (Enforcement of Hudood)
+  Ordinance under any section is a sexual-offence judgment (it had been marked under s.10 only; a s.16 case was marked
+  family only).
+
 ## Views — what you should actually query
 
 | view | why |
@@ -2002,8 +2022,8 @@ docker compose -f infra/compose.yaml exec -T postgres \
 ```
 
 Schema lives in `infra/postgres/migrations/`, in git, never in a GUI (doc 09a §7).
-On 4 Dec 2026 the database has 153 applied migrations through
-`0152_generation_run_prompt_index`. Every file in git is applied, and nothing applied is missing from git
+On 8 Dec 2026 the database has 158 applied migrations through
+`0157_zina_ordinance_any_section`. Every file in git is applied, and nothing applied is missing from git
 (DATABASE-STATE.md §1 checks both directions; the list with each file's sha256 is its §5).
 Applied migrations are historical facts: 0006, 0007 and 0008 are three files
 because the first was wrong twice, and editing it would have erased that. 0009

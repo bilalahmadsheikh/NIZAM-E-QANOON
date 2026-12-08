@@ -46,8 +46,10 @@ for name, cfg in @CONFIGS@.items():
 env = dict(os.environ, PYTHONPATH=str(root), NIZAM_GPU_SERVICE_TOKEN_SHA256="@TOKEN_SHA256@",
            NIZAM_GPU_SERVICE_ENCODER_DIR=str(root / "models" / "encoder-gpu-nf4"),
            NIZAM_GPU_SERVICE_RERANKER_DIR=str(root / "models" / "reranker-gpu-nf4"),
-           NIZAM_GPU_SERVICE_ENCODER_DEVICE="0", NIZAM_GPU_SERVICE_RERANKER_DEVICE="auto",
-           NIZAM_GPU_SERVICE_MAX_MEMORY="0:7GiB,1:14GiB")
+           # one model per card (D-338): the 4-bit reranker under "auto" landed on card 0 beside the encoder and a
+           # 50-passage batch ran card 0 out of memory; each now has a T4 to itself
+           NIZAM_GPU_SERVICE_ENCODER_DEVICE="0", NIZAM_GPU_SERVICE_RERANKER_DEVICE="1",
+           PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
 print("NQ_STAGE=loading_models", flush=True)
 server = subprocess.Popen([sys.executable, "-m", "nizam.inference.gpu_service", "--host", "127.0.0.1", "--port", "8090"],
                           env=env, cwd=str(root))

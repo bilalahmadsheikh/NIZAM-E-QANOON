@@ -39,6 +39,12 @@ Excluded on licence: jina-reranker-v2 and Linq-Embed (non-commercial).
 
 Estimates for other GPUs are in PRODUCTION-READINESS-PLAN §8.
 
+> **Serving, 8 Dec 2026.** The writer is Qwen4-35B-A3B (D-278), served 4-bit by llama.cpp on a Kaggle session (D-333).
+> Retrieval is served on the 8B encoder and reranker only, both NF4, from a second Kaggle session (owner, D-338): the
+> CPU models measured below (bge-m3 int8, the distilled mMiniLM) are kept for evaluation and are not used to serve
+> unless the owner asks. Each 8B model in NF4 fits one T4; the reranker beside the encoder on one card ran out of memory
+> on a 50-passage batch, so each has a card to itself.
+
 ## Changes to make (from the measurements; D-215)
 
 Each row is a change the evidence calls for, kept here until it is applied. When one is applied, its row moves to

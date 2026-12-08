@@ -1,5 +1,12 @@
 # Temporary Kaggle Live GPU Backend
 
+> **Current path (8 Dec 2026, D-333, D-335):** the courtroom runs on the project's writer, **Qwen4-35B-A3B**, not
+> Qwen3-14B. `launch_live_qwen4.py` pushes a private kernel that builds the pinned llama.cpp, loads the 4-bit GGUF
+> across both T4s and puts `serve_qwen4.py` in front of it (this page's contract, plus the writer's OpenAI-compatible
+> routes, one token for both); `tunnel_relay.py` runs locally because one Cloudflare edge is unreachable from some
+> networks. Start and connect with `tools/kaggle/nq_live.sh push` and `tools/kaggle/nq_connect.sh`. The Qwen3-14B
+> instructions below are the original path, kept.
+
 This is the one workable live path using Kaggle: an active Kaggle notebook loads
 the attached Qwen model once, runs `serve_qwen.py`, and opens an **outbound**
 Cloudflare Quick Tunnel. The local courtroom FastAPI service remains the public

@@ -1,7 +1,8 @@
 # Running Nomosphere from the Nizam-e-Qanoon app
 
-Nomosphere is the courtroom part of Nizam-e-Qanoon (Aim 10). From now on the Flutter app is how a user reaches it:
-the **Continue to Nomosphere** button on the Discover page opens the courtroom.
+Nomosphere is the courtroom part of Nizam-e-Qanoon (Aim 10). The Flutter app is how a user reaches it: the
+**Simulation** tab in the footer and the **Continue to Nomosphere** button on Discover open the courtroom (the 3D Unity
+app when it is installed, otherwise the in-app hearing screen; D-336).
 
 This page is for whoever clones this repository to integrate the courtroom with the rest of the app and run both.
 
@@ -37,8 +38,12 @@ Choose the model in `service/.env` (the repository does not contain any keys):
 - **Google AI Studio** (`NQ_LLM_MODE=google` plus your own `GOOGLE_API_KEY`): for interactive development only.
 - **Local Ollama** (`qwen3:4b`): the default for runs that need to be repeatable.
 - **Scripted** (`NQ_LLM_MODE=scripted`): fixed replies for demos. It is always labelled as scripted on screen.
-- **Kaggle GPU tunnel**: temporary, set up by whoever has the Kaggle account. See
-  `ml/courtroom_corpus/kaggle/live_backend/README.md`. Its token never goes in the repository.
+- **Kaggle GPU tunnel — what the project runs (D-333):** the courtroom uses the project's writer, Qwen4-35B-A3B, on a
+  Kaggle session it shares with the grounded answers. `bash tools/kaggle/nq_live.sh push` starts it (private kernel,
+  ~20 min to load) and `bash tools/kaggle/nq_connect.sh` writes this `.env` (`NQ_LLM_MODE=kaggle_tunnel`, the local
+  relay `http://127.0.0.1:8899`, the token from `~/.nq/`) and starts the service on `0.0.0.0:8100`. The original
+  Qwen3-14B launcher (`ml/courtroom_corpus/kaggle/live_backend/README.md`) is kept. The token never goes in the
+  repository.
 
 ## 2. Build and install the courtroom app (Android)
 

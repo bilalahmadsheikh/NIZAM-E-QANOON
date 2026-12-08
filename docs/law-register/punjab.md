@@ -1,6 +1,6 @@
 # Punjab: 1,366 laws
 
-Generated 2026-12-04 by `tools/law_register.py` from the database; do not edit by hand. 1,345 current, 17 not current, 4 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 1,345 current, 17 not current, 4 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|

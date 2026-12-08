@@ -922,6 +922,7 @@ section{padding-top:5.5rem}.p12 .eyebrow{
   <div class="rail"><span class="num">&sect;0</span><span class="tag">Purpose<br>&amp; map</span></div>
   <div class="body">
     <h2>What this document is</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the layers as they stand</h4><p><b>L1</b> corpus done (10,809 laws released, none held; 64,273 judgments from 12 courts). <b>L2</b> done (PostgreSQL 17, migrations 0000&ndash;0157, two dense spaces, link tables, the INV-3 record). <b>L3</b> closed for the statute book, served on the 8B GPU encoder and reranker only (D-338). <b>L4</b> G0&ndash;G2 built (D-190&ndash;D-202); the writer is Qwen4-35B-A3B (D-278), served 4-bit on Kaggle (D-333), its fine-tune in progress (D-319). <b>L5</b> precedent context and gates, judgment summaries, the document factory (D-320), the Nomosphere courtroom (D-323). <b>L6</b> library, search, citations, answers (D-334), precedent and documents routes. <b>L7</b> the Flutter app (D-336). The invariants hold as written; the current state is in CLAUDE.md and every decision in DECISION-LOG.md.</p></div>
     <p class="lede">This is the root of the specification set. It fixes the layer boundaries, the domain model, and the interface contracts between layers &mdash; and nothing else. Each layer then gets its own document that may change freely <em>inside</em> its boundary without amending this one.</p>
 
     <div class="scroll">
@@ -3318,6 +3319,7 @@ section{padding-top:5.5rem}.p12 .eyebrow{
   <div class="rail"><span class="num">&sect;0</span><span class="tag">Mandate</span></div>
   <div class="body">
     <h2>The corpus is evidence, not a folder of PDFs</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the corpus today</h4><p>10,809 laws released and none held (federal, the four provinces, ICT, AJK, GB), 64,273 judgments from 12 courts (PRECEDENT-MODEL.md); 59 audit criteria (CORPUS-CRITERIA.md). Scans (874 AJK, 151 GB) wait for OCR by owner rule; everything not held and why is generated in PENDING-REGISTER.md.</p></div>
     <p class="lede">The five downloaded archives are a strong baseline: 4,710 official-code PDFs, 1,857 MB on disk and about 243 MB after text extraction. They are not yet a legally dependable corpus. A dependable corpus also knows where each file came from, when it was fetched, what publication it represents, what it changes, where every provision appears on the source page, and whether the result passed objective gates.</p>
     <div class="note">
       <h4>Non-negotiable rule</h4>
@@ -3679,6 +3681,7 @@ object_key, scraper_version, source_metadata, outcome, error_code</pre>
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Extensions<br>&amp; types</span></div>
   <div class="body">
     <h2>What the database must provide</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the schema today</h4><p>Migrations run 0000&ndash;0157 (8 Dec 2026): the judgments and the citator (0118&ndash;0149), the INV-3 generation record (0151&ndash;0152), stored judgment summaries and the job queue (0153&ndash;0155), audiences on a run (0156). The database is 14.6 GB. Every table&rsquo;s meaning is in SCHEMA.md and every column in DATABASE-STATE.md (generated).</p></div>
     <p class="lede">Four extensions, each earning its place by making something structurally impossible rather than merely convenient. Any host that cannot supply them changes what this layer can guarantee, which is why the substitution is modelled rather than hidden.</p>
 
     <div class="scroll">
@@ -3872,6 +3875,19 @@ object_key, scraper_version, source_metadata, outcome, error_code</pre>
   <b>CONSTRAINT</b> ck_one_dst <b>CHECK</b> (
     (dst_provision_id <b>IS NOT NULL</b>)::int + (dst_judgment_id <b>IS NOT NULL</b>)::int = 1)
 );</pre>
+    <div class="note">
+      <h4>As decided, 22 Nov 2026 (DECISION-LOG D-116&ndash;D-122)</h4>
+      <p>This sketch is superseded by <a href="PRECEDENT-MODEL.md">PRECEDENT-MODEL.md</a>, which changes it in seven ways:</p>
+      <ul>
+        <li>The <code>court</code> enum of &sect;1.1 becomes court tables with dated <code>authority_rule</code> rows, each read from the Constitution&rsquo;s text (D-116).</li>
+        <li><code>treatment</code> splits into <code>case_treatment</code> and <code>provision_treatment</code>, and appeal outcomes move to <code>judgment_lineage</code> (D-117).</li>
+        <li>A judgment gains opinions, translations, lineage and a case-type table. Paragraphs cite by printed number only (D-118).</li>
+        <li><code>citation_edge</code> becomes <code>judgment_statute_reference</code> and <code>judgment_case_reference</code>. Statute references resolve to the version in force on the decision date (D-119).</li>
+        <li>Reporter reprints are not landed (D-120).</li>
+        <li>Judgment chunks live in their own tables (D-121).</li>
+        <li>Coverage and privacy rules are added (D-122).</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -3966,6 +3982,33 @@ provision_version                                          <b>INV-5, law as at a
     </div>
 
     <p>Re-embedding is therefore a full rebuild of <code>chunk</code> rather than an in-place update &mdash; which is correct, because a new embedding model produces a differently-shaped space and mixing two generations in one index would be silently wrong. The rebuild is a <code>TRUNCATE</code> plus a batch pass, and it never touches <code>provision_version</code>.</p>
+
+
+    <div class="note blue" style="margin-top:1rem">
+      <h4>As built (18 Nov 2026): the chunk table, with offsets into one version (0108, D-095)</h4>
+      <p>The table is as above, with three differences. <code>embedding</code> is nullable until the dense slice fills it and adds NOT NULL, in the usual add-column, backfill, add-constraint order. A <code>chunker</code> column names the splitting rule (<code>nizam.chunking/1</code>), so a corpus version can be replayed (INV-3). A trigger refuses a span that ends past its version's text.</p>
+      <p style="margin-top:.55rem">As built, a version holds only its own node's words: a clause does not contain its sub-section's lead-in. So a chunk covers part or all of <b>one</b> version, and docs/02 &sect;5.3's grouping of adjacent clauses is retrieval's collapse to the legal unit (docs/04 &sect;5). The rule a proviso, Explanation or illustration qualifies travels in <code>context_prefix</code> ("qualifies: &hellip;"), which is embedded with it and never alters the quoted text. Chunks exist only for released versions; audit A20 asserts it, and post-replay step 4c keeps it. Measured 18 Nov: 1,132,245 chunks over 1,114,427 versions, 299 MB. The 21.5 MB estimate above assumed about 158,000 section-level chunks; node-level text makes about seven times as many.</p>
+    </div>
+    <div class="note blue" style="margin-top:1rem">
+      <h4>As built (19 Nov 2026): the embeddings, their generation and the index (0109&ndash;0111, D-098)</h4>
+      <ul>
+        <li><b><code>embedding</code> stays nullable.</b> Chunks are inserted by COPY before their vector exists, so NOT NULL would be wrong. The rule lives in audit <b>A21</b> instead: while a generation is active, every chunk has a vector; with none active, none has. No vector comes from another chunker, and each chunk sits in its provision's jurisdiction.</li>
+        <li><b><code>embedding_generation</code></b> (0109) is the one place that says which space the vectors live in. It records model, commit, pooling, query template, quantisation (<code>binary_sign</code>), chunker, chunk count and the dev-split selection evidence. A partial unique index keeps one row active. <code>tools/load_embeddings.py</code> refuses unless the run's chunk ids are exactly today's and the query encoder is the run's model, commit, pooling and template. It replaces the previous generation in one transaction. A replay's new chunks are embedded on the CPU by the chunk worker, in the same transaction; <code>--rebuild</code> is refused while a generation is active (re-embedding is a rebuild, as above).</li>
+        <li><b><code>chunk.jurisdiction</code></b> (0110) is set by trigger from the provision path, so the dense scan's scope is applied inside the HNSW scan (docs/04 &sect;4.2).</li>
+        <li><b><code>ix_chunk_hnsw</code></b> (0111) is built as specified (m&nbsp;=&nbsp;16, ef_construction&nbsp;=&nbsp;64), after the load, never row by row.</li>
+        <li><b>Measured on the first load</b> (bge-m3, 1,132,245 vectors): the load took 59&nbsp;s; after <code>VACUUM FULL</code> chunk is 448&nbsp;MB including vectors; the index took 3&nbsp;min&nbsp;28&nbsp;s and is 464&nbsp;MB; the database is 6.3&nbsp;GB.</li>
+        <li><b>The query encoder</b> (int8 ONNX, 570&nbsp;MB) travels with <code>./nz export</code> and is verified by <code>./nz restore</code>. A restored database without it serves <code>lexical_only</code>, marked as such.</li>
+      </ul>
+    </div>
+    <div class="note blue" style="margin-top:1rem">
+      <h4>As built (20 Nov 2026): a second space, one per encoder device (0112&ndash;0113, D-099)</h4>
+      <ul>
+        <li><b>Two generations are active, never in one index.</b> The owner kept bge-m3 (its query encoder runs on any CPU, so the offline and laptop paths keep dense search) and added Qwen3-Embedding-8B, whose query encoder needs the GPU host that will serve the answer model. 0112 lets one generation be active <em>per encoder device</em> and records where each one's vectors live. &ldquo;Two generations in one index is silently wrong&rdquo; still holds: the 8B vectors have their own table and their own HNSW index, and a query reaches only the space its own encoder made (<code>Session.generation_for</code>).</li>
+        <li><b><code>chunk_embedding_gpu</code></b> (0113): one row per chunk, <code>bit(4096)</code>, <code>ON DELETE CASCADE</code> from <code>chunk</code>, with its jurisdiction copied from the chunk by trigger. Audit <b>A22</b> is its rule, as A21 is <code>chunk.embedding</code>&rsquo;s. This host cannot run the 8B encoder, so a replay&rsquo;s new chunks fail A22 until they are topped up on Kaggle (<code>tools/embed_topup.py</code>, then <code>tools/load_embeddings_gpu.py --topup</code>). A gap is reported, never silent.</li>
+        <li><b>Still no full-precision corpus vector.</b> The width was chosen on dev by a rule fixed before any 8B vector existed. All 4,096 sign bits scored best, and every halfvec(1024)-rescored form scored lower than the bits alone, so no halfvec column is stored.</li>
+        <li><b>Measured on the load</b> (1,132,245 vectors from 24 Kaggle shards): 8&nbsp;min&nbsp;26&nbsp;s in one transaction including the index; the table is 636&nbsp;MB and the HNSW index 890&nbsp;MB (4&nbsp;min&nbsp;54&nbsp;s); the database is 7.9&nbsp;GB (was 6.3).</li>
+      </ul>
+    </div>
 
     <h3><span class="mk">3.1</span>Glossary, definitions and the answer tier</h3>
 <pre><b>CREATE TABLE</b> glossary_concept (
@@ -4166,6 +4209,17 @@ provision_version                                          <b>INV-5, law as at a
           <tr><td class="k">Measured NDCG@10 delta</td><td colspan="2">To be filled from the golden set. Report it in the thesis whichever way it falls &mdash; a small delta justifies the managed path, a large one justifies self-hosting</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note blue" style="margin-top:1rem">
+      <h4>As built and measured (18 Nov 2026, provisional): the delta is large</h4>
+      <p>Both implementations exist in <code>nizam/storage/lexical.py</code> behind one <code>search(q, filters, k)</code>. Each reads its candidates through <code>operative_provision</code>, as at the date and in the territory asked. <code>evals/lexical_benchmark.py</code> ran them on golden sets 1&ndash;4: 180 answerable cases, the raw question as typed, its jurisdiction plus federal law, k = 50.</p>
+      <table>
+        <tr><th>Implementation</th><th>Recall@10</th><th>Recall@50</th><th>No result</th><th>p50 latency</th></tr>
+        <tr><td><b>A, BM25</b></td><td>0.219</td><td>0.383</td><td>0 / 180</td><td>0.60 s</td></tr>
+        <tr><td>B as written (<code>websearch_to_tsquery</code>)</td><td>0.017</td><td>0.022</td><td>159 / 180</td><td>0.04 s</td></tr>
+        <tr><td>B&prime;, any term (<code>plainto_tsquery</code>, &amp; &rarr; |)</td><td>0.006</td><td>0.061</td><td>0 / 180</td><td>2.54 s</td></tr>
+      </table>
+      <p style="margin-top:.55rem">B as written requires every word of a natural-language question, so it found nothing for most of them. B&prime; finds matches, but it ranks far worse and is slower, because the tsvector is computed per matched row. By this table's own rule the large delta justifies self-hosting pg_search, and the managed path is not a like-for-like substitute. <b>Provisional:</b> the golden sets are drafts with &kappa; not yet measured (docs/10), and the metric is recall over necessary units, not NDCG over graded relevance. The thesis figure waits for the frozen, &kappa;-checked split.</p>
     </div>
   </div>
 </section>
@@ -4453,6 +4507,7 @@ provision_version                                          <b>INV-5, law as at a
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Measured</span></div>
   <div class="body">
     <h2>How big is Pakistani law?</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the database today</h4><p>The database is 14.6 GB (4 Dec 2026: table data 8.2 GB, indexes 6.0 GB), with 64,273 judgments and both vector spaces held; the teammate kit is an 11.9 GB zip (D-262). Supabase&rsquo;s free tier cannot hold it (&sect;2A).</p></div>
     <p class="lede">Nobody publishes this number, so I extracted it. Thirty PDFs sampled at random from each of the five archives on disk, full-document text extraction, then scaled by the measured text-to-PDF byte ratio of each corpus.</p>
 
     <div class="stats">
@@ -5175,6 +5230,7 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Linkage<br>model</span></div>
   <div class="body">
     <h2>Law is a graph with typed edges</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): which edges and facets exist</h4><p>Built: <code>defines</code>, <code>refers_to</code>, <code>subject_to</code>, <code>notwithstanding</code> as derived link tables (D-108), <code>amends</code>/<code>repeals</code>/<code>empowers</code> in the <code>legal_edge</code> view, judgment &rarr; provision links at the decision date, case treatments and appeal chains (D-159, D-160), invalidation candidates under lawyer review (D-161), and subject facets for laws and judgments (D-163, 0147). The SQLite offline projection is not built.</p></div>
     <p class="lede">A generic document store treats a statute as text with a title. A legal database has to treat it as a node in a graph where <strong>the edge type carries legal meaning</strong> &mdash; because &ldquo;notwithstanding section 5&rdquo; and &ldquo;subject to section 5&rdquo; point at the same provision and mean opposite things.</p>
 
 <figure>
@@ -5299,6 +5355,22 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
     <div class="note blue">
       <h4>As-built structural release boundary</h4>
       <p>Migration 0035 makes parser uncertainty a first-class legal-model fact. Migration 0036 makes corrective decisions fail closed and records exact identity evidence. Migration 0037 blocks a tree while its printed contents promises an unresolved provision. Migration 0038 records source-evidenced internal boundaries; migration 0040 materialises each reviewed primary or embedded legal expression with a stable ordinal and immutable source-block span. Application graph reads use the release views. On 17 November 2026 this publishes 10,339 instruments and 1,172,566 provisions, with no active law held. Every S7 decision and contents gap in released law is resolved, and S10 is clear. The edges this document specifies are partly built. The <code>legal_edge</code> view (0079, 0089) carries three of them, each read from the instrument&rsquo;s own text. <code>amends</code> comes from 15,184 amendment references and <code>repeals</code> from 199 statutory repeals. <code>empowers</code> links a rule, regulation or order to the section its enacting formula names (<code>delegation_record</code>, 0089). Containment is the provision tree itself. Supersession (0067, 0089) and the 47 territorial repeals (0095) change a law&rsquo;s currency rather than add an edge. <code>repeals</code> also reaches below the law, unit by unit. Thirty-four units in twelve laws are repealed or omitted by a later law (<code>provision_repeal</code>, 0102). Sixteen units in two laws are expressly excepted from a whole repeal and so stay law (<code>provision_survival</code>, 0103); this is the <code>saves</code> relation in its narrowest printed form. The remaining edge types and the nine facets are not built.</p>
+    </div>
+
+    <div class="note blue">
+      <h4>As built (21 Nov 2026): defines, refers_to, subject_to, notwithstanding (D-108)</h4>
+      <p>These four come from the statute text, as &sect;10 foresaw. They are <em>derived</em> tables, rebuilt from the release under one named rule, like the chunk index, rather than source-keyed evidence. A replay re-derives them, and audit A23 asserts they match the release exactly.</p>
+      <ul>
+        <li><code>provision_reference</code> keeps the phrase as the edge kind, so &ldquo;notwithstanding section 5&rdquo; and &ldquo;subject to section 5&rdquo; stay opposite. It resolves into the same law, and into another law when the words name exactly one.</li>
+        <li><code>provision_definition</code> keeps each defined word with its scope: the law, a Part or Chapter, or its own unit.</li>
+        <li><code>defaults_from</code> is applied at read time from the jurisdiction&rsquo;s own General Clauses Act, where the corpus holds one.</li>
+      </ul>
+      <p>All four kinds appear in <code>legal_edge</code>. See docs/SCHEMA.md.</p>
+      <p><b>Refined 21 Nov (D-110, linker <code>nizam.links/9</code>):</b></p>
+      <ul>
+        <li>&ldquo;Subject to the penalties (punishment, fine, liability) provided in section N&rdquo; is a <code>refers_to</code>. It makes the person liable; it does not rank the provisions. A dev sample of recorded conflicts found this wrong in 2 of 12.</li>
+        <li>A definition takes its scope from a lead-in printed as its own sibling (&ldquo;In this Part, unless the context otherwise requires,&mdash;&rdquo;; &ldquo;Explanation.&mdash;For the purposes of this section,&mdash;&rdquo;), linker /8.</li>
+      </ul>
     </div>
 
     <div class="note blue">
@@ -6024,6 +6096,7 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
  <div class="rail"><span class="num">&sect;1</span><span class="tag">Mandate<br>&amp; boundary</span></div>
  <div class="body">
   <h2>Retrieval decides what the answer is allowed to know</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): serving and the province veto (D-337, D-338)</h4><p>Retrieval is served on the 8B profile only: Qwen3-Embedding-8B and Qwen3-Reranker-8B (both NF4) behind <code>nizam/inference/gpu_service.py</code> on a Kaggle session, reached through a token-protected tunnel; the laptop&rsquo;s CPU encoder and reranker are not used unless the owner asks (owner, D-338; <code>NIZAM_CPU_MODELS=off</code>: a GPU failure degrades to <code>lexical_only</code>/<code>unreranked</code>, marked). Reason: the CPU gate answers ~3 in 10 answerable test questions (55/195), the 8B gate ~9 in 10 at the same precision (170/195 @ .941; NF4 167 @ .934). &sect;10.3&rsquo;s &ldquo;never guess a province&rdquo; now has an owner-approved second form: a question asked for no area is answered from every area the bundle holds, each unit under its own law and jurisdiction (<code>retrieve(territory_check=False)</code>, D-337); with an area chosen the veto applies as before. The calibrated threshold never moves (INV-2).</p></div>
   <p class="lede">L3 does not answer legal questions. It converts a question into a replayable, legally scoped evidence bundle or a typed abstention. L4 may reason only over that bundle; it may never search around the gate.</p>
   <div class="scroll"><table><thead><tr><th>Inherited invariant</th><th>L3 consequence</th></tr></thead><tbody>
    <tr><td class="id">INV-1</td><td>Citations are database renderings of stable provision or judgment identifiers. Model-generated citation strings are never accepted.</td></tr>
@@ -6117,11 +6190,66 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
   </figure>
   <h3><span class="mk">4.1</span>Lexical</h3>
   <p>Use ParadeDB BM25 behind <code>ILexicalSearch</code>, with fields for title, heading, provision label, body, citation tokens and case metadata. Phrase matches and exact section labels receive field boosts. Pin the extension version: current ParadeDB SQL is version-sensitive. PostgreSQL <code>ts_rank_cd</code> is a supported fallback, <em>not</em> “equivalent BM25”; flag 32 is <code>rank/(rank+1)</code>, not length normalization. Benchmark the fallback independently. Use fixed expression indexes per script/configuration&mdash;<code>english</code> for English and <code>simple</code> plus normalized aliases for Urdu/Roman Urdu&mdash;because a single English dictionary silently damages recall.</p>
+  <div class="note blue"><h4>As built (18&ndash;19 Nov 2026): fused lexical units, place territory and the citation fast path (D-097)</h4>
+  <p><code>nizam/retrieval/</code> is L3's first code. It calls only L2 (<code>nizam/storage/unit_search.py</code>); import-linter keeps all six contracts. <em>Correction, 19 Nov (D-098): that check ran on a configuration filtered of modules not yet built, and the committed file failed as it stood. <code>./nz layers</code> now runs it and names what it leaves out: 7 contracts kept.</em></p>
+  <p style="margin-top:.5rem"><b>Query understanding</b> (<code>query.py</code>) yields a QuerySpec:</p>
+  <ul>
+    <li><b>Citations</b> (<code>citations.py</code>), in the forms people write: "s. 302 PPC", "302 PPC", "PPC 302", "section 15 of the Punjab Rented Premises Act, 2009", "Article 199 of the Constitution". They are resolved from records only: a served law by its recorded title (federal first, then the most relied-on) and the unit by its recorded label. Only same-titled copies of that law are checked, never a different law, and a territorial copy is returned beside the federal one as an alternate. A citation that names no law ("Article 199" alone, "the Act"), and CPC Orders and Rules, are typed ambiguities, never guesses.</li>
+    <li><b>The territory</b> a place names (<code>places.py</code>): 170 districts and the province names, from Wikipedia's district lists, read 18 Nov. It applies only when the caller gave no scope. Two territories in one question mean a comparison, and none is set.</li>
+    <li><b>The lexical words.</b> The question frame (pronouns, question words) is stripped only from a sentence, of seven or more words or with a question mark.</li>
+  </ul>
+  <p style="margin-top:.5rem"><b>Candidates</b> (<code>lexical.py</code>):</p>
+  <ol>
+    <li>Resolved citations go first.</li>
+    <li>Then RRF (k = 60) of body BM25 units and heading/marginal-note units, each collapsed with max + 0.15 &times; second best, plus a title term.</li>
+    <li>Then the INV-5 gate: <code>operative_provision</code> is asked only about the top units, in batches, until k remain.</li>
+  </ol>
+  <p style="margin-top:.5rem"><b>Measured, provisional</b> (golden sets 1&ndash;4, 180 questions, drafts, &kappa; not measured):</p>
+  <table>
+    <tr><th>Scope</th><th>Recall@50</th><th>Recall@10</th></tr>
+    <tr><td>The case's jurisdiction given</td><td>0.383 &rarr; 0.528</td><td>0.219 &rarr; 0.394</td></tr>
+    <tr><td>No scope (places only)</td><td>0.283 &rarr; 0.494</td><td>0.175 &rarr; 0.339</td></tr>
+  </table>
+  <p style="margin-top:.5rem">Golden citations, 224 queries: 220 exact and 4 with their territorial alternate, 0 unresolved, 0 wrong (R0's bar). Latency p50 rose about 80 ms. <b>pg_search 0.25.6 drops its match filter under a generic plan</b> (from a statement's 11th execution on one connection), so every pg_search session forces custom plans.</p></div>
   <h3><span class="mk">4.2</span>Dense</h3>
   <p>Embed the original multilingual query directly. HNSW over the inherited <code>bit(1024)</code> representation returns a broad pool; retain the 10&times; overfetch and rerank with the full-precision query/candidate representation where available. Start <code>hnsw.ef_search</code> at 100, then tune from measured recall. For selective filters, use pgvector iterative scans and an adaptive planner: exact search over a small prefiltered set; HNSW otherwise.</p>
   <div class="note"><p><strong>Required L2 correction.</strong> ANN predicates hidden behind joins may be applied after index traversal. Materialize a denormalized <code>search_projection</code> carrying legal-unit ID, jurisdiction, validity, publication/status, territory key and embedding on the indexed row. This is a migration owned by Document 03, not an excuse for L3 to post-filter invalid results. Judgment dense retrieval likewise requires a paragraph projection/embedding before the precedent phase can ship.</p></div>
+  <div class="note blue"><h4>As built (19 Nov 2026): bge-m3 sign bits, HNSW and parallel generators (D-098)</h4>
+  <ul>
+   <li><b>Model:</b> BAAI/bge-m3 at a pinned commit, chosen on the golden <em>dev</em> split from three models (bge-m3, multilingual-e5-large-instruct, Qwen3-Embedding-0.6B), each embedding all 1,132,245 chunks. It had the smallest Latin&ndash;Urdu gap in binary. Qwen3's overall lead was not significant, and its Urdu recall was lower.</li>
+   <li><b>Stored:</b> the sign bits only, <code>bit(1024)</code>. The full-precision rescoring this section asks for is not available, because no float corpus vector is kept (docs/03). Asymmetric rescoring, the float query against the stored &plusmn;1 bits, was measured and did not help, so it is not built.</li>
+   <li><b>Projection:</b> <code>chunk.jurisdiction</code> (migration 0110, set by trigger) is the part of the search projection the dense scan needs, so the scope is applied inside the HNSW scan. Validity, status and territory remain with the INV-5 gate, which every candidate passes after fusion. A full <code>search_projection</code> is still owed.</li>
+   <li><b>Execution:</b> HNSW (<code>ix_chunk_hnsw</code>, Hamming, m&nbsp;=&nbsp;16, ef_construction&nbsp;=&nbsp;64) with <code>iterative_scan = strict_order</code>. <code>ef_search</code> equals the window: 900 chunks for 300 provisions, a 3&times; overfetch per provision rather than 10&times;. It returns 0.79 of the exact nearest window in 39&nbsp;ms, with <b>no loss at the unit level</b> (hybrid recall@50 0.759 against 0.750 exact). A scope of at most 120,000 chunks is scanned exactly, the measured break-even (<code>NIZAM_EXACT_SCAN_CHUNKS</code>).</li>
+   <li><b>Query encoder:</b> int8 ONNX on the CPU, 57&nbsp;ms p50. That is over the &le;20&nbsp;ms budget in &sect;9; running the dense generator beside the lexical one hides most of it.</li>
+  </ul>
+  <p style="margin-top:.5rem"><b>Measured, provisional</b> (drafts, &kappa; not measured). Fused lexical &rarr; hybrid:</p>
+  <table>
+   <tr><th>Split</th><th>Recall@10</th><th>Recall@50</th><th>Recall@50 gain, 95% CI</th></tr>
+   <tr><td>Dev (108)</td><td>0.421 &rarr; 0.616</td><td>0.519 &rarr; 0.764</td><td>+0.245 [0.167, 0.329]</td></tr>
+   <tr><td>Test, run once (72)</td><td>0.354 &rarr; 0.535</td><td>0.542 &rarr; 0.743</td><td>+0.201 [0.111, 0.299]</td></tr>
+  </table>
+  <p>Arabic-script Urdu on dev went from 0 to 0.571, and the Latin&ndash;Urdu recall@50 gap from 0.583 to 0.247. Roman Urdu stays at 0 (5 cases), because the transliteration step is not built. Latency: p50 761&nbsp;ms (dev) and 968&nbsp;ms (test); p95 1.0&ndash;1.5&nbsp;s.</p></div>
+  <div class="note blue"><h4>As built (20 Nov 2026): a second dense space, Qwen3-Embedding-8B on the GPU host (D-099)</h4>
+  <ul>
+   <li><b>Two spaces, one per encoder device.</b> bge-m3 stays (its int8 encoder runs on any CPU, so laptops and the offline path keep dense search). Qwen3-Embedding-8B is added, its query encoder on the GPU host that will serve the answer model (<code>nizam.inference.remote</code>, <code>NIZAM_GPU_ENCODER_URL</code>). <code>NIZAM_DENSE_PROFILE = gpu | cpu | auto</code> chooses; a GPU encoder that cannot load or answer falls back to the CPU space, marked <code>dense_cpu</code>. The encoder decides which space is searched, so the two are never compared.</li>
+   <li><b>Stored:</b> all 4,096 sign bits, <code>bit(4096)</code> in <code>chunk_embedding_gpu</code>, HNSW Hamming as for bge-m3. The form was chosen on dev by a rule written before any 8B corpus vector existed (best arm by recall@50 + MRR@10; a cheaper one only within 1 point on both). 2,048 bits lost 1.2 MRR points; every halfvec(1024)-rescored form scored below the bits alone.</li>
+   <li><b>Embedded</b> on Kaggle (two T4s, 24 shards over two accounts, fp16, 512 tokens, last-token pooling, the model card's instruct template for questions). Each shard is verified against the export's chunk ids before loading; the two accounts' runs agree to cosine 1.000000.</li>
+  </ul>
+  <p style="margin-top:.5rem"><b>Measured, provisional</b> (drafts, &kappa; not measured). Served path, bge-m3 hybrid &rarr; 8B hybrid:</p>
+  <table>
+   <tr><th>Split</th><th>Recall@10</th><th>Recall@50</th><th>MRR@10</th><th>Recall@50 gain, 95% CI</th></tr>
+   <tr><td>Dev (108)</td><td>0.616 &rarr; 0.745</td><td>0.764 &rarr; 0.958</td><td>0.412 &rarr; 0.525</td><td>+0.194 [0.120, 0.273]</td></tr>
+   <tr><td>Test, run once (72)</td><td>0.535 &rarr; 0.750</td><td>0.743 &rarr; 0.951</td><td>0.330 &rarr; 0.471</td><td>+0.208 [0.125, 0.299]</td></tr>
+  </table>
+  <p>Arabic-script Urdu and Roman Urdu reach 1.0 on both splits (7 + 5 dev, 2 + 6 test cases: too few to claim parity, but the direction is unambiguous). <b>With 8B, dense alone beats the hybrid</b> (dev recall@50 0.991, MRR@10 0.659; test 0.972, 0.629): equal-vote RRF now lets the weaker lexical list displace good dense units, MRR@10 &minus;13.4 [&minus;21.7, &minus;5.2] on dev and &minus;15.8 [&minus;24.7, &minus;6.7] on test. Fusion is left as built, an open question for the reranker slice (&sect;5). Query encoding on a T4 is 88&nbsp;ms p50 (batch 1), over the &le;20&nbsp;ms budget in &sect;9 as bge-m3&rsquo;s 57&nbsp;ms is; it runs beside the lexical windows. Served latency here replays the GPU-made question vectors, so it excludes encoding: hybrid p50 761&nbsp;ms (dev) / 970&nbsp;ms (test).</p></div>
   <h3><span class="mk">4.3</span>Definitions and graph</h3>
   <p>The definition generator resolves English, Urdu and Roman aliases to concepts, then retrieves the definition provision and provisions inside its effective scope. The graph generator starts independently from explicit citation, forum, subject and controlled-term seeds; after fusion, a second deterministic completeness pass expands the winning units. It traverses an allow-list of typed edges&mdash;<code>defines</code>, <code>subject_to</code>, <code>notwithstanding</code>, <code>empowers</code>, <code>amends</code>, <code>repeals</code>, <code>cites</code>, <code>followed</code>, <code>distinguished</code>, <code>overruled</code>&mdash;for at most two hops. Every hop is time-filtered, direction-aware, and recorded. It expands evidence; it never manufactures relevance from an untyped co-occurrence.</p>
+  <div class="note blue"><h4>As built (21 Nov 2026): the links, and where graph expansion runs (D-108)</h4>
+  <ul>
+   <li><b>The edges exist.</b> <code>defines</code>, <code>refers_to</code>, <code>subject_to</code> and <code>notwithstanding</code> are read from every released provision's words, and from its heading and marginal note. They live in <code>provision_reference</code> and <code>provision_definition</code> (0114, 0115; audit A23) and in <code>legal_edge</code>. 166k references were read; 82k resolved, 14k of them into another law, and 72k definitions with their scope. On random samples read against the text, 28&ndash;29 of 30 same-law and 29 of 30 cross-law resolutions were correct.</li>
+   <li><b>Expansion is the completeness pass, in assembly (&sect;7), not a candidate generator.</b> On dev, of the necessary gold units the top 50 missed, 1 of 13 (GPU) and 3 of 76 (CPU) were one link from the top 10. That would cost 9&ndash;27 neighbours per question in the reranker slate. So the edges are followed after the gate, where they add the definitions, qualifications, prevailing provisions and named sections of the units that passed.</li>
+   <li><b>The definition generator</b> is likewise the definition pass of assembly. Its alias half is the alias index (D-105, D-109).</li>
+  </ul></div>
   <h3><span class="mk">4.4</span>Contents-derived aliases and coverage</h3>
   <p>The statute&rsquo;s printed contents list is a high-precision vocabulary source, not answer evidence. Build per-instrument aliases from resolved <code>v_toc</code> rows so a query containing the official marginal heading can recall the linked provision even when OCR or typography weakened its body heading. Exact citation resolution may use the printed label as a consistency check, and context assembly may use neighbouring resolved entries to detect a missing necessary unit. Never index the contents block as substantive body text, never quote it as the governing rule, and never auto-resolve an unmatched <code>v_toc_gap</code>; a gap lowers structural confidence and enters curation. Retrieval traces record whether a candidate came from a body match, a contents-derived alias, or both.</p>
  </div>
@@ -6138,6 +6266,13 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
 unitScore = max(chunkRrf) + 0.15 * secondBest(chunkRrf)
 candidate = { unitId, bestSpan, generatorRanks, matchedTerms, graphPaths }</pre>
   <p>RRF is the default because the four score distributions are not calibrated to one another. The constant 60 follows the original formulation and becomes a tested configuration value, not a per-query knob. Keep at most two chunks per legal unit before collapse, cap any one instrument at 40% of the rerank slate, and reserve places for each generator that produced a credible result.</p>
+  <div class="note blue"><h4>As built (19 Nov 2026): fusion across generators (D-098)</h4>
+  <ul>
+   <li><b>One vote per generator.</b> The lexical generator's own fusion of body, heading and title (D-097) is one ranked list, and dense is another. RRF (k&nbsp;=&nbsp;60) runs across those two. Feeding body, heading and title in beside dense gave BM25 three votes, and the hybrid then scored below dense alone.</li>
+   <li><b>The collapse clamps the second best at zero:</b> <code>max + 0.15 &times; max(secondBest, 0)</code>. A second matching chunk is evidence and can only raise a unit. With dense scored as &minus;Hamming distance, the unclamped form pushed down every unit that had a second match (dev dense recall@50 0.449, against 0.782 after the fix). Dense now scores <code>1 &minus; d/512</code>, the cosine of the two sign vectors.</li>
+   <li><b>Not yet built:</b> the per-instrument cap, the reserved generator places and the two-chunks-per-unit limit. They belong with the reranker slate.</li>
+   <li><b>Open (20 Nov, D-099):</b> with the 8B space, one vote each is no longer right. The hybrid scores below dense alone on both splits (recall@50 &minus;3.2 dev / &minus;2.1 test; MRR@10 &minus;13.4 / &minus;15.8). Whether lexical keeps a vote, a weight or only reserved places is decided with the reranker, which sees the fused slate, and tuned on dev. <em>Decided 20 Nov (D-101): the GPU profile&rsquo;s slate is citations then dense, without the BM25 windows. The CPU profile keeps the hybrid.</em></li>
+  </ul></div>
   <h3><span class="mk">5.1</span>Cross-encoder contract</h3>
   <ul>
    <li>Rerank 50 candidates using a small multilingual cross-encoder; input is query plus heading, hierarchical prefix and the minimal matched span.</li>
@@ -6145,6 +6280,18 @@ candidate = { unitId, bestSpan, generatorRanks, matchedTerms, graphPaths }</pre>
    <li>Fine-tune on Pakistani lawyer relevance labels with hard negatives from the same Act, adjacent section, neighbouring jurisdiction, expired version, lower court and later adverse treatment.</li>
    <li>Version model, tokenizer, prompt template and training-set digest. Calibrate separately for English, Urdu, Roman Urdu and mixed queries where sample size permits.</li>
   </ul>
+  <div class="note blue"><h4>As built (20 Nov 2026): one cross-encoder per dense profile (D-101)</h4>
+  <ul>
+   <li><b>GPU host: Qwen3-Reranker-8B</b> (yes/no logit, with the instruction &ldquo;Given a question about Pakistani law, retrieve the statutory provisions that answer it&rdquo;). It reranks a <b>citations-then-dense</b> slate of 50 from the 8B space, with no BM25 windows. That settles D-099&rsquo;s fusion question for this profile. It runs as a service, refused unless it ranks a reference bundle as the bake-off did.</li>
+   <li><b>CPU: int8 ONNX mMiniLM-L12</b> (mmarco). It reranks the hybrid slate&rsquo;s <b>first 10 units</b>, reading 800-character passages; deeper units keep the fused order. bge-reranker-v2-m3 scored best among models of 600M parameters or fewer (+14.6 dev NDCG@10), but it took 35&nbsp;s for 50 passages on the build host. The configuration was chosen under a 1&nbsp;s ceiling by a rule written before its scores existed.</li>
+   <li><b>The input</b> is the question plus the unit&rsquo;s chunk context prefix (title, division, unit and heading) and its operative words in printed order, read through <code>operative_provision</code> at the request&rsquo;s date and territory. This is the whole unit up to the length limit, not a matched span. Cited units stay first; the model orders the rest.</li>
+   <li><b>Measured</b> on the served path (provisional; test run once), NDCG@10 from unreranked hybrid to reranked:
+    <ul>
+     <li>GPU: .573 &rarr; .832 dev, .531 &rarr; .775 test (+24.4, CI [16.2, 32.9]).</li>
+     <li>CPU: .454 &rarr; .512 dev, .376 &rarr; .449 test (+7.3, CI [2.0, 12.6]).</li>
+    </ul></li>
+   <li><b>Not yet built:</b> the fine-tuned reranker (labels first) and per-language calibration. The model, revision, kind and instruction are versioned in <code>reranker.json</code> beside each model.</li>
+  </ul></div>
   <p>Cross-encoders are slower but stronger pair scorers, which is why they are a second stage rather than an index. BEIR also cautions against assuming a dense retriever generalizes: BM25 is a strong robust baseline and reranking tends to improve quality at a compute cost. Both findings justify this cascade, not a dense-only design.</p>
  </div>
 </section>
@@ -6174,6 +6321,7 @@ candidate = { unitId, bestSpan, generatorRanks, matchedTerms, graphPaths }</pre>
 authority = matrix.resolve(decidingCourt, forum, subjectMatter, asOf)
 <b>assert authority.sourceVersionId is official and replayable</b></pre>
   <div class="note"><p><strong>Architecture correction required.</strong> Documents 01 and 03 predate this change and their fixed court hierarchy/enum is stale. Add <code>court</code>, <code>court_alias</code>, <code>court_jurisdiction</code> and effective-dated <code>authority_rule</code> data before precedent retrieval ships. Until then, precedent mode must abstain from claims about binding status.</p></div>
+  <div class="note"><p><strong>Decided, 22 Nov 2026 (D-116).</strong> The court registry and <code>authority_rule</code> are specified in <a href="PRECEDENT-MODEL.md">PRECEDENT-MODEL.md</a> &sect;1. They are seeded from Art. 189 (both the 2016 text and the 27th Amendment Act s.34 substitution, from 13 Nov 2025), Art. 201, Art. 203 and Art. 203GG. The resolver returns <code>Binding | NotBinding | NotRecorded</code>; a <code>NotRecorded</code> result keeps this abstention.</p></div>
   <h3><span class="mk">6.2</span>Commencement, repeal and continuity</h3>
   <p>Temporal expansion implements the General Clauses Act, 1897 as structured rules, not prompt lore. Its sections 5 and 6 address commencement and the continuing effect of repeal; section 8 carries references through repeal and re-enactment; sections 20A and 21 govern Gazette publication and amendment/rescission of subordinate instruments; sections 22 and 24 cover pre-commencement rules and continuity after repeal/re-enactment. The assembler must fetch the relevant commencement, savings, amendment and delegated-instrument evidence before passing the gate.</p>
   <h3><span class="mk">6.3</span>Conflict bundles</h3>
@@ -6213,6 +6361,48 @@ authority = matrix.resolve(decidingCourt, forum, subjectMatter, asOf)
   conflicts: ConflictSet[]; corpusVersion; retrievalRunId;
 <b>}</b></pre>
   <p>Choose context by marginal coverage: governing rule first, then a necessary definition/qualification/dependency, then corroborating authority. After reranking about 50 candidates, admit at most about 20 legal units to gate/assembly, subject to token budget and necessary-set coverage. Collapse duplicate quotations and overlapping spans. Order statutes in legal structure, not relevance-score order. A source earns space because it closes a named coverage gap, not because it is the sixth passage saying the same thing.</p>
+  <div class="note blue"><h4>As built (20 Nov 2026): evidence assembly (D-107)</h4>
+  <ul>
+   <li><b>Where:</b> <code>nizam/retrieval/assembly.py: assemble()</code>, called by <code>retrieve()</code> after the gate passes; reads <code>nizam/storage/evidence_read.py</code>, which asks <code>operative_provision</code> by version ids only (INV-5). The gate's bundle stays in <code>GroundingContext.items</code> (INV-3); the assembled items are <code>GroundingContext.evidence</code> and what was skipped, and why, is <code>GroundingContext.coverage</code>.</li>
+   <li><b>Each item</b> is a whole unit (every operative sub-section, clause, proviso and explanation), or a definition clause with its sub-items. It carries a citation rendered by the server's rule (D-070: "…, s. 4", "…, Art. 25"), its Part and Chapter, the law's facts at <code>as_of</code>, its printed amendment footnotes, the instruments made under it (<code>empowers</code>), its source file sha256 and pages, and the reason it was included.</li>
+   <li><b>Additions,</b> in priority order after each bundle unit:
+    <ul>
+     <li><b>Qualifications:</b> units of the same law it is "subject to", "notwithstanding", "save as / except as provided in", or "without prejudice to".</li>
+     <li><b>Definitions</b> of words it uses, in scope: the whole law; a Chapter or Part for the units printed after the definition; or the definition's own unit when the tree lacks the Chapter it names.</li>
+     <li><b>Plain references and schedules</b> of the same law.</li>
+    </ul>
+    References to another law, and all of an amending law's section numbers, are counted but not followed.</li>
+   <li><b>A Part or Chapter in the bundle</b> (retrieval maps a heading match to it) is replaced by up to 5 of its sections, within a quarter of the budget.</li>
+   <li><b>Budget:</b> 50,000 characters (about 12.5k tokens), fixed by a written rule from the dev p90 packet size before any metric. Items are skipped, never cut; the first governing unit is always kept.</li>
+   <li><b>Measured</b> (provisional gold; test assembled once). GPU bundles, answerable questions:
+    <ul>
+     <li>necessary units: dev .935 → .942, test .912 → .929, with none lost;</li>
+     <li>relevant units: dev .370 → .457, test .556 → .630;</li>
+     <li>INV-5 violations: 0;</li>
+     <li>additions correct: 38/40 on test and 40/40 on the final dev sample, author-checked.</li>
+    </ul>
+    Assembly takes p50 ~230 ms and p95 ~400 ms, over the ≤ 25 ms row in §9.</li>
+   <li>Not built (20 Nov): sub-question coverage, conflict sets, General Clauses Act and parent-Act definitions, references to other laws, matched-span offsets, Urdu-script definitions. General Clauses Act and parent-Act definitions and references to other laws came with D-108; conflict sets and sub-question coverage with D-110. Offsets and Urdu-script definitions remain.</li>
+  </ul></div>
+  <div class="note blue"><h4>As built (21 Nov 2026): assembly reads the link tables (D-108)</h4>
+  <ul>
+   <li><b>Read, not parsed per question.</b> References and definitions come from <code>provision_reference</code> and <code>provision_definition</code> (&sect;4 note).</li>
+   <li><b>What is new in the packet:</b>
+    <ul>
+     <li>references into <em>other</em> laws ("section 188 of the Pakistan Penal Code");</li>
+     <li>provisions that say "notwithstanding" a bundle unit, because they prevail over it;</li>
+     <li>a Rules instrument's parent-Act definitions (empowers);</li>
+     <li>the jurisdiction's own General Clauses Act (<code>defaults_from</code>), for words the law does not define.</li>
+    </ul></li>
+   <li><b>Measured</b> (test once, GPU bundles): necessary and relevant units unchanged; additions 39/40 correct (author-checked). Assembly takes p50 154&nbsp;ms and p95 248&nbsp;ms, down from 227 and 376. One test text check was lost to the budget, recorded as open.</li>
+  </ul></div>
+  <div class="note blue"><h4>As built (21 Nov 2026): conflicts and coverage per sub-question (D-110)</h4>
+  <ul>
+   <li><b>Conflicts.</b> When one admitted item says &ldquo;notwithstanding&rdquo; another admitted item, or is &ldquo;subject to&rdquo; it, <code>GroundingContext.conflicts</code> records <code>{prevails, over, kind, said_by}</code> from <code>provision_reference</code>. These are ids only: a client renders the units' own words from their records (INV-1).</li>
+   <li><b>Sub-questions, split and traced.</b> <code>query.sub_questions()</code> splits a text that asks two or more questions (sentences ending in &ldquo;?&rdquo; or &ldquo;؟&rdquo;), each carrying the statements before the first. <code>coverage.sub_questions</code> records, for each, the admitted units carrying two of its own content terms (<code>lexical_support</code>). No coverage verdict is drawn from it: on dev, word overlap called both real multi-question cases partial, and both were answered in other words. A verdict waits for a calibrated judge. One search serves all sub-questions, and the gate is unchanged.</li>
+   <li><b>Measured and rejected:</b> holding budget room for every gated unit ahead of the additions. It cost a CPU necessary unit on dev and gained nothing.</li>
+   <li><b>Definition scope from a lead-in sibling</b> (&ldquo;In this Part, unless the context otherwise requires,—&rdquo;; &ldquo;Explanation.—For the purposes of this section,—&rdquo;): linker <code>nizam.links/8</code> (&sect;4 note).</li>
+  </ul></div>
  </div>
 </section>
 
@@ -6246,6 +6436,26 @@ authority = matrix.resolve(decidingCourt, forum, subjectMatter, asOf)
   confidence; threshold; retrievalRunId;
 <b>}</b></pre>
   <p>Abstention must be actionable: identify the missing jurisdiction/date/Act/forum or say that the official corpus lacks the material. Never say merely “I cannot answer,” and never fill the gap from model memory.</p>
+  <div class="note blue"><h4>As built (20 Nov 2026): the gate and the port (D-102)</h4>
+  <ul>
+   <li><b>Port:</b> <code>nizam.retrieval.gate.retrieve(question, filters) &rarr; GroundingContext | Abstention</code>. A context carries the identities and scores of the first 10 served units; assembly (&sect;7) is the next component.</li>
+   <li><b>Vetoes before search</b> (<code>nizam/retrieval/scope.py</code>). Time: a future <code>as_of</code>, or a question about what the law will be. Source: a court's decision or case law, since there are no judgments yet. Place: the law of a foreign place, unless the question names a Pakistani place. After search, a question with no territory whose leading units are two provinces' laws gets <code>JURISDICTION_UNRESOLVED</code>.</li>
+   <li><b>Calibrated model:</b> logistic regression per reranker (matched by model and revision), fitted on dev under a pre-registered rule. &tau; is set for answered precision 0.95. Features chosen on dev: GPU, the top reranker score; CPU, top score, margin and generator agreement.</li>
+   <li><b>Test results, scored once</b> (provisional golden sets): GPU, 72 of 80 pass at .944 precision with 97% of answerable questions answered; CPU, 18 pass at .833, under its target and recorded as open. Abstention precision and recall targets are not yet met, and 8 unanswerable test cases cannot measure them reliably.</li>
+   <li>Not built: per-intent or per-language thresholds (too few cases); the authority, treatment and delegated-instrument vetoes. Those need the judgment and edge data first. Sub-questions are split and traced in assembly (D-110), but no coverage verdict is drawn: word overlap was wrong on both real dev cases, and only 3 of 305 dev cases ask more than one question.</li>
+  </ul></div>
+  <div class="note blue"><h4>As built (20 Nov 2026): gate v2 (D-106, supersedes the D-102 calibration)</h4>
+  <ul>
+   <li><b>Three more vetoes</b>, all <code>CORPUS_GAP</code>: a particular person's or property's <em>record</em> (an FIR against my CNIC), a <em>statistic</em> (how many cases were registered), and a <em>live figure</em> (today's dollar rate). "What is the current minimum wage?" asks the law in force and passes.</li>
+   <li><b>Refit on the 500-case golden split</b> (dev 305) under the same pre-registered rule; calibration <code>gate-v2-2026-11-20</code>.</li>
+   <li><b>Test, scored once</b> (195 cases, provisional):
+    <ul>
+     <li>GPU: 166 pass at .940 [.893, .967] precision, covering 95% of answerable questions;</li>
+     <li>CPU: 55 pass at .909 [.804, .961], still under 0.95;</li>
+     <li>unreranked: 18 pass, all correct.</li>
+    </ul>
+    Unanswerable recall is .95 or better in every mode. Strict abstention precision (GPU .69) is under docs/10's .90. The veto rows are optimistic, because one author wrote both the cases and the patterns.</li>
+  </ul></div>
  </div>
 </section>
 
@@ -6260,6 +6470,12 @@ authority = matrix.resolve(decidingCourt, forum, subjectMatter, asOf)
    <tr><td class="k">Rerank 50</td><td>&le; 60 ms</td><td>ONNX int8, bounded batch; fewer candidates only by measured latency policy</td></tr>
    <tr><td class="k">Validate / assemble / gate</td><td>&le; 25 ms</td><td>Batch fetch and graph lookup; no N+1 queries</td></tr>
   </tbody></table></div>
+  <div class="note blue"><h4>As built (20 Nov 2026): the rerank budget is not met (D-101)</h4>
+  <ul>
+   <li><b>CPU:</b> 50 passages of about 330 tokens cost 5&nbsp;s even with the smallest multilingual cross-encoder (int8 mMiniLM, 6 cores). The 60&nbsp;ms row assumed far shorter inputs. Serving therefore scores 10 units at 800 characters: rerank p50 about 680&nbsp;ms and p95 about 1.25&nbsp;s, passage read included; the reranked total is p50 about 1.5&nbsp;s.</li>
+   <li><b>GPU:</b> a Kaggle T4 proxy (D-106: fp16, micro-batched, 20 questions) measured the 8B reranker at p50 4.5&nbsp;s for 10 passages and 24.5&nbsp;s for 50, far outside budget. A T4 is not the serving host. An L4/A10-class GPU with TEI or vLLM batching must be measured before the GPU profile is called within budget.</li>
+   <li><b>Degradation</b> is marked, never passed off: <code>rerank_cpu</code> when the GPU reranker is down, <code>unreranked</code> when none can score. An <code>unreranked</code> result is gated by its own calibration (D-106, &sect;9.2).</li>
+  </ul></div>
   <h3><span class="mk">9.1</span>Adaptive vector execution</h3>
 <pre><i>// count estimate comes from the denormalized, prefiltered search projection</i>
 if estimatedEligible &lt;= EXACT_SCAN_LIMIT:
@@ -6274,7 +6490,7 @@ else:
   <h3><span class="mk">9.2</span>Degradation</h3>
   <ul>
    <li><strong>Embedder or HNSW unavailable:</strong> lexical + definition + graph path, marked <code>lexical_only</code>; normal gate threshold remains.</li>
-   <li><strong>Reranker unavailable:</strong> RRF order with a separately calibrated degraded-mode gate; if that calibration has not shipped, abstain.</li>
+   <li><strong>Reranker unavailable:</strong> RRF order with a separately calibrated degraded-mode gate; if that calibration has not shipped, abstain. <em>As built (D-102): the fused order earned no threshold on dev (out-of-fold precision near .77 against a 0.90 floor), so an <code>unreranked</code> result abstains with <code>RETRIEVAL_DEGRADED</code>. As built (D-106): on 305 dev cases the fused order reached the 0.90 fallback at 10.4% coverage, so <code>unreranked</code> now answers its clearest questions under its own threshold (test: 18 of 18 correct); everything else still abstains.</em></li>
    <li><strong>Graph incomplete:</strong> provision lookup may continue, but queries requiring definitions, delegated rules, treatment or authority fail the relevant coverage check.</li>
    <li><strong>Database snapshot changes mid-request:</strong> retry the whole retrieval once; never assemble across corpus versions.</li>
   </ul>
@@ -6393,6 +6609,7 @@ else:
  <div class="rail"><span class="num">&sect;1</span><span class="tag">Mandate<br>&amp; invariants</span></div>
  <div class="body">
   <h2>The model writes language; it does not decide truth</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the served writer and the answer route</h4><p>The writer is <b>Qwen4-35B-A3B</b> (owner, D-278), served 4-bit (llama.cpp, the pinned Q4_K_M build) across a Kaggle session&rsquo;s two T4s with thinking off, behind <code>serve_qwen4.py</code> (bearer token, OpenAI-compatible passthrough) and a local relay (D-333, D-335). <code>POST /v1/answers</code> (D-334) runs the whole path: <code>retrieve()</code> &rarr; sealed packet &rarr; the writer &rarr; T0, renderer, T1, [T2], T4 &rarr; recorded; an abstention never reaches the writer. Answers and abstentions are cached for 6 h by exact question, date, place, language and level, marked <code>cached</code> (D-336). The app renders a verified answer as plain prose with numbered source markers, each a record&rsquo;s citation (INV-1). The LoRA fine-tune (assembly-6, 3,153 examples) is in progress (D-319).</p></div>
   <p class="lede">L4 accepts a sealed <code>GroundingContext</code> from Document 04 and returns a <code>VerifiedAnswer</code> or a typed <code>GenerationAbstention</code>. It cannot search, broaden scope, repair a failed retrieval gate, infer authority from model memory, or call a domain service.</p>
   <div class="scroll"><table><thead><tr><th>Inherited rule</th><th>Executable L4 consequence</th></tr></thead><tbody>
    <tr><td class="id">INV-1</td><td>The model emits request-local evidence handles only. Citation labels, dates, URLs, reporter references and quoted text are resolved from L2 after generation.</td></tr>
@@ -6441,7 +6658,7 @@ else:
   requestId; task: "legal_answer" | "provision_explainer" |
                    "judgment_summary" | "draft_phrase";
   context: GroundingContext; contextDigest;
-  language: "en" | "ur"; readingLevel: "plain" | "professional";
+  language: "en" | "ur"; readingLevel: "citizen" | "lawyer" | "judge" | "student";  <i>// as built, D-308: four audiences, the same payload; "plain" | "professional" only replay pre-D-308 records</i>
   register: "legal_information"; riskClass; schemaVersion; anonymous;
 <b>}</b>
 
@@ -6521,6 +6738,7 @@ else:
    <li>One failover is permitted only to an independently qualified pinned snapshot. No recursive retries, silent “latest” alias, or model that skipped the same safety evaluation.</li>
    <li>The self-hosted generator is a benchmark/batch/sovereign deployment profile, not the pilot hot path. ADR-2 puts fine-tuning into retrieval/reranking; no generator LoRA is required for MVP.</li>
   </ul>
+  <p><b>As decided 29 Nov 2026 (owner, D-187).</b> The previous bullet is superseded. The answer generator is self-hosted: a 27–32B open-weight model, served 4-bit on the GPU host, behind this same port. It is fine-tuned (QLoRA) on the grounded task only, never on Supreme Court text. The same model writes the language of every L4 task: answers, procedure walk-throughs, and the wording of a document's slots. It still holds no tools. The orchestrator calls retrieval, L5 services and rendering, and the model receives only their sealed outputs. The candidate model is chosen by measurement (oracle-context faithfulness, Urdu parity, latency), and a fine-tuned checkpoint ships only if it beats its own base on the dev split. A hosted model remains a qualified failover where §5.1 admits one. The reranker and gate stay as built (D-101, D-175).</p>
   <h3><span class="mk">5.1</span>Admission and privacy</h3>
   <p>An adapter is enabled only after documenting retention/training terms, data region, incident process, snapshot semantics, rate limits and deletion behaviour. Send no account/profile fields and redact names, CNIC, phone, address or other facts irrelevant to the legal issue. If sensitive traffic has no approved provider, serve current verified artifacts/search or abstain; never downgrade confidentiality.</p>
   <h3><span class="mk">5.2</span>Budget</h3>
@@ -6731,6 +6949,29 @@ E3 -&gt; { legalUnitId, sourceVersionId, allowedOffsets, contextDigest }
    <tr><td class="id">G4</td><td>Batch provision explainers, dependency invalidation, signed answer tier</td><td>Cache/pack precision &ge;0.95; stale served = 0; release review complete</td></tr>
    <tr><td class="id">G5</td><td>L5 task profiles and independently benchmarked self-hosted option</td><td>Authority/calculator boundaries proven and provider swap is configuration</td></tr>
   </tbody></table></div>
+  <p><b>As built 29 Nov 2026 (G0, D-190).</b> <code>nizam/generation/</code> contains:</p>
+  <ul>
+   <li><b>The packet</b> (<code>packet.py</code>). It is built only from a passing <code>GroundingContext</code>, and handles run E1&hellip;En in legal order. Judgment paragraphs are handed in by L5 from a precedent context that passed its gate (<code>nizam/domain/precedent/packet.py</code>).</li>
+   <li><b>The contracts</b> (<code>contracts.py</code>). One pydantic model is both the provider's JSON Schema 2020-12 and the reply's validator, narrowed per request to that packet's handles. The task is <code>legal_answer</code> only. The block kinds add <code>interpretation</code> (ANSWER-COMPOSITION §9). The reply carries <code>missing_facts</code>: the questions the user is asked, each tied to the handles whose application it decides. <code>DraftBlock.required</code> is not the model's to set; T4 assigns it.</li>
+   <li><b>The prompt compiler</b> (<code>prompt.py</code>). Data blocks carry a nonce derived from the digest, and control and bidirectional characters are removed.</li>
+   <li><b>T0</b> (<code>t0.py</code>). It enforces strict JSON, ids, spans and the evidence kind each block may cite. It refuses any citation-shaped string, URL, markup, date, quotation or authority word.</li>
+   <li><b><code>propose()</code></b> (<code>draft.py</code>): one call, no repair.</li>
+   <li><b>Providers with no model</b> (<code>providers/fake.py</code>): scripted and replay.</li>
+  </ul>
+  <p><b>As built 29 Nov 2026 (G1, D-192&ndash;D-194).</b></p>
+  <ul>
+   <li><b>The renderer</b> (<code>render.py</code>). Every handle a draft uses is re-read through L2: a provision's pinned versions must still be law at the packet's date and place, and a judgment paragraph must still be released with the same shown text. A drift rejects every claim citing it and is reported as a defect. A quotation is the record's exact slice, never a cut word.</li>
+   <li><b>T1</b> (<code>t1.py</code>) checks quantities in digits and words with their units, shall/may both ways, negation (with the statute's exclusion wording), and place.</li>
+   <li><b>The INV-3 record</b> (<code>record.py</code>; migrations 0151&ndash;0152). It is append-only, sealed by <code>record_sha256</code>, with row-level security forced and no policy. It refuses anonymous requests. <code>replay()</code> returns the stored reply and reproduces the stored claims and verdicts.</li>
+  </ul>
+  <p><b>As built 29 Nov 2026 (G2 code, D-195&ndash;D-197).</b></p>
+  <ul>
+   <li><b>The D-187 model's adapter</b> (<code>providers/openai_compat.py</code>). It talks to an OpenAI-compatible server, vLLM or llama-server, using a pinned model id and an inlined JSON Schema, with no retry.</li>
+   <li><b>T2</b> (<code>t2.py</code>) uses a pinned multilingual NLI model, served in fp32 because int8 lost its answers. Its calibration is provisional.</li>
+   <li><b>T4</b> (<code>t4.py</code>) covers the register guard, the whole-answer veto and escalation.</li>
+   <li><b><code>generate()</code></b> runs the full pipeline, recorded and replayable through every tier.</li>
+  </ul>
+  <p>G2's exit gate (oracle-context faithfulness, Urdu parity, zero register violations) waits for the chosen model and the lawyer-labelled set.</p>
   <h3><span class="mk">13.1</span>Definition of done</h3>
   <ul>
    <li>No code path generates after L3 abstention or for exact-citation lookup.</li>
@@ -6781,6 +7022,7 @@ E3 -&gt; { legalUnitId, sourceVersionId, allowedOffsets, contextDigest }
  <div class="rail"><span class="num">&sect;1</span><span class="tag">Mandate<br>&amp; proof</span></div>
  <div class="body">
   <h2>Translate law into traceable decisions, never invisible opinion</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the document factory and the courtroom simulation</h4><p>The <b>document factory</b> is built (D-320&ndash;D-322): reviewed Word templates filled in a Jinja sandbox, Word and PDF (LibreOffice) output, in-app preview, paper sizes, a checklist with a sourced submission procedure, and template management behind an admin token (<code>nizam/domain/documents/</code>, <code>/v1/documents/*</code>, FEATURE_DOCUMENTATION.md). <b>Nomosphere</b>, a courtroom simulation for advocacy practice, is added (D-323&ndash;D-332, <code>simulation/</code>, <code>unity/</code>): a service authoritative for the hearing, the record and scoring, its bench and counsel speaking from a curated case packet and quoting cited statutes from the corpus, on the shared Qwen4 (D-333). The limitation engine and calculators remain to be built.</p></div>
   <p class="lede">L5 converts facts already supplied by a user into narrow domain results: treatment evidence, a calculation, an ordered procedure, or a document assembled from approved clauses. It does not retrieve open-ended law, invent facts, decide a dispute, predict a judge, or replace an advocate.</p>
   <div class="scroll"><table><thead><tr><th>Invariant</th><th>Executable consequence</th><th>Proof basis</th></tr></thead><tbody>
    <tr><td class="id">D-INV-1</td><td>Every conclusion carries jurisdiction, <code>asOf</code>, rule-pack version, corpus version, source provisions and a human-readable trace.</td><td>Pakistan Code directs doubtful users to the relevant Gazette; the Publication of Laws of Pakistan Act creates the Laws of Pakistan Cell.</td></tr>
@@ -6903,6 +7145,7 @@ E3 -&gt; { legalUnitId, sourceVersionId, allowedOffsets, contextDigest }
   reviewStatus: "machine_candidate" | "lawyer_verified" | "contested";
   evidenceQuoteOffsets[]; sourceVersionId;
 <b>}</b></pre>
+  <div class="note"><p><strong>As decided, 22 Nov 2026 (D-117).</strong> <code>affirmed</code> and <code>reversed</code> describe the same case on appeal. They move to <code>judgment_lineage</code>, and <code>per_incuriam</code> joins the treatments. <code>polarity</code> is a fixed map from the treatment, not a stored field. Provisions have their own vocabulary (<code>upheld</code>, <code>read_down</code>, <code>struck_down</code>, <code>declared_repugnant</code>). See <a href="PRECEDENT-MODEL.md">PRECEDENT-MODEL.md</a> &sect;2.</p></div>
   <figure><span class="fignum">Doc 06 &middot; Figure 2 &middot; precedent signal computation</span>
    <svg class="dg" viewBox="0 0 940 330" role="img" aria-labelledby="d06-f2t d06-f2d"><title id="d06-f2t">Precedent signal computation</title><desc id="d06-f2d">A target judgment is split into propositions. Forward treatment edges are filtered by source identity, majority status, court domain, query date and territorial reach. Negative and positive evidence remains separate. Coverage and conflicts are attached before a qualified signal is released.</desc>
     <rect class="acc" x="20" y="120" width="125" height="70" rx="4"/><text class="ta" x="82" y="147" text-anchor="middle">Target case</text><text class="tm" x="82" y="167" text-anchor="middle">opinion + paragraphs</text>
@@ -7260,6 +7503,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;0</span><span class="tag">Mandate<br>&amp; proof</span></div>
  <div class="body">
   <h2>The API coordinates legal truth; it never manufactures it</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the routes as built</h4><p>Served today (FastAPI, <code>nizam.api.library:create_app</code>; contract <code>openapi/library-preview.json</code>): the law library (<code>/v1/law/*</code>), <code>POST /v1/search</code> and <code>POST /v1/citations/resolve</code> (D-179), <code>POST /v1/answers</code> (D-334: the gate, the writer, the checks; 503 <code>WRITER_UNAVAILABLE</code> when no writer is connected, never another path), <code>/v1/precedent/*</code> and <code>/v1/documents/*</code>. Search and answers keep an in-memory reply cache (D-336). Identity, accounts, rate limits and the sync engines are not built; the preview binds to the development network only.</p></div>
   <p class="lede">L6 is the sole synchronous entry point and the sole authority for identity, persistence and release. It converts stable layer contracts into a client-safe protocol while preserving every abstention, qualification, source version and inability returned below it.</p>
   <div class="scroll"><table>
    <thead><tr><th>Inherited rule</th><th>Backend enforcement</th><th>Acceptance evidence</th></tr></thead>
@@ -7878,6 +8122,7 @@ are not implemented by the preview.</p></aside>
   <div class="rail"><span class="num">&sect;0</span><span class="tag">Scope<br>&amp; bounds</span></div>
   <div class="body">
     <h2>What L7 owns</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the app as built</h4><p>Flutter (<code>apps/mobile</code>). Footer: Discover &middot; Library &middot; Judgments &middot; <b>Simulation</b> &middot; Documents (Heritage reached from Discover; D-336). Discover carries <b>Ask Nizam</b> (the chat), the Nomosphere intro (a 720p loop decoded only while on screen; the poster under reduced motion), the Constitution and documents. A header search on every tab shows laws from the combined retrieval, judgments, and a written answer on request (D-334). The chat keeps its thread in memory only and remembers one word on the device, the reader&rsquo;s area (D-337). The offline pack and the sync engines are not built yet.</p></div>
     <p class="lede">L7 is a terminal layer: it reads, it never writes to the corpus, and it holds no authority over legal content. Its job is to present grounded material truthfully, to keep working when the network does not, and to be usable by someone who cannot comfortably read.</p>
 
     <div class="scroll">
@@ -10031,6 +10276,7 @@ are not implemented by the preview.</p></aside>
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Machine<br>or job</span></div>
   <div class="body">
     <h2>There is one machine and one job</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): running the app live on this machine</h4><p>The database, the API and Nomosphere&rsquo;s service run here; the GPU models do not (owner, D-338): the Qwen4 writer and the 8B encoder and reranker run on Kaggle sessions, reached through token-protected tunnels and local relays (<code>tools/kaggle/nq_live.sh</code>, <code>nq_connect.sh</code>; D-333, D-335). With 15.4 GB of RAM, WSL (6 GB cap) and the Android emulator together leave little commit memory: a Gradle build and the emulator need the pagefile on C: to grow, which it now can (C: has room).</p></div>
     <p class="lede">The distinction matters more than any spec. <strong>Parsing the corpus is a job that runs a handful of times in the project&rsquo;s entire life.</strong> Every developer machine restores the result instead &mdash; and never opens a PDF at all.</p>
 
     <div class="scroll">
@@ -10112,6 +10358,10 @@ are not implemented by the preview.</p></aside>
         </tbody>
         <tfoot><tr><td>Docker images total</td><td></td><td class="n">~6.8 GB</td><td></td></tr></tfoot>
       </table>
+    </div>
+    <div class="note blue" style="margin-top:1rem">
+      <h4>As built (18 Nov 2026): the S3 stand-in is SeaweedFS, and it is opt-in</h4>
+      <p>MinIO&rsquo;s public images were withdrawn: Docker Hub returns 404 for <code>minio/minio</code> and quay.io refuses anonymous pulls (D-088). The local S3 stand-in is now <code>chrislusf/seaweedfs:4.51</code>, pinned by digest (Apache-2.0, D-093). Its <code>blobstore</code> service runs only under <code>--profile blobstore</code>, because no code reads or writes blobs yet. <code>./nz up</code> starts Postgres and pgAdmin. The endpoint is <code>localhost:9000</code>, and the credentials are <code>MINIO_ROOT_USER</code>/<code>MINIO_ROOT_PASSWORD</code> from <code>infra/.env</code>, names kept so existing files still work. It was proven with SigV4-signed requests, as R2 requires: create a bucket, put, get, list and delete all succeed, and an unsigned or wrong-secret request is refused with 403. There is no web console. R2 itself is re-checked before production (09b).</p>
     </div>
 
     <h4>On the host</h4>
@@ -10529,6 +10779,7 @@ uv run python -m nizam.ops.backup --to local &amp;&amp; uv run python -m nizam.o
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Consumption<br>model</span></div>
   <div class="body">
     <h2>What the system actually consumes</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): how the preview is served</h4><p>Production hosting is not chosen. The research preview runs the database, the API and Nomosphere&rsquo;s service on the development machine and the GPU models on Kaggle sessions (free weekly quota, two sessions per account): one for the Qwen4 writer (shared by the courtroom) and one for the 8B encoder and reranker, each behind a token-protected Cloudflare quick tunnel and a local relay (D-333, D-335, D-338; <code>tools/kaggle/nq_live.sh</code>, <code>nq_connect.sh</code>). Kaggle sessions end after at most 12 h and their URLs change; this is a demonstration set-up, not a service. Verified GPU hosting prices are in the 27 Nov note of the decision log.</p></div>
     <p class="lede">Sizing starts from work per request, not from a vendor tier. The conclusion is unintuitive and it drives every choice below: <strong>this system is bound by memory and disk, not by CPU.</strong></p>
 
     <h3><span class="mk">1.1</span>Cost of one grounded answer</h3>
@@ -10954,6 +11205,7 @@ uv run python -m nizam.ops.backup --to local &amp;&amp; uv run python -m nizam.o
  <div class="rail"><span class="num">&sect;0</span><span class="tag">Mandate<br>&amp; authority</span></div>
  <div class="body">
   <h2>Quality is permission to release, not a score after release</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): what was measured since</h4><p>The statute gate was refitted on the repaired corpus (D-175: GPU 170 of 195 answered at .941, strict abstention precision .80); the 8B reranker reads 800-character passages (D-180) and may run in NF4 (D-182: 167 at .934); the CPU reranker was distilled (D-181: 55 at .927). The precedent golden set has 145 cases (D-168). These figures are why serving uses the 8B profile only (D-338). Golden-set review sheets and inter-annotator agreement (&kappa;) are still not annotated.</p></div>
   <p class="lede">Document 10 is independent of the implementation layers. It does not improve a result, select a model or repair a corpus. It measures a versioned candidate against declared legal and engineering risks, then returns <code>pass</code>, <code>limited_scope</code> or <code>reject</code> with reproducible evidence.</p>
   <div class="scroll"><table><thead><tr><th>Standing rule</th><th>Evaluation consequence</th><th>Non-negotiable evidence</th></tr></thead><tbody>
    <tr><td class="id">INV-1</td><td>Generated citation strings never receive partial credit. Identity and quotation are resolved against L2 bytes.</td><td>Every displayed citation resolves; every quote matches the stored span exactly.</td></tr>
@@ -11153,7 +11405,7 @@ uv run python -m nizam.ops.backup --to local &amp;&amp; uv run python -m nizam.o
   <h3><span class="mk">7.1</span>Mandatory ablations</h3>
   <ul>
    <li>BM25, dense, definitions and graph independently; then RRF, cross-encoder and completeness expansion.</li>
-   <li><code>float32</code>, <code>halfvec(384)</code> and <code>bit(1024)</code>; binary ships only if Recall@50 passes and reranked NDCG loses no more than two points.</li>
+   <li><code>float32</code>, <code>halfvec(384)</code> and <code>bit(1024)</code>; binary ships only if Recall@50 passes and reranked NDCG loses no more than two points. <em>As built (21 Nov 2026, D-112):</em> on the CPU profile (bge-m3), reranked NDCG@10 is +0.6 [−1.7, +2.9] points better with float than with binary, so binary ships. Dense recall@50 is .750 with float against .703 with binary; neither reaches the 0.90 target, so the recall condition is a CPU-profile limit, not a storage one. The GPU profile's 8B space was not re-measured: dense-only its bits lost nothing (D-099).</li>
    <li>Approximate versus exact search by filter selectivity; shadow exact recall reported per jurisdiction and date mode.</li>
    <li>Direct multilingual retrieval versus any translation proposal; compare citation-token fidelity, not just semantic score.</li>
    <li>Current versus historical law, each enabled jurisdiction, precedent coverage, Roman Urdu and degraded paths.</li>
@@ -11507,6 +11759,7 @@ uv run python -m nizam.ops.backup --to local &amp;&amp; uv run python -m nizam.o
 
 <section class="first" id="d11-mandate"><div class="rail"><span class="num">§0</span><span class="tag">Mandate<br>& invariants</span></div><div class="body">
  <h2>Security is an architectural property, not a gateway in front of an unsafe system</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): tokens, tunnels and what the device keeps</h4><p>Every tunnel to a GPU session needs a bearer token whose SHA-256 alone is on the Kaggle side (<code>serve_qwen4.py</code>, <code>gpu_service.py</code>); the tokens live in files outside the repository and are never printed (D-333, D-338). Users&rsquo; questions cross the tunnel over HTTPS to the encoder, reranker and writer. The app stores no question or answer: the chat thread is in memory, and only the reader&rsquo;s chosen area (one word) is kept in the app&rsquo;s private folder (D-337). Withheld names are redacted on every read (D-131). Identity, RLS for user data and the anonymous-mode proof belong to L6 work not yet built.</p></div>
  <p class="lede">Document 11 owns confidentiality, integrity, availability and privacy across the platform. It narrows implementation choices in every earlier document. If a convenience conflicts with an invariant here, the invariant wins and the release gate in Document 10 blocks shipment.</p>
  <div class="scroll"><table><thead><tr><th>Invariant</th><th>Enforced property</th><th>Proof required</th></tr></thead><tbody>
   <tr><td class="id">SEC-1</td><td>Anonymous requests have no account, matter, transcript, artefact, analytics event or content-bearing log writer.</td><td>Composition-root test, database diff, object-store diff, provider-payload capture and log scan all show zero content persistence.</td></tr>
@@ -11774,6 +12027,7 @@ The monuments are stylised 2.5D artwork, not interactive 3D meshes.</p></aside>
 <section id="d12-s1">
   <div class="eyebrow"><span>01 &mdash; Direction</span></div>
   <h2>Warm, not <em>corporate</em></h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): new components</h4><p>Added in the stamp-paper vocabulary: the <b>Ask Nizam</b> card and chat bubbles (the reader&rsquo;s in pine, answers on a brass tint), an area filter of choice chips, an answer set as prose with small numbered brass markers and a numbered sources list (each a record&rsquo;s citation), plain block headings, and the Nomosphere intro card (a 720p loop over a poster, a dark gradient, the parchment button). Reduced motion keeps the poster (D-336).</p></div>
   <p class="lede">Legal software defaults to navy, gold and a white page. It reads as institutional, and institutional is exactly the feeling that keeps people from asking a legal question in the first place.</p>
 
   <div class="grid-2">
@@ -12452,6 +12706,7 @@ Constitution discovery respects corpus gates; CPEC is disclosed title search, no
 reviewed legal collection. This does not declare the broader journeys below implemented.</p></aside>
 
 <section id="d13-mandate"><div class="eyebrow"><span>00 — Mandate</span></div><h2>UX is the last legal-safety boundary</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): the chat journey and the answer anatomy</h4><p>The primary journey is now <b>ask in your own words</b> (Discover &rarr; Ask Nizam). The sections found appear in seconds, then the written answer: the short answer first, plain headings (&ldquo;Conditions and exceptions&rdquo;, &ldquo;What happens next&rdquo;), numbered sources two taps from the record. When no area is chosen the answer draws on every area and says so, with each rule under its own law, and asks &ldquo;Where do you live?&rdquo;; an abstention is a destination with what was searched, the nearest provisions apart from any answer, and the areas to ask again (D-336, D-337). The register stays &ldquo;the law provides&rdquo;, never advice.</p></div>
  <p class="lede">A correct database record can still become a dangerous product if the screen hides its date, collapses a qualification, presents a translation as authentic text, makes abstention look like failure, or lets a user mistake possession of a phone for verified professional identity.</p>
  <div class="scroll"><table><thead><tr><th>UX invariant</th><th>Visible contract</th><th>Release proof</th></tr></thead><tbody>
   <tr><td class="id">UX-1</td><td>Every legal conclusion exposes jurisdiction, <code>asOf</code>, source coverage and outcome state before reliance.</td><td>Users can correctly state where, when and how qualified the result is.</td></tr>
@@ -12746,6 +13001,7 @@ reviewed legal collection. This does not declare the broader journeys below impl
   <div class="rail"><span class="num">§1</span><span class="tag">Ground<br>truth</span></div>
   <div class="body">
     <h2>What the data on disk actually says</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): historical</h4><p>This is the August 2026 blueprint, kept as written. What was built is in README.md and CLAUDE.md, and every decision since in DECISION-LOG.md.</p></div>
     <p class="lede">Before any architecture, the facts. I sampled every archive in <code>data/</code> and parsed the manifests. Three findings overturn assumptions baked into all four proposals.</p>
 
     <div class="scroll">

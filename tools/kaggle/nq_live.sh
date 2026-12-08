@@ -24,6 +24,7 @@ case "$1" in
   gpustatus) $KAGGLE_CLI kernels status $KAGGLE_USERNAME/nq-gpu-retrieval ;;
   gpustages) timeout 60 $KAGGLE_CLI kernels logs -f $KAGGLE_USERNAME/nq-gpu-retrieval 2>/dev/null | grep -oE "NQ_(STAGE|GPU_TUNNEL)=[^ \"]*" ;;
   gpuurl) timeout 60 $KAGGLE_CLI kernels logs -f $KAGGLE_USERNAME/nq-gpu-retrieval 2>/dev/null | grep -oE "NQ_GPU_TUNNEL=https://[a-z0-9.-]+" | tail -1 | cut -d= -f2 ;;
+  gpuraw) timeout 60 $KAGGLE_CLI kernels logs -f $KAGGLE_USERNAME/nq-gpu-retrieval 2>&1 | tail -c ${2:-3000} ;;
   gpudelete) $KAGGLE_CLI kernels delete $KAGGLE_USERNAME/nq-gpu-retrieval -y ;;
   *) echo "usage: nq_live.sh push|status|log|raw|url|delete" ;;
 esac

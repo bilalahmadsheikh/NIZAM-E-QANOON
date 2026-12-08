@@ -10,6 +10,10 @@ PRECEDENT-MODEL.md, RETRIEVAL-STATE-2026-11-21.md.
 
 ---
 
+> **Update, 8 Dec 2026.** S1 (precedent context) and S2 (the precedent gate) are built (D-173, D-174). The answer
+> route `POST /v1/answers` (D-334) is built for statutes; joining the precedent context into it, as this design sets
+> out, is the next step for answers that need what a court held.
+
 ## 1. The problem in one question
 
 > *"I am accused in a cheque case in Lahore. Can I get bail?"*

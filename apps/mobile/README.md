@@ -1,12 +1,13 @@
 # Nizam-e-Qanoon · Flutter library preview
 
-Open **this directory**, not `android/`, in Android Studio. This is a read-only,
-real-data library slice, not a production legal-advice application.
+Open **this directory**, not `android/`, in Android Studio. A research preview over real data: the law
+library, judgments, grounded answers, documents and the Nomosphere courtroom. Not a production legal-advice
+application.
 
-Verified (17 Nov 2026): Flutter analysis, 15 Flutter tests and the API tests. Debug, profile and release APKs are
-built and run on an Android 16 emulator; the release APK is 8.2 MB for one ABI. Release signing is not configured
-yet, so a release APK installs only once signed. Measurements and open items are in
-[MOBILE-LIBRARY-PREVIEW.md](../../docs/MOBILE-LIBRARY-PREVIEW.md).
+Verified (8 Dec 2026): `flutter analyze` clean, 66 Flutter tests passing; a debug APK built and run on the Pixel 8a
+emulator (Android 16) against the live services: search, answers, the courtroom, documents. Release signing is not
+configured yet, so a release APK installs only once signed. The 17 Nov measurements (release APK 8.2 MB for one ABI,
+frame timings) and open items are in [MOBILE-LIBRARY-PREVIEW.md](../../docs/MOBILE-LIBRARY-PREVIEW.md).
 
 Frame-timing benchmark (needs the API running and a device):
 
@@ -15,20 +16,20 @@ flutter drive --profile --driver=test_driver/perf_driver.dart `
   --target=integration_test/scroll_perf_test.dart --dart-define=API_BASE_URL=http://<WSL-IP>:8080
 ```
 
-## Start the API
+## Start the services
 
-In WSL, from the repository root:
+In WSL, from the repository root (needs the Kaggle sessions, see [SETUP.md](../../SETUP.md#what-exists-today-8-dec-2026)):
 
 ```bash
-uv sync --extra api
-uv run --extra api uvicorn nizam.api.library:create_app --factory --host 0.0.0.0 --port 8080
-hostname -I
+./nz up
+bash tools/kaggle/nq_connect.sh      # the API on :8080 with the writer and the 8B retrieval; Nomosphere on :8100
+hostname -I                          # the WSL address the app uses
 ```
 
-Use the first WSL address for Windows/Android development if localhost forwarding
-is unavailable. This binds to the development network: **do not expose it to the
-internet**. DB credentials remain server-side in `infra/.env`. The API does not
-write to the corpus, change release gates, or generate legal text.
+Without the Kaggle sessions the API still serves the library, judgments and documents; search runs on BM25 alone
+(marked) and answers say the writer is not connected. The laptop's own encoder and reranker are not used (D-338).
+This binds to the development network: **do not expose it to the internet**. DB credentials remain server-side in
+`infra/.env`.
 
 ## Android Studio
 
@@ -36,13 +37,13 @@ write to the corpus, change release gates, or generate legal text.
 2. Enable the Flutter and Dart IDE plugins if needed; use the installed Flutter
    SDK (`D:/downloads/flutter` on this machine).
 3. Run `flutter pub get` and select an emulator or connected Android device.
-4. Add `--dart-define=API_BASE_URL=http://<WSL-IP>:8080` to the Flutter run
-   configuration's **Additional run args**, then Run.
+4. Add `--dart-define=API_BASE_URL=http://<WSL-IP>:8080 --dart-define=NOMOSPHERE_BASE_URL=http://<WSL-IP>:8100`
+   to the Flutter run configuration's **Additional run args**, then Run.
 
 From this directory, the equivalent is:
 
 ```powershell
-flutter run --dart-define=API_BASE_URL=http://<WSL-IP>:8080
+flutter run --dart-define=API_BASE_URL=http://<WSL-IP>:8080 --dart-define=NOMOSPHERE_BASE_URL=http://<WSL-IP>:8100
 ```
 
 For an API running directly on Windows, the Android emulator normally uses
@@ -69,16 +70,23 @@ before distribution; release builds are intentionally unsigned, not debug-signed
 The Android URL-launcher implementation is pinned to 6.3.16 to stay on the
 installed Gradle toolchain. Upgrade it together with Flutter/Android build tools.
 
-## Implemented
+## Implemented (8 Dec 2026)
 
-- Discover, Library and Heritage; stamp-paper light/dark themes and bundled fonts.
-- Glass navigation, skeleton loading and reduced-motion-aware spring entrance.
-- Original dimensional Minar-e-Pakistan and Mazar-e-Quaid illustrations: stylised
-  **2.5D artwork**, not interactive 3D meshes or photogrammetry.
-- Real title search, jurisdiction/type filters, cursor-paged instruments, lazy
-  child-unit lists, breadcrumbs, selected-date source text and source details.
-- Reader size controls and held Urdu text; no automatic substitute translation.
-- Explicit preview, unknown-status, missing-version, offline and retired-record states.
+- **Footer:** Discover · Library · Judgments · Simulation · Documents (Heritage is reached from Discover).
+- **Discover:** Ask Nizam (the chat), the Nomosphere intro (a 720p loop played only while on screen; the poster under
+  reduced motion), the Constitution, documents, most-consulted laws, title search, jurisdictions, the craft of the day.
+- **Ask (chat):** an area filter remembered on the device; the sections found shown in seconds; the grounded answer in
+  plain prose with numbered sources; abstentions in their own words with the areas to ask again (D-336, D-337).
+- **Header search** on every tab: laws from the combined retrieval, judgments, and a written answer on request (D-334).
+- **Library and reader:** title search, jurisdiction/type filters, cursor-paged instruments, child units, breadcrumbs,
+  selected-date source text and source details; reader size; held Urdu text, no machine substitute.
+- **Judgments:** precedent search, courts, judgments with cited-by and history (D-150, D-159).
+- **Documents:** the document factory (D-320–D-322; [FEATURE_DOCUMENTATION.md](../../FEATURE_DOCUMENTATION.md)).
+- **Simulation:** the Nomosphere courtroom on the shared Qwen4 (D-323 onwards, D-333); the 3D Unity courtroom opens
+  when installed.
+- Stamp-paper light and dark themes, bundled fonts, glass navigation, skeleton loading, reduced-motion springs;
+  preview, unknown-status, missing-version, offline and retired-record states.
+- Tests: `flutter test` 66 passing, 5 skipped (8 Dec).
 
 CPEC currently means disclosed title discovery, not an invented curated collection.
 Unavailable Constitution editions remain unavailable; the UI does not bypass gates.

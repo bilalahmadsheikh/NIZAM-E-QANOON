@@ -1,5 +1,12 @@
 # Retrieval (L3) state — 21 November 2026
 
+> **Update, 8 Dec 2026.** The test-once figures below stand. Since then: the gate was refitted on the repaired
+> corpus (D-175: GPU 170 of 195 passed at .941), the 8B reads 800-character passages (D-180) and may run in 4-bit
+> (D-182: 167 at .934), the CPU reranker was distilled (D-181: CPU gate 55 at .927). L4 is built (D-190 onwards)
+> and the owner's two serving rules apply: retrieval runs only on the 8B GPU encoder and reranker, never the
+> laptop's CPU models (D-338), and a question asked for no area is answered from every area found, the province
+> veto stepping aside while the calibrated threshold stays (D-337). The held-back sources were taken up (D-113).
+
 L3 is closed for the statute book. Every stage in docs/04 that the current data can support is built, measured and
 recorded. The next decision belongs to the owner: what to do with the held-back sources (docs/DEFERRED-SOURCES.md,
 D-100). After that comes L4. Figures below are provisional in one respect: golden sets 1–10 are text-checked drafts,

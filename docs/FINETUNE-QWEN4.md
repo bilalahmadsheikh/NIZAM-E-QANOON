@@ -394,6 +394,20 @@ except one per law that would otherwise have none (125 anchors). With at most 6 
 8 question forms kept; Urdu 436 → 410 and Roman Urdu 458 → 449 (the drop falls mostly on English scenarios); hard
 1,984 → 1,922 (the per-law cap); law + judgment and summaries still counted twice; longest example 57,726 tokens.
 
+### 7h. The run (8 Dec 2026, assembly-6, D-319)
+
+**Training started on a Colab A100 80 GB** with assembly-6 (3,153 examples, 49.8 M tokens by the tokenizer, longest
+48,013): the preflight on the longest example peaked at 61.0 GiB of 79 GiB (host 49.6 GB of 167); steady speed about
+29.4 s an example (~7.5 min an optimizer step of 16); loss averaged over ten steps fell from 0.074 (steps 1–10) to 0.059
+(steps 91–100). Checkpoints went to Drive every ~30 minutes, the newest two kept, each holding the whole run so far (the
+adapter, AdamW's moments, the data position and fingerprint, the random state; verified on step-000012/016).
+
+**The first account's compute ended at step ~110 of 198** (example ~1,760). `step-000110.pt` is on that account's Drive
+(`nizam-ft/run-1/ckpt/`). To resume on another account: share the `nizam-ft` folder (Editor), add a shortcut in the new
+account's My Drive, open `tools/kaggle/colab/qwen4_train.ipynb` on an A100 and run cells 1–4 and 6; the trainer refuses to
+resume if the training data's fingerprint differs. About 12 hours of training remain; then the held-out loss and the
+comparison against the base model on the 4-bit served build decide whether the adapter ships (FINETUNE-PLAN §0.5).
+
 ## 9. A second adapter for the court simulation (proposed, D-315)
 
 The simulation (judge and advocate dialogue) is a different behaviour from the writer's: the writer answers "the law

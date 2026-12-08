@@ -1,5 +1,10 @@
 # Mobile library: implemented preview slice
 
+> **Update, 8 Dec 2026.** This page records the library slice as measured in November. The app has grown since: the
+> footer is Discover · Library · Judgments · Simulation · Documents; Discover carries the Ask Nizam chat and the
+> Nomosphere intro; a header search, grounded answers and the area filter were added (D-334, D-336, D-337). What the
+> app does now and how to run it: [apps/mobile/README.md](../apps/mobile/README.md).
+
 ## 17 November 2026 (later): section lists, popular laws, reading modes, scope bar, measured performance
 
 **A law page lists every section.** `GET /v1/law/instruments/{id}/sections?as_of=&territory=&limit=&after=`

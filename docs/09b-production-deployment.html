@@ -178,6 +178,7 @@ pre u{color:var(--rubric);text-decoration:none}
   <div class="rail"><span class="num">&sect;1</span><span class="tag">Consumption<br>model</span></div>
   <div class="body">
     <h2>What the system actually consumes</h2>
+    <div class="note blue"><h4>As built (8 Dec 2026): how the preview is served</h4><p>Production hosting is not chosen. The research preview runs the database, the API and Nomosphere&rsquo;s service on the development machine and the GPU models on Kaggle sessions (free weekly quota, two sessions per account): one for the Qwen4 writer (shared by the courtroom) and one for the 8B encoder and reranker, each behind a token-protected Cloudflare quick tunnel and a local relay (D-333, D-335, D-338; <code>tools/kaggle/nq_live.sh</code>, <code>nq_connect.sh</code>). Kaggle sessions end after at most 12 h and their URLs change; this is a demonstration set-up, not a service. Verified GPU hosting prices are in the 27 Nov note of the decision log.</p></div>
     <p class="lede">Sizing starts from work per request, not from a vendor tier. The conclusion is unintuitive and it drives every choice below: <strong>this system is bound by memory and disk, not by CPU.</strong></p>
 
     <h3><span class="mk">1.1</span>Cost of one grounded answer</h3>
