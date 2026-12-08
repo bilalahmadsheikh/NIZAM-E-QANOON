@@ -1,0 +1,100 @@
+@startuml 04b-erd-judgments
+!include style.iuml
+title Entity-Relationship Diagram 2: Judgments
+hide circle
+skinparam linetype ortho
+skinparam EntityBorderColor #333333
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityHeaderBackgroundColor #EEF3F1
+
+entity court {
+  * code : text <<PK>>
+  --
+  * name : text
+  * court_class : court_class
+  * territory : jurisdiction
+}
+
+entity judgment_document {
+  * id : bigint <<PK>>
+  --
+  * court_code : text <<FK>>
+  duplicate_of_document : bigint <<FK>>
+  supersedes_id : bigint <<FK>>
+  * extractor : text
+  * lane : text
+}
+
+entity judgment {
+  * id : uuid <<PK>>
+  * decided_on : date <<PK>>
+  --
+  * document_id : bigint <<FK>>
+  * court_code : text <<FK>>
+  case_number : text
+  disposition : text
+}
+
+entity judicial_case {
+  * case_key : text <<PK>>
+  --
+  * court_code : text <<FK>>
+  * case_number : text
+  * case_year : smallint
+}
+
+entity judgment_case {
+  * judgment_id : uuid <<PK>>
+  * decided_on : date <<PK>>
+  * case_key : text <<PK>>
+  --
+}
+
+entity judgment_paragraph {
+  * id : uuid <<PK>>
+  * decided_on : date <<PK>>
+  --
+  * judgment_id : uuid <<FK>>
+  * ordinal : integer
+  * text : text
+}
+
+entity judgment_statute_reference {
+  * id : bigint <<PK>>
+  --
+  * paragraph_id : uuid <<FK>>
+  * decided_on : date <<FK>>
+  * judgment_id : uuid <<FK>>
+  * raw : text
+  * resolution : text
+}
+
+entity judgment_chunk {
+  * id : bigint <<PK>>
+  --
+  * paragraph_id : uuid <<FK>>
+  * decided_on : date <<FK>>
+  * judgment_id : uuid <<FK>>
+  * char_start : integer
+  * char_end : integer
+}
+
+entity judgment_chunk_embedding_gpu {
+  * chunk_id : bigint <<PK>>
+  --
+  * bits : bit(4096)
+}
+
+court ||--o{ judgment_document
+court ||--o{ judgment
+judgment_document ||--o{ judgment
+judgment ||--o{ judgment_paragraph
+judgment ||--o{ judgment_statute_reference
+judgment_paragraph ||--o{ judgment_statute_reference
+judgment ||--o{ judgment_chunk
+judgment_paragraph ||--o{ judgment_chunk
+court ||--o{ judicial_case
+judicial_case ||--o{ judgment_case
+judgment ||--o{ judgment_case
+judgment_chunk ||--o{ judgment_chunk_embedding_gpu
+@enduml

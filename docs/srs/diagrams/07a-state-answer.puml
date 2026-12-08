@@ -1,0 +1,28 @@
+@startuml 07a-state-answer
+!include style.iuml
+title State Machine 1: An Answer Request
+skinparam StateBorderColor #333333
+skinparam StateBackgroundColor #FFFFFF
+hide empty description
+
+[*] --> Received : question sent
+Received --> Delivered : found in reply cache
+Received --> Unavailable : writer not connected
+Received --> Retrieving
+Retrieving --> Abstained : gate fails
+Retrieving --> Writing : gate passes
+Writing --> Checking : claims returned
+Writing --> Failed : no valid reply
+Checking --> Incomplete : a required claim fails
+Checking --> Verified : every claim passes
+Verified --> Delivered : citations rendered,\nrun recorded
+Abstained --> [*]
+Incomplete --> [*]
+Failed --> [*]
+Unavailable --> [*]
+Delivered --> [*]
+
+Unavailable : app says search still works
+Abstained : says what was searched\nand what is missing
+Incomplete : nothing the writer wrote is shown
+@enduml

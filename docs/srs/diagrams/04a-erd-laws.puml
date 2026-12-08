@@ -1,0 +1,97 @@
+@startuml 04a-erd-laws
+!include style.iuml
+title Entity-Relationship Diagram 1: Laws and Search Storage
+hide circle
+skinparam linetype ortho
+skinparam EntityBorderColor #333333
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityHeaderBackgroundColor #EEF3F1
+
+entity source_observation {
+  * id : bigint <<PK>>
+  --
+  canonical_url : text
+  fetched_at : timestamptz
+}
+
+entity document {
+  * id : bigint <<PK>>
+  --
+  supersedes_document_id : bigint <<FK>>
+  * extractor : text
+  * lane : extraction_lane
+  * is_active : boolean
+}
+
+entity instrument {
+  * id : uuid <<PK>>
+  --
+  repealed_by_id : uuid <<FK>>
+  * document_id : bigint <<FK>>
+  duplicate_of : uuid <<FK>>
+  * source_observation_id : bigint <<FK>>
+  supersedes_instrument_id : uuid <<FK>>
+  * short_title : text
+  * jurisdiction : jurisdiction
+  * kind : instrument_kind
+  year : smallint
+  * status : lifecycle_state
+}
+
+entity provision {
+  * id : uuid <<PK>>
+  --
+  * instrument_id : uuid <<FK>>
+  parent_id : uuid <<FK>>
+  * path : ltree
+  * kind : provision_kind
+  * label : text
+  heading : text
+}
+
+entity provision_version {
+  * id : uuid <<PK>>
+  --
+  * provision_id : uuid <<FK>>
+  amended_by_id : uuid <<FK>>
+  * validity : daterange
+  text_en : text
+}
+
+entity provision_reference {
+  * id : bigint <<PK>>
+  --
+  * src_version_id : uuid <<FK>>
+  * src_provision_id : uuid <<FK>>
+  * src_instrument_id : uuid <<FK>>
+  dst_unit_id : uuid <<FK>>
+  dst_instrument_id : uuid <<FK>>
+  * kind : edge_kind
+  * label : text
+}
+
+entity chunk {
+  * id : bigint <<PK>>
+  --
+  * version_id : uuid <<FK>>
+  * char_start : integer
+  * char_end : integer
+}
+
+entity chunk_embedding_gpu {
+  * chunk_id : bigint <<PK>>
+  --
+  * bits : bit(4096)
+}
+
+document ||--o{ instrument
+source_observation ||--o{ instrument
+instrument ||--o{ provision
+instrument |o--o{ provision_version
+provision ||--o{ provision_version
+provision_version ||--o{ chunk
+chunk ||--o{ chunk_embedding_gpu
+instrument |o--o{ provision_reference
+provision |o--o{ provision_reference
+provision_version ||--o{ provision_reference
+@enduml

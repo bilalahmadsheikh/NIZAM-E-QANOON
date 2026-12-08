@@ -1,0 +1,129 @@
+@startuml 03-class
+!include style.iuml
+title Class Diagram
+skinparam ClassBorderColor #333333
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #EEF3F1
+skinparam PackageBorderColor #777777
+skinparam PackageBackgroundColor #FFFFFF
+hide empty methods
+hide circle
+
+package "Legal corpus" {
+  class Instrument {
+    title
+    jurisdiction
+    kind
+    currency
+  }
+  class Provision {
+    path
+    kind
+    label
+    parent
+  }
+  class ProvisionVersion {
+    valid_from
+    valid_to
+    text
+  }
+  class Court {
+    name
+    level
+  }
+  class Judgment {
+    decided_on
+    case_number
+  }
+  class JudgmentParagraph {
+    number
+    text
+  }
+  class StatuteReference {
+    cited_text
+    resolved_at
+  }
+}
+
+package "Answering a question" {
+  class Question {
+    text
+    as_of
+    area
+    reading_mode
+  }
+  class GroundingContext {
+    passages
+    gate_score
+  }
+  class Abstention {
+    reason
+    nearest
+  }
+  class VerifiedAnswer {
+    blocks
+    disclaimer
+  }
+  class Claim {
+    text
+    source_ids
+  }
+  class GenerationRun {
+    prompt_hash
+    model
+    checks
+  }
+}
+
+package "Documents" {
+  class Template {
+    category
+    fields
+    status
+  }
+  class ChecklistStep {
+    stage
+    source
+  }
+}
+
+package "Nomosphere" {
+  class Case {
+    facts
+    issues
+  }
+  class Hearing {
+    stage
+  }
+  class Turn {
+    speaker
+    text
+  }
+}
+
+package "Accounts (planned)" {
+  class Account {
+    name
+    email
+  }
+}
+
+Instrument "1" *-- "many" Provision
+Provision "1" *-- "1..*" ProvisionVersion
+Court "1" -- "many" Judgment
+Judgment "1" *-- "many" JudgmentParagraph
+JudgmentParagraph "1" -- "many" StatuteReference
+StatuteReference "many" --> "0..1" Provision : resolved to
+
+Question ..> GroundingContext : retrieve() gives one
+Question ..> Abstention : or the other
+GroundingContext ..> VerifiedAnswer : writer + checks
+VerifiedAnswer "1" *-- "many" Claim
+Claim "many" --> "1..*" ProvisionVersion : cites
+VerifiedAnswer "1" -- "1" GenerationRun : recorded in
+
+Template "1" *-- "many" ChecklistStep
+Case "1" *-- "many" Hearing
+Hearing "1" *-- "many" Turn
+Case "many" --> "many" Provision : quotes
+@enduml

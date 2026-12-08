@@ -1,0 +1,35 @@
+@startuml 05b-seq-document
+!include style.iuml
+!include seq.iuml
+title Sequence Diagram 2: Prepare a Legal Document
+actor "User" as U
+participant "Mobile app" as APP
+participant "API server\n(document factory)" as API
+collections "Template files\n(44 approved)" as T
+participant "LibreOffice" as LO
+
+U -> APP : open Documents, pick "Affidavit"
+APP -> API : GET /v1/documents/templates/{id}
+API -> T : read form fields and rules
+API --> APP : form
+U -> APP : fill in the form
+APP -> API : POST /v1/documents/templates/{id}/preview (values)
+API -> API : validate fields
+alt a field is invalid
+  API --> APP : field errors (field names only)
+  APP --> U : show what to fix
+else all valid
+  API -> T : fill template.docx
+  API -> LO : convert to page images
+  LO --> API : images
+  API --> APP : preview pages
+end
+U -> APP : download as Word or PDF
+APP -> API : POST /v1/documents/templates/{id}/render?format=pdf
+API -> LO : convert DOCX to PDF
+LO --> API : PDF
+API --> APP : file (nothing stored or logged)
+APP -> API : GET /v1/documents/templates/{id}/checklist
+API --> APP : stamp paper, signing, witnesses,\nwhere and how to submit (with sources)
+APP --> U : saved file and checklist
+@enduml

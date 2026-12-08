@@ -1,0 +1,40 @@
+@startuml 10-deployment
+!include style.iuml
+title Deployment Diagram
+skinparam NodeBorderColor #333333
+skinparam NodeBackgroundColor #FFFFFF
+skinparam ArtifactBackgroundColor #FBF8F1
+skinparam DatabaseBackgroundColor #FBF8F1
+
+node "Android phone" as Phone {
+  artifact "Nizam-e-Qanoon app\n(Flutter APK)" as APK
+  artifact "Unity courtroom\n(optional)" as UNITY
+}
+
+node "Application server\n(testing: laptop, Windows + WSL2;\nproduction: cloud server)" as Srv {
+  node "Docker" {
+    database "PostgreSQL 17\n(pg_search, pgvector, ltree)" as PG
+  }
+  artifact "Nizam API\n(FastAPI, port 8080)" as API
+  artifact "Nomosphere service\n(port 8100)" as NOM
+  artifact "Tunnel relay" as RELAY
+}
+
+node "GPU host 1\n(testing: Kaggle 2×T4;\nproduction: cloud GPU or own hardware)" as G1 {
+  artifact "Qwen4-35B-A3B, 4-bit\n(llama.cpp server)" as QW
+}
+
+node "GPU host 2\n(testing: Kaggle 2×T4;\nproduction: cloud GPU or own hardware)" as G2 {
+  artifact "Qwen3-Embedding-8B (card 1)\nQwen3-Reranker-8B (card 2)" as RET
+}
+
+APK --> API : HTTPS / JSON
+APK --> NOM : HTTPS / JSON
+UNITY --> NOM : HTTP
+API --> PG : SQL
+NOM --> API : law text
+API --> RELAY
+NOM --> RELAY
+RELAY --> QW : HTTPS tunnel\n(OpenAI-compatible)
+RELAY --> RET : HTTPS tunnel\n(/v1/embeddings, /rerank)
+@enduml

@@ -1,0 +1,25 @@
+@startuml 07b-state-law
+!include style.iuml
+title State Machine 2: A Law in the Corpus
+skinparam StateBorderColor #333333
+skinparam StateBackgroundColor #FFFFFF
+hide empty description
+
+[*] --> Fetched : scraper downloads
+Fetched --> Extracted : text layer or OCR
+Extracted --> Segmented : provision tree built
+Segmented --> Held : an audit criterion fails
+Held --> Segmented : repaired from the page image
+Segmented --> Released : every criterion passes
+
+state Released {
+  [*] --> InForce
+  InForce : served as current law
+  InForce --> InForce : amended\n(new dated version)
+  InForce --> NotCurrent : repealed, lapsed\nor replaced
+  NotCurrent : served with a status banner;\nolder dates still answered
+}
+
+Released --> Retired : re-extracted\n(old revision kept as evidence)
+Retired --> [*]
+@enduml

@@ -1,0 +1,67 @@
+@startuml 09-component
+!include style.iuml
+title Component Diagram
+skinparam componentStyle rectangle
+skinparam ComponentBorderColor #333333
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam PackageBorderColor #777777
+skinparam PackageBackgroundColor #FFFFFF
+skinparam nodesep 18
+skinparam ranksep 55
+
+package "Mobile app (Flutter)" {
+  component "Ask Nizam\nand search" as Chat
+  component "Library\nand reader" as Lib
+  component "Judgments" as Jud
+  component "Documents" as Doc
+  component "Simulation" as Sim
+  component "Account\n(planned)" as Acc #F3EFE6
+  component "Offline pack\n(planned)" as Off #F3EFE6
+}
+
+package "API server (FastAPI)" {
+  component "Answers API\n/v1/answers" as AnsAPI
+  component "Search API\n/v1/search" as SearchAPI
+  component "Law library API\n/v1/law" as LawAPI
+  component "Precedent API\n/v1/precedent" as PrecAPI
+  component "Documents API\n/v1/documents" as DocAPI
+  component "Accounts API\n(planned)" as AccAPI #F3EFE6
+}
+
+package "Core modules" {
+  component "Retrieval\nretrieve()" as Ret
+  component "Generation\ngenerate()" as Gen
+  component "Document service" as DocSvc
+}
+
+component "Nomosphere service\n/diaries" as Nom
+
+database "PostgreSQL" as DB
+folder "Template files" as TF
+component "GPU inference\nencoder + reranker" as GPU #D7E8E1
+component "Writer\nOpenAI-compatible" as W #D7E8E1
+
+Chat --> AnsAPI
+Chat --> SearchAPI
+Lib --> LawAPI
+Off --> LawAPI
+Jud --> PrecAPI
+Doc --> DocAPI
+Acc --> AccAPI
+Sim --> Nom
+
+AnsAPI --> Ret
+AnsAPI --> Gen
+SearchAPI --> Ret
+DocAPI --> DocSvc
+Nom --> LawAPI : cited text
+
+Ret --> DB
+Ret --> GPU
+LawAPI --> DB
+PrecAPI --> DB
+AccAPI --> DB
+Gen --> W
+Nom --> W : judge, counsel
+DocSvc --> TF
+@enduml

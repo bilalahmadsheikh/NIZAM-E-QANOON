@@ -1,0 +1,36 @@
+@startuml 05a-seq-search-read
+!include style.iuml
+!include seq.iuml
+title Sequence Diagram 1: Search and Read a Law as at a Date
+actor "User" as U
+participant "Mobile app" as APP
+participant "API server" as API
+participant "GPU host\n(encoder, reranker)" as G
+database "PostgreSQL" as DB
+
+U -> APP : type a search ("bail in murder case")
+APP -> API : POST /v1/search (query, date, area)
+alt citation such as "s. 302 PPC"
+  API -> DB : resolve the citation directly
+else words or a description
+  API -> G : encode the query
+  G --> API : query vector
+  API -> DB : keyword + vector search,\nonly law in force on the date
+  DB --> API : candidate passages
+  API -> G : rerank the top 50
+  G --> API : scores
+end
+API --> APP : ranked laws and judgments
+APP --> U : results list
+U -> APP : open a law
+APP -> API : GET /v1/law/instruments/{id}/sections
+API -> DB : provision tree as at the date
+DB --> API : sections
+API --> APP : contents
+U -> APP : open a section, change the date
+APP -> API : GET /v1/law/provisions/{id}/text?as_of=date
+API -> DB : read the version in force on that date
+DB --> API : text, status, source page
+API --> APP : provision text
+APP --> U : text with status banner\nand decisions citing it
+@enduml

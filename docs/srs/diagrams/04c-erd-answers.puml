@@ -1,0 +1,63 @@
+@startuml 04c-erd-answers
+!include style.iuml
+title Entity-Relationship Diagram 3: The Answer Record (replay)
+hide circle
+skinparam linetype ortho
+skinparam EntityBorderColor #333333
+skinparam EntityBackgroundColor #FFFFFF
+skinparam EntityHeaderBackgroundColor #EEF3F1
+
+entity prompt_artifact {
+  * sha256 : character(64) <<PK>>
+  --
+  * policy_version : text
+}
+
+entity generation_run {
+  * id : uuid <<PK>>
+  --
+  * prompt_sha256 : character(64) <<FK>>
+  * question : text
+  * as_of : date
+  * retrieval : jsonb
+  model : text
+  * outcome : text
+}
+
+entity provider_completion {
+  * run_id : uuid <<PK>>
+  --
+  * model : text
+  * finish : text
+}
+
+entity answer_claim {
+  * run_id : uuid <<PK>>
+  * claim_id : text <<PK>>
+  --
+  * text : text
+}
+
+entity answer_claim_evidence {
+  * run_id : uuid <<PK>>
+  * claim_id : text <<PK>>
+  * ordinal : integer <<PK>>
+  --
+  * handle : text
+  * role : text
+}
+
+entity verification_result {
+  * run_id : uuid <<PK>>
+  * ordinal : integer <<PK>>
+  --
+  * tier : text
+  * verdict : text
+}
+
+prompt_artifact ||--o{ generation_run
+generation_run ||--o{ provider_completion
+generation_run ||--o{ answer_claim
+answer_claim ||--o{ answer_claim_evidence
+generation_run ||--o{ verification_result
+@enduml

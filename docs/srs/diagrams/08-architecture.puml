@@ -1,0 +1,32 @@
+@startuml 08-architecture
+!include style.iuml
+title High-Level Architecture: Layered Client-Server
+skinparam RectangleBorderColor #333333
+skinparam RectangleBackgroundColor #FFFFFF
+skinparam nodesep 25
+skinparam ranksep 40
+
+rectangle "**Clients (L7)**\nFlutter mobile app · Unity 3D courtroom" as L7 #F3EFE6
+rectangle "**API (L6)**\nFastAPI over HTTPS/JSON: /v1/law, /v1/search, /v1/answers,\n/v1/precedent, /v1/documents · Nomosphere service" as L6
+rectangle "**Domain services (L5)**\nprecedent context · judgment summaries ·\ndocument factory · courtroom simulation" as L5
+rectangle "**Generation (L4)**\nevidence packet · writer port · checks · citation renderer" as L4
+rectangle "**Retrieval (L3)**\nquery reading · keyword + vector search · rerank ·\ngate · assembly" as L3
+rectangle "**Storage (L2)**\nPostgreSQL 17: laws, judgments, BM25, vectors,\noperative_provision view, answer record" as L2 #FBF8F1
+rectangle "**Corpus pipeline (L1)**\nscrapers · extraction and OCR · segmentation ·\naudit · release" as L1 #F3EFE6
+rectangle "**GPU host**\nencoder · reranker · writer" as GPU #D7E8E1
+
+L7 -down-> L6 : HTTPS
+L6 -down-> L5
+L5 -down-> L4
+L4 -down-> L3
+L3 -down-> L2
+L1 -up-> L2 : the only write path\ninto released law
+L3 -right-> GPU : encode, rerank
+L4 -right-> GPU : write
+
+note right of L6
+  Each layer calls only the layer
+  below it, plus the GPU host.
+  Checked in CI (import-linter).
+end note
+@enduml

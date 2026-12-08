@@ -1,0 +1,31 @@
+@startuml 05c-seq-nomosphere
+!include style.iuml
+!include seq.iuml
+title Sequence Diagram 3: Practise a Hearing in Nomosphere
+actor "Law student\nor lawyer" as U
+participant "Mobile app" as APP
+participant "Nomosphere service" as N
+participant "API server\n(law library)" as API
+participant "GPU host\n(Qwen4-35B-A3B)" as G
+
+U -> APP : open Simulation, choose a case
+APP -> N : GET /ready
+APP -> N : POST /diaries (side: appellant)
+N --> APP : hearing opened (case facts, issues)
+loop each submission until the verdict
+  U -> APP : make a submission
+  APP -> N : POST /diaries/{id}/turns
+  N -> API : text of the cited sections
+  API --> N : statute text, word for word
+  N -> G : hearing so far + case packet + law
+  G --> N : judge's reply, opposing counsel's reply
+  N --> APP : new turns and case diary
+  APP --> U : courtroom turns
+end
+U -> APP : ask for the verdict
+APP -> N : POST /diaries/{id}/verdict
+N -> G : decide on the record
+G --> N : verdict with reasons
+N --> APP : verdict and feedback
+APP --> U : shown as practice, not a prediction
+@enduml

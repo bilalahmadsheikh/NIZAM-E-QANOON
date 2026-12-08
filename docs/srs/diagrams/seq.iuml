@@ -1,0 +1,11 @@
+skinparam ParticipantBorderColor #333333
+skinparam ParticipantBackgroundColor #FFFFFF
+skinparam ActorBorderColor #333333
+skinparam DatabaseBorderColor #333333
+skinparam DatabaseBackgroundColor #FBF8F1
+skinparam SequenceLifeLineBorderColor #999999
+skinparam SequenceGroupBorderColor #777777
+skinparam SequenceGroupHeaderFontStyle bold
+skinparam BoxPadding 8
+autonumber "<b>0."
+hide footbox
