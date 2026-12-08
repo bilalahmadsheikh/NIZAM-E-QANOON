@@ -574,7 +574,8 @@ remedy is more annotated test data, never a lower threshold.
 - **BR-1:** The system gives legal information, not legal advice. Only licensed advocates practise law.
 - **BR-2:** Released legal evidence is append-only: a correction retires the old version and adds a new one.
 - **BR-3:** Only official government and court texts are stored; reporter headnotes and editorial text are not.
-- **BR-4:** Supreme Court text is never used to train a model.
+- **BR-4:** Supreme Court judgment text taken from its website, which opts out of AI training, is never used to train a
+  model.
 - **BR-5:** Only administrators release laws and approve document templates.
 - **BR-6:** Laws whose force is not verified are presumed in force and labelled so.
 
@@ -683,10 +684,11 @@ Each finding was checked against the built system:
 
 #A Appendix E: Team Contributions
 
-Each member owned one part of the system end to end; the AI models, the fine-tuning data and the app were shared. The
-git record (28 August to 9 December 2026) holds 394 commits by Bilal Ahmad Sheikh, 10 by Muhammad Ammar and 9 by
-Muhammad Muzzammil Idrees; Wali Mohammad Khan's scrapers and collected sources entered the repository through the
-shared corpus commits. Decisions are numbered in docs/DECISION-LOG.md (D-001 to D-343).
+Each member owned one part of the system end to end, and each built that part's screens in the app; the AI models
+and the fine-tuning data were shared. All four worked from September 2026. The main repository's git record (28 August
+to 9 December 2026) holds 394 commits by Bilal Ahmad Sheikh; Muhammad Ammar and Muhammad Muzzammil Idrees built their
+parts on their own branches from September and merged them between 5 and 8 December (19 commits at the merge); Wali
+Mohammad Khan's scrapers and collected sources entered the repository through the shared corpus commits. Decisions are numbered in docs/DECISION-LOG.md (D-001 to D-343).
 
 **Wali Mohammad Khan (2023756): sources and collection**
 
@@ -716,21 +718,25 @@ shared corpus commits. Decisions are numbered in docs/DECISION-LOG.md (D-001 to 
 
 **Muhammad Muzzammil Idrees (2023481): the document factory**
 
+- Researched which legal documents matter most to citizens and advocates, why each is needed, and what each must
+  contain to be accepted officially; this chose the documents the factory covers.
 - Collected the legal document forms and wrote the 44 templates in 9 categories, each with its fields, a named
   reviewer and a checklist.
 - Built the factory end to end: the backend (/v1/documents routes, nizam.domain.documents and the data pack), the
   filling method that puts the user's facts into the template without AI writing, Word and PDF output, paper sizes,
   in-app preview and the step-by-step submission procedure with Punjab's guide data (D-320 to D-322).
-- Built the Documents tab (search, form, checklist, saved documents) and the home documents card, and wrote the
-  factory's guide (docs/FEATURE_DOCUMENTATION.md).
+- Built the Documents section of the app (search, form, checklist, saved documents) and the home documents card, and
+  wrote the factory's guide (docs/FEATURE_DOCUMENTATION.md).
 
 **Muhammad Ammar (2023375): Nomosphere, the courtroom simulation**
 
+- Transcribed the full audio of publicly available Supreme Court hearings and built from it a fine-tuning dataset
+  for the simulation, so the bench and counsel speak as real hearings do.
 - Designed the hearing: the case packet (Ahmed Khan v. The State, Criminal Appeal 247/2026, Lahore High Court), the
   roles of bench and opposing counsel, turns, adjournment and the practice verdict, kept to the packet only.
 - Built the courtroom service (/ready, diaries, turns, verdict), its quotation of statutes from the released corpus,
   the fixes for repeated bench replies and false concessions, and the run monitor (append-only log, optional HMAC).
-- Built the Unity 3D courtroom and its Android build, voice in the courtroom, the Kaggle live launcher with its tunnel
+- Built the Simulation section of the app, the Unity 3D courtroom and its Android build, voice in the courtroom, the Kaggle live launcher with its tunnel
   time limit, and the app's entry points: the 4K intro on Discover, Choose Case and the app theme (D-323 to D-332).
 
 **All members**
@@ -739,7 +745,8 @@ shared corpus commits. Decisions are numbered in docs/DECISION-LOG.md (D-001 to 
   and choices are in docs/MODEL-EVALUATIONS.md.
 - Contributed examples to the writer's fine-tuning set (3,153 examples, D-319) and ran Kaggle sessions on six
   accounts for embedding, reranking and live serving.
-- Each member built their own part of the app; the branches were merged into one app on 7 and 8 December 2026.
+- Each member built their own section of the app from September; the sections were combined into one app on 7 and 8
+  December 2026.
 
 #A Appendix F: Project Management and Work Breakdown
 
@@ -751,30 +758,30 @@ corpus had to pass the audit (59 criteria) and a change to retrieval had to be m
 ran on Kaggle (six accounts, two sessions each) and the fine-tune on Colab.
 
 **Allocation.** Each member owned the part they built from the start: Wali the sources, Bilal the database, corpus
-and answer pipeline, Muzzammil the document factory, Ammar Nomosphere. Model research, fine-tuning data, interviews and
-the app were shared.
+and answer pipeline, Muzzammil the document factory, Ammar Nomosphere, each with its section of the app, worked on in
+parallel from September. Model research and fine-tuning data were shared.
 
 **Completed work.** Dates are from the decision log and the git history.
 
 | ID | Work package | Owner (support) | Dates | Output | Decisions |
 |---|---|---|---|---|---|
-| 1 | Architecture, invariants and the specification documents (01 to 13) | Bilal (All) | 28 to 30 Aug | Seven layers, five invariants, ADR index | D-001 to D-012 |
+| 1 | Architecture, invariants and the specification documents (01 to 13) | All | 28 to 30 Aug | Seven layers, five invariants, ADR index | D-001 to D-012 |
 | 2 | Source survey and scrapers for the federal and provincial codes | Wali | Aug to Sep | Statute PDFs for five places | D-009 |
 | 3 | Extraction, segmentation, audit and release of the statute book | Bilal (Wali) | Sep to Oct | Released laws; audit criteria | D-013 to D-023 |
 | 4 | Data layer: dated provisions, operative_provision, amendments, repeals, currency | Bilal | 11 to 17 Nov | Laws served as at a date and place | D-024 to D-051 |
 | 5 | ICT, AJK and Gilgit-Baltistan sources and landing | Wali (Bilal) | 14 to 15 Nov | Three more places | D-032 to D-036 |
 | 6 | First app slices: library and reader | Bilal | 17 to 18 Nov | Library on the emulator | D-052 onwards |
-| 7 | Golden sets 1 to 10 (500 cases) | Bilal (All) | 16 to 21 Nov | Test and development splits | D-045, D-104 |
+| 7 | Golden sets 1 to 10 (500 cases) | All | 16 to 21 Nov | Test and development splits | D-045, D-104 |
 | 8 | Retrieval: BM25, two vector stores, reranker, gate, assembly | Bilal | 19 to 21 Nov | retrieve() closed for the statute book | D-097 to D-112 |
 | 9 | Judgment scrapers for twelve courts | Wali | 22 to 26 Nov | 64,273 judgments collected | D-116 to D-146 |
 | 10 | Judgments in the database: cases, paragraphs, citations, appeal chains, treatments, search | Bilal (Wali) | 22 to 28 Nov | Precedent search with the binding vote | D-116 to D-183 |
 | 11 | Generation G0 to G2: packet, contract, prompt compiler, checks, replay record | Bilal | 29 Nov | Sealed answer pipeline | D-187 to D-202 |
 | 12 | Model research and bake-offs (writers, embedders, rerankers, checkers, OCR) | All | 30 Nov to 6 Dec | Models chosen; Qwen4 the writer | D-212, D-267, D-278 |
-| 13 | Fine-tuning data and the writer's LoRA run | Bilal (All) | 1 to 8 Dec | 3,153 examples; run at step 110 of 198 | D-234, D-271, D-319 |
+| 13 | Fine-tuning data and the writer's LoRA run | All | 1 to 8 Dec | 3,153 examples; run at step 110 of 198 | D-234, D-271, D-319 |
 | 14 | Judgment summaries and the precedent gates | Bilal | 6 to 8 Dec | Verified stored summaries | D-288 to D-302 |
-| 15 | Nomosphere courtroom service and Unity app | Ammar | 5 to 8 Dec | One playable hearing on Android | D-323 to D-332 |
-| 16 | Document factory: templates, backend, Documents tab | Muzzammil | 6 to 8 Dec | 44 templates in 9 categories | D-320 to D-322 |
-| 17 | Integration and live serving: answers API, cache, area filter, Kaggle relay | Bilal (All) | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
+| 15 | Nomosphere: hearing transcripts and dataset, courtroom service, Unity app, Simulation section | Ammar | Sep to 8 Dec | One playable hearing on Android | D-323 to D-332 |
+| 16 | Document factory: which documents and why, templates, backend, Documents section | Muzzammil | Sep to 8 Dec | 44 templates in 9 categories | D-320 to D-322 |
+| 17 | Integration and live serving: answers API, cache, area filter, Kaggle relay | All | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
 | 18 | This SRS | All | 9 Dec | Version 2.0 | D-342, D-343 |
 
 **Remaining work (proposed).** Owners follow the parts each member built; the order follows the layer rule.
@@ -782,10 +789,10 @@ the app were shared.
 | ID | Task | Owner (support) | Target | Requirements | Done when |
 |---|---|---|---|---|---|
 | R1 | Annotate the golden-set review sheets and measure agreement (κ) | All | Dec 2026 | NFR quality | κ reported per stratum |
-| R2 | Resume the writer's fine-tune from step 110 and compare it with the base model | Bilal (All) | Jan 2027 | FR-ASK-4 | Tuned writer measured on the held-out set |
+| R2 | Resume the writer's fine-tune from step 110 and compare it with the base model | All | Jan 2027 | FR-ASK-4 | Tuned writer measured on the held-out set |
 | R3 | Read and release the 874 AJK and 151 Gilgit-Baltistan scans | Wali (Bilal) | Jan 2027 | TBD-9 | Every scan released or held with its reason |
 | R4 | Accounts: sign-in, saved laws, history, matters, deletion | Bilal (Muzzammil) | Feb 2027 | FR-ACC-1 to 5, TBD-1 | Deletion removes all data; the anonymous mode stores nothing |
-| R5 | Urdu answers beside the English, checked by a native reader | Bilal (All) | Feb 2027 | FR-ASK-13, TBD-6 | Paired Urdu and English questions measured |
+| R5 | Urdu answers beside the English, checked by a native reader | All | Feb 2027 | FR-ASK-13, TBD-6 | Paired Urdu and English questions measured |
 | R6 | Offline pack: signed pack, offline browse and search, build date shown | Bilal (Muzzammil) | Mar 2027 | FR-OFF-1 to 4, TBD-3 | Signature checked on the phone; offline search within budget |
 | R7 | Submission guides for Sindh, KP and Balochistan; Urdu typesetting; more templates | Muzzammil (Wali) | Mar 2027 | FR-DOC-8, TBD-4, TBD-5 | Guides from official sources; Urdu document renders correctly |
 | R8 | Spoken questions in Urdu and Roman Urdu; an Urdu interface | Ammar (Muzzammil) | Apr 2027 | TBD-7, TBD-8 | Engine chosen and tested on the phone |
