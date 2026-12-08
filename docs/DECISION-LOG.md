@@ -1172,6 +1172,24 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-340 · 2026-12-08 · Owner: the repository root holds only what tools expect there; everything else has a folder
+Area: process, repository layout (owner: "too many files in the main directory; move each to its folder, without breaking any path") · Status: done; nothing the app, the API, `nz` or the setup reads was moved
+- **Root now:** `README.md`, `SETUP.md`, `CLAUDE.md` (Claude Code reads it there), `nz`, `nz.ps1`, `pyproject.toml`, `uv.lock`, the
+  top-level folders, and the dotfiles tools need (`.git*`, `.claude`, `.mcp.json`, `.env.example`, `.importlinter`, `.venv`, the
+  pytest and import-linter caches, `.artifacts` (tracked), and `.scratch` / `.review`, the working folders
+  `tools/measure_segmenter_against_stored.py` and `tools/review_absent_sections.py` write into).
+- **Moved:** the four proposal documents → `docs/proposal/`; `FEATURE_DOCUMENTATION.md` → `docs/FEATURE_DOCUMENTATION.md`
+  (links in README.md, CLAUDE.md, apps/mobile/README.md and .env.example updated; past decision entries keep the old name
+  as written); 1,606 untracked September scratch files and folders at the root (`.S1_verify.json`, `.acqchk.sh`, `.a11/`,
+  `.amend/` …, all already git-ignored) → `.scratch/root-archive-2026/hidden-scratch/` (no tracked code reads them: the
+  tests only name `.patch_offset.py` / `.patch_drift.py` in skip messages; tools that write `.probe_*.txt` recreate them);
+  three desk zips copied into a stray `C:/Program Files/Git/mnt/...` tree by a mangled path (same size, not byte-identical
+  to `E:\nizam-data\desk-zips`, so kept) → `.scratch/root-archive-2026/stray-desk-zips/`; 14 JVM crash logs
+  (`hs_err_pid*`, `replay_pid*`) → `logs/jvm-crashes/`, `debug.log` → `logs/`, `rel_docs.json` → the archive.
+- **Removed:** four empty folders named by mistyped commands (` `, `;`, `cp`, `rr-dev`) and the root `__pycache__`.
+- **Checked after:** `./nz status`, the API's health, and the answers, documents and no-CPU-models tests pass.
+- Recorded in: this entry; CLAUDE.md (repo layout); docs/proposal/; docs/FEATURE_DOCUMENTATION.md.
+
 ### D-339 · 2026-12-08 · Owner: two Kaggle sessions, not three — one Qwen4 shared by the writer and the courtroom, one for the 8B encoder and reranker (one model per card); the docs brought up to date
 Area: serving, documentation (owner: "1 should be Qwen4 and 1 should be encoder and reranker, they should fit") · Status: in effect; supersedes D-336's separate courtroom session
 - **Sessions:** Qwen4-35B-A3B in 4-bit (~21 GB) needs both T4s of one session; it serves the grounded answers and

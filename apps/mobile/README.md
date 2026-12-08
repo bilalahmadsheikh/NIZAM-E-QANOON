@@ -81,7 +81,7 @@ installed Gradle toolchain. Upgrade it together with Flutter/Android build tools
 - **Library and reader:** title search, jurisdiction/type filters, cursor-paged instruments, child units, breadcrumbs,
   selected-date source text and source details; reader size; held Urdu text, no machine substitute.
 - **Judgments:** precedent search, courts, judgments with cited-by and history (D-150, D-159).
-- **Documents:** the document factory (D-320–D-322; [FEATURE_DOCUMENTATION.md](../../FEATURE_DOCUMENTATION.md)).
+- **Documents:** the document factory (D-320–D-322; [FEATURE_DOCUMENTATION.md](../../docs/FEATURE_DOCUMENTATION.md)).
 - **Simulation:** the Nomosphere courtroom on the shared Qwen4 (D-323 onwards, D-333); the 3D Unity courtroom opens
   when installed.
 - Stamp-paper light and dark themes, bundled fonts, glass navigation, skeleton loading, reduced-motion springs;

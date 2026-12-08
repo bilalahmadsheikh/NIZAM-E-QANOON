@@ -229,7 +229,7 @@ and `docs/DECISION-LOG.md`):
 - **Document factory** (`nizam/domain/documents/`, data in `data/documents/`): reviewed Word templates filled in a
   Jinja sandbox, Word and PDF output (LibreOffice), in-app preview, paper sizes, a checklist with a sourced
   step-by-step submission procedure, and template management (upload, approve, remove) behind an admin token.
-  Full guide: [FEATURE_DOCUMENTATION.md](FEATURE_DOCUMENTATION.md).
+  Full guide: [docs/FEATURE_DOCUMENTATION.md](docs/FEATURE_DOCUMENTATION.md).
 - **Nomosphere, the courtroom simulation** (`simulation/`, `unity/`, `ml/courtroom_corpus/`; D-323 onwards): an
   evidence-grounded virtual courtroom for practice, an educational prototype on a fictional appeal (*Ahmed Khan v.
   The State*). A FastAPI service (`simulation/service`, port 8100) is authoritative for the hearing's state, the
