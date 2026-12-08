@@ -25,7 +25,8 @@ simulation. It replaces version 1.1 of 7 December 2026, which described an earli
 
 ## Intended Audience and Reading Suggestions
 
-- **Supervisors and the evaluation panel:** sections 1 and 2, then the diagrams in Appendix B.
+- **Supervisors and the evaluation panel:** sections 1 and 2, then the diagrams in Appendix B, the requirement-to-design mapping in Appendix F and
+  the work breakdown in Appendix G.
 - **Developers:** sections 2.5, 3 and 4, and the data models in Appendix B.
 - **Testers:** sections 4 and 5. Each requirement states whether it is built.
 - **Legal reviewers:** sections 2.3, 5.2 and 5.5, which set the limits of what the system may say.
@@ -44,18 +45,21 @@ general AI tools unsafe for legal use: invented citations, out-of-date law and a
 
 ## References
 
-| Reference | Location |
+Every reference is a project document. Each is linked to a copy in the project's shared folder, which anyone with the
+link can read: [all references](https://drive.google.com/drive/folders/1nAxzJliTjH42Rc6JtY3hEAN3UnZ7QEmC).
+
+| Reference | Location in the repository |
 |---|---|
-| IEEE SRS template (as supplied by the course) | srs_template-ieee (official).doc |
-| Master architecture, docs 01-13 of the project | docs/ in the project repository |
-| Decision log, D-001 to D-343 | docs/DECISION-LOG.md |
-| Database state (generated from the live database) | docs/DATABASE-STATE.md |
-| Retrieval state and measurements | docs/RETRIEVAL-STATE-2026-11-21.md |
-| Document factory guide | docs/FEATURE_DOCUMENTATION.md |
-| Nomosphere integration | docs/NOMOSPHERE-INTEGRATION.md, simulation/README.md |
-| Diagram sources (PlantUML) and app screenshots | docs/srs/diagrams/, docs/srs/wireframes/ |
-| Models evaluated, with every result | docs/MODEL-EVALUATIONS.md |
-| Project Scope Document v1.1 and Presentation I | docs/proposal/, docs/Nizam_e_Qanoon_fyp0_final.pptx |
+| [IEEE SRS template (as supplied by the course)](https://drive.google.com/file/d/1INSLSCPWI-z8vubcbUSnOn7dmAm_fK81/view) | srs_template-ieee (official).doc |
+| [Master architecture, docs 01-13 of the project](https://drive.google.com/drive/folders/1kads4O6PhrDadm4HrbMyOkYUA0QPK48V) | docs/ |
+| [Decision log, D-001 to D-343](https://docs.google.com/document/d/1aEAuLnmfI72I7cEhfP-_dSolpirE8Zbn93Fxv0XHHGw/view) | docs/DECISION-LOG.md |
+| [Database state (generated from the live database)](https://drive.google.com/file/d/1x2QD_AdYV7xf6PCSi-fDXuXdm_ozH5DQ/view) | docs/DATABASE-STATE.md |
+| [Retrieval state and measurements](https://docs.google.com/document/d/1JszzH-pjgRx7GozKDuTd5a1dFkQvYOxn3QRoBEdj4_k/view) | docs/RETRIEVAL-STATE-2026-11-21.md |
+| [Document factory guide](https://docs.google.com/document/d/1x3OPCQVQx_IVoZo9J6YbPxlLui8au4lFovhDc2aqFr4/view) | docs/FEATURE_DOCUMENTATION.md |
+| [Nomosphere integration](https://docs.google.com/document/d/1I3GtuSPZpQkbrnTfmUBcpmSPXl2J8vwudsYR7_eD35Q/view) and [Nomosphere guide](https://docs.google.com/document/d/1RX_Ixi_yVo1rG16Gv5RuMSS4p4x4sJFiM8tcbMbVnm8/view) | docs/NOMOSPHERE-INTEGRATION.md, simulation/README.md |
+| [Diagram sources (PlantUML) and app screenshots](https://drive.google.com/file/d/1_LSmV-rXUhWumDjRVXl053BmjjmQi29d/view) | docs/srs/diagrams/, docs/srs/wireframes/, docs/srs/screens/ |
+| [Models evaluated, with every result](https://docs.google.com/document/d/1qBaaLw5rn855AMvr-Q9mud1gl0HN3VgWRKjdZdjqCM4/view) | docs/MODEL-EVALUATIONS.md |
+| [Project Scope Document, proposal and Presentation I](https://drive.google.com/drive/folders/1VxrHYglew1KNA4sMmz-lpWSh_uhLMjbz) | docs/proposal/, docs/Nizam_e_Qanoon_fyp0_final.pptx |
 
 ## Requirement Gathering
 
@@ -219,7 +223,10 @@ bottom bar with five tabs: Discover, Library, Judgments, Simulation and Document
 with the reading mode, the area and the date the law is read at. An abstention, an offline page or a degraded result is
 shown as an outcome in plain words, never as an error.
 
-The figures below are screenshots of the built app. The sign-in screen is a proposal; it is drawn but not connected.
+The figures below are screenshots of the built app, in the order a user meets them. The sign-in screen comes first; it
+is a proposal, drawn but not yet connected (TBD-1).
+
+![Sign in (proposed)](docs/srs/wireframes/12-sign-in.png)
 
 ![Discover: the home screen, with Ask Nizam](docs/srs/wireframes/01-discover.png)
 
@@ -247,9 +254,13 @@ The figures below are screenshots of the built app. The sign-in screen is a prop
 
 ![After filling: how and where to submit](docs/srs/wireframes/11-document-checklist.png)
 
-![Nomosphere, the practice courtroom](docs/srs/wireframes/13-simulation-offline.png)
+Nomosphere, the practice courtroom, opens from the Simulation tab as its own landscape app:
 
-![Sign in (proposed)](docs/srs/wireframes/12-sign-in.png)
+![Nomosphere: the case and the hearing menu](docs/srs/screens/20-nomosphere-menu.png)
+
+![Nomosphere: counsel's opening submission](docs/srs/screens/21-nomosphere-submission.png)
+
+![Nomosphere: the bench weighs the submission and questions counsel](docs/srs/screens/22-nomosphere-bench.png)
 
 ## Hardware Interfaces
 
@@ -748,7 +759,25 @@ Mohammad Khan's scrapers and collected sources entered the repository through th
 - Each member built their own section of the app from September; the sections were combined into one app on 7 and 8
   December 2026.
 
-#A Appendix F: Project Management and Work Breakdown
+#A Appendix F: Requirement-to-Design Mapping
+
+Each group of requirements is traced to the layer and component that meets it, the code that implements it, the API
+route that serves it and the figures that show its design.
+
+| Requirements | Layer and component | Code | API | Design shown in |
+|---|---|---|---|---|
+| FR-LIB-1 to 8; NFR-SAF-3, 7 | L2 storage: operative_provision (as at a date and area); L6 law library; L7 Library | nizam/storage/library_read.py, nizam/api/library.py | /v1/law/* | Architecture; class; ERD laws; sequence: search and read; state: a law |
+| FR-SRCH-1 to 5 | L3 retrieval: citation fast path, BM25, 8B vectors, fusion, reranker | nizam/retrieval/query.py, candidates.py, rerank.py | /v1/search, /v1/citations/resolve | Component; AI models; sequence: search and read |
+| FR-ASK-1 to 13; NFR-SAF-1, 2, 4, 6 | L3 gate and assembly; L4 sealed packet, writer, claim checks, renderer | nizam/retrieval/gate.py, assembly.py; nizam/generation/ | /v1/answers | Activity: how an answer is given; state: an answer; AI models |
+| FR-JDG-1 to 9 | L2 judgments and links; L3 precedent search; L5 precedent context, gates, summaries | nizam/retrieval/precedent.py, nizam/domain/precedent/ | /v1/precedent/* | ERD judgments; class; component |
+| FR-DOC-1 to 8 | L5 document factory: catalogue, validation, rendering, submission guide | nizam/domain/documents/, nizam/api/documents.py | /v1/documents/* | Sequence: prepare a document; component |
+| FR-SIM-1 to 5 | Nomosphere service (case packet, bench, verdict) and Unity courtroom | simulation/service/, unity/ | Nomosphere /ready, /turns, /verdict | Sequence: a Nomosphere hearing; deployment |
+| FR-ACC-1 to 6 | L6 identity (planned; reading needs no account, FR-ACC-6 built); L7 sign-in screen | Sign-in not built (TBD-1) | Planned | Use case; sign-in wireframe |
+| FR-OFF-1 to 4 | Signed SQLite pack (planned) | Not built (TBD-3) | Planned | Deployment |
+| FR-ADM-1 to 7 | L1 corpus pipeline: acquire, extract, OCR, segment, audit, release | nizam/corpus/, tools/, ./nz audit | None (administrator tools) | Activity: the corpus pipeline; state: a law; ERD laws |
+| NFR-PERF, NFR-SEC, quality | GPU host, answer and search cache, INV-3 answer record, layer rule | nizam/inference/, nizam/storage/generation_record.py | All | Deployment; ERD answer records; architecture |
+
+#A Appendix G: Project Management and Work Breakdown
 
 **Process.** The work followed the layer order L1 corpus, L2 storage, L3 retrieval, L4 generation, L5 services, L6
 API, L7 app, one small component at a time, finished and tested before the next began (D-012). Every design choice
@@ -756,6 +785,11 @@ and owner ruling was written in the decision log in the same change that made it
 the branches were merged into main; the database was shared as a tested teammate kit (D-087, D-262). A change to the
 corpus had to pass the audit (59 criteria) and a change to retrieval had to be measured on the golden sets. GPU work
 ran on Kaggle (six accounts, two sessions each) and the fine-tune on Colab.
+
+**Tools.** GitHub is the project management tool: the repository holds the code, the documents and this SRS; each
+member's work is a branch, merged into main when it passes its tests; every commit is dated and names its author and
+the decision it carries out, so the table below is read from the commit history. The decision log (docs/DECISION-LOG.md)
+records each task's decision, owner ruling and result. Kaggle and Colab run the GPU work.
 
 **Allocation.** Each member owned the part they built from the start: Wali the sources, Bilal the database, corpus
 and answer pipeline, Muzzammil the document factory, Ammar Nomosphere, each with its section of the app, worked on in

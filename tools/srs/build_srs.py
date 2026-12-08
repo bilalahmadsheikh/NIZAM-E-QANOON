@@ -17,6 +17,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import docx
+import docx.opc.constants
 from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -80,11 +81,38 @@ def png_size(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", head[16:24])
 
 
+LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+
+
+def plain(text: str) -> str:
+    """the text a reader sees: no ** marks, a link shown by its text"""
+    return LINK.sub(lambda m: m.group(1), re.sub(r"\*\*", "", text))
+
+
+def add_link(par, text: str, url: str, bold: bool = False) -> None:
+    """a clickable hyperlink run (blue, underlined) to an outside address"""
+    rid = par.part.relate_to(url, docx.opc.constants.RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), rid)
+    run = par.add_run(text)
+    run.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+    run.font.underline = True
+    run.bold = bold or None
+    link.append(run._r)
+    par._p.append(link)
+
+
 def add_runs(par, text: str) -> None:
-    """**bold** spans become bold runs; everything else is plain."""
+    """**bold** spans become bold runs, [text](https://...) spans become links; everything else is plain."""
     for i, part in enumerate(re.split(r"\*\*(.+?)\*\*", text)):
-        if part:
-            par.add_run(part).bold = bool(i % 2)
+        if not part:
+            continue
+        pieces = LINK.split(part)                    # plain, link text, address, plain, ...
+        for j in range(0, len(pieces), 3):
+            if pieces[j]:
+                par.add_run(pieces[j]).bold = bool(i % 2)
+            if j + 2 < len(pieces):
+                add_link(par, pieces[j + 1], pieces[j + 2], bool(i % 2))
 
 
 def add_field(par, instr: str, placeholder: str = "") -> None:
@@ -182,11 +210,11 @@ def add_table(doc, rows: list[list[str]]) -> None:
     # every column first gets room for its longest word (so "R10" or "Requirements" never breaks inside a word), then
     # the rest of the 6.5 in is shared by how much text each column holds (a description column grows, an ID does not)
     def longest(c):
-        return max(len(w) for row in rows for w in (re.sub(r"\*\*", "", row[c]).split() or [""]))
-    floor = [longest(c) * 0.072 + 0.18 for c in range(len(header))]
+        return max(len(w) for row in rows for w in (plain(row[c]).split() or [""]))
+    floor = [min(1.4, longest(c) * 0.072 + 0.18) for c in range(len(header))]   # a long path may break; a word not
     if sum(floor) > 6.5:
         floor = [f * 6.5 / sum(floor) for f in floor]
-    text = [min(60.0, sum(len(row[c]) for row in rows) / len(rows)) for c in range(len(header))]
+    text = [min(60.0, sum(len(plain(row[c])) for row in rows) / len(rows)) for c in range(len(header))]
     spare = 6.5 - sum(floor)
     width = [f + spare * x / sum(text) for f, x in zip(floor, text)]
     t.autofit = False
@@ -232,6 +260,8 @@ def add_diagram(doc, path: Path, caption: str) -> None:
     w, h = png_size(path)
     width = fit(w, h, PORTRAIT_BOX)
     landscape = fit(w, h, LANDSCAPE_BOX) >= 1.15 * width
+    if "/screens/" in path.as_posix():       # a landscape app screenshot: the full text width, on a portrait page
+        width, landscape = min(6.5, PORTRAIT_BOX[1] * w / h), False
     if landscape:
         width = fit(w, h, LANDSCAPE_BOX)
         new_section(doc, landscape=True)
