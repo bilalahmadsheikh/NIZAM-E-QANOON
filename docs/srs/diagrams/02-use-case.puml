@@ -1,0 +1,51 @@
+@startuml 02-use-case
+!include style.iuml
+title Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam ActorStyle stickman
+
+actor "App user" as U
+actor "Citizen" as C
+actor "Lawyer" as L
+actor "Judge" as J
+actor "Law student" as S
+C --|> U
+L --|> U
+J --|> U
+S --|> U
+
+actor "Administrator" as A
+actor "GPU model host" as G <<system>>
+
+rectangle "Nizam-e-Qanoon" {
+  usecase "UC-01 Search laws\nand judgments" as UC1
+  usecase "UC-02 Read a law\nas at a date" as UC2
+  usecase "UC-03 Ask a legal question\n(Ask Nizam)" as UC3
+  usecase "Choose area and\nreading mode" as UC3a
+  usecase "UC-04 Read a judgment\nand the laws it cites" as UC4
+  usecase "UC-05 Prepare a\nlegal document" as UC5
+  usecase "See how and where\nto submit it" as UC5a
+  usecase "UC-06 Practise a hearing\n(Nomosphere)" as UC6
+  usecase "UC-07 Sign in and\nmanage account\n(planned)" as UC7
+  usecase "UC-08 Read laws offline\n(planned)" as UC8
+  usecase "UC-09 Release laws\nand judgments" as UC9
+  usecase "UC-10 Review document\ntemplates" as UC10
+}
+
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+UC3 .> UC3a : <<include>>
+UC5a .> UC5 : <<extend>>
+A --> UC9
+A --> UC10
+UC1 --> G
+UC3 --> G
+UC6 --> G
+@enduml

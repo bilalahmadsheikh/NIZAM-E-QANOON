@@ -1,24 +1,30 @@
 @startuml 01-context
 !include style.iuml
-title System Context Diagram (Level-0 DFD): Nizam-e-Qanoon
+title System Context Diagram (Level-0 DFD)
+
 left to right direction
+skinparam nodesep 40
+skinparam ranksep 90
 
-rectangle "App user\n(citizen, lawyer, law student)" as U
-rectangle "Administrator\n(project team)" as A
-usecase "0\nNizam-e-Qanoon" as P
-rectangle "Official law portals\n(Pakistan Code, provincial codes,\nAJK, GB, FBR, SECP)" as LP
-rectangle "Court websites\n(12 courts)" as CW
-rectangle "GPU model host\n(Kaggle session)" as G
-rectangle "OCR service\n(Google Document AI)" as O
+rectangle "**App user**\ncitizen, lawyer,\njudge, law student" as U
+rectangle "**Administrator**\nproject team" as A
 
-U --> P : question, search query,\narea and date, document form,\ncourtroom submissions
-P --> U : answer with numbered sources\nor abstention, law text as at a date,\njudgments, filled document,\nhearing turns and feedback
-A --> P : release runs,\ntemplate review decisions
-P --> A : audit results, status
-LP --> P : statute PDFs and pages
-CW --> P : judgment PDFs and pages
-P --> G : question and passage text,\ncompiled prompt
-G --> P : vectors, rerank scores,\nstructured claims
-P --> O : scanned pages
-O --> P : page text with confidences
+usecase "**0**\n**Nizam-e-Qanoon**" as P
+
+rectangle "**Official law portals**\nPakistan Code, provincial\ncodes, AJK, GB" as LP
+rectangle "**Court websites**\n12 courts" as CW
+rectangle "**AI transcription**\nGPT, Claude" as T
+rectangle "**GPU model host**\ntesting: Kaggle 2×T4\nproduction: cloud GPU\nor own hardware" as G
+
+U --> P : questions, searches,\ndocument details,\ncourtroom arguments
+P --> U : answers with sources,\nlaws, judgments,\ndocuments, feedback
+A --> P : releases,\ntemplate reviews
+A <-- P : audit reports
+
+P <-- LP : statute PDFs
+P <-- CW : judgment PDFs
+P --> T : scanned pages
+P <-- T : page text
+P --> G : text, prompts
+P <-- G : vectors, scores,\nanswer text
 @enduml

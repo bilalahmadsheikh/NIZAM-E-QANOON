@@ -1,0 +1,42 @@
+@startuml 11-ai-models
+!include style.iuml
+title AI Models and How They Work Together
+skinparam componentStyle rectangle
+skinparam ComponentBorderColor #333333
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FBF8F1
+skinparam nodesep 50
+skinparam ranksep 35
+skinparam LegendBackgroundColor #FFFFFF
+skinparam LegendBorderColor #999999
+skinparam LegendFontSize 11
+
+component "Question\n(English, Urdu or Roman Urdu)" as Q
+component "**Query encoder**\nQwen3-Embedding-8B" as ENC #D7E8E1
+database "**PostgreSQL**\nBM25 index + 8B vectors\nover every law" as DB
+component "**Reranker**\nQwen3-Reranker-8B" as RR #D7E8E1
+component "**Gate**\ncalibrated classifier" as GATE
+component "**Writer**\nQwen4-35B-A3B" as W #D7E8E1
+component "**Checks + renderer**\nschema, rules, advice guard;\ncitations from records" as CHK
+component "Answer with\nnumbered sources" as ANS
+component "Abstention\n(says what is missing)" as ABS
+
+component "**Corpus building** (once per law)\ntext layer: PyMuPDF\nscans: Tesseract 5, Surya-2,\nQwen3-VL-8B, GPT / Claude\nvectors: Qwen3-Embedding-8B" as BUILD #F3EFE6
+
+BUILD -right-> DB : law text\nand vectors
+Q --> ENC
+ENC --> DB : question vector\n+ keywords
+DB --> RR : top 50 passages
+RR --> GATE : scores
+GATE --> W : evidence packet\n(gate passed)
+GATE -right-> ABS : gate failed
+W --> CHK : claims citing\nsource IDs only
+CHK --> ANS
+
+legend right
+  |<back:#D7E8E1>      </back>| model on the GPU host |
+  |<back:#FFFFFF>      </back>| rules on the API server |
+  |<back:#F3EFE6>      </back>| offline, before serving |
+  The courtroom (Nomosphere) uses the same Qwen4.
+endlegend
+@enduml
