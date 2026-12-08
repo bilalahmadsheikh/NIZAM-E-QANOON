@@ -1172,6 +1172,27 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-339 · 2026-12-08 · Owner: two Kaggle sessions, not three — one Qwen4 shared by the writer and the courtroom, one for the 8B encoder and reranker (one model per card); the docs brought up to date
+Area: serving, documentation (owner: "1 should be Qwen4 and 1 should be encoder and reranker, they should fit") · Status: in effect; supersedes D-336's separate courtroom session
+- **Sessions:** Qwen4-35B-A3B in 4-bit (~21 GB) needs both T4s of one session; it serves the grounded answers and
+  Nomosphere together (`nq_connect.sh` points both at relay :8899; a hearing may now wait behind an answer, the owner's
+  choice for quota). The 8B encoder and reranker, NF4, take the second session, **one model per card**: under "auto"
+  the NF4 reranker was placed on card 0 beside the encoder and a 50-passage batch ran card 0 out of memory (500 from
+  `/rerank`); `launch_gpu_retrieval.py` now pins the encoder to card 0 and the reranker to card 1 with expandable
+  segments. The separate courtroom Qwen4 (account 8) was stopped.
+- **Measured once connected (before the out-of-memory):** search on the 8B profile, `dense_generation` 2, reranker
+  Qwen3-Reranker-8B on the GPU, nothing degraded; for "can my landlord evict me" in Punjab the Punjab Rented Premises Act
+  2009 s.15 "Grounds for eviction" ranked second.
+- **Docs (owner: read every doc, remove stale information):** CLAUDE.md's 21 Nov running history replaced by "Where things
+  stand (8 Dec)" layer by layer (the history stays here); SETUP.md, README.md, apps/mobile/README.md current; an as-built
+  note (8 Dec) in every specification 01–13 and the blueprint and atlas; the historical banners of the 13 dated reports
+  refreshed (CLEAN-REBUILD-REPORT's moved to the top); update notes in CORPUS-STATE, RETRIEVAL-STATE, DEFERRED-SOURCES,
+  MODEL-EVALUATIONS, PRODUCTION-READINESS-PLAN, MOBILE-LIBRARY-PREVIEW, ANSWER-COMPOSITION, FINETUNE-QWEN4 (§7h, the
+  run), NOMOSPHERE-INTEGRATION and the courtroom backend README; SCHEMA.md 0153–0157; CORPUS-CRITERIA and infra/README
+  counts; DATABASE-STATE, the law register, the pending register and AGENT-CONTEXT regenerated (the corpus is unchanged
+  since 4 Dec); the complete specification rebuilt (verify: all checks pass).
+- Recorded in: this entry; tools/kaggle/{launch_gpu_retrieval.py,nq_connect.sh}; the documents named above.
+
 ### D-338 · 2026-12-08 · Owner: retrieval never uses the laptop's models; the 8B GPU encoder and reranker serve, from Kaggle
 Area: L3 serving (owner ruling) · Status: enforced in code; GPU retrieval session on account 8
 - **Ruling (owner, 8 Dec):** the laptop's own encoder (bge-m3 int8) and reranker (distilled mMiniLM) are not used unless
