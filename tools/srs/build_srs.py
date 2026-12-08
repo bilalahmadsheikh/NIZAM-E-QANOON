@@ -1,0 +1,371 @@
+"""Build the SRS (D-342): fill the official IEEE template from docs/srs/SRS.md, then let Word refresh the contents and
+list of figures and export a PDF.
+
+    python tools/srs/build_srs.py            # docx + pdf (Word on Windows refreshes the fields)
+    python tools/srs/build_srs.py --no-word  # docx only, fields not refreshed
+
+The template (docs/srs/template-ieee.docx) is the course's .doc saved as .docx by Word, unchanged. Its title page,
+contents and revision history are kept and filled; its body of placeholder text is replaced by SRS.md. Styles are the
+template's own: Heading 1/2 (auto-numbered), "level 4" for 4.x.y, "requirement", "bullet", "TOCEntry" for appendices.
+"""
+from __future__ import annotations
+
+import re
+import struct
+import sys
+from copy import deepcopy
+from pathlib import Path
+
+import docx
+from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Inches, Pt, RGBColor
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = ROOT / "docs/srs/SRS.md"
+TEMPLATE = ROOT / "docs/srs/template-ieee.docx"
+OUT = ROOT / "docs/srs/Nizam-e-Qanoon-SRS-v2.0.docx"
+
+TITLE = {
+    3: "Nizam-e-Qanoon",
+    4: "Version 2.0",
+    5: "Prepared by Bilal Ahmad Sheikh (2023162), Muhammad Ammar (2023375), "
+       "Muhammad Muzzammil Idrees (2023481) and Wali Mohammad Khan (2023756)",
+    6: "Faculty of Computer Science and Engineering, Ghulam Ishaq Khan Institute of Engineering Sciences and Technology. "
+       "Supervisor: Dr. Muhammad Hanif; Co-Supervisor: Mr Ahsan Shah",
+    7: "9 December 2026",
+}
+REVISIONS = [
+    ("Team", "7 Dec 2026", "First draft on the earlier plan", "1.1"),
+    ("Team", "9 Dec 2026", "Rewritten on the IEEE template from the database, code and docs; scope by the owner "
+                                "(D-342); real screenshots and generated diagrams", "2.0"),
+]
+DIAGRAM_MAX_W, DIAGRAM_MAX_H = 6.3, 8.2      # inches, inside the template's margins
+WIREFRAME_W = 1.65                           # three phone screenshots a row, two rows a page
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    with path.open("rb") as f:
+        head = f.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError(f"not a PNG: {path}")
+    return struct.unpack(">II", head[16:24])
+
+
+def add_runs(par, text: str) -> None:
+    """**bold** spans become bold runs; everything else is plain."""
+    for i, part in enumerate(re.split(r"\*\*(.+?)\*\*", text)):
+        if part:
+            par.add_run(part).bold = bool(i % 2)
+
+
+def add_field(par, instr: str, placeholder: str = "") -> None:
+    """a Word field (SEQ, TOC); Word fills it in when fields are updated"""
+    def fld(kind):
+        el = OxmlElement("w:fldChar")
+        el.set(qn("w:fldCharType"), kind)
+        r = OxmlElement("w:r")
+        r.append(el)
+        return r
+    par._p.append(fld("begin"))
+    r = OxmlElement("w:r")
+    t = OxmlElement("w:instrText")
+    t.set(qn("xml:space"), "preserve")
+    t.text = f" {instr} "
+    r.append(t)
+    par._p.append(r)
+    par._p.append(fld("separate"))
+    par.add_run(placeholder)
+    par._p.append(fld("end"))
+
+
+def add_bullet(doc, text: str, level: int = 0) -> None:
+    """a bullet in the body font: the template's "bullet" style lost its list numbering when the .doc was converted"""
+    par = doc.add_paragraph(style="Normal")
+    pf = par.paragraph_format
+    left = 0.3 + 0.3 * level
+    pf.left_indent, pf.first_line_indent, pf.space_after = Inches(left), Inches(-0.2), Pt(3)
+    par.add_run("•	" if level == 0 else "–	")
+    pf.tab_stops.add_tab_stop(Inches(left))
+    add_runs(par, text)
+
+
+def caption_style(doc):
+    try:
+        return doc.styles["Caption"]
+    except KeyError:
+        st = doc.styles.add_style("Caption", WD_STYLE_TYPE.PARAGRAPH)
+        st.base_style = doc.styles["Normal"]
+        st.font.size = Pt(9.5)
+        st.font.italic = True
+        st.font.color.rgb = RGBColor(0x33, 0x33, 0x33)
+        st.paragraph_format.space_before = Pt(3)
+        st.paragraph_format.space_after = Pt(10)
+        st.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        return st
+
+
+def add_caption(container, doc, text: str) -> None:
+    par = container.add_paragraph(style=caption_style(doc))
+    par.add_run("Figure ")
+    add_field(par, "SEQ Figure \\* ARABIC", "0")
+    par.add_run(f": {text}")
+
+
+def borders(table) -> None:
+    tbl_pr = table._tbl.tblPr
+    b = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        e = OxmlElement(f"w:{edge}")
+        e.set(qn("w:val"), "single")
+        e.set(qn("w:sz"), "4")
+        e.set(qn("w:color"), "999999")
+        b.append(e)
+    tbl_pr.append(b)
+
+
+def shade(cell, hexcolor: str) -> None:
+    sh = OxmlElement("w:shd")
+    sh.set(qn("w:val"), "clear")
+    sh.set(qn("w:color"), "auto")
+    sh.set(qn("w:fill"), hexcolor)
+    cell._tc.get_or_add_tcPr().append(sh)
+
+
+def add_table(doc, rows: list[list[str]]) -> None:
+    header, body = rows[0], rows[1:]
+    t = doc.add_table(rows=1 + len(body), cols=len(header))
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    borders(t)
+    for r, row in enumerate([header] + body):
+        if len(row) != len(header):
+            raise ValueError(f"table row has {len(row)} cells, header {len(header)}: {row}")
+        for c, text in enumerate(row):
+            cell = t.cell(r, c)
+            par = cell.paragraphs[0]
+            par.paragraph_format.space_after = Pt(2)
+            add_runs(par, text)
+            for run in par.runs:
+                run.font.size = Pt(9.5)
+                if r == 0:
+                    run.bold = True
+            if r == 0:
+                shade(cell, "E4ECE8")
+    doc.add_paragraph()
+
+
+def add_diagram(doc, path: Path, caption: str) -> None:
+    w, h = png_size(path)
+    width = min(DIAGRAM_MAX_W, DIAGRAM_MAX_H * w / h)
+    par = doc.add_paragraph()
+    par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    par.paragraph_format.keep_with_next = True
+    par.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE   # Normal is exactly 12 pt: it clips pictures
+    par.add_run().add_picture(str(path), width=Inches(width))
+    add_caption(doc, doc, caption)
+
+
+def add_wireframes(doc, shots: list[tuple[Path, str]]) -> None:
+    """phone screenshots three to a row, each with its own caption"""
+    t = doc.add_table(rows=(len(shots) + 2) // 3, cols=3)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for i, (path, caption) in enumerate(shots):
+        cell = t.cell(i // 3, i % 3)
+        par = cell.paragraphs[0]
+        par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        par.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
+        par.add_run().add_picture(str(path), width=Inches(WIREFRAME_W))
+        add_caption(cell, doc, caption)
+    for row in t.rows:                          # a row of two phones never splits across pages
+        tr_pr = row._tr.get_or_add_trPr()
+        cant = OxmlElement("w:cantSplit")
+        tr_pr.append(cant)
+    doc.add_paragraph()
+
+
+def fill_front(doc) -> None:
+    paras = doc.paragraphs
+    for i, text in TITLE.items():
+        p = paras[i]
+        for r in p.runs[1:]:
+            r._r.getparent().remove(r._r)
+        if p.runs:
+            p.runs[0].text = text
+        else:
+            p.add_run(text)
+    for sec in doc.sections:
+        for hp in sec.header.paragraphs:
+            for r in hp.runs:
+                if "<Project>" in r.text:
+                    r.text = r.text.replace("<Project>", "Nizam-e-Qanoon")
+            # the longer name passes the centre tab stop: one tab to the right-hand stop, not two
+            tabs = [r for r in hp.runs if r.text == "	"]
+            if "Nizam-e-Qanoon" in hp.text and tabs:
+                tabs[0].text = ""
+    t = doc.tables[0]
+    while len(t.rows) < 1 + len(REVISIONS):
+        t._tbl.append(deepcopy(t.rows[-1]._tr))
+    for r, row in enumerate(REVISIONS, start=1):
+        for c, text in enumerate(row):
+            cell = t.cell(r, c)
+            cell.paragraphs[0].text = text
+    # a list of figures after the contents, before the revision history
+    rev = next(p for p in paras if p.style.name == "TOCEntry" and p.text.strip() == "Revision History")
+    lof_head = rev.insert_paragraph_before("List of Figures", style="TOCEntry")
+    lof = rev.insert_paragraph_before()
+    add_field(lof, 'TOC \\h \\z \\c "Figure"', "Right-click and update field to build the list of figures.")
+    lof_after = rev.insert_paragraph_before()
+    lof_after.add_run().add_break(docx.enum.text.WD_BREAK.PAGE)
+    del lof_head
+
+
+def clear_body(doc) -> None:
+    """remove the template's placeholder body: everything after the paragraph holding the second section break"""
+    body = doc.element.body
+    marker = None
+    for p in doc.paragraphs:
+        ppr = p._p.pPr
+        if ppr is not None and ppr.find(qn("w:sectPr")) is not None:
+            marker = p._p                     # the last such paragraph ends the front matter
+    if marker is None:
+        raise RuntimeError("template changed: no section break before the body")
+    remove, seen = [], False
+    for el in body:
+        if el is marker:
+            seen = True
+            continue
+        if seen and el.tag != qn("w:sectPr"):
+            remove.append(el)
+    for el in remove:
+        body.remove(el)
+
+
+def build(src: Path = SRC) -> Path:
+    doc = docx.Document(str(TEMPLATE))
+    fill_front(doc)
+    clear_body(doc)
+    lines = re.sub(r"<!--.*?-->", "", src.read_text(encoding="utf-8"), flags=re.S).splitlines()
+    h1 = h2 = h3 = 0
+    para: list[str] = []
+    table: list[list[str]] = []
+    shots: list[tuple[Path, str]] = []
+
+    def flush():
+        nonlocal para, table, shots
+        if para:
+            par = doc.add_paragraph(style="Normal")
+            par.paragraph_format.space_after = Pt(6)
+            add_runs(par, " ".join(s.strip() for s in para))
+            para = []
+        if table:
+            add_table(doc, table)
+            table = []
+        if shots:
+            add_wireframes(doc, shots)
+            shots = []
+
+    bullet: list[str] | None = None
+    bullet_level = 0
+    for raw in lines + [""]:
+        line = raw.rstrip()
+        if bullet is not None and line.startswith("  ") and line.strip() and not line.lstrip().startswith("- "):
+            bullet.append(line.strip())       # continuation of a bullet
+            continue
+        if bullet is not None:
+            add_bullet(doc, " ".join(bullet), bullet_level)
+            bullet = None
+        m_img = re.match(r"!\[(.+)\]\((.+)\)$", line.strip())
+        if m_img:
+            path = ROOT / m_img.group(2)
+            if not path.exists():
+                raise FileNotFoundError(path)
+            if "/wireframes/" in m_img.group(2):
+                if para or table:
+                    flush()
+                shots.append((path, m_img.group(1)))
+            else:
+                flush()
+                add_diagram(doc, path, m_img.group(1))
+            continue
+        if shots and line.strip():
+            flush()
+        if not line.strip():
+            if not shots:
+                flush()
+            continue
+        if line.startswith("#A "):
+            flush()
+            doc.add_paragraph(line[3:].strip(), style="TOCEntry")
+        elif line.startswith("### "):
+            flush()
+            h3 += 1
+            doc.add_paragraph(f"{h1}.{h2}.{h3}\t{line[4:].strip()}", style="level 4")
+        elif line.startswith("## "):
+            flush()
+            h2, h3 = h2 + 1, 0
+            doc.add_paragraph(line[3:].strip(), style="Heading 2")
+        elif line.startswith("# "):
+            flush()
+            h1, h2, h3 = h1 + 1, 0, 0
+            doc.add_paragraph(line[2:].strip(), style="Heading 1")
+        elif line.startswith("REQ "):
+            flush()
+            ident, _, text = line[4:].partition(":")
+            add_runs(doc.add_paragraph(style="requirement"), f"**{ident.strip()}:**\t{text.strip()}")
+        elif line.startswith("|"):
+            if para:
+                flush()
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+                continue                      # the header rule
+            table.append(cells)
+        elif re.match(r"\d+\. ", line):
+            flush()
+            bullet_level = 0
+            bullet = [re.sub(r"^\d+\. ", "", line)]
+        elif line.lstrip().startswith("- "):
+            flush()
+            bullet_level = 1 if line.startswith("  ") else 0
+            bullet = [line.lstrip()[2:]]
+        else:
+            if table:
+                flush()
+            para.append(line)
+    flush()
+    doc.save(str(OUT))
+    return OUT
+
+
+def refresh_and_export(path: Path) -> Path:
+    """Word updates the contents, the list of figures and the figure numbers, then saves and exports a PDF"""
+    # Word's COM object through PowerShell (no pywin32 needed)
+    import subprocess
+
+    pdf = path.with_suffix(".pdf")
+    script = f"""
+$ErrorActionPreference = 'Stop'
+$w = New-Object -ComObject Word.Application
+$w.Visible = $false; $w.DisplayAlerts = 0
+try {{
+  $d = $w.Documents.Open('{path}')
+  [void]$d.Fields.Update()
+  foreach ($t in $d.TablesOfContents) {{ $t.Update() }}
+  foreach ($t in $d.TablesOfFigures) {{ $t.Update() }}
+  [void]$d.Fields.Update()
+  $d.Save()
+  $d.ExportAsFixedFormat('{pdf}', 17)
+  $d.Close($false)
+}} finally {{ $w.Quit() }}
+"""
+    subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], check=True)
+    return pdf
+
+
+if __name__ == "__main__":
+    out = build()
+    print("built", out)
+    if "--no-word" not in sys.argv:
+        print("exported", refresh_and_export(out))
