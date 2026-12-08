@@ -4,8 +4,8 @@ list of figures and export a PDF.
     python tools/srs/build_srs.py            # docx + pdf (Word on Windows refreshes the fields)
     python tools/srs/build_srs.py --no-word  # docx only, fields not refreshed
 
-The template (docs/srs/template-ieee.docx) is the course's .doc saved as .docx by Word, unchanged. Its title page,
-contents and revision history are kept and filled; its body of placeholder text is replaced by SRS.md. Styles are the
+The template (docs/srs/template-ieee.docx) is the course's .doc saved as .docx by Word, unchanged. Its title page is replaced by the v1.1 SRS's cover;
+its contents and revision history are kept and filled; its body of placeholder text is replaced by SRS.md. Styles are the
 template's own: Heading 1/2 (auto-numbered), "level 4" for 4.x.y, "requirement", "bullet", "TOCEntry" for appendices.
 """
 from __future__ import annotations
@@ -29,15 +29,28 @@ SRC = ROOT / "docs/srs/SRS.md"
 TEMPLATE = ROOT / "docs/srs/template-ieee.docx"
 OUT = ROOT / "docs/srs/Nizam-e-Qanoon-SRS-v2.0.docx"
 
-TITLE = {
-    3: "Nizam-e-Qanoon",
-    4: "Version 2.0",
-    5: "Prepared by Bilal Ahmad Sheikh (2023162), Muhammad Ammar (2023375), "
-       "Muhammad Muzzammil Idrees (2023481) and Wali Mohammad Khan (2023756)",
-    6: "Faculty of Computer Science and Engineering, Ghulam Ishaq Khan Institute of Engineering Sciences and Technology. "
-       "Supervisor: Dr. Muhammad Hanif; Co-Supervisor: Mr Ahsan Shah",
-    7: "9 December 2026",
-}
+# the cover, laid out as the v1.1 SRS's first page: (text, size in pt, bold, space after in pt); None marks the table
+COVER = [
+    ("Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI)", 13, True, 40),
+    ("Software Requirements Specification", 26, True, 6),
+    ("for", 14, False, 6),
+    ("Nizam-e-Qanoon: Source-Grounded Legal Access, Drafting and Courtroom Practice", 18, True, 24),
+    ("Version 2.0", 12, False, 36),
+    ("Prepared by", 12, True, 6),
+    None,
+    ("", 12, False, 6),
+    ("Supervisor: Dr. Muhammad Hanif", 12, False, 6),
+    ("Co-Supervisor: Mr Ahsan Shah", 12, False, 30),
+    ("Bachelor of Science in Artificial Intelligence (2023–2027)", 12, False, 6),
+    ("Faculty of Computer Science and Engineering (FCSE)", 12, False, 6),
+    ("9 December 2026", 12, False, 6),
+]
+TEAM = [
+    ("Bilal Ahmad Sheikh", "2023162"),
+    ("Muhammad Ammar", "2023375"),
+    ("Muhammad Muzzammil Idrees", "2023481"),
+    ("Wali Mohammad Khan", "2023756"),
+]
 REVISIONS = [
     ("Team", "7 Dec 2026", "First draft on the earlier plan", "1.1"),
     ("Team", "9 Dec 2026", "Rewritten on the IEEE template from the database, code and docs; scope by the owner "
@@ -195,16 +208,48 @@ def add_wireframes(doc, shots: list[tuple[Path, str]]) -> None:
     doc.add_paragraph()
 
 
-def fill_front(doc) -> None:
+def cover_line(par, text: str, size: float, bold: bool, after: float) -> None:
+    pf = par.paragraph_format
+    par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf.line_spacing_rule = WD_LINE_SPACING.SINGLE          # Normal is exactly 12 pt: it would clip the large lines
+    pf.space_before, pf.space_after = Pt(0), Pt(after)
+    pf.left_indent = pf.first_line_indent = Inches(0)
+    if text:
+        run = par.add_run(text)
+        run.font.name, run.font.size, run.bold = "Times New Roman", Pt(size), bold
+
+
+def fill_cover(doc) -> None:
+    """replace the template's title page (paragraphs before its first section break) with the v1.1 SRS's cover"""
     paras = doc.paragraphs
-    for i, text in TITLE.items():
-        p = paras[i]
-        for r in p.runs[1:]:
-            r._r.getparent().remove(r._r)
-        if p.runs:
-            p.runs[0].text = text
-        else:
-            p.add_run(text)
+    brk = next(i for i, p in enumerate(paras)
+               if p._p.pPr is not None and p._p.pPr.find(qn("w:sectPr")) is not None)
+    anchor = paras[brk]
+    for p in paras[:brk]:
+        p._p.getparent().remove(p._p)
+    for item in COVER:
+        if item is None:
+            t = doc.add_table(rows=len(TEAM), cols=2)
+            t.alignment = WD_TABLE_ALIGNMENT.CENTER
+            t.autofit = False
+            for r, (name, reg) in enumerate(TEAM):
+                for c, (text, w) in enumerate(((name, 2.4), (reg, 1.0))):
+                    cell = t.cell(r, c)
+                    cell.width = Inches(w)
+                    cover_line(cell.paragraphs[0], text, 11, False, 4)
+                    cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.LEFT
+            anchor._p.addprevious(t._tbl)
+            continue
+        cover_line(anchor.insert_paragraph_before(style="Normal"), *item)
+    # the cover's footer carried the template author's copyright line; the v1.1 cover has none
+    for fp in doc.sections[0].footer.paragraphs:
+        for r in fp.runs:
+            r.text = ""
+
+
+def fill_front(doc) -> None:
+    fill_cover(doc)
+    paras = doc.paragraphs
     for sec in doc.sections:
         for hp in sec.header.paragraphs:
             for r in hp.runs:
@@ -214,7 +259,7 @@ def fill_front(doc) -> None:
             tabs = [r for r in hp.runs if r.text == "	"]
             if "Nizam-e-Qanoon" in hp.text and tabs:
                 tabs[0].text = ""
-    t = doc.tables[0]
+    t = next(t for t in doc.tables if t.rows[0].cells[0].text.strip() == "Name")   # the revision history
     while len(t.rows) < 1 + len(REVISIONS):
         t._tbl.append(deepcopy(t.rows[-1]._tr))
     for r, row in enumerate(REVISIONS, start=1):
