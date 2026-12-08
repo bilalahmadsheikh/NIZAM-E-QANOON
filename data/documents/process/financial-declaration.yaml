@@ -1,0 +1,20 @@
+template_id: financial-declaration
+category: banking_and_finance
+profile: bank
+overrides:
+  provinces:
+    punjab:
+      stamp_rule: null
+      attestation:
+        value: null
+        source_url: null
+        last_verified: null
+      applicability:
+        stamp_paper:
+          value: depends
+          reason: Article 4 of the Stamp Act charges affidavits. A declaration that is not sworn is not
+            clearly an affidavit, so whether stamp paper is needed depends on the receiving office.
+          source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+          last_verified: '2026-12-02'
+          source_type: government
+open_questions: []

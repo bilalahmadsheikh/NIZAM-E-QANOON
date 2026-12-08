@@ -41,6 +41,10 @@ dependencies:
   # Keep the Android implementation on the project's Flutter 3.29 / Gradle 8.10 toolchain.
   # 6.3.18 introduced AGP 8.12.1; revisit together with an Android toolchain upgrade.
   url_launcher_android: 6.3.16
+  file_picker: 8.3.7
+  share_plus: 10.1.4
+  path_provider: 2.1.5
+  open_filex: 4.7.0
 
 dev_dependencies:
   flutter_test:

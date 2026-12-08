@@ -23,6 +23,14 @@ generation = [
     "pydantic>=2.13,<3",  # L4: one model is the provider's JSON Schema (2020-12) and the reply's validator (D-190)
     "httpx>=0.28,<1",     # L4: the self-hosted generator's OpenAI-compatible adapter, no vendor SDK (D-195)
 ]
+documents = [
+    "python-docx>=1.1",        # L5 document factory (D-320): read and fill Word templates
+    "docxtpl>=0.18",           # {{ placeholders }} in a .docx, rendered in a Jinja sandbox
+    "PyYAML>=6",               # process data (stamp, witnesses, attestation, office) is YAML
+    "jsonschema>=4.20",        # an uploaded template package is checked against data/documents/schema
+    "python-multipart>=0.0.9", # reads the template upload on /v1/documents/admin/templates
+    "pymupdf>=1.26",           # page images for the in-app preview (D-321)
+]
 export = [
     "onnx>=1.17,<2",      # one-off graph tools only (tools/nli_quantize.py); never needed to serve (D-196)
 ]

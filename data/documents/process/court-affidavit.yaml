@@ -1,0 +1,24 @@
+template_id: court-affidavit
+category: court_documents
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      stamp_rule: null
+      applicability:
+        stamp_paper:
+          value: not_required
+          reason: An affidavit made for the immediate purpose of being filed or used in a court, or before
+            an officer of a court, is exempt from stamp duty (Article 4 exemption (b)).
+          source_url: https://punjablaws.gov.pk/lawspdf/15.pdf
+          last_verified: '2026-12-02'
+          source_type: government
+        attestation:
+          value: required
+          reason: An affidavit used in court is sworn before an Oath Commissioner, who is appointed by
+            the High Court to attest affidavits.
+          source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+          last_verified: '2026-11-28'
+          source_type: court
+open_questions:
+- Is this affidavit also used in criminal or revenue courts, and do the same attestation rules apply?

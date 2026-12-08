@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "id": "affidavit-for-fathers-name-correction",
+  "category": "affidavits",
+  "language": "en",
+  "title": "Affidavit for Father’s Name Correction",
+  "purpose": "Correcting a wrongly recorded father's name in official records",
+  "keywords": [
+    "father name correction",
+    "wrong father name",
+    "spelling mistake",
+    "certificate",
+    "record"
+  ],
+  "source": {
+    "file": "templates_raw/affidavits/affidavit-for-fathers-name-correction-english.pdf",
+    "origin": "LegalDocs.pk (footer printed on the PDF); provided by FYP supervisor",
+    "licence": "unknown",
+    "sha256": "6e428746532f10e2870d641855933c8a169afc3e188bb3d1a76d674819e27faa"
+  },
+  "document_kind": "affidavit",
+  "needs_lawyer": false,
+  "needs_lawyer_reason": "Sworn by the person themselves; not drafted or filed by an advocate.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "deponent_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "father_name",
+      "label": "Father's name (correct)",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "age",
+      "label": "Age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "address",
+      "label": "Residential address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "correct_father_name",
+      "label": "Father's correct and complete name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "incorrect_father_name",
+      "label": "Father's name as wrongly recorded",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "incorrect_record",
+      "label": "Records where the wrong name appears",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "submit_to",
+      "label": "Authority it will be submitted before",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": false,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "approved",
+    "reviewed_by": "Muzzammil Idrees",
+    "reviewed_on": "2026-12-02",
+    "note": "Approved by the owner after review",
+    "edited": false
+  }
+}

@@ -18,16 +18,12 @@ final darkModeProvider = StateProvider<bool>((ref) => false);
 final readerSizeProvider = StateProvider<double>((ref) => 19);
 final urduContentProvider = StateProvider<bool>((ref) => false);
 final sourceActionsProvider = Provider<SourceActions>((ref) => SourceActions());
+/// The one backend address: the library and the document factory (state/documents_state.dart) both read it.
+const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
 final repositoryProvider = Provider<LibraryRepository>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  return LibraryRepository(
-    client,
-    const String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: 'http://10.0.2.2:8080',
-    ),
-  );
+  return LibraryRepository(client, apiBaseUrl);
 });
 
 typedef CatalogueQuery = ({String q, String jurisdiction, String kind});

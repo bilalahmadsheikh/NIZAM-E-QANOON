@@ -330,7 +330,7 @@ class Cursor:
 SHELF = [doc for _s, doc, _p in collections.POPULAR]   # the editorial shelf stays on top of ranked lists
 
 
-def create_app(repository=None, judgments=None, search=None):
+def create_app(repository=None, judgments=None, search=None, documents=None):
     repo = repository or LibraryRead()
     from nizam.storage.judgment_read import JudgmentRead
     jrepo = judgments or (JudgmentRead() if repository is None else None)
@@ -369,9 +369,11 @@ def create_app(repository=None, judgments=None, search=None):
 
     app = FastAPI(title='Nizam Library — research preview', version='0.1.0', lifespan=lifespan)
     # Explicit development origin. Never a wildcard public/authenticated policy.
+    # DELETE, the management token header and Content-Disposition belong to the document factory (D-320)
     app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173'],
-                       allow_methods=['GET', 'POST'], allow_headers=['If-None-Match', 'Content-Type'],
-                       expose_headers=['ETag'])
+                       allow_methods=['GET', 'POST', 'DELETE'],
+                       allow_headers=['If-None-Match', 'Content-Type', 'X-Documents-Admin-Token'],
+                       expose_headers=['ETag', 'Content-Disposition'])
 
     @app.middleware('http')
     async def representation(request: Request, call_next):
@@ -522,5 +524,17 @@ def create_app(repository=None, judgments=None, search=None):
     if jrepo is not None:                       # precedent routes (docs/PRECEDENT-MODEL.md); absent in fake-repo tests
         from nizam.api import precedent
         precedent.register(app, jrepo, resolved)
+
+    # document factory (docs/06 §9, D-320): template packs are files, so these routes need no database and are on in
+    # every mode. A test passes its own service; documents=False (or NIZAM_DOCUMENTS=off) leaves them out.
+    if documents is not False and os.environ.get('NIZAM_DOCUMENTS', 'on').lower() != 'off':
+        try:
+            from nizam.api import documents as document_routes
+        except ImportError as missing:        # the optional `documents` extra is not installed: the rest must still run
+            import logging
+            logging.getLogger('nizam.documents').warning(
+                'document routes are off: %s (install with: pip install -e ".[documents]")', missing.name)
+        else:
+            document_routes.register(app, documents or None)
 
     return app

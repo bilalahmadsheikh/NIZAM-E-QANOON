@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Process data: shared profiles and per-template mappings (data/process)",
+  "oneOf": [{"$ref": "#/$defs/profile"}, {"$ref": "#/$defs/mapping"}],
+  "$defs": {
+    "fact": {
+      "description": "A legal or procedural fact. A known value must say where it came from; unknown is null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source_url", "last_verified"],
+      "properties": {
+        "value": {},
+        "source_url": {"type": ["string", "null"], "pattern": "^https?://"},
+        "last_verified": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "source_type": {"enum": ["government", "court", "regulator", "law_firm", "news", null]},
+        "note": {"type": ["string", "null"]}
+      },
+      "if": {"properties": {"value": {"not": {"type": "null"}}}},
+      "then": {"properties": {"source_url": {"type": "string"}, "last_verified": {"type": "string"}}}
+    },
+    "applicability_fact": {
+      "description": "Whether an execution step applies. required, not_required, depends and unknown each carry a reason. A known answer (required, not_required, depends) must name its source. unknown stays null-sourced.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "reason", "source_url", "last_verified"],
+      "properties": {
+        "value": {"enum": ["required", "not_required", "depends", "unknown"]},
+        "reason": {"type": "string", "minLength": 1},
+        "source_url": {"type": ["string", "null"], "pattern": "^https?://"},
+        "last_verified": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "source_type": {"enum": ["government", "court", "regulator", "law_firm", "news", null]}
+      },
+      "if": {"properties": {"value": {"enum": ["required", "not_required", "depends"]}}},
+      "then": {"properties": {"source_url": {"type": "string"}, "last_verified": {"type": "string"}}}
+    },
+    "applicability": {
+      "description": "Per execution step. Steps left out fall back to the guess for the document kind in data/rules/kind_defaults.yaml, which is never shown as fact.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stamp_paper": {"$ref": "#/$defs/applicability_fact"},
+        "witnesses": {"$ref": "#/$defs/applicability_fact"},
+        "thumb_impression": {"$ref": "#/$defs/applicability_fact"},
+        "attestation": {"$ref": "#/$defs/applicability_fact"},
+        "registration": {"$ref": "#/$defs/applicability_fact"},
+        "filing": {"$ref": "#/$defs/applicability_fact"}
+      }
+    },
+    "province": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {"$ref": "#/$defs/applicability"},
+        "stamp_rule": {"type": ["string", "null"], "description": "id of a rule in data/rules/stamp_values.yaml"},
+        "advisory": {"$ref": "#/$defs/fact", "description": "Something to know before starting, for example that the office may not need this document."},
+        "witnesses": {"$ref": "#/$defs/fact"},
+        "thumb_impression": {"$ref": "#/$defs/fact"},
+        "attestation": {"$ref": "#/$defs/fact"},
+        "registration": {"$ref": "#/$defs/fact"},
+        "office": {"$ref": "#/$defs/fact"},
+        "attachments": {"$ref": "#/$defs/fact"},
+        "portal": {"$ref": "#/$defs/fact"},
+        "procedure": {
+          "type": "array",
+          "description": "How and where to submit, in order. A step that states an official fact carries its source; a step without one is the app's own guidance.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": {"type": "string", "minLength": 1},
+              "source_url": {"type": "string"},
+              "source_type": {"type": "string"},
+              "last_verified": {"type": "string"},
+              "note": {"type": "string"}
+            }
+          }
+        },
+        "procedure_note": {"type": "string", "description": "What could not be confirmed about the procedure."}
+      }
+    },
+    "provinces": {"type": "object", "additionalProperties": {"$ref": "#/$defs/province"}},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "title", "provinces", "open_questions"],
+      "properties": {
+        "profile": {"type": "string"},
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "provinces": {"$ref": "#/$defs/provinces"},
+        "open_questions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template_id", "category", "profile", "overrides", "open_questions"],
+      "properties": {
+        "template_id": {"type": "string"},
+        "category": {"type": "string"},
+        "profile": {"type": "string"},
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"provinces": {"$ref": "#/$defs/provinces"}}
+        },
+        "open_questions": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

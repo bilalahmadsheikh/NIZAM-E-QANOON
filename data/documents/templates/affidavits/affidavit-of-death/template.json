@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "id": "affidavit-of-death",
+  "category": "affidavits",
+  "language": "en",
+  "title": "Affidavit of Death",
+  "purpose": "Declaring particulars of a death that was not registered at the time",
+  "keywords": [
+    "death",
+    "death certificate",
+    "late death registration",
+    "deceased",
+    "union council"
+  ],
+  "source": {
+    "file": "templates_raw/affidavits/affidavit-of-death-english.pdf",
+    "origin": "LegalDocs.pk (footer printed on the PDF); provided by FYP supervisor",
+    "licence": "unknown",
+    "sha256": "728328041f48c950c562c9032284e9a9bd47bd810f9737f211dfa5eb655d993a"
+  },
+  "document_kind": "affidavit",
+  "needs_lawyer": false,
+  "needs_lawyer_reason": "Sworn by the person themselves; not drafted or filed by an advocate.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "deponent_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "father_name",
+      "label": "Your father's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "age",
+      "label": "Your age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "address",
+      "label": "Your residential address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "deceased_name",
+      "label": "Name of the deceased",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "deceased_father_name",
+      "label": "Deceased's father's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "deceased_address",
+      "label": "Deceased's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "deceased_cnic",
+      "label": "Deceased's CNIC number",
+      "type": "cnic",
+      "required": false,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "death_date",
+      "label": "Date of death",
+      "type": "date",
+      "required": true,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "death_place",
+      "label": "Place of death",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "death_district",
+      "label": "District of death",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "death_province",
+      "label": "Province of death",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "death_cause",
+      "label": "Cause of death",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "relationship",
+      "label": "Your relationship to the deceased",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      },
+      "help": "For example \"son\" or \"widow\""
+    },
+    {
+      "key": "non_registration_reason",
+      "label": "Why the death was not registered at the time",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "verify_place",
+      "label": "Verification place",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      },
+      "help": "Can be left blank and written when you swear the affidavit"
+    },
+    {
+      "key": "verify_day",
+      "label": "Verification day of month",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "verify_month",
+      "label": "Verification month",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "verify_year",
+      "label": "Verification year",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 0,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": true
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "approved",
+    "reviewed_by": "Muzzammil Idrees",
+    "reviewed_on": "2026-12-02",
+    "note": "Approved by the owner after review",
+    "edited": false
+  }
+}

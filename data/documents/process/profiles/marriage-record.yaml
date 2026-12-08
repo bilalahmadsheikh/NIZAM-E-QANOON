@@ -1,0 +1,41 @@
+profile: marriage-record
+title: Marriage records (passport, identity card or embassy use)
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    advisory:
+      value: >-
+        For a passport marital-status change, the passport directorate lists a revised identity card
+        and, for women, a marriage certificate and the husband's identity document; it does not
+        mention an affidavit. Ask the receiving office whether it needs one.
+      source_url: https://dgip.gov.pk/eServices/online-passport.php
+      source_type: government
+      last_verified: '2026-11-28'
+      note: Read from a search-result excerpt.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office: {value: null, source_url: null, last_verified: null}
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: If the purpose is a passport marital-status change, the passport office asks for a revised
+        identity card and, for women, the marriage certificate and the husband's identity document.
+      source_url: https://dgip.gov.pk/eServices/online-passport.php
+      source_type: government
+      last_verified: '2026-11-28'
+    - text: Hand the signed original to the person or office that asked for it, and keep a copy for yourself.
+    procedure_note: No official page with the Union Council's marriage-record procedure could be read
+      (the government link returned 'not found' on 8 December 2026). Ask the Union Council where the nikah
+      was registered.
+open_questions:
+  - Which offices or embassies ask for a joint marriage affidavit?
+  - Must it be attested, and must the two Nikah witnesses sign it?
+  - Which documents (Nikah Nama, marriage registration certificate, CNIC copies) are attached?

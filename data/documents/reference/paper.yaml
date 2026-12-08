@@ -1,0 +1,55 @@
+# Paper sizes, and what is known about which one a document should be printed on (D-321).
+# A size is "verified" only when an official page states it for that use. Everything else is a starting
+# choice the user can change, and the app says so. Add facts here only with an official source_url.
+sizes:
+  a4: {label: A4, width_mm: 210, height_mm: 297}
+  legal: {label: Legal, width_mm: 215.9, height_mm: 355.6}
+  foolscap: {label: Foolscap, width_mm: 215.9, height_mm: 342.9}
+
+default:
+  size: a4
+  verified: false
+  advice: >-
+    No official paper-size rule was found for this document. It is laid out on A4. If the receiving office
+    asks for another size, choose it here before downloading.
+  sources: []
+
+# A rule for a process profile wins over the stamp-paper rule below.
+profiles:
+  civil-court:
+    size: foolscap
+    verified: true
+    advice: >-
+      Applications and petitions to civil and criminal courts are to be written on water-marked plain (petition)
+      paper, which is foolscap size and sold at the treasury. The rules give no measurements; 216 x 343 mm is the
+      usual foolscap folio size, so compare it with the paper you buy.
+    sources:
+      - url: https://lhc.gov.pk/system/files/volume4_0.pdf
+        source_type: court
+        last_verified: '2026-12-08'
+        note: Lahore High Court Rules and Orders, Vol. IV, Chapter 16-A, rules 1 and 2.
+  high-court-petition:
+    size: legal
+    verified: false
+    advice: >-
+      The High Court rules read for writ petitions (Vol. V, Chapters 1-A and 4-J) do not state a paper size.
+      Legal size is preselected only as a starting point: confirm with your advocate or the filing branch.
+    sources: []
+
+# Used when stamp paper is confirmed as required and no profile rule applies.
+stamp_paper:
+  size: legal
+  verified: false
+  advice: >-
+    e-Stamp certificates are printed by the bank on a specially designed Legal size paper. Non-judicial stamp
+    paper below Rs 500 is not issued by e-Stamping; it is sold by stamp vendors, and no official page gives its
+    size. Measure the sheet you buy, choose the matching size, and set the space for its printed header.
+  sources:
+    - url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/AboutUsForeStamping
+      source_type: government
+      last_verified: '2026-12-08'
+      note: The bank counter prints e-Stamp certificates on a specially designed legal sized paper.
+    - url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/HelpFAQs
+      source_type: government
+      last_verified: '2026-12-08'
+      note: FAQ 31. Non-judicial papers below Rs 500 are obtained from stamp vendors.

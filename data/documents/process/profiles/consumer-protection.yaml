@@ -1,0 +1,76 @@
+profile: consumer-protection
+title: Consumer complaint (Punjab Consumer Protection Act 2005)
+description: >-
+  A consumer first gives the seller or service provider a written notice. If it is not answered, the
+  claim goes to a Consumer Court.
+provinces:
+  punjab:
+    applicability:
+      filing:
+        value: depends
+        reason: >-
+          The written notice goes to the manufacturer or service provider first. Only if it does not
+          reply is a claim filed in the Consumer Court (section 28).
+        source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+        source_type: government
+        last_verified: '2026-12-02'
+    advisory:
+      value: >-
+        A Consumer Court will not entertain a claim unless you first gave the manufacturer or service
+        provider written notice and can prove it was delivered and was not answered. They must reply
+        within fifteen days of receiving it. A claim must be filed within thirty days of the cause of
+        action, though the court may allow a later filing for sufficient cause.
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: >-
+        Sections 28(1) to 28(4). The copy read is the Act as printed by Punjab Laws Online in 2010
+        (with amendments marked); later amendments were not checked.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: >-
+        Send the written notice to the manufacturer or service provider. If they do not reply, file the
+        claim in the Consumer Court (a District Judge or Additional District Judge) for the area where
+        the defendant lives, carries on business or works for gain, or where the cause of action arose.
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: Sections 26, 27 and 28 of the Act.
+    attachments:
+      value:
+        - Proof that your written notice was delivered to the manufacturer or service provider
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: Section 28(3). Other attachments were not found in the Act.
+    portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: First send the manufacturer or service provider a written notice asking them to fix the defect
+        or pay damages. Keep proof that it was delivered.
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-08'
+      note: Punjab Consumer Protection Act 2005, section 28.
+    - text: 'Wait for the reply: they have fifteen days from receiving the notice.'
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-08'
+      note: Punjab Consumer Protection Act 2005, section 28.
+    - text: If there is no reply, file the claim in the Consumer Court with the proof of delivery. A claim
+        is to be filed within thirty days of the cause of action; the court may allow more time for good
+        reason, within limits.
+      source_url: https://punjablaws.gov.pk/lawspdf/477.pdf
+      source_type: government
+      last_verified: '2026-12-08'
+      note: Punjab Consumer Protection Act 2005, section 28.
+    procedure_note: The court fee and the number of copies were not read from an official source.
+open_questions:
+  - Is a court fee or stamp payable on a claim in a Consumer Court, and how much?
+  - Does the claim have to be in a prescribed form, and does it need an affidavit?
+  - Is an advocate required, or may the consumer appear in person?
+  - Which Consumer Court covers which district, and where is each one located?
+  - Has the Act been amended since the 2010 printout that was read (for example the 30-day filing limit)?
+  - Can a complaint to the Punjab Consumer Protection Authority (section 23) be made instead, and how?

@@ -1,0 +1,43 @@
+profile: property
+title: Property possession and ownership declarations
+description: >-
+  No official source was found saying which office asks for these affidavits.
+provinces:
+  punjab:
+    stamp_rule: punjab-affidavit
+    advisory:
+      value: >-
+        An affidavit does not by itself prove ownership. The Punjab Land Records Authority issues the
+        Fard (record of ownership) at Arazi Record Centres; the receiving office may ask for it.
+      source_url: https://www.punjab-zameen.gov.pk/fardInfo
+      source_type: government
+      last_verified: '2026-11-28'
+      note: >-
+        The Fard's use as proof of ownership is from a PLRA page read as a search excerpt. The first
+        sentence is general caution, not a quoted rule.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Affidavits are sworn before an Oath Commissioner, who attests them. This is the general rule;
+        the receiving office's own requirement was not found.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+    registration: {value: null, source_url: null, last_verified: null}
+    office: {value: null, source_url: null, last_verified: null}
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Get the Fard (record of ownership) from a Punjab Land Records Authority Arazi Record Centre;
+        an affidavit alone does not prove ownership.
+      source_url: https://www.punjab-zameen.gov.pk/fardInfo
+      source_type: government
+      last_verified: '2026-11-28'
+    - text: Hand the signed original to the person or office that asked for it, and keep a copy for yourself.
+    procedure_note: No official submission procedure was found for this affidavit. The office that asked
+      for it decides what must come with it.
+open_questions:
+  - Which offices ask for a possession or ownership affidavit, and in what circumstances?
+  - Must it be attested, witnessed or registered?
+  - What proof (Fard, registry, allotment letter) must be attached?

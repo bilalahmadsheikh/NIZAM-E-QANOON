@@ -1172,6 +1172,84 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-322 · 2026-12-08 · The home page shows the documents card above "Most consulted laws"
+Area: L7 client · Status: standing (owner request)
+- **Decision:** on Discover, the "Prepare a legal document" card sits directly under the Constitution card and above
+  "Most consulted laws"; before, it came after "Find a law by its title".
+- **Why:** the owner wants it seen earlier on the home page.
+- **Where:** apps/mobile/lib/presentation/discover.dart; golden discover_tall.
+### D-321 · 2026-12-08 · Documents: preview inside the app, paper sizes, and a sourced submission procedure
+Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing (owner request) · Extends D-320
+- **Preview:** `POST /v1/documents/templates/{id}/preview` returns the filled pages as images (LibreOffice, then
+  PyMuPDF), and the app shows them itself. Why: the only way to look was "Open", which hands the file to another app,
+  and a phone without a Word reader showed nothing. Values go in the body, nothing is stored or logged, and the images
+  live only in the app's memory.
+- **Paper:** `data/documents/reference/paper.yaml` holds the sizes (A4 210x297, Legal 215.9x355.6, Foolscap
+  215.9x342.9 mm) and what each process profile is suggested to print on. Word and PDF are laid out on the chosen
+  size, and the stamp-header height can be set. A size is marked **verified only when an official source states it
+  for that use**. Verified: civil-court applications on foolscap petition paper (Lahore High Court Rules and Orders
+  Vol. IV, Ch. 16-A rr.1-2). Not verified: Legal for stamp paper (the Punjab e-Stamp site says certificates are
+  printed on legal sized paper; stamp paper under Rs 500 comes from vendors and no official page gives its size),
+  Legal for High Court petitions (no size found in Vol. V), and A4 (the template's own layout) everywhere else. No
+  official header height was found, so the user measures it.
+- **Procedure:** each profile has ordered `procedure` steps, shown as the checklist step "How and where to submit,
+  step by step". Of 62 steps, 43 rest on government, court or regulator pages, 4 on unofficial guides (NADRA,
+  succession), and 15 on no source; those say so on the line. A profile with no sourced step shows as "Check with
+  the office or an advocate" (legal notice, commercial agreement).
+- **Gaps, not worked around:** the NADRA and State Bank sites refused automated access, the Banking Mohtasib site
+  answered with an error, and the High Court rules are a 2010 scanned edition read by OCR (so the Rs 500 writ court
+  fee needs checking against a current schedule). No lawyer has reviewed the procedures.
+- **Where:** nizam/api/documents.py, nizam/domain/documents/{process,rendering,pdf,service}.py, data/documents/,
+  apps/mobile (document_form, document_preview, document_checklist); tests/test_documents_api.py,
+  apps/mobile/test/documents_test.dart.
+### D-320 · 2026-12-06 · The document factory (L5) joins the repository: fill-in templates, Word/PDF, checklist, upload
+Area: L5 domain services (docs/06 §9), L6 API, L7 client · Status: standing
+- **Decision:** a separately built "Legal Document Assistant" (affidavits and other fill-in documents; 44 reviewed
+  templates) is integrated as the document factory that docs/06 §9 already names. It is a feature of its own, not a
+  rewrite of anything: the law search, judgments and answers are untouched.
+  - **Where it lives:** `nizam/domain/documents/` (catalogue, validation, rendering, process checklist, PDF, upload
+    management, one `DocumentService` facade) and `nizam/api/documents.py` (`/v1/documents/*`). The api layer calls
+    the domain layer only, so `.importlinter` still holds (7 contracts kept).
+  - **No database, no migration.** The templates are files under `data/documents/` (`templates/<category>/<id>/` with
+    `template.docx`, `template.json`, `sample.json`; `process/` profiles and per-template mappings; `reference/` stamp
+    values and kind defaults; `schema/`). A new category is a new folder, no code. Fees and stamp values stay in
+    `reference/stamp_values.yaml` only, never in a template. The folder is named `reference`, not `rules`, so the
+    repository's existing ignore pattern does not hide it.
+  - **Stateless (INV-3 does not apply, nothing is answered):** form values are rendered in memory and returned; they
+    are never stored, logged or echoed in an error. A field error names the field, never the value.
+  - **Review state:** a template is served only when `approved`. `NIZAM_DOCUMENTS_ALLOW_DRAFTS` is for local testing.
+    The owner's approval of the 44 templates is kept as it was.
+  - **Management (upload, review, remove)** is off unless `NIZAM_DOCUMENTS_ADMIN_TOKEN` is set; the token is compared
+    in constant time, held in the app's memory only and never persisted. An upload always arrives as `draft`; a
+    replacement resets to `draft`; a removal or replacement moves the old folder to `data/documents/_backups/`.
+    Uploads are refused when they hold macros, ActiveX, external relationships, oversize parts, an invalid
+    `template.json` or a sample that does not render. Nothing here needs embeddings: no search index reads these files.
+  - **Optional dependency:** the packages (python-docx, docxtpl, PyYAML, jsonschema, python-multipart) are the
+    `documents` extra. Without them the API still starts and the documents routes are simply not registered
+    (`/v1/documents/*` answers 404). PDF needs LibreOffice (`SOFFICE_PATH`); without it `format=pdf` answers 503 and
+    Word still works. Templates render in a sandboxed Jinja environment with autoescape.
+  - **API change:** `create_app(..., documents=None)` takes a service (default built from the environment; documents=False or NIZAM_DOCUMENTS=off leaves the routes out). The CORS
+    list gains DELETE, the X-Documents-Admin-Token request header and the Content-Disposition response header, and the
+    documents routes use their own error shape ({"detail": {"code", "message", "fields"}}) through handlers scoped to `/v1/documents`, so the other routes'
+    503 handler is unchanged.
+  - **App:** a fifth navigation destination, "Documents" (`/documents`), and a home card; search and categories, a
+    form built from the template's fields with the server's field messages, the applicability-aware checklist (only
+    steps that apply; "check with the office or an advocate" where unknown), a prominent advocate notice where
+    `needs_lawyer`, save/open/share of the Word or PDF file (temporary copies deleted when the user leaves the form
+    and at the next start), and a "Manage templates" screen. Plugin versions are pinned to the repository's Android
+    toolchain: file_picker 8.3.7, share_plus 10.1.4, open_filex 4.7.0, path_provider 2.1.5.
+- **Why:** the owner asked for the feature to be integrated into the existing architecture, preserving existing
+  behaviour. A file-based, stateless factory fits docs/06 §9 and docs/11 (no personal data kept) and needs no change
+  to the corpus database.
+- **Process facts:** the checklist's stamp, witness and attestation facts are Punjab only and each carries its source
+  URL and last-verified date; unknown values stay null and are listed as open questions in the template's process
+  file. The templates' source is recorded as supplied by the project supervisor and the licence as `unknown`, to be
+  settled before publication.
+- **Recorded in:** `FEATURE_DOCUMENTATION.md` (usage, API, adding and replacing documents), `.env.example`,
+  `pyproject.toml` (`documents` extra), tests/test_documents_api.py, tests/test_documents_management.py,
+  apps/mobile/test/documents_test.dart, apps/mobile/test/documents_live_test.dart,
+  tools/documents_dev_server.py (runs the real API without the database).
+
 ### D-319 · 2026-12-08 · assembly-6 is the training set: medium questions the base passed are dropped, at most 6 a law: 3,153 steps, ~27.7 A100 hours
 Area: fine-tuning data (supersedes D-318's choice of assembly-5) · Status: assembled, audited, bundled, on Drive (owner: bring the run to 28 hours safely)
 - **Measured, not estimated:** the per-law cap alone does little (cap 7 −0.3 h, cap 6 −0.9 h; the assembler's law key
@@ -1192,7 +1270,6 @@ Area: fine-tuning data (supersedes D-318's choice of assembly-5) · Status: asse
   `lawyer-assembly-5.csv` removed.
 - Recorded in: this entry; docs/FINETUNE-QWEN4.md §7g as built; docs/finetune-review/README.md; tools/finetune/assemble.py
   (step 10); tests/test_finetune_assemble.py; tools/kaggle/colab_bundle.py; /mnt/e/nizam-data/finetune/{assembly-6,colab}/.
-
 ### D-318 · 2026-12-07 · assembly-5 is the training set: 3,540 steps, ~31 A100 hours a pass; the final bundle
 Area: fine-tuning data (D-313–D-317) · Status: assembled, checked, bundled; trained without a second review (owner, D-317)
 - **Inputs:** `full1q4`, `sit1x` (statute), `p4` (law + judgment, regenerated with plain coverage, D-313: 996 replies,
@@ -1564,6 +1641,7 @@ Area: L4 contract and prompt, fine-tuning data (owner; docs/13 reading control; 
   nizam/domain/precedent/summary.py, nizam/workers/summary_jobs.py, nizam/api/precedent.py;
   tools/finetune/{assemble,rewrite_export,audience_probe}.py; docs/05 (the request contract, as built);
   openapi/library-preview.json.
+
 
 ### D-307 · 2026-12-06 · The author's second read of the training set: T1_QUALIFIER for dropped "subject to" qualifiers; assembly-3
 Area: L4 checks (T1) and fine-tuning data (D-306) · Status: built and applied (owner asked for the read and fixes, 6 Dec); assembly-3 is the training set

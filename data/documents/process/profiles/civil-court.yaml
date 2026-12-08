@@ -1,0 +1,67 @@
+profile: civil-court
+title: Documents filed in a civil court
+description: >-
+  Affidavits and applications that are filed or used in a pending civil case. The court where the
+  case is pending receives them.
+provinces:
+  punjab:
+    stamp_rule: null
+    applicability:
+      attestation:
+        value: depends
+        reason: >-
+          An affidavit used in court is sworn before an Oath Commissioner, who is appointed by the High
+          Court. Whether an application needs a supporting affidavit depends on the court and the case.
+        source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+        source_type: court
+        last_verified: '2026-11-28'
+    advisory:
+      value: >-
+        Court fees are payable on papers filed in court under the Court-fees Act 1870 (Schedule I for
+        suits by value, Schedule II for fixed fees). The amount depends on the kind of paper and the
+        value of the case.
+      source_url: https://bor.punjab.gov.pk/system/files/THE%20COURT%20FEES%20ACT%201870.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+      note: The amounts in the schedules were not read; ask the court office for the fee on your paper.
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation:
+      value: >-
+        Sign and affirm before an Oath Commissioner, who attests the affidavit. Oath Commissioners are
+        appointed by the High Court under section 139(b) of the Code of Civil Procedure.
+      source_url: https://researchcenter.lhc.gov.pk/pdf/CaseLawBulletin/VOLIV,ISSUEIV_3740.pdf
+      source_type: court
+      last_verified: '2026-11-28'
+      note: >-
+        Lahore High Court bulletin (2023 LHC 503); procedure in LHC Rules and Orders Vol. IV, Ch. 12-B
+        and Vol. V, Ch. 1, Part E for affidavits in the High Court.
+    registration: {value: null, source_url: null, last_verified: null}
+    office:
+      value: null
+      source_url: null
+      last_verified: null
+      note: Filed in the court where your case is pending. Ask that court's filing counter how to submit it.
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+    procedure:
+    - text: Write or print applications and petitions for a civil or criminal court on water-marked plain
+        (petition) paper, foolscap size. It is sold at the treasury.
+      source_url: https://lhc.gov.pk/system/files/volume4_0.pdf
+      source_type: court
+      last_verified: '2026-12-08'
+      note: Lahore High Court Rules and Orders, Vol. IV, Chapter 16-A, rules 1 and 2.
+    - text: Pay the court fee that applies under the Court-fees Act 1870. The amount depends on the kind
+        of paper and the value of the case.
+      source_url: https://bor.punjab.gov.pk/system/files/THE%20COURT%20FEES%20ACT%201870.pdf
+      source_type: government
+      last_verified: '2026-12-02'
+    - text: File it in the court hearing your case, through that court's filing branch or reader, and
+        keep a receiving copy.
+    procedure_note: How a particular court's filing branch receives papers was not found in an official
+      source. Ask the reader of the court or your advocate.
+open_questions:
+  - What is the court fee for an application, and does the amount depend on the relief asked for?
+  - Does a civil application need a supporting affidavit, and who attests it?
+  - How many copies are filed, and what does the filing counter require?
+  - Are witnesses needed on an affidavit filed in court?

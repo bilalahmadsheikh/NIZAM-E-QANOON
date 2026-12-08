@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "id": "income-affidavit",
+  "category": "affidavits",
+  "language": "en",
+  "title": "Income Affidavit",
+  "purpose": "Declaring monthly and annual income",
+  "keywords": [
+    "income",
+    "salary",
+    "earnings",
+    "scholarship",
+    "fee concession",
+    "visa",
+    "financial support"
+  ],
+  "source": {
+    "file": "templates_raw/affidavits/income-affidavit-english.pdf",
+    "origin": "LegalDocs.pk (footer printed on the PDF); provided by FYP supervisor",
+    "licence": "unknown",
+    "sha256": "df1d943379663777762f8d417de8736d3ae52d733442fa4e93de8b9fd6183809"
+  },
+  "document_kind": "affidavit",
+  "needs_lawyer": false,
+  "needs_lawyer_reason": "Sworn by the person themselves; not drafted or filed by an advocate.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "deponent_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "father_name",
+      "label": "Father's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "age",
+      "label": "Age (years)",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 120
+      }
+    },
+    {
+      "key": "cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "address",
+      "label": "Residential address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "job_title",
+      "label": "Your job or occupation",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "workplace",
+      "label": "Where you work",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "other_employment_status",
+      "label": "If self-employed or unemployed give details",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "monthly_income",
+      "label": "Monthly income in PKR",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "monthly_income_words",
+      "label": "Monthly income in words",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      },
+      "help": "For example \"sixty thousand\""
+    },
+    {
+      "key": "annual_income",
+      "label": "Annual income in PKR",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "income_sources",
+      "label": "Sources of this income",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "purpose",
+      "label": "Purpose of this affidavit",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "submit_to",
+      "label": "Authority it will be submitted before",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": false,
+      "validation": {
+        "message": "Choose a valid date."
+      }
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "approved",
+    "reviewed_by": "Muzzammil Idrees",
+    "reviewed_on": "2026-12-02",
+    "note": "Approved by the owner after review",
+    "edited": false
+  }
+}
