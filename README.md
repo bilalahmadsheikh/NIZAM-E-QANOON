@@ -47,6 +47,7 @@ Final Year Project, Faculty of Computer Science and Engineering, GIK Institute. 
 | **Citizens** | Ask a question in English, Urdu or Roman Urdu ("meri dukaan seal kar di gayi") and get what the law provides, each sentence tied to the provision it rests on, with what still needs to be known (`missing_facts`) asked back. |
 | **Lawyers and students** | Every released law in force, section by section, as at any date; citation lookup (`s.302 PPC`, `Art. 184(3)`, `PLD 2016 SC 1`); judgments of twelve courts linked to the provisions they cite; who cited a judgment, its appeal history and its treatment. |
 | **Everyone** | Fill-in legal documents (affidavits, applications, agreements) with a checklist of how and where to submit them; a library that works offline. |
+| **Students** | **Nomosphere**, a virtual courtroom: practise a hearing (examination, objections, closing, appellate rounds) before an AI bench, grounded in a fixed case record and the corpus. |
 
 What it will not do: invent a citation, answer from model memory, or answer at all when retrieval cannot find a
 provision that passes its calibrated gate. Abstaining is a first-class outcome, shown with what was searched.
@@ -61,7 +62,7 @@ provision that passes its calibrated gate. Abstaining is a first-class outcome, 
 | **L2 Storage** | Done. PostgreSQL 17 with temporal serving, BM25, two dense vector spaces, link tables. |
 | **L3 Retrieval** | Closed for the statute book (`docs/RETRIEVAL-STATE-2026-11-21.md`); precedent search, rerank and gate built. |
 | **L4 Generation** | G0–G2 built: sealed evidence packets, typed answers, database-rendered citations, checks T0/T1/T4 (T2 optional). The writer's fine-tune is **running** (Qwen4-35B-A3B LoRA, A100 80 GB, ~26 h). |
-| **L5 Services** | Precedent context and gate built; **document factory** built (templates, Word/PDF, checklist, management). |
+| **L5 Services** | Precedent context and gate built; **document factory** built (templates, Word/PDF, checklist, management); **Nomosphere** courtroom simulation (service, Unity client, app entry). |
 | **L6 API** | Library, search, citation, precedent and documents routes (FastAPI). |
 | **L7 Clients** | Flutter app: library, reader, constitution, precedent, heritage, documents. |
 
@@ -227,6 +228,15 @@ and `docs/DECISION-LOG.md`):
   Jinja sandbox, Word and PDF output (LibreOffice), in-app preview, paper sizes, a checklist with a sourced
   step-by-step submission procedure, and template management (upload, approve, remove) behind an admin token.
   Full guide: [FEATURE_DOCUMENTATION.md](FEATURE_DOCUMENTATION.md).
+- **Nomosphere, the courtroom simulation** (`simulation/`, `unity/`, `ml/courtroom_corpus/`; D-323 onwards): an
+  evidence-grounded virtual courtroom for practice, an educational prototype on a fictional appeal (*Ahmed Khan v.
+  The State*). A FastAPI service (`simulation/service`, port 8100) is authoritative for the hearing's state, the
+  record, citations and scoring; the bench and counsel speak only from a curated case packet, and statutes they cite
+  are quoted word for word from the corpus. Clients: the Unity courtroom (`unity/`, Unity 6000.0.25f1) and a Flutter
+  courtroom app (`simulation/courtroom_app`); the main app opens it from the Discover intro. An optional Kaggle GPU
+  backend serves the model for supervised demonstrations (`ml/courtroom_corpus/kaggle/live_backend/`). Guides:
+  [simulation/README.md](simulation/README.md), [unity/README.md](unity/README.md). Not legal advice; formal legal
+  review of its case packet is pending.
 - Planned (docs/06): limitation engine, court-fee and stamp-duty calculators, procedure guides.
 
 ---
@@ -252,7 +262,7 @@ The API never writes to the corpus; the application role has no write grant on c
 Flutter, `apps/mobile/` (Flutter 3.29). Seven sublayers (presentation → state → domain → data → local/remote →
 platform); a widget never imports a repository or a platform service.
 
-Screens: Discover (home), law catalogue and reader (statute text with status banners, as-at date), the Constitution,
+Screens: Discover (home, with the Nomosphere intro), law catalogue and reader (statute text with status banners, as-at date), the Constitution,
 sections, precedent and judgment views, heritage (crafts and makers' law by region), and Documents (search, form,
 checklist, preview, management).
 
@@ -373,6 +383,10 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=http://<WSL-IP>:8080     # WSL IP from: wsl hostname -I
 ```
 
+**Nomosphere** (courtroom): `cd simulation && python -m uvicorn service.app.main:app --port 8100` (dependencies in
+`simulation/service/requirements.txt`; `NQ_LLM_MODE=scripted` for a labelled offline demo), then open `unity/` in
+Unity 6000.0.25f1 or run `simulation/courtroom_app` (needs Flutter with Dart 3.8 or later).
+
 **Documents without the database** (for demos): `python tools/documents_dev_server.py` (add `--drafts` to serve drafts).
 
 **Optional services:** the GPU host for the 8B encoder and reranker (`NIZAM_GPU_ENCODER_URL`,
@@ -390,6 +404,7 @@ Never expose the development API to the internet: it binds to the local network 
 ./nz layers                                 # layer import boundaries
 ./nz audit                                  # 59 corpus and serving criteria
 cd apps/mobile && flutter analyze && flutter test
+python -m pytest -q simulation/service/tests  # Nomosphere service (its own environment: simulation/service/requirements*.txt)
 ```
 
 Retrieval, prompt or corpus changes also re-run the golden set; a regression in NDCG@10 or faithfulness blocks the
@@ -411,6 +426,9 @@ nizam/                  the Python package
   api/                  FastAPI routes
   workers/              batch jobs: linking, embedding, privacy, recorders
 apps/mobile/            the Flutter app
+simulation/             Nomosphere: courtroom service, legal case packets, evaluation, the courtroom Flutter app
+unity/                  the Unity courtroom client
+ml/courtroom_corpus/    the courtroom's Kaggle live backend and corpus tools
 infra/                  compose file, Postgres image and config, migrations 0000–0157, scripts
 data/                   scrapers and document templates (source archives are gitignored)
 tools/                  audit SQL, recorders, repair kits, fine-tuning, Kaggle/Colab runners, generators
