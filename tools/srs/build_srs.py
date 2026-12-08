@@ -46,6 +46,8 @@ COVER = [
     ("Faculty of Computer Science and Engineering (FCSE)", 12, False, 6),
     ("9 December 2026", 12, False, 6),
 ]
+SIGNATURES = [("Dr. Muhammad Hanif", "Supervisor"), ("Mr Ahsan Shah", "Co-Supervisor")]
+SIGNATURE_GAP = 140   # points above the signature lines, so they sit at the foot of the cover
 TEAM = [
     ("Bilal Ahmad Sheikh", "2023162"),
     ("Muhammad Ammar", "2023375"),
@@ -294,6 +296,21 @@ def fill_cover(doc) -> None:
             anchor._p.addprevious(t._tbl)
             continue
         cover_line(anchor.insert_paragraph_before(style="Normal"), *item)
+    # signature lines at the foot of the cover: supervisor on the left, co-supervisor on the right
+    t = doc.add_table(rows=1, cols=2)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    for c, (name, role) in enumerate(SIGNATURES):
+        cell = t.cell(0, c)
+        cell.width = Inches(3.25)
+        align = WD_ALIGN_PARAGRAPH.LEFT if c == 0 else WD_ALIGN_PARAGRAPH.RIGHT
+        for i, text in enumerate(("_" * 28, name, role)):
+            par = cell.paragraphs[0] if i == 0 else cell.add_paragraph()
+            cover_line(par, text, 11, False, 2)
+            par.alignment = align
+            if i == 0:
+                par.paragraph_format.space_before = Pt(SIGNATURE_GAP)
+    anchor._p.addprevious(t._tbl)
     # the cover's footer carried the template author's copyright line; the v1.1 cover has none
     for fp in doc.sections[0].footer.paragraphs:
         for r in fp.runs:
