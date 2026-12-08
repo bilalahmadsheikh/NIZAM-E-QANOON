@@ -165,7 +165,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     return [
       if (p.mode.degraded != null)
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Search mode: ${p.mode.degraded}', style: Theme.of(context).textTheme.bodySmall)),
+        Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(degradedNote(p.mode.degraded!), style: Theme.of(context).textTheme.bodySmall)),
       for (final h in p.results)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -239,4 +241,19 @@ class _AskCard extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// The server's degraded-mode code ("lexical_only+unreranked") said in plain words (docs/08: degraded is an outcome,
+/// stated, never styled as an error).
+String degradedNote(String code) {
+  final parts = code.split('+');
+  final words = parts.contains('lexical_only');
+  final unranked = parts.contains('unreranked');
+  if (words && unranked) {
+    return 'Searched by words only, in plain order: the meaning search and re-ranking are not available right now, '
+        'so passages worded differently may be missed.';
+  }
+  if (words) return 'Searched by words only: the meaning search is not available right now, so passages worded differently may be missed.';
+  if (unranked) return 'Shown without re-ranking: the re-ranker is not available right now, so the order is rougher than usual.';
+  return 'Some search steps are not available right now; results may be less complete than usual.';
 }

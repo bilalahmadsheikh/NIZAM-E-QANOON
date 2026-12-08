@@ -104,7 +104,13 @@ class _NomosphereState extends ConsumerState<NomosphereScreen> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                // a model that is not ready is an outcome, not an error: neutral ink, never the red kept for law
+                // that no longer exists (docs/12)
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.hourglass_empty, size: 18, color: Theme.of(context).colorScheme.secondary),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.secondary))),
+                ]),
               ),
             if (_busy) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
             if (!closed) ...[

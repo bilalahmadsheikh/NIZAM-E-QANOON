@@ -431,7 +431,7 @@ class _Neighbours extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${n.position} of ${n.total} in this law',
+        Text("Entry ${n.position} of ${n.total} in this law's contents",
             style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.secondary)),
         const SizedBox(height: 8),
         Row(
