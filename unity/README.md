@@ -9,12 +9,12 @@ Set `NQ_UNITY_MODE=appellate` to use the earlier five-round appellate demonstrat
 1. Start the existing backend in a separate PowerShell window:
 
    ```powershell
-   cd D:\fyp\simulation
+   cd <repository>\simulation
    $env:NQ_LLM_MODE = 'scripted' # visibly labelled local demo; live is the default
    python -m uvicorn service.app.main:app --host 127.0.0.1 --port 8100
    ```
 
-2. Install/open Unity **6000.0.25f1** and open `D:\fyp\unity`.
+2. Install/open Unity **6000.0.25f1** and open this repository's `unity` folder.
 3. Open `Assets/Scenes/CourtroomPrototype.unity` and press Play. The bootstrap creates primitive courtroom furniture plus judge, defence lawyer, prosecutor, witness, and accused placeholders; default mode starts a session through `POST /sessions` and submits only server-approved actions to `POST /sessions/{id}/actions`.
 
 For a desktop build or a non-default host, set `NQ_UNITY_BACKEND_URL`, for example `http://192.168.1.20:8100`. Set `NQ_UNITY_USER_SIDE` to `appellant` or `state` to choose the existing backend path. Development defaults are in `Assets/Resources/BackendConfig.json`; do not put production URLs or secrets in the project.
@@ -45,7 +45,7 @@ The HUD shows the available server-approved actions, dialogue history, score fee
 
 Empty `Assets/Art/*` and `Assets/Prefabs/*` folders reserve replaceable character, environment, prop, animation, and prefab locations for Blender assets.
 
-The validated Blender 5.1 asset pipeline and exact rebuild command are documented in [BlenderProject/PIPELINE.md](../BlenderProject/PIPELINE.md).
+The validated Blender 5.1 asset pipeline and exact rebuild command were documented in `BlenderProject/PIPELINE.md`, which is not in this repository (8 Dec 2026): the generated FBXs are committed under `Assets/Art`, but the Blender project and its scripts must be obtained from the Nomosphere author to rebuild them.
 
 ## Step 6 voice adapter
 
@@ -55,7 +55,7 @@ The checked-in configuration targets only `http://127.0.0.1:8100/voice` and cont
 
 ## Step 5 cast and environment
 
-`BlenderProject/Scripts/create_courtroom_cast.py` generates original stylized FBXs for Defence Lawyer, Prosecutor, Witness, Accused, Court Clerk, Police Officer, and the courtroom/prop set. The primary four runtime roles now load from `Resources/Prefabs/Characters`; court clerk and police prefabs are staged for future events. The named anchors include clerk, accused-standing, and evidence-presentation locations.
+`BlenderProject/Scripts/create_courtroom_cast.py` (not in this repository; see above) generated original stylized FBXs for Defence Lawyer, Prosecutor, Witness, Accused, Court Clerk, Police Officer, and the courtroom/prop set. The primary four runtime roles now load from `Resources/Prefabs/Characters`; court clerk and police prefabs are staged for future events. The named anchors include clerk, accused-standing, and evidence-presentation locations.
 
 `EvidencePresentationController` only makes the evidence prop visible after an `EvidencePresented` event; it does not evaluate admissibility. `CourtroomEventFixtures.DemoSequence()` is the full development walkthrough: opening, both counsel, witness, objection/ruling, evidence, response, verdict, and adjournment. Asset budgets and the measured headless baseline are in [PERFORMANCE.md](PERFORMANCE.md).
 

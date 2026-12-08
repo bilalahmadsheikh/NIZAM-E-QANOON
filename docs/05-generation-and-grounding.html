@@ -36,6 +36,7 @@
    <tr><td class="id">INV-5</td><td>The answer repeats jurisdiction, forum, <code>asOf</code>, knowledge/corpus revision and coverage limits; none may be rewritten by the model.</td></tr>
   </tbody></table></div>
   <h3><span class="mk">1.1</span>Release bars</h3>
+  <div class="note blue"><h4>As built (8 Dec 2026): latency in the preview</h4><p>The research preview misses the latency and cost bars by design of its hosting, not of the pipeline: a grounded answer takes about 75&ndash;130&nbsp;s end to end (retrieval on the 8B models ~20&nbsp;s; the writer reading a full packet and writing on two Kaggle T4s the rest), measured 8 Dec on Punjab and Sindh questions. The bars stand for production hosting, which is not chosen (09b).</p></div>
   <p>Claim/span support <strong>&ge;0.97</strong>; citation resolution <strong>1.00</strong>; material-claim support recall <strong>1.00</strong>; no wrong-date, wrong-jurisdiction or invented-source event in the critical set; advice-register violations <strong>0</strong>; persisted answers byte-replayable <strong>100%</strong>; end-to-end p50/p95 below <strong>1.5/4 seconds</strong>; average cost <strong>&le;$0.005</strong>.</p>
   <div class="note"><p><strong>What “replay” means.</strong> Hosted generation is stochastic and provider aliases drift. Exact replay means returning and inspecting the stored provider response and verified artifact with all pinned inputs—not asking a model to regenerate identical bytes. Anonymous mode intentionally retains none of those bodies; QA-12 privacy overrides durable replay for that session.</p></div>
  </div>
@@ -260,6 +261,7 @@ E3 -&gt; { legalUnitId, sourceVersionId, allowedOffsets, contextDigest }
    </svg><figcaption><b>Correctness expires by dependency, not by clock.</b> A source amendment, treatment/authority change, coverage correction or policy/verifier release invalidates only artifacts that depend on it. TTL may control storage; it never establishes legal currency.</figcaption>
   </figure>
   <h3><span class="mk">9.1</span>Three different caches</h3>
+  <div class="note blue"><h4>As built (8 Dec 2026): the preview's reply cache is narrower than this section</h4><p><code>/v1/answers</code> keeps an in-memory reply cache (D-336) keyed by the exact question, date, place, language, reading level and writer model, for 6&nbsp;h, answers and abstentions only. It does <b>not</b> key on the evidence fingerprint or the pipeline versions this section requires, so a corpus release or a pipeline change within those hours could serve a reply built before it; restarting the API clears it. Before production it must take the context digest and pipeline versions into its key, or be replaced by the verified-artifact cache of &sect;9.2.</p></div>
   <ul>
    <li><strong>Provider prefix cache:</strong> a billing/latency optimization for static policy, schema and examples; no correctness semantics.</li>
    <li><strong>Exact verified-artifact cache:</strong> reuse only when query intent/scope, exact dates, evidence/context fingerprint, conflict/coverage findings, language/register and every pipeline version match.</li>
@@ -285,6 +287,7 @@ E3 -&gt; { legalUnitId, sourceVersionId, allowedOffsets, contextDigest }
   </tbody></table></div>
   <p>Conceptually this forms a W3C PROV-style graph: evidence/prompt/answer are entities; retrieve/generate/verify/render are activities; providers/models/curators are agents; each artifact is explicitly derived from its inputs. MVP keeps relational tables rather than introducing RDF.</p>
   <h3><span class="mk">10.1</span>Anonymous mode</h3>
+  <div class="note blue"><h4>As built (8 Dec 2026): every preview answer is recorded</h4><p>There is no identity in L6 yet, so every <code>/v1/answers</code> request is recorded as a non-anonymous run (INV-3: the question, packet, reply and verdicts, append-only, row-level security forced). The anonymous mode this section describes (nothing durable) needs L6's session model; until then the preview must not be offered to the public.</p></div>
   <p>No user ID, query, prompt/provider body, answer body, cache insertion, analytics content or durable generation row. Keep only ephemeral in-memory state and content-free operational counters, then destroy them. OpenTelemetry spans never contain query/evidence/answer text; GenAI semantic conventions are still evolving, so the project pins its own stable, content-free attributes.</p>
   <h3><span class="mk">10.2</span>Report and incident loop</h3>
   <p>A report carries <code>answerId</code>/<code>requestId</code> into a review queue with the exact artifact, claim/evidence graph and verifier trace. A reviewer can invalidate an artifact immediately, classify root cause—corpus, retrieval, authority, generation, verification or UI—and create a regression fixture. User feedback never directly updates prompts, labels or the live answer tier.</p>
@@ -389,6 +392,7 @@ E3 -&gt; { legalUnitId, sourceVersionId, allowedOffsets, contextDigest }
    <li><b><code>generate()</code></b> runs the full pipeline, recorded and replayable through every tier.</li>
   </ul>
   <p>G2's exit gate (oracle-context faithfulness, Urdu parity, zero register violations) waits for the chosen model and the lawyer-labelled set.</p>
+  <div class="note blue"><h4>As built (8 Dec 2026): G2 served</h4><p>The chosen model is Qwen4-35B-A3B (D-278), served through the OpenAI-compatible adapter from a Kaggle session (D-333); <code>POST /v1/answers</code> runs G0&ndash;G2 end to end (D-334); T2 is off unless <code>NIZAM_T2=on</code> (D-201). The exit gate still waits for the lawyer-labelled oracle set. Observed failure: the base writer sometimes puts paraphrased words in a quotation (T0 <code>SUPPORT_INVALID</code>: the reply is refused whole), the class the fine-tune (D-319) targets.</p></div>
   <h3><span class="mk">13.1</span>Definition of done</h3>
   <ul>
    <li>No code path generates after L3 abstention or for exact-citation lookup.</li>

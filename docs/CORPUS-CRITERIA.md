@@ -214,7 +214,12 @@ compute: A1 and A2 need an independent extractor, and A6 is enforced by an
 where their answer comes from. A table that silently omits what it cannot check
 is the failure mode this whole document exists to prevent.
 
-## What the corpus currently says
+## What the corpus said on 17 Nov 2026
+
+> **On 4 Dec 2026** (`docs/DATABASE-STATE.md`, regenerated): 10,887 source observations and 66 declared acquisition
+> exceptions; 10,681 active documents, 139,229 released pages, 278,322,665 released characters; 10,809 laws and
+> 1,200,068 provisions released, 0 held; currency 8,715 current, 1,422 not current, 672 historical; 64,273
+> judgments. All 59 criteria pass (3 Dec). The table below is the 17 Nov measurement.
 
 Measured 17 Nov 2026 over 10,188 active documents and 270,129,040 extracted
 characters. The release views remain the only application-safe boundary, and

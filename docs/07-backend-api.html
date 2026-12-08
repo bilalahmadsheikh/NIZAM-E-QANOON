@@ -89,6 +89,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;2</span><span class="tag">Context<br>&amp; snapshots</span></div>
  <div class="body">
   <h2>Resolve ambiguity once; pin legal state for the whole request</h2>
+  <div class="note blue"><h4>As built (8 Dec 2026): what admission does today</h4><p>The preview has no <code>RequestContext</code> object. Each route takes <code>as_of</code> (defaulting to the current date), an optional territory and the language from its body; every read sets <code>nzq.as_of</code> and goes through <code>operative_provision</code> (INV-5). There is no actor, entitlement, corpus-version pin or request deadline yet: the corpus does not change while the API runs (a release restarts it), and the writer call has its own deadline. With no area chosen, <code>/v1/answers</code> searches every area and labels each source with its place (D-337).</p></div>
   <p class="lede">A long model call must not hold a database transaction open, yet a legal answer cannot combine one corpus release with another. Admission therefore takes a short read transaction, resolves scope and pins immutable identifiers; every downstream read supplies those identifiers explicitly.</p>
   <pre><b>RequestContext</b> {
   requestId: UUIDv7; traceId: TraceId; apiVersion: "v1";
@@ -113,7 +114,7 @@ This is not the authenticated, immutable-release production API specified below.
    </tbody>
   </table></div>
   <p>Connections set actor context with transaction-scoped <code>SET LOCAL</code> before any RLS-protected query and clear automatically at commit. A pooled connection must never retain user scope. Corpus reads use the restricted application role; corpus publication remains physically unavailable to L6.</p>
-  <div class="note"><p><strong>Database contract as built.</strong> The application role receives legal rows through <code>v_release_instrument</code>, <code>v_release_provision</code> and <code>v_release_provision_version</code>, never active base tables. The release identifier must pin verifier, adjudication, identity, contents-completeness, expression-manifest and boundary state. On 17 November 2026 this boundary contains 10,339 instruments and 1,172,566 provisions, and nothing active is held. Point-in-time and territorial reads go through <code>operative_provision</code>, which requires <code>nzq.as_of</code> (docs/03 &sect;2A), so the API sets it from the request&rsquo;s <code>as_of</code> on every transaction. Quarantined evidence remains accessible only to the curation role. One source observation may expose several expressions, so API identity includes the materialised instrument UUID and never assumes one PDF equals one law.</p></div>
+  <div class="note"><p><strong>Database contract as built.</strong> The application role receives legal rows through <code>v_release_instrument</code>, <code>v_release_provision</code> and <code>v_release_provision_version</code>, never active base tables. The release identifier must pin verifier, adjudication, identity, contents-completeness, expression-manifest and boundary state. On 17 November 2026 this boundary contained 10,339 instruments and 1,172,566 provisions; on 4 December 2026 it contains 10,809 laws and 1,200,068 provisions (docs/DATABASE-STATE.md), and nothing active is held. Point-in-time and territorial reads go through <code>operative_provision</code>, which requires <code>nzq.as_of</code> (docs/03 &sect;2A), so the API sets it from the request&rsquo;s <code>as_of</code> on every transaction. Quarantined evidence remains accessible only to the curation role. One source observation may expose several expressions, so API identity includes the materialised instrument UUID and never assumes one PDF equals one law.</p></div>
  </div>
 </section>
 
@@ -213,6 +214,7 @@ This is not the authenticated, immutable-release production API specified below.
    </svg><figcaption><b>The release barrier is the backend&rsquo;s central safety property.</b> For authenticated requests, the verified artifact, dependency set, provider response and audit graph commit before any legal block is visible. Anonymous requests pass the same verification barrier but use an in-memory event buffer that is destroyed after delivery.</figcaption>
   </figure>
   <h3><span class="mk">6.1</span>Two-step streaming contract</h3>
+  <div class="note blue"><h4>As built (8 Dec 2026): one synchronous call, no stream</h4><p><code>POST /v1/answers</code> is one blocking request that returns the finished, checked answer (or the abstention, or <code>503 WRITER_UNAVAILABLE</code>) in the body; there is no <code>202</code>, no event resource and no SSE (D-334). The release barrier still holds: nothing from the writer reaches the client before T0, T1 and T4 pass and the run is recorded. The two-step streaming contract here stays the target for production, where a 75&ndash;130&nbsp;s preview answer would need progress events.</p></div>
   <p><code>POST /v1/answers</code> validates, idempotently creates the operation and returns <code>202</code> with its resource and event URL. <code>GET /v1/answers/{id}/events</code> serves <code>text/event-stream</code>. This corrects the conceptual one-request sequence in Document 01 so standard EventSource reconnection and authorization can be implemented cleanly.</p>
   <pre><b>event:</b> answer.status
 <b>id:</b> 3
@@ -305,6 +307,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;9</span><span class="tag">Audit<br>&amp; challenge</span></div>
  <div class="body">
   <h2>A replay is a proof graph, not another model call</h2>
+  <div class="note blue"><h4>As built (8 Dec 2026): the generation record</h4><p>Migrations 0151&ndash;0152 hold the INV-3 record for every <code>/v1/answers</code> run: query, scope, retrieved ids with scores, gate decision, packet digest, prompt hash, model version, the raw reply and every check's verdict, append-only with row-level security forced. Challenge, withdrawal and the hash chain over a released event journal are not built; there is no event journal because there is no stream (&sect;6.1).</p></div>
   <p class="lede">Hosted models are stochastic and aliases drift. Exact replay means presenting the stored provider response and verified artifact with the same pinned inputs, transformations and decisions&mdash;never asking a model to reproduce the text.</p>
   <figure><span class="fignum">Figure 3 &mdash; Answer evidence and replay graph</span>
    <svg class="dg" viewBox="0 0 940 390" role="img" aria-labelledby="f3t f3d"><title id="f3t">Answer audit evidence graph</title><desc id="f3d">An answer audit links request interpretation, retrieval trace, grounding context, prompt artifact, provider response, verification graph and released artifact. Each node is content addressed and references exact corpus, model and rule versions. A report snapshots the graph into a restricted review case.</desc>
@@ -370,6 +373,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;11</span><span class="tag">Jobs<br>&amp; effects</span></div>
  <div class="body">
   <h2>Durable work is state; a background callback is not</h2>
+  <div class="note blue"><h4>As built (8 Dec 2026): the job table</h4><p>Migration 0153 creates <code>job</code> exactly as listed here, with one kind, <code>judgment_summary</code>, and row-level security forced (deny by default until identity adds policies). <code>outbox_event</code> and <code>idempotency_record</code> are not built. Document renders run inline in the request and store nothing (D-320).</p></div>
   <p class="lede">Judgment summaries, document renders, pack builds, exports, notifications and large review jobs enter a PostgreSQL-backed queue in the same transaction as the command. FastAPI in-process background tasks are reserved for dispensable, content-free cleanup.</p>
   <pre><b>job</b>(id, kind, actor_id, scope_json, input_digest, payload_ciphertext,
     status, priority, attempts, max_attempts, available_at, lease_owner,
@@ -455,6 +459,7 @@ This is not the authenticated, immutable-release production API specified below.
   <h3><span class="mk">13.1</span>Idempotency</h3>
   <p>The key is bound to actor scope, route, API major and canonical request digest. Same key and digest returns the stored status/body; same key with another digest returns 409. In-flight duplicates wait briefly or receive 409 with the operation URL. Records expire after 24 hours for authenticated commands; anonymous keys live only in the ephemeral session.</p>
   <h3><span class="mk">13.2</span>Caching</h3>
+  <div class="note blue"><h4>As built (8 Dec 2026): the preview's cache key is narrower</h4><p>Search (1&nbsp;h) and answers (6&nbsp;h) keep a process-local LRU (D-336) keyed by the normalised input, <code>as_of</code>, place, language, reading level and writer model. It lacks the corpus, pipeline and taxonomy versions this section requires; a release restarts the API, which clears it, but a pipeline change made without a restart could serve an older reply. Before production the key must take those versions (docs/05 &sect;9.1). Only answers and abstentions are cached, never a failure.</p></div>
   <ul>
    <li>Exact legal cache keys include normalized input, explicit and inferred scope separately, exact <code>as_of</code>, corpus/rule/taxonomy versions, pipeline/model hashes, language, reading level, entitlements and degradation mode.</li>
    <li>No shared cache for private query text, matters, drafts, user sync or review cases. Public immutable law may use CDN <code>public, immutable</code>; authenticated data uses <code>private, no-store</code> unless explicitly safe.</li>
@@ -494,6 +499,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;15</span><span class="tag">SLOs<br>&amp; degradation</span></div>
  <div class="body">
   <h2>Observe decisions without observing confidential text</h2>
+  <div class="note blue"><h4>As built (8 Dec 2026): the preview misses the answer objective</h4><p>A grounded answer takes about 75&ndash;130&nbsp;s (8B retrieval and the Qwen4 writer on Kaggle T4s, reached through a tunnel relay, D-335); a cached answer returns at once. There is no OpenTelemetry export: the API and the writer log to <code>logs/</code>. These objectives stand for production hosting, which is not chosen.</p></div>
   <p class="lede">Each request propagates W3C <code>traceparent</code>, uses the client request id as a searchable business correlation key and emits bounded OpenTelemetry spans. Queries, evidence, prompts, answers, party names, phone numbers and artifact URLs are forbidden attributes.</p>
   <div class="scroll"><table>
    <thead><tr><th>Indicator</th><th>Objective / gate</th><th>Action</th></tr></thead>
@@ -509,6 +515,7 @@ This is not the authenticated, immutable-release production API specified below.
    </tbody>
   </table></div>
   <h3><span class="mk">15.1</span>Degradation contract</h3>
+  <div class="note blue"><h4>As built (8 Dec 2026): what degrades today</h4><p>The laptop's CPU encoder and reranker are never used unless the owner asks (<code>NIZAM_CPU_MODELS=off</code>, D-338): if the GPU retrieval session fails, search runs lexical-only or unreranked and says so, and <code>/v1/answers</code> abstains rather than lower the threshold (INV-2). If the writer is unreachable, <code>/v1/answers</code> returns <code>503 WRITER_UNAVAILABLE</code>; search, the library and documents carry on.</p></div>
   <div class="scroll"><table>
    <thead><tr><th>Failure</th><th>Still permitted</th><th>Backend response</th></tr></thead>
    <tbody>
@@ -528,6 +535,7 @@ This is not the authenticated, immutable-release production API specified below.
  <div class="rail"><span class="num">&sect;16</span><span class="tag">Runtime<br>&amp; config</span></div>
  <div class="body">
   <h2>Stateless API processes; state and truth remain explicit</h2>
+  <div class="note blue"><h4>As built (8 Dec 2026): how it runs</h4><p>One Uvicorn process (<code>nizam.api.library:create_app --factory</code>) inside WSL, started by <code>./nz api</code> or restarted by <code>tools/kaggle/nq_connect.sh</code> with the writer and GPU-retrieval addresses and tokens in its environment (D-335, D-339). Migrations are SQL files in <code>infra/postgres/migrations</code> applied by <code>./nz</code>, not Alembic. Configuration is environment variables; tokens are read from files and never printed.</p></div>
   <p class="lede">The production shape inherits Documents 09a and 09b: Python 3.12 slim image locked with <code>uv</code>, four Uvicorn workers on the pilot host, PostgreSQL as the only operational state store and R2/MinIO for content-addressed blobs.</p>
   <ul>
    <li>Async routes perform I/O through async clients. CPU-bound embedding, reranking, verification and rendering never run in the API event loop.</li>

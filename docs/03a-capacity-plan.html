@@ -304,7 +304,7 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
 
     <div class="scroll">
       <table>
-        <caption>Measured on <code>nizam_clean</code>, 17 November 2026: 10,188 active documents, 134,983 active pages, 270,129,040 extracted characters, 10,339 released laws across seven jurisdictions. Statutory corpus plus retained revision history, evidence and the serving snapshot &mdash; no chunks, vectors or case law.</caption>
+        <caption>Measured on <code>nizam_clean</code>, 17 November 2026 (4 December: 10,809 released laws, 1,200,068 released provisions, 64,273 judgments, 14.6 GB on disk): 10,188 active documents, 134,983 active pages, 270,129,040 extracted characters, 10,339 released laws across seven jurisdictions. Statutory corpus plus retained revision history, evidence and the serving snapshot &mdash; no chunks, vectors or case law.</caption>
         <thead><tr><th>Assumption (&sect;2)</th><th class="n">Estimated</th><th class="n">As built</th><th>Why it moved</th></tr></thead>
         <tbody>
           <tr><td>Corpus scope</td><td class="n">4,710 PDFs, 5 jurisdictions</td><td class="n"><b>10,339 laws, 7</b></td><td>The October&ndash;November portal recrawls more than doubled the provincial corpora, and ICT, AJK and Gilgit-Baltistan were added (owner decision, 14 Nov).</td></tr>
@@ -341,7 +341,7 @@ system headroom     <b>1.25&times;</b>  catalogs, bloat, WAL, autovacuum slack</
       <p style="margin-top:.55rem">Practically: the live build database is <b>4,803 MB</b>. It travels as a 624 MB dump (<code>./nz export</code>), or as a 1.3 GB byte-exact cluster copy (<code>./nz export --physical</code>). Both were restored into scratch copies on 17 November, matched the corpus signature and passed all 39 audit criteria.</p>
     </div>
 
-    <p style="margin-top:.7rem">The forensic build is 4.8 GB before retrieval indexes, operational headroom and future revisions. A production serving database need not carry retired revisions, curation patches or archive manifests: roughly 1.5&ndash;2 GB of the build is evidence the application never reads. Size the lexical and vector indexes against the released subset before choosing hosting. The Supabase 500 MB free tier remains suitable only for a deliberately scoped subset, never this complete build database.</p>
+    <p style="margin-top:.7rem">On 17 November the forensic build was 4.8 GB before retrieval indexes, operational headroom and future revisions; on 4 December, with the retrieval indexes, both vector spaces and the judgments, it is 14.6 GB. A production serving database need not carry retired revisions, curation patches or archive manifests: roughly 1.5&ndash;2 GB of the build is evidence the application never reads. Size the lexical and vector indexes against the released subset before choosing hosting. The Supabase 500 MB free tier remains suitable only for a deliberately scoped subset, never this complete build database.</p>
   </div>
 </section>
 

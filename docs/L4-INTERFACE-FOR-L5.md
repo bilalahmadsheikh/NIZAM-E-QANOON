@@ -3,6 +3,10 @@
 For: whoever builds the document factory and the procedure walk-through (L5, `docs/06`). Status: G0 built,
 29 Nov 2026 (D-190). The model is the self-hosted generator decided in D-187.
 
+> **Update, 8 Dec 2026.** G0–G2 are built (D-190–D-202) and the generator is Qwen4-35B-A3B (D-278), served 4-bit
+> from a Kaggle session (D-333). The document factory was built on its own deterministic path (Word templates, no
+> model; D-320–D-322); the procedure walk-through is not built. The rule below still holds for both.
+
 ## The one rule
 
 The model calls nothing. Your service decides what the law requires: which clauses, which steps, which deadlines.

@@ -4,6 +4,14 @@ Decided 22 Nov 2026 (DECISION-LOG D-116 to D-122). This is the contract for the 
 judgment sketches in docs/03 §1.1 and §2.5, docs/06 §5 and docs/04 §6.1, and those documents point here. Nothing in
 it is built yet. Each section says what the first migration or tool must enforce.
 
+> **Update, 8 Dec 2026.** Since this contract almost all of it is built: 64,273 judgments from 12 courts with cases,
+> opinions and paragraphs (D-123–D-166); statute citations linked at the decision date (437,377, of which 329,628
+> resolved); appeal chains and later history (D-159); case treatments read from the citing court's words, negative
+> ones waiting for a lawyer (D-160); struck-down and repugnant provisions as machine candidates served only once
+> verified (D-161); judgment chunks in the 8B space (D-158); precedent search with a binding vote (D-149–D-156);
+> judgment summaries (D-288–D-302, `JUDGMENT-SUMMARY.md`). The build-order table below is as of 22 Nov; the live
+> counts are in `DATABASE-STATE.md` and every step in `DECISION-LOG.md`.
+
 Every fact about the courts below is read from the served corpus, with version ids, never from memory (CLAUDE.md:
 never assert an external fact). Where the corpus lacks the source, the rule is **not recorded**, and the system says
 so rather than guess.

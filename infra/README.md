@@ -251,7 +251,7 @@ Last run: **24 passed, 0 failed.**
 The identity ladder from doc 02 §7, built one rung at a time. Each rung is a
 different thing, and conflating them is the mistake that cannot be undone later.
 
-Counts measured 17 November 2026. "Total" includes retired revisions, which
+Counts measured 17 November 2026 (the live counts, regenerated, are in `docs/DATABASE-STATE.md`; on 4 December: 10,887 observations, 10,681 active documents, 10,809 released laws, 1,200,068 released provisions). "Total" includes retired revisions, which
 the prune workflow may archive.
 
 | Table | Holds | Rows | Migration |

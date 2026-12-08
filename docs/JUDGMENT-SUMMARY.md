@@ -4,6 +4,12 @@
 
 **Status: proposed.** Slices S-1 to S-6 below are built one at a time; each slice's measurement is recorded in the decision log.
 
+> **Update, 8 Dec 2026.** S-1 to S-5 are built (D-289–D-294, D-302): the contract and packet, the checks, records for
+> everything citable, the S-4 measurement (Qwen4 verified 31 of 63 on the dev sample, D-296), storage with a job
+> queue, worker and route (migrations 0153–0156), and the summary in the app's judgment screen. S-6 (judgments
+> longer than one pass) is measured on section/2 and waits for the fine-tune (D-299, D-301), which is paused at
+> step 110 of 198 (`FINETUNE-QWEN4.md`).
+
 ## 1. What a summary is
 
 A summary is a claim graph like an answer (docs/05 §3), never prose. Every claim quotes the judgment's own words first. Everything a reader could cite comes from records, never from the model.
