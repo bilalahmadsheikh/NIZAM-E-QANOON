@@ -783,19 +783,3 @@ parallel from September. Model research and fine-tuning data were shared.
 | 16 | Document factory: which documents and why, templates, backend, Documents section | Muzzammil | Sep to 8 Dec | 44 templates in 9 categories | D-320 to D-322 |
 | 17 | Integration and live serving: answers API, cache, area filter, Kaggle relay | All | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
 | 18 | This SRS | All | 9 Dec | Version 2.0 | D-342, D-343 |
-
-**Remaining work (proposed).** Owners follow the parts each member built; the order follows the layer rule.
-
-| ID | Task | Owner (support) | Target | Requirements | Done when |
-|---|---|---|---|---|---|
-| R1 | Annotate the golden-set review sheets and measure agreement (κ) | All | Dec 2026 | NFR quality | κ reported per stratum |
-| R2 | Resume the writer's fine-tune from step 110 and compare it with the base model | All | Jan 2027 | FR-ASK-4 | Tuned writer measured on the held-out set |
-| R3 | Read and release the 874 AJK and 151 Gilgit-Baltistan scans | Wali (Bilal) | Jan 2027 | TBD-9 | Every scan released or held with its reason |
-| R4 | Accounts: sign-in, saved laws, history, matters, deletion | Bilal (Muzzammil) | Feb 2027 | FR-ACC-1 to 5, TBD-1 | Deletion removes all data; the anonymous mode stores nothing |
-| R5 | Urdu answers beside the English, checked by a native reader | All | Feb 2027 | FR-ASK-13, TBD-6 | Paired Urdu and English questions measured |
-| R6 | Offline pack: signed pack, offline browse and search, build date shown | Bilal (Muzzammil) | Mar 2027 | FR-OFF-1 to 4, TBD-3 | Signature checked on the phone; offline search within budget |
-| R7 | Submission guides for Sindh, KP and Balochistan; Urdu typesetting; more templates | Muzzammil (Wali) | Mar 2027 | FR-DOC-8, TBD-4, TBD-5 | Guides from official sources; Urdu document renders correctly |
-| R8 | Spoken questions in Urdu and Roman Urdu; an Urdu interface | Ammar (Muzzammil) | Apr 2027 | TBD-7, TBD-8 | Engine chosen and tested on the phone |
-| R9 | More Nomosphere cases drawn from the corpus | Ammar | Apr 2027 | FR-SIM | Each case reviewed and playable |
-| R10 | Production hosting, HTTPS, database roles, backups with restore proof | Bilal (Wali) | Apr 2027 | NFR-SEC-1, NFR-SEC-3, TBD-2 | Restore tested on the host |
-| R11 | Full evaluation, final report and demonstration | All | May 2027 | Section 5 | Every target reported with its measured figure |
