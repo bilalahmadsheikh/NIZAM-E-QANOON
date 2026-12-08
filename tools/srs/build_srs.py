@@ -154,6 +154,15 @@ def add_table(doc, rows: list[list[str]]) -> None:
                     run.bold = True
             if r == 0:
                 shade(cell, "E4ECE8")
+    # columns share 6.5 in by how much text they hold (an ID column stays narrow, a description column wide)
+    def floor(c):  # never narrower than the column's longest word or its header
+        words = [w for row in rows for w in re.sub(r"\*\*", "", row[c]).split()] or [""]
+        return (max(len(header[c]), max(len(w) for w in words)) + 2) * 1.5
+    weight = [max(floor(c), min(60.0, sum(len(row[c]) for row in rows) / len(rows))) for c in range(len(header))]
+    t.autofit = False
+    for c, w in enumerate(weight):
+        for row in t.rows:
+            row.cells[c].width = Inches(6.5 * w / sum(weight))
     doc.add_paragraph()
 
 
