@@ -247,16 +247,21 @@ class _AskCard extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${(c as Map)['text']}',
                       style: TextStyle(fontSize: 15, height: 1.5, fontWeight: b['kind'] == 'short_answer' ? FontWeight.w700 : FontWeight.w400)),
-                  Wrap(spacing: 6, children: [
+                  // a citation is never cut: the chip wraps, so the section number always shows (INV-1, docs/13)
+                  Wrap(spacing: 6, runSpacing: 6, children: [
                     for (final h in (c['citations'] as List))
                       if (citations[h] != null)
-                        ActionChip(
-                          label: Text('${(citations[h] as Map)['label']}', style: const TextStyle(fontSize: 12)),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
                           onPressed: () {
                             final cit = citations[h] as Map;
                             if (cit['kind'] == 'provision' && cit['key'] != null) context.push('/provision/${cit['key']}');
                             if (cit['kind'] == 'judgment_paragraph' && cit['judgment_id'] != null) context.push('/judgment/${cit['judgment_id']}');
                           },
+                          child: Text('${(citations[h] as Map)['label']}', softWrap: true, style: const TextStyle(fontSize: 12)),
                         ),
                   ]),
                 ]),

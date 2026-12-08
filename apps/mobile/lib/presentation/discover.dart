@@ -19,20 +19,22 @@ class _NomosphereMotion extends StatefulWidget {
 }
 
 class _NomosphereMotionState extends State<_NomosphereMotion> {
-  late final VideoPlayerController _video;
+  VideoPlayerController? _video;
   bool _ready = false;
 
   @override
-  void initState() {
-    super.initState();
-    _video = VideoPlayerController.asset(
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // reduced motion (docs/12: motion collapses to a still) keeps the poster and never decodes the 4K video
+    if (_video != null || MediaQuery.disableAnimationsOf(context)) return;
+    final video = _video = VideoPlayerController.asset(
       'assets/video/nomosphere_courtroom_4k.mp4',
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
-    _video.initialize().then((_) async {
-      await _video.setVolume(0);
-      await _video.setLooping(true);
-      await _video.play();
+    video.initialize().then((_) async {
+      await video.setVolume(0);
+      await video.setLooping(true);
+      await video.play();
       if (mounted) setState(() => _ready = true);
     }).catchError((Object e) {
       // keep the poster; say why in the console
@@ -43,7 +45,7 @@ class _NomosphereMotionState extends State<_NomosphereMotion> {
 
   @override
   void dispose() {
-    _video.dispose();
+    _video?.dispose();
     super.dispose();
   }
 
@@ -57,14 +59,14 @@ class _NomosphereMotionState extends State<_NomosphereMotion> {
         filterQuality: FilterQuality.high,
         semanticLabel: 'A view of the Nomosphere courtroom',
       ),
-      if (_ready)
+      if (_ready && _video != null)
         FittedBox(
           fit: BoxFit.cover,
           clipBehavior: Clip.hardEdge,
           child: SizedBox(
-            width: _video.value.size.width,
-            height: _video.value.size.height,
-            child: VideoPlayer(_video),
+            width: _video!.value.size.width,
+            height: _video!.value.size.height,
+            child: VideoPlayer(_video!),
           ),
         ),
     ],

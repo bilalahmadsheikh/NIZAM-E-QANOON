@@ -1172,6 +1172,27 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-335 · 2026-12-08 · The app live end to end on Qwen4: a local relay past an unreachable Cloudflare edge, one connect script, reduced motion and whole citations
+Area: L4 serving, L7 client (D-333, D-334) · Status: running on the emulator (Kaggle session to ~00:10 PKT)
+- **Measured:** from this network one of the two Cloudflare edges a quick-tunnel name resolves to (104.16.230.132) accepts
+  no connection; a client that picks it waits the OS TCP timeout (~138 s), the other (104.16.231.132) answers in 0.1 s,
+  so every other request took ~140 s while llama.cpp itself took 1.4 s. Editing WSL's hosts file as root was refused;
+  **`tunnel_relay.py`** (user level, 127.0.0.1:8899) connects to each IPv4 edge with a 5 s limit and keeps the one that
+  answers: round trips 2.0–2.4 s. The API (writer) and Nomosphere's service point at the relay.
+- **`tools/kaggle/nq_connect.sh`** connects everything to a running session in one step (tunnel URL from the job log,
+  relay, API restarted with the writer, Nomosphere `.env` and service on :8100); `nq_live.sh` gains `stages` and `raw`
+  (the CLI's logs need `-f` while a kernel runs).
+- **Verified on the Pixel 8a emulator:** header search (10 ranked provisions for "punishment for theft", s.379 first);
+  written answer for Punjab (Qwen4, checked, record citations: PPC ss.379, 382, the Punjab Public Utilities
+  Infrastructure Protection Act 2026 s.4, the Hudood Ordinance s.9, ~2.5 min); Nomosphere hearing (State counsel and the
+  Court answering from the case record, model `Qwen/Qwen4-35B-A3B (kaggle)`); Documents (44 templates; Word output;
+  PDF and preview need LibreOffice, not installed here: the routes say so).
+- **Fixes found on the device:** the Discover intro decoded its 4K video even under reduced motion, which froze the
+  emulator (ANR: software H.264 at 127% CPU); it now keeps the poster when the platform asks for reduced motion
+  (docs/12). Answer citation chips cut long labels and hid section numbers; they now wrap (INV-1, docs/13).
+- Recorded in: this entry; ml/courtroom_corpus/kaggle/live_backend/tunnel_relay.py; tools/kaggle/{nq_connect.sh,
+  nq_live.sh}; apps/mobile/lib/presentation/{discover.dart,search.dart}.
+
 ### D-334 · 2026-12-08 · Grounded answers reach the app: POST /v1/answers, and the header search over the combined retrieval
 Area: L6 API, L7 client (owner: "the writer uses everything, RAG; a search in the header, results from BM25 and everything combined, most relevant") · Status: built and tested; live once the writer is connected
 - **POST /v1/answers** (`nizam/api/answers.py`): `retrieve()` (INV-2: two-valued) -> the sealed packet -> the writer
