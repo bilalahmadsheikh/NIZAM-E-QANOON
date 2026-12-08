@@ -743,8 +743,9 @@ Mohammad Khan's scrapers and collected sources entered the repository through th
 
 - Transcribed the full audio of publicly available Supreme Court hearings and built from it a fine-tuning dataset
   for the simulation, so the bench and counsel speak as real hearings do.
-- Designed the hearing: the case packet (Ahmed Khan v. The State, Criminal Appeal 247/2026, Lahore High Court), the
-  roles of bench and opposing counsel, turns, adjournment and the practice verdict, kept to the packet only.
+- Designed the hearing: the built-in appeal (Ahmed Khan v. The State, Criminal Appeal 247/2026, Lahore High Court),
+  the practice cases and the case builder for new ones, the roles of bench and opposing counsel, turns, the hearing
+  transcript, adjournment and the practice verdict, each kept to its case packet.
 - Built the courtroom service (/ready, diaries, turns, verdict), its quotation of statutes from the released corpus,
   the fixes for repeated bench replies and false concessions, and the run monitor (append-only log, optional HMAC).
 - Built the Simulation section of the app, the Unity 3D courtroom and its Android build, voice in the courtroom, the Kaggle live launcher with its tunnel
@@ -786,7 +787,9 @@ the branches were merged into main; the database was shared as a tested teammate
 corpus had to pass the audit (59 criteria) and a change to retrieval had to be measured on the golden sets. GPU work
 ran on Kaggle (six accounts, two sessions each) and the fine-tune on Colab.
 
-**Tools.** GitHub is the project management tool: the repository holds the code, the documents and this SRS; each
+**Tools.** The first distribution of tasks among the four members was planned in Notion. From then on GitHub was the
+project management tool: a GitHub Projects board holds every work package below with its owner, dates and status;
+the repository holds the code, the documents and this SRS; each
 member's work is a branch, merged into main when it passes its tests; every commit is dated and names its author and
 the decision it carries out, so the table below is read from the commit history. The decision log (docs/DECISION-LOG.md)
 records each task's decision, owner ruling and result. Kaggle and Colab run the GPU work.
@@ -802,18 +805,20 @@ parallel from September. Model research and fine-tuning data were shared.
 | 1 | Architecture, invariants and the specification documents (01 to 13) | All | 28 to 30 Aug | Seven layers, five invariants, ADR index | D-001 to D-012 |
 | 2 | Source survey and scrapers for the federal and provincial codes | Wali | Aug to Sep | Statute PDFs for five places | D-009 |
 | 3 | Extraction, segmentation, audit and release of the statute book | Bilal (Wali) | Sep to Oct | Released laws; audit criteria | D-013 to D-023 |
-| 4 | Data layer: dated provisions, operative_provision, amendments, repeals, currency | Bilal | 11 to 17 Nov | Laws served as at a date and place | D-024 to D-051 |
-| 5 | ICT, AJK and Gilgit-Baltistan sources and landing | Wali (Bilal) | 14 to 15 Nov | Three more places | D-032 to D-036 |
-| 6 | First app slices: library and reader | Bilal | 17 to 18 Nov | Library on the emulator | D-052 onwards |
-| 7 | Golden sets 1 to 10 (500 cases) | All | 16 to 21 Nov | Test and development splits | D-045, D-104 |
-| 8 | Retrieval: BM25, two vector stores, reranker, gate, assembly | Bilal | 19 to 21 Nov | retrieve() closed for the statute book | D-097 to D-112 |
-| 9 | Judgment scrapers for twelve courts | Wali | 22 to 26 Nov | 64,273 judgments collected | D-116 to D-146 |
-| 10 | Judgments in the database: cases, paragraphs, citations, appeal chains, treatments, search | Bilal (Wali) | 22 to 28 Nov | Precedent search with the binding vote | D-116 to D-183 |
-| 11 | Generation G0 to G2: packet, contract, prompt compiler, checks, replay record | Bilal | 29 Nov | Sealed answer pipeline | D-187 to D-202 |
-| 12 | Model research and bake-offs (writers, embedders, rerankers, checkers, OCR) | All | 30 Nov to 6 Dec | Models chosen; Qwen4 the writer | D-212, D-267, D-278 |
-| 13 | Fine-tuning data and the writer's LoRA run | All | 1 to 8 Dec | 3,153 examples; run at step 110 of 198 | D-234, D-271, D-319 |
-| 14 | Judgment summaries and the precedent gates | Bilal | 6 to 8 Dec | Verified stored summaries | D-288 to D-302 |
-| 15 | Nomosphere: hearing transcripts and dataset, courtroom service, Unity app, Simulation section | Ammar | Sep to 8 Dec | One playable hearing on Android | D-323 to D-332 |
-| 16 | Document factory: which documents and why, templates, backend, Documents section | Muzzammil | Sep to 8 Dec | 44 templates in 9 categories | D-320 to D-322 |
-| 17 | Integration and live serving: answers API, cache, area filter, Kaggle relay | All | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
-| 18 | This SRS | All | 9 Dec | Version 2.0 | D-342, D-343 |
+| 4 | Simulation fine-tuning set: full audio of public Supreme Court hearings transcribed | Ammar | Sep to Oct | Hearing transcripts and a fine-tuning set for the bench and counsel | Before the merge (D-323) |
+| 5 | Document research: which legal documents matter, why, and what each must contain to be accepted officially | Muzzammil | Oct to Nov | The documents the factory covers, with their official requirements | Before the merge (D-320) |
+| 6 | Data layer: dated provisions, operative_provision, amendments, repeals, currency | Bilal | 11 to 17 Nov | Laws served as at a date and place | D-024 to D-051 |
+| 7 | ICT, AJK and Gilgit-Baltistan sources and landing | Wali (Bilal) | 14 to 15 Nov | Three more places | D-032 to D-036 |
+| 8 | Golden sets 1 to 10 (500 cases) | All | 16 to 21 Nov | Test and development splits | D-045, D-104 |
+| 9 | First app slices: library and reader | Bilal | 17 to 18 Nov | Library on the emulator | D-052 onwards |
+| 10 | Retrieval: BM25, two vector stores, reranker, gate, assembly | Bilal | 19 to 21 Nov | retrieve() closed for the statute book | D-097 to D-112 |
+| 11 | Judgment scrapers for twelve courts | Wali | 22 to 26 Nov | 64,273 judgments collected | D-116 to D-146 |
+| 12 | Judgments in the database: cases, paragraphs, citations, appeal chains, treatments, search | Bilal (Wali) | 22 to 28 Nov | Precedent search with the binding vote | D-116 to D-183 |
+| 13 | Nomosphere on the mobile app: Unity 3D courtroom, courtroom service, practice cases and case builder, hearing transcript, voice, verdict, Simulation section | Ammar | 1 Nov to 8 Dec | The full courtroom simulation in the app | D-323 to D-332 |
+| 14 | Generation G0 to G2: packet, contract, prompt compiler, checks, replay record | Bilal | 29 Nov | Sealed answer pipeline | D-187 to D-202 |
+| 15 | Model research and bake-offs (writers, embedders, rerankers, checkers, OCR) | All | 30 Nov to 6 Dec | Models chosen; Qwen4 the writer | D-212, D-267, D-278 |
+| 16 | Fine-tuning data and the writer's LoRA run | All | 1 to 8 Dec | 3,153 examples; run at step 110 of 198 | D-234, D-271, D-319 |
+| 17 | Document factory: 44 templates built, filling method, backend, Documents section, submission guides | Muzzammil | 1 to 8 Dec | 44 templates in 9 categories | D-320 to D-322 |
+| 18 | Judgment summaries and the precedent gates | Bilal | 6 to 8 Dec | Verified stored summaries | D-288 to D-302 |
+| 19 | Integration and live serving: answers API, cache, area filter, Kaggle relay | All | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
+| 20 | This SRS | All | 9 Dec | Version 2.0 | D-342, D-343 |
