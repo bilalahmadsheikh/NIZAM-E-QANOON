@@ -1,0 +1,24 @@
+@startuml 01-context
+!include style.iuml
+title System Context Diagram (Level-0 DFD): Nizam-e-Qanoon
+left to right direction
+
+rectangle "App user\n(citizen, lawyer, law student)" as U
+rectangle "Administrator\n(project team)" as A
+usecase "0\nNizam-e-Qanoon" as P
+rectangle "Official law portals\n(Pakistan Code, provincial codes,\nAJK, GB, FBR, SECP)" as LP
+rectangle "Court websites\n(12 courts)" as CW
+rectangle "GPU model host\n(Kaggle session)" as G
+rectangle "OCR service\n(Google Document AI)" as O
+
+U --> P : question, search query,\narea and date, document form,\ncourtroom submissions
+P --> U : answer with numbered sources\nor abstention, law text as at a date,\njudgments, filled document,\nhearing turns and feedback
+A --> P : release runs,\ntemplate review decisions
+P --> A : audit results, status
+LP --> P : statute PDFs and pages
+CW --> P : judgment PDFs and pages
+P --> G : question and passage text,\ncompiled prompt
+G --> P : vectors, rerank scores,\nstructured claims
+P --> O : scanned pages
+O --> P : page text with confidences
+@enduml

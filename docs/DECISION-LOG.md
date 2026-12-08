@@ -1172,6 +1172,33 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-342 · 2026-12-09 · Owner: the SRS is rewritten on the official IEEE template from the database, code and docs; its scope; diagrams in PlantUML
+Area: process rule and product scope (the SRS; supersedes the scope of SRS v2.0/v1.1 of 7 Dec) · Status: decided; toolchain built
+- **Why:** SRS v1.1 (7 Dec, `Nizam_e_Qanoon_SRS_v2.0.docx`) describes the September plan. It names a writer that is
+  no longer used (Qwen3.8-27B; the writer is Qwen4-35B-A3B, D-278), says `/v1/answers` and the courtroom are not built
+  (both are, D-323–D-334), cites `docs/srs/requirements.csv`, which never existed, and specifies features the team will
+  not build.
+- **Sources, in this order:** the database (`docs/DATABASE-STATE.md`), the code, then docs 01–13 and this log. A
+  figure or feature in the SRS must be traceable to one of them. Nothing is carried over from v1.1 unchecked.
+- **Template:** the official IEEE SRS template the course supplied (`srs_template-ieee (official).doc`), section for
+  section; the ten required diagrams go in Appendix B, plus any others that help.
+- **Scope (owner, 9 Dec):**
+  - **In, built:** the law library (laws as at a date and in an area), the combined search, Ask Nizam (grounded
+    answers or abstention, the area filter), judgments and precedent, the document factory with its guides on where
+    and how to submit each document (D-320, D-321), Nomosphere (the courtroom simulation), the corpus pipeline.
+  - **In, planned:** the offline pack (signed law pack on the phone, offline search and reading); user accounts and
+    sign-in. The sign-in method is open (an Appendix C TBD).
+  - **Out:** anonymous mode, one-time-code (OTP) sign-in, the calculators (limitation, court fee, stamp duty, forum),
+    separate procedure guides (the document factory's submission guides cover them), public web pages and the web
+    research site, the curation console, voice.
+- **Diagrams:** PlantUML source in `docs/srs/diagrams/*.puml`, rendered to `docs/srs/figures/*.png` by
+  `tools/srs/render_diagrams.py`. PlantUML is pinned (1.2026.10, sha256 checked; the jar lives outside the repository)
+  and laid out by its built-in Smetana engine, so Graphviz is not needed and every machine draws the same picture.
+  Chosen because it covers all ten required kinds as standard UML from text kept in git. The ERDs are to be generated
+  from the live schema, not drawn by hand. Rejected: hand-drawn SVG (docs/01's way), which cannot be regenerated when
+  the system changes, and draw.io, which keeps no reviewable source.
+- Where: docs/srs/diagrams/ (style.iuml, 01-context.puml), docs/srs/figures/, tools/srs/render_diagrams.py.
+
 ### D-341 · 2026-12-09 · The reply caches key on the corpus and pipeline versions; a degraded reply is never cached
 Area: L6 serving convention (docs/05 §9.1, docs/07 §13.2, docs/04 §9.5; amends D-336's cache) · Status: built, tested, live
 - **Gap closed (found in the 8 Dec doc pass):** D-336's search and answer caches keyed only on the question, date,
