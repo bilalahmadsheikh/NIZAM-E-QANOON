@@ -1,0 +1,7 @@
+prompt_version: judge_v1
+model: qwen3:4b
+model_digest: 359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7
+temperature: 0.0
+seed: 2472026
+token_limit: 700
+packet_version: 1.0.3-draft-review

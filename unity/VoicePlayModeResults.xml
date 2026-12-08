@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.7212502">
+  <test-suite type="TestSuite" id="1014" name="unity" fullname="unity" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.721250" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1009" name="NizamEQanoon.Unity.PlayModeTests.dll" fullname="D:/fyp/unity/Library/ScriptAssemblies/NizamEQanoon.Unity.PlayModeTests.dll" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.713177" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="16904" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1010" name="NizamEQanoon" fullname="NizamEQanoon" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.712091" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1011" name="Unity" fullname="NizamEQanoon.Unity" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.711221" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1012" name="Tests" fullname="NizamEQanoon.Unity.Tests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.710417" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="CourtroomBackendIntegrationTests" fullname="NizamEQanoon.Unity.Tests.CourtroomBackendIntegrationTests" classname="NizamEQanoon.Unity.Tests.CourtroomBackendIntegrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.069066" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="LoadsTheExistingCaseAndMapsItsBackendReplyToPresentationEvents" fullname="NizamEQanoon.Unity.Tests.CourtroomBackendIntegrationTests.LoadsTheExistingCaseAndMapsItsBackendReplyToPresentationEvents" methodname="LoadsTheExistingCaseAndMapsItsBackendReplyToPresentationEvents" classname="NizamEQanoon.Unity.Tests.CourtroomBackendIntegrationTests" runstate="Runnable" seed="1198519535" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.055372" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Courtroom API configured for http://127.0.0.1:8100, case ahmed_appeal, side appellant.
+Courtroom API GET http://127.0.0.1:8100/cases/ahmed_appeal
+Courtroom event: CourtStart (judge_01)
+Courtroom event: SystemNotice (system)
+Courtroom event: StudentSpeak (defence_01)
+Courtroom API POST http://127.0.0.1:8100/session/respond (opening, judge_v1)
+Courtroom event: JudgeSpeak (judge_01)
+Courtroom event: SystemNotice (system)
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1003" name="CourtroomEventDispatcherTests" fullname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" classname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.639328" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1006" name="DispatchesSimulatedEventsToCharacterCameraAndDialogue" fullname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests.DispatchesSimulatedEventsToCharacterCameraAndDialogue" methodname="DispatchesSimulatedEventsToCharacterCameraAndDialogue" classname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" runstate="Runnable" seed="717830461" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.015050" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="EvidenceEventMakesOnlyThePresentationPropVisible" fullname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests.EvidenceEventMakesOnlyThePresentationPropVisible" methodname="EvidenceEventMakesOnlyThePresentationPropVisible" classname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" runstate="Runnable" seed="1679638513" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.003958" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="ImportedJudgePrefabMapsLogicalSpeakAndGavelActions" fullname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests.ImportedJudgePrefabMapsLogicalSpeakAndGavelActions" methodname="ImportedJudgePrefabMapsLogicalSpeakAndGavelActions" classname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" runstate="Runnable" seed="1554628961" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.009407" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="PrototypeBuildsTheNamedCourtroomAndPlaceholderRoles" fullname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests.PrototypeBuildsTheNamedCourtroomAndPlaceholderRoles" methodname="PrototypeBuildsTheNamedCourtroomAndPlaceholderRoles" classname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" runstate="Runnable" seed="81007753" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.004242" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="WitnessMovesBetweenNamedCourtroomPositions" fullname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests.WitnessMovesBetweenNamedCourtroomPositions" methodname="WitnessMovesBetweenNamedCourtroomPositions" classname="NizamEQanoon.Unity.Tests.CourtroomEventDispatcherTests" runstate="Runnable" seed="1650572949" result="Passed" start-time="2026-08-21 02:54:52Z" end-time="2026-08-21 02:54:52Z" duration="0.604542" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: D:\fyp\unity\VoicePlayModeResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

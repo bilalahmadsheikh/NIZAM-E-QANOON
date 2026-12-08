@@ -1,0 +1,483 @@
+{
+  "kind": "development_live_smoke",
+  "baseline_eligible": false,
+  "git_sha": "eb5eb8cf5dbfa6a97dc0353486d1d308f46e2645",
+  "started_at": "2026-08-17T02:02:35.878833+00:00",
+  "parent_artifact": "evaluation\\runs\\live_ollama_full_session_pre_state_fix.json",
+  "retained_response_calls": 3,
+  "calls": [
+    {
+      "path": "/session/respond",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "opening",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          }
+        ],
+        "prompt_version": "judge_v1"
+      },
+      "status_code": 200,
+      "elapsed_seconds": 151.524,
+      "response": {
+        "speaker": "judge",
+        "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?",
+        "citations": [
+          {
+            "id": "CRPC-423",
+            "title": "Code of Criminal Procedure, 1898, section 423(1)",
+            "citation": "Act V of 1898, s. 423(1)",
+            "source_url": "https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf"
+          }
+        ],
+        "prompt_version": "judge_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      }
+    },
+    {
+      "path": "/session/respond",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "grounds",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+          }
+        ],
+        "prompt_version": "judge_v1"
+      },
+      "status_code": 200,
+      "elapsed_seconds": 178.191,
+      "response": {
+        "speaker": "judge",
+        "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?",
+        "citations": [
+          {
+            "id": "QSO-117-122",
+            "title": "Qanun-e-Shahadat Order, 1984, Articles 117 and 122",
+            "citation": "P.O. No. 10 of 1984, Arts. 117, 122",
+            "source_url": "https://pakistancode.gov.pk/pdffiles/administrator32b2d132138b421a65ab547a15ecd6ae.pdf"
+          }
+        ],
+        "prompt_version": "judge_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      }
+    },
+    {
+      "path": "/session/respond",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "bench",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The recovery also remains weak: the knife was commonly available, no witness saw it recovered, and the blood was not identified as Bilal's."
+          }
+        ],
+        "prompt_version": "judge_v1"
+      },
+      "status_code": 200,
+      "elapsed_seconds": 191.782,
+      "response": {
+        "speaker": "judge",
+        "text": "Counsel, the latest submission is supported by the record that the knife recovery lacks a unique nexus to Ahmed, as the blood serology did not identify Bilal and no fingerprints were recovered, which fails the material link requirement for a complete circumstantial chain under [SC-NAVEED-2021]. The State's evidence does not form a complete chain excluding reasonable hypotheses of innocence because the recovery issue remains unaddressed, and the standing burden confirms that confidence alone cannot cure missing links. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?",
+        "citations": [
+          {
+            "id": "SC-NAVEED-2021",
+            "title": "Naveed Asghar and two others v. The State",
+            "citation": "PLD 2021 SC 600; Jail Petition No. 147 of 2016, decided 7 December 2020",
+            "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf"
+          }
+        ],
+        "prompt_version": "judge_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      }
+    },
+    {
+      "path": "/session/respond",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "response_rebuttal",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The recovery also remains weak: the knife was commonly available, no witness saw it recovered, and the blood was not identified as Bilal's."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the knife recovery lacks a unique nexus to Ahmed, as the blood serology did not identify Bilal and no fingerprints were recovered, which fails the material link requirement for a complete circumstantial chain under [SC-NAVEED-2021]. The State's evidence does not form a complete chain excluding reasonable hypotheses of innocence because the recovery issue remains unaddressed, and the standing burden confirms that confidence alone cannot cure missing links. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The State may rely on the circumstances cumulatively, but accumulation cannot repair unsafe identification or a missing material link."
+          }
+        ],
+        "prompt_version": "state_v1"
+      },
+      "status_code": 200,
+      "response": {
+        "speaker": "state_counsel",
+        "text": "The State submits that the circumstantial chain remains complete because the debt dispute establishes motive, the broad-area CDR narrows opportunity to the office vicinity, and the CCTV shows a vehicle matching Ahmed's known patterns entering and leaving the area during the time of death, collectively excluding reasonable hypotheses of innocence despite the identified evidentiary gaps. The fixed record shows Ahmed's mobile phone connected to a tower serving the office area during the critical window, and the sedan's timing aligns with the stabbing window, creating a cumulative pattern that the State's evidence does not require a unique identification to exclude reasonable hypotheses. The State does not attribute the sedan to Ahmed, nor does it claim the blood is Bilal's; these are fixed evidentiary limits. The identification issue is addressed by the cumulative chain, which the State's evidence does not require a test-identification parade to be reliable under [SC-NAVEED-2021].",
+        "citations": [
+          {
+            "id": "SC-NAVEED-2021",
+            "title": "Naveed Asghar and two others v. The State",
+            "citation": "PLD 2021 SC 600; Jail Petition No. 147 of 2016, decided 7 December 2020",
+            "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf"
+          }
+        ],
+        "prompt_version": "state_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      },
+      "elapsed_seconds": 239.325
+    },
+    {
+      "path": "/session/respond",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "response_rebuttal",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The recovery also remains weak: the knife was commonly available, no witness saw it recovered, and the blood was not identified as Bilal's."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the knife recovery lacks a unique nexus to Ahmed, as the blood serology did not identify Bilal and no fingerprints were recovered, which fails the material link requirement for a complete circumstantial chain under [SC-NAVEED-2021]. The State's evidence does not form a complete chain excluding reasonable hypotheses of innocence because the recovery issue remains unaddressed, and the standing burden confirms that confidence alone cannot cure missing links. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The State may rely on the circumstances cumulatively, but accumulation cannot repair unsafe identification or a missing material link."
+          },
+          {
+            "speaker": "state_counsel",
+            "text": "The State submits that the circumstantial chain remains complete because the debt dispute establishes motive, the broad-area CDR narrows opportunity to the office vicinity, and the CCTV shows a vehicle matching Ahmed's known patterns entering and leaving the area during the time of death, collectively excluding reasonable hypotheses of innocence despite the identified evidentiary gaps. The fixed record shows Ahmed's mobile phone connected to a tower serving the office area during the critical window, and the sedan's timing aligns with the stabbing window, creating a cumulative pattern that the State's evidence does not require a unique identification to exclude reasonable hypotheses. The State does not attribute the sedan to Ahmed, nor does it claim the blood is Bilal's; these are fixed evidentiary limits. The identification issue is addressed by the cumulative chain, which the State's evidence does not require a test-identification parade to be reliable under [SC-NAVEED-2021]."
+          }
+        ],
+        "prompt_version": "judge_v1"
+      },
+      "status_code": 200,
+      "response": {
+        "speaker": "judge",
+        "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?",
+        "citations": [
+          {
+            "id": "QSO-117-122",
+            "title": "Qanun-e-Shahadat Order, 1984, Articles 117 and 122",
+            "citation": "P.O. No. 10 of 1984, Arts. 117, 122",
+            "source_url": "https://pakistancode.gov.pk/pdffiles/administrator32b2d132138b421a65ab547a15ecd6ae.pdf"
+          },
+          {
+            "id": "SC-NAVEED-2021",
+            "title": "Naveed Asghar and two others v. The State",
+            "citation": "PLD 2021 SC 600; Jail Petition No. 147 of 2016, decided 7 December 2020",
+            "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf"
+          }
+        ],
+        "prompt_version": "judge_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      },
+      "elapsed_seconds": 258.663
+    },
+    {
+      "path": "/session/respond",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "closing_order",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The recovery also remains weak: the knife was commonly available, no witness saw it recovered, and the blood was not identified as Bilal's."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the knife recovery lacks a unique nexus to Ahmed, as the blood serology did not identify Bilal and no fingerprints were recovered, which fails the material link requirement for a complete circumstantial chain under [SC-NAVEED-2021]. The State's evidence does not form a complete chain excluding reasonable hypotheses of innocence because the recovery issue remains unaddressed, and the standing burden confirms that confidence alone cannot cure missing links. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The State may rely on the circumstances cumulatively, but accumulation cannot repair unsafe identification or a missing material link."
+          },
+          {
+            "speaker": "state_counsel",
+            "text": "The State submits that the circumstantial chain remains complete because the debt dispute establishes motive, the broad-area CDR narrows opportunity to the office vicinity, and the CCTV shows a vehicle matching Ahmed's known patterns entering and leaving the area during the time of death, collectively excluding reasonable hypotheses of innocence despite the identified evidentiary gaps. The fixed record shows Ahmed's mobile phone connected to a tower serving the office area during the critical window, and the sedan's timing aligns with the stabbing window, creating a cumulative pattern that the State's evidence does not require a unique identification to exclude reasonable hypotheses. The State does not attribute the sedan to Ahmed, nor does it claim the blood is Bilal's; these are fixed evidentiary limits. The identification issue is addressed by the cumulative chain, which the State's evidence does not require a test-identification parade to be reliable under [SC-NAVEED-2021]."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The record leaves at least one reasonable doubt, so Ahmed asks the Court to set aside the conviction and acquit under the available appellate powers."
+          }
+        ],
+        "prompt_version": "judge_v1"
+      },
+      "status_code": 200,
+      "response": {
+        "speaker": "judge",
+        "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?",
+        "citations": [
+          {
+            "id": "QSO-117-122",
+            "title": "Qanun-e-Shahadat Order, 1984, Articles 117 and 122",
+            "citation": "P.O. No. 10 of 1984, Arts. 117, 122",
+            "source_url": "https://pakistancode.gov.pk/pdffiles/administrator32b2d132138b421a65ab547a15ecd6ae.pdf"
+          },
+          {
+            "id": "SC-NAVEED-2021",
+            "title": "Naveed Asghar and two others v. The State",
+            "citation": "PLD 2021 SC 600; Jail Petition No. 147 of 2016, decided 7 December 2020",
+            "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf"
+          }
+        ],
+        "prompt_version": "judge_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      },
+      "elapsed_seconds": 245.017
+    },
+    {
+      "path": "/session/scorecard",
+      "request": {
+        "case_id": "ahmed_appeal",
+        "user_side": "appellant",
+        "round": "closing_order",
+        "transcript": [
+          {
+            "speaker": "student",
+            "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The recovery also remains weak: the knife was commonly available, no witness saw it recovered, and the blood was not identified as Bilal's."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the knife recovery lacks a unique nexus to Ahmed, as the blood serology did not identify Bilal and no fingerprints were recovered, which fails the material link requirement for a complete circumstantial chain under [SC-NAVEED-2021]. The State's evidence does not form a complete chain excluding reasonable hypotheses of innocence because the recovery issue remains unaddressed, and the standing burden confirms that confidence alone cannot cure missing links. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The State may rely on the circumstances cumulatively, but accumulation cannot repair unsafe identification or a missing material link."
+          },
+          {
+            "speaker": "state_counsel",
+            "text": "The State submits that the circumstantial chain remains complete because the debt dispute establishes motive, the broad-area CDR narrows opportunity to the office vicinity, and the CCTV shows a vehicle matching Ahmed's known patterns entering and leaving the area during the time of death, collectively excluding reasonable hypotheses of innocence despite the identified evidentiary gaps. The fixed record shows Ahmed's mobile phone connected to a tower serving the office area during the critical window, and the sedan's timing aligns with the stabbing window, creating a cumulative pattern that the State's evidence does not require a unique identification to exclude reasonable hypotheses. The State does not attribute the sedan to Ahmed, nor does it claim the blood is Bilal's; these are fixed evidentiary limits. The identification issue is addressed by the cumulative chain, which the State's evidence does not require a test-identification parade to be reliable under [SC-NAVEED-2021]."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          },
+          {
+            "speaker": "student",
+            "text": "The record leaves at least one reasonable doubt, so Ahmed asks the Court to set aside the conviction and acquit under the available appellate powers."
+          },
+          {
+            "speaker": "judge",
+            "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+          }
+        ],
+        "prompt_version": "judge_v1"
+      },
+      "status_code": 200,
+      "response": {
+        "items": [
+          {
+            "transcript_quote": "The record leaves at least one reasonable doubt, so Ahmed asks the Court to set aside the conviction and acquit under the available appellate powers.",
+            "issue": "reasonable_doubt",
+            "explanation": "The student's claim that the record leaves at least one reasonable doubt fails to address the specific evidentiary gaps required by SC-NAVEED-2021, which mandates that circumstantial evidence must form a complete, well-knit chain. The record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence, meaning the chain is incomplete and reasonable doubt exists as of right under SC-ASIA-BIBI-2019.",
+            "reference_id": "SC-NAVEED-2021",
+            "improvement": "The student should explicitly reference the missing material links (e.g., no DNA match, unique identification) to demonstrate how the circumstantial chain fails to exclude reasonable hypotheses of innocence, as required by SC-NAVEED-2021."
+          }
+        ],
+        "prompt_version": "judge_v1",
+        "packet_version": "1.0.0-draft-review",
+        "model": "qwen3:4b",
+        "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "provider": "ollama",
+        "mode": "live",
+        "banner": null
+      },
+      "elapsed_seconds": 305.659
+    }
+  ],
+  "readiness": {
+    "ready": true,
+    "mode": "live",
+    "model": "qwen3:4b",
+    "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "provider": "ollama",
+    "detail": "Ollama and selected model are ready"
+  },
+  "packet_version": "1.0.0-draft-review",
+  "legal_review_approved": false,
+  "transcript": [
+    {
+      "speaker": "student",
+      "text": "May it please the Court, Ahmed seeks reversal and acquittal because the circumstantial chain does not prove guilt beyond reasonable doubt."
+    },
+    {
+      "speaker": "judge",
+      "text": "Counsel, the latest submission is supported by the record that the circumstantial chain lacks a missing material link to exclude reasonable hypotheses of innocence, as the trial court treated motive and broad-area CDR evidence as substitutes for missing identification evidence, which conflicts with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge. The State must establish that the circumstances form a complete chain excluding reasonable hypotheses consistent with innocence, but the record shows no DNA match, unique identification, or conclusive forensic results. Given the State's acceptance that confidence alone cannot cure a missing evidentiary link, the court may grant acquittal under [CRPC-423] as the circumstances do not form a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+    },
+    {
+      "speaker": "student",
+      "text": "The broad-area CDR does not place Ahmed inside the office, the sedan is unidentified, and motive cannot complete those missing links."
+    },
+    {
+      "speaker": "judge",
+      "text": "Counsel, the latest submission is supported by the record that the broad-area CDR evidence does not place Ahmed inside Bilal's office, the unidentified sedan cannot be attributed to Ahmed, and motive alone cannot complete the missing material links required for a complete circumstantial chain. This aligns with the standing burden that the prosecution's legal burden does not shift for facts especially within the accused's knowledge [QSO-117-122]. The State's failure to establish a unique nexus between the recovered item and the offence, as required by the recovery issue, further confirms the absence of a complete chain. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+    },
+    {
+      "speaker": "student",
+      "text": "The recovery also remains weak: the knife was commonly available, no witness saw it recovered, and the blood was not identified as Bilal's."
+    },
+    {
+      "speaker": "judge",
+      "text": "Counsel, the latest submission is supported by the record that the knife recovery lacks a unique nexus to Ahmed, as the blood serology did not identify Bilal and no fingerprints were recovered, which fails the material link requirement for a complete circumstantial chain under [SC-NAVEED-2021]. The State's evidence does not form a complete chain excluding reasonable hypotheses of innocence because the recovery issue remains unaddressed, and the standing burden confirms that confidence alone cannot cure missing links. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+    },
+    {
+      "speaker": "student",
+      "text": "The State may rely on the circumstances cumulatively, but accumulation cannot repair unsafe identification or a missing material link."
+    },
+    {
+      "speaker": "state_counsel",
+      "text": "The State submits that the circumstantial chain remains complete because the debt dispute establishes motive, the broad-area CDR narrows opportunity to the office vicinity, and the CCTV shows a vehicle matching Ahmed's known patterns entering and leaving the area during the time of death, collectively excluding reasonable hypotheses of innocence despite the identified evidentiary gaps. The fixed record shows Ahmed's mobile phone connected to a tower serving the office area during the critical window, and the sedan's timing aligns with the stabbing window, creating a cumulative pattern that the State's evidence does not require a unique identification to exclude reasonable hypotheses. The State does not attribute the sedan to Ahmed, nor does it claim the blood is Bilal's; these are fixed evidentiary limits. The identification issue is addressed by the cumulative chain, which the State's evidence does not require a test-identification parade to be reliable under [SC-NAVEED-2021]."
+    },
+    {
+      "speaker": "judge",
+      "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+    },
+    {
+      "speaker": "student",
+      "text": "The record leaves at least one reasonable doubt, so Ahmed asks the Court to set aside the conviction and acquit under the available appellate powers."
+    },
+    {
+      "speaker": "judge",
+      "text": "Counsel, the latest submission is supported by the record that the State's cumulative evidence fails to establish a complete circumstantial chain excluding reasonable hypotheses of innocence, as the fixed record shows no DNA match, unique identification, or conclusive forensic results to link Ahmed to the offence. The standing burden under [QSO-117-122] confirms that the prosecution's legal burden does not shift for facts especially within the accused's knowledge, and the State's failure to address the missing material links required by the chain issue [SC-NAVEED-2021] renders the circumstantial chain incomplete. One focused question: Does the State's evidence, including the debt dispute and CCTV, sufficiently narrow opportunity to exclude reasonable hypotheses of innocence without a test-identification parade?"
+    }
+  ],
+  "completed": true,
+  "finished_at": "2026-08-17T02:20:05.610885+00:00"
+}

@@ -1,0 +1,27 @@
+name: nizam_e_qanoon
+description: "Nizam-e-Qanoon — Virtual Courtroom. A practice environment where law students argue cases against an AI opponent, judge, and witnesses, with an open-source voice agent."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.2          # simple state management (ChangeNotifier)
+  google_fonts: ^6.2.1      # Playfair Display + Inter + Noto Nastaliq Urdu
+  http: ^1.2.2              # talk to the voice-agent backend
+  record: ^5.1.2           # microphone capture (push-to-talk)
+  just_audio: ^0.9.42      # play back the characters' spoken replies
+  path_provider: ^2.1.4    # temp dir for recorded audio
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.2 # persist theme + language
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/img/

@@ -1,0 +1,21 @@
+{
+  "name": "NizamEQanoon.Unity.PlayModeTests",
+  "rootNamespace": "NizamEQanoon.Unity.Tests",
+  "references": [
+    "NizamEQanoon.Unity",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false,
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

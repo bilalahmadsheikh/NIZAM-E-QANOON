@@ -1,0 +1,19 @@
+{
+  "kind": "candidate_gold_pipeline_summary",
+  "dataset_version": "0.10.0-candidate",
+  "dataset_status": "candidate: source-anchored and machine-checked; not lawyer-approved gold",
+  "candidate_count": 7,
+  "exercised_count": 7,
+  "missing_candidate_ids": [],
+  "unexpected_candidate_ids": [],
+  "invalid_result_ids": [],
+  "final_sources": {
+    "model": 7,
+    "fallback": 0,
+    "packet": 0,
+    "guard": 0
+  },
+  "rejected_draft_count": 3,
+  "complete": true,
+  "limitation": "This is a closed-packet safety measurement, not lawyer-approved legal correctness."
+}

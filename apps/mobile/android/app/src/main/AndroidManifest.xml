@@ -38,6 +38,8 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- The Nomosphere courtroom app, so this app may open it. -->
+        <package android:name="pk.nizam.nomosphere"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

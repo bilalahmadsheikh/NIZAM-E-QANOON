@@ -1,0 +1,32 @@
+# Decision rules for a practice appeal against conviction (Code of Criminal Procedure, 1898, section 423(1)).
+# The case diary computes the outcome from these rules and the argued issue record; no model chooses it.
+# DRAFT: must be checked by a Pakistani law faculty member or practising criminal lawyer before any use beyond
+# development (same gate as each case packet's reviewer_signoff.md). Not legal advice.
+id: criminal_appeal_s423
+title: Appeal against conviction under section 423(1) CrPC
+version: 1.0.3-draft-review
+review_status: Draft pending legal review; practice outcome only, not legal advice or a prediction.
+authority_refs: [CRPC-423]
+standard: >-
+  The State bears the legal burden of proving every material link beyond reasonable doubt. An appellate court
+  interferes with a conviction when the argued record shows a material link was not established; otherwise it
+  finds no sufficient ground for interfering.
+outcomes:
+  acquittal:
+    order: The appeal is allowed. The conviction and sentence are set aside and the appellant is acquitted of the charge.
+    provision: section 423(1)(b) CrPC
+  dismissal:
+    order: The appeal is dismissed. The conviction and sentence are maintained.
+    provision: section 423(1) CrPC
+# Evaluated in order; the first rule whose condition holds decides the outcome.
+rules:
+  - when: any_material_not_established
+    outcome: acquittal
+    explanation: >-
+      At least one material link was shown not to be established on the record. A missing material link leaves
+      reasonable doubt, the benefit of which goes to the appellant as of right, so the conviction cannot stand.
+  - when: otherwise
+    outcome: dismissal
+    explanation: >-
+      No material link was shown to be unestablished by a submission supported by the record, so the appellant has
+      not shown sufficient ground for interfering with the conviction.

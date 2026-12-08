@@ -1,0 +1,76 @@
+# Official authorities a user-built practice case may cite (simulation/service/app/cases.py).
+# Every entry comes from a government portal (Pakistan Code, Supreme Court of Pakistan) and was taken from the Ahmed
+# appeal packet, whose sources were checked against the primary text on the access date below. A user may add another
+# authority only with a source URL on an official host (cases.OFFICIAL_HOSTS) and an explicit confirmation that they
+# checked it; such an authority is marked user-confirmed and the case stays an unreviewed practice case.
+version: 1.0.0
+access_date: '2026-08-16'
+authorities:
+- id: CRPC-423
+  title: Code of Criminal Procedure, 1898, section 423(1)
+  court: Parliament / Pakistan Code, Ministry of Law and Justice
+  citation: Act V of 1898, s. 423(1)
+  aliases:
+  - section 423 CrPC
+  - section 423(1) CrPC
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+  proposition: Defines the appellate court's powers when disposing of an appeal, including dismissal, acquittal, retrial,
+    alteration of finding, and permitted sentence changes.
+  kind: statute
+- id: CRPC-161-162
+  title: Code of Criminal Procedure, 1898, sections 161-162
+  court: Parliament / Pakistan Code, Ministry of Law and Justice
+  citation: Act V of 1898, ss. 161-162
+  aliases:
+  - sections 161-162 CrPC
+  - sections 161 and 162 CrPC
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+  proposition: Police may examine persons acquainted with the case; written police statements are not signed and their evidentiary
+    use at inquiry or trial is restricted as section 162 provides.
+  kind: statute
+- id: PPC-302
+  title: Pakistan Penal Code, 1860, section 302
+  court: Parliament / Pakistan Code, Ministry of Law and Justice
+  citation: Act XLV of 1860, s. 302
+  aliases:
+  - section 302 PPC
+  source_url: https://pakistancode.gov.pk/pdffiles/administratoracbdabf2b79c8956d6ea4804fcceb92d.pdf
+  proposition: Provides the punishments for qatl-i-amd, subject to the chapter's provisions.
+  kind: statute
+- id: QSO-117-122
+  title: Qanun-e-Shahadat Order, 1984, Articles 117 and 122
+  court: President / Pakistan Code, Ministry of Law and Justice
+  citation: P.O. No. 10 of 1984, Arts. 117, 122
+  aliases:
+  - Articles 117 and 122 QSO
+  - Article 117 QSO
+  - Article 122 QSO
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator32b2d132138b421a65ab547a15ecd6ae.pdf
+  proposition: Article 117 states the general burden-of-proof rule; Article 122 addresses facts especially within a person's
+    knowledge, subject to the prosecution's continuing legal burden described by the Supreme Court.
+  kind: statute
+- id: SC-NAVEED-2021
+  title: Naveed Asghar and two others v. The State
+  court: Supreme Court of Pakistan
+  citation: PLD 2021 SC 600; Jail Petition No. 147 of 2016, decided 7 December 2020
+  source_url: https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf
+  proposition: Circumstantial evidence in a murder case must form a complete, well-knit chain; a missing link makes conviction
+    unsafe. The judgment also addresses unreliable identification, recoveries, and limits on using section 161 statements.
+  kind: judgment
+- id: SC-ASIA-BIBI-2019
+  title: Mst. Asia Bibi v. The State and others
+  court: Supreme Court of Pakistan
+  citation: PLD 2019 SC 64; Criminal Appeal No. 39-L of 2015, decided 8 October 2018
+  source_url: https://www.supremecourt.gov.pk/downloads_judgements/Crl.A._39_L_2015.pdf
+  proposition: A single circumstance creating reasonable doubt in a prudent mind entitles the accused to its benefit as of
+    right, not grace or concession.
+  kind: judgment
+- id: SC-RAJA-KHURRAM-2020
+  title: Raja Khurram Ali Khan and others v. Tayyaba Bibi and another
+  court: Supreme Court of Pakistan
+  citation: PLD 2020 SC 146; Criminal Appeals Nos. 120-122 of 2019, decided 10 January 2020
+  source_url: https://www.supremecourt.gov.pk/downloads_judgements/crl.a._120_2019.pdf
+  proposition: The prosecution's legal burden under Article 117 to prove guilt beyond reasonable doubt does not shift; Article
+    122 creates an evidential burden only after sufficient prosecution evidence and for facts especially within the accused's
+    knowledge.
+  kind: judgment

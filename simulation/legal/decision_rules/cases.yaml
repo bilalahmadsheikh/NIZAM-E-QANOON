@@ -1,0 +1,6 @@
+# Which decision rules decide each practice case in the case diary. Kept outside the case packets, whose files are
+# fingerprinted by the frozen judge_v0/judge_v1 study. Draft pending legal review.
+ahmed_appeal:
+  rules: criminal_appeal_s423
+  # The links the conviction rests on; "reasonable_doubt" and "relief" follow from these and are not decided separately.
+  material_issues: [identification, recovery, chain]

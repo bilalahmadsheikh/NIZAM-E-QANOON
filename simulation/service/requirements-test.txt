@@ -1,0 +1,4 @@
+# Test-only tools. Keep application dependencies in requirements.txt.
+pytest==8.4.1
+pytest-cov==6.2.1
+pytest-asyncio==1.5.0

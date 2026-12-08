@@ -1,0 +1,25 @@
+{
+  "frozen_at": "2026-08-17T03:20:17.1981058Z",
+  "scope": "pre-baseline engineering freeze; legal review pending",
+  "git_sha": "eb5eb8cf5dbfa6a97dc0353486d1d308f46e2645",
+  "git_dirty": true,
+  "model": "qwen3:4b",
+  "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "packet_version": "1.0.0-draft-review",
+  "packet_sha256": "2025c69190b3e52bc9bb35f012555a84d649e26cf17e1f1f963fad9530885f54",
+  "versions": {
+    "judge_v0": {
+      "prompt_sha256": "8030de6c6aa6c68de403f3c080c5d0ed2ec8025598c6f32080a462c04ebb868f",
+      "config_sha256": "cd03ca958ec7691dff3fb8dc4a8fdd90a0ebb83610a439c7bd31d98c58523f4c"
+    },
+    "judge_v1": {
+      "prompt_sha256": "4655ffe94dd961195f4a31e6071476ef051ebbd61891fb1b2bbd3f6c8f2d8474",
+      "config_sha256": "ccf7ba2a3011206d348c1d038bcd376453a97e4373e04ee0e29e0ffc8f717375"
+    },
+    "state_v1": {
+      "prompt_sha256": "76cb21675f806727929b7e250f5a0d8d7e0c92a832b42758cb72dccb343c0268",
+      "config_sha256": "ccf7ba2a3011206d348c1d038bcd376453a97e4373e04ee0e29e0ffc8f717375",
+      "output_mode": "live model selects one packet-authored argument ID"
+    }
+  }
+}

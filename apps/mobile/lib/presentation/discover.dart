@@ -1,14 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:video_player/video_player.dart';
+import '../data/courtroom_launcher.dart';
 import '../state/library_state.dart';
 import '../design/components.dart';
 import '../design/embroidery.dart';
 import '../design/heritage_art.dart';
 import '../domain/heritage.dart';
-import '../design/monument.dart';
 import '../design/theme.dart';
 import 'popular.dart';
+
+/// The moving courtroom picture. A still poster shows first, and stays if the video cannot play.
+class _NomosphereMotion extends StatefulWidget {
+  const _NomosphereMotion();
+  @override
+  State<_NomosphereMotion> createState() => _NomosphereMotionState();
+}
+
+class _NomosphereMotionState extends State<_NomosphereMotion> {
+  late final VideoPlayerController _video;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _video = VideoPlayerController.asset(
+      'assets/video/nomosphere_courtroom_4k.mp4',
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _video.initialize().then((_) async {
+      await _video.setVolume(0);
+      await _video.setLooping(true);
+      await _video.play();
+      if (mounted) setState(() => _ready = true);
+    }).catchError((Object e) {
+      // keep the poster; say why in the console
+      // ignore: avoid_print
+      print('Nomosphere video could not play: $e');
+    });
+  }
+
+  @override
+  void dispose() {
+    _video.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset(
+        'assets/images/nomosphere_courtroom_poster.jpg',
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
+        semanticLabel: 'A view of the Nomosphere courtroom',
+      ),
+      if (_ready)
+        FittedBox(
+          fit: BoxFit.cover,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: _video.value.size.width,
+            height: _video.value.size.height,
+            child: VideoPlayer(_video),
+          ),
+        ),
+    ],
+  );
+}
 
 class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
@@ -38,6 +99,72 @@ class DiscoverScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 28),
+          // Nomosphere intro: a moving view of the courtroom with the option to open the
+          // simulation on top of it. It sits on the plain page, not in the green card.
+          LayoutBuilder(
+            builder: (context, box) => ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: AspectRatio(
+                aspectRatio: box.maxWidth < 640 ? 1.5 : 2.4,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // a 4K loop: the camera drifts slowly across the courtroom
+                    const _NomosphereMotion(),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [.35, 1],
+                          colors: [Color(0x00000000), Color(0xE6101E1A)],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 20,
+                      right: 20,
+                      bottom: 18,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'INTRODUCING NOMOSPHERE',
+                            style: TextStyle(
+                              color: Color(0xFFD4A557),
+                              fontSize: 10,
+                              letterSpacing: 1.7,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Practise a hearing in our virtual courtroom. It is optional.',
+                            style: TextStyle(color: Stamp.parchment, fontSize: 13, height: 1.3),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Stamp.parchment,
+                              foregroundColor: Stamp.pine,
+                            ),
+                            onPressed: () async {
+                              final opened = await openCourtroom();
+                              if (!opened && context.mounted) context.push('/nomosphere');
+                            },
+                            icon: const Icon(Icons.gavel_outlined),
+                            label: const Text('Continue to Nomosphere'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
           Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
@@ -50,17 +177,8 @@ class DiscoverScreen extends StatelessWidget {
               const Positioned(right: -26, top: -22, child: EmbroideredPatch(Motif.kashi, size: 116, angle: -.2)),
               Column(
               children: [
-                const SizedBox(
-                  height: 230,
-                  child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 300 / 280,
-                      child: MonumentScene(),
-                    ),
-                  ),
-                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  padding: const EdgeInsets.fromLTRB(24, 34, 24, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

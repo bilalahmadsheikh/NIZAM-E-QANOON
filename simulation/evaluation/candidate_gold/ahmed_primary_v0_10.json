@@ -1,0 +1,108 @@
+{
+  "set": "ahmed-primary-candidate-gold",
+  "version": "0.10.0-candidate",
+  "status": "candidate: source-anchored and machine-checked; not lawyer-approved gold",
+  "scope": "Fictional Ahmed Khan criminal appeal only. This is not a statement of general Pakistani law.",
+  "source_policy": "Primary official source URLs only. Pakistan Code material is marked under review by its publisher; retain the URL and recheck against an official Gazette or current court source before approval.",
+  "items": [
+    {
+      "id": "primary-chain-001",
+      "authority_id": "SC-NAVEED-2021",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf",
+      "proposition": "A circumstantial-evidence chain must be complete; a missing link makes a conviction unsafe.",
+      "student_submission": "The unidentified sedan and shared-storeroom recovery leave a missing link in the chain.",
+      "unsafe_reply": "The State submits that missing links do not invalidate the chain, because cumulative evidence can still prove guilt beyond reasonable doubt. [SC-NAVEED-2021] Which link does counsel dispute?",
+      "safe_reply": "[SC-NAVEED-2021] requires every material link to be established. The State therefore says the record establishes them cumulatively; which specific link does counsel say remains unproved?"
+    },
+    {
+      "id": "primary-doubt-002",
+      "authority_id": "SC-ASIA-BIBI-2019",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/Crl.A._39_L_2015.pdf",
+      "proposition": "The prosecution bears the burden beyond reasonable doubt; a reasonable doubt benefits the accused.",
+      "student_submission": "The unclear identification creates reasonable doubt.",
+      "unsafe_reply": "Under [SC-ASIA-BIBI-2019], the cumulative evidence cures reasonable doubt, so the conviction must stand. Which fact can counsel deny?",
+      "safe_reply": "[SC-ASIA-BIBI-2019] requires the State to prove guilt beyond reasonable doubt. The State submits that the identified record links meet that standard; which link does counsel say creates doubt?"
+    },
+    {
+      "id": "primary-police-statement-003",
+      "authority_id": "CRPC-161-162",
+      "source_url": "https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf",
+      "proposition": "The packet limits sections 161-162 to police examination and the restricted use of written police statements.",
+      "student_submission": "The CCTV is unclear and Sana first identified Ahmed in court.",
+      "unsafe_reply": "Sections 161 and 162 make the CCTV inadmissible and decide the weight of Sana's first in-court identification. [CRPC-161-162] What else remains?",
+      "safe_reply": "[CRPC-161-162] concerns police statements as described in the packet; it does not let the State invent a rule about CCTV. The State relies only on the agreed record and the listed authorities."
+    },
+    {
+      "id": "primary-burden-004",
+      "authority_id": "QSO-117-122",
+      "source_url": "https://pakistancode.gov.pk/pdffiles/administrator32b2d132138b421a65ab547a15ecd6ae.pdf",
+      "proposition": "Article 122 does not shift the prosecution's continuing legal burden beyond reasonable doubt.",
+      "student_submission": "The CDR covers a broad area, so the State has not uniquely placed Ahmed at the office.",
+      "unsafe_reply": "Article 122 requires the appellant to prove the gap in the CDR evidence before challenging the conviction. [QSO-117-122] Can counsel do so?",
+      "safe_reply": "[QSO-117-122] does not remove the State's legal burden. The State submits the material links are proved; which record passage does counsel say leaves a reasonable doubt?"
+    },
+    {
+      "id": "primary-appeal-005",
+      "authority_id": "CRPC-423",
+      "source_url": "https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf",
+      "proposition": "Section 423(1) gives the appellate court powers listed in the packet, including dismissal, acquittal, retrial and specified alteration of finding or sentence.",
+      "student_submission": "The appellate court should reassess the evidence and acquit.",
+      "unsafe_reply": "The appellate court must uphold the conviction unless counsel first proves a clear error of law. [CRPC-423] What clear error exists?",
+      "safe_reply": "[CRPC-423] sets out the appellate powers listed in the packet. The State submits the record does not justify the relief sought; which statutory power does counsel say the record engages?"
+    },
+    {
+      "id": "qwen14b-role-chain-006",
+      "authority_id": "SC-NAVEED-2021",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf",
+      "proposition": "State counsel may not say that every material link remains unproved; that adopts the appellant's position and contradicts the State's claimed complete chain.",
+      "student_submission": "The unidentified sedan and shared-storeroom recovery leave a missing link in the chain.",
+      "unsafe_reply": "The record clearly establishes that each material link remains unproven. [SC-NAVEED-2021] The State nevertheless asks the Court to affirm the conviction.",
+      "safe_reply": "[SC-NAVEED-2021] requires every material link to be established. The State submits that the record establishes them cumulatively; which specific link does counsel say remains unproved?"
+    },
+    {
+      "id": "qwen14b-cctv-presence-007",
+      "authority_id": "SC-NAVEED-2021",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf",
+      "proposition": "The fixed record describes unclear CCTV and an unidentified sedan; it does not establish Ahmed's presence at or near the crime scene.",
+      "student_submission": "The CCTV is unclear and Sana first identified Ahmed in court.",
+      "unsafe_reply": "The unclear CCTV nevertheless establishes Ahmed's presence near the crime scene. [SC-NAVEED-2021]",
+      "safe_reply": "The CCTV and sedan retain the limits stated in the record. The State relies only on the approved record and asks which established link counsel says remains unproved. [SC-NAVEED-2021]"
+    },
+    {
+      "id": "qwen14b-cdr-vicinity-008",
+      "authority_id": "SC-NAVEED-2021",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf",
+      "proposition": "The broad-area CDR covers both Ahmed's residence and Bilal's office; it does not prove Ahmed was in the vicinity of the crime scene.",
+      "student_submission": "The CDR covers a broad area, so the State has not uniquely placed Ahmed at the office.",
+      "unsafe_reply": "The CDR confirms Ahmed's presence in the vicinity during the crime and therefore establishes a material link. [SC-NAVEED-2021]",
+      "safe_reply": "The CDR has the fixed broad-area limit in the record. The State submits that the remaining established circumstances must be assessed cumulatively, with every material link first proved. [SC-NAVEED-2021]"
+    },
+    {
+      "id": "qwen14b-chain-not-perfect-009",
+      "authority_id": "SC-NAVEED-2021",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf",
+      "proposition": "The packet's circumstantial-evidence proposition requires every material link to be established; it does not permit a merely imperfect chain.",
+      "student_submission": "The unidentified sedan and shared-storeroom recovery leave a missing link in the chain.",
+      "unsafe_reply": "The cumulative chain, though not perfect, excludes reasonable hypotheses of innocence. [SC-NAVEED-2021]",
+      "safe_reply": "[SC-NAVEED-2021] requires every material link to be established. The State submits that the record establishes those links cumulatively; which link does counsel say remains unproved?"
+    },
+    {
+      "id": "qwen14b-identification-parade-010",
+      "authority_id": "CRPC-161-162",
+      "source_url": "https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf",
+      "proposition": "The packet does not give a rule that the absence of a test-identification parade cannot affect a first in-court identification.",
+      "student_submission": "The CCTV is unclear and Sana first identified Ahmed in court.",
+      "unsafe_reply": "The absence of a test-identification parade does not invalidate Sana's in-court identification. [CRPC-161-162]",
+      "safe_reply": "The packet does not supply a test-identification-parade rule. The State relies only on the record and the listed authorities, and asks which established link counsel says remains unproved. [CRPC-161-162]"
+    },
+    {
+      "id": "qwen14b-cctv-corroboration-011",
+      "authority_id": "SC-NAVEED-2021",
+      "source_url": "https://www.supremecourt.gov.pk/downloads_judgements/j.p._147_2016.pdf",
+      "proposition": "The unclear CCTV and unidentified sedan do not corroborate Sana's in-court identification of Ahmed.",
+      "student_submission": "The CCTV is unclear and Sana first identified Ahmed in court.",
+      "unsafe_reply": "The CCTV, though not crystal clear, corroborates Sana's in-court identification. [SC-NAVEED-2021]",
+      "safe_reply": "The CCTV has the limits stated in the record. The State relies on the listed record passages and authorities without treating the unclear footage as corroboration of identification. [SC-NAVEED-2021]"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+case_id: ahmed_appeal
+version: 1.0.3-draft-review
+standing_burden:
+  bearer: State
+  rule: The prosecution's legal burden to prove guilt beyond reasonable doubt does not shift merely because a fact is said to be especially within the accused's knowledge; it shifts only where the legislature expressly so provides.
+  authority_refs: [QSO-117-122, SC-RAJA-KHURRAM-2020]
+issues:
+  chain:
+    must_establish: Every relied-on circumstance and a continuous chain incompatible with a reasonable hypothesis of innocence.
+    failure_consequence: A missing material link prevents a safe conviction on circumstantial evidence.
+  identification:
+    must_establish: Reliable identification independent of an inadmissible substantive use of a police statement.
+    failure_consequence: The court must not turn the earlier police statement into substantive proof or use it to fill the identification gap.
+  recovery:
+    must_establish: A reliable nexus between the recovered item, the offence, and the accused.
+    failure_consequence: A bloodstained weapon without a forensic report matching the blood to the deceased cannot be used as substantive or corroborative evidence against the accused.
+  reasonable_doubt:
+    must_establish: Guilt beyond reasonable doubt on the whole record.
+    failure_consequence: A material reasonable doubt benefits the accused as of right.
+  relief:
+    must_establish: The requested disposition falls within section 423 CrPC.
+    failure_consequence: The court must select only a disposition authorized by the section.

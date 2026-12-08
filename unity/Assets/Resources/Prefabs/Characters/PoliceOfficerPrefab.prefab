@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8655020560042144389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 61978166803011672}
+  - component: {fileID: 4278110620476238711}
+  - component: {fileID: 8347507414471885005}
+  - component: {fileID: 8911569932733647346}
+  m_Layer: 0
+  m_Name: PoliceOfficerPrefab
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &61978166803011672
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8655020560042144389}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 105815183365266214}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &4278110620476238711
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8655020560042144389}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+  m_Controller: {fileID: 9100000, guid: 1d55a262167fdd646abeebd5ac5bd084, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &8347507414471885005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8655020560042144389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 294618111ab9e6b47b68c4c896ac7361, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8911569932733647346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8655020560042144389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137b051dc6f4c344eb26a1f5305a5eb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  clipPrefix: PoliceOfficer
+--- !u!1001 &503654546521275597
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 61978166803011672}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5352433
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5352433
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5352433
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: m_Name
+      value: PoliceOfficerRigged
+      objectReference: {fileID: 0}
+    - target: {fileID: 4680845463368650996, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 66999ac6f3d52fe4e958e332a070c6d0, type: 2}
+    m_RemovedComponents:
+    - {fileID: 5866666021909216657, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+--- !u!4 &105815183365266214 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 94d18e326579ae14387c4052648ea922, type: 3}
+  m_PrefabInstance: {fileID: 503654546521275597}
+  m_PrefabAsset: {fileID: 0}

@@ -1,0 +1,19 @@
+{
+  "name": "NizamEQanoon.Unity",
+  "rootNamespace": "NizamEQanoon.Unity",
+  "references": [
+    "UnityEngine.UI",
+    "UnityEngine.UnityWebRequestModule",
+    "Unity.TextMeshPro",
+    "Unity.Postprocessing.Runtime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

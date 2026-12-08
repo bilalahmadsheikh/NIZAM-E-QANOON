@@ -307,7 +307,7 @@ void main() {
 
   testWidgets('home: each jurisdiction tile carries its landmark and craft band', (tester) async {
     await _fonts();
-    tester.view.physicalSize = const Size(430, 2300);
+    tester.view.physicalSize = const Size(430, 2800); // both the documents card (D-322) and the Nomosphere intro (D-329) sit above the tiles
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

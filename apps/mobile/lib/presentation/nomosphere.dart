@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import '../data/nomosphere_client.dart';
+
+final nomosphereClientProvider = Provider<NomosphereClient>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return NomosphereClient(client);
+});
+
+/// Nomosphere: argue the fictional appeal Ahmed Khan v. The State as counsel for the appellant.
+class NomosphereScreen extends ConsumerStatefulWidget {
+  const NomosphereScreen({super.key});
+  @override
+  ConsumerState<NomosphereScreen> createState() => _NomosphereState();
+}
+
+class _NomosphereState extends ConsumerState<NomosphereScreen> {
+  final _input = TextEditingController();
+  final _turns = <NomosphereTurn>[];
+  final _quotes = <String, String>{};
+  String? _diaryId, _error, _model, _verdict;
+  String _status = 'in_hearing';
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  Future<void> _run(Future<void> Function(NomosphereClient) action) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action(ref.read(nomosphereClientProvider));
+    } on NomosphereFailure catch (e) {
+      _error = e.message;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _check() => _run((client) async {
+        final state = await client.status();
+        _model = state.ready ? 'Answering model: ${state.model} (${state.provider})' : null;
+        if (!state.ready) _error = 'The courtroom model is not ready yet. Try again shortly.';
+      });
+
+  Future<void> _submit() => _run((client) async {
+        final text = _input.text.trim();
+        if (text.isEmpty) return;
+        _diaryId ??= await client.openHearing();
+        final reply = await client.submit(_diaryId!, text);
+        _turns
+          ..add(NomosphereTurn('student', text))
+          ..addAll(reply.turns);
+        _status = reply.status;
+        _input.clear();
+        for (final id in NomosphereClient.citedIds(reply.turns)) {
+          if (_quotes.containsKey(id)) continue;
+          try {
+            _quotes[id] = await client.authorityText(id);
+          } on NomosphereFailure {
+            _error = 'The corpus could not be read, so the cited law is not quoted.';
+          }
+        }
+      });
+
+  Future<void> _judgment() => _run((client) async => _verdict = await client.verdict(_diaryId!));
+
+  @override
+  Widget build(BuildContext context) {
+    final closed = _status == 'arguments_closed' || _status == 'decided';
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nomosphere')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Text('Ahmed Khan v. The State', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            const Text('A fictional appeal for advocacy practice. Not legal advice; not reviewed by a lawyer.'),
+            if (_model != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_model!)),
+            for (final turn in _turns)
+              Card(
+                child: ListTile(title: Text(turn.label), subtitle: Text(turn.text)),
+              ),
+            for (final entry in _quotes.entries)
+              Card(child: ExpansionTile(title: Text('Cited: ${entry.key}'), children: [
+                Padding(padding: const EdgeInsets.all(12), child: SelectableText(entry.value)),
+              ])),
+            if (_verdict != null) Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(_verdict!))),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            if (_busy) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
+            if (!closed) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _input,
+                enabled: !_busy,
+                minLines: 3,
+                maxLines: 8,
+                maxLength: 4000,
+                decoration: const InputDecoration(labelText: 'Your submission', border: OutlineInputBorder()),
+              ),
+              FilledButton(onPressed: _busy ? null : _submit, child: const Text('Address the Court')),
+              TextButton(onPressed: _busy ? null : _check, child: const Text('Check connection')),
+            ] else if (_verdict == null)
+              FilledButton(onPressed: _busy ? null : _judgment, child: const Text('Hear the judgment')),
+          ],
+        ),
+      ),
+    );
+  }
+}

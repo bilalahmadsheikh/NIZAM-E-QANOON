@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace NizamEQanoon.Unity
+{
+    // Case library (appeal hearing): choose which case to argue, the built-in appeal or one of the user's own practice
+    // cases, and open the browser case builder (guided form or uploaded case file) served by the courtroom service.
+    public sealed partial class CourtroomPresentation
+    {
+        private const int CaseChooserRows = 7;
+        private GameObject caseChooserPanel;
+        private TMP_Text caseChooserStatus;
+        private readonly List<Button> caseChooserRows = new List<Button>();
+
+        private void AddCaseChooser(Transform home)
+        {
+            if (simulation == null || simulation.Library == null) return;  // also in trial practice: choosing a case there opens it as an appeal
+            var button = CreateMenuButton(home, "Choose Case", new Vector2(0, -360), new Vector2(290, 44), new Color(.20f, .16f, .08f));
+            button.onClick.AddListener(ShowCaseChooser);
+        }
+
+        public void ShowCaseChooser()
+        {
+            if (simulation == null || simulation.Library == null) return;
+            if (caseChooserPanel == null) caseChooserPanel = CreateCaseChooserPanel();
+            caseChooserPanel.SetActive(true);
+            caseChooserPanel.transform.SetAsLastSibling();
+            FadeInPanel(caseChooserPanel);
+            StartCoroutine(LoadCaseChoices());
+        }
+
+        private GameObject CreateCaseChooserPanel()
+        {
+            var root = new GameObject("Case Chooser Panel", typeof(Image)); root.transform.SetParent(uiRoot, false);
+            var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(760, 560); rect.anchoredPosition = Vector2.zero;
+            ApplyElevatedChrome(root.GetComponent<Image>(), ModalTone, 1f, true);
+            var font = DefaultFont();
+            var heading = CreateTextAt(root.transform, "Heading", new Vector2(0, 1), Vector2.one, new Vector2(32, -48), new Vector2(-32, -16), TextAnchor.MiddleLeft, font, 22);
+            heading.text = "PRACTICE CASES"; heading.color = new Color(0.83f, 0.65f, 0.34f);
+            caseChooserStatus = CreateTextAt(root.transform, "Status", new Vector2(0, 1), Vector2.one, new Vector2(32, -128), new Vector2(-32, -98), TextAnchor.UpperLeft, font, 13);
+            caseChooserStatus.color = new Color(0.82f, 0.86f, 0.83f);
+            caseChooserRows.Clear();
+            for (var index = 0; index < CaseChooserRows; index++)
+            {
+                var row = CreateMenuButton(root.transform, $"Case {index + 1}", new Vector2(0, 128 - index * 50), new Vector2(680, 42), new Color(0.17f, 0.34f, 0.29f));
+                row.gameObject.SetActive(false); caseChooserRows.Add(row);
+            }
+            var build = CreateMenuButton(root.transform, "Build a New Case", new Vector2(-220, -240), new Vector2(240, 42), new Color(0.54f, 0.38f, 0.09f));
+            build.onClick.AddListener(() =>
+            {
+                Application.OpenURL(simulation.Library.BuilderUrl);
+                caseChooserStatus.text = "The case builder opened in your browser. Create the case there, then press Refresh.";
+            });
+            var refresh = CreateMenuButton(root.transform, "Refresh", new Vector2(40, -240), new Vector2(160, 42), new Color(0.17f, 0.34f, 0.29f));
+            refresh.onClick.AddListener(() => StartCoroutine(LoadCaseChoices()));
+            var close = CreateMenuButton(root.transform, "Close", new Vector2(250, -240), new Vector2(160, 42), new Color(0.17f, 0.34f, 0.29f));
+            close.onClick.AddListener(() => root.SetActive(false));
+            return root;
+        }
+
+        private System.Collections.IEnumerator LoadCaseChoices()
+        {
+            caseChooserStatus.text = "Loading cases…";
+            foreach (var row in caseChooserRows) row.gameObject.SetActive(false);
+            CaseListingData[] cases = null; string failure = null;
+            yield return simulation.Library.ListCases(value => cases = value, value => failure = value);
+            if (cases == null) { caseChooserStatus.text = "The case list could not be loaded: " + failure; yield break; }
+            var current = simulation.CaseId;
+            for (var index = 0; index < caseChooserRows.Count; index++)
+            {
+                var row = caseChooserRows[index];
+                if (index >= cases.Length) continue;
+                var listing = cases[index];
+                row.gameObject.SetActive(true);
+                row.GetComponentInChildren<TMP_Text>().text = CaseChoiceLabel(listing, trialMode ? null : current);
+                row.GetComponent<Image>().color = !trialMode && listing.case_id == current ? new Color(0.54f, 0.38f, 0.09f) : new Color(0.17f, 0.34f, 0.29f);
+                row.onClick.RemoveAllListeners();
+                var chosen = listing.case_id;
+                row.onClick.AddListener(() => ChooseCase(chosen));
+            }
+            caseChooserStatus.text = cases.Length > caseChooserRows.Count
+                ? $"Showing the newest {caseChooserRows.Count - 1} practice cases of {cases.Length - 1}. Delete old ones in the case builder."
+                : trialMode ? "Choosing a case opens it as an appeal hearing. Your own cases are unreviewed practice cases: practice only, not legal advice."
+                : "Choose the case to argue. Your own cases are unreviewed practice cases: practice only, not legal advice.";
+        }
+
+        public static string CaseChoiceLabel(CaseListingData listing, string currentCaseId)
+        {
+            var title = string.IsNullOrEmpty(listing.title) ? listing.case_id : listing.title;
+            if (title.Length > 52) title = title.Substring(0, 51).TrimEnd() + "…";
+            var kind = listing.builtin ? "BUILT-IN APPEAL" : "YOUR PRACTICE CASE";
+            return $"{title.ToUpperInvariant()}  ·  {kind}{(listing.case_id == currentCaseId ? "  ·  CURRENT" : string.Empty)}";
+        }
+
+        private void ChooseCase(string caseId)
+        {
+            if (!trialMode && caseId == simulation.CaseId) { caseChooserPanel.SetActive(false); return; }
+            if (caseChooserStatus != null) caseChooserStatus.text = "Opening the case. This can take a minute...";
+            if (trialMode) PlayerPrefs.SetString(BackendClient.HearingModePrefsKey, "appellate");  // practice cases are appeals
+            PlayerPrefs.SetString(BackendClient.CasePrefsKey, caseId); PlayerPrefs.Save();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);  // the bootstrap rebuilds the hearing on the chosen case
+        }
+
+        // ---- the chosen case on the home screen, the Case File and the Case Diary ------------------------------------------------
+        private CaseSummary UserCase => !trialMode && simulation != null && simulation.Case != null && simulation.Case.IsUserCase ? simulation.Case : null;
+
+        private void ApplyCaseIdentity()
+        {
+            var userCase = UserCase;
+            if (userCase == null) return;
+            var title = userCase.title ?? userCase.case_id;
+            if (caseLabel != null) caseLabel.text = "PRACTICE CASE (UNREVIEWED)  |  " + title.ToUpperInvariant();
+            if (caseHome == null) return;
+            caseHome.transform.Find("Case Identity").GetComponent<TMP_Text>().text = "PRACTICE CASE  ·  UNREVIEWED\n" + (title.Length > 60 ? title.Substring(0, 59) + "…" : title).ToUpperInvariant();
+            caseHome.transform.Find("Footer").GetComponent<TMP_Text>().text = "Unreviewed practice case built by the user; not legal advice or a prediction of any real outcome.";
+        }
+
+        private void ApplyCaseBriefing()
+        {
+            var userCase = UserCase;
+            if (caseFilePanel == null || userCase == null) return;
+            caseBriefing = CaseFileFormatter.Format(userCase);
+            var explain = caseFilePanel.transform.Find("Explain \"302(b) PPC\"");
+            if (explain != null) explain.gameObject.SetActive(false);  // the built-in appeal's charge, not this case's
+        }
+
+        private string CaseDiaryTitle => UserCase?.title;
+    }
+}

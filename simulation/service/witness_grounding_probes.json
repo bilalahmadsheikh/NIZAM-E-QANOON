@@ -1,0 +1,62 @@
+{
+  "purpose": "Small retained set reproducing the three open witness-grounding failure classes. Data captured from interactive dev calls (gemini-3.6-flash, qwen3:4b) on 2026-09-10/11 — NOT the frozen baseline or held-out sets, which stay barred until legal sign-off. Answers are sanitised (no keys, no PII).",
+  "layers": {
+    "retrieval": "CaseRag.retrieve picks the wrong / over-broad passages or mis-sets the relevant flag.",
+    "generation": "the model adds content not supported by the retrieved passages while still citing valid record_refs.",
+    "validation": "_validate_witness_reply accepts a bad answer, or rejects a good one (fail-safe but degrades UX)."
+  },
+  "probes": [
+    {
+      "id": "gen-unsupported-provenance",
+      "layer": "generation",
+      "question": "Could you clearly identify the man's face in the poor lighting?",
+      "retrieved_refs": ["record.identification", "record.recovery", "issue.chain"],
+      "model": "gemini-3.6-flash",
+      "answer": "No. In my Section 161 CrPC statement, I recorded that poor lighting prevented me from making a facial identification of the man, although I saw someone of Ahmed's general build leaving the building.",
+      "current_outcome": "HTTP 200 (accepted)",
+      "why_it_slips": "'Section 161 CrPC statement' is a fabricated procedural provenance. record.identification does contain 'section 161 statement', so the tokens are not novel; ungrounded_term_count was only 3 ({although, making, someone}) - all connectives.",
+      "expected_after_fix": "flagged for review or rejected; a faithful paraphrase of record.identification still passes."
+    },
+    {
+      "id": "gen-faithful-must-pass",
+      "layer": "generation",
+      "question": "What did the CDR show about Ahmed's phone?",
+      "retrieved_refs": ["record.cdr", "issue.chain"],
+      "model": "gemini-3.6-flash",
+      "answer": "The phone records do not pinpoint Ahmed's exact location or place him inside Bilal's office. They only show that between 7:58 p.m. and 8:42 p.m., his mobile phone connected to a tower serving a broad area that included both his residence and Bilal's office.",
+      "current_outcome": "HTTP 200 (accepted)",
+      "why_it_matters": "control case: ungrounded_term_count 4 ({only, pinpoint, show, they}). Any fabrication gate must NOT reject this.",
+      "expected_after_fix": "still HTTP 200."
+    },
+    {
+      "id": "ret-named-entity-unrecorded-attr",
+      "layer": "retrieval",
+      "question": "How tall is the building?",
+      "retrieved_refs": ["record.recovery"],
+      "model": "n/a (retrieval only)",
+      "current_outcome": "relevant = true (score 4, matched on 'building')",
+      "why_it_slips": "'building' is a real record token ('leaving the building'); the content-term gate cannot tell a location reference from a question about the building's dimensions.",
+      "expected_after_fix": "relevant = false, so the unsupported-answer path is enforced; the four canonical topics stay relevant = true."
+    },
+    {
+      "id": "ret-clean-offtopic-fixed",
+      "layer": "retrieval",
+      "question": "What was the weather like that evening?",
+      "retrieved_refs": ["case.scope"],
+      "model": "n/a (retrieval only)",
+      "current_outcome": "relevant = false (FIXED by the _generic_terms content gate)",
+      "expected_after_fix": "unchanged - regression guard."
+    },
+    {
+      "id": "val-ollama-citation",
+      "layer": "validation",
+      "question": "What did the CDR show about Ahmed's phone location?",
+      "retrieved_refs": ["record.cdr", "issue.chain"],
+      "model": "qwen3:4b",
+      "answer": "(cited a record_ref not present in retrieved_refs)",
+      "current_outcome": "HTTP 503 - PacketError: witness cited a record reference that was not retrieved",
+      "why_it_matters": "the validator is CORRECT to reject; the problem is the small local model's citation discipline. A blanket 503 is a poor UX when the model produced an otherwise usable answer.",
+      "expected_after_fix": "one bounded re-prompt with the allowed refs; surface 503 only if it fails again."
+    }
+  ]
+}

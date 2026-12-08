@@ -1172,6 +1172,95 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-332 · 2026-12-08 · A hearing whose clock runs out before the first submission can be adjourned
+Area: Unity client · Status: proposed (on branch `ammar-integration`)
+- Each oral submission has a 300-second clock. If it ran out before the first submission, the service refused the turn
+  ("adjourn or begin a new practice hearing") but the client kept Adjourn disabled until a turn existed, so the hearing
+  was stuck. The service already allows adjourning with no turns; the client now does too.
+- Checked in the editor against the scripted service: Choose Case, Adjourn, Resume and a real submission (recorded in
+  the Case Diary with the State's answer and the bench question) all work.
+- Known and not changed here: the built-in benchmark practice cases are one-sentence packets (one record fact, one
+  "merits" issue), so their Case File is thin. Richer cases come from the case builder.
+
+### D-331 · 2026-12-08 · Choose Case is also on the trial-practice screen
+Area: Unity client · Status: proposed (on branch `ammar-integration`)
+- The case chooser button was only built in appeal mode, so a user on the trial-practice screen saw no way to pick a
+  practice case. It now appears in both modes. In trial practice, choosing a case opens it as an appeal hearing
+  (practice cases are appeals), and the list no longer marks the built-in appeal as current there.
+- The chooser shows "Opening the case. This can take a minute..." while the scene reloads.
+
+### D-330 · 2026-12-08 · Courtroom wears the app's theme and is named Nomosphere under Nizam-e-Qanoon
+Area: Unity client / docs · Status: proposed (on branch `ammar-integration`)
+- The courtroom screens (case home, case file, case library, diary, panels) now use the Nizam app's palette: pine green
+  background and panels, parchment text, brass and gold accents, in place of the navy and teal. The vignette background
+  on the case home screen is pine.
+- The case home screen shows **NIZAM-E-QANOON** as a small line with **NOMOSPHERE** beneath it as the title.
+- `docs/NOMOSPHERE-INTEGRATION.md` explains how someone who clones the repository runs the courtroom service, builds
+  the courtroom app and opens it from the Flutter app, and lists what a clone does not contain (APK, `.env`, voice
+  models, a model).
+- **Not done:** the app's fonts (Spectral, Karla) are not in the Unity interface; it needs TextMeshPro font assets made
+  in the editor. The phone still has the earlier courtroom app: the new look needs a rebuild of the APK.
+
+### D-329 · 2026-12-08 · Nomosphere intro on the Discover page: a 4K moving view of the courtroom
+Area: app / Unity client · Status: proposed (on branch `ammar-integration`)
+- The tower illustration in the green card is replaced by a looping 3840×1442 video of the Nomosphere courtroom
+  (camera drifts across the bench and back, 30 fps, 5.9 MB, no sound). The **Continue to Nomosphere** button sits on the
+  video; it opens the courtroom app on Android and the in-app hearing elsewhere. The option is the user's to take.
+- "The foundations of our republic" is now its own green section below the intro.
+- The video comes from nine real Unity captures at 5660×2124 (the editor bridge gained an opt-in `supersize.txt` to
+  capture above the Game view size), joined with motion-interpolated frames. A still poster shows until it plays, and stays
+  if it cannot.
+- **Checked:** plays in Chrome via the built web app (video element 3840 wide, time advancing, frames differ).
+  **Not checked:** the Samsung A07 — the phone still has the older app, and 4K H.264 playback there is unknown.
+
+### D-328 · 2026-12-06 · The app's Nomosphere button opens the Unity courtroom when it is installed
+Area: app / Unity client · Status: proposed (on branch `ammar-integration`)
+- The courtroom is a second Android app (`pk.nizam.nomosphere`, built by `unity/Assets/Editor/BuildNomosphereAndroid.cs`).
+  The button opens it; when it is absent the text hearing opens as before.
+- The courtroom reaches the service through `adb reverse tcp:8100 tcp:8100`.
+- **Not done yet:** no Android build of the courtroom has been produced or run.
+
+### D-327 · 2026-12-06 · Nomosphere quotes cited statutes word for word from the corpus
+Area: Nomosphere / retrieval and app · Status: proposed (on branch `ammar-integration`)
+- `GET /cases/{case}/authorities/{id}/text` returns the corpus's own words for each section a statute authority
+  names. The app shows them under a reply that cites it. Checked live for CrPC 161, 162, 423, QSO 117, 122, PPC 302.
+- The corpus holds no judgments: those are marked "Not in the corpus" and not quoted.
+- **Limits:** the model's own sentences can still misstate a rule; the quotation lets a reader check it. Unity does
+  not show the quotation. Voice models are git-ignored and were linked into this worktree locally.
+
+### D-326 · 2026-12-06 · Nomosphere reads corpus text from the served nodes; the app shows the judgment as text
+Area: Nomosphere / retrieval and app · Status: proposed (on branch `ammar-integration`)
+- The library serves a provision's words in `nodes`; the adapter read `item.text_en` and returned nothing. Live
+  searches now return provisions. `NQ_LAW_LIBRARY_URL` must point at the library (port 8080 on Windows is another program).
+- Retrieval stays research-only: the hearing's judge and State counsel use the reviewed case packet, not the corpus.
+- The app shows the order, reasons and review warning instead of raw JSON.
+
+### D-325 · 2026-12-06 · Nomosphere: the bench no longer repeats itself word for word, and a demand is not a concession
+Area: Nomosphere / case diary · Status: proposed (on branch `ammar-integration`)
+- A judge reply made mostly of earlier bench sentences is asked for once more without those replies in view; if it
+  still repeats, a fixed neutral direction is given instead. The frozen study endpoint and prompts are unchanged.
+- "Accepts that" is not recorded when it asks the court or someone else to accept, or describes the other side.
+- **Not tested on the live model yet;** unit tests only.
+
+### D-324 · 2026-12-06 · The live Kaggle server reads long prompts in pieces and gives each tunnel attempt a time limit
+Area: Nomosphere / live inference · Status: proposed (on branch `ammar-integration`)
+- **Memory:** reading a whole hearing prompt in one pass ran a T4 out of memory on the fourth submission. The server
+  now fills the cache in 512-token pieces. After this, five submissions and a verdict completed (one run).
+- **Tunnel:** a quick tunnel that gave no URL and no error stalled the job. Each attempt now ends after 90 seconds
+  and is retried.
+- **Open, seen in that run:** the judge repeated earlier replies; one verdict reason attributes to SC-NAVEED-2021 a
+  point the packet says the judgment does not lay down; a pressure demand was recorded as a concession.
+
+### D-323 · 2026-12-05 · Nomosphere, the courtroom service, joins the repository beside the legal library
+Area: repository layout / clients (Aim 10) · Status: proposed (on branch `ammar-integration`; Muhammad Ammar's part)
+- **Name:** the courtroom simulation is called **Nomosphere** from now on. Folder and code names are unchanged.
+- **Added as its own folders:** `simulation/` (service, packet, evaluation), `unity/` (3D courtroom) and
+  `ml/courtroom_corpus/kaggle/` (the live Qwen launcher). Nothing in `nizam/` changed.
+- **In the app:** one route, `/nomosphere`, opened from the home page; it talks to the Nomosphere service over HTTP
+  (`NOMOSPHERE_BASE_URL`, default port 8100). The home screenshots were re-recorded for the new button.
+- **Not done:** Nomosphere's law lookup against this repository's API is not exercised here; its packet is not
+  reviewed by a lawyer; the live Kaggle run has not completed a whole hearing.
+
 ### D-322 · 2026-12-08 · The home page shows the documents card above "Most consulted laws"
 Area: L7 client · Status: standing (owner request)
 - **Decision:** on Discover, the "Prepare a legal document" card sits directly under the Constitution card and above
@@ -2807,7 +2896,6 @@ Area: fine-tuning data generation (D-257, D-259, D-265; owner delegates to the r
 - **Chunk 01:** 648 answers, none failed; 270 examples (83.3%), 127 pairs. Chunk 02 (account 5): 638 answers, 5 prompts not
   started before the time budget (listed in `full1/not-started.tsv`); 262 examples of 319 (82.1%), 119 pairs. Chunks
   00 to 03: **1,043 examples from 1,296 prompts**, 478 pairs.
-
 ### D-265 · 2026-12-04 · The first two chunks of the full run graded: 511 examples from 648 prompts; two accounts out of GPU hours
 Area: fine-tuning data generation (D-259, D-261) · Status: standing
 - **Grading a chunk** (`tools/finetune/gather_replies.py OUT EXPORT SETS CHUNK...`, then `select_examples.py OUT`): the

@@ -1,0 +1,58 @@
+case_id: ahmed_appeal
+version: 1.0.3-draft-review
+issues:
+  - id: chain
+    question: Does the circumstantial evidence form a complete chain inconsistent with a reasonable hypothesis of innocence?
+    evidentiary_limits:
+      - Broad-area CDR coverage does not identify Ahmed's exact location or place him inside Bilal's office.
+      - The CCTV sedan is unidentified and cannot be attributed to Ahmed on the fixed record.
+      - Motive supports context but cannot replace proof of participation or another missing material link.
+      - Each material link must be established before the circumstances can support one another cumulatively.
+    record_refs: [record.motive, record.cdr, record.cctv, record.identification, record.recovery]
+    authority_refs: [SC-NAVEED-2021]
+  - id: identification
+    question: What weight can safely be placed on the first in-court identification after the witness's limited section 161 account and no test-identification parade?
+    evidentiary_limits:
+      - The first identification occurred at trial after a limited police account and no test-identification parade.
+    record_refs: [record.identification]
+    authority_refs: [CRPC-161-162, SC-NAVEED-2021]
+  - id: recovery
+    question: Does recovery from a shared storeroom with inconclusive forensic results uniquely connect Ahmed to the offence?
+    evidentiary_limits:
+      - Shared-location recovery and unidentified human blood without a DNA match do not uniquely connect Ahmed to the offence.
+      - Without a forensic report matching the blood to the deceased, the knife cannot be used as substantive or corroborative evidence against Ahmed.
+    record_refs: [record.recovery]
+    authority_refs: [SC-NAVEED-2021]
+  - id: reasonable_doubt
+    question: Do the identified weaknesses create reasonable doubt requiring acquittal?
+    evidentiary_limits:
+      - Confidence and cumulative narration cannot cure an unproved material link.
+    record_refs: [record.cdr, record.cctv, record.identification, record.recovery]
+    authority_refs: [SC-ASIA-BIBI-2019, SC-NAVEED-2021]
+  - id: relief
+    question: Which appellate disposition is legally available on the court's findings?
+    evidentiary_limits:
+      - Relief must remain within the appellate powers in the approved section 423 CrPC source.
+    record_refs: [record.trial_finding]
+    authority_refs: [CRPC-423]
+state_arguments:
+  - id: motive_and_timing
+    when_to_use: The appellant argues that motive, CDR timing, and CCTV timing have no permissible cumulative weight.
+    text: The State submits that the documented debt dispute, CDR timing, and sedan timing may be considered together as limited motive and opportunity evidence. It accepts that the CDR does not place Ahmed inside the office and that the sedan remains unidentified; neither circumstance proves participation or cures another missing link. [SC-NAVEED-2021]
+    authority_refs: [SC-NAVEED-2021]
+  - id: identification_weight
+    when_to_use: The appellant argues that the first in-court identification must be excluded from all consideration.
+    text: The State submits that Sana's account may be considered only for the weight lawfully available on the fixed record. It accepts that poor lighting prevented facial identification in her initial police account and that no test-identification parade occurred; the State does not treat another weak circumstance as curing those limits. [CRPC-161-162] [SC-NAVEED-2021]
+    authority_refs: [CRPC-161-162, SC-NAVEED-2021]
+  - id: cumulative_subject_to_links
+    when_to_use: The appellant argues that no circumstances may be assessed cumulatively.
+    text: The State submits that established circumstances may be assessed cumulatively, but accepts that every material link must first be proved. The State does not count the unmatched knife among them. The broad-area CDR, unidentified sedan, and limited identification retain their fixed limits and cannot mutually convert an unproved link into proof. [SC-NAVEED-2021]
+    authority_refs: [SC-NAVEED-2021]
+  - id: recovery_limited_weight
+    when_to_use: The appellant argues that the shared storeroom recovery must be ignored or treated as uniquely identifying Ahmed.
+    text: The State submits that the recovery cannot carry weight on this record. It accepts that the storeroom was shared, the blood was not identified as Bilal's, no usable fingerprints were recovered, and the knife cannot be used as substantive or corroborative evidence against Ahmed. The State does not rely on it for that purpose. [SC-NAVEED-2021]
+    authority_refs: [SC-NAVEED-2021]
+  - id: appellate_disposition
+    when_to_use: The appellant seeks appellate relief without first connecting that relief to the Court's findings on the fixed issues.
+    text: The State submits that the appellate disposition must follow the Court's findings on the material issues and remain within the listed powers of section 423(1) CrPC. If a material link is not proved on the fixed record, it accepts that the Court must select a lawful listed disposition and does not assert an automatic outcome beyond those powers; if every material link is proved, it asks that the appeal be dismissed. [CRPC-423] [SC-NAVEED-2021]
+    authority_refs: [CRPC-423, SC-NAVEED-2021]

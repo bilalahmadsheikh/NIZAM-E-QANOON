@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Case Builder</title>
+<style>
+  :root { --bg:#f6f3ec; --card:#fffdf8; --ink:#1f1b16; --muted:#6b6257; --line:#d9d0c1; --accent:#1d5c3a; --accent-ink:#fff; --warn:#8a3b12; --err-bg:#fbe9e4; --ok-bg:#e6f2ea; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e18; --ink:#ece6da; --muted:#a69d8f; --line:#3a352c; --accent:#5fae7e; --accent-ink:#0d1a12; --warn:#e9a67a; --err-bg:#3a201a; --ok-bg:#1b3325; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.5rem; margin:.2rem 0; } h2 { font-size:1.1rem; margin:0 0 .5rem; }
+  .ur { font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Jameel Noori Nastaleeq",serif; direction:rtl; unicode-bidi:isolate; color:var(--muted); font-weight:normal; margin-inline-start:.5rem; }
+  .banner { background:var(--err-bg); color:var(--warn); border:1px solid var(--line); padding:.6rem .8rem; border-radius:8px; margin:.6rem 0 1rem; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  label { display:block; font-weight:600; margin:.5rem 0 .2rem; } .hint { color:var(--muted); font-size:.85rem; font-weight:normal; }
+  input[type=text], input[type=url], textarea, select { width:100%; padding:.45rem .55rem; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+  textarea { min-height:4.2rem; resize:vertical; }
+  .row { border:1px dashed var(--line); border-radius:8px; padding:10px; margin:.5rem 0; position:relative; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; } @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:.4rem .8rem; border-radius:6px; cursor:pointer; }
+  button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+  button.remove { position:absolute; top:6px; right:6px; padding:.1rem .5rem; }
+  .checks label { display:flex; gap:.5rem; align-items:flex-start; font-weight:normal; margin:.25rem 0; }
+  .checks a { color:var(--accent); }
+  #messages div { padding:.6rem .8rem; border-radius:8px; margin:.5rem 0; } .error { background:var(--err-bg); color:var(--warn); } .ok { background:var(--ok-bg); }
+  ul { margin:.3rem 0; padding-left:1.2rem; }
+  .cases li { margin:.3rem 0; } code { font-size:.85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Build a practice case <span class="ur">مشق کے لیے مقدمہ تیار کریں</span></h1>
+  <div class="banner"><strong>Unreviewed practice case.</strong> Practice only: not legal advice and not a prediction of any real outcome. Everything you enter stays on this computer.
+    <span class="ur">غیر جانچ شدہ مشقی مقدمہ — قانونی مشورہ نہیں</span></div>
+
+  <section>
+    <h2>1. Start from a case file (optional) <span class="ur">مقدمے کی فائل سے آغاز</span></h2>
+    <p class="hint">Upload a judgment, brief or case summary (.txt, .md, .pdf, .docx). The file is read on this computer and is not stored; the facts are copied word for word into the form below for you to check. It is never sent to a cloud model.</p>
+    <input type="file" id="file" accept=".txt,.md,.pdf,.docx"> <button id="draft">Draft the form</button>
+  </section>
+
+  <form id="form" autocomplete="off">
+  <section>
+    <h2>2. The case <span class="ur">مقدمہ</span></h2>
+    <label>Case type</label><select id="case_type"></select>
+    <div class="grid">
+      <div><label>Title</label><input type="text" id="title" placeholder="Rashid Ali v. The State (robbery appeal)"></div>
+      <div><label>Court</label><input type="text" id="court" value="Lahore High Court"></div>
+      <div><label>Appellant</label><input type="text" id="appellant"></div>
+      <div><label>Respondent</label><input type="text" id="respondent" value="The State"></div>
+    </div>
+    <label>Summary <span class="hint">what the appeal is about, in two or three sentences</span></label><textarea id="summary"></textarea>
+    <div class="checks"><label><input type="checkbox" id="real_case"> These are a real client's facts (kept on this computer only)</label></div>
+  </section>
+
+  <section>
+    <h2>3. The record <span class="ur">ریکارڈ</span></h2>
+    <p class="hint">Only facts agreed on the record. Give each a short name (lowercase, e.g. <code>recovery</code>); issues point to these names. The court can rely on nothing else.</p>
+    <div id="facts"></div><button type="button" id="add_fact">+ Fact</button>
+    <label>Trial court's finding</label><textarea id="trial_finding"></textarea>
+    <label>Grounds of appeal <span class="hint">one per box</span></label><div id="grounds"></div><button type="button" id="add_ground">+ Ground</button>
+    <label>The State's position</label><textarea id="state_position"></textarea>
+  </section>
+
+  <section>
+    <h2>4. Authorities <span class="ur">قانونی حوالہ جات</span></h2>
+    <p class="hint">Choose only from official sources. Ticked-and-greyed authorities are required by the case type. Open each link to read the source.</p>
+    <div id="catalogue" class="checks"></div>
+    <label>Add an official source <span class="hint">https page on a government host (Pakistan Code, Supreme Court, High Courts, provincial codes)</span></label>
+    <div id="customs"></div><button type="button" id="add_custom">+ Official source</button>
+  </section>
+
+  <section>
+    <h2>5. Issues the court must decide <span class="ur">تنقیح طلب امور</span></h2>
+    <p class="hint">A material issue decides the appeal: if the appellant shows any material issue is not established, the rules allow the appeal. Evidentiary limits state what the record cannot prove; an argument that raises one decides the issue.</p>
+    <div id="issues"></div><button type="button" id="add_issue">+ Issue</button>
+  </section>
+
+  <section>
+    <h2>6. The State's arguments <span class="ur">استغاثہ کے دلائل</span></h2>
+    <p class="hint">What State counsel will say in reply (at least one). Cite only the authorities chosen above, by name or section.</p>
+    <div id="state_arguments"></div><button type="button" id="add_state">+ State argument</button>
+  </section>
+
+  <section>
+    <button type="submit" class="primary">Create the practice case</button> <span class="ur">مقدمہ بنائیں</span>
+    <div id="messages"></div>
+  </section>
+  </form>
+
+  <section>
+    <h2>Your practice cases <span class="ur">آپ کے مقدمات</span></h2>
+    <p class="hint">Open the courtroom app, choose <em>Appeal Hearing</em>, then <em>Choose Case</em> to argue one.</p>
+    <ul id="cases" class="cases"></ul>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let catalogue = { case_types: [], authorities: [] };
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value; else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value === true) node.setAttribute(key, ""); else if (value !== false && value != null) node.setAttribute(key, value);
+  }
+  for (const child of children) node.append(child instanceof Node ? child : document.createTextNode(child ?? ""));
+  return node;
+}
+const field = (label, input, hint) => el("div", {}, el("label", {}, label, hint ? el("span", { class: "hint" }, " " + hint) : ""), input);
+const row = (container, ...children) => { const box = el("div", { class: "row" }, el("button", { type: "button", class: "remove", title: "Remove", onclick: () => { box.remove(); refreshChoices(); } }, "×"), ...children); container.append(box); return box; };
+const lines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+
+function addFact(fact = {}) {
+  row($("facts"), el("div", { class: "grid" }, field("Name", el("input", { type: "text", class: "fact_key", value: fact.key || "", oninput: refreshChoices, placeholder: "recovery" })), el("div")),
+      field("Fact", el("textarea", { class: "fact_text" }, fact.text || "")));
+  refreshChoices();
+}
+function addGround(text = "") { row($("grounds"), el("textarea", { class: "ground" }, text)); refreshChoices(); }
+function addCustom(item = {}) {
+  row($("customs"),
+    el("div", { class: "grid" },
+      field("Kind", el("select", { class: "c_kind" }, ...["statute", "judgment"].map((kind) => el("option", { value: kind, selected: item.kind === kind }, kind)))),
+      field("Citation", el("input", { type: "text", class: "c_citation", value: item.citation || "", placeholder: "Act XLV of 1860, s. 392" })),
+      field("Title", el("input", { type: "text", class: "c_title", value: item.title || "", oninput: refreshChoices })),
+      field("Official source URL", el("input", { type: "url", class: "c_url", value: item.source_url || "", placeholder: "https://pakistancode.gov.pk/..." }))),
+    field("What it says (proposition)", el("textarea", { class: "c_prop" }, item.proposition || "")),
+    el("div", { class: "checks" }, el("label", {}, el("input", { type: "checkbox", class: "c_confirm", checked: !!item.user_confirmed }), "I opened the official source and confirm it says this.")));
+}
+function checks(cls, options, selected = []) {
+  return el("div", { class: "checks " + cls }, ...options.map(([value, text]) => el("label", {}, el("input", { type: "checkbox", value, checked: selected.includes(value) }), text)));
+}
+function recordKeys() {
+  const keys = [...document.querySelectorAll(".fact_key")].map((input) => input.value.trim()).filter(Boolean).map((key) => [key, key]);
+  document.querySelectorAll(".ground").forEach((_, index) => keys.push([`ground_${index + 1}`, `ground ${index + 1}`]));
+  return keys.concat([["trial_finding", "trial finding"], ["state_position", "State position"]]);
+}
+function chosenAuthorities() {
+  const ids = [...document.querySelectorAll("#catalogue input:checked")].map((input) => [input.value, input.value]);
+  return ids;
+}
+function addIssue(issue = {}) {
+  const box = row($("issues"),
+    el("div", { class: "grid" }, field("Short name", el("input", { type: "text", class: "i_id", value: issue.id || "", oninput: refreshChoices, placeholder: "identification" }), "optional"),
+      el("div", { class: "checks" }, el("label", {}, el("input", { type: "checkbox", class: "i_material", checked: issue.material !== false }), "Material issue (decides the appeal)"))),
+    field("Question", el("textarea", { class: "i_question" }, issue.question || "")),
+    field("Evidentiary limits", el("textarea", { class: "i_limits" }, (issue.evidentiary_limits || []).join("\n")), "one per line: what the record cannot prove on this issue"),
+    el("label", {}, "Rests on these record passages"), el("div", { class: "i_keys_box" }),
+    el("label", {}, "Authorities for this issue"), el("div", { class: "i_auth_box" }));
+  box.dataset.keys = JSON.stringify(issue.record_keys || []); box.dataset.auth = JSON.stringify(issue.authority_ids || []);
+  refreshChoices();
+}
+function addState(argument = {}) {
+  const box = row($("state_arguments"), field("Answers issue", el("select", { class: "s_issue" })),
+    field("What State counsel says", el("textarea", { class: "s_text" }, argument.text || "")),
+    el("label", {}, "Authorities relied on"), el("div", { class: "s_auth_box" }));
+  box.dataset.issue = argument.issue_id || ""; box.dataset.auth = JSON.stringify(argument.authority_ids || []);
+  refreshChoices();
+}
+function issueIds() {
+  return [...document.querySelectorAll("#issues .row")].map((box, index) => {
+    const given = box.querySelector(".i_id").value.trim();
+    if (given) return given;
+    const slug = (box.querySelector(".i_question").value.toLowerCase().match(/[a-z0-9]+/g) || []).filter((word) => word.length > 3).slice(0, 3).join("_").slice(0, 28);
+    return /^[a-z][a-z0-9_]{1,30}$/.test(slug) ? slug : `issue_${index + 1}`;
+  });
+}
+function refreshChoices() {
+  const keys = recordKeys(), authorities = chosenAuthorities();
+  document.querySelectorAll("#issues .row").forEach((box) => {
+    const keep = (sel, data) => { const now = [...box.querySelectorAll(sel + " input:checked")].map((input) => input.value); return now.length ? now : JSON.parse(box.dataset[data] || "[]"); };
+    const selectedKeys = keep(".i_keys_box", "keys"), selectedAuth = keep(".i_auth_box", "auth");
+    box.querySelector(".i_keys_box").replaceChildren(checks("i_keys", keys, selectedKeys));
+    box.querySelector(".i_auth_box").replaceChildren(checks("i_auth", authorities, selectedAuth));
+  });
+  const ids = issueIds();
+  document.querySelectorAll("#state_arguments .row").forEach((box) => {
+    const select = box.querySelector(".s_issue"), current = select.value || box.dataset.issue;
+    select.replaceChildren(...ids.map((id) => el("option", { value: id, selected: id === current }, id)));
+    const now = [...box.querySelectorAll(".s_auth_box input:checked")].map((input) => input.value);
+    box.querySelector(".s_auth_box").replaceChildren(checks("s_auth", authorities, now.length ? now : JSON.parse(box.dataset.auth || "[]")));
+  });
+}
+function renderCatalogue(selected = []) {
+  const type = catalogue.case_types.find((item) => item.id === $("case_type").value) || catalogue.case_types[0];
+  $("catalogue").replaceChildren(...catalogue.authorities.map((authority) => {
+    const required = type.required_authorities.includes(authority.id);
+    return el("label", {}, el("input", { type: "checkbox", value: authority.id, checked: required || selected.includes(authority.id), disabled: required, onchange: refreshChoices }),
+      el("span", {}, el("strong", {}, authority.id), " — ", authority.title, ". ", el("span", { class: "hint" }, authority.proposition), " ",
+        el("a", { href: authority.source_url, target: "_blank", rel: "noopener" }, "official source")));
+  }));
+}
+
+function collect() {
+  const values = (sel, root = document) => [...root.querySelectorAll(sel)].map((node) => node.value.trim());
+  const checked = (sel, root) => [...root.querySelectorAll(sel + " input:checked")].map((input) => input.value);
+  const ids = issueIds();
+  return {
+    title: $("title").value, case_type: $("case_type").value, court: $("court").value, appellant: $("appellant").value, respondent: $("respondent").value,
+    summary: $("summary").value, real_case: $("real_case").checked, source: document.body.dataset.source || "form",
+    facts: [...document.querySelectorAll("#facts .row")].map((box) => ({ key: box.querySelector(".fact_key").value.trim(), text: box.querySelector(".fact_text").value })),
+    trial_finding: $("trial_finding").value, grounds: values(".ground").filter(Boolean), state_position: $("state_position").value,
+    authority_ids: [...document.querySelectorAll("#catalogue input:checked:not(:disabled)")].map((input) => input.value),
+    custom_authorities: [...document.querySelectorAll("#customs .row")].map((box) => ({
+      kind: box.querySelector(".c_kind").value, title: box.querySelector(".c_title").value, citation: box.querySelector(".c_citation").value,
+      source_url: box.querySelector(".c_url").value, proposition: box.querySelector(".c_prop").value, user_confirmed: box.querySelector(".c_confirm").checked })),
+    issues: [...document.querySelectorAll("#issues .row")].map((box, index) => ({
+      id: ids[index], question: box.querySelector(".i_question").value, material: box.querySelector(".i_material").checked,
+      evidentiary_limits: lines(box.querySelector(".i_limits").value), record_keys: checked(".i_keys", box), authority_ids: checked(".i_auth", box) })),
+    state_arguments: [...document.querySelectorAll("#state_arguments .row")].map((box) => ({
+      issue_id: box.querySelector(".s_issue").value, text: box.querySelector(".s_text").value, authority_ids: checked(".s_auth", box) })),
+  };
+}
+function fill(form) {
+  for (const key of ["title", "court", "appellant", "respondent", "summary", "trial_finding", "state_position"]) if (form[key] != null) $(key).value = form[key];
+  $("real_case").checked = !!form.real_case; document.body.dataset.source = form.source || "form";
+  $("facts").replaceChildren(); (form.facts || []).forEach(addFact);
+  $("grounds").replaceChildren(); (form.grounds || []).forEach(addGround);
+  renderCatalogue(form.authority_ids || []);
+  $("customs").replaceChildren(); (form.custom_authorities || []).forEach(addCustom);
+  $("issues").replaceChildren(); (form.issues || []).forEach(addIssue);
+  $("state_arguments").replaceChildren(); (form.state_arguments || []).forEach(addState);
+  if (!(form.facts || []).length) addFact(); if (!(form.grounds || []).length) addGround();
+  if (!(form.issues || []).length) addIssue(); if (!(form.state_arguments || []).length) addState();
+  refreshChoices();
+}
+function say(kind, title, items = []) {
+  $("messages").replaceChildren(el("div", { class: kind }, el("strong", {}, title), items.length ? el("ul", {}, ...items.map((item) => el("li", {}, item))) : ""));
+  $("messages").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function problems(detail) {
+  if (detail && detail.errors) return detail.errors;
+  const names = { state_arguments: "State argument", issues: "Issue", facts: "Fact", grounds: "Ground", custom_authorities: "Added source" };
+  const where = (loc) => loc.slice(1).map((part, index, parts) => typeof part === "number" ? null
+    : (typeof parts[index + 1] === "number" ? `${names[part] || part} ${parts[index + 1] + 1}` : part.replace(/_/g, " "))).filter(Boolean).join(" › ");
+  if (Array.isArray(detail)) return detail.map((item) => `${where(item.loc || [])}: ${item.msg}`);
+  return [String(detail)];
+}
+
+async function loadCases() {
+  const cases = await (await fetch("/cases")).json();
+  $("cases").replaceChildren(...cases.map((item) => el("li", {}, el("strong", {}, item.title), " ", el("code", {}, item.case_id), " ",
+    item.builtin ? el("span", { class: "hint" }, "(built-in)") : el("span", {},
+      el("button", { type: "button", onclick: async () => fill((await (await fetch(`/user-cases/${item.case_id}`)).json()).form) }, "Copy into form"), " ",
+      el("button", { type: "button", onclick: async () => { if (confirm(`Delete "${item.title}" and its hearings?`)) { await fetch(`/user-cases/${item.case_id}`, { method: "DELETE" }); loadCases(); } } }, "Delete")))));
+}
+
+$("add_fact").onclick = () => addFact(); $("add_ground").onclick = () => addGround(); $("add_custom").onclick = () => addCustom();
+$("add_issue").onclick = () => addIssue(); $("add_state").onclick = () => addState();
+$("issues").addEventListener("input", (event) => { if (event.target.matches(".i_question, .i_id")) refreshChoices(); });
+$("case_type").onchange = () => { renderCatalogue(collect().authority_ids); refreshChoices(); };
+$("draft").onclick = async () => {
+  const file = $("file").files[0]; if (!file) return say("error", "Choose a file first.");
+  const bytes = new Uint8Array(await file.arrayBuffer()); let binary = "";
+  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+  say("ok", "Reading the file on this computer… With the local model this can take a few minutes.");
+  const response = await fetch("/user-cases/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: file.name, content_base64: btoa(binary) }) });
+  const body = await response.json();
+  if (!response.ok) return say("error", "The file could not be drafted.", problems(body.detail));
+  fill(body.form); say("ok", `Draft ready (${body.method === "model" ? "local model" : "from the file's headings"}). Check every field before creating the case.`, body.notes);
+};
+$("form").onsubmit = async (event) => {
+  event.preventDefault();
+  const response = await fetch("/user-cases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
+  const body = await response.json();
+  if (!response.ok) return say("error", "Please fix these before the case can be created:", problems(body.detail));
+  say("ok", `Created "${body.title}" (${body.case_id}). Material issues: ${body.material_issues.join(", ")}.`, ["Open the courtroom app → Appeal Hearing → Choose Case to argue it."]);
+  loadCases();
+};
+
+(async () => {
+  catalogue = await (await fetch("/user-cases/catalogue")).json();
+  $("case_type").replaceChildren(...catalogue.case_types.map((item) => el("option", { value: item.id }, item.title)));
+  fill({}); loadCases();
+})();
+</script>
+</body>
+</html>
