@@ -47,6 +47,17 @@ GROUPS = {
     }),
 }
 
+# where a relationship line runs sideways rather than down: a long chain of tables drawn straight down prints too
+# small on a page, so a few tables sit beside their parent instead (layout only; the relationships are the catalog's)
+SIDEWAYS = {
+    ("source_observation", "instrument"): "right",
+    ("provision_version", "chunk"): "left",
+    ("provision_version", "provision_reference"): "right",
+    ("chunk", "chunk_embedding_gpu"): "left",
+    ("court", "judgment_document"): "right",
+    ("judgment_chunk", "judgment_chunk_embedding_gpu"): "right",
+}
+
 SHORT = {"timestamp with time zone": "timestamptz", "character varying": "varchar"}
 
 COLUMNS = """
@@ -97,7 +108,9 @@ def diagram(cur, name: str, title: str, tables: dict[str, list[str]]) -> str:
         if child == parent or (parent, child) in drawn:
             continue                     # self-references are columns; one line per table pair (its FKs are listed)
         drawn.add((parent, child))
-        lines.append(f"{parent} ||--o{{ {child}" if not opt else f"{parent} |o--o{{ {child}")
+        way = SIDEWAYS.get((parent, child))
+        line = f"-{way}-" if way else "--"
+        lines.append(f"{parent} {'|o' if opt else '||'}{line}o{{ {child}")
     lines.append("@enduml")
     return "\n".join(lines) + "\n"
 

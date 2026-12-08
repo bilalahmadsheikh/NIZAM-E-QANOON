@@ -1,0 +1,35 @@
+@startuml 06b2-activity-corpus
+!include style.iuml
+title Activity Diagram 2 (part 2 of 2): Segmenting, Auditing and Releasing a Law
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FBF8F1
+skinparam SwimlaneTitleFontStyle bold
+
+|Segmenter|
+(B)
+:Split into the provision tree
+(Parts, sections, clauses,
+schedules);
+:Record status, dates, extent,
+repeals and cross-references;
+|Audit|
+repeat
+  :Run the corpus
+  audit criteria;
+  backward :Repair the text or tree
+  from the page image;
+repeat while (Every criterion
+passes?) is (no)
+-> yes;
+:Release the law
+(one transaction);
+|GPU host|
+:Cut passages and embed them
+(Qwen3-Embedding-8B);
+|Audit|
+:Served through
+operative_provision
+(as at a date, in an area);
+stop
+@enduml

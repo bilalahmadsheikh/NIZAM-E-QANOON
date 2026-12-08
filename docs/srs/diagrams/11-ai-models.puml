@@ -24,13 +24,13 @@ component "Abstention\n(says what is missing)" as ABS
 component "**Corpus building** (once per law)\ntext layer: PyMuPDF\nscans: Tesseract 5, Surya-2,\nQwen3-VL-8B, GPT / Claude\nvectors: Qwen3-Embedding-8B" as BUILD #F3EFE6
 
 BUILD -right-> DB : law text\nand vectors
-Q --> ENC
+Q -right-> ENC
 ENC --> DB : question vector\n+ keywords
 DB --> RR : top 50 passages
 RR --> GATE : scores
 GATE --> W : evidence packet\n(gate passed)
 GATE -right-> ABS : gate failed
-W --> CHK : claims citing\nsource IDs only
+W -right-> CHK : claims citing\nsource IDs only
 CHK --> ANS
 
 legend right

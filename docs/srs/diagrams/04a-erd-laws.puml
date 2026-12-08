@@ -85,13 +85,13 @@ entity chunk_embedding_gpu {
 }
 
 document ||--o{ instrument
-source_observation ||--o{ instrument
+source_observation ||-right-o{ instrument
 instrument ||--o{ provision
 instrument |o--o{ provision_version
 provision ||--o{ provision_version
-provision_version ||--o{ chunk
-chunk ||--o{ chunk_embedding_gpu
+provision_version ||-left-o{ chunk
+chunk ||-left-o{ chunk_embedding_gpu
 instrument |o--o{ provision_reference
 provision |o--o{ provision_reference
-provision_version ||--o{ provision_reference
+provision_version ||-right-o{ provision_reference
 @enduml

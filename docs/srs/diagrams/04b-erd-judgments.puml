@@ -85,7 +85,7 @@ entity judgment_chunk_embedding_gpu {
   * bits : bit(4096)
 }
 
-court ||--o{ judgment_document
+court ||-right-o{ judgment_document
 court ||--o{ judgment
 judgment_document ||--o{ judgment
 judgment ||--o{ judgment_paragraph
@@ -96,5 +96,5 @@ judgment_paragraph ||--o{ judgment_chunk
 court ||--o{ judicial_case
 judicial_case ||--o{ judgment_case
 judgment ||--o{ judgment_case
-judgment_chunk ||--o{ judgment_chunk_embedding_gpu
+judgment_chunk ||-right-o{ judgment_chunk_embedding_gpu
 @enduml

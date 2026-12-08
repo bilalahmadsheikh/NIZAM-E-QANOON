@@ -9,14 +9,14 @@ collections "Template files\n(44 approved)" as T
 participant "LibreOffice" as LO
 
 U -> APP : open Documents, pick "Affidavit"
-APP -> API : GET /v1/documents/templates/{id}
+APP -> API : GET /v1/documents/\ntemplates/{id}
 API -> T : read form fields and rules
 API --> APP : form
 U -> APP : fill in the form
-APP -> API : POST /v1/documents/templates/{id}/preview (values)
+APP -> API : POST /v1/documents/\ntemplates/{id}/preview\n(field values)
 API -> API : validate fields
 alt a field is invalid
-  API --> APP : field errors (field names only)
+  API --> APP : field errors\n(field names only)
   APP --> U : show what to fix
 else all valid
   API -> T : fill template.docx
@@ -25,11 +25,11 @@ else all valid
   API --> APP : preview pages
 end
 U -> APP : download as Word or PDF
-APP -> API : POST /v1/documents/templates/{id}/render?format=pdf
+APP -> API : POST /v1/documents/\ntemplates/{id}/render\n?format=pdf
 API -> LO : convert DOCX to PDF
 LO --> API : PDF
-API --> APP : file (nothing stored or logged)
-APP -> API : GET /v1/documents/templates/{id}/checklist
-API --> APP : stamp paper, signing, witnesses,\nwhere and how to submit (with sources)
+API --> APP : file (nothing\nstored or logged)
+APP -> API : GET /v1/documents/\ntemplates/{id}/checklist
+API --> APP : stamp paper, signing,\nwitnesses, where and how\nto submit (with sources)
 APP --> U : saved file and checklist
 @enduml

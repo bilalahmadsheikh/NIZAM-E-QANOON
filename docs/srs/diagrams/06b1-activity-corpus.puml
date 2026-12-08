@@ -1,0 +1,33 @@
+@startuml 06b1-activity-corpus
+!include style.iuml
+title Activity Diagram 2 (part 1 of 2): Acquiring and Reading a Law
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FBF8F1
+skinparam SwimlaneTitleFontStyle bold
+
+|Scrapers|
+start
+:Find the law on
+an official portal;
+:Download the PDF, record
+source, date fetched
+and checksum;
+|Extraction|
+if (PDF has a
+text layer?) then (yes)
+  :Read text and layout
+  (PyMuPDF);
+else (no, a scan)
+  :OCR the pages
+  (Tesseract, Surya-2,
+  Qwen3-VL-8B);
+  :Correct pages against
+  the image (GPT / Claude
+  transcription,
+  hand reading);
+endif
+:Go on to part 2;
+(B)
+detach
+@enduml

@@ -1,0 +1,50 @@
+@startuml 06a1-activity-answer
+!include style.iuml
+title Activity Diagram 1 (part 1 of 2): From the Question to the Gate
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FBF8F1
+skinparam SwimlaneTitleFontStyle bold
+
+|App|
+start
+:User asks a question
+(area optional, date = today);
+|API server|
+if (Answered before?
+(reply cache)) then (yes)
+  |App|
+  :Show the saved answer;
+  stop
+else (no)
+endif
+|API server|
+:Read the question: citation,
+Urdu / Roman Urdu words,
+legal terms;
+|GPU host|
+:Encode the question
+(Qwen3-Embedding-8B);
+|Database|
+:Find matching law passages
+(keywords + vectors), only
+law in force on that date;
+|GPU host|
+:Rerank the top 50
+(Qwen3-Reranker-8B);
+|API server|
+if (Gate: is the
+evidence enough?) then (no)
+  |App|
+  :Show an abstention:
+  what was searched, what is
+  missing, nearest provisions
+  shown apart;
+  stop
+else (yes)
+endif
+|API server|
+:Go on to part 2;
+(A)
+detach
+@enduml

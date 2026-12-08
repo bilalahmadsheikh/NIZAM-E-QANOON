@@ -17,9 +17,10 @@ from copy import deepcopy
 from pathlib import Path
 
 import docx
+from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
@@ -56,8 +57,14 @@ REVISIONS = [
     ("Team", "9 Dec 2026", "Rewritten on the IEEE template from the database, code and docs; scope by the owner "
                                 "(D-342); real screenshots and generated diagrams", "2.0"),
 ]
-DIAGRAM_MAX_W, DIAGRAM_MAX_H = 6.3, 8.2      # inches, inside the template's margins
-WIREFRAME_W = 1.65                           # three phone screenshots a row, two rows a page
+# A diagram is drawn as large as its page allows: the body's text area is 6.7 x 9 in (0.9 in side margins), less a
+# caption; a wide diagram that prints at least 15% larger on its side gets a landscape page (9.2 x 6.5 in). PlantUML
+# renders at 220 dpi, so a picture placed at its pixel width / 220 shows the diagram's 12 px text at 9 pt; no diagram
+# is blown up past 1.1 times that.
+PORTRAIT_BOX = (6.7, 8.0)     # leaves room for the caption, and a heading above it
+LANDSCAPE_BOX = (9.2, 5.7)
+DIAGRAM_DPI, MAX_ZOOM = 220, 1.1
+WIREFRAME_W = 1.78                           # three phone screenshots a row, two rows a page
 
 
 def png_size(path: Path) -> tuple[int, int]:
@@ -179,15 +186,53 @@ def add_table(doc, rows: list[list[str]]) -> None:
     doc.add_paragraph()
 
 
+def fit(w: int, h: int, box: tuple[float, float]) -> float:
+    """the width in inches a w x h picture takes inside box, never past MAX_ZOOM of its own size"""
+    return min(box[0], box[1] * w / h, MAX_ZOOM * w / DIAGRAM_DPI)
+
+
+def new_section(doc, landscape: bool) -> None:
+    """a page break into a new section of the given orientation; page numbers run on, the header follows the page"""
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    num = sec._sectPr.find(qn("w:pgNumType"))
+    if num is not None and num.get(qn("w:start")):
+        del num.attrib[qn("w:start")]       # the copied section would restart at page 1
+    long_side, short_side = max(sec.page_width, sec.page_height), min(sec.page_width, sec.page_height)
+    sec.orientation = WD_ORIENT.LANDSCAPE if landscape else WD_ORIENT.PORTRAIT
+    sec.page_width, sec.page_height = (long_side, short_side) if landscape else (short_side, long_side)
+    # each new section carries its own copy of the body's header (doc.sections[2]), so a landscape page's moved
+    # page-number tab never leaks onto the portrait pages after it
+    sec.header.is_linked_to_previous = False
+    hdr = sec.header._element
+    for el in list(hdr):
+        hdr.remove(el)
+    for el in doc.sections[2].header._element:
+        hdr.append(deepcopy(el))
+    if landscape:                           # the page number goes to the landscape page's right margin
+        text_w = sec.page_width - sec.left_margin - sec.right_margin
+        for hp in sec.header.paragraphs:
+            ts = hp.paragraph_format.tab_stops
+            ts.clear_all()                  # the header's own right stop (6.69 in) and the style's (3.25, 6.5 in)
+            ts.add_tab_stop(Inches(3.25), WD_TAB_ALIGNMENT.CLEAR)
+            ts.add_tab_stop(Inches(6.5), WD_TAB_ALIGNMENT.CLEAR)
+            ts.add_tab_stop(text_w, WD_TAB_ALIGNMENT.RIGHT)
+
+
 def add_diagram(doc, path: Path, caption: str) -> None:
     w, h = png_size(path)
-    width = min(DIAGRAM_MAX_W, DIAGRAM_MAX_H * w / h)
+    width = fit(w, h, PORTRAIT_BOX)
+    landscape = fit(w, h, LANDSCAPE_BOX) >= 1.15 * width
+    if landscape:
+        width = fit(w, h, LANDSCAPE_BOX)
+        new_section(doc, landscape=True)
     par = doc.add_paragraph()
     par.alignment = WD_ALIGN_PARAGRAPH.CENTER
     par.paragraph_format.keep_with_next = True
     par.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE   # Normal is exactly 12 pt: it clips pictures
     par.add_run().add_picture(str(path), width=Inches(width))
     add_caption(doc, doc, caption)
+    if landscape:
+        new_section(doc, landscape=False)
 
 
 def add_wireframes(doc, shots: list[tuple[Path, str]]) -> None:

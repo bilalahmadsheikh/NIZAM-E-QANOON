@@ -529,9 +529,13 @@ needs annotated golden data (TBD-5), not a lower threshold.
 
 ![Sequence diagram: a Nomosphere hearing](docs/srs/figures/05c-seq-nomosphere.png)
 
-![Activity diagram: how an answer is given](docs/srs/figures/06a-activity-answer.png)
+![Activity diagram: how an answer is given, part 1: from the question to the gate](docs/srs/figures/06a1-activity-answer.png)
 
-![Activity diagram: the corpus pipeline](docs/srs/figures/06b-activity-corpus.png)
+![Activity diagram: how an answer is given, part 2: from the gate to the answer](docs/srs/figures/06a2-activity-answer.png)
+
+![Activity diagram: the corpus pipeline, part 1: acquiring and reading a law](docs/srs/figures/06b1-activity-corpus.png)
+
+![Activity diagram: the corpus pipeline, part 2: segmenting, auditing and releasing a law](docs/srs/figures/06b2-activity-corpus.png)
 
 ![State machine: an answer](docs/srs/figures/07a-state-answer.png)
 

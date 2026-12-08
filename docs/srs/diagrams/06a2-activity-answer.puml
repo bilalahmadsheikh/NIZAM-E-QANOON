@@ -1,0 +1,41 @@
+@startuml 06a2-activity-answer
+!include style.iuml
+title Activity Diagram 1 (part 2 of 2): From the Gate to the Answer
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FBF8F1
+skinparam SwimlaneTitleFontStyle bold
+
+|App|
+|API server|
+(A)
+:Expand to whole provisions
+and seal the evidence packet;
+|GPU host|
+:Write the answer as claims
+that cite source IDs only
+(Qwen4-35B-A3B);
+|API server|
+:Check every claim
+(schema, rules, no advice);
+if (Every claim
+passes?) then (no)
+  |App|
+  :Show "could not be verified":
+  nothing the writer wrote is
+  shown, the sources found
+  are listed;
+  stop
+else (yes)
+endif
+|API server|
+:Replace IDs with citations
+from database records;
+:Record the run for replay;
+|App|
+:Show the answer in plain
+prose with numbered sources;
+:User taps a source
+to read the provision;
+stop
+@enduml
