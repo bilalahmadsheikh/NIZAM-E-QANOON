@@ -1172,6 +1172,39 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-334 · 2026-12-08 · Grounded answers reach the app: POST /v1/answers, and the header search over the combined retrieval
+Area: L6 API, L7 client (owner: "the writer uses everything, RAG; a search in the header, results from BM25 and everything combined, most relevant") · Status: built and tested; live once the writer is connected
+- **POST /v1/answers** (`nizam/api/answers.py`): `retrieve()` (INV-2: two-valued) -> the sealed packet -> the writer
+  (OpenAI-compatible, `NIZAM_WRITER_URL`, `NIZAM_WRITER_TOKEN`, `NIZAM_WRITER_MODEL` default `qwen4-35b-a3b-q4km`,
+  `NIZAM_WRITER_DEADLINE_S` default 600: a 35B model on a T4 pair is not the provider's 30 s default) -> T0, renderer,
+  T1, [T2], T4 -> `answer | incomplete | failed`, recorded (INV-3). An abstention is returned as one, with the nearest
+  provisions apart from any answer, and never reaches the writer. No writer configured: 503 `WRITER_UNAVAILABLE`, never
+  another path. Statute packet only for now (the precedent context, D-173/D-174, is not yet joined in the route).
+- **The app** (`apps/mobile/lib/presentation/search.dart`): a search button in the shared header on every tab opens
+  one screen with three parts shown apart: laws from `POST /v1/search` (BM25 + dense + citation path, fused and
+  reranked by L3, D-179), judgments from `/v1/precedent/search`, and a written answer on request, each claim with the
+  records' citation chips (two taps to the source), missing facts, and the abstention or incomplete outcome in their
+  own words, not as errors (docs/13).
+- Tests: tests/test_answers_api.py (no writer -> 503 without searching; abstention never reaches the writer; a passing
+  context is written, checked and returned with record citations; a failed reply shows nothing the writer wrote).
+- Recorded in: this entry; nizam/api/answers.py, nizam/api/library.py; apps/mobile/lib/{data/library_repository.dart,
+  presentation/search.dart, design/components.dart, main.dart}; tests/test_answers_api.py.
+
+### D-333 · 2026-12-08 · Nomosphere and the writer run on our Qwen4 through one Kaggle session (owner)
+Area: L4 serving, Nomosphere (owner: "use Kaggle GPU; the model should be our Qwen4") · Status: built; job running on account 9
+- The courtroom's live backend used Qwen3-14B (D-323, Ammar's `launch_live_qwen.py`). It now uses the project's writer,
+  **Qwen4-35B-A3B** (D-278), served as the writer is elsewhere: the pinned llama.cpp build (8b8de44, sm_75), the pinned
+  4-bit GGUF (ggml-org Q4_K_M, rev 06c1bf2), both T4s, n-gram table in host RAM, thinking off, 32k context.
+- `serve_qwen4.py` keeps the courtroom's contract unchanged (bearer `/ready`, `/v1/generate` {system, payload, schema},
+  `/shutdown`; the reply constrained by the JSON Schema through llama.cpp's grammar) and also forwards the writer's own
+  OpenAI-compatible routes (`/v1/models`, `/v1/chat/completions`) behind the same token, so one Kaggle session serves
+  the courtroom and the grounded answers (D-334). `launch_live_qwen4.py` pushes it as a **private** kernel on the
+  chosen account; a fresh token per launch is kept only in `~/.nq/` (outside the repository) and Kaggle's stored source
+  holds its SHA-256 only. Ammar's Qwen3 launcher is kept.
+- Tested locally against a stand-in llama-server: token refused without the bearer, `/ready`, `/v1/generate` (schema
+  and thinking-off sent, token limit from the payload), and both forwarded routes.
+- Recorded in: this entry; ml/courtroom_corpus/kaggle/live_backend/{serve_qwen4.py,launch_live_qwen4.py}; .gitignore.
+
 ### D-332 · 2026-12-08 · A hearing whose clock runs out before the first submission can be adjourned
 Area: Unity client · Status: proposed (on branch `ammar-integration`)
 - Each oral submission has a 300-second clock. If it ran out before the first submission, the service refused the turn

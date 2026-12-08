@@ -92,6 +92,13 @@ class LibraryScaffold extends ConsumerWidget {
       ),
       actions: [
         ...actions,
+        // the header search (D-334): laws by the combined search, judgments, and a written answer on request
+        if (title != 'Search')
+          IconButton(
+            tooltip: 'Search the law',
+            onPressed: () => context.push('/search'),
+            icon: const Icon(Icons.search),
+          ),
         IconButton(
           tooltip: 'Switch light or dark theme',
           onPressed:

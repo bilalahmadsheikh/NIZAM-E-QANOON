@@ -1,0 +1,139 @@
+"""Nomosphere's live inference on Kaggle with the project's writer, Qwen4-35B-A3B (D-333).
+
+The same contract as serve_qwen.py (the local courtroom service's KaggleTunnelLLM does not change): bearer-token
+`GET /ready`, `POST /v1/generate` {system, payload, schema} -> {content, model, digest}, `POST /shutdown`. Behind it,
+instead of transformers + Qwen3-14B, the pinned llama.cpp server holds the writer's 4-bit build (ggml-org
+Qwen4-35B-A3B-GGUF Q4_K_M, D-278) across both T4s, thinking off, and the reply is constrained to the JSON Schema by
+llama.cpp's grammar (response_format json_schema), as nizam.generation.providers.openai_compat sends it.
+
+Environment: NQ_LLAMA_URL (the llama-server, default http://127.0.0.1:8080), NQ_LLAMA_ALIAS, NQ_KAGGLE_MODEL,
+NQ_KAGGLE_TUNNEL_TOKEN_SHA256 (the launcher writes only the digest into Kaggle's stored source).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import secrets
+import threading
+import urllib.error
+import urllib.request
+from typing import Any
+
+import uvicorn
+from fastapi import Body, Depends, FastAPI, HTTPException, Request
+from pydantic import BaseModel, Field
+
+LLAMA_URL = os.environ.get("NQ_LLAMA_URL", "http://127.0.0.1:8080").rstrip("/")
+ALIAS = os.environ.get("NQ_LLAMA_ALIAS", "qwen4-35b-a3b-q4km")
+MODEL_NAME = os.environ.get("NQ_KAGGLE_MODEL", "Qwen/Qwen4-35B-A3B")
+TOKEN_SHA256 = os.environ.get("NQ_KAGGLE_TUNNEL_TOKEN_SHA256", "")
+GGUF_REVISION = os.environ.get("NQ_GGUF_REVISION", "")
+MAX_REQUEST_BYTES = 200_000
+if len(TOKEN_SHA256) != 64:
+    raise RuntimeError("Set NQ_KAGGLE_TUNNEL_TOKEN_SHA256 (the SHA-256 of a 32+ character token).")
+MODEL_DIGEST = hashlib.sha256(f"{MODEL_NAME}:{ALIAS}:{GGUF_REVISION}".encode()).hexdigest()[:16]
+generation_lock = threading.Lock()                 # one slot on the server: one hearing turn at a time
+
+
+class GenerateRequest(BaseModel):
+    system: str = Field(min_length=1, max_length=30_000)
+    payload: dict[str, Any]
+    schema_: dict[str, Any] = Field(alias="schema")
+
+
+def require_token(request: Request) -> None:
+    value = request.headers.get("Authorization", "")
+    presented = hashlib.sha256(value.removeprefix("Bearer ").encode()).hexdigest()
+    if not value.startswith("Bearer ") or not secrets.compare_digest(presented, TOKEN_SHA256):
+        raise HTTPException(401, "Unauthorized")
+
+
+def llama(path: str, body: dict | None = None, timeout: float = 900) -> dict:
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(LLAMA_URL + path, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        return json.load(response)
+
+
+app = FastAPI(title="Nizam-e-Qanoon temporary Kaggle inference (Qwen4)")
+
+
+@app.middleware("http")
+async def request_size_limit(request: Request, call_next):
+    length = request.headers.get("content-length")
+    if length and int(length) > MAX_REQUEST_BYTES:
+        raise HTTPException(413, "Request is too large")
+    return await call_next(request)
+
+
+@app.get("/ready", dependencies=[Depends(require_token)])
+def ready() -> dict[str, str | bool]:
+    try:
+        ids = [m.get("id") for m in llama("/v1/models", timeout=10).get("data", [])]
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        return {"ready": False, "model": MODEL_NAME, "digest": f"kaggle:{MODEL_DIGEST}", "detail": f"llama-server: {exc}"}
+    ok = ALIAS in ids                              # the server must be this model, or nothing is sent
+    return {"ready": ok, "model": MODEL_NAME, "digest": f"kaggle:{MODEL_DIGEST}",
+            "detail": "Kaggle GPU model is ready (Qwen4-35B-A3B, llama.cpp)" if ok else f"server reports {ids}"}
+
+
+@app.post("/shutdown", dependencies=[Depends(require_token)])
+def shutdown() -> dict[str, bool]:
+    """Exit so the launcher job ends and stops using GPU quota."""
+    threading.Timer(1.0, os._exit, args=(0,)).start()
+    return {"stopping": True}
+
+
+@app.post("/v1/generate", dependencies=[Depends(require_token)])
+def generate(body: GenerateRequest) -> dict[str, str]:
+    instruction = (
+        f"{body.system}\n\nReturn JSON only. It must validate against this JSON Schema:\n"
+        f"{json.dumps(body.schema_, ensure_ascii=False)}"
+    )
+    request = {
+        "model": ALIAS,
+        "messages": [{"role": "system", "content": instruction},
+                     {"role": "user", "content": json.dumps(body.payload, ensure_ascii=False)}],
+        "temperature": 0,
+        "max_tokens": int(body.payload.get("generation", {}).get("num_predict", 400)),
+        "response_format": {"type": "json_schema", "json_schema": {"name": "reply", "schema": body.schema_}},
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    with generation_lock:
+        try:
+            reply = llama("/v1/chat/completions", request)
+        except urllib.error.HTTPError as exc:
+            raise HTTPException(503, f"llama-server refused the request: {exc.code} {exc.read()[:300]!r}")
+        except (urllib.error.URLError, OSError) as exc:
+            raise HTTPException(503, f"llama-server unavailable: {exc}")
+    usage = reply.get("usage", {})
+    print(f"NQ_PROMPT_TOKENS={usage.get('prompt_tokens')} NQ_COMPLETION_TOKENS={usage.get('completion_tokens')}", flush=True)
+    content = (reply["choices"][0]["message"].get("content") or "").strip()
+    return {"content": content, "model": MODEL_NAME, "digest": f"kaggle:{MODEL_DIGEST}"}
+
+
+# The writer's own path (D-333): nizam.generation.providers.openai_compat talks to the same llama-server through the
+# same tunnel and the same token, so one Kaggle session serves the courtroom and the grounded answers. Forwarded
+# verbatim: the adapter pins the model (GET /v1/models, the reply's `model`) and builds the body itself.
+@app.get("/v1/models", dependencies=[Depends(require_token)])
+def models() -> dict:
+    try:
+        return llama("/v1/models", timeout=10)
+    except (urllib.error.URLError, OSError) as exc:
+        raise HTTPException(503, f"llama-server unavailable: {exc}")
+
+
+@app.post("/v1/chat/completions", dependencies=[Depends(require_token)])
+def chat_completions(body: dict[str, Any] = Body(...)) -> dict:
+    with generation_lock:                          # a sync route: FastAPI runs it in its thread pool
+        try:
+            return llama("/v1/chat/completions", body)
+        except urllib.error.HTTPError as exc:
+            raise HTTPException(exc.code, exc.read()[:500].decode("utf-8", "replace"))
+        except (urllib.error.URLError, OSError) as exc:
+            raise HTTPException(503, f"llama-server unavailable: {exc}")
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8000)

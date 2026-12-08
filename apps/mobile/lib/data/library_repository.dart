@@ -200,6 +200,38 @@ class LibraryRepository {
         {'as_of': asOf, 'order': order, 'limit': '$limit', if (offset > 0) 'offset': '$offset'},
       ));
 
+  Future<Map<String, dynamic>> _post(String path, Map<String, Object?> body, Duration timeout) async {
+    try {
+      final response = await _client
+          .post(Uri.parse('$baseUrl$path'), headers: {'Content-Type': 'application/json'}, body: jsonEncode(body))
+          .timeout(timeout);
+      final decoded = response.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
+        throw LibraryFailure('${(decoded['detail'] as Map)['message'] ?? 'The service is not available right now.'}');
+      }
+      if (response.statusCode != 200) {
+        throw const LibraryFailure('The library could not complete this request. Please try again.');
+      }
+      return decoded as Map<String, dynamic>;
+    } on TimeoutException {
+      throw const LibraryFailure('This is taking longer than expected. Please try again.');
+    } on http.ClientException {
+      throw const LibraryFailure('The library cannot be reached. Check the connection and try again.', offline: true);
+    }
+  }
+
+  /// The combined law search (D-179, D-334): lexical BM25, the dense space and the citation path, fused and reranked
+  /// by L3, most relevant first. Discovery, not an answer.
+  Future<SearchPage> lawSearch(String q, String asOf, {String territory = '', int limit = 10}) async =>
+      SearchPage.fromJson(await _post('/v1/search', {'q': q, 'as_of': asOf, 'territory': territory, 'limit': limit},
+          const Duration(seconds: 40)));
+
+  /// A grounded answer (D-334): the gate, then the writer, then the checks; an abstention comes back as one. The
+  /// writer is a 35B model, so this waits up to ten minutes.
+  Future<Map<String, dynamic>> answer(String q, String asOf, {String territory = '', String readingLevel = 'citizen'}) =>
+      _post('/v1/answers', {'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel},
+          const Duration(minutes: 10));
+
   /// Judgments bearing on a question (discovery, not an answer: no gate is passed).
   Future<PrecedentSearchPage> precedentSearch(String q, String asOf, {String court = ''}) async =>
       PrecedentSearchPage.fromJson(await _get('/v1/precedent/search', {

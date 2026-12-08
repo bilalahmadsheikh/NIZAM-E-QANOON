@@ -15,6 +15,7 @@ import 'presentation/heritage.dart';
 import 'presentation/judgment.dart';
 import 'presentation/library.dart';
 import 'presentation/nomosphere.dart';
+import 'presentation/search.dart';
 import 'presentation/precedent.dart';
 import 'presentation/reader.dart';
 import 'state/library_state.dart';
@@ -62,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _stitched(state, ProvisionScreen(id: state.pathParameters['id']!)),
       ),
       // Nomosphere, the courtroom practice service (D-323)
+      GoRoute(path: '/search', pageBuilder: (context, state) => _stitched(state, SearchScreen(initial: state.uri.queryParameters['q'] ?? ''))),
       GoRoute(path: '/nomosphere', pageBuilder: (context, state) => _stitched(state, const NomosphereScreen())),
       // precedent (D-184): the Judgments tab, a court's decisions, one judgment, and the decisions citing a law
       GoRoute(path: '/judgments', pageBuilder: (context, state) => _stitched(state, const PrecedentScreen())),

@@ -520,6 +520,9 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
     if search_on:
         from nizam.api import search as law_search
         law_search.register(app, resolved, ranked_fn=search if callable(search) else None)
+        # grounded answers (D-334): retrieve -> gate -> the writer -> checks; 503 when no writer is configured
+        from nizam.api import answers
+        answers.register(app, resolved)
 
     if jrepo is not None:                       # precedent routes (docs/PRECEDENT-MODEL.md); absent in fake-repo tests
         from nizam.api import precedent
