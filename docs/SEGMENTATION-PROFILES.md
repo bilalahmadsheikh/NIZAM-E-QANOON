@@ -29,6 +29,13 @@
 > `tools/pin_segmentation_profile.py`, `tests/test_segmentation_profile.py`,
 > `tests/test_contents_heading_alignment.py`.
 
+> **As built (9 December 2026):** six non-default profiles now exist. `unreleased-v4` froze once laws were released
+> under it, and `unreleased-v5` (migration 0068, 24 Oct) holds the next rule; `notification-v1` (migration 0117,
+> 22 Nov, D-115) reads regulator notifications. Current pins, by profile: default 133, v1 10, v2 12, v3 7, v4 438,
+> v5 112, notification-v1 238. Every law has been released since 17 November (0 held), so remarks below that a
+> document is "blocked" or "not yet released" record the state when they were written; documents 1142, 2756, 2846,
+> 2950, 2983 and 4222 are among those since released. The rebuild check above still runs before every replay.
+
 A segmentation profile is a named set of extra segmenter rules. The default
 profile is exactly today's parser. A document is parsed under another profile
 only when its source observation is **pinned** to it, and only an observation
@@ -837,11 +844,11 @@ operative structural scope, not a legal-status or all-metadata certificate.
 
 ### Source-reviewed grids and partial source openers (4058, 20 October 2026)
 
-Observation1397 is pinned to `unreleased-v4`. Its 67 source-reviewed readings
+Observation 1397 is pinned to `unreleased-v4`. Its 67 source-reviewed readings
 are observation-scoped; no document-ID branch or corpus-wide replay was added.
-The qualified release preserves readable law while source-incompleteness64
-records the official PDF's covered sections49–51, opening52, six clipped
-penalty-table fragments and unfinished row14(g). Acquisition attempt203 returned
+The qualified release preserves readable law while source-incompleteness 64
+records the official PDF's covered sections 49–51, opening 52, six clipped
+penalty-table fragments and unfinished row 14(g). Acquisition attempt 203 returned
 the identical official source. Invisible PDF text is not reconstructed as law.
 
 - `source_reviewed_grid_rows` names an exact printed label/prefix, structural
@@ -863,10 +870,10 @@ the identical official source. Invisible PDF text is not reconstructed as law.
   before-text locator. It is extraction-bound and fails closed after a changed
   extraction; ordinary stable text locators retain their existing behavior.
 
-The source's printed803.1000 remains803.1000. All553 tariff rows, six tariff
-qualifiers and14 penalty rows have exact source-cell and parent checks. The
-section15 footnote is excluded without losing16A's operative continuation;
-section66 and its first subsection are retained. Two response JSONs are tool
+The source's printed 803.1000 remains 803.1000. All 553 tariff rows, six tariff
+qualifiers and 14 penalty rows have exact source-cell and parent checks. The
+section 15 footnote is excluded without losing 16A's operative continuation;
+section 66 and its first subsection are retained. Two response JSONs are tool
 reviews, not impersonated human approvals. The three missing contents entries
 were accepted as `source_incomplete` through the established adjudicator.
 
@@ -928,16 +935,16 @@ whole corrected block. Each row/caption names an already opened parent; a
 numeric label must match its printed first cell, while a named row must use
 words actually present in its article-name cell. Duplicate citations, absent
 parents, changed hashes, uncovered words and unapplied blocks are refused.
-Raw `text_block` evidence is unchanged (docs/02 section5; INV-1 and INV-4).
+Raw `text_block` evidence is unchanged (docs/02 section 5; INV-1 and INV-4).
 
 For 9851, delegated q2 selects source-checked rows and printed caption groups.
 The incomplete source's hidden serials remain `[illegible]`; actual article
 names identify those rows. No number is recovered from sequence. Missing
-printed folios148–149 have a source-incompleteness declaration; transport
+printed folios 148–149 have a source-incompleteness declaration; transport
 rows resume under the First Schedule without inventing a SectionXVII caption
 or placing them in the preceding machinery group. A shared-cell event lists
 distinct direct child rows explicitly: the rotated firearms alternative is
-applied only to80(2)(a)–(e), never(f)/(g). Each copied occurrence retains its
+applied only to 80(2)(a)–(e), never (f)/(g). Each copied occurrence retains its
 source block. Tests: `tests/test_reviewed_tariff_blocks.py`; evidence and
 independent audits: `.artifacts/release-work-2026-09-24/codex-2026-11-04-d9851`.
 # Source review addendum — 5 November 2026
@@ -996,9 +1003,9 @@ Only that unnumbered unit can select the already open ancestor identified by
 `parent_block_id`. Classified units, missing/ambiguous prefixes, conflicting
 entries, non-open/self parents and unconsumed overrides fail closed.
 
-For7968 Annex3, page46's `I/We hereby declare...` follows Part Four fields
-inside block1990033; its declaration belongs to the whole application at
-1990030, not Part Four. Page47's continuing declaration can use the existing
+For 7968 Annex 3, page 46's `I/We hereby declare...` follows Part Four fields
+inside block 1990033; its declaration belongs to the whole application at
+1990030, not Part Four. Page 47's continuing declaration can use the existing
 whole-block form. Worker, recorder and parser share the same structural shape
 validator; recorded source-page/render checks remain mandatory. Tests:
 `tests/test_reviewed_prefix_continuations.py` plus legacy continuation tests
@@ -1010,7 +1017,7 @@ must identify exactly one currently open ancestor. Only this fully specified
 variant may use the same numeric source/parent block ID; that ID can represent
 different nodes in one OCR block. Prefix entries without selectors refuse
 ambiguous ancestors. Legacy whole-block entries retain their existing lookup.
-This supports Annex9's common `Additional factors...` paragraphs after its
+This supports Annex 9's common `Additional factors...` paragraphs after its
 lettered factors without placing the common qualification in the last factor.
 
 ### Reviewed body-heading suffix and intersecting dotted rows (doc 7968)
@@ -1034,24 +1041,24 @@ classification and recursive matching are unchanged.
 
 ### Source-bound ADFC enabling paragraph (9361/e2, 7 November 2026)
 
-The exact page-read enabling paragraph at original56, reflowed onto block2511403,
+The exact page-read enabling paragraph at original 56, reflowed onto block 2511403,
 may open a Preamble with the prefix `In exercise of the powers`. Admission
 requires both that immutable block/page address and the complete whitespace-
 normalized SHA256 of the reviewed text, including its five source-gap markers.
 Other prose with this prefix, a different address, or reconstructed gap words
 does not qualify. This adds no general notification or preamble heuristic.
-The same source page's numbered amendment remains under its printed1, with
-the unfinished quoted(ii) inside1(b); no closing quotation is supplied.
+The same source page's numbered amendment remains under its printed 1, with
+the unfinished quoted (ii) inside 1(b); no closing quotation is supplied.
 The printed title stays in exact long-title metadata. Source reading, gap
 declaration and publication approval are separately required; recognizing the
 Preamble is not a release gate or a completeness assertion.
 
-### Source-bound notification preamble: document9852 (8November2026)
+### Source-bound notification preamble: document 9852 (8 November 2026)
 
-The page2 enabling paragraph of the NEPRA (Uniform System of Accounts) Regulations,2022 starts `S.R.O.631/2022 In exercise...`; a body-start pin alone previously discarded it. The existing source-preamble allowlist now admits only block2673355/page2 with normalized-text SHA256 `ea8483045a1449232ae4efcd977ed0bf5019891c24ec2c297590dabf176fc967`. The SRO alternative is inside that digest guard; it is not a general notification matcher. Source images, the exact reading, independent review and the frozen43-node candidate are in `.artifacts/release-work-2026-09-24/codex-fast-2026-11-07`. `tests/test_9852_accounts_intro.py` checks preservation and rejection after changing block,page,notification number or enabling words. Existing caption/form/no-cut/unit-move rules handle the blank accounting templates; no new template heuristic or quality threshold was added. The separate seal-obscured label remains `[illegible]`; commencement remains unknown under regulation1(2).
-Source-bound recital recovery (10 Nov2026): recovered8364/revision9889, original13, block2717793, resolution2887. The exact individually read recital beginning `In the exercise of the power conferred` is registered in `_SOURCE_PREAMBLE_INTRO_SHA256` (digest301eeb95...52eb219d). It opens a preamble before the32numbered rules. Block, page and complete normalized source text must match; nearby blocks, altered wording and other pages gain no new inference. This extends the existing exact-source preamble route; thresholds, profiles and unrelated documents are unchanged. Evidence: `.artifacts/release-work-2026-09-24/codex-8364-2026-11-09`, `tests/test_9889_source_preamble.py`.
+The page 2 enabling paragraph of the NEPRA (Uniform System of Accounts) Regulations, 2022 starts `S.R.O.631/2022 In exercise...`; a body-start pin alone previously discarded it. The existing source-preamble allowlist now admits only block 2673355/page 2 with normalized-text SHA256 `ea8483045a1449232ae4efcd977ed0bf5019891c24ec2c297590dabf176fc967`. The SRO alternative is inside that digest guard; it is not a general notification matcher. Source images, the exact reading, independent review and the frozen 43-node candidate are in `.artifacts/release-work-2026-09-24/codex-fast-2026-11-07`. `tests/test_9852_accounts_intro.py` checks preservation and rejection after changing block,page,notification number or enabling words. Existing caption/form/no-cut/unit-move rules handle the blank accounting templates; no new template heuristic or quality threshold was added. The separate seal-obscured label remains `[illegible]`; commencement remains unknown under regulation 1(2).
+Source-bound recital recovery (10 Nov 2026): recovered 8364/revision 9889, original 13, block 2717793, resolution 2887. The exact individually read recital beginning `In the exercise of the power conferred` is registered in `_SOURCE_PREAMBLE_INTRO_SHA256` (digest 301eeb95...52eb219d). It opens a preamble before the 32 numbered rules. Block, page and complete normalized source text must match; nearby blocks, altered wording and other pages gain no new inference. This extends the existing exact-source preamble route; thresholds, profiles and unrelated documents are unchanged. Evidence: `.artifacts/release-work-2026-09-24/codex-8364-2026-11-09`, `tests/test_9889_source_preamble.py`.
 
-The same9889 source review also binds IncomeTaxActVIII1872's enacted-purpose paragraph at2716562/page2/digestb33a2008...cf7a5bb to the existing `AN ACT` preamble route. In addition, when an existing `source_contents_named_divisions` entry and an existing `source_owner_cited_labels` partial opener share the same block, the reviewed contents division is established before the partial opener's early return. This preserves the contents-cited ChapterVIII scope for the acquired126continuation after missingfolio692. Both override validations and source-gap bindings remain mandatory; neither missingbodyprovisions nor bodyheadingwording is synthesized. `tests/test_9889_partial_division.py` verifies correct scope, unchanged behavior without the division review and rejection of a false caption.
+The same 9889 source review also binds Income Tax Act VIII of 1872's enacted-purpose paragraph at 2716562/page 2/digest b33a2008...cf7a5bb to the existing `AN ACT` preamble route. In addition, when an existing `source_contents_named_divisions` entry and an existing `source_owner_cited_labels` partial opener share the same block, the reviewed contents division is established before the partial opener's early return. This preserves the contents-cited ChapterVIII scope for the acquired 126 continuation after missing folio 692. Both override validations and source-gap bindings remain mandatory; neither missingbodyprovisions nor bodyheadingwording is synthesized. `tests/test_9889_partial_division.py` verifies correct scope, unchanged behavior without the division review and rejection of a false caption.
 
 ### As built, 10 Nov 2026 -- `reviewed_quote_span_end` also stops the forward extension of a quoted "new sections" span
 

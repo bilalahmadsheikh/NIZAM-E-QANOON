@@ -3,9 +3,9 @@
 Dumped from the running cluster, not from the migrations. Everything below was
 read out of `pg_catalog` — if a column is here, it is in the database.
 
-PostgreSQL 17.11 (ParadeDB image) · schema `public` · 104 tables and 2 partitioned tables (`judgment`,
-`judgment_paragraph`: 38 partitions), 62 views, 5 materialized views, 429 indexes · 153 migrations (through
-`0152_generation_run_prompt_index`) · 14.6 GB on disk, measured 4 Dec 2026 (it was 4.8 GB on 17 Nov, before the
+PostgreSQL 17.11 (ParadeDB image) · schema `public` · 106 tables and 2 partitioned tables (`judgment`,
+`judgment_paragraph`: 38 partitions), 62 views, 5 materialized views, 436 indexes · 158 migrations (through
+`0157_zina_ordinance_any_section`), counted 9 Dec 2026 · 14.6 GB on disk, measured 4 Dec 2026 (it was 4.8 GB on 17 Nov, before the
 retrieval tables, the vectors and the judgments). Application reads of law go through `operative_provision` alone
 (see "Where a law runs" and "How far back the held text is the law" below).
 
@@ -217,8 +217,8 @@ Two deferred guards on the manifest cover the other direction:
 - `manifest_undated_instrument_guard`: an undated manifest that names its
   `materialized_instrument_id` must name a NULL-year instrument.
 
-An audit criterion has been drafted for review (A12, not yet in
-`tools/audit/criteria.sql`). It reports the number of undated instruments and
+Audit criterion A12, drafted for review when this was written, is now in
+`tools/audit/criteria.sql`. It reports the number of undated instruments and
 fails on any undated instrument without the owner's undated manifest.
 
 The path prefix of such an instrument reads `yundated`; clients show
@@ -241,8 +241,8 @@ year or number beside it, so an undated title such as '... Opium Act, 1878 ...'
 cannot lend its year. The legacy listed documents (PRIMARY/COMPILATION) build
 from their stored years, and a missing year is refused there rather than filled
 from the catalogue's year.
-Current state: 131 active manifests across 11 official observations and 11
-retired predecessor manifests.
+On 10 Oct: 131 active manifests across 11 official observations and 11
+retired predecessor manifests. On 9 Dec: 476 active manifests across 214 observations, 4,501 retired.
 
 **Historical expressions (0064).** Three nullable columns let an expression be
 released as a dated historical text, never as current law, on the owner's
@@ -534,8 +534,8 @@ corpus. Consumers join through the one active `block_assignment_set`.
 
 `unstructured` is for a document with text but no provision structure — a PDF
 reading only "THIS LAW HAS BEEN REPEALED", recruitment rules published as a
-ten-column table, or a source whose text layer cannot be read. Three distinct
-PDFs (48 official observations), 665 assigned blocks. They are listed with their reasons in
+ten-column table, or a source whose text layer cannot be read. When written: three distinct
+PDFs (48 official observations), 665 assigned blocks; on 9 Dec, 53 distinct PDFs (98 rows of the view), 1,965 blocks. They are listed with their reasons in
 `v_unstructured_document`. `unassigned` means something different and worse: the
 document *was* segmented and a block was missed. That one must be 0.
 
@@ -814,7 +814,8 @@ Journalist Welfare Fund notification.)
 
 ### `statutory_repeal` — a statute repealed by an Act the corpus holds
 
-Migration 0066. This is the corpus's only source of lifecycle status, and it
+Migration 0066. This was the corpus's first source of lifecycle status (status now also comes from
+`instrument_metadata_assertion` 0070/0082, lapse 0085/0091, currency 0088 and the owner presumption below), and it
 records one thing: a released **Act** we hold prints a whole-enactment repeal,
 "<Title>, <year> … is (hereby) repealed" or "shall stand repealed". docs/03b
 draws the line this record keeps. Statute text can show "repealed by another
@@ -1003,8 +1004,8 @@ The presumption never overrides evidence, so some codes are not presumed
 Lapse, replacement and repeal rows still win, because currency reads them
 before status. First run: 5,886 presumed. Serving snapshot after it: 8,253
 current, 0 current_unverified, 1,362 not_current, 646 historical. On 17 Nov the pre-independence exclusion was
-extended to Ordinances (`pre_independence_archive_text`); 31 archive Ordinances had escaped it. The snapshot is
-now 8,243 current, 1,369 not_current and 676 historical.
+extended to Ordinances (`pre_independence_archive_text`); 31 archive Ordinances had escaped it. The snapshot was
+then 8,243 current, 1,369 not_current and 676 historical; on 4 Dec 2026 it is 8,715 current, 1,422 not_current and 672 historical (DATABASE-STATE.md).
 
 The presumption is a row, not a rewrite. Finding a repeal later supersedes it
 in the usual way; to withdraw the presumption wholesale, run the tool with
@@ -1376,8 +1377,11 @@ An edge appears only when both ends resolve. First measured, 14 Nov 2026: 4,620
 `amends` edges (3,242 to a provision) and 129 `repeals` edges, all from a
 clause. `contains` is the ltree. Supersession and consolidated twins relate
 versions of one law, so they are not edges. Six kinds have no recorded relation
-yet: `saves` beyond 0103, `commences`, `defaults_from` (applied at read time,
-below), `interpreted_by`, `invalidated_by` and `attracts`.
+in this view: `saves` beyond 0103, `commences`, `defaults_from` (applied at read time,
+below), `interpreted_by`, `invalidated_by` and `attracts`. The judgment-side relations exist since 22–26 Nov
+as their own tables, not as `legal_edge` rows: judgment → provision at the decision date
+(`judgment_statute_reference`), verified invalidations (`judicial_invalidation_*`, `mv_provision_invalidation`) and
+case treatments (`case_treatment`); see the judgments sections below.
 
 ### `provision_reference`, `provision_definition`, `provision_link_state` — the links a provision's words make
 
@@ -1497,7 +1501,7 @@ retrieval's collapse (docs/04 §5), and the rule a node qualifies rides in `cont
 - Chunks exist **only for released versions**. `python -m nizam.workers.chunk --apply` (`./nz chunk`) adds, removes
   and rebuilds stale context. It is post-replay step 4c, and audit A20 asserts the boundary.
 - Measured 18 Nov: 1,132,245 chunks over 1,114,427 versions; 9,699 versions are split. The 275 versions with no text
-  get none.
+  get none. On 9 Dec: 1,160,408 chunks.
 
 **Lexical indexes.** pg_search is pinned at 0.25.6; the migration refuses any other version (docs/04 §4.1).
 
@@ -1664,7 +1668,8 @@ and audit S8 compares their count with the active segmentation run.
 
 Migrations 0056-0059. An append-only pin naming the segmentation profile one
 source observation is parsed with (`default`, `unreleased-v1`, `unreleased-v2`,
-`unreleased-v3` or `unreleased-v4`, a closed list); absent
+`unreleased-v3`, `unreleased-v4`, `unreleased-v5` or `notification-v1`, a closed list; on 9 Dec the heads are 133 default,
+10 v1, 12 v2, 7 v3, 438 v4, 112 v5 and 238 notification-v1); absent
 means `default`, today's parser. `v_segmentation_profile_latest` is the head per
 observation, and `nizam.workers.segment.build()` reads it on every build, so a
 pinned document replays under the same rules it was released with. The trigger
@@ -1705,9 +1710,9 @@ Expression source variants use a separate, explicitly narrower contract:
 `nizam.expression_source_variant/1` in the append-only expression manifest's
 `evidence.source_variant_disposition`. This links two reviewed reproductions of
 the same issued instrument while retaining known print differences and any
-unreadable loci. It does **not** create an0036 equality proof, qualify the copy's
+unreadable loci. It does **not** create a 0036 equality proof, qualify the copy's
 operative text, assert current/historical version equivalence, or substitute
-target provision citations. The bounded initial scope is9361 ordinals3–9;
+target provision citations. The bounded initial scope is 9361 ordinals 3–9;
 `docs/EXPRESSION-SOURCE-VARIANTS.md` defines the evidence and transaction guards.
 
 `segmentation_boundary_candidate` stores a title/formula/section-reset proposal
@@ -1931,7 +1936,7 @@ later history, authority for a forum) is never stored: the reader computes it li
 | `v_instrument_metadata_current` | the standing display title, number, dates and text language per expression, resolved to the active instrument (0070) |
 | `v_consolidated_twin_current` | as-made Gazette texts linked to the consolidated text of the same law (0075); `operative_provision` serves only the consolidated one |
 | `v_amendment_reference_current` | printed amendment footnotes resolved to the amended provision and, where exactly one matches, the amending instrument (0072–0074, abbreviations 0078) |
-| `legal_edge` | docs/03b edges as built (0079): `amends` and `repeals` resolved from the source-keyed records to current ids |
+| `legal_edge` | docs/03b edges as built (0079, 0089, 0114–0115): `amends`, `repeals`, `empowers`, `refers_to`, `subject_to`, `notwithstanding` and `defines`, resolved from the source-keyed records to current ids |
 | `v_provision` | every provision with its **currently operative** text. **Read this, never `provision_version` directly** — that is INV-5 in practice |
 | `v_document` | extracted documents by published title; the join you keep writing by hand |
 | `v_provision_source` | the blocks a provision was built from — its trail back to the printed page |
