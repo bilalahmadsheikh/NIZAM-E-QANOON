@@ -1172,6 +1172,33 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-341 · 2026-12-09 · The reply caches key on the corpus and pipeline versions; a degraded reply is never cached
+Area: L6 serving convention (docs/05 §9.1, docs/07 §13.2, docs/04 §9.5; amends D-336's cache) · Status: built, tested, live
+- **Gap closed (found in the 8 Dec doc pass):** D-336's search and answer caches keyed only on the question, date,
+  place, language, reading level and limit or writer model. A corpus change under a running API, or a degraded result
+  made while the GPU session was down, could be served for up to 1 h (search) or 6 h (answers).
+- **Key now adds:**
+  - **corpus version:** `nizam.storage.db.corpus_write_counter()`, the sum of `n_tup_ins + n_tup_upd + n_tup_del` in
+    `pg_stat_user_tables` (materialised views included) over every table but `RUN_TABLES`. `RUN_TABLES` is what a
+    request writes: the INV-3 record (0151), `job` and `judgment_summary`. Recording an answer is therefore not a
+    corpus change. The counter only grows, so any release, replay, relink or refresh gives a new key. The API reads it
+    at most 15 s old. If the counter cannot be read, nothing is cached or served from the cache. A statistics reset
+    also changes it, which only costs a miss.
+  - **pipeline version:** a hash of the retrieval, generation, storage and inference code, the gate and T2
+    calibrations and the serving environment (profiles, `NIZAM_CPU_MODELS`, `NIZAM_T2`, writer model, model dirs …).
+    These change only with a restart, which already empties the in-memory cache; they are in the key so the key says
+    what produced the reply.
+- **Never cached:** a failure (as before) and now any reply whose `mode.degraded` is set (`lexical_only`,
+  `unreranked`): it must not outlive the outage. That covers degraded abstentions too.
+- **Rejected:** a version number bumped by the release scripts. It holds only if every write path remembers to bump
+  it. The statistics counter cannot be forgotten.
+- **Measured live (9 Dec):** cold search 11.7 s on the 8B GPU profile (dense generation 2, Qwen3-Reranker-8B, not
+  degraded), the repeat 0.0 s from the cache.
+- Where: nizam/storage/db.py (`RUN_TABLES`, `corpus_write_counter`), nizam/api/answers.py (`corpus_version`,
+  `pipeline_version`, `serving_key`, `cacheable`), nizam/api/search.py; tests/test_answers_api.py (corpus change
+  misses, unreadable corpus caches nothing, degraded never cached, key parts, every table the request path writes is
+  in `RUN_TABLES`); the notes in docs/04 §9.5, docs/05 §9.1, docs/07 §13.2.
+
 ### D-340 · 2026-12-08 · Owner: the repository root holds only what tools expect there; everything else has a folder
 Area: process, repository layout (owner: "too many files in the main directory; move each to its folder, without breaking any path") · Status: done; nothing the app, the API, `nz` or the setup reads was moved
 - **Root now:** `README.md`, `SETUP.md`, `CLAUDE.md` (Claude Code reads it there), `nz`, `nz.ps1`, `pyproject.toml`, `uv.lock`, the

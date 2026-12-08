@@ -28,10 +28,72 @@ from nizam.api.search import TERRITORY, describe, filters_for
 WRITER_MODEL_DEFAULT = "qwen4-35b-a3b-q4km"
 
 
+# What a cached reply depends on besides the question (docs/05 §9.1, docs/07 §13.2, docs/04 §9.5). Code, calibration
+# and configuration change only with a restart, which empties this in-memory cache anyway; they are in the key so the
+# key says what produced the reply. The corpus can change under a running API, so its version is read from the
+# database (at most CORPUS_TTL_S old) and an unreadable version means nothing is cached or served from the cache.
+CORPUS_TTL_S = 15.0
+_CORPUS: dict = {"at": float("-inf"), "value": None}
+_PIPELINE_ENV = ("NIZAM_DENSE_PROFILE", "NIZAM_RERANK_PROFILE", "NIZAM_CPU_MODELS", "NIZAM_T2", "NIZAM_WRITER_MODEL",
+                 "NIZAM_EVIDENCE_CHARS", "NIZAM_LAY_TERMS", "NIZAM_ALIASES", "NIZAM_DENSE_GLOSS", "NIZAM_ROMAN_FRAME",
+                 "NIZAM_CHOOSER_CANDIDATES", "NIZAM_GPU_ENCODER_DIR", "NIZAM_GPU_RERANKER_DIR")
+
+
+def corpus_version(counter_fn=None):
+    """the corpus as the database holds it (nizam.storage.db.corpus_write_counter), or None if it cannot be read"""
+    import time
+    now = time.monotonic()
+    if _CORPUS["value"] is not None and now - _CORPUS["at"] < CORPUS_TTL_S:
+        return _CORPUS["value"]
+    try:
+        if counter_fn is None:
+            from nizam.storage.db import corpus_write_counter as counter_fn
+        value = counter_fn()
+    except Exception:                                   # no database: no cache, never a reply from an unknown corpus
+        value = None
+    _CORPUS.update(at=now, value=value)
+    return value
+
+
+def pipeline_version() -> str:
+    """retrieval, generation and storage code, the gate and T2 calibrations, and the serving configuration, hashed"""
+    global _PIPELINE
+    if _PIPELINE is None:
+        import hashlib
+        import json
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        h = hashlib.sha256(json.dumps({k: os.environ.get(k, "") for k in _PIPELINE_ENV}, sort_keys=True).encode())
+        for sub in ("retrieval", "generation", "storage", "inference"):
+            for f in sorted((root / sub).rglob("*")):
+                if f.is_file() and f.suffix in (".py", ".json"):
+                    h.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes())
+        _PIPELINE = h.hexdigest()[:16]
+    return _PIPELINE
+
+
+_PIPELINE: str | None = None
+
+
+def serving_key(*parts):
+    """the cache key for a reply, or None when the corpus version is unknown (then the cache is not used)"""
+    corpus = corpus_version()
+    if corpus is None:
+        return None
+    return ResponseCache.key(*parts, ("corpus", corpus), ("pipeline", pipeline_version()))
+
+
+def cacheable(out: dict) -> bool:
+    """an answer or an abstention, never a failure, and never a degraded one: a reply made while the GPU session was
+    down (lexical_only, unreranked) must not outlive the outage"""
+    return out.get("outcome", "answer") in ("answer", "abstained") and not (out.get("mode") or {}).get("degraded")
+
+
 class ResponseCache:
     """D-336: the same question at the same date, place, language and reading level is answered once (docs/05: the
     semantic response cache keyed on intent + jurisdiction + as_of; this is its exact-match first step). Only answers
-    and abstentions are kept, never a failure; in memory, bounded, for `ttl_s` (a corpus change or a restart clears it).
+    and abstentions are kept, never a failure or a degraded reply; in memory, bounded, for `ttl_s`. The key carries
+    the corpus and pipeline versions (serving_key), so a release or a pipeline change is never answered from before it.
     The cached reply is the recorded one (INV-3 holds for the run that produced it) and says it was cached."""
 
     def __init__(self, size: int = 256, ttl_s: float = 6 * 3600):
@@ -132,9 +194,9 @@ def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None) 
         day = resolved(body.as_of)
         f = filters_for(day, body.territory)
         scope = dict(as_of=day, territory=body.territory or None, jurisdictions=list(f.jurisdictions or []) or None)
-        key = ResponseCache.key(body.q, day, body.territory, body.language, body.reading_level,
-                                os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT))
-        cached = ANSWERS.get(key)
+        key = serving_key(body.q, day, body.territory, body.language, body.reading_level,
+                          os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT))
+        cached = ANSWERS.get(key) if key is not None else None
         if cached is not None:
             return dict(cached, cached=True)
         provider = (writer_fn or writer)()
@@ -156,12 +218,13 @@ def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None) 
             out = dict(outcome="abstained", scope=scope, mode=mode, code=ctx.code, reason=ctx.public_reason,
                        suggestions=list(ctx.suggestions), refer_to=ctx.gate.get("refer_to"),
                        nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
-            ANSWERS.put(key, out)
+            if key is not None and cacheable(out):
+                ANSWERS.put(key, out)
             return out
         req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer",
                                 packet=from_grounding(ctx), language=body.language, reading_level=body.reading_level)
         from nizam.generation.generate import generate
         out = answer_out((generate_fn or generate)(req, provider, retrieval=retrieval_of(ctx)), scope, mode)
-        if out["outcome"] == "answer":
+        if key is not None and out["outcome"] == "answer" and cacheable(out):
             ANSWERS.put(key, out)
         return out

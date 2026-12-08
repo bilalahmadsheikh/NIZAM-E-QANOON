@@ -63,3 +63,20 @@ def connect(autocommit: bool = False):
         raise
     finally:
         conn.close()
+
+
+# What a request itself writes (the INV-3 generation record, 0151; the job queue and stored summaries, 0153-0156):
+# never part of the corpus, so recording an answer does not count as the law changing.
+RUN_TABLES = ("prompt_artifact", "generation_run", "provider_completion", "answer_claim", "answer_claim_evidence",
+              "verification_result", "job", "judgment_summary")
+
+
+def corpus_write_counter(connect_fn=connect) -> int:
+    """How many rows have been inserted, updated or deleted in every table but RUN_TABLES since the statistics began
+    (pg_stat_user_tables, materialised views included). It only grows, so any release, replay, relink or refresh
+    gives a new value. A reply cache keys on it (docs/05 §9.1, docs/07 §13.2): a reply built on the corpus before a
+    change is never served after it. A statistics reset also gives a new value, which only costs a cache miss."""
+    with connect_fn() as conn, conn.cursor() as cur:
+        cur.execute("""SELECT coalesce(sum(n_tup_ins + n_tup_upd + n_tup_del), 0)::bigint
+                         FROM pg_stat_user_tables WHERE relname <> ALL(%s)""", (list(RUN_TABLES),))
+        return int(cur.fetchone()[0])

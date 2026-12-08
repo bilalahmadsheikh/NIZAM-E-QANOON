@@ -27,8 +27,9 @@ DAY = dt.date(2026, 11, 29)
 
 
 @pytest.fixture(autouse=True)
-def _fresh_cache():
+def _fresh_cache(monkeypatch):
     answers.ANSWERS._d.clear()           # each test starts with no remembered answer
+    monkeypatch.setattr(answers, "corpus_version", lambda: 1)       # no database here: one fixed corpus
     yield
     answers.ANSWERS._d.clear()
 
@@ -134,3 +135,69 @@ def test_with_no_area_the_province_veto_steps_aside_and_with_an_area_it_stays():
     assert seen[-1] == {"territory_check": False} and body["scope"]["all_areas"] is True
     body = c.post('/v1/answers', json={"q": "can my landlord evict me", "territory": "punjab"}).json()
     assert seen[-1] == {} and body["scope"]["all_areas"] is False
+
+
+def _writing_client(monkeypatch, replies=3, degraded=None):
+    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx: _packet())
+    monkeypatch.setattr("nizam.generation.record.retrieval_of", lambda ctx: {"gate": {}})
+    calls = []
+
+    class Ctx:
+        pass
+
+    def retrieve(q, f, **kw):
+        calls.append(q)
+        ctx = Ctx()
+        ctx.degraded = degraded
+        return ctx
+
+    gen = lambda req, provider, retrieval: generate(req, provider, retrieval, reader=FakeReader(), record=False)  # noqa: E731
+    return _client(retrieve, lambda: ScriptedProvider(*[json.dumps(_d())] * replies), generate_fn=gen), calls
+
+
+def test_a_corpus_change_is_never_answered_from_before_it(monkeypatch):
+    """docs/05 §9.1: the key carries the corpus version, so after a release the same question is asked afresh"""
+    c, calls = _writing_client(monkeypatch)
+    q = {"q": "punishment for bribery", "territory": "punjab"}
+    assert "cached" not in c.post('/v1/answers', json=q).json()
+    assert c.post('/v1/answers', json=q).json()["cached"] is True and len(calls) == 1
+    monkeypatch.setattr(answers, "corpus_version", lambda: 2)                     # a release, a replay, a relink
+    assert "cached" not in c.post('/v1/answers', json=q).json() and len(calls) == 2
+
+
+def test_when_the_corpus_version_cannot_be_read_nothing_is_cached(monkeypatch):
+    monkeypatch.setattr(answers, "corpus_version", lambda: None)
+    c, calls = _writing_client(monkeypatch)
+    q = {"q": "punishment for bribery", "territory": "punjab"}
+    for _ in range(2):
+        assert c.post('/v1/answers', json=q).json()["outcome"] == "answer"
+    assert len(calls) == 2 and not answers.ANSWERS._d
+
+
+def test_a_degraded_reply_is_never_cached(monkeypatch):
+    """made while the GPU session was down: it must not outlive the outage"""
+    c, calls = _writing_client(monkeypatch, degraded="unreranked")
+    q = {"q": "punishment for bribery", "territory": "punjab"}
+    for _ in range(2):
+        body = c.post('/v1/answers', json=q).json()
+        assert body["outcome"] == "answer" and body["mode"]["degraded"] == "unreranked" and "cached" not in body
+    assert len(calls) == 2
+
+
+def test_the_key_carries_the_corpus_and_pipeline_versions():
+    key = answers.serving_key("q", DAY, "punjab")
+    assert ("corpus", 1) in key and key[-1][0] == "pipeline" and len(key[-1][1]) == 16
+    assert answers.pipeline_version() == answers.pipeline_version()               # computed once per process
+
+
+def test_what_a_request_writes_is_not_counted_as_the_corpus_changing():
+    """every table the request path inserts into (the INV-3 record, the job queue, stored summaries) is excluded from
+    the corpus write counter, or recording an answer would empty the cache"""
+    import re
+    from pathlib import Path
+    from nizam.storage.db import RUN_TABLES
+    root = Path(answers.__file__).resolve().parents[1] / "storage"
+    written = set()
+    for f in ("generation_record.py", "summary_store.py"):
+        written |= set(re.findall(r"(?:INSERT INTO|UPDATE)\s+([a-z_]+)", (root / f).read_text(encoding="utf-8")))
+    assert written and written <= set(RUN_TABLES), written - set(RUN_TABLES)
