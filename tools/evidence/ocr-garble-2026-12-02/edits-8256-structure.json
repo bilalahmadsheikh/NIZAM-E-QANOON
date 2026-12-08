@@ -1,0 +1,155 @@
+{
+  "overrides": {
+    "2": {
+      "source_text_units": [
+        {
+          "source_block_id": 2030632,
+          "kind": "subsection",
+          "label": "1"
+        },
+        {
+          "source_block_id": 2030632,
+          "kind": "subsection",
+          "label": "2"
+        },
+        {
+          "source_block_id": 2030633,
+          "kind": "subsection",
+          "label": "3"
+        },
+        {
+          "source_block_id": 2030634,
+          "kind": "subsection",
+          "label": "4"
+        },
+        {
+          "source_block_id": 2030635,
+          "kind": "subsection",
+          "label": "5"
+        },
+        {
+          "source_block_id": 2030636,
+          "kind": "subsection",
+          "label": "6"
+        },
+        {
+          "source_block_id": 2030638,
+          "kind": "subsection",
+          "label": "7"
+        }
+      ]
+    },
+    "3": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2030650,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 2030648,
+          "parent_kind": "clause",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030652,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 2030648,
+          "parent_kind": "clause",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030664,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030670,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030682,
+          "source_kind": "clause",
+          "source_label": "iii",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030682,
+          "source_kind": "clause",
+          "source_label": "iv",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030682,
+          "source_kind": "clause",
+          "source_label": "v",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030683,
+          "source_kind": "clause",
+          "source_label": "vi",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030685,
+          "source_kind": "clause",
+          "source_label": "vii",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030690,
+          "source_kind": "clause",
+          "source_label": "viii",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030697,
+          "source_kind": "clause",
+          "source_label": "ix",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2030697,
+          "source_kind": "clause",
+          "source_label": "x",
+          "parent_block_id": 2030661,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

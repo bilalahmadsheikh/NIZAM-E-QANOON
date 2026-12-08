@@ -1,0 +1,18 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [2343462, 2343466]
+    },
+    "2": {
+      "source_hyphen_first_subsection_blocks": [2343478],
+      "source_reparent_blocks": [
+        {"source_block_id": 2343482, "source_kind": "proviso", "source_label": "Provided", "parent_block_id": 2343478, "parent_label": "1", "parent_kind": "subsection", "parent_section_label": "4", "kind": "proviso"}
+      ]
+    },
+    "3": {
+      "source_reparent_blocks": [
+        {"source_block_id": 2343493, "source_kind": "proviso", "source_label": "Provided", "parent_block_id": 2343490, "parent_label": "5", "parent_kind": "section", "kind": "proviso"}
+      ]
+    }
+  }
+}

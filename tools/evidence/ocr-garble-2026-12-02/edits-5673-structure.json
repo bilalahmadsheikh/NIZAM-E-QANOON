@@ -1,0 +1,57 @@
+{
+  "overrides": {
+    "2": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1380838,
+          "source_kind": "clause",
+          "source_label": "a",
+          "parent_block_id": 1380837,
+          "parent_kind": "proviso",
+          "parent_label": "Provided",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1380839,
+          "source_kind": "clause",
+          "source_label": "b",
+          "parent_block_id": 1380837,
+          "parent_kind": "proviso",
+          "parent_label": "Provided",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1380840,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 1380839,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1380841,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 1380839,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        }
+      ]
+    },
+    "3": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1380843,
+          "source_kind": "explanation",
+          "source_label": "Explanation",
+          "parent_block_id": 1380836,
+          "parent_kind": "section",
+          "parent_label": "4",
+          "kind": "explanation"
+        }
+      ]
+    }
+  }
+}

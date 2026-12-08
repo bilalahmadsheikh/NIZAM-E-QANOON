@@ -1,0 +1,30 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [
+        1385545,
+        1385551
+      ]
+    },
+    "2": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1385565,
+          "source_kind": "proviso",
+          "parent_block_id": 1385552,
+          "parent_kind": "subsection",
+          "parent_label": "2",
+          "kind": "proviso"
+        },
+        {
+          "source_block_id": 1385566,
+          "source_kind": "proviso",
+          "parent_block_id": 1385552,
+          "parent_kind": "subsection",
+          "parent_label": "2",
+          "kind": "proviso"
+        }
+      ]
+    }
+  }
+}

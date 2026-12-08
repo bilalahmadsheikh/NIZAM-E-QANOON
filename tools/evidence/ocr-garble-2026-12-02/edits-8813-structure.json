@@ -1,0 +1,13 @@
+{
+  "overrides": {
+    "1": {
+      "source_printed_rule_openers": [
+        {"source_block_id": 2345883, "label": "1", "source_prefix": "1. Short title."},
+        {"source_block_id": 2345883, "label": "2", "source_prefix": "2. The Land Control (Capital of the Federation)"}
+      ]
+    }
+  },
+  "overrides_fix": {
+    "1": "The OCR supplied one block for the page. Separate its preamble and two sections at their printed starts. The full section 2 margin heading is in the page note."
+  }
+}

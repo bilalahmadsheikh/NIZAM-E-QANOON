@@ -1,0 +1,31 @@
+{
+  "overrides": {
+    "2": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 1381037,
+          "note": "Amendment of section 4 of Act II of 1975.",
+          "label": "4"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            1381037
+          ],
+          "target_block_id": 1381037,
+          "label": "4",
+          "heading": "Amendment of section 4 of Act II of 1975."
+        }
+      ],
+      "source_quoted_insertion_spans": [
+        {
+          "first_block_id": 1381040,
+          "first_prefix": "“5. Travelling allowance and mileage allowance.",
+          "last_block_id": 1381053,
+          "last_prefix": "Provided that if the meeting of the Assembly is adjourned"
+        }
+      ]
+    }
+  }
+}

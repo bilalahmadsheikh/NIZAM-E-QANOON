@@ -1,0 +1,23 @@
+{
+  "overrides": {
+    "1": {
+      "source_text_units": [
+        {
+          "source_block_id": 2345696,
+          "kind": "clause",
+          "label": "a"
+        },
+        {
+          "source_block_id": 2345696,
+          "kind": "clause",
+          "label": "b"
+        },
+        {
+          "source_block_id": 2345696,
+          "kind": "clause",
+          "label": "c"
+        }
+      ]
+    }
+  }
+}

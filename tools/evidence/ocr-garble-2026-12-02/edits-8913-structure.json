@@ -1,0 +1,80 @@
+{
+  "overrides": {
+    "1": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2353081,
+          "parent_block_id": 2353080,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "i",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353082,
+          "parent_block_id": 2353080,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "ii",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353083,
+          "parent_block_id": 2353080,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "iii",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353086,
+          "parent_block_id": 2353084,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "i",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353089,
+          "parent_block_id": 2353084,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "ii",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353090,
+          "parent_block_id": 2353084,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "iii",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353093,
+          "parent_block_id": 2353084,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "iv",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2353096,
+          "parent_block_id": 2353084,
+          "source_kind": "clause",
+          "parent_kind": "clause",
+          "source_label": "v",
+          "parent_label": "b",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

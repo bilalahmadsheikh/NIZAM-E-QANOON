@@ -1,0 +1,69 @@
+{
+  "overrides": {
+    "2": {
+      "source_hyphen_first_subsection_blocks": [
+        1377649
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1377644,
+          "source_kind": "section",
+          "source_label": "70-A",
+          "parent_block_id": 1377633,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1377645,
+          "source_kind": "section",
+          "source_label": "70-B",
+          "parent_block_id": 1377633,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1377649,
+          "source_kind": "section",
+          "source_label": "70-C",
+          "parent_block_id": 1377633,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1377651,
+          "source_kind": "section",
+          "source_label": "70-D",
+          "parent_block_id": 1377633,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        }
+      ]
+    },
+    "4": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1377674,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 1377673,
+          "parent_kind": "clause",
+          "parent_label": "g",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1377674,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 1377673,
+          "parent_kind": "clause",
+          "parent_label": "g",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+    "overrides":  {
+                      "1":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              1614840
+                                                                          ]
+                            },
+                      "2":  {
+                                "source_reparent_blocks":  [
+                                                               {
+                                                                   "source_block_id":  1614851,
+                                                                   "parent_block_id":  1614850,
+                                                                   "source_label":  "i",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "a",
+                                                                   "parent_kind":  "clause"
+                                                               },
+                                                               {
+                                                                   "source_block_id":  1614852,
+                                                                   "parent_block_id":  1614850,
+                                                                   "source_label":  "ii",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "a",
+                                                                   "parent_kind":  "clause"
+                                                               },
+                                                               {
+                                                                   "source_block_id":  1614853,
+                                                                   "parent_block_id":  1614850,
+                                                                   "source_label":  "iii",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "a",
+                                                                   "parent_kind":  "clause"
+                                                               },
+                                                               {
+                                                                   "source_block_id":  1614854,
+                                                                   "parent_block_id":  1614850,
+                                                                   "source_label":  "iv",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "a",
+                                                                   "parent_kind":  "clause"
+                                                               },
+                                                               {
+                                                                   "source_block_id":  1614857,
+                                                                   "parent_block_id":  1614850,
+                                                                   "source_label":  "v",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "a",
+                                                                   "parent_kind":  "clause"
+                                                               }
+                                                           ],
+                                "source_continuation_parent_blocks":  [
+                                                                          {
+                                                                              "source_block_id":  1614859,
+                                                                              "parent_block_id":  1614848
+                                                                          }
+                                                                      ]
+                            }
+                  }
+}

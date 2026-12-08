@@ -1,0 +1,15 @@
+{
+  "overrides": {
+    "1": {"source_hyphen_first_subsection_blocks": [2373369]},
+    "2": {"source_hyphen_first_subsection_blocks": [2373391, 2373400, 2373405, 2373409]},
+    "3": {"source_hyphen_first_subsection_blocks": [2373417, 2373423]},
+    "4": {
+      "source_hyphen_first_subsection_blocks": [2373442],
+      "source_continuation_parent_blocks": [
+        {"source_block_id": 2373447, "parent_block_id": 2373446, "source_prefix": "shall be subject to the Indian Army Act,", "parent_kind": "subsection", "parent_label": "2"}
+      ]
+    },
+    "5": {"source_hyphen_first_subsection_blocks": [2373476]},
+    "6": {"source_hyphen_first_subsection_blocks": [2373505]}
+  }
+}

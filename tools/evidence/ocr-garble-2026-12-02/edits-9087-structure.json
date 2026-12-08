@@ -1,0 +1,47 @@
+{
+  "overrides": {
+    "1": {
+      "source_quoted_definition_cut_blocks": [
+        2369443
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2369443,
+          "source_kind": "clause",
+          "source_label": "a",
+          "parent_block_id": 2369443,
+          "parent_kind": "clause",
+          "parent_label": "ii",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2369444,
+          "source_kind": "clause",
+          "source_label": "b",
+          "parent_block_id": 2369443,
+          "parent_kind": "clause",
+          "parent_label": "ii",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2369444,
+          "source_kind": "clause",
+          "source_label": "c",
+          "parent_block_id": 2369443,
+          "parent_kind": "clause",
+          "parent_label": "ii",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2369444,
+          "source_kind": "clause",
+          "source_label": "d",
+          "parent_block_id": 2369443,
+          "parent_kind": "clause",
+          "parent_label": "ii",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

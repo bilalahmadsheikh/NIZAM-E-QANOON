@@ -1,0 +1,30 @@
+{
+  "overrides": {
+    "2": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1582569,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 1582567,
+          "parent_kind": "clause",
+          "parent_label": "d",
+          "kind": "clause"
+        }
+      ]
+    },
+    "3": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1582573,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 1582567,
+          "parent_kind": "clause",
+          "parent_label": "d",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

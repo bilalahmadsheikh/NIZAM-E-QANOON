@@ -1,0 +1,3283 @@
+{
+ "provisional": "golden sets 1-4 are drafts; kappa not measured (D-095)",
+ "k": 50,
+ "unscoped": true,
+ "summary": {
+  "bm25": {
+   "cases": 180,
+   "recall@10": 0.175,
+   "recall@50": 0.2833,
+   "mrr@10": 0.0862,
+   "no_result_cases": 0,
+   "latency_ms_p50": 658,
+   "latency_ms_p95": 830,
+   "recall@50 by stratum": {
+    "citizen": 0.1,
+    "procedural": 0.375,
+    "professional": 0.625,
+    "urdu": 0.05
+   }
+  },
+  "fused": {
+   "cases": 180,
+   "recall@10": 0.3389,
+   "recall@50": 0.4944,
+   "mrr@10": 0.2033,
+   "no_result_cases": 0,
+   "latency_ms_p50": 696,
+   "latency_ms_p95": 900,
+   "recall@50 by stratum": {
+    "citizen": 0.425,
+    "procedural": 0.562,
+    "professional": 0.729,
+    "urdu": 0.1
+   }
+  }
+ },
+ "cases": {
+  "bm25": [
+   {
+    "case": "S1-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 646,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 788,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 604,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 662,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 628,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 636,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 626,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 620,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 663,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 1094,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1
+   },
+   {
+    "case": "S1-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 612,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 839,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 611,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 618,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 681,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 685,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 705,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 703,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 759,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 653,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 588,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 681,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 631,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S1-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 624,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 685,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1111111111111111
+   },
+   {
+    "case": "S1-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 598,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 635,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S1-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 716,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 642,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 692,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 706,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 602,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 630,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 592,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 613,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 654,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S1-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 830,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 724,
+    "recall10": 0.0,
+    "recall50": 0.5,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 653,
+    "recall10": 0.0,
+    "recall50": 0.5,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 612,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 679,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S1-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 659,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 301,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 245,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 381,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 667,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 652,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 658,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 641,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 595,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 599,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 599,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 616,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 740,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 622,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S2-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 652,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S2-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 689,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 634,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 765,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 764,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 786,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 720,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 751,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 794,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 724,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 705,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S2-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 672,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 675,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 737,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 713,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S2-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 717,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 785,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.14285714285714285
+   },
+   {
+    "case": "S2-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 693,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 606,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 590,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 632,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 638,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S2-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 617,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 631,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 603,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 614,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 704,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 628,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 650,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 625,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S2-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 144,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 340,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 212,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 259,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 710,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 618,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 635,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 693,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 220,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 782,
+    "recall10": 0.5,
+    "recall50": 0.5,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 638,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 637,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 180,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 613,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 671,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 623,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 619,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 670,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 743,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1111111111111111
+   },
+   {
+    "case": "S3-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 677,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 703,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 771,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 746,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 752,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 739,
+    "recall10": 0.0,
+    "recall50": 0.5,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 838,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S3-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 214,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 746,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 821,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 685,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 739,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 787,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S3-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 707,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 767,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 728,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 734,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S3-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 717,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 740,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.125
+   },
+   {
+    "case": "S3-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 744,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 771,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1
+   },
+   {
+    "case": "S3-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 754,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 740,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 795,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 749,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 732,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 298,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 658,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 311,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 512,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 334,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 629,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 655,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 790,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 629,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S4-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 638,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 629,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 647,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 624,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 654,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 635,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 614,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S4-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 649,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 637,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 624,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 646,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 618,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 643,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 643,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 655,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 771,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 818,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 848,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 630,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S4-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 640,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 703,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 654,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 695,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1
+   },
+   {
+    "case": "S4-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 724,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 634,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 629,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 680,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S4-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 792,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 717,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 734,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 727,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 738,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S4-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 857,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 810,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 901,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 901,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 829,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 233,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 836,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 391,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 830,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   }
+  ],
+  "fused": [
+   {
+    "case": "S1-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 676,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 584,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 658,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 642,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 560,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S1-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 680,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 814,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S1-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 644,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 762,
+    "recall10": 0.0,
+    "recall50": 0.5,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 739,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.125
+   },
+   {
+    "case": "S1-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 682,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 661,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 659,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 603,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S1-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 799,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 665,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 849,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 582,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 719,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 485,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.14285714285714285
+   },
+   {
+    "case": "S1-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 548,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 674,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S1-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 566,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.125
+   },
+   {
+    "case": "S1-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 658,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 631,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 646,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 728,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 663,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 809,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 869,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S1-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 900,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 641,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 686,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 632,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 673,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 842,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S1-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 727,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 605,
+    "recall10": 0.5,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S1-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 841,
+    "recall10": 0.5,
+    "recall50": 1.0,
+    "mrr10": 0.1
+   },
+   {
+    "case": "S1-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 777,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 732,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S1-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 746,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 265,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 246,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S1-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 661,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 680,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 749,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 900,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 679,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 627,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 907,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 784,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 748,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 680,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 686,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S2-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 552,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S2-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 585,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S2-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 832,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 906,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 755,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 789,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 602,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 832,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 792,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 755,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 703,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S2-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 629,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 637,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S2-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 730,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S2-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 706,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 806,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 709,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S2-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 547,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S2-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 594,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 598,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 568,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S2-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 606,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 636,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 686,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 689,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 810,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 764,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 614,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 696,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 668,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S2-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 631,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 281,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 734,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 284,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S2-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 755,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 578,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 632,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 723,
+    "recall10": 0.5,
+    "recall50": 0.5,
+    "mrr10": 0.16666666666666666
+   },
+   {
+    "case": "S3-C04",
+    "stratum": "citizen",
+    "results": 32,
+    "ms": 468,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 517,
+    "recall10": 0.5,
+    "recall50": 0.5,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S3-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 601,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 648,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C08",
+    "stratum": "citizen",
+    "results": 30,
+    "ms": 455,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 612,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 651,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 701,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 740,
+    "recall10": 0.5,
+    "recall50": 0.5,
+    "mrr10": 0.14285714285714285
+   },
+   {
+    "case": "S3-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 815,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 696,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 667,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 719,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 622,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 870,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 867,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 674,
+    "recall10": 0.5,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 827,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 524,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 749,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 637,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1111111111111111
+   },
+   {
+    "case": "S3-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 782,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 759,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 679,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 702,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S3-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 629,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 713,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 771,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S3-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 694,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S3-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 718,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 755,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S3-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 765,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.3333333333333333
+   },
+   {
+    "case": "S3-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 740,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S3-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 868,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 762,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S3-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 623,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S3-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 872,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 248,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 780,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 257,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 583,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S3-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 268,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C01",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 844,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S4-C02",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 596,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C03",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 789,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C04",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 596,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S4-C05",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 605,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C06",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 641,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S4-C07",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 643,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C08",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 801,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C09",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 673,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C10",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 704,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C11",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 564,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S4-C12",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 709,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C13",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 626,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C14",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 645,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C15",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 705,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S4-C16",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 752,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C17",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 794,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.1
+   },
+   {
+    "case": "S4-C18",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 707,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S4-C19",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 746,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-C20",
+    "stratum": "citizen",
+    "results": 50,
+    "ms": 1054,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P01",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 858,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P02",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 981,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P03",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 791,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P04",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 629,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S4-P05",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 920,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.2
+   },
+   {
+    "case": "S4-P06",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 726,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P07",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 814,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S4-P08",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 617,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P09",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 704,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P10",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 709,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-P11",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 661,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.5
+   },
+   {
+    "case": "S4-P12",
+    "stratum": "professional",
+    "results": 50,
+    "ms": 679,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R01",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 750,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R02",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 845,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R03",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 770,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R04",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 920,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 1.0
+   },
+   {
+    "case": "S4-R05",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 963,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S4-R06",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 969,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R07",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 809,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-R08",
+    "stratum": "procedural",
+    "results": 50,
+    "ms": 790,
+    "recall10": 1.0,
+    "recall50": 1.0,
+    "mrr10": 0.25
+   },
+   {
+    "case": "S4-U01",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 716,
+    "recall10": 0.0,
+    "recall50": 1.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U02",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 333,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U03",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 899,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U04",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 296,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   },
+   {
+    "case": "S4-U05",
+    "stratum": "urdu",
+    "results": 50,
+    "ms": 961,
+    "recall10": 0.0,
+    "recall50": 0.0,
+    "mrr10": 0.0
+   }
+  ]
+ }
+}

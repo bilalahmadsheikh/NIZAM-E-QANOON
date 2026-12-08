@@ -1,0 +1,565 @@
+{
+ "what": "M4 sample: 40 dev GPU additions, seed 20261120; judge each",
+ "items": [
+  {
+   "case": "S7-P04",
+   "question": "The husband's imprisonment as a ground of dissolution",
+   "role": "definition",
+   "citation": "Parsi Marriage and Divorce Act, 1936, s. 2(1)",
+   "reason": "defines 'Court', used in Section 35",
+   "text": "(1) “Chief Justice” includes senior Judge; (2) “Court” means a Court constituted under this Act;",
+   "provision": "38e7023e-425b-4e65-a3c9-77e89c6f4066",
+   "governing": [
+    "Dissolution of Muslim Marriages Act, 1939, s. 1",
+    "Dissolution of Muslim Marriages Act, 1939, s. 2",
+    "Dissolution of Muslim Marriages Act, 1939, s. 6"
+   ]
+  },
+  {
+   "case": "S8-R03",
+   "question": "I have a job offer abroad through a licensed promoter in Peshawar. What must I do before I leave?",
+   "role": "definition",
+   "citation": "Income Tax Ordinance, 2001, s. 2(5)",
+   "reason": "defines 'assessment', used in Section 145",
+   "text": "(5) “assessment” includes 4[provisional assessment,] re-assessment and amended assessment and the cognate expressions shall be construed accordingly;]",
+   "provision": "ef345a6d-c6dd-4cf2-baa6-7e1b91c52ae8",
+   "governing": [
+    "Emigration Ordinance, 1979, s. 8",
+    "Emigration Ordinance, 1979, s. 12",
+    "Emigration Ordinance, 1979, s. 13"
+   ]
+  },
+  {
+   "case": "S6-P05",
+   "question": "Magistrate's power to acquit at any stage",
+   "role": "definition",
+   "citation": "Code of Criminal Procedure, 1898, s. 1327-A(l)",
+   "reason": "defines 'investigation', used in Schedule IV",
+   "text": "(l) “Investigation.” “investigation” includes all the proceedings under this Code for the collection of evidence conducted by a police-officer or by any person (other than a Magistrate) who is authorised by a Magistrate in this behalf :",
+   "provision": "6cb61db6-866c-4bb5-8d42-1b5afbda7a24",
+   "governing": [
+    "Code of Criminal Procedure, 1898, s. 245",
+    "Code of Criminal Procedure, 1898, s. 248",
+    "Code of Criminal Procedure, 1898, s. 249"
+   ]
+  },
+  {
+   "case": "S5-C05",
+   "question": "I paid the full price for a house in Hyderabad and the seller gave me the keys, but nothing was written or registered. Do I own it?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(34)",
+   "reason": "defines 'moveable property', 'North-West Frontier' in the General Clauses Act (defaults_from), used in Section 1, Section 3",
+   "text": "(34) “Moveable property.” “moveable property” shall mean property of every description, except immoveable property: 4[(34a1) “North-West Frontier.” “North-West Frontier” shall mean the territories comprised in the North-West Frontier Province immediately before the fourteenth day of October, 1955 5[ , ]] 5[and on or after the first-day of July, 1970, the North West Frontier Province comprising the territories mentioned in the Schedule to the Province of West-Pakistan (Dissolution) Order, 1970:] 6[(34a) “North-West Frontier Province Act.” “North-West Frontier Province Act” shall mean an Act made by the local Legislature or the Governor of the North-West Frontier Province under the Government of India Act, or by the Provincial Legislature or the Governor of the North-West Frontier Province under the Government of India Act, (26 Geo.5, c.2.), 1935:] 7[* * * * * * *]",
+   "provision": "b8a18af8-8eca-49e3-92a4-bcc3543a04ce",
+   "governing": [
+    "Transfer of Property Act, 1882, s. 9",
+    "Transfer of Property Act, 1882, s. 53A",
+    "Transfer of Property Act, 1882, s. 55"
+   ]
+  },
+  {
+   "case": "S3-R04",
+   "question": "How do I request information from a Punjab government office? Do I have to say why I want it?",
+   "role": "definition",
+   "citation": "Punjab Transparency and Right to Information Act, 2013, s. 2(h)",
+   "reason": "defines 'public body', used in Section 5, Section 10, Section 3, Section 6",
+   "text": "(h) “public body” means–\n(i) a department, attached department, autonomous or semiautonomous body of the Government, a company of the Government or a special institution;\n(ii) a local government constituted under the Punjab Local Government Act 2013 (XVIII of 2013) or any other law for the time being in force;\n(iii) Secretariat of Governor of the Punjab;\n(iv) any court, tribunal, office, Board, Commission, Council, or other body substantially financed by the Government;\n(v) Provincial Assembly of the Punjab;\n(vi) statutory body established under a provincial law; and\n(vii) a non-government organization substantially financed by the Government or a local government;",
+   "provision": "f803ebe4-bd2e-4338-a7e5-83a9f51cf8cd",
+   "governing": [
+    "Punjab Transparency and Right to Information Rules, 2014, s. 1",
+    "Punjab Transparency and Right to Information Rules, 2014, s. 3",
+    "Punjab Transparency and Right to Information Rules, 2014, s. 5"
+   ]
+  },
+  {
+   "case": "S2-P04",
+   "question": "Constitutional protection against double punishment and self-incrimination",
+   "role": "definition",
+   "citation": "Code of Criminal Procedure, 1898, s. 4(c)",
+   "reason": "defines 'charge', used in Section 403, Section 235, Section 340",
+   "text": "(c) “Charge.” “charge” includes any head of charge when the charge contains more heads than one:\n(d) 4[* * * * * * *]\n(e) 5[* * * * * * *]",
+   "provision": "6bf58402-ee6e-43e6-9e1a-c47972a41f71",
+   "governing": [
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 4",
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 12",
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 13"
+   ]
+  },
+  {
+   "case": "S6-U03",
+   "question": "Karachi mein police ne mere bete se aadha kilo bhang pakri hai, kya saza ho sakti hai?",
+   "role": "definition",
+   "citation": "Sindh Abkari Act, 1878, s. 3(9A)",
+   "reason": "defines 'hemp', used in Section 43",
+   "text": "(9A) “hemp” means any variety of the [Pakistan] plant from which intoxicating drugs can be produced;] [Provided that [the Provincial Government] may by notification in the [Official Gazette] declare that any other intoxicating substance together with every preparation and admixture of the same shall be deemed to be an intoxicating drug for the purposes of this Act.]",
+   "provision": "da043b07-3eb4-43ed-bbfc-c863fa5f6483",
+   "governing": [
+    "Control of Narcotic Substances Act, 1997, s. 5",
+    "Control of Narcotic Substances Act, 1997, s. 9",
+    "Control of Narcotic Substances Act, 1997, s. 11"
+   ]
+  },
+  {
+   "case": "S10-R05",
+   "question": "Can a visitor stay overnight at an institution's hostel in Gilgit?",
+   "role": "definition",
+   "citation": "Institute of Management, Sciences and Technology Act, 2026, s. 2(xviii)",
+   "reason": "defines 'Prescribed', used in Section 9",
+   "text": "(xviii) “Prescribed” means prescribed by Statutes, regulations or rules;",
+   "provision": "62fbc5e6-8ce9-4978-8129-92b367879088",
+   "governing": [
+    "The Gilgit-Baltistan Information of Temporary Residents Act, 2016, s. 1",
+    "The Gilgit-Baltistan Information of Temporary Residents Act, 2016, s. 2",
+    "The Gilgit-Baltistan Information of Temporary Residents Act, 2016, s. 4"
+   ]
+  },
+  {
+   "case": "S7-C05",
+   "question": "My nikah nama in Islamabad does not say when the dower is to be paid. When can I ask for it?",
+   "role": "reference",
+   "citation": "The West Pakistan Family Courts Act, 1964, s. 5",
+   "reason": "Schedule names 'section 5'",
+   "text": "5. Subject to the provisions of the Muslim Fay * : 2 Laws Ordinance, 1961, and the Conciliation Cou™t* ” 16° nance, 1961, the Family Courts shall have exclusive | pers diction to entertain, ° hear and adjudicate upo? specified in the Schedule. , ders of Place of",
+   "provision": "d70e7de6-f3f3-4114-990c-d6bbce3cd1cc",
+   "governing": [
+    "Muslim Family Laws Ordinance, 1961, s. 6",
+    "Muslim Family Laws Ordinance, 1961, s. 10",
+    "Limitation Act, 1908, s. 103"
+   ]
+  },
+  {
+   "case": "S2-C18",
+   "question": "Someone in Lahore is posting false things about me on Facebook to ruin my reputation. Is that a crime?",
+   "role": "definition",
+   "citation": "Pakistan Penal Code, 1860, s. 21",
+   "reason": "defines 'public servant', used in Section 499",
+   "text": "21. “Public servant” The words “public servant” denote a person falling under any of the descriptions hereinafter following, namely:__ 4[* * * * * * *] Second.__ Every Commissioned Officer in the Military 5[Naval or Air] Forces of 6[Pakistan] while serving under 7[the 8[Federal Government] or any Provincial Government]; Third.__ Every Judge ; Fourth.__ Every officer of a Court of Justice whose duty it is, as such officer, to investigate or report on any matter of law or fact, or to make, authenticate, or keep any document, or to take charge or dispose of any property, or to execute any judicial process, or to administer any oath, or to interpret, or to preserve order in the Court ; and every person specially authorized by a Court of Justice to perform any of such duties ; Fifth.__ Every juryman, assessor, or member of a panchayat assisting a Court of Justice or public servant ; Sixth.__ Every arbitrator or other person to whom any cause or matter has been referred for decision or report by any Court of Justice, or by any other competent public authority ; Seventh.__ Every person who holds any office by virtue of which he is empowered to place or keep any person in confinement ; Eighth.__ Every officer of l[the Government] whose duty it is, as such officer, to prevent offences, to give information of offences, to bring offenders to justice, or to protect the public health, safety or convenience ; Nineth.__ Every officer whose duty it is, as such officer, to take, receive, keep",
+   "provision": "df37966b-dc43-495a-ba2d-930a7ee8c47f",
+   "governing": [
+    "Prevention of Electronic Crimes Act, 2016, s. 2",
+    "Prevention of Electronic Crimes Act, 2016, s. 2R",
+    "Prevention of Electronic Crimes Act, 2016, s. 20"
+   ]
+  },
+  {
+   "case": "S2-C10",
+   "question": "Does a nikah have to be registered?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(16)",
+   "reason": "defines 'document' in the General Clauses Act (defaults_from), used in Section 49",
+   "text": "(16) “Document.” “document” shall include any matter written, expressed or described upon any substance by means of letters, figures or marks, or by more than one of those means which is intended to be used, or which may be used, for the purpose of recording that matter: 10[* * * * * * *]",
+   "provision": "f656c35f-8876-451d-9a72-af1144e65168",
+   "governing": [
+    "Muslim Family Laws Ordinance, 1961, s. 5",
+    "The West Pakistan Family Courts Act, 1964, s. 24",
+    "National Database and Registration Authority Ordinance, 2000, s. 21"
+   ]
+  },
+  {
+   "case": "S5-C20",
+   "question": "The landowner in Bahawalpur threw me off the land I have cultivated as his tenant for years, without going to court. What can I do?",
+   "role": "reference",
+   "citation": "The Pakistan (Economic Rehabilitation) Ordinance, 1948, s. 9",
+   "reason": "Section 11 names 'section 9'",
+   "text": "9. Requisitioning of property.—(1) If in the opinion of the Central Government it is necessary OF expedient so to do for the purposes of this Ordinance, it may by order in writing requisition any property movable or immovable, and may make such further orders not inconsistent with this Ordinance as appear to it to be necessary Or expedient im connection with the requisition :\n  Provided that no property | used for the purpose of religious worship shall be requisitioned under this sub- section.\n  (2) The Central Government may use or deal with any property requisitioned under eet: (1), in such manner as may appear to it to be expedient, and may acquire it y serving on the owner thereof, or where the owner is not readily traceable or the ownership is in dispute by publishing in the official Gazette, a notice “that the Central Government has decided to stanire the property in pursuance of this sub-section. q ) Where 2 notice of acquisition is served on the owner of the property or published mn the official Gazette nde sub-section. 2), then at the beginning of the day on u “ch the notice is so served or published, the property whic? “st jn the Central Government free from any 504 _— —— —--+--- cea —_-—- + ae SS * mortgage, pledge, lien or other similar encumbr the period of the requisition thereof shall end.\n  (4) Whenever in pursuance of sub-section (1) section (2) the Central Government requisitions or acquir any movable property, the owner thereof and any person having a charg",
+   "provision": "5b72b6fd-6057-42d6-80ec-267f613dc56e",
+   "governing": [
+    "Land Reforms Regulation, 1972, s. 25",
+    "Punjab Tenancy Act, 1887, s. 41",
+    "Punjab Tenancy Act, 1887, s. 42"
+   ]
+  },
+  {
+   "case": "S3-R05",
+   "question": "How do I ask a federal ministry for information?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(17)",
+   "reason": "defines 'enactment' in the General Clauses Act (defaults_from), used in Section 8",
+   "text": "(17) “Enactment.” “enactment” shall include a Regulation (as hereinafter defined) and any Regulation of the Bengal, 1[*] or Bombay Code, and shall also include any provision contained in any Act or in any such Regulation as aforesaid:\n(18) “Father.” “father “, in the case of anyone whose- personal law permits adoption, shall include an adoptive father: 2[* * * * * * *]",
+   "provision": "51c19ec7-daa1-4c6c-92c2-88ac5cb236c8",
+   "governing": [
+    "The Pakistan Constituent Assembly (Legislature) Rules, 1948, s. 8",
+    "Right of Access to Information Act, 2017, s. 1",
+    "Right of Access to Information Act, 2017, s. 11"
+   ]
+  },
+  {
+   "case": "S8-C01",
+   "question": "Police arrested me in Karachi, would not say why, and refused to let me call a lawyer. Is that lawful?",
+   "role": "qualification",
+   "citation": "Code of Criminal Procedure, 1898, s. 61",
+   "reason": "Section 167 prevails over 'section 61'",
+   "text": "61. Person arrested not to be detained more than twenty-four hours No police-officer shall detain in custody a person arrested without warrant for a longer period than under all the circumstances of the case is reasonable, and such period shall not, in the absence of a special order of a Magistrate under section 167, exceed twenty-four hours exclusive of the time necessary for the journey from the place of arrest to the Magistrate’s Court.",
+   "provision": "69d81863-0c19-423d-a66e-052715975a29",
+   "governing": [
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 4",
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 10",
+    "Code of Criminal Procedure, 1898, s. 54"
+   ]
+  },
+  {
+   "case": "S6-C10",
+   "question": "A website in Karachi published the name of a rape victim. Is that allowed?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(36)",
+   "reason": "defines 'offence' in the General Clauses Act (defaults_from), used in Section 26, Section 38, Section 24",
+   "text": "(36) “Oath.” “oath” shall include affirmation and declaration in the case of persons by law allowed to affirm or declare instead of swearing: (37) “Offence.” “offence” shall mean any act or omission made punishable by any law for the time being in force:",
+   "provision": "eb78e2da-0a0a-44ea-8f21-3ec8a19fbade",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 376A",
+    "Pakistan Penal Code, 1860, s. 499",
+    "Pakistan Penal Code, 1860, s. 500"
+   ]
+  },
+  {
+   "case": "S5-R03",
+   "question": "My property case is already in court in Islamabad. Can I still go to the Ombudsman as a woman?",
+   "role": "reference",
+   "citation": "Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order, 1983, s. 3",
+   "reason": "Section 2 names 'section 3'",
+   "text": "3. Appointment of Mohtasib.\n  (1) There shall be Wafaqi Mohtasib (Ombudsman), who shall be appointed by the President.\n  (2) Before entering upon Office, the Mohtasib shall take an oath before the President in the form set out in the First Schedule.\n  (3) The Mohtasib shall, in all matters, perform his functions and exercise his powers fairly, honestly, diligently and independently of the Executive; and all executive authorities throughout Pakistan shall act in aid of the Mohtasib.",
+   "provision": "faef997a-9caf-499b-b8f6-04b9dedb9d7d",
+   "governing": [
+    "Enforcement of Women’s Property Rights Act, 2020, s. 3",
+    "Enforcement of Women’s Property Rights Act, 2020, s. 4",
+    "Enforcement of Women’s Property Rights Act, 2020, s. 7"
+   ]
+  },
+  {
+   "case": "S2-R03",
+   "question": "A decree against my land was obtained by fraud. Do I file a new suit?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(16)",
+   "reason": "defines 'document' in the General Clauses Act (defaults_from), used in Section 18",
+   "text": "(16) “Document.” “document” shall include any matter written, expressed or described upon any substance by means of letters, figures or marks, or by more than one of those means which is intended to be used, or which may be used, for the purpose of recording that matter: 10[* * * * * * *]",
+   "provision": "f656c35f-8876-451d-9a72-af1144e65168",
+   "governing": [
+    "Code of Civil Procedure, 1908, s. 12",
+    "Code of Civil Procedure, 1908, s. 13",
+    "Pakistan Penal Code, 1860, s. 208"
+   ]
+  },
+  {
+   "case": "S9-P02",
+   "question": "Definition of agent and principal",
+   "role": "definition",
+   "citation": "Customs Act, 1969, s. 2(l)",
+   "reason": "defines 'goods', used in Section 209",
+   "text": "(l) “goods” means all movable goods and includes-\n(i) conveyance,\n(ii) stores and materials,\n(iii) baggage, and\n(iv) currency and negotiable instruments;",
+   "provision": "9efca6cb-4d12-45d5-92ef-b94e0e9a4de8",
+   "governing": [
+    "Contract Act, 1872, s. 182",
+    "Contract Act, 1872, s. 183",
+    "Contract Act, 1872, s. 184"
+   ]
+  },
+  {
+   "case": "S5-C10",
+   "question": "Do I have to pay property tax on my house in Lahore?",
+   "role": "definition",
+   "citation": "West Pakistan Urban Immovable Property Tax Act, 1958, s. 2(f)",
+   "reason": "defines 'prescribed', used in Section 12",
+   "text": "(f) “prescribed” means prescribed by rules made under this Act ;",
+   "provision": "7bc4c2e0-2da5-4e2a-9591-46bb97428864",
+   "governing": [
+    "Punjab Urban Immovable Property Tax Act, 1958, s. 1",
+    "Punjab Urban Immovable Property Tax Act, 1958, s. 2",
+    "Punjab Urban Immovable Property Tax Act, 1958, s. 3"
+   ]
+  },
+  {
+   "case": "S10-P01",
+   "question": "Prohibition of discharges above the National Environmental Quality Standards",
+   "role": "definition",
+   "citation": "The Capital Development Authority (Environmental Protection) Regulation, 2008, s. 2(xxviii)",
+   "reason": "defines 'Person', used in Section 4",
+   "text": "(xxviii) “Person” means and includes any natural or legal person or entity, an individual, firm, association, partnership, society, group, company, corporation, co-operative society, government agency, nongovernmental organization, community based organization, village organization, or Local Government etc;",
+   "provision": "ef455e34-1590-4ea3-a5d5-e86a40500ff6",
+   "governing": [
+    "Pakistan Environmental Protection Act, 1997, s. 1",
+    "Pakistan Environmental Protection Act, 1997, s. 2",
+    "Pakistan Environmental Protection Act, 1997, s. 6"
+   ]
+  },
+  {
+   "case": "S5-C10",
+   "question": "Do I have to pay property tax on my house in Lahore?",
+   "role": "definition",
+   "citation": "West Pakistan Urban Immovable Property Tax Act, 1958, s. 2(g)",
+   "reason": "defines 'rating area', used in Section 3, Section 12",
+   "text": "(g) “rating area” means urban area where tax is levied under the provisions of this Act;",
+   "provision": "fa6d3d6e-5e31-4dfe-8e5c-1e9e0bd5adda",
+   "governing": [
+    "Punjab Urban Immovable Property Tax Act, 1958, s. 1",
+    "Punjab Urban Immovable Property Tax Act, 1958, s. 2",
+    "Punjab Urban Immovable Property Tax Act, 1958, s. 3"
+   ]
+  },
+  {
+   "case": "S1-U04",
+   "question": "چیک باؤنس ہونے پر کیا سزا ہے؟",
+   "role": "definition",
+   "citation": "State Bank of Pakistan (SBP) Act, 1956, s. 2(c)",
+   "reason": "defines 'the Bank', used in Section 35",
+   "text": "(c) “the Bank” means the State Bank of Pakistan ;",
+   "provision": "c5aeedde-162f-4503-96b4-40d027d30a4a",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 337F",
+    "Pakistan Penal Code, 1860, s. 417",
+    "Pakistan Penal Code, 1860, s. 489F"
+   ]
+  },
+  {
+   "case": "S2-C01",
+   "question": "Someone stole my motorbike in Peshawar. What punishment can the thief get?",
+   "role": "definition",
+   "citation": "Provincial Motor Vehicles Ordinance, 1965, s. 2(24)",
+   "reason": "defines 'owner', used in Section 109",
+   "text": "(24) “owner” means the person in whose name the motor vehicle is registered and includes–\n  (a) a transferee of the motor vehicle from such person;\n  (b) in relation to motor vehicle which is the subject of a hire-purchase agreement, the person in possession of the vehicle under that agreement; and\n  (c) where the person in whose name the motor vehicle is registered or the person in possession of the motor vehicle under a hire-purchase agreement is–\n  (i) a minor, the guardian of such minor;\n  (ii) a company registered under the Companies Act, 1913 (VII of 1913), the directors of such company;\n  (iii) a society registered under the Societies Registration Act, 1860 (XXI of 1860), or under any law relating to co-operative societies, the principal officer of such society by whatever designation known;\n  (iv) a firm, all the partners of such firm; and\n  (v) any other association of persons, all the members of such association:\n    Provided that where such company, firm, society or other association of persons has given notice to the registering authority that it has nominated a director, partner, office- bearer, member or officer, as the case may be, of the company, firm, society or association to be the owner of the vehicle for the purposes of this Ordinance, the person so nominated shall alone be deemed to be the owner for the purposes of this Ordinance;",
+   "provision": "e00a8172-cd7d-403c-87a4-a03a716d1b96",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 378",
+    "Pakistan Penal Code, 1860, s. 379",
+    "Pakistan Penal Code, 1860, s. 380"
+   ]
+  },
+  {
+   "case": "S5-U01",
+   "question": "Mere bhai Lahore mein abbu ke ghar mein mera hissa nahi de rahe, court ke ilawa kahan shikayat kar sakti hoon?",
+   "role": "definition",
+   "citation": "Punjab Land Revenue Act, 1967, s. 4(4)",
+   "reason": "defines 'Board of Revenue', used in Section 135-A",
+   "text": "(4) “Board of Revenue” means the Board of Revenue established under the 4[Punjab Board of Revenue Act], 1957 (West Pakistan Act XI of 1957);",
+   "provision": "4cf6d75b-fe46-49be-b50e-a58f11cb1658",
+   "governing": [
+    "Punjab Enforcement of Women’s Property Rights Act, 2021, s. 4",
+    "Punjab Enforcement of Women’s Property Rights Act, 2021, s. 7",
+    "Enforcement of Women’s Property Rights Act, 2020, s. 4"
+   ]
+  },
+  {
+   "case": "S6-R04",
+   "question": "If the court in Quetta finds my complaint has substance, how is the accused brought to court?",
+   "role": "definition",
+   "citation": "Code of Criminal Procedure, 1898, s. 1327-A(q)",
+   "reason": "defines 'place', used in Preamble",
+   "text": "(q) “Place.” “place” includes also a house, building, tent and vessel:\n(r) “Pleader.” “pleader,” used with reference to any proceeding in any Court, means a pleader 7[or a mukhtar] authorised under any law8 for the time being in force to practise in such Court, and includes (1) an advocate, a vakil and an attorney of a High Court so authorised, and (2) any 9[* *] other person appointed with the permission of the court to act in such proceeding: 1Clause (i) defining “European British subject” which was subs. by the Criminal Law Amendment Act, 1923 (XII of 1923), s.2. (1), for the original clause (i) has been omitted by the Criminal Law (Extinction of Discriminatory Privileges) Act, 1949 (II of 1950), s. 2 and Sch.",
+   "provision": "31d2ed1d-9840-4868-96d4-fc7e0dd45ae5",
+   "governing": [
+    "Code of Criminal Procedure, 1898, s. 114",
+    "Code of Criminal Procedure, 1898, s. 202",
+    "Code of Criminal Procedure, 1898, s. 203A"
+   ]
+  },
+  {
+   "case": "S6-C10",
+   "question": "A website in Karachi published the name of a rape victim. Is that allowed?",
+   "role": "definition",
+   "citation": "Prevention of Electronic Crimes Act, 2016, s. 2(1)(ix)",
+   "reason": "defines 'Court', used in Section 37",
+   "text": "(ix) “Court” means the Court of competent jurisdiction designated under this Act;",
+   "provision": "08a76a38-1c5b-47e0-a036-819fd666576f",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 376A",
+    "Pakistan Penal Code, 1860, s. 499",
+    "Pakistan Penal Code, 1860, s. 500"
+   ]
+  },
+  {
+   "case": "S5-P03",
+   "question": "Registration after the four-month period because of unavoidable delay",
+   "role": "qualification",
+   "citation": "National Database and Registration Authority Ordinance, 2000, s. 30",
+   "reason": "Section 9 is subject to 'section 30'",
+   "text": "30. Other offences and penalties. (1) Any person who—\n  (a) does not, without reasonable cause, apply for registration required under this Ordinance;\n  (b) conceals, or refuses to furnish, any information he ought to disclose or furnish;\n  (c) fails, without reasonable cause, to report to any Registration Officer any loss of a card within thirty days of such loss;\n  (d) refuses or fails to produce or surrender a card as required respectively under section 17 or section 18 of this Ordinance or the rules and regulations made thereunder;\n  (e) does not, without reasonable cause, apply for a National Identity Card within ninety days of his attaining the age of eighteen years; or\n  (f) knowingly contravenes any other provision of this Ordinance or the rules or regulations except regulations made under clause (d) of sub-section (4) of section 5, shall, in addition to any other penalty to which he may be liable under any other law, be punishable with rigorous imprisonment for a term which may extend to six months, or with fine not exceeding fifty thousand rupees, or with both.\n  (2) Any person who—\n    (a) makes any statement or furnishes any information which he knows or has reason to believe to be false in any material particular or which he does not believe to be true;\n    (b) obliterates or changes any particulars written or printed on any card;\n    (c) forges any card or makes or has in his possession any document so closely resembling a card as to be calculated to deceive;\n   ",
+   "provision": "7890ed57-27bb-4605-9eae-48b7fc669aed",
+   "governing": [
+    "Registration Act, 1908, s. 1",
+    "Registration Act, 1908, s. 23",
+    "Registration Act, 1908, s. 25"
+   ]
+  },
+  {
+   "case": "S6-P02",
+   "question": "Powers of the High Court and Court of Session to grant or reduce bail",
+   "role": "definition",
+   "citation": "Anti-terrorism Act, 1997, s. 2(c)",
+   "reason": "defines 'Code', used in Section 21D",
+   "text": "(c) “Code” means the Code of Criminal Procedure, 1898 (Act V of 1898);",
+   "provision": "4411c29d-a1a8-404d-8cbf-dd68854dbe3a",
+   "governing": [
+    "Code of Criminal Procedure, 1898, s. 426",
+    "Code of Criminal Procedure, 1898, s. 496",
+    "Code of Criminal Procedure, 1898, s. 497"
+   ]
+  },
+  {
+   "case": "S6-C10",
+   "question": "A website in Karachi published the name of a rape victim. Is that allowed?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(26)",
+   "reason": "defines 'imprisonment' in the General Clauses Act (defaults_from), used in Section 376A, Section 20, Section 21, Section 500, Section 501, Section 502",
+   "text": "(26) “Imprisonment.” “imprisonment” shall mean imprisonment of either description as defined in the Pakistan Penal Code (Act XLV of 1860): 8[(27) “India.” “India” shall mean—\n  (a) as respects any period before the establishment of the Federation of Pakistan, British India together with all territories of any Indian ruler then under the suzerainty of His Majesty, all territories under the suzerainty of such an Indian ruler, and the tribal areas; and\n  (b) as respects any period after the establishment of the Federation of Pakistan all territories for the time being included in the Dominion of India 9[or the Union of India] :] 1The word “Madras” omitted by G.G.O. 20 of 1947, Sch. 1[* * * * * * *] 2[* * * * * * *]",
+   "provision": "795458cb-1c6b-4d7f-836e-cc25b22a7f34",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 376A",
+    "Pakistan Penal Code, 1860, s. 499",
+    "Pakistan Penal Code, 1860, s. 500"
+   ]
+  },
+  {
+   "case": "S6-C10",
+   "question": "A website in Karachi published the name of a rape victim. Is that allowed?",
+   "role": "definition",
+   "citation": "Prevention of Electronic Crimes Act, 2016, s. 2(1)(xiii)",
+   "reason": "defines 'data', used in Section 20",
+   "text": "(xiii) “data” includes content data and traffic data;",
+   "provision": "eee33637-f766-45ad-894e-c465e0ae2d57",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 376A",
+    "Pakistan Penal Code, 1860, s. 499",
+    "Pakistan Penal Code, 1860, s. 500"
+   ]
+  },
+  {
+   "case": "S1-C12",
+   "question": "I was injured by a machine at the factory where I work. Does my employer have to compensate me?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(28)",
+   "reason": "defines 'local authority' in the General Clauses Act (defaults_from), used in Section 2",
+   "text": "(28) “Local authority.” “local authority” shall mean a municipal committee, district board, body of port commissioners or other authority legally entitled to, or entrusted by the Government with, the control or management of a municipal or local fund: 3[* * * * * * *]",
+   "provision": "587222ca-6a10-4dfa-9f03-c73c8e615c96",
+   "governing": [
+    "Workmen’s Compensation Act, 1923, s. 1",
+    "Workmen’s Compensation Act, 1923, s. 2",
+    "Workmen’s Compensation Act, 1923, s. 3"
+   ]
+  },
+  {
+   "case": "S9-P02",
+   "question": "Definition of agent and principal",
+   "role": "definition",
+   "citation": "The Income-Tax Ordinance, 1979, s. 2(2)",
+   "reason": "defines 'assessee', used in Section 78",
+   "text": "(2) \"Appellate Assistant Commissioner\" means a person appointed to be an Appellate Assistant Commissioner of Income Tax under section 4 ; (3) \"Appellate Tribunal\" means the Appellate Tribunal constituted under section 133 ; (4) \"approved gratuity fund\" means a gratuity fund which has been, and continues to be, approved by the Commissioner in accordance with the rules contained in Part III of the Sixth Schedule ; (5) \"approved superannuation fund\" means a superannuation fund, or any part of a superannuation fund, which has been, and continues to be, approved by the Commissioner in accordance with the rules contained in Part II of the Sixth Schedule ; (6) \"assessee\" means a person by whom any tax or any other sum of money is payable under this Ordinance, and includes—\n  (a) every person in respect of whom any proceeding under this Ordinance has been taken for the assessment of his income or the income of any other person in respect of which he is assessable or of the amount of refund due to him or to such other person ;\n  (b) every person who is required to file a return of total income under section 55, section 72 or section 81 ; and\n  (c) every person who is deemed to be an assessee, or an assessee in default, under any provision of this Ordinance. (7) \"assessment\" includes re-assessment and additional assessment and the cognate expressions shall be construed accordingly ; (8) \"assessment year\" means the period of twelve months beginning on the first day of July next followin",
+   "provision": "392cf6ca-5457-43c3-992f-a465747226cd",
+   "governing": [
+    "Contract Act, 1872, s. 182",
+    "Contract Act, 1872, s. 183",
+    "Contract Act, 1872, s. 184"
+   ]
+  },
+  {
+   "case": "S4-C14",
+   "question": "I registered a trademark for my bakery. How long is it valid?",
+   "role": "definition",
+   "citation": "Trade Marks Ordinance, 2001, s. 2(xl)",
+   "reason": "defines 'rules', 'service', used in Section 33, Section 92G, Section 22, Section 27, Section 25",
+   "text": "(xl) “rules” means the rules made under this Ordinance; (xli) “Schedule” means a Schedule to this Ordinance; (xlii) “seized goods” means goods seized under section 56; (xliii) “service” means service of any description which is made available to users or potential users and includes the provision for services in connection with business of any industrial or commercial nature, and without limitation, includes banking, retailing, communication including telecommunication, education, law, financing, insurance, chit funds, real estate, transport, storage, material treatment, processing, supply of goods including electrical or other energy, boarding, lodging, entertainment, amusement, construction, repair, conveying of news or information and advertising; (xliv) “similar goods” includes goods which are of the same description; (xlv) “similar services” included services which are of the same description; (xlvi) “trade description” means any description, statement or other indication, direct or indirect__\n(a) as to the number, quantity, measure, gauge or weight of any goods; or\n(b) as to the standard of quality of any goods or services according to classification commonly used or recognized in the trade; or\n(c) as to-fitness for the purpose strength, performance or behaviour of any goods, being drugs or foods; or\n(d) as to the place or country in which or the time at which any goods or services were made, produced or provided, as the case may be; or\n(e) as to the name and address or",
+   "provision": "b97da369-0fe9-4b52-b32f-43c4938a09e7",
+   "governing": [
+    "Trade Marks Ordinance, 2001, s. 22",
+    "Trade Marks Ordinance, 2001, s. 25",
+    "Trade Marks Ordinance, 2001, s. 27"
+   ]
+  },
+  {
+   "case": "S6-C03",
+   "question": "The court in Quetta ordered diyat for my father's death. How is the amount fixed?",
+   "role": "definition",
+   "citation": "Pakistan Penal Code, 1860, s. 11",
+   "reason": "defines 'person', used in Section 299, Section 308",
+   "text": "11. “Person” The word “person” includes any Company or Association, or body of persons, whether incorporated or not.",
+   "provision": "d6239be5-5c42-442a-bfe7-6cfdf8ae0b14",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 299",
+    "Pakistan Penal Code, 1860, s. 308",
+    "Pakistan Penal Code, 1860, s. 310"
+   ]
+  },
+  {
+   "case": "S4-C02",
+   "question": "I was fired from a factory in Karachi. By when must they pay my remaining salary?",
+   "role": "definition",
+   "citation": "Sindh Shops and Commercial Establishment Act, 2016, s. 2(2)(c)",
+   "reason": "defines 'apprentice', used in Section 19",
+   "text": "(c) “apprentice” means a perion who is enployed, - whether on payment. of wages or nal, for the purposes, of being traingd iN any Wade, craft. or employme fe uw * any establishment; .",
+   "provision": "1ff8da3a-36cd-42bf-ba9b-e93f2d81ddd5",
+   "governing": [
+    "Payment of Wages Act, 1936, s. 1",
+    "Payment of Wages Act, 1936, s. 5",
+    "West Pakistan Shops and Establishments Ordinance, 1969, s. 11"
+   ]
+  },
+  {
+   "case": "S7-C14",
+   "question": "Our baby was born eight months after our nikah in Karachi and my husband now says the child is not his. What does the law presume?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(17)",
+   "reason": "defines 'enactment' in the General Clauses Act (defaults_from), used in Section 7",
+   "text": "(17) “Enactment.” “enactment” shall include a Regulation (as hereinafter defined) and any Regulation of the Bengal, 1[*] or Bombay Code, and shall also include any provision contained in any Act or in any such Regulation as aforesaid:\n(18) “Father.” “father “, in the case of anyone whose- personal law permits adoption, shall include an adoptive father: 2[* * * * * * *]",
+   "provision": "51c19ec7-daa1-4c6c-92c2-88ac5cb236c8",
+   "governing": [
+    "Qanun-e-Shahadat, 1984, s. 64",
+    "Qanun-e-Shahadat, 1984, s. 128",
+    "Qanun-e-Shahadat, 1984, s. 129"
+   ]
+  },
+  {
+   "case": "S8-C20",
+   "question": "I am a voter and I think the election in my constituency in Sukkur was rigged. Can I challenge it?",
+   "role": "definition",
+   "citation": "The National and Provincial Assemblies (Elections) Act, 1964, s. 2(26)",
+   "reason": "defines 'seat', used in Section 72",
+   "text": "(26) “seat” means the seat of a member of an Assembly ;",
+   "provision": "df0e4215-7e85-48f1-93f4-6f085de15c02",
+   "governing": [
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 222",
+    "Constitution of the Islamic Republic of Pakistan, 1973, Art. 225",
+    "The Houses of Parliament and Provincial Assemblies (Elections) Order, 1977, s. 13"
+   ]
+  },
+  {
+   "case": "S1-U05",
+   "question": "Kya doosri shadi ke liye pehli biwi ki ijazat zaroori hai?",
+   "role": "definition",
+   "citation": "Muslim Family Laws Ordinance, 1961, s. 2(c)",
+   "reason": "defines 'Prescribed', used in Section 6, Section 5",
+   "text": "(c) “Prescribed” means prescribed by rules made under section 11;",
+   "provision": "bb6a78a6-7274-4966-bb9d-8a0ecac6b725",
+   "governing": [
+    "Muslim Family Laws Ordinance, 1961, s. 5",
+    "Muslim Family Laws Ordinance, 1961, s. 6",
+    "Pakistan Penal Code, 1860, s. 494"
+   ]
+  },
+  {
+   "case": "S6-U05",
+   "question": "Kisi ne Karachi mein mere jaali dastakhat kar ke plot ki registry bana li, uski kya saza hai?",
+   "role": "definition",
+   "citation": "Pakistan Penal Code, 1860, s. 29",
+   "reason": "defines 'document', used in Section 466, Section 464",
+   "text": "29. “Document” The word “document” denotes any matter expressed or described upon any substance by means of letters, figures or marks, or by more than one of those means, intended to be used, or which may be used, as evidence of that matter.\n  Explanation 1 __ It is immaterial by what means or upon what substance the letters, figures or marks are formed, or whether the evidence is intended for, or may be used in, a Court of Justice, or not. A writing expressing the terms of a contract, which may be used as evidence of the contract, is a document. A cheque upon a banker is a document. A Power-of-Attorney is a document. A map or plan which is intended to be used or which may be used as evidence, is a document. A writing containing directions or instructions is a document.\n  Explanation 2 __ Whatever is expressed by means of letters, figures or marks as explained by mercantile or other usage, shall be deemed to be expressed by such letters, figures or marks within the meaning of this section, although the same may not be actually expressed.\n  Illustration A writes his name on the back of a bill of exchange payable to his order. The meaning of the endorsement, as explained by mercantile usage, is that the bill is to be paid to the holder. The endorsement is a document, and must be construed in the same manner as if the words \"pay to the holder\" or words to that effect had been written over the signature.",
+   "provision": "00da9181-51c3-43ba-8387-eb62232c27f2",
+   "governing": [
+    "Registration Act, 1908, s. 81",
+    "Registration Act, 1908, s. 82",
+    "The Naya Pakistan Housing and Development Authority (Land Record, Registration and Transfer) Regulations, 2021, s. 14"
+   ]
+  },
+  {
+   "case": "S6-C10",
+   "question": "A website in Karachi published the name of a rape victim. Is that allowed?",
+   "role": "definition",
+   "citation": "General Clauses Act, 1897, s. 3(31)",
+   "reason": "defines 'Magistrate' in the General Clauses Act (defaults_from), used in Section 499",
+   "text": "(31) “Magistrate.” “Magistrate” shall include every person exercising all or any of the powers of a Magistrate under the Code of Criminal Procedure for the time being in force:\n(32) “Master” (of a ship). “master”, used with reference to a ship, shall mean any person (except a pilot or harbour-master) having for the time being control or charge of the ship:",
+   "provision": "2ea6c6f9-4d10-4479-bc39-7e34b5672d2d",
+   "governing": [
+    "Pakistan Penal Code, 1860, s. 376A",
+    "Pakistan Penal Code, 1860, s. 499",
+    "Pakistan Penal Code, 1860, s. 500"
+   ]
+  }
+ ]
+}

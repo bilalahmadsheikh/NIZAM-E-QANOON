@@ -1,0 +1,35 @@
+{
+  "overrides": {
+    "1": {
+      "source_text_units": [
+        {
+          "source_block_id": 1673033,
+          "kind": "clause",
+          "label": "i"
+        }
+      ]
+    },
+    "2": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1673048,
+          "source_kind": "clause",
+          "source_label": "a",
+          "parent_block_id": 1673047,
+          "parent_kind": "proviso",
+          "parent_label": "Provided",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1673049,
+          "source_kind": "clause",
+          "source_label": "b",
+          "parent_block_id": 1673047,
+          "parent_kind": "proviso",
+          "parent_label": "Provided",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

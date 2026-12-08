@@ -2,7 +2,7 @@
 
 Set 1: the first 50 cases — citizen scenarios, professional lookups, procedure, Urdu/Roman Urdu and deliberately unanswerable questions.
 
-Corpus revision cfba70f. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
+Corpus revision 4a802ed. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## S1-C01 · citizen · punjab/punjab · as of 2026-11-16 · expect **answer**
@@ -274,8 +274,8 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 - *Proposition:* Sales tax is charged on the value of taxable supplies and imports at the rate section 3 prints (eighteen per cent in the held text), subject to the Act.
 - **Necessary (grade 3)** — Sales Tax Act, 1990, s./art. 3 (current: owner_presumption_in_force; served in punjab) · `b66112f9-076e-4f5f-a7eb-e76d4e64fc82` · [source](https://pakistancode.gov.pk/pdffiles/administratorf6d20932403661e059756ab223d8542b.pdf)
   > Scope of tax Subject to the provisions of this Act, there shall be charged, levied and paid a tax known as sales tax at the rate of 130[eighteen] per cent of the value of– taxable supplies made 131[…] by a registered person in the course or furtherance of any 
-- **Hard negative (grade 0)** — The Sales Tax Act, 1951, s./art. 3 (current: owner_presumption_in_force; served in punjab) · `921d7ae5-25d0-450e-99d4-bae60c821e7d` · [source](https://drs.molaw.gov.pk/pdf/III%20The%20Sales%20Tax%20Act%2C%201951.pdf)
-  > CHAPTER VI—ASSESSMENT Assessment 10 Every manufacturer or producer and every licensed wholesaler shall, within thirty days of the ( end of the quarter, send to the Sales Tax Officer a return in the prescribed form and in the prescribed manner relating to the s
+- **Hard negative (grade 0)** — The Sales Tax Act, 1951, s./art. 3 (current: owner_presumption_in_force; served in punjab) · `61c9548f-415a-4a4d-aca0-9379a6eaa9f3` · [source](https://drs.molaw.gov.pk/pdf/III%20The%20Sales%20Tax%20Act%2C%201951.pdf)
+  > Charge of tax.— There shall be levied and collected a tax on the value of— all goods produced or manufactured in the Provinces of Pakistan or the Capital of the Federation, payable by the manufacturer or producer; all goods imported into the Provinces or the C
 
 ## S1-P10 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
 

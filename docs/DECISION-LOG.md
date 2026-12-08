@@ -2897,6 +2897,24 @@ Area: fine-tuning data (D-233, D-235, D-254; owner, 3 Dec) · Status: standing; 
 - **Accounts:** the owner confirms that the holders of accounts 5 and 6 agreed (3 Dec). Closes D-254's open line.
 - Where: tools/finetune/{difficulty,full_export,law_words_questions}.py; tests/test_finetune_cap.py.
 
+### D-256 · 2026-12-03 · The 1968 Standing Orders record carries the wrong Gazette attachment
+
+Area: corpus repair · Status: source gap declared, replay pending an as-made copy
+
+- Document 9513 is labeled as West Pakistan Ordinance VI of 1968. All seven scans are pages 637–643 of the 23 December 1975 Gazette. The issue contains the Labour Laws (Amendment) Ordinance, XXVI of 1975, and the beginning of the next instrument. Schedule row 5 cites the 1968 Ordinance as an amended law.
+- Official refetch 257 returned the identical file. Source gap 125 records the missing as-made copy. The released Pakistan Code consolidation, 2950, is a separate edition. The 1968 Gazette folios are 1922-A to 1922-L. The archive catalogue lists two May 1968 Extraordinary volumes, serials 906 and 907. [Pakistan Code consolidation](https://pakistancode.gov.pk/pdffiles/administrator5b5a573f3bc475ac52eaf06c3dba6c45.pdf) · [KP Archives catalogue](https://www.kpdal.gov.pk/AOPAC/index.php?p=pub&per=25&pg=429)
+- Separately staged the two-page reading of 5278 for the batch after the five queued replays. Its dry run builds all four sections, the preamble, both first subsections and the three definitions. The recorder accepted all 21 readings.
+
+### D-255 · 2026-12-03 · Thirteen OCR repairs verified live and five more scan readings prepared
+
+Area: corpus repair · Status: thirteen replays verified, corpus-wide refresh running
+
+- The previous refresh lacked 15,252 GPU vectors. Re-fetching the completed private Kaggle output recovered the shard, and the preflight matched all missing chunk IDs and the active model revision. After the load, the corpus audit passed, including A22. The refresh now validates the downloaded shard before applying it and retries a failed fetch.
+- Replayed and checked documents 9296, 9393, 6844, 8934, 7067, 7758, 7156, 6886, 7055, 8211, 8955, 9000 and 9116. All thirteen are present in the release view. The standard release count query returned 10,809. Each document passed the section census and leak scan. The Sales Tax Act now has 40 sections, with the clipped words in section 38(3) marked against source gap 123.
+- Prepared four complete readings for 8877, 5241, 5527 and 5701. Document 5701 now builds all 23 sections from six pages, including its printed section 2(3-A) and both branches of the payment proviso. The reading retains the printed source edition. The later substitution in section 1(3) is tracked separately with the [1984 amending Ordinance](https://sindhlaws.gov.pk/setup/publications_SindhCode/PUB-15-000668.pdf).
+- The refetch for 8996 returned the same two images. The second is folio 2334, a land schedule belonging to the previous instrument. Source gap 124 records the missing continuation after folio 2335. The reading marks the break in section 2(a) and excludes folio 2334.
+- The tracked queue contains 1,300 distinct documents, with 55 complete and 1,245 remaining at this checkpoint. See [repair-status.csv](text-quality/repair-status.csv).
+
 ### D-254 · 2026-12-03 · The speed test read: at best 1.4x, and not word for word the same; the answer count is 22,662, not 13,000
 Area: fine-tuning data generation (D-252, D-253; owner: no trimming, no loss of quality) · Status: measured; no configuration adopted
 - **Result** (16 untrimmed prompts, one greedy reply each, 2x T4, llama.cpp; `evals/results/speed-d252-2026-12-03.json`,
@@ -2995,6 +3013,24 @@ Area: fine-tuning host (D-245) · Status: standing; the spend is the owner's dec
   at the prices vendor-verifier read on 2 Dec (RunPod Community A100 80GB $1.19–1.39/h, H100 PCIe $1.99/h, per second,
   prepaid from $10; about 6–15 GPU-hours, $12–30). Renting is the owner's spend to approve.
 - Evidence: /mnt/e/nizam-data/embed/out-tpusmoke4/out/run.log; tools/kaggle/tpu_smoke_kernel.py.
+
+### D-250 · 2026-12-02 · Verified corpus replays and the next scan-checked batch
+
+Area: L1 corpus (D-241, D-242, D-247) · Status: standing
+
+- Verified four more replays in release (5572, 6138, 8874 and 8813), and applied the citation corrections for 5817 and 5774. The released count returned to 10,809 after each replay. The 5774 replay required retiring one older whole-block reading that conflicted with the new source text.
+- The Finance Act schedule keeps both printed columns as schedule text, with the three printed conditions under their proviso. A reviewed clause opener can use a valid long romanette, allowing the Essential Supplies Act to cite schedule item (xxv) independently. The Public Offices Order's proclamation recital uses its exact block and normalized text hash.
+- Eleven repairs passed scan review and dry runs and are queued for recording. Document 9296 uses the visible text of Gazette page 242 with clipped words marked […]. Official acquisition attempt 255 returned the identical PDF. Source gap record 123 covers the right edge of s.38(3).
+- Corpus ledger at this point: 42 completed (30 scan replays or earlier readings and 12 verified consolidated copies) out of 1,300 tracked laws. Eleven repairs are staged within the 1,258 still open. Evidence, queue and the status CSV carry the exact document IDs.
+
+### D-249 · 2026-12-02 · Corpus repair checks and the General Clauses Act source gap
+
+Area: L1 corpus (D-241, D-242, D-247) · Status: standing
+
+- Revalidate the entire ready queue in read-only mode before recording. Check the prototype's section count, subsection paths and footnote leakage. Supersede only the patch records whose printed layout changed. A failed replay must stop before a hold can be lifted.
+- The first batch reread 18 laws from their scans and returned all 18 to release. The released count was 10,809 after each replay. The full refresh rebuilt judgment links, facets, golden sets and 15,556 GPU vectors and completed the corpus audit. Further citation fixes for 5817 and 5774 were queued after the live section census and duplicate-path check.
+- For 8538, official acquisition attempt 254 returned the identical PDF. The source jumps from Gazette page 560 to 562. Sections 3 and 4 and the opening of section 5 are missing. Record 122 documents the gap and retains the as-made expression in release. The scan, its hashes and the declaration are referenced in `tools/evidence/declare-source-incompleteness-8538.sql`.
+- Evidence and status are in `tools/evidence/ocr-garble-2026-12-02/` and `docs/text-quality/repair-status.csv`.
 
 ### D-248 · 2026-12-02 · D-238's test read once: glossed GPU queries adopted, the within-law pass not; the GPU rebuild of the template and CPU-built questions
 Area: L3 serving (D-238, D-180, D-182) and fine-tuning data (D-236, D-239; owner: get the corpus, search and training questions settled) · Status: standing

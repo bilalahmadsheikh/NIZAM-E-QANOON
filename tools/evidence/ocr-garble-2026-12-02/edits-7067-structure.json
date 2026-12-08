@@ -1,0 +1,70 @@
+{
+    "overrides":  {
+                      "1":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              1647465
+                                                                          ]
+                            },
+                      "2":  {
+                                "source_no_cut_blocks":  [
+                                                             1647486,
+                                                             1647487
+                                                         ],
+                                "source_form_text_blocks":  [
+                                                                1647486,
+                                                                1647487
+                                                            ],
+                                "source_continuation_parent_blocks":  [
+                                                                          {
+                                                                              "source_block_id":  1647486,
+                                                                              "parent_block_id":  1647476
+                                                                          }
+                                                                      ],
+                                "source_reparent_blocks":  [
+                                                               {
+                                                                   "source_block_id":  1647481,
+                                                                   "parent_block_id":  1647480,
+                                                                   "source_label":  "a",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "Provided",
+                                                                   "parent_kind":  "proviso"
+                                                               },
+                                                               {
+                                                                   "source_block_id":  1647482,
+                                                                   "parent_block_id":  1647480,
+                                                                   "source_label":  "b",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "Provided",
+                                                                   "parent_kind":  "proviso"
+                                                               },
+                                                               {
+                                                                   "source_block_id":  1647483,
+                                                                   "parent_block_id":  1647480,
+                                                                   "source_label":  "c",
+                                                                   "source_kind":  "clause",
+                                                                   "kind":  "clause",
+                                                                   "parent_label":  "Provided",
+                                                                   "parent_kind":  "proviso"
+                                                               }
+                                                           ]
+                            },
+                      "3":  {
+                                "source_no_cut_blocks":  [
+                                                             1647506
+                                                         ],
+                                "source_form_text_blocks":  [
+                                                                1647506
+                                                            ]
+                            },
+                      "4":  {
+                                "source_no_cut_blocks":  [
+                                                             1647509
+                                                         ],
+                                "source_form_text_blocks":  [
+                                                                1647509
+                                                            ]
+                            }
+                  }
+}

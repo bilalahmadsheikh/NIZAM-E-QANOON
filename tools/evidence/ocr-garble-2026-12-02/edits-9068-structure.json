@@ -1,0 +1,71 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [
+        2367239
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2367244,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 2367243,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2367245,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 2367243,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        }
+      ],
+      "source_text_units": [
+        {
+          "source_block_id": 2367247,
+          "kind": "clause",
+          "label": "a"
+        },
+        {
+          "source_block_id": 2367249,
+          "kind": "clause",
+          "label": "b"
+        },
+        {
+          "source_block_id": 2367250,
+          "kind": "clause",
+          "label": "i"
+        },
+        {
+          "source_block_id": 2367251,
+          "kind": "clause",
+          "label": "ii"
+        },
+        {
+          "source_block_id": 2367251,
+          "kind": "clause",
+          "label": "iii"
+        },
+        {
+          "source_block_id": 2367251,
+          "kind": "clause",
+          "label": "c"
+        },
+        {
+          "source_block_id": 2367252,
+          "kind": "clause",
+          "label": "d"
+        }
+      ]
+    },
+    "2": {
+      "source_hyphen_first_subsection_blocks": [
+        2367272
+      ]
+    }
+  }
+}

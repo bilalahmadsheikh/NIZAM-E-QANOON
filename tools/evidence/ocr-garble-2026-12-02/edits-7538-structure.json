@@ -1,0 +1,8 @@
+{
+  "overrides": {
+    "1": {"source_unheaded_section_blocks": [1913017]}
+  },
+  "overrides_fix": {
+    "1": "D-242: keep s.3's reviewed margin heading intact in the section text. The heuristic splits the printed abbreviation 'No.' and moves the rest of the heading into the body."
+  }
+}

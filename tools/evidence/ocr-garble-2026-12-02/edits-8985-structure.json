@@ -1,0 +1,194 @@
+{
+  "overrides": {
+    "1": {
+      "source_body_start_block": 2358545,
+      "source_printed_rule_openers": [
+        {
+          "source_block_id": 2358573,
+          "kind": "subsection",
+          "label": "A",
+          "source_prefix": "A. In the case of every individual"
+        },
+        {
+          "source_block_id": 2358589,
+          "kind": "subsection",
+          "label": "B",
+          "source_prefix": "B. In the case of every company and registered firm"
+        }
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2358574,
+          "source_kind": "subsection",
+          "source_label": "1",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358575,
+          "source_kind": "subsection",
+          "source_label": "2",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358577,
+          "source_kind": "subsection",
+          "source_label": "3",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358579,
+          "source_kind": "subsection",
+          "source_label": "4",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358583,
+          "source_kind": "subsection",
+          "source_label": "5",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358587,
+          "source_kind": "subsection",
+          "source_label": "6",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358588,
+          "source_kind": "subsection",
+          "source_label": "7",
+          "parent_block_id": 2358573,
+          "parent_kind": "subsection",
+          "parent_label": "A",
+          "kind": "subsection"
+        },
+        {
+          "source_block_id": 2358596,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 2358596,
+          "parent_kind": "clause",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358597,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 2358596,
+          "parent_kind": "clause",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358602,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358603,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358604,
+          "source_kind": "clause",
+          "source_label": "iii",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358605,
+          "source_kind": "clause",
+          "source_label": "iv",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358606,
+          "source_kind": "clause",
+          "source_label": "v",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358610,
+          "source_kind": "clause",
+          "source_label": "vi",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358610,
+          "source_kind": "clause",
+          "source_label": "vii",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358610,
+          "source_kind": "clause",
+          "source_label": "viii",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358610,
+          "source_kind": "clause",
+          "source_label": "ix",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2358611,
+          "source_kind": "clause",
+          "source_label": "x",
+          "parent_block_id": 2358601,
+          "parent_kind": "clause",
+          "parent_label": "c",
+          "kind": "clause"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+    "overrides":  {
+                      "1":  {
+                                "source_body_start_block":  1928311,
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              1928314
+                                                                          ]
+                            },
+                      "2":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              1928326
+                                                                          ]
+                            },
+                      "3":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              1928356,
+                                                                              1928358
+                                                                          ],
+                                "source_text_units":  [
+                                                          {
+                                                              "source_block_id":  1928354,
+                                                              "kind":  "clause",
+                                                              "label":  "i"
+                                                          }
+                                                      ],
+                                "source_continuation_parent_blocks":  [
+                                                                          {
+                                                                              "source_block_id":  1928354,
+                                                                              "parent_block_id":  1928344
+                                                                          },
+                                                                          {
+                                                                              "source_block_id":  1928361,
+                                                                              "parent_block_id":  1928358,
+                                                                              "source_prefix":  "any drug under any brand,",
+                                                                              "parent_kind":  "subsection",
+                                                                              "parent_label":  "1"
+                                                                          }
+                                                                      ]
+                            },
+                      "4":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              1928373,
+                                                                              1928380
+                                                                          ],
+                                "source_reparent_blocks":  [
+                                                               {
+                                                                   "source_block_id":  1928371,
+                                                                   "parent_block_id":  1928366,
+                                                                   "source_label":  "Provided",
+                                                                   "source_kind":  "proviso",
+                                                                   "kind":  "proviso",
+                                                                   "parent_label":  "8",
+                                                                   "parent_kind":  "section"
+                                                               }
+                                                           ]
+                            }
+                  }
+}

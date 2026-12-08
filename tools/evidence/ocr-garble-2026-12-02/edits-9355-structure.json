@@ -1,0 +1,115 @@
+{
+  "overrides": {
+    "1": {
+      "source_unheaded_section_blocks": [
+        2509967
+      ],
+      "source_printed_rule_openers": [
+        {
+          "source_block_id": 2509964,
+          "kind": "subsection",
+          "label": "I",
+          "source_prefix": "(I) This Act may be called"
+        },
+        {
+          "source_block_id": 2509966,
+          "kind": "subsection",
+          "label": "II",
+          "source_prefix": "(II) It shall come into force"
+        }
+      ]
+    },
+    "2": {
+      "source_unheaded_section_blocks": [
+        2509974
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2509986,
+          "source_kind": "explanation",
+          "source_label": "Explanation",
+          "parent_block_id": 2509985,
+          "parent_kind": "proviso",
+          "parent_label": "Provided",
+          "kind": "explanation"
+        },
+        {
+          "source_block_id": 2509985,
+          "source_kind": "proviso",
+          "source_label": "Provided",
+          "parent_block_id": 2509979,
+          "parent_kind": "section",
+          "parent_label": "10B",
+          "kind": "proviso"
+        },
+        {
+          "source_block_id": 2509975,
+          "source_kind": "section",
+          "source_label": "10A",
+          "parent_block_id": 2509974,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2509979,
+          "source_kind": "section",
+          "source_label": "10B",
+          "parent_block_id": 2509974,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        }
+      ]
+    },
+    "3": {
+      "source_unheaded_section_blocks": [
+        2510006
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2509989,
+          "source_kind": "section",
+          "source_label": "10C",
+          "parent_block_id": 2509974,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2509993,
+          "source_kind": "section",
+          "source_label": "10D",
+          "parent_block_id": 2509974,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2509998,
+          "source_kind": "section",
+          "source_label": "10E",
+          "parent_block_id": 2509974,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2510000,
+          "source_kind": "section",
+          "source_label": "10F",
+          "parent_block_id": 2509974,
+          "parent_kind": "section",
+          "parent_label": "3",
+          "kind": "clause"
+        }
+      ]
+    },
+    "4": {
+      "source_unheaded_section_blocks": [
+        2510010,
+        2510011
+      ]
+    }
+  }
+}

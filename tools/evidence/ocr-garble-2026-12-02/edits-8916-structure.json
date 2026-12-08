@@ -1,0 +1,22 @@
+{
+  "overrides": {
+    "2": {
+      "source_continuation_parent_blocks": [
+        {
+          "source_block_id": 2353273,
+          "source_prefix": "All such rules shall be published",
+          "parent_block_id": 2353267,
+          "parent_kind": "section",
+          "parent_label": "14"
+        },
+        {
+          "source_block_id": 2353274,
+          "source_prefix": "Any person breaking a rule made under this section",
+          "parent_block_id": 2353267,
+          "parent_kind": "section",
+          "parent_label": "14"
+        }
+      ]
+    }
+  }
+}

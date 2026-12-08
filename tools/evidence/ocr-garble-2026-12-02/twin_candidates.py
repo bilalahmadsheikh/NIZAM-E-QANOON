@@ -44,7 +44,8 @@ def printed_numbers(cur, doc, year, pages=3):
 
 def main():
     reg = list(csv.DictReader(open("/mnt/e/Nizam_e_Qanoon/docs/text-quality/garble-register.csv", encoding="utf-8")))
-    want = {r["instrument_id"] for r in reg if r["served"] == "True" and int(r["garbled"]) > 0}
+    want = {r["instrument_id"] for r in reg
+            if r["served"] == "True" and int(r.get("misread", r.get("garbled", "0"))) > 0}
     out = []
     with connect() as c, c.cursor() as cur:
         cur.execute("""SELECT i.id::text, i.document_id, i.jurisdiction::text, i.kind::text, i.year,

@@ -1,0 +1,23 @@
+{
+  "overrides": {
+    "2": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 1685602,
+          "note": "Power of the Governor General in Council to vest property in Custodian under the Enemy Trading Act, 1915.",
+          "label": "7"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            1685602
+          ],
+          "target_block_id": 1685602,
+          "label": "7",
+          "heading": "Power of the Governor General in Council to vest property in Custodian under the Enemy Trading Act, 1915."
+        }
+      ]
+    }
+  }
+}

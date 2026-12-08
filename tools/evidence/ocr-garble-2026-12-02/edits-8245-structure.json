@@ -1,0 +1,23 @@
+{
+  "overrides": {
+    "2": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 2023083,
+          "note": "Certain persons to be deemed to be on active service for the purposes of the Army and Air Force Acts.",
+          "label": "2"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            2023083
+          ],
+          "target_block_id": 2023083,
+          "label": "2",
+          "heading": "Certain persons to be deemed to be on active service for the purposes of the Army and Air Force Acts."
+        }
+      ]
+    }
+  }
+}

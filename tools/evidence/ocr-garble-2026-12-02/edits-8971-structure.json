@@ -1,0 +1,62 @@
+{
+  "overrides": {
+    "1": {
+      "source_text_units": [
+        {
+          "source_block_id": 2357575,
+          "kind": "clause",
+          "label": "b"
+        },
+        {
+          "source_block_id": 2357576,
+          "kind": "clause",
+          "label": "c"
+        },
+        {
+          "source_block_id": 2357577,
+          "kind": "clause",
+          "label": "d"
+        },
+        {
+          "source_block_id": 2357578,
+          "kind": "clause",
+          "label": "e"
+        }
+      ]
+    },
+    "2": {
+      "source_text_units": [
+        {
+          "source_block_id": 2357610,
+          "kind": "clause",
+          "label": "a"
+        },
+        {
+          "source_block_id": 2357611,
+          "kind": "clause",
+          "label": "b"
+        },
+        {
+          "source_block_id": 2357611,
+          "kind": "clause",
+          "label": "c"
+        },
+        {
+          "source_block_id": 2357611,
+          "kind": "clause",
+          "label": "d"
+        },
+        {
+          "source_block_id": 2357612,
+          "kind": "clause",
+          "label": "e"
+        },
+        {
+          "source_block_id": 2357612,
+          "kind": "clause",
+          "label": "f"
+        }
+      ]
+    }
+  }
+}

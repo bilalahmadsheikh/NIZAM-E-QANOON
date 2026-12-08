@@ -1,0 +1,23 @@
+{
+  "overrides": {
+    "2": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 2357704,
+          "note": "Power to direct use of power alcohol as motive power",
+          "label": "5"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            2357704
+          ],
+          "target_block_id": 2357704,
+          "label": "5",
+          "heading": "Power to direct use of power alcohol as motive power"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "overrides": {
+    "1": {
+      "source_unheaded_section_blocks": [
+        2513748
+      ]
+    },
+    "2": {
+      "source_unheaded_section_blocks": [
+        2513750,
+        2513751,
+        2513753
+      ],
+      "source_text_units": [
+        {
+          "source_block_id": 2513757,
+          "kind": "clause",
+          "label": "i"
+        },
+        {
+          "source_block_id": 2513758,
+          "kind": "clause",
+          "label": "ii"
+        },
+        {
+          "source_block_id": 2513759,
+          "kind": "clause",
+          "label": "iii"
+        },
+        {
+          "source_block_id": 2513760,
+          "kind": "clause",
+          "label": "iv"
+        },
+        {
+          "source_block_id": 2513761,
+          "kind": "subsection",
+          "label": "2"
+        },
+        {
+          "source_block_id": 2513762,
+          "kind": "proviso",
+          "label": "Provided"
+        },
+        {
+          "source_block_id": 2513763,
+          "kind": "section",
+          "label": "30-B"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "overrides": {
+    "1": {
+      "source_unnumbered_part_headings": [
+        {
+          "source_block_id": 2358234,
+          "heading": "I.—Preliminary."
+        },
+        {
+          "source_block_id": 2358245,
+          "heading": "II.—Rates on Land in Districts of which the Settlement is liable to revision."
+        }
+      ],
+      "source_text_units": [
+        {
+          "source_block_id": 2358252,
+          "kind": "proviso",
+          "label": "Provided"
+        }
+      ]
+    },
+    "2": {
+      "source_unnumbered_part_headings": [
+        {
+          "source_block_id": 2358263,
+          "heading": "III.—Rates on Land in Estates of which the Land-revenue is not liable to periodical revision."
+        },
+        {
+          "source_block_id": 2358288,
+          "heading": "IV.—Manner in which the Rates are to be expended."
+        }
+      ]
+    },
+    "3": {
+      "source_unnumbered_part_headings": [
+        {
+          "source_block_id": 2358322,
+          "heading": "V.—Miscellaneous."
+        }
+      ],
+      "source_text_units": [
+        {
+          "source_block_id": 2358318,
+          "kind": "proviso",
+          "label": "Provided"
+        },
+        {
+          "source_block_id": 2358349,
+          "kind": "clause",
+          "label": "a"
+        },
+        {
+          "source_block_id": 2358350,
+          "kind": "clause",
+          "label": "b"
+        },
+        {
+          "source_block_id": 2358351,
+          "kind": "clause",
+          "label": "c"
+        },
+        {
+          "source_block_id": 2358352,
+          "kind": "clause",
+          "label": "d"
+        }
+      ]
+    }
+  }
+}

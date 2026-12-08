@@ -1,0 +1,11 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [2351328,2351332],
+      "source_reparent_blocks": [
+        {"source_block_id":2351335,"parent_block_id":2351335,"source_label":"i","source_kind":"clause","kind":"clause","parent_label":"c","parent_kind":"clause"},
+        {"source_block_id":2351336,"parent_block_id":2351335,"source_label":"ii","source_kind":"clause","kind":"clause","parent_label":"c","parent_kind":"clause"}
+      ]
+    }
+  }
+}

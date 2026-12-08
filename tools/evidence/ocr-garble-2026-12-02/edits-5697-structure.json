@@ -1,0 +1,35 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [
+        1382970
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1382973,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 1382972,
+          "parent_kind": "clause",
+          "parent_label": "a",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1382974,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 1382972,
+          "parent_kind": "clause",
+          "parent_label": "a",
+          "kind": "clause"
+        }
+      ],
+      "source_continuation_parent_blocks": [
+        {
+          "source_block_id": 1382975,
+          "parent_block_id": 1382972
+        }
+      ]
+    }
+  }
+}

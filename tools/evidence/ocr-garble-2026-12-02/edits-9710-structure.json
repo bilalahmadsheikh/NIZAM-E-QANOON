@@ -1,0 +1,18 @@
+{
+  "overrides": {
+    "3": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2626272,
+          "source_kind": "proviso",
+          "source_label": "Provided",
+          "parent_block_id": 2626269,
+          "parent_kind": "subsection",
+          "parent_label": "1",
+          "parent_section_label": "7",
+          "kind": "proviso"
+        }
+      ]
+    }
+  }
+}

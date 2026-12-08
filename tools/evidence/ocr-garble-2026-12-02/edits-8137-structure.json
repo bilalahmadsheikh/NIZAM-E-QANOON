@@ -1,0 +1,27 @@
+{
+    "overrides":  {
+                      "2":  {
+                                "source_division_openers":  [
+                                                                {
+                                                                    "source_block_id":  2011544,
+                                                                    "kind":  "schedule",
+                                                                    "label":  "SCHEDULE A"
+                                                                }
+                                                            ]
+                            },
+                      "3":  {
+                                "source_division_openers":  [
+                                                                {
+                                                                    "source_block_id":  2011573,
+                                                                    "kind":  "schedule",
+                                                                    "label":  "SCHEDULE B"
+                                                                }
+                                                            ]
+                            }
+                  },
+    "keep_blocks":  {
+                        "3":  [
+                                  2011573
+                              ]
+                    }
+}

@@ -1,0 +1,44 @@
+{
+  "overrides": {
+    "1": {
+      "source_continuation_parent_blocks": [
+        {
+          "source_block_id": 1631105,
+          "source_prefix": "may be punished with whipping",
+          "parent_block_id": 1631104,
+          "parent_kind": "section",
+          "parent_label": "3"
+        }
+      ]
+    },
+    "2": {
+      "source_continuation_parent_blocks": [
+        {
+          "source_block_id": 1631133,
+          "source_prefix": "may be punished with whipping",
+          "parent_block_id": 1631108,
+          "parent_kind": "section",
+          "parent_label": "4"
+        },
+        {
+          "source_block_id": 1631141,
+          "source_prefix": "may be punished with whipping",
+          "parent_block_id": 1631133,
+          "parent_kind": "section",
+          "parent_label": "5"
+        }
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1631141,
+          "source_kind": "explanation",
+          "source_label": "Explanation",
+          "parent_block_id": 1631133,
+          "parent_kind": "section",
+          "parent_label": "5",
+          "kind": "explanation"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+    "overrides":  {
+                      "1":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              2442388
+                                                                          ],
+                                "source_chapter_opener_blocks":  [
+                                                                     2442387
+                                                                 ]
+                            },
+                      "4":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              2442445
+                                                                          ]
+                            },
+                      "8":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              2442508
+                                                                          ]
+                            },
+                      "9":  {
+                                "source_hyphen_first_subsection_blocks":  [
+                                                                              2442522,
+                                                                              2442529
+                                                                          ]
+                            },
+                      "10":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442542,
+                                                                               2442549
+                                                                           ]
+                             },
+                      "11":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442561
+                                                                           ]
+                             },
+                      "12":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442582
+                                                                           ]
+                             },
+                      "13":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442599
+                                                                           ]
+                             },
+                      "14":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442614
+                                                                           ]
+                             },
+                      "15":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442624,
+                                                                               2442626
+                                                                           ]
+                             },
+                      "16":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442635
+                                                                           ]
+                             },
+                      "17":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442652,
+                                                                               2442657
+                                                                           ]
+                             },
+                      "19":  {
+                                 "source_hyphen_first_subsection_blocks":  [
+                                                                               2442688,
+                                                                               2442700
+                                                                           ]
+                             }
+                  },
+    "overrides_fix":  {
+                          "1":  "Gazette page 225 prints CHAPTER I—PRELIMINARY below the enacting words and section 1(1) immediately beneath it.",
+                          "4":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "8":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "9":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "10":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "11":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "12":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "13":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "14":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "15":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "16":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "17":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path.",
+                          "19":  "The source explicitly prints a subsection (1) after the section heading. Preserve its citation path."
+                      }
+}

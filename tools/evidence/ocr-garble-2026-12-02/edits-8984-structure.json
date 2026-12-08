@@ -1,0 +1,59 @@
+{
+  "overrides": {
+    "1": {
+      "source_text_units": [
+        {
+          "source_block_id": 2358525,
+          "kind": "subsection",
+          "label": "1"
+        },
+        {
+          "source_block_id": 2358527,
+          "kind": "clause",
+          "label": "a"
+        },
+        {
+          "source_block_id": 2358528,
+          "kind": "clause",
+          "label": "i"
+        },
+        {
+          "source_block_id": 2358529,
+          "kind": "clause",
+          "label": "ii"
+        },
+        {
+          "source_block_id": 2358530,
+          "kind": "clause",
+          "label": "b"
+        },
+        {
+          "source_block_id": 2358531,
+          "kind": "clause",
+          "label": "i"
+        },
+        {
+          "source_block_id": 2358532,
+          "kind": "clause",
+          "label": "ii"
+        }
+      ]
+    },
+    "2": {
+      "source_quoted_insertion_spans": [
+        {
+          "first_block_id": 2358534,
+          "first_prefix": "(1) at the end of clause",
+          "last_block_id": 2358534,
+          "last_prefix": "(2) after the words"
+        },
+        {
+          "first_block_id": 2358534,
+          "first_prefix": "(1) The Chief Court may call",
+          "last_block_id": 2358534,
+          "last_prefix": "(iv) when any such"
+        }
+      ]
+    }
+  }
+}

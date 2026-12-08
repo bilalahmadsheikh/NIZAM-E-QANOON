@@ -1,0 +1,18 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [
+        2346620
+      ]
+    },
+    "2": {
+      "source_hyphen_first_subsection_blocks": [
+        2346627
+      ]
+    }
+  },
+  "overrides_fix": {
+    "1": "D-242: these source readings print a first subsection (1) after the heading. Give it its own citable node.",
+    "2": "D-242: these source readings print a first subsection (1) after the heading. Give it its own citable node."
+  }
+}

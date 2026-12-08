@@ -1,0 +1,205 @@
+{
+  "overrides": {
+    "1": {
+      "source_hyphen_first_subsection_blocks": [
+        1392985
+      ]
+    },
+    "2": {
+      "source_hyphen_first_subsection_blocks": [
+        1392989
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1392999,
+          "parent_block_id": 1392989,
+          "source_label": "1",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393000,
+          "parent_block_id": 1392989,
+          "source_label": "2",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393001,
+          "parent_block_id": 1392989,
+          "source_label": "3",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393002,
+          "parent_block_id": 1392989,
+          "source_label": "4",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393003,
+          "parent_block_id": 1392989,
+          "source_label": "5",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393004,
+          "parent_block_id": 1392989,
+          "source_label": "6",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393007,
+          "parent_block_id": 1392989,
+          "source_label": "7",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393008,
+          "parent_block_id": 1392989,
+          "source_label": "8",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393009,
+          "parent_block_id": 1392989,
+          "source_label": "9",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393010,
+          "parent_block_id": 1392989,
+          "source_label": "10",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393012,
+          "parent_block_id": 1393011,
+          "source_label": "a",
+          "source_kind": "clause",
+          "kind": "clause",
+          "parent_label": "i",
+          "parent_kind": "clause"
+        }
+      ]
+    },
+    "3": {
+      "source_hyphen_first_subsection_blocks": [
+        1393023
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1393021,
+          "parent_block_id": 1392989,
+          "source_label": "11",
+          "source_kind": "subsection",
+          "kind": "clause",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393016,
+          "parent_block_id": 1393011,
+          "source_label": "b",
+          "source_kind": "clause",
+          "kind": "clause",
+          "parent_label": "i",
+          "parent_kind": "clause"
+        },
+        {
+          "source_block_id": 1393016,
+          "parent_block_id": 1393011,
+          "source_label": "c",
+          "source_kind": "clause",
+          "kind": "clause",
+          "parent_label": "i",
+          "parent_kind": "clause"
+        },
+        {
+          "source_block_id": 1393017,
+          "parent_block_id": 1393011,
+          "source_label": "d",
+          "source_kind": "clause",
+          "kind": "clause",
+          "parent_label": "i",
+          "parent_kind": "clause"
+        },
+        {
+          "source_block_id": 1393018,
+          "parent_block_id": 1393011,
+          "source_label": "e",
+          "source_kind": "clause",
+          "kind": "clause",
+          "parent_label": "i",
+          "parent_kind": "clause"
+        }
+      ]
+    },
+    "4": {
+      "source_hyphen_first_subsection_blocks": [
+        1393031,
+        1393033
+      ],
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1393024,
+          "parent_block_id": 1393023,
+          "source_label": "Provided",
+          "source_kind": "proviso",
+          "kind": "proviso",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        },
+        {
+          "source_block_id": 1393034,
+          "parent_block_id": 1393033,
+          "source_label": "Provided",
+          "source_kind": "proviso",
+          "kind": "proviso",
+          "parent_label": "1",
+          "parent_kind": "subsection"
+        }
+      ]
+    },
+    "5": {
+      "source_hyphen_first_subsection_blocks": [
+        1393040
+      ]
+    }
+  },
+  "overrides_fix": {
+    "1": "Keep printed first subsections and nest the printed definition entries and provisos under their source parents.",
+    "2": "Keep printed first subsections and nest the printed definition entries and provisos under their source parents.",
+    "3": "Keep printed first subsections and nest the printed definition entries and provisos under their source parents.",
+    "4": "Keep printed first subsections and nest the printed definition entries and provisos under their source parents.",
+    "5": "Keep printed first subsections and nest the printed definition entries and provisos under their source parents."
+  }
+}

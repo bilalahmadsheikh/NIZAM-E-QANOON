@@ -1,0 +1,34 @@
+{
+  "overrides": {
+    "1": {
+      "source_body_start_block": 1383239,
+      "source_hyphen_first_subsection_blocks": [1383241],
+      "source_printed_rule_openers": [
+        {"source_block_id": 1383245, "kind": "subsection", "label": "3-A", "source_prefix": "(3-A) “tribunal”"}
+      ]
+    },
+    "2": {
+      "source_hyphen_first_subsection_blocks": [1383254],
+      "source_reparent_blocks": [
+        {"source_block_id": 1383254, "source_kind": "clause", "source_label": "i", "parent_block_id": 1383254, "parent_kind": "proviso", "parent_label": "Provided", "kind": "clause"},
+        {"source_block_id": 1383254, "source_kind": "clause", "source_label": "a", "source_ordinal": 2, "parent_block_id": 1383254, "parent_kind": "clause", "parent_label": "i", "kind": "clause"},
+        {"source_block_id": 1383254, "source_kind": "clause", "source_label": "b", "source_ordinal": 2, "parent_block_id": 1383254, "parent_kind": "clause", "parent_label": "i", "kind": "clause"}
+      ]
+    },
+    "3": {
+      "source_reparent_blocks": [
+        {"source_block_id": 1383257, "source_kind": "clause", "source_label": "a", "parent_block_id": 1383254, "parent_kind": "clause", "parent_label": "i", "kind": "clause"},
+        {"source_block_id": 1383258, "source_kind": "clause", "source_label": "ii", "parent_block_id": 1383254, "parent_kind": "proviso", "kind": "clause"},
+        {"source_block_id": 1383259, "source_kind": "clause", "source_label": "a", "parent_block_id": 1383258, "parent_kind": "clause", "parent_label": "ii", "kind": "clause"},
+        {"source_block_id": 1383260, "source_kind": "clause", "source_label": "b", "parent_block_id": 1383258, "parent_kind": "clause", "parent_label": "ii", "kind": "clause"},
+        {"source_block_id": 1383261, "source_kind": "clause", "source_label": "c", "parent_block_id": 1383258, "parent_kind": "clause", "parent_label": "ii", "kind": "clause"}
+      ]
+    },
+    "4": {
+      "source_hyphen_first_subsection_blocks": [1383281]
+    },
+    "6": {
+      "source_hyphen_first_subsection_blocks": [1383315]
+    }
+  }
+}

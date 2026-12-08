@@ -24,7 +24,7 @@ with connect() as conn, conn.cursor() as cur:
             # a piece of this spec's own record of the block (before inside the block, after inside its transcription)
             # is kept: blockfix counts it as already recorded and will not record it again (doc 9198 p2, 3 Nov)
             if (bp == page and m.casefold() in (text or "").casefold() and not (before == text and after == rep[bid])
-                    and not (before in (text or "") and after in rep[bid])):
+                    and not (before != text and before in (text or "") and after in rep[bid])):
                 # a whole-block record of this spec has before == the block and after == its transcription
                 if not (m == text or text.startswith(m)) or after != rep[bid]:
                     gone.append((pid, page, m[:60]))

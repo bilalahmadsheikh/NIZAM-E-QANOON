@@ -1,0 +1,26 @@
+{
+  "overrides": {
+    "2": {
+      "source_body_start_block": 1625739
+    },
+    "3": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 1625757,
+          "note": "Devolution of the assets and liabilities, etc., of the Corporation.",
+          "label": "4"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            1625757
+          ],
+          "target_block_id": 1625757,
+          "label": "4",
+          "heading": "Devolution of the assets and liabilities, etc., of the Corporation."
+        }
+      ]
+    }
+  }
+}

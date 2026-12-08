@@ -1,0 +1,68 @@
+{
+  "overrides": {
+    "1": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1632954,
+          "source_kind": "clause",
+          "source_label": "i",
+          "parent_block_id": 1632953,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1632955,
+          "source_kind": "clause",
+          "source_label": "ii",
+          "parent_block_id": 1632953,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        }
+      ]
+    },
+    "2": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 1632960,
+          "source_kind": "clause",
+          "source_label": "iii",
+          "parent_block_id": 1632953,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1632963,
+          "source_kind": "clause",
+          "source_label": "iv",
+          "parent_block_id": 1632953,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 1632964,
+          "source_kind": "clause",
+          "source_label": "v",
+          "parent_block_id": 1632953,
+          "parent_kind": "clause",
+          "parent_label": "b",
+          "kind": "clause"
+        }
+      ]
+    },
+    "3": {
+      "source_continuation_parent_blocks": [
+        {
+          "source_block_id": 1632992,
+          "source_prefix": "shall be punishable with rigorous imprisonment",
+          "parent_block_id": 1632988,
+          "parent_kind": "section",
+          "parent_label": "7"
+        }
+      ]
+    }
+  }
+}

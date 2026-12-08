@@ -1,0 +1,55 @@
+{
+  "overrides": {
+    "1": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 2515392,
+          "note": "Amendment in Ordinance No. XII of 2000.",
+          "label": "2"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            2515392
+          ],
+          "target_block_id": 2515392,
+          "label": "2",
+          "heading": "Amendment in Ordinance No. XII of 2000."
+        }
+      ]
+    },
+    "2": {
+      "source_reparent_blocks": [
+        {
+          "source_block_id": 2515406,
+          "source_kind": "clause",
+          "source_label": "a",
+          "parent_block_id": 2515405,
+          "parent_label": "ii",
+          "parent_kind": "clause",
+          "kind": "clause"
+        },
+        {
+          "source_block_id": 2515406,
+          "source_kind": "clause",
+          "source_label": "b",
+          "parent_block_id": 2515405,
+          "parent_label": "ii",
+          "parent_kind": "clause",
+          "kind": "clause"
+        }
+      ]
+    },
+    "3": {
+      "source_quoted_insertion_spans": [
+        {
+          "first_block_id": 2515422,
+          "first_prefix": "“THE SECOND SCHEDULE",
+          "last_block_id": 2515427,
+          "last_prefix": "(4) Where the total income exceeds"
+        }
+      ]
+    }
+  }
+}

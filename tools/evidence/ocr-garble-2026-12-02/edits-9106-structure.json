@@ -1,0 +1,54 @@
+{
+  "overrides": {
+    "2": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 2372079,
+          "note": "Construction of certain references in enactments in force in territory mentioned in Schedules A, B and C.",
+          "label": "3"
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            2372079
+          ],
+          "target_block_id": 2372079,
+          "label": "3",
+          "heading": "Construction of certain references in enactments in force in territory mentioned in Schedules A, B and C."
+        }
+      ],
+      "source_division_openers": [
+        {
+          "source_block_id": 2372128,
+          "kind": "schedule",
+          "label": "SCHEDULE A"
+        },
+        {
+          "source_block_id": 2372144,
+          "kind": "schedule",
+          "label": "SCHEDULE B"
+        },
+        {
+          "source_block_id": 2372152,
+          "kind": "schedule",
+          "label": "SCHEDULE C"
+        }
+      ]
+    },
+    "3": {
+      "source_division_openers": [
+        {
+          "source_block_id": 2372164,
+          "kind": "schedule",
+          "label": "SCHEDULE D"
+        },
+        {
+          "source_block_id": 2372268,
+          "kind": "schedule",
+          "label": "SCHEDULE E"
+        }
+      ]
+    }
+  }
+}

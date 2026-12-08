@@ -1,0 +1,55 @@
+{
+  "overrides": {
+    "1": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 2370557,
+          "label": "2",
+          "note": "Governor-General in Council and the Local Governments may render certain lands subject to the provisions of this Act."
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            2370557
+          ],
+          "target_block_id": 2370557,
+          "label": "2",
+          "heading": "Governor-General in Council and the Local Governments may render certain lands subject to the provisions of this Act."
+        }
+      ]
+    },
+    "2": {
+      "source_leading_margin_notes": [
+        {
+          "block_id": 2370562,
+          "label": "6",
+          "note": "Rules when confirmed and published to have the force of law."
+        },
+        {
+          "block_id": 2370574,
+          "label": "10",
+          "note": "The causing or procuring a punishable act to be done is punishable in the same manner as the doing of the act."
+        }
+      ],
+      "source_margin_note_pieces": [
+        {
+          "source_block_ids": [
+            2370562
+          ],
+          "target_block_id": 2370562,
+          "label": "6",
+          "heading": "Rules when confirmed and published to have the force of law."
+        },
+        {
+          "source_block_ids": [
+            2370574
+          ],
+          "target_block_id": 2370574,
+          "label": "10",
+          "heading": "The causing or procuring a punishable act to be done is punishable in the same manner as the doing of the act."
+        }
+      ]
+    }
+  }
+}

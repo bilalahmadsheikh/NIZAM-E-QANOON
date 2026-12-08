@@ -46,12 +46,23 @@ if [ $NOGPU = 0 ]; then
               KG_DS=nizam-topup-$ST KG_NSHARD=1 KG_REV=1d8ad4ca9b3dd8059ad90a75d4983776a23d44af \
                 bash tools/kaggle/kg.sh e8push topup$ST 0 2>&1 | tail -1;; esac; done
     while true; do s=$(st); case "$s" in COMPLETE) break;; ERROR|CANCEL*) log "top-up FAILED $s"; exit 1;; esac; sleep 120; done
-    bash tools/kaggle/kg.sh embedfetch topup$ST >/dev/null 2>&1
-    $PY tools/load_embeddings_gpu.py --topup $OUT /mnt/e/nizam-data/embed/out-topup$ST --apply 2>&1 | tail -3 || exit 1
+    RUN=/mnt/e/nizam-data/embed/out-topup$ST
+    for attempt in 1 2 3; do
+      log "fetching completed GPU output (attempt $attempt)"
+      bash tools/kaggle/kg.sh embedfetch topup$ST >/dev/null 2>&1
+      if report=$($PY tools/load_embeddings_gpu.py --topup "$OUT" "$RUN" 2>&1); then
+        printf '%s\n' "$report"
+        break
+      fi
+      printf '%s\n' "$report" >&2
+      [ "$attempt" -lt 3 ] || exit 1
+      sleep 30
+    done
+    $PY tools/load_embeddings_gpu.py --topup "$OUT" "$RUN" --apply 2>&1 | tail -3 || exit 1
   else
     log "no chunk lacks a GPU vector"
   fi
 fi
 log "7 audit"
-./nz audit 2>&1 | tail -6
+./nz audit 2>&1 | tail -6 || exit 1
 log AFTER-REPAIR-DONE
