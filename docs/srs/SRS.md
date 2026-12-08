@@ -54,6 +54,37 @@ general AI tools unsafe for legal use: invented citations, out-of-date law and a
 | Document factory guide | docs/FEATURE_DOCUMENTATION.md |
 | Nomosphere integration | docs/NOMOSPHERE-INTEGRATION.md, simulation/README.md |
 | Diagram sources (PlantUML) and app screenshots | docs/srs/diagrams/, docs/srs/wireframes/ |
+| Models evaluated, with every result | docs/MODEL-EVALUATIONS.md |
+| Project Scope Document v1.1 and Presentation I | docs/proposal/, docs/Nizam_e_Qanoon_fyp0_final.pptx |
+
+## Requirement Gathering
+
+The requirements came from six sources. Each requirement in sections 4 and 5 traces to at least one of them.
+
+| Method | What was done | What it produced |
+|---|---|---|
+| Advocate interviews | Four practising advocates interviewed (Appendix D) | Citations only from records (FR-ASK-3), meaning search (FR-SRCH-2), reading modes (FR-ASK-7), reviewed document templates (FR-DOC-1), saved matters (FR-ACC-4) |
+| Existing systems | Five legal tools and general AI chat compared (Presentation I; table below) | Urdu and Roman Urdu questions (FR-SRCH-3), the evidence gate (FR-ASK-2), law as at a date (FR-LIB-3), documents and practice in one app |
+| Problem and user study | Presentation I: 2.26 million pending cases (Law and Justice Commission, 2024); legal hallucination in public AI models above 58% (Dahl et al., 2024); four user groups: citizens, lawyers, judges, law students | The user classes (2.3) and the rule that no answer is given without evidence (NFR-SAF-1) |
+| Corpus and source analysis | Building the corpus showed what the data needs: 3,856 laws have an undated amendment (17 Nov 2026); AJK law must not fall back to federal law; 147 exact duplicates; 874 AJK and 151 GB laws exist only as scans | FR-LIB-4, FR-ADM-5, FR-ADM-6, BR-6 |
+| Legal and policy documents | Legal Practitioners and Bar Councils Act 1973; the copyright of law reports; the Supreme Court website's opt-out from AI training | BR-1, BR-3, BR-4 |
+| Measurement and owner decisions | Every model was tested on the project's own golden sets (2.8); every choice is in the decision log (D-001 to D-343) | Model choices, the performance and quality figures (5.1, 5.4), the scope (D-032, D-342) |
+
+Existing systems compared in Presentation I (a dated snapshot: features as each product states them, not tested
+by us; the last row is this system as built):
+
+| System | Pakistani law | AI answers | Urdu | Source gate | Offline | Documents | Practice court |
+|---|---|---|---|---|---|---|---|
+| Pakistan Code (government) | Yes | No | Limited | n/a | No | No | No |
+| PakistanLawSite (PLD) | Yes, case law | No | Limited | n/a | No | No | No |
+| PakLawSite | Partial | Yes | Yes | Unclear | No | Paid drafting | No |
+| Wakeel.org | Yes | Yes | Yes | Claimed | No | Templates | No |
+| Harvey / Casetext | No (US, UK) | Yes | No | Partial | No | Yes | No |
+| General AI chat | Weak | Yes | Yes | No | No | Drafting | No |
+| **Nizam-e-Qanoon** | **Yes, 10,809 laws and 64,273 judgments** | **Yes** | **Questions** | **Yes** | **Planned** | **Yes, 44 templates** | **Yes** |
+
+The gap found: no single tool combines Pakistani law of every territory, Urdu questions, answers that only cite held
+sources, documents and practice.
 
 # Overall Description
 
@@ -89,13 +120,13 @@ services (L5) hold the document factory and the courtroom; the API (L6) serves t
 
 ## User Classes and Characteristics
 
-| User class | Characteristics | Main functions |
-|---|---|---|
-| Citizen | Little legal knowledge; may prefer Urdu or Roman Urdu; uses a phone | Ask Nizam, documents, reading the law |
-| Law student | Learning to find and read law | Library, search, judgments, Nomosphere |
-| Lawyer | Needs exact provisions and judgments quickly | Search, library, judgments, documents |
-| Judge | Needs the law as it stood on the date of the facts, and the precedent | Library as at a date, judgments |
-| Administrator (team) | Technical; maintains the corpus and the templates | Release laws and judgments, review templates |
+| User class | Characteristics | Size (Presentation I) | Main functions |
+|---|---|---|---|
+| Citizen | Little legal knowledge; may prefer Urdu or Roman Urdu; uses a phone | 251 million people, about 150 million on mobile broadband (PBS 2023, PTA 2026) | Ask Nizam, documents, reading the law |
+| Law student | Learning to find and read law | 150+ law colleges (HEC, Pakistan Bar Council) | Library, search, judgments, Nomosphere |
+| Lawyer | Needs exact provisions and judgments quickly, and references that can be trusted | 200,000+ enrolled advocates | Search, library, judgments, documents |
+| Judge | Needs the law as it stood on the date of the facts, and the precedent | About 4,000 judges, 2.3 million pending cases (LJCP 2024) | Library as at a date, judgments |
+| Administrator (team) | Technical; maintains the corpus and the templates | The project team | Release laws and judgments, review templates |
 
 Citizens and lawyers are the most important classes. A reading mode (Everyday, Student, Lawyer, Judge) sets how much
 detail answers and pages show. It changes density only, never the law shown.
@@ -138,7 +169,45 @@ detail answers and pages show. It changes density only, never the law shown.
 - The official law portals and court websites stay reachable for updates.
 - A GPU host is available whenever answers, full search or the courtroom are needed.
 - The open-weight models used (Qwen3-Embedding-8B, Qwen3-Reranker-8B, Qwen4-35B-A3B) stay available under their
-  licences.
+  licences. Models with a non-commercial licence are not used (jina-reranker-v2, Linq-Embed-Mistral).
+
+## AI Models
+
+Every model was chosen by a comparison on the project's own data (golden sets of 500 questions with known answers,
+and the same 39 answer prompts for every writer), against at least one alternative. The language model has no tools:
+the server retrieves the law, checks it and hands the writer one sealed packet. Full results are in
+docs/MODEL-EVALUATIONS.md; the figure in Appendix B shows how the models work together.
+
+Models in service:
+
+| Role | Model | How it runs | Deciding result on our data |
+|---|---|---|---|
+| Writer (answers, courtroom) | Qwen4-35B-A3B, thinking off | 4-bit (Q4_K_M), llama.cpp, JSON-schema output, GPU host | 69 of 79 answers verified; on 40 unseen questions 36 against 34 for Qwen3.8-27B; 43 s median, 2.9 times faster (D-269); made the writer by the owner (D-278) |
+| Embedder | Qwen3-Embedding-8B | 4-bit question encoder; stored as 4,096 sign bits | Best permitted embedder (.770; Urdu .956); search recall@50 .951 on the test split against .743 for bge-m3 (D-099, D-224) |
+| Reranker | Qwen3-Reranker-8B | 4-bit (NF4), top 50 passages of 800 characters | NDCG@10 .531 to .775 on the test split; .832 against .822 for the runner-up (D-101, D-220) |
+| Judgment paragraph chooser | Qwen3-Reranker-8B | as the reranker | Right paragraph .654 to .769 (D-176) |
+| Evidence gate | Calibrated classifier over retrieval signals, with scope vetoes | Server | 170 of 195 test questions answered at .941 precision; unanswerable questions refused .952 (D-175) |
+| Lexical search and citations | BM25 (pg_search) and a citation grammar | Database | 224 of 224 golden citations resolved, none wrong |
+| Scanned pages | Tesseract 5, Surya-2, Qwen3-VL-8B; transcription packets read by GPT and Claude; hand reading | Batch, never on a request | A page is released only after it is checked against the image |
+
+Models tested and not chosen:
+
+| Role | Model | Result on our data | Why not |
+|---|---|---|---|
+| Writer | Qwen3.8-27B | 35 of 39 verified; 123 s median | Writer until 6 Dec; Qwen4 as accurate on unseen laws and 2.9 times faster |
+| Writer | Gemma-4-31B-it | 28 of 39 | Fewer verified, slower; named backup |
+| Writer | Qwen3.6-27B; Mistral-Small-3.2-24B | 14 and 12 of 39 | Wrote citations into 16 and 14 replies |
+| Legal-domain models | gpt-oss-20B Indian-legal; Saul-7B; SaulLM-54B | 1, 0 and 0 of 39 | Answered from memory, wrote their own section numbers, or could not keep the output format |
+| Embedder | Linq-Embed-Mistral; e5-mistral-7b; gte-Qwen2-7B; arctic-embed-l-v2; multilingual-e5-large; Qwen3-Embedding-0.6B | .754, .686, .667, .658, .604, .560 | Below Qwen3-Embedding-8B (.770); Linq non-commercial |
+| Embedder (CPU) | BAAI/bge-m3 | .647; recall@50 .743 | Kept for evaluation only; the laptop's models are not used to serve (D-338) |
+| Reranker | bge-reranker-v2-gemma; Qwen3-Reranker-4B; mxbai-rerank-large-v2 | .822, .782, .685 | Below .832; weak on Roman Urdu |
+| Reranker (CPU) | mMiniLM distilled from the 8B; bge-reranker-v2-m3 | test .449 + 2.2; .601 but 35 s for 50 passages | Not used to serve (D-338) |
+| Claim checker | ModernBERT-large-zeroshot; bge-m3-zeroshot; mDeBERTa-v3-xnli; xlm-roberta-large-xnli | AUROC .856, .766, .720, .638 on 164 claims | Each rejects correct legal claims; claims are checked by deterministic rules instead |
+| Urdu translator | GemmaX2-28-9B; Gemma-4-E4B; MADLAD-400-7B; Hy-MT3-7B | recall@50 .710, .677, .645, .645 against .774 for the question as asked | No translator helped search; Urdu questions are searched as written |
+
+Fine-tuning: the writer's LoRA fine-tune on 3,153 checked examples built from the corpus (D-319) is paused at step
+110 of 198 and resumes on a new Colab account. A tuned writer replaces the base model only if it does better on
+unseen laws.
 
 # External Interface Requirements
 
@@ -235,6 +304,8 @@ REQ FR-LIB-3: The system shall show the text of a provision as it stood on the c
 REQ FR-LIB-4: When a law's text is not known before a date, the system shall say so rather than show a later text for an earlier date. (Built)
 REQ FR-LIB-5: The system shall show the Constitution by Parts, Chapters and Articles. (Built)
 REQ FR-LIB-6: The system shall show, on each law and section, the judgments held that cite it. (Built)
+REQ FR-LIB-7: Every law and answer page shall show the date and area it is read at (the scope band); the area chosen is remembered on the phone. (Built)
+REQ FR-LIB-8: The system shall show, for each region, its heritage and the laws that protect it, each read in its own territory. (Built, priority Low)
 
 ## Combined Search
 
@@ -252,7 +323,7 @@ results together. Priority: High. Status: Built.
 ### Functional Requirements
 
 REQ FR-SRCH-1: The system shall resolve a recognised citation directly to its provision without a model. (Built)
-REQ FR-SRCH-2: The system shall combine word search and meaning search and rerank the top results with the 8B reranker. (Built)
+REQ FR-SRCH-2: The system shall combine word search and meaning search, only over law in force at the chosen date and area, and rerank the top 50 passages with the 8B reranker. (Built)
 REQ FR-SRCH-3: The system shall understand Roman Urdu and Urdu legal terms through an alias index and spelling-variant folding. (Built)
 REQ FR-SRCH-4: When the GPU host is unavailable, the system shall fall back to word search and tell the user that results may be less complete. (Built)
 REQ FR-SRCH-5: The system shall show judgments matching the query apart from the laws. (Built)
@@ -284,6 +355,10 @@ REQ FR-ASK-6: With no area chosen, the system shall answer from every area found
 REQ FR-ASK-7: The reading mode shall set the depth of the answer without changing the law used. (Built)
 REQ FR-ASK-8: A question about judgments shall be routed to precedent search, never answered from statutes. (Built)
 REQ FR-ASK-9: When the writer is unavailable, the system shall say so and shall not answer by another path. (Built)
+REQ FR-ASK-10: Where the answer depends on a fact the question does not give, the system shall list the questions that fact raises. (Built)
+REQ FR-ASK-11: A judgment paragraph shall be cited in an answer only when the precedent gate finds that it concerns the same situation. (Built)
+REQ FR-ASK-12: A question about arrest, bail, eviction, custody, a deadline or violence shall be marked for escalation, with the reason, in the answer record. (Built on the server; shown in the app: Planned)
+REQ FR-ASK-13: Questions in Urdu script or Roman Urdu shall be searched and answered as written, without a translation step; the answer is in English (Built). An Urdu rendering of the answer is TBD-6.
 
 ## Judgments and Precedent
 
@@ -308,6 +383,10 @@ REQ FR-JDG-2: The system shall link each judgment's statute citations to the pro
 REQ FR-JDG-3: The system shall search judgments by a described situation. (Built)
 REQ FR-JDG-4: The system shall withhold names that the law requires to be withheld. (Built)
 REQ FR-JDG-5: An outcome read by machine shall never be shown as a fact. (Built)
+REQ FR-JDG-6: The system shall show a judgment's summary only when it was made once, passed every check and is stored; each point cites its paragraph, and a summary not yet ready is said so. (Built)
+REQ FR-JDG-7: The system shall show a judgment's appeal history and the later judgments that cite it, with a note of what the collection covers. (Built)
+REQ FR-JDG-8: Whether a judgment binds a court shall follow dated rules read from the Constitution; judgments that bind the chosen forum rank higher in precedent search. (Built)
+REQ FR-JDG-9: A judgment's words striking down a provision, or declaring it repugnant, shall stop that provision being served only after a lawyer verifies them. (Built)
 
 ## Document Factory
 
@@ -317,8 +396,9 @@ Fill a reviewed legal document template with the user's own facts, download it, 
 next, including where and how to submit it. Priority: Medium. Status: Built. 44 templates in 9 categories are served,
 each approved by a named reviewer. The model writes nothing in a document.
 
-Under development: typesetting with XeLaTeX for Urdu and mixed-direction documents (docs/06), more templates, and
-submission guides for Sindh, Khyber Pakhtunkhwa and Balochistan (only Punjab has guide data now; the others say so).
+Under development: typesetting with XeLaTeX for Urdu and mixed-direction documents (docs/06, TBD-5), more templates,
+and submission guides for Sindh, Khyber Pakhtunkhwa and Balochistan (TBD-4; only Punjab has guide data now; the
+others say so).
 
 ### Stimulus/Response Sequences
 
@@ -336,7 +416,7 @@ REQ FR-DOC-4: The system shall not store or log the values a user types. (Built)
 REQ FR-DOC-5: The system shall give a checklist of applicable steps (stamp paper, signing, witnesses, attestation, where to submit) with their sources. (Built)
 REQ FR-DOC-6: Where a fact (a fee, a stamp value) is not known, the checklist shall say so rather than guess. (Built)
 REQ FR-DOC-7: Administrators shall upload, review, replace and remove templates with an admin token. (Built)
-REQ FR-DOC-8: The system shall typeset Urdu and mixed-direction documents. (Planned, TBD-7)
+REQ FR-DOC-8: The system shall typeset Urdu and mixed-direction documents. (Planned, TBD-5)
 
 ## Nomosphere Courtroom Simulation
 
@@ -424,6 +504,8 @@ REQ FR-ADM-2: Re-extracting a document shall retire the previous version, never 
 REQ FR-ADM-3: No law shall be released unless every audit criterion passes (59 criteria, all passing on 3 December 2026). (Built)
 REQ FR-ADM-4: Judgment citations of statutes shall be linked at the decision date. (Built)
 REQ FR-ADM-5: Scanned laws shall wait for OCR and checking before release. (Built)
+REQ FR-ADM-6: Exact duplicate laws shall be linked to one copy and served through it. (Built)
+REQ FR-ADM-7: Every law and judgment not yet added shall be listed with the reason and what it needs (the pending register). (Built)
 
 # Other Nonfunctional Requirements
 
@@ -451,9 +533,12 @@ The harm to avoid is a person acting on wrong law. These requirements prevent it
 - **NFR-SAF-4:** Answers shall state what the law provides and shall never advise the user what to do in their own
   matter. An advice check (T4) blocks advice.
 - **NFR-SAF-5:** Every generated surface shall carry a notice that it is information, not legal advice.
+- **NFR-SAF-6:** A failure shall only narrow what the system does, and say so: no failure may lower the gate's
+  threshold, skip a check or answer by another route. Search without the GPU host is labelled as word search only.
+- **NFR-SAF-7:** A law whose text is not known before a date shall never be served for that earlier date (FR-LIB-4).
 
-Known gap: strict abstention precision is .61 against a target of .90; the gate refuses some answerable questions. It
-needs annotated golden data (TBD-5), not a lower threshold.
+Known gap: strict abstention precision is .61 against a target of .90; the gate refuses some answerable questions. The
+remedy is more annotated test data, never a lower threshold.
 
 ## Security Requirements
 
@@ -464,17 +549,25 @@ needs annotated golden data (TBD-5), not a lower threshold.
 - **NFR-SEC-4:** Account passwords and tokens, once accounts are built, shall follow current OWASP guidance; tokens
   shall be kept in the phone's secure keystore. (Planned)
 - **NFR-SEC-5:** Every upload of project data to a GPU host shall be private. (Built)
+- **NFR-SEC-6:** Retrieved law and judgment text shall be treated as data in the prompt; the writer shall have no
+  tools, network or database access, and never receives a secret. (Built)
+- **NFR-SEC-7:** Template upload, review and removal shall require the administrator token. (Built)
+- **NFR-SEC-8:** Names in sexual-offence, minor, family and medical judgments shall be withheld, and a search naming
+  a withheld person shall not find the judgment (FR-JDG-4). (Built)
 
 ## Software Quality Attributes
 
 - **Correctness:** the corpus audit (59 criteria) passes; character recall and precision of extraction are at least
   0.999 against an independent extractor.
+- **Accuracy (test split, scored once):** search recall@50 .951 (target .90); reranked NDCG@10 .775 (target .75);
+  answered precision .941; every citation in 192 of 192 checked claims rendered from records.
 - **Replayability:** every answer can be reconstructed from its stored record (FR-ASK-5).
 - **Maintainability:** the layer rule is checked in code; the schema lives in migrations (0000-0157) in git; diagrams
   are generated from text, the data models from the live schema.
 - **Testability:** the server and app have automated tests; the app's tests compare screens with reference images.
 - **Portability:** the database moves between machines by dump or byte-exact copy (./nz export and ./nz restore).
-- **Usability:** touch targets at least 48 dp; light and dark themes; reduced motion is honoured.
+- **Usability:** touch targets at least 48 dp; light and dark themes; reduced motion is honoured. The app's own text
+  is in English (an Urdu interface is TBD-8) and questions are typed (spoken questions are TBD-7).
 
 ## Business Rules
 
@@ -552,12 +645,13 @@ needs annotated golden data (TBD-5), not a lower threshold.
 1. **TBD-1:** the sign-in method for accounts.
 2. **TBD-2:** production hosting: cloud GPU servers or the team's own hardware, and the application server.
 3. **TBD-3:** the offline pack's areas and size on the phone.
-4. **TBD-4:** the exact GPT model used for the transcription packets (recorded only as GPT/ChatGPT/Codex).
-5. **TBD-5:** annotation of the golden sets by two people and the agreement (kappa); the lawyer-labelled set for the
-   writer's exit gate.
-6. **TBD-6:** submission-guide data for Sindh, Khyber Pakhtunkhwa and Balochistan.
-7. **TBD-7:** Urdu and mixed-direction typesetting of documents (XeLaTeX or an equally tested engine).
-8. **TBD-8:** whether to add general spelling correction to search (see Appendix D, F-3).
+4. **TBD-4:** submission-guide data for Sindh, Khyber Pakhtunkhwa and Balochistan.
+5. **TBD-5:** Urdu and mixed-direction typesetting of documents (XeLaTeX or an equally tested engine).
+6. **TBD-6:** Urdu answers: how verified English claims are rendered in Urdu (by the writer or a translation model),
+   shown beside the enacted English text and labelled as explanation, and checked by a native Urdu reader first.
+7. **TBD-7:** spoken questions: on-device speech-to-text for Urdu and Roman Urdu; the engine is not chosen.
+8. **TBD-8:** an Urdu user interface (the app's own text is in English today).
+9. **TBD-9:** release of the 874 AJK and 151 Gilgit-Baltistan laws held only as scans, once their OCR is checked.
 
 #A Appendix D: Advocate Interviews
 
@@ -578,7 +672,7 @@ Each finding was checked against the built system:
 |---|---|---|---|---|
 | F-1 | AI tools invent or misquote citations and judgments | All | Adopted | Citations rendered from records (FR-ASK-3); every claim checked (FR-ASK-4); judgments only from those held |
 | F-2 | Keyword search fails on a sentence | ID-1 | Adopted | Combined word and meaning search (FR-SRCH-2); Ask Nizam |
-| F-3 | Search fails on misspelled words | ID-1, ID-2 | Partly adopted | Roman Urdu spelling variants folded; meaning search does not rely on exact words; no general spelling correction (TBD-8) |
+| F-3 | Search fails on misspelled words | ID-1, ID-2 | Partly adopted | Roman Urdu spelling variants folded; meaning search does not rely on exact words; no general spelling correction yet |
 | F-4 | Answers too long or too short | ID-3, ID-4 | Adopted | Reading modes set answer depth (FR-ASK-7) |
 | F-5 | Wants the laws behind a proposition, with citations and judgments | ID-3, ID-4 | Adopted | Judgment-to-law links at the decision date; decisions citing a law or section (FR-LIB-6, FR-JDG-2) |
 | F-6 | Unreported judgments are slow to obtain | ID-1 | Adopted | 64,273 judgments collected from twelve court websites |
@@ -589,10 +683,112 @@ Each finding was checked against the built system:
 
 #A Appendix E: Team Contributions
 
-| Member | Contribution |
-|---|---|
-| Wali Mohammad Khan (2023756) | Collected the statute PDFs and the judgments; built the scrapers; found and recorded each source's details |
-| Bilal Ahmad Sheikh (2023162) | Designed the database and the retrieval-augmented answer pipeline with its vector store; loaded all data into it, including the OCR and VLM readings |
-| Muhammad Muzzammil Idrees (2023481) | Collected the documents; built the document factory end to end: templates, the filling method and the submission guides |
-| Muhammad Ammar (2023375) | Built Nomosphere, the courtroom simulation, end to end |
-| All members | Contributed data for fine-tuning the writer; researched and tested the AI models together and chose them; each built their own part of the app, combined at the end |
+Each member owned one part of the system end to end; the AI models, the fine-tuning data and the app were shared. The
+git record (28 August to 9 December 2026) holds 394 commits by Bilal Ahmad Sheikh, 10 by Muhammad Ammar and 9 by
+Muhammad Muzzammil Idrees; Wali Mohammad Khan's scrapers and collected sources entered the repository through the
+shared corpus commits. Decisions are numbered in docs/DECISION-LOG.md (D-001 to D-343).
+
+**Wali Mohammad Khan (2023756): sources and collection**
+
+- Found the official source for every law and court: Pakistan Code, the four provincial codes, the Sindh Urdu and
+  Sindhi texts, the ICT, AJK and Gilgit-Baltistan assemblies and gazettes, and the websites of twelve courts.
+- Built the scrapers in data/: the statute scrapers for the federal and provincial codes, and the judgment scrapers
+  for the Supreme Court, Federal Shariat Court, Federal Constitutional Court, the five High Courts and the AJK and
+  Gilgit-Baltistan courts.
+- Collected the statute PDFs (10,887 source observations) and the judgments (64,273 released from 12 courts) and
+  recorded each source's details: address, date of capture and file hash, so every law and judgment can be traced to
+  where it came from (FR-ADM-1). Recorded each source's terms, including the Supreme Court website's opt-out from AI training
+  (BR-4), and kept reporter headnotes out (BR-3).
+
+**Bilal Ahmad Sheikh (2023162): database, corpus processing and the answer pipeline**
+
+- Designed the architecture (seven layers, five invariants; D-001 to D-012) and the PostgreSQL database: 158
+  migrations, laws as dated provisions served through operative_provision, judgments, paragraphs, citations, appeal
+  chains and the answer record.
+- Turned the collected files into the released corpus: text extraction, OCR and VLM reading of scanned pages, the
+  segmenter for Pakistani numbering, amendment and repeal evidence, currency of every law, judgment parsing and
+  privacy, and the audit of 59 criteria that every release must pass.
+- Built retrieval and generation: BM25 and the two vector stores, the citation fast path, fusion, the reranker, the
+  calibrated gate, the judgment search with the binding vote, the sealed packet, the prompt compiler, the claim checks
+  and the replay record; and the 500-case golden sets that measure them.
+- Built the API (law library, search, answers, precedent), the Flutter app shell and its Discover, Library, Judgments
+  and Ask Nizam screens, the Kaggle live-serving scripts, the teammate database kit and the writer's fine-tune.
+
+**Muhammad Muzzammil Idrees (2023481): the document factory**
+
+- Collected the legal document forms and wrote the 44 templates in 9 categories, each with its fields, a named
+  reviewer and a checklist.
+- Built the factory end to end: the backend (/v1/documents routes, nizam.domain.documents and the data pack), the
+  filling method that puts the user's facts into the template without AI writing, Word and PDF output, paper sizes,
+  in-app preview and the step-by-step submission procedure with Punjab's guide data (D-320 to D-322).
+- Built the Documents tab (search, form, checklist, saved documents) and the home documents card, and wrote the
+  factory's guide (docs/FEATURE_DOCUMENTATION.md).
+
+**Muhammad Ammar (2023375): Nomosphere, the courtroom simulation**
+
+- Designed the hearing: the case packet (Ahmed Khan v. The State, Criminal Appeal 247/2026, Lahore High Court), the
+  roles of bench and opposing counsel, turns, adjournment and the practice verdict, kept to the packet only.
+- Built the courtroom service (/ready, diaries, turns, verdict), its quotation of statutes from the released corpus,
+  the fixes for repeated bench replies and false concessions, and the run monitor (append-only log, optional HMAC).
+- Built the Unity 3D courtroom and its Android build, voice in the courtroom, the Kaggle live launcher with its tunnel
+  time limit, and the app's entry points: the 4K intro on Discover, Choose Case and the app theme (D-323 to D-332).
+
+**All members**
+
+- Researched the AI models together and tested the candidates on the project's own data (section 2.8); the results
+  and choices are in docs/MODEL-EVALUATIONS.md.
+- Contributed examples to the writer's fine-tuning set (3,153 examples, D-319) and ran Kaggle sessions on six
+  accounts for embedding, reranking and live serving.
+- Each member built their own part of the app; the branches were merged into one app on 7 and 8 December 2026.
+
+#A Appendix F: Project Management and Work Breakdown
+
+**Process.** The work followed the layer order L1 corpus, L2 storage, L3 retrieval, L4 generation, L5 services, L6
+API, L7 app, one small component at a time, finished and tested before the next began (D-012). Every design choice
+and owner ruling was written in the decision log in the same change that made it. Each member worked on a branch and
+the branches were merged into main; the database was shared as a tested teammate kit (D-087, D-262). A change to the
+corpus had to pass the audit (59 criteria) and a change to retrieval had to be measured on the golden sets. GPU work
+ran on Kaggle (six accounts, two sessions each) and the fine-tune on Colab.
+
+**Allocation.** Each member owned the part they built from the start: Wali the sources, Bilal the database, corpus
+and answer pipeline, Muzzammil the document factory, Ammar Nomosphere. Model research, fine-tuning data, interviews and
+the app were shared.
+
+**Completed work.** Dates are from the decision log and the git history.
+
+| ID | Work package | Owner (support) | Dates | Output | Decisions |
+|---|---|---|---|---|---|
+| 1 | Architecture, invariants and the specification documents (01 to 13) | Bilal (All) | 28 to 30 Aug | Seven layers, five invariants, ADR index | D-001 to D-012 |
+| 2 | Source survey and scrapers for the federal and provincial codes | Wali | Aug to Sep | Statute PDFs for five places | D-009 |
+| 3 | Extraction, segmentation, audit and release of the statute book | Bilal (Wali) | Sep to Oct | Released laws; audit criteria | D-013 to D-023 |
+| 4 | Data layer: dated provisions, operative_provision, amendments, repeals, currency | Bilal | 11 to 17 Nov | Laws served as at a date and place | D-024 to D-051 |
+| 5 | ICT, AJK and Gilgit-Baltistan sources and landing | Wali (Bilal) | 14 to 15 Nov | Three more places | D-032 to D-036 |
+| 6 | First app slices: library and reader | Bilal | 17 to 18 Nov | Library on the emulator | D-052 onwards |
+| 7 | Golden sets 1 to 10 (500 cases) | Bilal (All) | 16 to 21 Nov | Test and development splits | D-045, D-104 |
+| 8 | Retrieval: BM25, two vector stores, reranker, gate, assembly | Bilal | 19 to 21 Nov | retrieve() closed for the statute book | D-097 to D-112 |
+| 9 | Judgment scrapers for twelve courts | Wali | 22 to 26 Nov | 64,273 judgments collected | D-116 to D-146 |
+| 10 | Judgments in the database: cases, paragraphs, citations, appeal chains, treatments, search | Bilal (Wali) | 22 to 28 Nov | Precedent search with the binding vote | D-116 to D-183 |
+| 11 | Generation G0 to G2: packet, contract, prompt compiler, checks, replay record | Bilal | 29 Nov | Sealed answer pipeline | D-187 to D-202 |
+| 12 | Model research and bake-offs (writers, embedders, rerankers, checkers, OCR) | All | 30 Nov to 6 Dec | Models chosen; Qwen4 the writer | D-212, D-267, D-278 |
+| 13 | Fine-tuning data and the writer's LoRA run | Bilal (All) | 1 to 8 Dec | 3,153 examples; run at step 110 of 198 | D-234, D-271, D-319 |
+| 14 | Judgment summaries and the precedent gates | Bilal | 6 to 8 Dec | Verified stored summaries | D-288 to D-302 |
+| 15 | Nomosphere courtroom service and Unity app | Ammar | 5 to 8 Dec | One playable hearing on Android | D-323 to D-332 |
+| 16 | Document factory: templates, backend, Documents tab | Muzzammil | 6 to 8 Dec | 44 templates in 9 categories | D-320 to D-322 |
+| 17 | Integration and live serving: answers API, cache, area filter, Kaggle relay | Bilal (All) | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
+| 18 | This SRS | All | 9 Dec | Version 2.0 | D-342, D-343 |
+
+**Remaining work (proposed).** Owners follow the parts each member built; the order follows the layer rule.
+
+| ID | Task | Owner (support) | Target | Requirements | Done when |
+|---|---|---|---|---|---|
+| R1 | Annotate the golden-set review sheets and measure agreement (κ) | All | Dec 2026 | NFR quality | κ reported per stratum |
+| R2 | Resume the writer's fine-tune from step 110 and compare it with the base model | Bilal (All) | Jan 2027 | FR-ASK-4 | Tuned writer measured on the held-out set |
+| R3 | Read and release the 874 AJK and 151 Gilgit-Baltistan scans | Wali (Bilal) | Jan 2027 | TBD-9 | Every scan released or held with its reason |
+| R4 | Accounts: sign-in, saved laws, history, matters, deletion | Bilal (Muzzammil) | Feb 2027 | FR-ACC-1 to 5, TBD-1 | Deletion removes all data; the anonymous mode stores nothing |
+| R5 | Urdu answers beside the English, checked by a native reader | Bilal (All) | Feb 2027 | FR-ASK-13, TBD-6 | Paired Urdu and English questions measured |
+| R6 | Offline pack: signed pack, offline browse and search, build date shown | Bilal (Muzzammil) | Mar 2027 | FR-OFF-1 to 4, TBD-3 | Signature checked on the phone; offline search within budget |
+| R7 | Submission guides for Sindh, KP and Balochistan; Urdu typesetting; more templates | Muzzammil (Wali) | Mar 2027 | FR-DOC-8, TBD-4, TBD-5 | Guides from official sources; Urdu document renders correctly |
+| R8 | Spoken questions in Urdu and Roman Urdu; an Urdu interface | Ammar (Muzzammil) | Apr 2027 | TBD-7, TBD-8 | Engine chosen and tested on the phone |
+| R9 | More Nomosphere cases drawn from the corpus | Ammar | Apr 2027 | FR-SIM | Each case reviewed and playable |
+| R10 | Production hosting, HTTPS, database roles, backups with restore proof | Bilal (Wali) | Apr 2027 | NFR-SEC-1, NFR-SEC-3, TBD-2 | Restore tested on the host |
+| R11 | Full evaluation, final report and demonstration | All | May 2027 | Section 5 | Every target reported with its measured figure |

@@ -35,7 +35,7 @@ COVER = [
     ("Ghulam Ishaq Khan Institute of Engineering Sciences and Technology (GIKI)", 13, True, 40),
     ("Software Requirements Specification", 26, True, 6),
     ("for", 14, False, 6),
-    ("Nizam-e-Qanoon: Source-Grounded Legal Access, Drafting and Courtroom Practice", 18, True, 24),
+    ("Nizam-e-Qanoon: AI Intelligent Legal Infrastructure", 18, True, 24),
     ("Version 2.0", 12, False, 36),
     ("Prepared by", 12, True, 6),
     None,
@@ -53,9 +53,12 @@ TEAM = [
     ("Wali Mohammad Khan", "2023756"),
 ]
 REVISIONS = [
-    ("Team", "7 Dec 2026", "First draft on the earlier plan", "1.1"),
+    ("Team", "20 Nov 2026", "First complete draft", "0.9"),
+    ("Team", "5 Dec 2026", "Final version for Presentation II", "1.0"),
+    ("Team", "7 Dec 2026", "System models as the ten diagram kinds; List of Figures", "1.1"),
     ("Team", "9 Dec 2026", "Rewritten on the IEEE template from the database, code and docs; scope by the owner "
-                                "(D-342); real screenshots and generated diagrams", "2.0"),
+                           "(D-342); real screenshots and generated diagrams; models tested, requirement gathering, "
+                           "work breakdown", "2.0"),
 ]
 # A diagram is drawn as large as its page allows: the body's text area is 6.7 x 9 in (0.9 in side margins), less a
 # caption; a wide diagram that prints at least 15% larger on its side gets a landscape page (9.2 x 6.5 in). PlantUML
@@ -174,15 +177,20 @@ def add_table(doc, rows: list[list[str]]) -> None:
                     run.bold = True
             if r == 0:
                 shade(cell, "E4ECE8")
-    # columns share 6.5 in by how much text they hold (an ID column stays narrow, a description column wide)
-    def floor(c):  # never narrower than the column's longest word or its header
-        words = [w for row in rows for w in re.sub(r"\*\*", "", row[c]).split()] or [""]
-        return (max(len(header[c]), max(len(w) for w in words)) + 2) * 1.5
-    weight = [max(floor(c), min(60.0, sum(len(row[c]) for row in rows) / len(rows))) for c in range(len(header))]
+    # every column first gets room for its longest word (so "R10" or "Requirements" never breaks inside a word), then
+    # the rest of the 6.5 in is shared by how much text each column holds (a description column grows, an ID does not)
+    def longest(c):
+        return max(len(w) for row in rows for w in (re.sub(r"\*\*", "", row[c]).split() or [""]))
+    floor = [longest(c) * 0.072 + 0.18 for c in range(len(header))]
+    if sum(floor) > 6.5:
+        floor = [f * 6.5 / sum(floor) for f in floor]
+    text = [min(60.0, sum(len(row[c]) for row in rows) / len(rows)) for c in range(len(header))]
+    spare = 6.5 - sum(floor)
+    width = [f + spare * x / sum(text) for f, x in zip(floor, text)]
     t.autofit = False
-    for c, w in enumerate(weight):
+    for c, w in enumerate(width):
         for row in t.rows:
-            row.cells[c].width = Inches(6.5 * w / sum(weight))
+            row.cells[c].width = Inches(w)
     doc.add_paragraph()
 
 
