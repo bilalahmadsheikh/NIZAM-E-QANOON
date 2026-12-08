@@ -34,6 +34,12 @@ import urllib.request
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+
+def _auth(headers: dict) -> dict:
+    """D-336: the GPU host's bearer token, when one is set (NIZAM_GPU_TOKEN); never logged"""
+    tok = os.environ.get("NIZAM_GPU_TOKEN", "").strip()
+    return {**headers, "Authorization": f"Bearer {tok}"} if tok else headers
+
 _LOCK = threading.Lock()
 _CACHE: dict = {}
 REFERENCE_SPEARMAN = 0.98
@@ -154,7 +160,8 @@ class RemoteReranker:
         self.url = (url or os.environ.get("NIZAM_GPU_RERANKER_URL") or "").rstrip("/")
         if not self.url:
             raise OSError("NIZAM_GPU_RERANKER_URL is not set: no GPU reranker on this host")
-        self.timeout = timeout
+        # D-338: a host behind a tunnel on a T4 needs ~20 s for 50 passages; the deployment sets the limit
+        self.timeout = float(os.environ.get("NIZAM_GPU_RERANKER_TIMEOUT", timeout))
         self._post = post or self._http_post
         # an injected transport brings its own health (tests); the real one asks the service
         self._get = get or (self._http_get if post is None else None)
@@ -184,12 +191,13 @@ class RemoteReranker:
                              f"{'' if got == 'fp16' else '-' + got}) or serve {self.info.precision}")
 
     def _http_get(self, path: str):
-        with urllib.request.urlopen(self.url + path, timeout=self.timeout) as resp:
+        with urllib.request.urlopen(urllib.request.Request(self.url + path, headers=_auth({})),
+                                    timeout=self.timeout) as resp:
             return json.loads(resp.read().decode("utf-8") or "null")
 
     def _http_post(self, path: str, payload: dict):
         req = urllib.request.Request(self.url + path, data=json.dumps(payload).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"}, method="POST")
+                                     headers=_auth({"Content-Type": "application/json"}), method="POST")
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:      # URLError and timeouts are OSError
             return json.loads(resp.read().decode("utf-8"))
 

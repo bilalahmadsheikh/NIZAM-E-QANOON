@@ -88,10 +88,14 @@ def rerank(r: LexicalResult, reranker=None, connect_fn=None, within=None) -> Lex
         if prof == "off":
             _mark(r, "unreranked", "NIZAM_RERANK_PROFILE=off")
             return r
+        from nizam.retrieval.candidates import cpu_models_allowed
+        if prof == "cpu" and not cpu_models_allowed():
+            _mark(r, "unreranked", "NIZAM_CPU_MODELS=off: the laptop reranker is not used (D-338)")
+            return r
         try:
             rr = _load(prof)
         except RerankUnavailable as exc:
-            if prof != "gpu":
+            if prof != "gpu" or not cpu_models_allowed():
                 _mark(r, "unreranked", str(exc))
                 return r
             fell_back = str(exc)

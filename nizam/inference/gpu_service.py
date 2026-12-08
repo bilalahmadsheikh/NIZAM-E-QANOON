@@ -179,6 +179,22 @@ def create_app(encoder=None, reranker=None):
 
     app = FastAPI(title="nizam GPU inference service")
     lock = threading.Lock()                       # one GPU job at a time: the batch is the unit of parallelism
+    # D-336: behind a public tunnel the service asks for the bearer token whose SHA-256 is set here (the host keeps
+    # only the digest); unset (a private network, the tests) it is open as before. The questions it sees are users'.
+    want = os.environ.get("NIZAM_GPU_SERVICE_TOKEN_SHA256", "").strip().lower()
+    if want:
+        import hashlib
+        import secrets
+        from fastapi import Request
+        from fastapi.responses import JSONResponse
+
+        @app.middleware("http")
+        async def bearer(request: Request, call_next):
+            got = request.headers.get("Authorization", "")
+            digest = hashlib.sha256(got.removeprefix("Bearer ").encode()).hexdigest()
+            if not got.startswith("Bearer ") or not secrets.compare_digest(digest, want):
+                return JSONResponse({"detail": "Unauthorized"}, status_code=401)
+            return await call_next(request)
 
     @app.get("/health")
     def health():

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import '../data/courtroom_launcher.dart';
 import '../data/nomosphere_client.dart';
+import '../design/components.dart';
 
 final nomosphereClientProvider = Provider<NomosphereClient>((ref) {
   final client = http.Client();
@@ -11,7 +13,9 @@ final nomosphereClientProvider = Provider<NomosphereClient>((ref) {
 
 /// Nomosphere: argue the fictional appeal Ahmed Khan v. The State as counsel for the appellant.
 class NomosphereScreen extends ConsumerStatefulWidget {
-  const NomosphereScreen({super.key});
+  /// as the footer's Simulation tab (D-336): the app's header and navigation, not a pushed page
+  final bool asTab;
+  const NomosphereScreen({super.key, this.asTab = false});
   @override
   ConsumerState<NomosphereScreen> createState() => _NomosphereState();
 }
@@ -81,11 +85,8 @@ class _NomosphereState extends ConsumerState<NomosphereScreen> {
   @override
   Widget build(BuildContext context) {
     final closed = _status == 'arguments_closed' || _status == 'decided';
-    return Scaffold(
-      appBar: AppBar(title: const Text('Nomosphere')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
+    final body = ListView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
           children: [
             Text('Ahmed Khan v. The State', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
@@ -121,8 +122,21 @@ class _NomosphereState extends ConsumerState<NomosphereScreen> {
             ] else if (_verdict == null)
               FilledButton(onPressed: _busy ? null : _judgment, child: const Text('Hear the judgment')),
           ],
+        );
+    if (widget.asTab) {
+      return LibraryScaffold(title: 'Simulation', selected: 3, showScope: false, actions: [
+        IconButton(
+          tooltip: 'Open the 3D courtroom',
+          icon: const Icon(Icons.view_in_ar_outlined),
+          onPressed: () async {
+            if (!await openCourtroom() && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('The 3D courtroom app is not installed on this device; the hearing runs here.')));
+            }
+          },
         ),
-      ),
-    );
+      ], body: body);
+    }
+    return Scaffold(appBar: AppBar(title: const Text('Nomosphere')), body: SafeArea(child: body));
   }
 }

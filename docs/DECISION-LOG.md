@@ -1172,6 +1172,59 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-338 · 2026-12-08 · Owner: retrieval never uses the laptop's models; the 8B GPU encoder and reranker serve, from Kaggle
+Area: L3 serving (owner ruling) · Status: enforced in code; GPU retrieval session on account 8
+- **Ruling (owner, 8 Dec):** the laptop's own encoder (bge-m3 int8) and reranker (distilled mMiniLM) are not used unless
+  the owner asks for them explicitly. **Why it mattered:** the CPU path's calibrated gate answers ~3 in 10 answerable
+  questions (test 55/195), so the chat showed nearest provisions and the writer never wrote; the 8B path answers ~9 in
+  10 at the same precision (gpu 170/195 @ .941; nf4 167 @ .934, D-175, D-182).
+- **Enforced:** `NIZAM_CPU_MODELS=off` (set by `nq_connect.sh`): a GPU encoder failure serves `lexical_only` and a GPU
+  reranker failure `unreranked`, both marked, never the CPU models; the cpu profiles are refused. Default stays on for
+  evaluations and tests (tests/test_no_cpu_models.py).
+- **Served:** `tools/kaggle/launch_gpu_retrieval.py` (one self-contained private kernel: gpu_service.py and the two host
+  configs; Qwen3-Embedding-8B and Qwen3-Reranker-8B in NF4 across both T4s), a bearer token on the service
+  (`NIZAM_GPU_SERVICE_TOKEN_SHA256`, digest only on Kaggle; the clients send `NIZAM_GPU_TOKEN`; users' questions pass
+  through it), client timeouts settable for a tunnelled host (`NIZAM_GPU_ENCODER_TIMEOUT`, `NIZAM_GPU_RERANKER_TIMEOUT`),
+  relay :8897, `nq_live.sh gpu*`. Kaggle accounts 3-6 had spent their weekly 30 GPU hours; owner: two sessions per
+  account are allowed (account 8: the courtroom and GPU retrieval).
+- Recorded in: this entry; nizam/retrieval/{candidates,rerank}.py; nizam/inference/{gpu_service,remote,reranker}.py;
+  tools/kaggle/{launch_gpu_retrieval.py,nq_live.sh,nq_connect.sh}; tests/{test_no_cpu_models,test_gpu_service}.py.
+
+### D-337 · 2026-12-08 · Owner: with no area chosen, answer from the law of every area found, each rule under its law; the reader's area is asked for and remembered
+Area: L3 gate use, L6, L7 (owner: "default should be law from any area, telling where it applies; filter buttons for the area; fix the gate so it does not refuse everything") · Status: built and tested
+- **API:** with no territory, `/v1/answers` calls `retrieve(..., territory_check=False)`: the province veto (gate step 3,
+  docs/04 §10.3 "never guess a province") is not applied, so nothing is guessed: every unit carries its own law and
+  jurisdiction and the answer covers each place found; `scope.all_areas` says so. The calibrated threshold (step 5) is
+  unchanged (INV-2: no lower threshold, no fallback). With an area chosen the gate is exactly as before.
+- **App:** the chat has an area filter (All areas, Punjab, Sindh, KP, Balochistan, Islamabad, AJK, GB) and asks once
+  "Where do you live?" (remembered on the device: one word in the app's support folder, never a question or answer);
+  an all-areas answer says it draws on every area and offers the areas to ask again; an abstention that suggests a
+  place offers the areas too.
+- Measured on the emulator: "Can my landlord evict me without notice?" abstains on the CPU path even for Punjab
+  (INSUFFICIENT_EVIDENCE at the threshold): the reason the owner then ruled out the CPU models (D-338).
+- Recorded in: this entry; nizam/retrieval/gate.py (`retrieve(territory_check=)`), nizam/api/answers.py;
+  apps/mobile/lib/{data/area_store.dart,presentation/chat.dart,presentation/answer_view.dart}; tests/test_answers_api.py.
+
+### D-336 · 2026-12-08 · The app made quick: a phone-sized intro, the chat, Simulation in the footer, plain-prose answers, caches, one Qwen4 per job
+Area: L6, L7, serving (owner: the 4K intro must work without slowing anything; the app fast; several Kaggle accounts at once; Simulation instead of Heritage in the footer; the main chat on Discover; answers a normal person understands) · Status: built, verified on the emulator
+- **Intro video:** a 720p H.264 main-profile encode (378 KB, was 5.9 MB; the 4K master moved to design/media/), opened
+  only while the card is on screen and the app in front, paused otherwise (0% CPU off screen, ~57% of a core playing in
+  a debug build, was a freeze); reduced motion keeps the poster (docs/12); the poster 41 KB (was 638 KB).
+- **Footer:** Discover · Library · Judgments · **Simulation** (Nomosphere as a tab, with the 3D courtroom opened when
+  installed) · Documents; Heritage stays reachable from Discover.
+- **Chat:** "Ask Nizam" on Discover below "Find the instrument…" and above Nomosphere opens `/chat`: each question runs
+  the combined search (shown in seconds) and the grounded answer together; the thread is kept while the app is open,
+  not stored.
+- **Plain prose:** an answer reads like an explanation: the short answer in bold, paragraphs with small numbered source
+  markers, plain headings ("Conditions and exceptions", "What happens next"…), a numbered sources list, each opening its
+  record (INV-1: every marker is a record's citation; only verified claims shown).
+- **Speed:** `/v1/answers` and `/v1/search` remember replies (exact question, date, place, language, level; answers and
+  abstentions only, never failures; in memory, 6 h / 1 h), marked `cached`; one Kaggle Qwen4 for the writer (account 9)
+  and one for the courtroom (account 8) so a hearing never waits behind an answer; `nq_connect.sh` connects both.
+- Recorded in: this entry; apps/mobile/{pubspec.yaml,lib/presentation/{discover,chat,answer_view,search,nomosphere,
+  heritage}.dart,lib/design/components.dart,lib/main.dart,test/{documents_test,heritage_test}.dart}; design/media/;
+  nizam/api/{answers,search}.py; tests/test_answers_api.py; tools/kaggle/{nq_live.sh,nq_connect.sh}.
+
 ### D-335 · 2026-12-08 · The app live end to end on Qwen4: a local relay past an unreachable Cloudflare edge, one connect script, reduced motion and whole citations
 Area: L4 serving, L7 client (D-333, D-334) · Status: running on the emulator (Kaggle session to ~00:10 PKT)
 - **Measured:** from this network one of the two Cloudflare edges a quick-tunnel name resolves to (104.16.230.132) accepts

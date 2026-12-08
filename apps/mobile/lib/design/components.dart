@@ -131,7 +131,7 @@ class LibraryScaffold extends ConsumerWidget {
             height: 72,
             selectedIndex: selected,
             onDestinationSelected:
-                (index) => context.go(['/', '/library', '/judgments', '/heritage', '/documents'][index]),
+                (index) => context.go(['/', '/library', '/judgments', '/simulation', '/documents'][index]),
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),
@@ -148,10 +148,11 @@ class LibraryScaffold extends ConsumerWidget {
                 selectedIcon: Icon(Icons.gavel),
                 label: 'Judgments',
               ),
+              // Nomosphere, the courtroom simulation (D-336: replaces Heritage, which stays on Discover)
               NavigationDestination(
-                // the Minar-e-Pakistan as the tab's mark (D-077), in the navigation's own icon colour
-                icon: LandmarkIcon(Landmark.minar),
-                label: 'Heritage',
+                icon: Icon(Icons.account_balance_outlined),
+                selectedIcon: Icon(Icons.account_balance),
+                label: 'Simulation',
               ),
               // the document factory (D-320): fill a reviewed template, then follow what to do with it
               NavigationDestination(

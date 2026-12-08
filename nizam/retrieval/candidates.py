@@ -107,6 +107,13 @@ def _run_dense(text: str, filters: Filters, enc, connect_fn):
                         "_qvec": qvec}
 
 
+def cpu_models_allowed() -> bool:
+    """D-338 (owner, 8 Dec 2026): the laptop's own encoder and reranker serve only when asked for. NIZAM_CPU_MODELS=off
+    (set by tools/kaggle/nq_connect.sh) forbids them: a GPU failure degrades to lexical_only / unreranked, marked,
+    never to the CPU models. Default on (evaluations and tests that compare profiles)."""
+    return os.environ.get("NIZAM_CPU_MODELS", "on").strip().lower() != "off"
+
+
 def _dense_job(text: str, filters: Filters, enc, connect_fn, fallback=None):
     """the dense generator; `fallback` (a loader of the cpu encoder) runs if the gpu one cannot"""
     try:
@@ -126,12 +133,17 @@ def _with_dense(spec: QuerySpec, filters: Filters, k: int, connect_fn, lexical: 
         if encoder is not None:
             enc, fallback = encoder, None
         elif profile() == "gpu":
-            try:
-                enc, fallback = _load_encoder("gpu"), (lambda: _load_encoder("cpu"))
-            except DenseUnavailable as exc:
-                log.warning("gpu encoder unavailable, using the cpu generation: %s", exc)
-                fell_back, enc, fallback = str(exc), _load_encoder("cpu"), None
+            if not cpu_models_allowed():          # D-338 (owner): no laptop encoder; a GPU failure serves lexical_only
+                enc, fallback = _load_encoder("gpu"), None
+            else:
+                try:
+                    enc, fallback = _load_encoder("gpu"), (lambda: _load_encoder("cpu"))
+                except DenseUnavailable as exc:
+                    log.warning("gpu encoder unavailable, using the cpu generation: %s", exc)
+                    fell_back, enc, fallback = str(exc), _load_encoder("cpu"), None
         else:
+            if not cpu_models_allowed():
+                raise DenseUnavailable("NIZAM_CPU_MODELS=off: the laptop encoder is not used (D-338)")
             enc, fallback = _load_encoder("cpu"), None
         job = _POOL.submit(_dense_job, dense_text(spec, windows), effective_filters(spec, filters), enc, connect_fn, fallback)
         r = lexical_candidates(spec, filters, k, connect_fn, dense_job=job, lexical=lexical, windows=windows)

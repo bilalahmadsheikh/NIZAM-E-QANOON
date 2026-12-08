@@ -7,7 +7,9 @@ export KAGGLE_USERNAME=$(tr -d ' \r\n' < $KAGGLE_CONFIG_DIR/username)
 export KAGGLE_API_TOKEN=$(cat $KAGGLE_CONFIG_DIR/access_token)
 export KAGGLE_CLI=/mnt/e/nizam-data/kaggle-venv/bin/kaggle
 K=$KAGGLE_USERNAME/nq-courtroom-qwen4
-CONN=/mnt/c/Users/bilaa/.nq/kaggle_tunnel_connection.json
+A=${KG_ACCOUNT:-9}
+# one token file per account: two sessions can run at once (D-336: answers on one, the courtroom on another)
+CONN=/mnt/c/Users/bilaa/.nq/kaggle_tunnel_connection$([ "$A" = 9 ] || echo "-acc$A").json
 cd /mnt/e/Nizam_e_Qanoon/ml/courtroom_corpus/kaggle/live_backend
 case "$1" in
   push) python3 launch_live_qwen4.py --kernel $K --connection-file $CONN --timeout-seconds ${NQ_TIMEOUT:-21600} --launch ;;
@@ -17,5 +19,11 @@ case "$1" in
   stages) timeout 60 $KAGGLE_CLI kernels logs -f $K 2>/dev/null | grep -oE "NQ_(STAGE|LIVE_TUNNEL)=[^ \"]*" ;;
   raw) timeout 60 $KAGGLE_CLI kernels logs -f $K 2>&1 | tail -c ${2:-2000} ;;
   delete) $KAGGLE_CLI kernels delete $K -y ;;
+  # the GPU retrieval service (D-338): the 8B encoder + reranker, its own kernel and token file
+  gpupush) python3 /mnt/e/Nizam_e_Qanoon/tools/kaggle/launch_gpu_retrieval.py --kernel $KAGGLE_USERNAME/nq-gpu-retrieval              --connection-file /mnt/c/Users/bilaa/.nq/gpu_retrieval-acc$A.json --timeout-seconds ${NQ_TIMEOUT:-21600} --launch ;;
+  gpustatus) $KAGGLE_CLI kernels status $KAGGLE_USERNAME/nq-gpu-retrieval ;;
+  gpustages) timeout 60 $KAGGLE_CLI kernels logs -f $KAGGLE_USERNAME/nq-gpu-retrieval 2>/dev/null | grep -oE "NQ_(STAGE|GPU_TUNNEL)=[^ \"]*" ;;
+  gpuurl) timeout 60 $KAGGLE_CLI kernels logs -f $KAGGLE_USERNAME/nq-gpu-retrieval 2>/dev/null | grep -oE "NQ_GPU_TUNNEL=https://[a-z0-9.-]+" | tail -1 | cut -d= -f2 ;;
+  gpudelete) $KAGGLE_CLI kernels delete $KAGGLE_USERNAME/nq-gpu-retrieval -y ;;
   *) echo "usage: nq_live.sh push|status|log|raw|url|delete" ;;
 esac

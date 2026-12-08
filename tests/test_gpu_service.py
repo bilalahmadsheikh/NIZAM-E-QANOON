@@ -129,3 +129,23 @@ def test_a_missing_model_is_a_503_and_limits_hold(encoder_bundle):
     assert client.post("/v1/embeddings", json={"input": ["x"] * 300}).status_code == 422
     h = client.get("/health").json()
     assert h["encoder"]["precision"] == "nf4" and h["reranker"] is None
+
+
+def test_behind_a_tunnel_the_service_asks_for_its_bearer_token(monkeypatch):
+    """D-336: with NIZAM_GPU_SERVICE_TOKEN_SHA256 set, every route needs the matching bearer; the clients send it from
+    NIZAM_GPU_TOKEN"""
+    import hashlib
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from nizam.inference import gpu_service as S
+    from nizam.inference import remote, reranker
+    tok = "t" * 40
+    monkeypatch.setenv("NIZAM_GPU_SERVICE_TOKEN_SHA256", hashlib.sha256(tok.encode()).hexdigest())
+    c = TestClient(S.create_app(None, None))
+    assert c.get("/health").status_code == 401
+    assert c.get("/health", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert c.get("/health", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
+    monkeypatch.setenv("NIZAM_GPU_TOKEN", tok)
+    assert remote._auth({})["Authorization"] == f"Bearer {tok}" == reranker._auth({})["Authorization"]
+    monkeypatch.delenv("NIZAM_GPU_TOKEN")
+    assert "Authorization" not in remote._auth({})

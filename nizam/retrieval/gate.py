@@ -281,10 +281,13 @@ def pre_veto(spec: QuerySpec, filters: Filters, today: date | None = None) -> sc
 
 
 def retrieve(question, filters: Filters, k: int = 50, connect_fn=None, encoder=None, reranker=None,
-             today: date | None = None, cal: dict | None = None, assemble: bool = True):
+             today: date | None = None, cal: dict | None = None, assemble: bool = True,
+             territory_check: bool = True):
     """THE port (docs/04 §11.1): GroundingContext | Abstention, nothing else. A passing context is assembled
     (docs/04 §7, nizam.retrieval.assembly) before it is returned; `assemble=False` returns the gate's bare context
-    (evaluation of the gate alone)."""
+    (evaluation of the gate alone). `territory_check=False` (D-337, the app's "all areas" answer): the province veto
+    (step 3) is not applied, so a question asked for no place is answered from every place the bundle holds, each
+    unit carrying its own law and jurisdiction; the calibrated threshold (step 5) is unchanged (INV-2)."""
     from nizam.retrieval.rerank import ranked
     spec = question if isinstance(question, QuerySpec) else parse(question)
     finding = pre_veto(spec, filters, today)
@@ -297,7 +300,7 @@ def retrieve(question, filters: Filters, k: int = 50, connect_fn=None, encoder=N
             g["refer_to"] = "precedent"          # D-170: the search that answers it (/v1/precedent/search)
         return _abstain(finding.code, g, {"query": spec.text}, variant=variant)
     r = ranked(spec, filters, k, connect_fn=connect_fn, encoder=encoder, reranker=reranker)
-    out = gate(r, cal=cal, connect_fn=connect_fn)
+    out = gate(r, cal=cal, connect_fn=connect_fn, territory_check=territory_check)
     if not assemble or not isinstance(out, GroundingContext):
         return out
     from nizam.retrieval.assembly import assemble as _assemble

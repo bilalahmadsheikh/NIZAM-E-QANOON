@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart';
 import '../design/components.dart';
 import '../state/library_state.dart';
+import 'answer_view.dart';
 
 /// Search from the header (D-334). One question, three answers shown apart:
 ///  * Laws: the combined search (BM25, the dense space and the citation path, fused and reranked by L3), most
@@ -127,7 +128,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           if (_searching) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
           if (_asked.isNotEmpty && !_searching) ...[
             const SizedBox(height: 20),
-            _AskCard(answering: _answering, answer: _answer, error: _answerError, onAsk: _ask),
+            _AskCard(answering: _answering, answer: _answer, error: _answerError, onAsk: _ask, onPickTerritory: (t) {
+              ref.read(territoryProvider.notifier).state = t;
+              _ask();
+            }),
             const SizedBox(height: 28),
             _heading(context, 'Laws', _laws == null ? null : '${_laws!.results.length} most relevant'),
             if (_lawError != null) Notice(_lawError!, icon: Icons.cloud_off_outlined),
@@ -206,7 +210,8 @@ class _AskCard extends StatelessWidget {
   final Map<String, dynamic>? answer;
   final String? error;
   final VoidCallback onAsk;
-  const _AskCard({required this.answering, required this.answer, required this.error, required this.onAsk});
+  final void Function(String territory) onPickTerritory;
+  const _AskCard({required this.answering, required this.answer, required this.error, required this.onAsk, required this.onPickTerritory});
 
   @override
   Widget build(BuildContext context) {
@@ -230,64 +235,8 @@ class _AskCard extends StatelessWidget {
           Expanded(child: Text('Finding the law, then writing and checking the answer. This can take a minute or two.')),
         ]),
         if (error != null) ...[Notice(error!, icon: Icons.cloud_off_outlined), TextButton(onPressed: onAsk, child: const Text('Try again'))],
-        if (a != null) ..._outcome(context, a),
+        if (a != null) AnswerBody(a, onPickTerritory: onPickTerritory),
       ]),
     );
-  }
-
-  List<Widget> _outcome(BuildContext context, Map<String, dynamic> a) {
-    switch (a['outcome']) {
-      case 'answer':
-        final citations = (a['citations'] as Map).cast<String, dynamic>();
-        return [
-          for (final b in (a['blocks'] as List))
-            for (final c in ((b as Map)['claims'] as List))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${(c as Map)['text']}',
-                      style: TextStyle(fontSize: 15, height: 1.5, fontWeight: b['kind'] == 'short_answer' ? FontWeight.w700 : FontWeight.w400)),
-                  // a citation is never cut: the chip wraps, so the section number always shows (INV-1, docs/13)
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final h in (c['citations'] as List))
-                      if (citations[h] != null)
-                        OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: () {
-                            final cit = citations[h] as Map;
-                            if (cit['kind'] == 'provision' && cit['key'] != null) context.push('/provision/${cit['key']}');
-                            if (cit['kind'] == 'judgment_paragraph' && cit['judgment_id'] != null) context.push('/judgment/${cit['judgment_id']}');
-                          },
-                          child: Text('${(citations[h] as Map)['label']}', softWrap: true, style: const TextStyle(fontSize: 12)),
-                        ),
-                  ]),
-                ]),
-              ),
-          if ((a['missing_facts'] as List).isNotEmpty) ...[
-            const SizedBox(height: 6),
-            const Text('What the answer depends on:', style: TextStyle(fontWeight: FontWeight.w700)),
-            for (final f in (a['missing_facts'] as List)) Text('• ${(f as Map)['question']}'),
-          ],
-          const SizedBox(height: 10),
-          Text('Legal information, not legal advice. Check the sources; for your own matter, consult an advocate.',
-              style: Theme.of(context).textTheme.bodySmall),
-        ];
-      case 'abstained':
-        return [
-          Notice('${a['reason']}', icon: Icons.help_outline),
-          for (final s in (a['suggestions'] as List)) Text('• $s'),
-          if ((a['nearest'] as List).isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Text('Nearest provisions (not an answer):', style: TextStyle(fontWeight: FontWeight.w700)),
-            for (final n in (a['nearest'] as List))
-              TextButton(onPressed: () => context.push('/provision/${(n as Map)['unit_id']}'), child: Text('${n['citation']}')),
-          ],
-        ];
-      default:
-        return [Notice('${a['note'] ?? 'No answer could be shown.'}', icon: Icons.info_outline)];
-    }
   }
 }

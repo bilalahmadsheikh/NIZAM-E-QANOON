@@ -18,24 +18,70 @@ class _NomosphereMotion extends StatefulWidget {
   State<_NomosphereMotion> createState() => _NomosphereMotionState();
 }
 
-class _NomosphereMotionState extends State<_NomosphereMotion> {
+class _NomosphereMotionState extends State<_NomosphereMotion> with WidgetsBindingObserver {
+  // D-336: a phone-sized encode (720p H.264, ~0.6 MB) instead of the 4K master, which froze an emulator decoding
+  // it in software. It is decoded only while the card is on screen and the app is in front; one controller is kept
+  // for the life of the page, so scrolling back resumes it without opening the file again.
+  static const _asset = 'assets/video/nomosphere_courtroom_720p.mp4';
   VideoPlayerController? _video;
-  bool _ready = false;
+  ScrollPosition? _scroll;
+  bool _ready = false, _onScreen = false, _foreground = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // reduced motion (docs/12: motion collapses to a still) keeps the poster and never decodes the 4K video
-    if (_video != null || MediaQuery.disableAnimationsOf(context)) return;
-    final video = _video = VideoPlayerController.asset(
-      'assets/video/nomosphere_courtroom_4k.mp4',
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
+    _scroll?.removeListener(_track);
+    _scroll = Scrollable.maybeOf(context)?.position;
+    _scroll?.addListener(_track);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _track());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _apply();
+  }
+
+  void _track() {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final seen = top < MediaQuery.sizeOf(context).height && top + box.size.height > 0;
+    if (seen != _onScreen) {
+      _onScreen = seen;
+      _apply();
+    }
+  }
+
+  void _apply() {
+    // reduced motion (docs/12): the poster only, and the video is never opened
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+    final want = _onScreen && _foreground;
+    final video = _video;
+    if (video == null) {
+      if (want) _open();
+      return;
+    }
+    if (!_ready) return;
+    want ? video.play() : video.pause();
+  }
+
+  void _open() {
+    final video = _video = VideoPlayerController.asset(_asset,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
     video.initialize().then((_) async {
       await video.setVolume(0);
       await video.setLooping(true);
-      await video.play();
-      if (mounted) setState(() => _ready = true);
+      if (!mounted) return;
+      setState(() => _ready = true);
+      _apply();
     }).catchError((Object e) {
       // keep the poster; say why in the console
       // ignore: avoid_print
@@ -45,6 +91,8 @@ class _NomosphereMotionState extends State<_NomosphereMotion> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scroll?.removeListener(_track);
     _video?.dispose();
     super.dispose();
   }
@@ -100,6 +148,9 @@ class DiscoverScreen extends StatelessWidget {
             'Find the instrument. Follow its structure. Read the source.',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
+          const SizedBox(height: 24),
+          // the main chat (D-336): ask in your own words; answered from the law found for it, with sources
+          const _AskCard(),
           const SizedBox(height: 28),
           // Nomosphere intro: a moving view of the courtroom with the option to open the
           // simulation on top of it. It sits on the plain page, not in the green card.
@@ -111,7 +162,7 @@ class DiscoverScreen extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // a 4K loop: the camera drifts slowly across the courtroom
+                    // a 720p loop (4K master kept in design/): the camera drifts slowly across the courtroom
                     const _NomosphereMotion(),
                     const DecoratedBox(
                       decoration: BoxDecoration(
@@ -513,3 +564,65 @@ class _Tile extends StatelessWidget {
   }
 }
 
+
+
+/// The chat's door on Discover (D-336): type a question here, or open the conversation.
+class _AskCard extends StatefulWidget {
+  const _AskCard();
+  @override
+  State<_AskCard> createState() => _AskCardState();
+}
+
+class _AskCardState extends State<_AskCard> {
+  final _q = TextEditingController();
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  void _go() {
+    final q = _q.text.trim();
+    context.push(q.isEmpty ? '/chat' : '/chat?q=${Uri.encodeQueryComponent(q)}');
+    _q.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.colorScheme.outline),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.forum_outlined, color: theme.colorScheme.secondary),
+          const SizedBox(width: 10),
+          Text('ASK NIZAM',
+              style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 8),
+        Text('Ask a legal question in your own words.', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text('The answer is written from the law found for it, every sentence with its source.',
+            style: theme.textTheme.bodySmall),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _q,
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _go(),
+          decoration: InputDecoration(
+            hintText: 'e.g. Can my landlord evict me without notice?',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            suffixIcon: IconButton(tooltip: 'Ask', onPressed: _go, icon: const Icon(Icons.send)),
+          ),
+        ),
+      ]),
+    );
+  }
+}

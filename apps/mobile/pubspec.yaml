@@ -75,7 +75,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/nomosphere_courtroom_poster.jpg
-    - assets/video/nomosphere_courtroom_4k.mp4
+    - assets/video/nomosphere_courtroom_720p.mp4  # D-336: phone-sized encode; the 4K master is in design/media/
   fonts:
     - family: Spectral
       fonts:

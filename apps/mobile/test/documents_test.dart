@@ -260,7 +260,7 @@ void main() {
       expect(bar.destinations.length, 5);
       expect(bar.selectedIndex, 4);
       final labels = [for (final d in bar.destinations.cast<NavigationDestination>()) d.label];
-      expect(labels, ['Discover', 'Library', 'Judgments', 'Heritage', 'Documents']);
+      expect(labels, ['Discover', 'Library', 'Judgments', 'Simulation', 'Documents']);   // D-336
     });
 
     testWidgets('the home page offers the way in, and the tab opens it', (tester) async {

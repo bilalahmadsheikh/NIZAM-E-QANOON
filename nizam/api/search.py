@@ -174,10 +174,22 @@ def describe(session, units: list[tuple[str, str]]) -> dict:
 def register(app, resolved, ranked_fn=None) -> None:
     """`ranked_fn` is injected by tests; serving uses L3's ranked()"""
 
+    from nizam.api.answers import ResponseCache
+    cache = ResponseCache(size=512, ttl_s=3600)            # D-336: a repeated search returns at once
+
     @app.post('/v1/search', response_model=SearchPage)
     def search(body: SearchIn):
-        from nizam.retrieval.rerank import ranked
         day = resolved(body.as_of)
+        key = ResponseCache.key(body.q, day, body.territory, body.limit)
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+        out = _search(body, day)
+        cache.put(key, out)
+        return out
+
+    def _search(body: SearchIn, day):
+        from nizam.retrieval.rerank import ranked
         f = filters_for(day, body.territory)
         spec = parse(body.q.strip())
         finding = G.pre_veto(spec, f)

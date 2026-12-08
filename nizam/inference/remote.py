@@ -27,6 +27,12 @@ from pathlib import Path
 
 from nizam.inference.encoder import EncoderInfo, to_bits
 
+
+def _auth(headers: dict) -> dict:
+    """D-336: the GPU host's bearer token, when one is set (NIZAM_GPU_TOKEN); never logged"""
+    tok = os.environ.get("NIZAM_GPU_TOKEN", "").strip()
+    return {**headers, "Authorization": f"Bearer {tok}"} if tok else headers
+
 _LOCK = threading.Lock()
 _ENC = None
 REFERENCE_COSINE = 0.99
@@ -50,7 +56,7 @@ class RemoteEncoder:
         self.url = (url or os.environ.get("NIZAM_GPU_ENCODER_URL") or "").rstrip("/")
         if not self.url:
             raise OSError("NIZAM_GPU_ENCODER_URL is not set: no GPU encoder on this host")
-        self.timeout = timeout
+        self.timeout = float(os.environ.get("NIZAM_GPU_ENCODER_TIMEOUT", timeout))   # D-338: a tunnelled host
         self._post = post or self._http_post
         ref = np.load(d / "reference_q.npy")
         qs = json.loads((d / "reference_questions.json").read_text(encoding="utf-8"))
@@ -65,7 +71,7 @@ class RemoteEncoder:
 
     def _http_post(self, payload: dict) -> dict:
         req = urllib.request.Request(self.url + "/v1/embeddings", data=json.dumps(payload).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"}, method="POST")
+                                     headers=_auth({"Content-Type": "application/json"}), method="POST")
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:      # URLError and timeouts are OSError
             return json.loads(resp.read().decode("utf-8"))
 
