@@ -16,6 +16,7 @@ import 'presentation/judgment.dart';
 import 'presentation/library.dart';
 import 'presentation/nomosphere.dart';
 import 'presentation/search.dart';
+import 'presentation/sign_in.dart';
 import 'presentation/chat.dart';
 import 'presentation/precedent.dart';
 import 'presentation/reader.dart';
@@ -65,6 +66,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Nomosphere, the courtroom practice service (D-323)
       GoRoute(path: '/search', pageBuilder: (context, state) => _stitched(state, SearchScreen(initial: state.uri.queryParameters['q'] ?? ''))),
+      // accounts, proposed (D-343): drawn, wired to nothing until the sign-in method is chosen
+      GoRoute(path: '/sign-in', pageBuilder: (context, state) => _stitched(state, const SignInScreen())),
       GoRoute(path: '/chat', pageBuilder: (context, state) => _stitched(state, ChatScreen(initial: state.uri.queryParameters['q'] ?? ''))),
       GoRoute(path: '/simulation', pageBuilder: (context, state) => _stitched(state, const NomosphereScreen(asTab: true))),
       GoRoute(path: '/nomosphere', pageBuilder: (context, state) => _stitched(state, const NomosphereScreen())),

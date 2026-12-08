@@ -99,6 +99,13 @@ class LibraryScaffold extends ConsumerWidget {
             onPressed: () => context.push('/search'),
             icon: const Icon(Icons.search),
           ),
+        // accounts, proposed (D-343)
+        if (title != 'Account')
+          IconButton(
+            tooltip: 'Account (proposed)',
+            onPressed: () => context.push('/sign-in'),
+            icon: const Icon(Icons.account_circle_outlined),
+          ),
         IconButton(
           tooltip: 'Switch light or dark theme',
           onPressed:

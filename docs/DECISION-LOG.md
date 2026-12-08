@@ -1172,6 +1172,24 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-343 · 2026-12-09 · A proposed sign-in screen in the app, wired to nothing; SRS wireframes are screenshots of the built app
+Area: L7 client behaviour and the SRS (follows D-342) · Status: built (screen only); accounts not built
+- **Why:** the owner asked for the SRS wireframes to be real screenshots of the built app, and for the one missing
+  screen, sign-in, to be built as a proposal in the app's own style. Accounts are in scope but planned (D-342), and the
+  sign-in method is still open (an SRS Appendix C TBD).
+- **The screen:** `apps/mobile/lib/presentation/sign_in.dart`, route `/sign-in`, opened from an account button in the
+  header of every tabbed screen. It is marked PROPOSED and offers Sign in and Create account (name, email or phone,
+  password; "Continue with Google"). There is no one-time code (out of scope, D-342). Every button shows a note that
+  accounts are not built. Nothing typed is stored, sent or logged. When the method is chosen, this screen is changed to
+  match it, and a new entry records that.
+- **Fix found while capturing:** the Documents tab suggested "rent agreement", but no template matches it (44 templates,
+  none on rent). The chip is now "heirship" (Heirship Affidavit).
+- **Wireframes:** `docs/srs/wireframes/*.png`, captured on the Pixel 8a emulator from the debug APK. Screens that need
+  the GPU host (Ask Nizam answers, the full search, the Nomosphere hearing) are captured only while the Kaggle sessions
+  run. The PDF preview needs LibreOffice on the server.
+- Where: apps/mobile/lib/presentation/sign_in.dart, lib/main.dart, lib/design/components.dart,
+  lib/presentation/documents.dart, docs/srs/wireframes/.
+
 ### D-342 · 2026-12-09 · Owner: the SRS is rewritten on the official IEEE template from the database, code and docs; its scope; diagrams in PlantUML
 Area: process rule and product scope (the SRS; supersedes the scope of SRS v2.0/v1.1 of 7 Dec) · Status: decided; toolchain built
 - **Why:** SRS v1.1 (7 Dec, `Nizam_e_Qanoon_SRS_v2.0.docx`) describes the September plan. It names a writer that is

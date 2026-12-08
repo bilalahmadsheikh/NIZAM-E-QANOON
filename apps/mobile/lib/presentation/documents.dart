@@ -38,7 +38,7 @@ class DocumentsScreen extends ConsumerStatefulWidget {
   ConsumerState<DocumentsScreen> createState() => _DocumentsScreenState();
 }
 
-const _tries = ['affidavit', 'rent agreement', 'legal notice', 'loan', 'CNIC', 'partnership'];
+const _tries = ['affidavit', 'heirship', 'legal notice', 'loan', 'CNIC', 'partnership'];
 
 class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   late final TextEditingController search = TextEditingController(text: widget.initialQuery);
