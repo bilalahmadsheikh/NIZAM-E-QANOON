@@ -788,8 +788,8 @@ corpus had to pass the audit (59 criteria) and a change to retrieval had to be m
 ran on Kaggle (six accounts, two sessions each) and the fine-tune on Colab.
 
 **Tools.** The first distribution of tasks among the four members was planned in Notion. From then on GitHub was the
-project management tool: a GitHub Projects board ([Nizam-e-Qanoon: work breakdown](https://github.com/users/bilalahmadsheikh/projects/1), private to
-the team, linked to the repository) holds every work package below with its owner, dates and status;
+project management tool: a GitHub Projects board ([Nizam-e-Qanoon: work breakdown](https://github.com/users/bilalahmadsheikh/projects/1), public
+and linked to the repository) holds every work package below with its owner, dates and status;
 the repository holds the code, the documents and this SRS; each
 member's work is a branch, merged into main when it passes its tests; every commit is dated and names its author and
 the decision it carries out, so the table below is read from the commit history. The decision log (docs/DECISION-LOG.md)
@@ -823,3 +823,7 @@ parallel from September. Model research and fine-tuning data were shared.
 | 18 | Judgment summaries and the precedent gates | Bilal | 6 to 8 Dec | Verified stored summaries | D-288 to D-302 |
 | 19 | Integration and live serving: answers API, cache, area filter, Kaggle relay | All | 7 to 8 Dec | App answering live on Qwen4 | D-333 to D-337 |
 | 20 | This SRS | All | 9 Dec | Version 2.0 | D-342, D-343 |
+
+The same work packages on the GitHub Projects board, each with its owner, status and dates:
+
+![The GitHub Projects board: every work package with its owner, status and dates](docs/srs/figures/12-project-board.png)
