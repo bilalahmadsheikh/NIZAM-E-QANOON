@@ -115,7 +115,7 @@ services (L5) hold the document factory and the courtroom; the API (L6) serves t
 - **Judgments:** read judgments of twelve courts, the laws each one cites, and the decisions that cite a law.
 - **Document factory:** fill a reviewed legal document template, download it, and follow a checklist of where and how
   to submit it.
-- **Nomosphere:** practise arguing a fictional appeal before an AI judge and opposing counsel.
+- **Nomosphere:** practise arguing fictional cases before an AI judge and opposing counsel, in a 3D courtroom.
 - **Accounts (planned):** sign in to keep saved laws, questions and documents.
 - **Offline pack (planned):** read and search laws without a network connection.
 - **Corpus pipeline:** collect, extract, segment, check and release laws and judgments.
@@ -158,7 +158,7 @@ detail answers and pages show. It changes density only, never the law shown.
 - **GPU models:** answers and full search need the GPU host. The laptop's CPU models are not used for serving (owner
   rule, D-338); without the GPU host, search falls back to words only and says so.
 - **Sources:** only official government and court texts are stored. Reporter headnotes are not copied. Supreme Court
-  text is never used to train a model, because the court's website forbids it.
+  judgment text from the court's website is never used to train a model, because the website opts out of AI training.
 
 ## User Documentation
 
@@ -211,7 +211,8 @@ Models tested and not chosen:
 
 Fine-tuning: the writer's LoRA fine-tune on 3,153 checked examples built from the corpus (D-319) is paused at step
 110 of 198 and resumes on a new Colab account. A tuned writer replaces the base model only if it does better on
-unseen laws.
+unseen laws. For Nomosphere, a separate fine-tuning set was built from transcripts of the full audio of public Supreme
+Court hearings, so that the bench and counsel speak as real hearings do.
 
 # External Interface Requirements
 
@@ -433,14 +434,17 @@ REQ FR-DOC-8: The system shall typeset Urdu and mixed-direction documents. (Plan
 
 ### Description and Priority
 
-The user argues the fictional appeal Ahmed Khan v. The State as counsel for the appellant. An AI judge and opposing
-counsel respond, citing only the curated case packet and the law corpus. Priority: Low. Status: Built.
+The user argues a fictional case as counsel in a 3D courtroom. The built-in case is the appeal Ahmed Khan v. The
+State; further practice cases (criminal, family, labour and commercial) can be chosen, and new ones made in the case
+builder. An AI judge and opposing counsel respond, citing only the case packet and the law corpus. Priority: Low.
+Status: Built.
 
 ### Stimulus/Response Sequences
 
-- The user opens Simulation. The system checks that the courtroom model is ready.
-- The user writes a submission and addresses the court. The judge and opposing counsel reply; any law cited is quoted
-  from the corpus.
+- The user opens Simulation, chooses a case and begins the hearing. The system checks that the courtroom model is
+  ready.
+- The user types or speaks a submission. The judge and opposing counsel reply; any law cited is quoted from the corpus.
+  The case file, case diary and hearing transcript are open throughout.
 - When arguments close, the user asks for the judgment, which is labelled as practice, not a prediction.
 
 ### Functional Requirements
@@ -450,6 +454,8 @@ REQ FR-SIM-2: Law cited in a hearing shall be quoted from the corpus, not from m
 REQ FR-SIM-3: The verdict shall be presented as practice feedback, never as a prediction of a real case. (Built)
 REQ FR-SIM-4: When the model is not ready, the system shall say so and offer to check again. (Built)
 REQ FR-SIM-5: The user may open the optional 3D courtroom app if it is installed. (Built)
+REQ FR-SIM-6: The user shall be able to choose a practice case or build a new one; every case is fictional and labelled so. (Built)
+REQ FR-SIM-7: The user shall be able to speak a submission, and to read the case file, the case diary and the transcript of the hearing so far. (Built)
 
 ## Accounts
 
@@ -762,21 +768,21 @@ Mohammad Khan's scrapers and collected sources entered the repository through th
 
 #A Appendix F: Requirement-to-Design Mapping
 
-Each group of requirements is traced to the layer and component that meets it, the code that implements it, the API
-route that serves it and the figures that show its design.
+Each row starts from a feature a user sees and its requirements, then names the part of the design that delivers it,
+where that part is built, and the diagrams in this document that show it.
 
-| Requirements | Layer and component | Code | API | Design shown in |
-|---|---|---|---|---|
-| FR-LIB-1 to 8; NFR-SAF-3, 7 | L2 storage: operative_provision (as at a date and area); L6 law library; L7 Library | nizam/storage/library_read.py, nizam/api/library.py | /v1/law/* | Architecture; class; ERD laws; sequence: search and read; state: a law |
-| FR-SRCH-1 to 5 | L3 retrieval: citation fast path, BM25, 8B vectors, fusion, reranker | nizam/retrieval/query.py, candidates.py, rerank.py | /v1/search, /v1/citations/resolve | Component; AI models; sequence: search and read |
-| FR-ASK-1 to 13; NFR-SAF-1, 2, 4, 6 | L3 gate and assembly; L4 sealed packet, writer, claim checks, renderer | nizam/retrieval/gate.py, assembly.py; nizam/generation/ | /v1/answers | Activity: how an answer is given; state: an answer; AI models |
-| FR-JDG-1 to 9 | L2 judgments and links; L3 precedent search; L5 precedent context, gates, summaries | nizam/retrieval/precedent.py, nizam/domain/precedent/ | /v1/precedent/* | ERD judgments; class; component |
-| FR-DOC-1 to 8 | L5 document factory: catalogue, validation, rendering, submission guide | nizam/domain/documents/, nizam/api/documents.py | /v1/documents/* | Sequence: prepare a document; component |
-| FR-SIM-1 to 5 | Nomosphere service (case packet, bench, verdict) and Unity courtroom | simulation/service/, unity/ | Nomosphere /ready, /turns, /verdict | Sequence: a Nomosphere hearing; deployment |
-| FR-ACC-1 to 6 | L6 identity (planned; reading needs no account, FR-ACC-6 built); L7 sign-in screen | Sign-in not built (TBD-1) | Planned | Use case; sign-in wireframe |
-| FR-OFF-1 to 4 | Signed SQLite pack (planned) | Not built (TBD-3) | Planned | Deployment |
-| FR-ADM-1 to 7 | L1 corpus pipeline: acquire, extract, OCR, segment, audit, release | nizam/corpus/, tools/, ./nz audit | None (administrator tools) | Activity: the corpus pipeline; state: a law; ERD laws |
-| NFR-PERF, NFR-SEC, quality | GPU host, answer and search cache, INV-3 answer record, layer rule | nizam/inference/, nizam/storage/generation_record.py | All | Deployment; ERD answer records; architecture |
+| Feature and requirements | How the design meets them | Where it is built | Diagrams |
+|---|---|---|---|
+| Law Library (FR-LIB-1 to 8; NFR-SAF-3, 7) | Every law is read through one database view, operative_provision, which returns only the text in force on the chosen date and in the chosen area; the Library screens show it under the scope band | Code: nizam/storage/library_read.py, nizam/api/library.py. API: /v1/law/* | Architecture; class; ERD: laws; sequence: search and read; state: a law |
+| Combined Search (FR-SRCH-1 to 5) | A citation goes straight to its provision; other text is searched by words and by meaning, merged, and reranked by the 8B reranker on the GPU host; without the GPU host, words only, and the screen says so | Code: nizam/retrieval/ (query, candidates, rerank). API: /v1/search, /v1/citations/resolve | Component; AI models; sequence: search and read |
+| Ask Nizam (FR-ASK-1 to 13; NFR-SAF-1, 2, 4, 6) | The gate decides whether the law found is enough; if it is, the writer gets one sealed packet and returns identifiers only, every claim is checked, and citations are filled in from the database; every answer is stored for replay | Code: nizam/retrieval/gate.py and assembly.py, nizam/generation/. API: /v1/answers | Activity: how an answer is given; state: an answer; AI models; ERD: answer records |
+| Judgments and Precedent (FR-JDG-1 to 9) | Judgments, paragraphs and statute links are stored and linked at the decision date; precedent search ranks binding courts higher; summaries are stored only after they pass every check | Code: nizam/retrieval/precedent.py, nizam/domain/precedent/. API: /v1/precedent/* | ERD: judgments; class; component |
+| Document Factory (FR-DOC-1 to 8) | Reviewed templates are filled with the user's values by fixed rules, with no AI writing; each field is validated; the checklist and submission guide come from recorded sources | Code: nizam/domain/documents/, nizam/api/documents.py. API: /v1/documents/* | Sequence: prepare a document; component |
+| Nomosphere (FR-SIM-1 to 7) | A courtroom service runs the hearing from each case packet and quotes law from the corpus; the Unity app is the 3D courtroom on the phone | Code: simulation/service/, unity/. API: Nomosphere /ready, /turns, /verdict | Sequence: a Nomosphere hearing; deployment |
+| Accounts (FR-ACC-1 to 6) | Planned: sign-in and saved items; built now: every reading function works without an account | Sign-in screen designed; method not chosen (TBD-1) | Use case; sign-in screen (section 3.1) |
+| Offline Pack (FR-OFF-1 to 4) | Planned: a signed SQLite copy of the laws on the phone | Not built yet (TBD-3) | Deployment |
+| Corpus Pipeline (FR-ADM-1 to 7) | Scrapers record every source; text is extracted or read by OCR, segmented into provisions, audited against 59 criteria, and only then released | Code: nizam/corpus/, tools/, the ./nz audit command | Activity: the corpus pipeline; state: a law; ERD: laws |
+| Performance, security and quality (section 5) | The GPU host runs the models; answers and searches are cached; secrets stay in files; each layer calls only the layer below | Code: nizam/inference/, nizam/storage/generation_record.py | Deployment; architecture; ERD: answer records |
 
 #A Appendix G: Project Management and Work Breakdown
 
@@ -826,4 +832,4 @@ parallel from September. Model research and fine-tuning data were shared.
 
 The same work packages on the GitHub Projects board, each with its owner, status and dates:
 
-![The GitHub Projects board: every work package with its owner, status and dates](docs/srs/figures/12-project-board.png)
+![The GitHub Projects board: every work package with its owner, status and dates](docs/srs/screens/30-project-board.png)
