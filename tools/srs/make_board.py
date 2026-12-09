@@ -6,7 +6,7 @@ private and linked to the repository. It needs the GitHub CLI logged in with the
     gh auth login --scopes project
     python tools/srs/make_board.py            # or --dry-run to print the cards without touching GitHub
 
-Running it twice makes a second board; delete the first by hand on GitHub if that happens.
+To finish a board an earlier run started, pass --project <number>: fields and cards it already has are kept.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs" / "srs" / "SRS.md"
-OWNER = "@me"
+OWNER = "bilalahmadsheikh"
 REPO = "bilalahmadsheikh/NIZAM-E-QANOON"
 TITLE = "Nizam-e-Qanoon: work breakdown"
 YEAR = 2026
@@ -82,18 +82,29 @@ def main() -> None:
         for c in cards:
             print(f"{c['n']:>2}  {c['lead']:<9} {c['start']} .. {c['end']}  {c['task']}")
         return
-    proj = gh("project", "create", "--owner", OWNER, "--title", TITLE, "--format", "json")
-    num, pid = str(proj["number"]), proj["id"]
-    gh("project", "link", num, "--owner", OWNER, "--repo", REPO)
-    gh("project", "field-create", num, "--owner", OWNER, "--name", "Owner", "--data-type", "SINGLE_SELECT",
-       "--single-select-options", ",".join(MEMBERS))
-    for name in ("Start", "End"):
-        gh("project", "field-create", num, "--owner", OWNER, "--name", name, "--data-type", "DATE")
-    for name in ("Support", "Output", "Decisions"):
-        gh("project", "field-create", num, "--owner", OWNER, "--name", name, "--data-type", "TEXT")
+    if "--project" in sys.argv:                 # carry on with a board an earlier run created
+        num = sys.argv[sys.argv.index("--project") + 1]
+        pid = gh("project", "view", num, "--owner", OWNER, "--format", "json")["id"]
+    else:
+        proj = gh("project", "create", "--owner", OWNER, "--title", TITLE, "--format", "json")
+        num, pid = str(proj["number"]), proj["id"]
+    linked = gh("api", f"repos/{REPO}", "--jq", ".full_name")
+    gh("project", "link", num, "--owner", OWNER, "--repo", linked)
+    have = {f["name"] for f in gh("project", "field-list", num, "--owner", OWNER, "--format", "json")["fields"]}
+    if "Owner" not in have:
+        gh("project", "field-create", num, "--owner", OWNER, "--name", "Owner", "--data-type", "SINGLE_SELECT",
+           "--single-select-options", ",".join(MEMBERS))
+    for name, kind in (("Start", "DATE"), ("End", "DATE"), ("Support", "TEXT"), ("Output", "TEXT"),
+                       ("Decisions", "TEXT")):
+        if name not in have:
+            gh("project", "field-create", num, "--owner", OWNER, "--name", name, "--data-type", kind)
     fields = {f["name"]: f for f in gh("project", "field-list", num, "--owner", OWNER, "--format", "json")["fields"]}
+    existing = {i["title"] for i in gh("project", "item-list", num, "--owner", OWNER, "--limit", "200",
+                                      "--format", "json")["items"]}
     option = lambda field, name: next(o["id"] for o in fields[field]["options"] if o["name"] == name)
     for c in cards:
+        if f"{c['n']}. {c['task']}" in existing:
+            continue
         body = f"Owner: {c['owner']}\nDates: {c['when']} {YEAR}\nOutput: {c['output']}\nDecisions: {c['decisions']}"
         item = gh("project", "item-create", num, "--owner", OWNER, "--title", f"{c['n']}. {c['task']}",
                   "--body", body, "--format", "json")

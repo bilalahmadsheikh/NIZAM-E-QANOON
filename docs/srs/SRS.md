@@ -788,7 +788,8 @@ corpus had to pass the audit (59 criteria) and a change to retrieval had to be m
 ran on Kaggle (six accounts, two sessions each) and the fine-tune on Colab.
 
 **Tools.** The first distribution of tasks among the four members was planned in Notion. From then on GitHub was the
-project management tool: a GitHub Projects board holds every work package below with its owner, dates and status;
+project management tool: a GitHub Projects board ([Nizam-e-Qanoon: work breakdown](https://github.com/users/bilalahmadsheikh/projects/1), private to
+the team, linked to the repository) holds every work package below with its owner, dates and status;
 the repository holds the code, the documents and this SRS; each
 member's work is a branch, merged into main when it passes its tests; every commit is dated and names its author and
 the decision it carries out, so the table below is read from the commit history. The decision log (docs/DECISION-LOG.md)
