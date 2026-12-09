@@ -41,13 +41,13 @@ COVER = [
     ("Prepared by", 12, True, 6),
     None,
     ("", 12, False, 6),
-    ("Supervisor: Dr. Muhammad Hanif", 12, False, 6),
-    ("Co-Supervisor: Mr Ahsan Shah", 12, False, 30),
+    ("Advisor: Dr. Muhammad Hanif", 12, False, 6),
+    ("Co-Advisor: Mr Ahsan Shah", 12, False, 30),
     ("Bachelor of Science in Artificial Intelligence (2023–2027)", 12, False, 6),
     ("Faculty of Computer Science and Engineering (FCSE)", 12, False, 6),
     ("9 December 2026", 12, False, 6),
 ]
-SIGNATURES = [("Dr. Muhammad Hanif", "Supervisor"), ("Mr Ahsan Shah", "Co-Supervisor")]
+SIGNATURES = [("Dr. Muhammad Hanif", "Advisor"), ("Mr Ahsan Shah", "Co-Advisor")]
 SIGNATURE_GAP = 140   # points above the signature lines, so they sit at the foot of the cover
 TEAM = [
     ("Bilal Ahmad Sheikh", "2023162"),
@@ -259,7 +259,7 @@ def new_section(doc, landscape: bool) -> None:
 def add_diagram(doc, path: Path, caption: str) -> None:
     w, h = png_size(path)
     width = fit(w, h, PORTRAIT_BOX)
-    landscape = fit(w, h, LANDSCAPE_BOX) >= 1.15 * width
+    landscape = False          # every page portrait, the same size (owner, 9 Dec): no landscape pages
     if "/screens/" in path.as_posix():       # a landscape app screenshot: the full text width, on a portrait page
         width, landscape = min(6.5, PORTRAIT_BOX[1] * w / h), False
     if landscape:
@@ -326,7 +326,7 @@ def fill_cover(doc) -> None:
             anchor._p.addprevious(t._tbl)
             continue
         cover_line(anchor.insert_paragraph_before(style="Normal"), *item)
-    # signature lines at the foot of the cover: supervisor on the left, co-supervisor on the right
+    # signature lines at the foot of the cover: advisor on the left, co-advisor on the right
     t = doc.add_table(rows=1, cols=2)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
