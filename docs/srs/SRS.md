@@ -554,7 +554,7 @@ The harm to avoid is a person acting on wrong law. These requirements prevent it
   threshold, skip a check or answer by another route. Search without the GPU host is labelled as word search only.
 - **NFR-SAF-7:** A law whose text is not known before a date shall never be served for that earlier date (FR-LIB-4).
 
-Known gap: strict abstention precision is .61 against a target of .90; the gate refuses some answerable questions. The
+Known gap: strict abstention precision is .74 on test (D-180) against a target of .90; the gate refuses some answerable questions. The
 remedy is more annotated test data, never a lower threshold.
 
 ## Security Requirements
