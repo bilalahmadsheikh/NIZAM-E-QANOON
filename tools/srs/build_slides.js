@@ -3,6 +3,8 @@
 // Figures are those of SRS v2.0 and the decision log. Speaker notes on every slide carry the script and timing.
 //   npm install pptxgenjs react-icons react react-dom sharp     (in any folder; run with NODE_PATH pointing at it)
 //   APPLY_THEME=<pptx skill>/scripts/apply_theme.js node tools/srs/build_slides.js docs/srs/Nizam-e-Qanoon-Presentation-II.pptx
+//   python tools/srs/animate_slides.py docs/srs/Nizam-e-Qanoon-Presentation-II.pptx     (adds the entrance animations)
+// The talk is one story in seven chapters (CHAPTERS below); diagrams are drawn natively in the deck's shapes.
 const pptxgen = require("pptxgenjs");
 const path = require("path");
 const React = require("react");
@@ -68,32 +70,63 @@ async function icon(name, hex) {
   }
   return iconCache[key];
 }
+// The talk is one story in seven chapters; each slide belongs to one, and the tracker at the top shows where we are.
+const CHAPTERS = [
+  ["NEED", "What users need"], ["SPECIFY", "What we specified"], ["DESIGN", "How we designed it"], ["AI", "The AI models"],
+  ["SCREENS", "What it looks like"], ["PROVE", "Proof it fits together"], ["TEAM", "How we worked"],
+];
+const SECTION = { OPEN: "Introduction", CLOSE: "Closing" };
+CHAPTERS.forEach(([k, t], i) => (SECTION[k] = `${i + 1}. ${t}`));
+let CHAP = null, lastSection = null;
+function newSlide(master, chap) {
+  CHAP = chap;
+  if (SECTION[chap] !== lastSection) { pres.addSection({ title: SECTION[chap] }); lastSection = SECTION[chap]; }
+  return pres.addSlide({ masterName: master, sectionTitle: SECTION[chap] });
+}
+function tracker(s) {
+  const w = 0.84, gap = 0.05, x0 = 12.65 - CHAPTERS.length * w - (CHAPTERS.length - 1) * gap;
+  CHAPTERS.forEach(([k], i) => {
+    const on = k === CHAP, x = x0 + i * (w + gap);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 0.47, w, h: 0.26, rectRadius: 0.05, fill: { color: on ? PINE : PAGE }, line: { color: on ? PINE : HEX.line, width: 0.75 } });
+    s.addText(`${i + 1}  ${k}`, { x, y: 0.47, w, h: 0.26, fontSize: 7, bold: true, color: on ? CARD : DEEP, align: "center", valign: "middle", margin: 0, isTextBox: true, charSpacing: 0.3 });
+  });
+}
 function frame(s, eyebrow, tag, title, sub) {
-  s.addText(eyebrow, { x: 0.65, y: 0.5, w: 7.5, h: 0.26, fontSize: 9, bold: true, color: DEEP, margin: 0, isTextBox: true, charSpacing: 0.5 });
-  if (tag) s.addText(tag, { x: 7.6, y: 0.5, w: 5.05, h: 0.26, fontSize: 8.5, color: DEEP, margin: 0, align: "right", isTextBox: true });
+  s.addText(eyebrow, { x: 0.65, y: 0.5, w: 5.6, h: 0.26, fontSize: 9, bold: true, color: DEEP, margin: 0, isTextBox: true, charSpacing: 0.5 });
+  if (CHAP !== "OPEN") tracker(s);
+  if (tag) s.addText(tag, { x: 6.2, y: 7.13, w: 5.65, h: 0.2, fontSize: 7.5, color: DEEP, margin: 0, align: "right", isTextBox: true }); // where it is in the SRS
   s.addText(title, { placeholder: "title" });
   if (sub) s.addText(sub, { x: 0.67, y: 1.46, w: 12.0, h: 0.36, fontSize: 12.5, color: INK, margin: 0, isTextBox: true });
 }
-function card(s, x, y, w, h, fill = CARD, name) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.1, fill: { color: fill }, line: { color: HEX.line, width: 0.75 }, shadow: shadow(), objectName: name });
+// An arrow from (x1,y1) to (x2,y2); pptx lines are boxes, so direction is set by flipping.
+function arrow(s, x1, y1, x2, y2, o = {}) {
+  s.addShape(pres.shapes.LINE, {
+    x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), flipH: x2 < x1, flipV: y2 < y1,
+    line: { color: o.color || INK, width: o.width || 1.5, endArrowType: "triangle", dashType: o.dash }, objectName: o.name,
+  });
+}
+// Animation: shapes named "anim-<group>-<click|auto>-<label>" are given fade entrances by tools/srs/animate_slides.py
+// after the deck is written (pptxgenjs cannot write animations). Groups play in order; "click" waits for a click,
+// "auto" follows the previous group.
+const A = (g, mode, label) => `anim-${String(g).padStart(2, "0")}-${mode}-${label}`;
+function card(s, x, y, w, h, fill = CARD, name, line = HEX.line) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.1, fill: { color: fill }, line: { color: line, width: 0.75 }, shadow: shadow(), objectName: name });
 }
 function pill(s, x, y, w, h, fill, text, opts = {}) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: Math.min(0.12, h / 2), fill: { color: fill }, line: { color: fill, width: 0 } });
-  s.addText(text, { x, y, w, h, fontSize: opts.fontSize || 10, bold: opts.bold !== false, color: opts.color || CARD, align: opts.align || "center", valign: "middle", margin: opts.margin ?? 0.05, fontFace: opts.fontFace, isTextBox: true });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: Math.min(0.12, h / 2), fill: { color: fill }, line: { color: fill, width: 0 }, objectName: opts.name });
+  s.addText(text, { x, y, w, h, fontSize: opts.fontSize || 10, bold: opts.bold !== false, color: opts.color || CARD, align: opts.align || "center", valign: "middle", margin: opts.margin ?? 0.05, fontFace: opts.fontFace, isTextBox: true, objectName: opts.name });
 }
-function banner(s, text, y = 6.45) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y, w: 11.85, h: 0.44, rectRadius: 0.08, fill: { color: TEAL }, line: { color: BRASS, width: 0.75 } });
-  s.addText(text, { x: 0.95, y, w: 11.45, h: 0.44, fontSize: 11.5, bold: true, color: CARD, align: "center", valign: "middle", margin: 0, isTextBox: true });
+function banner(s, text, y = 6.45, name) {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y, w: 11.85, h: 0.44, rectRadius: 0.08, fill: { color: TEAL }, line: { color: BRASS, width: 0.75 }, objectName: name });
+  s.addText(text, { x: 0.95, y, w: 11.45, h: 0.44, fontSize: 11.5, bold: true, color: CARD, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: name });
 }
 function txt(s, text, x, y, w, h, o = {}) {
   s.addText(text, Object.assign({ x, y, w, h, fontSize: 10.5, color: INK, margin: 0, valign: "top", isTextBox: true }, o));
 }
 
 (async () => {
-  // =====================================================================
   // 1. Title
-  pres.addSection({ title: "Introduction" });
-  let s = pres.addSlide({ masterName: "DARK", sectionTitle: "Introduction" });
+  let s = newSlide("DARK", "OPEN");
   txt(s, "FINAL YEAR PROJECT  ·  PRESENTATION 02", 0, 0.62, 13.333, 0.3, { fontSize: 10, bold: true, color: BRASS, align: "center" });
   s.addShape(pres.shapes.RECTANGLE, { x: 6.27, y: 1.02, w: 0.8, h: 0.04, fill: { color: OXIDE }, line: { color: OXIDE, width: 0 } });
   txt(s, "Nizam-e-Qanoon", 0, 1.55, 13.333, 1.0, { fontSize: 54, bold: true, color: CARD, align: "center", fontFace: HEAD, valign: "middle" });
@@ -107,34 +140,57 @@ function txt(s, text, x, y, w, h, o = {}) {
   txt(s, "2023162  ·  2023375  ·  2023481  ·  2023756", 0, 5.26, 13.333, 0.24, { fontSize: 10, color: "D9CDB5", align: "center" });
   txt(s, "Advisor: Dr. Muhammad Hanif   ·   Co-Advisor: Mr Ahsan Shah", 0, 5.66, 13.333, 0.26, { fontSize: 11, color: "D9CDB5", align: "center" });
   txt(s, "GIKI  ·  Faculty of Computer Science and Engineering  ·  9 December 2026", 0, 6.25, 13.333, 0.26, { fontSize: 10, bold: true, color: BRASS, align: "center" });
-  s.addNotes("Opening (about 30 s). In Presentation I we proposed Nizam-e-Qanoon. Today we present its specification and design: how we gathered the requirements, the architecture, the AI models and screens, the requirements themselves, how each one maps to the design, and how the work was divided. Every figure is measured from the built system.");
+  s.addNotes("Opening (about 30 s). In Presentation I we proposed Nizam-e-Qanoon. Today we tell how it became a system, in the order we did it: what users need, what we specified, how we designed it, the AI, what it looks like, the proof that it fits together, and how we worked. Every figure is measured from the built system.");
 
-  // 2. Where we are
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Introduction" });
-  frame(s, "FROM PROPOSAL TO SYSTEM", "PRESENTATION I  →  PRESENTATION II", "Since Presentation I, the plan became a working system",
+  // 2. The story: the problem from Presentation I, what stands today, and the seven chapters of this talk
+  s = newSlide("CONTENT", "OPEN");
+  frame(s, "FROM PROPOSAL TO SYSTEM", "PRESENTATION I  →  PRESENTATION II", "From the problem we proposed to a system that works",
     "Every figure in this presentation is measured from the built database, code and decision log, not estimated.");
+  card(s, 0.75, 1.98, 4.35, 3.2);
+  txt(s, "PRESENTATION I: THE PROBLEM", 0.95, 2.08, 4.0, 0.22, { fontSize: 8.5, bold: true, color: OXIDE, charSpacing: 0.5 });
+  const probs = [
+    ["FaRoad", "Citizens cannot find the law they must follow", "a challan for window tint showed us how blind we were"],
+    ["FaRobot", "Public AI invents legal references", "58%+ legal hallucination risk (Dahl et al., 2024)"],
+    ["FaBalanceScale", "Lawyers join laws, judgments and amendments by hand", "2.26M cases pending (Law and Justice Commission, 2024)"],
+  ];
+  for (let i = 0; i < probs.length; i++) {
+    const y = 2.45 + i * 0.9;
+    s.addShape(pres.shapes.OVAL, { x: 0.95, y, w: 0.46, h: 0.46, fill: { color: i === 1 ? OXIDE : PINE }, line: { color: BRASS, width: 0.75 } });
+    s.addImage({ data: await icon(probs[i][0], "E8C77E"), x: 1.06, y: y + 0.11, w: 0.24, h: 0.24 });
+    txt(s, [{ text: probs[i][1], options: { bold: true, color: PINE, breakLine: true } }, { text: probs[i][2], options: { fontSize: 9.5 } }], 1.55, y - 0.06, 3.4, 0.8, { fontSize: 11.5 });
+  }
+  arrow(s, 5.15, 3.58, 5.5, 3.58, { color: BRASS, width: 2.25 });
+  txt(s, "PRESENTATION II: A WORKING SYSTEM", 5.6, 1.98, 7.0, 0.22, { fontSize: 8.5, bold: true, color: PINE, charSpacing: 0.5 });
   const stats = [
-    ["10,809", "laws released", "federal, four provinces, ICT, AJK and Gilgit-Baltistan"],
-    ["64,273", "judgments", "from 12 courts, each linked to the laws it cites"],
-    ["1.2M", "dated provisions", "every law readable as it stood on any date"],
-    ["59 / 59", "audit criteria pass", "no law is released until every one passes"],
-    ["5", "app sections working", "Discover, Library, Judgments, Simulation, Documents"],
-    ["343", "logged decisions", "every design choice traced in the decision log"],
+    ["10,809", "laws released", "federal, 4 provinces, ICT, AJK, GB"],
+    ["64,273", "judgments", "12 courts, linked to the laws cited"],
+    ["1.2M", "dated provisions", "every law readable as at a date"],
+    ["59 / 59", "audit criteria pass", "before any law is released"],
+    ["5", "app sections", "all working on Android today"],
+    ["343", "logged decisions", "each traced with its reason"],
   ];
   stats.forEach((st, i) => {
-    const x = 0.75 + (i % 3) * 4.0, y = 2.05 + Math.floor(i / 3) * 2.1;
-    card(s, x, y, 3.75, 1.85);
-    pill(s, x + 0.25, y + 0.25, 3.25, 0.72, i === 0 ? BRASS : PINE, st[0], { fontSize: 26, fontFace: HEAD });
-    txt(s, st[1], x + 0.25, y + 1.07, 3.25, 0.28, { fontSize: 13, bold: true, color: PINE });
-    txt(s, st[2], x + 0.25, y + 1.36, 3.25, 0.4, { fontSize: 9.5 });
+    const x = 5.6 + (i % 3) * 2.35, y = 2.28 + Math.floor(i / 3) * 1.47;
+    card(s, x, y, 2.2, 1.35);
+    pill(s, x + 0.15, y + 0.14, 1.9, 0.52, i === 0 ? BRASS : PINE, st[0], { fontSize: 19, fontFace: HEAD });
+    txt(s, st[1], x + 0.15, y + 0.74, 1.9, 0.22, { fontSize: 10.5, bold: true, color: PINE });
+    txt(s, st[2], x + 0.15, y + 0.97, 1.9, 0.3, { fontSize: 8.5 });
   });
-  banner(s, "One verified corpus powers search, cited answers, judgments, document templates and courtroom practice");
-  s.addNotes("About 45 s. Recap the problem in one line: law in Pakistan is hard to find and read, and general AI invents legal references. Since Presentation I we built it: 10,809 laws from every territory, 64,273 judgments from 12 courts, all served as at a date, passing a 59-criterion audit, and an app with five working sections.");
+  // the talk's seven chapters, the same as the tracker on every slide
+  txt(s, "TODAY'S STORY", 0.75, 5.42, 4, 0.22, { fontSize: 8.5, bold: true, color: DEEP, charSpacing: 0.5 });
+  const hints = ["interviews, six sources", "67 requirements, 9 features", "rules, layers, data, hosting", "four models working together", "the app and the courtroom", "mapping, measures, answers", "board, owners, timeline"];
+  CHAPTERS.forEach(([k, t], i) => {
+    const x = 0.75 + i * 1.71, y = 5.72;
+    card(s, x, y, 1.52, 0.92, i % 2 ? CARD : "F3E7CB");
+    txt(s, String(i + 1), x + 0.1, y + 0.08, 0.3, 0.3, { fontSize: 14, bold: true, color: BRASS, fontFace: HEAD });
+    txt(s, t, x + 0.38, y + 0.08, 1.1, 0.42, { fontSize: 9, bold: true, color: PINE, valign: "middle" });
+    txt(s, hints[i], x + 0.1, y + 0.53, 1.36, 0.34, { fontSize: 7.5, color: INK });
+    if (i < CHAPTERS.length - 1) arrow(s, x + 1.53, y + 0.46, x + 1.7, y + 0.46, { color: BRASS, width: 1.25 });
+  });
+  s.addNotes("About 50 s. In Presentation I we showed a problem: citizens cannot find the law they must follow, public AI invents legal references, and lawyers join laws, judgments and amendments by hand. Today that plan is a working system: 10,809 laws from every territory, 64,273 judgments from 12 courts, every law readable as at a date, a 59-criterion audit, and an app with five working sections. We tell it as one story in seven chapters, shown along the bottom and tracked at the top of every slide: what users need, what we specified, how we designed it, the AI, what it looks like, the proof that it fits together, and how we worked. Transition: it starts with listening.");
 
-  // =====================================================================
   // 3. Requirement gathering methodology
-  pres.addSection({ title: "Requirement gathering" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Requirement gathering" });
+  s = newSlide("CONTENT", "NEED");
   frame(s, "REQUIREMENT GATHERING METHODOLOGY", "SRS 1.6  |  APPENDIX D", "How we gathered the requirements: six sources",
     "Each source produced specific requirements, listed with their IDs in SRS section 1.6.");
   const methods = [
@@ -155,10 +211,10 @@ function txt(s, text, x, y, w, h, o = {}) {
     txt(s, [{ text: "Produced: ", options: { bold: true, color: DEEP } }, { text: m[3], options: { color: TEXT } }], x + 0.22, y + 1.38, 3.33, 0.55, { fontSize: 9.5 });
   }
   banner(s, "Every requirement in the SRS traces back to at least one of these six sources", 6.42);
-  s.addNotes("About 60 s. Six sources, each producing concrete requirements. Interviews with four advocates; a comparison of five existing tools; the problem study from Presentation I; what building the corpus itself taught us (undated amendments, duplicates, scans); the legal limits (only advocates may give advice, reporter copyright, the Supreme Court's AI opt-out); and measurement: every model choice was tested on our own golden sets.");
+  s.addNotes("About 60 s. Six sources, each producing concrete requirements. Interviews with four advocates; a comparison of five existing tools; the problem study from Presentation I; what building the corpus itself taught us (undated amendments, duplicates, scans); the legal limits (only advocates may give advice, reporter copyright, the Supreme Court's AI opt-out); and measurement: every model choice was tested on our own golden sets. Transition: the source that shaped the design most was the advocates.");
 
   // 4. Advocate interviews -> decisions
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Requirement gathering" });
+  s = newSlide("CONTENT", "NEED");
   frame(s, "ADVOCATE INTERVIEWS", "WHAT THEY SAID  →  WHAT WE BUILT", "What four advocates told us, and what we built",
     "Each finding was checked against the built system and adopted, partly adopted, planned or deliberately not adopted.");
   const quotes = [
@@ -197,55 +253,40 @@ function txt(s, text, x, y, w, h, o = {}) {
     { text: f[2], options: { color: INK } },
   ]));
   s.addTable(rows, { x: 4.95, y: 2.0, w: 7.65, colW: [2.75, 1.3, 3.6], fontSize: 9.5, rowH: 0.47, fill: { color: CARD }, border: { type: "solid", pt: 0.5, color: HEX.line }, valign: "middle", margin: 0.06 });
-  s.addNotes("About 50 s. The interviews gave us our most important rule: lawyers do not trust AI citations, so citations are never written by the model. Read two rows: sentence search became combined word and meaning search; drafting control became reviewed templates with no AI writing. One finding we deliberately did not adopt: predicting the next proceeding, because only advocates may give advice. The practice courtroom covers that need safely.");
+  s.addNotes("About 50 s. The interviews gave us our most important rule: lawyers do not trust AI citations, so citations are never written by the model. Read two rows: sentence search became combined word and meaning search; drafting control became reviewed templates with no AI writing. One finding we deliberately did not adopt: predicting the next proceeding, because only advocates may give advice. The practice courtroom covers that need safely. Transition: from what we heard and measured, we wrote the specification.");
 
-  // =====================================================================
-  // 5. Architecture
-  pres.addSection({ title: "System design" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "System design" });
-  frame(s, "PROPOSED SOFTWARE ARCHITECTURE", "LAYERED CLIENT-SERVER  |  SRS 2.1", "System design: seven layers, each calling only the one below",
-    "Built in dependency order: the corpus first, because every answer is only as good as the law behind it.");
-  const layers = [
-    ["L7", "Clients", "Flutter mobile app  ·  Unity 3D courtroom", TEAL],
-    ["L6", "API", "FastAPI over HTTPS/JSON: /v1/law, /search, /answers, /precedent, /documents", PINE],
-    ["L5", "Domain services", "precedent context  ·  judgment summaries  ·  document factory  ·  courtroom", TEAL],
-    ["L4", "Generation", "sealed evidence packet  ·  writer port  ·  claim checks  ·  citation renderer", PINE],
-    ["L3", "Retrieval", "query reading  ·  keyword + vector search  ·  rerank  ·  gate  ·  assembly", TEAL],
-    ["L2", "Storage", "PostgreSQL 17: laws, judgments, BM25, vectors, operative_provision, answer record", PINE],
-    ["L1", "Corpus pipeline", "scrapers  ·  extraction and OCR  ·  segmentation  ·  audit  ·  release", TEAL],
-  ];
-  layers.forEach((l, i) => {
-    const y = 1.98 + i * 0.6;
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y, w: 7.55, h: 0.5, rectRadius: 0.07, fill: { color: l[3] }, line: { color: l[3], width: 0 } });
-    txt(s, l[0], 0.88, y, 0.5, 0.5, { fontSize: 13, bold: true, color: "E8C77E", valign: "middle", fontFace: HEAD });
-    txt(s, l[1], 1.4, y, 1.75, 0.5, { fontSize: 12, bold: true, color: CARD, valign: "middle" });
-    txt(s, l[2], 3.15, y, 5.05, 0.5, { fontSize: 9.5, color: "E9E4D6", valign: "middle" });
+  // 5. Requirement specification
+  s = newSlide("CONTENT", "SPECIFY");
+  frame(s, "REQUIREMENT SPECIFICATION", "IEEE SRS v2.0  |  SECTIONS 4 AND 5", "What we specified: 9 features, 67 testable requirements",
+    "Each requirement has an ID, a priority and a status: Built (implemented and tested) or Planned (in scope, not yet built).");
+  const feats = [["Law Library", 8, 0, "High"], ["Combined Search", 5, 0, "High"], ["Ask Nizam", 13, 0, "High"], ["Judgments", 9, 0, "High"], ["Corpus pipeline", 7, 0, "High"], ["Document factory", 7, 1, "Medium"], ["Accounts", 1, 5, "Medium"], ["Offline pack", 0, 4, "Medium"], ["Nomosphere", 7, 0, "Low"]];
+  card(s, 0.75, 2.0, 7.3, 4.25);
+  const fl = feats.map((f) => f[0] + "  (" + f[3] + ")").reverse();
+  s.addChart(pres.charts.BAR, [
+    { name: "Built", labels: fl, values: feats.map((f) => f[1]).reverse() },
+    { name: "Planned", labels: fl, values: feats.map((f) => f[2]).reverse() },
+  ], {
+    x: 0.9, y: 2.08, w: 7.0, h: 4.1, barDir: "bar", barGrouping: "stacked", chartColors: [THEME.colors.accent1, THEME.colors.accent2],
+    showTitle: true, title: "Functional requirements per feature (priority)", titleFontSize: 12, titleColor: THEME.colors.accent1, titleFontFace: "+mn-lt",
+    showValue: true, dataLabelPosition: "ctr", dataLabelFormatCode: "0;;;", dataLabelColor: "FFFFFF", dataLabelFontSize: 9, dataLabelFontFace: "+mn-lt",
+    catAxisLabelColor: THEME.colors.accent6, catAxisLabelFontSize: 9.5, catAxisLabelFontFace: "+mn-lt",
+    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+    showLegend: true, legendPos: "b", legendFontSize: 9, legendFontFace: "+mn-lt", legendColor: THEME.colors.accent6, barGapWidthPct: 40,
   });
-  // GPU host linked to L3 and L4
-  card(s, 8.75, 3.78, 2.0, 1.0, "D7E5DE");
-  txt(s, "GPU host", 8.85, 3.85, 1.8, 0.3, { fontSize: 12, bold: true, color: PINE, align: "center" });
-  txt(s, "encoder · reranker · writer", 8.85, 4.17, 1.8, 0.5, { fontSize: 9, align: "center" });
-  s.addShape(pres.shapes.LINE, { x: 8.3, y: 4.03, w: 0.45, h: 0, line: { color: BRASS, width: 1.5, endArrowType: "triangle" } });
-  s.addShape(pres.shapes.LINE, { x: 8.3, y: 4.63, w: 0.45, h: 0, line: { color: BRASS, width: 1.5, endArrowType: "triangle" } });
-  // why
-  card(s, 8.75, 1.98, 3.85, 1.6);
-  txt(s, "Design rules", 8.95, 2.08, 3.5, 0.28, { fontSize: 12.5, bold: true, color: PINE });
-  txt(s, [
-    { text: "A layer calls only the layer below, checked in CI (import-linter)", options: { bullet: true, breakLine: true } },
-    { text: "The corpus pipeline is the only write path into released law", options: { bullet: true, breakLine: true } },
-    { text: "The writer has no tools, network or database access", options: { bullet: true } },
-  ], 8.95, 2.4, 3.5, 1.15, { fontSize: 9.5, paraSpaceAfter: 3 });
-  card(s, 10.95, 3.78, 1.65, 1.0);
-  txt(s, "Diagrams", 11.0, 3.85, 1.55, 0.28, { fontSize: 11, bold: true, color: PINE, align: "center" });
-  txt(s, "SRS App. B: 10 kinds, 16 figures", 11.0, 4.15, 1.55, 0.55, { fontSize: 9, align: "center" });
-  const stack = ["Flutter", "FastAPI", "PostgreSQL 17", "pgvector", "pg_search", "llama.cpp", "Unity"];
-  txt(s, "STACK", 8.75, 5.05, 3.85, 0.22, { fontSize: 8.5, bold: true, color: DEEP });
-  stack.forEach((t, i) => pill(s, 8.75 + (i % 3) * 1.3, 5.32 + Math.floor(i / 3) * 0.42, 1.2, 0.32, i % 2 ? BRASS : PINE, t, { fontSize: 9 }));
-  s.addNotes("About 60 s. Seven layers. L1 builds the corpus, L2 stores it, L3 finds the law for a question, L4 writes the answer, L5 holds the services, L6 is the API, L7 the app. Each layer calls only the one below, and a CI check enforces it. The GPU host runs the three models. The full set of UML views (class, ERDs, sequence, activity, state, component, deployment) is in SRS Appendix B.");
+  const tot = [["57", "functional requirements built", PINE], ["10", "planned: accounts, offline pack, Urdu typesetting", BRASS], ["20", "non-functional: performance, safety, security", TEAL], ["6", "business rules, e.g. information, never advice", OXIDE]];
+  tot.forEach((t, i) => {
+    const y = 2.0 + i * 0.78;
+    card(s, 8.3, y, 4.3, 0.66);
+    pill(s, 8.42, y + 0.1, 0.9, 0.46, t[2], t[0], { fontSize: 17, fontFace: HEAD });
+    txt(s, t[1], 9.45, y + 0.08, 3.05, 0.5, { fontSize: 10, color: TEXT, valign: "middle" });
+  });
+  card(s, 8.3, 5.17, 4.3, 0.9, "F3E7CB");
+  txt(s, [{ text: "Example  FR-ASK-3 (Built)", options: { bold: true, color: DEEP, breakLine: true } }, { text: "The writer shall emit identifiers only; every section number, citation and date shown shall be rendered from database records." }], 8.48, 5.25, 3.95, 0.95, { fontSize: 9.5, color: TEXT });
+  s.addNotes("About 50 s. The SRS follows the IEEE template. Nine features, 67 functional requirements; 57 are built and tested, 10 are planned, mainly accounts and the offline pack. Plus 20 non-functional requirements and 6 business rules. Every requirement is testable and has an ID, priority and status. Example: FR-ASK-3, the writer emits identifiers only. Transition: a few requirements are too important to rest on care alone; they became five rules the design may never break, and that is where the design begins.");
 
   // 6. Five invariants
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "System design" });
-  frame(s, "DESIGN CONSTRAINTS", "SRS 2.5  |  REJECTION CRITERIA", "Five invariants: a design that breaks one is rejected",
+  s = newSlide("CONTENT", "DESIGN");
+  frame(s, "DESIGN CONSTRAINTS", "SRS 2.5  |  REJECTION CRITERIA", "Design starts with five rules it may never break",
     "These are why the system cannot invent a law, a section number or a judgment, however the model behaves.");
   const inv = [
     ["INV-1", "No generated citation", "The model emits identifiers only; every section, case, date and link is rendered from database records", "FaQuoteRight", "a reply containing a citation is rejected whole"],
@@ -267,10 +308,53 @@ function txt(s, text, x, y, w, h, o = {}) {
     txt(s, v[4], x + 0.18, y + 3.52, 1.86, 0.5, { fontSize: 9.5, bold: true, color: TEXT });
   }
   banner(s, "The safeguards are in the structure of the code and the database, not in a request written into a prompt");
-  s.addNotes("About 50 s. Five rules any design is rejected for breaking. The two that matter most to the panel's validation concern: INV-1, the model never writes a citation, the database does; and INV-2, no answer without a passing evidence gate. INV-3 means any disputed answer can be replayed exactly. INV-5 means law is always read as it stood on the date asked.");
+  s.addNotes("About 50 s. Five rules any design is rejected for breaking. The two that matter most to the panel's validation concern: INV-1, the model never writes a citation, the database does; and INV-2, no answer without a passing evidence gate. INV-3 means any disputed answer can be replayed exactly. INV-5 means law is always read as it stood on the date asked. They come straight from the interviews: advocates said AI citations are wrong, so the model never writes one. Transition: with the rules fixed, the architecture.");
 
-  // 7. Data design
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "System design" });
+  // 7. Architecture
+  s = newSlide("CONTENT", "DESIGN");
+  frame(s, "PROPOSED SOFTWARE ARCHITECTURE", "LAYERED CLIENT-SERVER  |  SRS 2.1", "System design: seven layers, each calling only the one below",
+    "Built in dependency order: the corpus first, because every answer is only as good as the law behind it.");
+  const layers = [
+    ["L7", "Clients", "Flutter mobile app  ·  Unity 3D courtroom", TEAL],
+    ["L6", "API", "FastAPI over HTTPS/JSON: /v1/law, /search, /answers, /precedent, /documents", PINE],
+    ["L5", "Domain services", "precedent context  ·  judgment summaries  ·  document factory  ·  courtroom", TEAL],
+    ["L4", "Generation", "sealed evidence packet  ·  writer port  ·  claim checks  ·  citation renderer", PINE],
+    ["L3", "Retrieval", "query reading  ·  keyword + vector search  ·  rerank  ·  gate  ·  assembly", TEAL],
+    ["L2", "Storage", "PostgreSQL 17: laws, judgments, BM25, vectors, operative_provision, answer record", PINE],
+    ["L1", "Corpus pipeline", "scrapers  ·  extraction and OCR  ·  segmentation  ·  audit  ·  release", TEAL],
+  ];
+  layers.forEach((l, i) => {     // drawn top-down, built bottom-up on screen (L1 first), as the system was built
+    const y = 1.98 + i * 0.6, n = A(7 - i, "auto", l[0]);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.75, y, w: 7.55, h: 0.5, rectRadius: 0.07, fill: { color: l[3] }, line: { color: l[3], width: 0 }, objectName: n });
+    txt(s, l[0], 0.88, y, 0.5, 0.5, { fontSize: 13, bold: true, color: "E8C77E", valign: "middle", fontFace: HEAD, objectName: n });
+    txt(s, l[1], 1.4, y, 1.75, 0.5, { fontSize: 12, bold: true, color: CARD, valign: "middle", objectName: n });
+    txt(s, l[2], 3.15, y, 5.05, 0.5, { fontSize: 9.5, color: "E9E4D6", valign: "middle", objectName: n });
+  });
+  // GPU host linked to L3 and L4
+  const ng = A(8, "auto", "gpu");
+  card(s, 8.75, 3.78, 2.0, 1.0, "D7E5DE", ng);
+  txt(s, "GPU host", 8.85, 3.85, 1.8, 0.3, { fontSize: 12, bold: true, color: PINE, align: "center", objectName: ng });
+  txt(s, "encoder · reranker · writer", 8.85, 4.17, 1.8, 0.5, { fontSize: 9, align: "center", objectName: ng });
+  arrow(s, 8.3, 4.03, 8.75, 4.03, { color: BRASS, name: ng });
+  arrow(s, 8.3, 4.63, 8.75, 4.63, { color: BRASS, name: ng });
+  // why
+  card(s, 8.75, 1.98, 3.85, 1.6);
+  txt(s, "Design rules", 8.95, 2.08, 3.5, 0.28, { fontSize: 12.5, bold: true, color: PINE });
+  txt(s, [
+    { text: "A layer calls only the layer below, checked in CI (import-linter)", options: { bullet: true, breakLine: true } },
+    { text: "The corpus pipeline is the only write path into released law", options: { bullet: true, breakLine: true } },
+    { text: "The writer has no tools, network or database access", options: { bullet: true } },
+  ], 8.95, 2.4, 3.5, 1.15, { fontSize: 9.5, paraSpaceAfter: 3 });
+  card(s, 10.95, 3.78, 1.65, 1.0);
+  txt(s, "Diagrams", 11.0, 3.85, 1.55, 0.28, { fontSize: 11, bold: true, color: PINE, align: "center" });
+  txt(s, "SRS App. B: 10 kinds, 16 figures", 11.0, 4.15, 1.55, 0.55, { fontSize: 9, align: "center" });
+  const stack = ["Flutter", "FastAPI", "PostgreSQL 17", "pgvector", "pg_search", "llama.cpp", "Unity"];
+  txt(s, "STACK", 8.75, 5.05, 3.85, 0.22, { fontSize: 8.5, bold: true, color: DEEP });
+  stack.forEach((t, i) => pill(s, 8.75 + (i % 3) * 1.3, 5.32 + Math.floor(i / 3) * 0.42, 1.2, 0.32, i % 2 ? BRASS : PINE, t, { fontSize: 9 }));
+  s.addNotes("About 60 s. Seven layers. L1 builds the corpus, L2 stores it, L3 finds the law for a question, L4 writes the answer, L5 holds the services, L6 is the API, L7 the app. Each layer calls only the one below, and a CI check enforces it. The GPU host runs the three models. The full set of UML views (class, ERDs, sequence, activity, state, component, deployment) is in SRS Appendix B. The layers build on screen from the bottom up, the order we built them. Transition: the bottom layers hold the law, so next is how a law is stored.");
+
+  // 8. Data design
+  s = newSlide("CONTENT", "DESIGN");
   frame(s, "DATA AND STORAGE DESIGN", "SRS 4.9  |  APPENDIX B: ERDs", "Data design: every law served as it stood on a date",
     "Official sources become dated, audited provisions; nothing reaches users until every audit criterion passes.");
   const steps = [["FaGlobe", "Official source", "address, date, SHA-256"], ["FaFilePdf", "Extract or OCR", "PyMuPDF; scans checked"], ["FaSitemap", "Segment", "Parts, sections, clauses"], ["FaClipboardCheck", "Audit", "59 criteria, all pass"], ["FaCloudUploadAlt", "Release + embed", "one transaction; 8B vectors"]];
@@ -301,80 +385,136 @@ function txt(s, text, x, y, w, h, o = {}) {
     txt(s, d[1], 10.6, 2.55 + i * 0.68, 1.9, 0.36, { fontSize: 9.5, color: "E9E4D6", valign: "middle" });
   });
   txt(s, "Extensions: pgvector, pg_search (BM25), ltree, btree_gist, pg_trgm", 9.05, 5.72, 3.4, 0.4, { fontSize: 8.5, color: "D9CDB5" });
-  s.addNotes("About 50 s. The pipeline: fetch from the official source and record its address, date and hash; extract the text or OCR a scan; split it into provisions; audit against 59 criteria; release and embed. Each provision is stored as dated versions. Asking about 2019 returns the version in force in 2019. The database refuses two overlapping versions, so a bad amendment fails loudly at commit.");
+  s.addNotes("About 50 s. The pipeline: fetch from the official source and record its address, date and hash; extract the text or OCR a scan; split it into provisions; audit against 59 criteria; release and embed. Each provision is stored as dated versions. Asking about 2019 returns the version in force in 2019. The database refuses two overlapping versions, so a bad amendment fails loudly at commit. Transition: and where all of this runs.");
 
-  // 8. How an answer is given
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "System design" });
-  frame(s, "HOW AN ANSWER IS GIVEN", "SRS 4.3  |  ACTIVITY AND STATE DIAGRAMS", "How an answer is given: the model never writes a citation",
+  // 9. Deployment, drawn natively from the SRS deployment diagram
+  s = newSlide("CONTENT", "DESIGN");
+  frame(s, "DEPLOYMENT", "SRS APPENDIX B  |  DEPLOYMENT DIAGRAM", "Deployment: where each part runs",
+    "The phone talks only to our servers; the API reaches the GPU hosts through a tunnel; the database never leaves the server.");
+  const MINT = "D7E5DE";
+  const node = (x, y, w, h, title, sub, fill = PAGE) => {          // a machine: header and a tinted body
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill }, line: { color: PINE, width: 1 } });
+    txt(s, [{ text: title, options: { bold: true, color: PINE, breakLine: !!sub } }].concat(sub ? [{ text: sub, options: { color: DEEP, fontSize: 8.5 } }] : []), x + 0.15, y + 0.08, w - 0.3, 0.5, { fontSize: 11 });
+  };
+  const box = (x, y, w, h, title, sub, fill = CARD, shape = pres.shapes.ROUNDED_RECTANGLE) => {   // software on a machine
+    s.addShape(shape, { x, y, w, h, rectRadius: 0.06, fill: { color: fill }, line: { color: PINE, width: 0.75 }, shadow: shadow() });
+    txt(s, [{ text: title, options: { bold: true, color: PINE, breakLine: true } }, { text: sub, options: { color: INK, fontSize: 8.5 } }], x + 0.08, y, w - 0.16, h, { fontSize: 10, align: "center", valign: "middle" });
+  };
+  const lab = (t, x, y, w = 1.0) => txt(s, t, x, y, w, 0.2, { fontSize: 8, color: DEEP, align: "center", italic: true });
+  // the phone
+  node(0.75, 2.0, 2.55, 3.6, "Android phone", "the user's device");
+  box(0.95, 2.8, 2.15, 0.85, "Nizam-e-Qanoon app", "Flutter");
+  box(0.95, 4.35, 2.15, 0.85, "Unity courtroom", "optional 3D view");
+  // the application server
+  node(3.85, 2.0, 5.0, 3.6, "Application server", "testing: laptop, Windows + WSL2  ·  production: a cloud server");
+  box(4.1, 2.8, 1.95, 0.85, "Nizam API", "FastAPI, port 8080");
+  box(4.1, 4.35, 1.95, 0.85, "Nomosphere service", "port 8100");
+  box(6.7, 2.72, 1.95, 1.0, "PostgreSQL 17", "Docker; pgvector, pg_search", "F3EFE6", pres.shapes.CAN);
+  box(6.7, 4.35, 1.95, 0.85, "Tunnel relay", "to the GPU hosts");
+  // the GPU hosts
+  node(9.4, 2.0, 3.2, 1.7, "GPU host 1", "testing: Kaggle 2×T4  ·  later: cloud GPU or own", MINT);
+  box(9.6, 2.68, 2.8, 0.82, "Qwen4-35B-A3B (writer)", "4-bit, llama.cpp server");
+  node(9.4, 3.9, 3.2, 1.7, "GPU host 2", "testing: Kaggle 2×T4  ·  later: cloud GPU or own", MINT);
+  box(9.6, 4.58, 2.8, 0.82, "Embedding-8B  ·  Reranker-8B", "one model per card");
+  // the links
+  arrow(s, 3.1, 3.22, 4.1, 3.22); lab("HTTPS / JSON", 3.1, 3.0);
+  arrow(s, 3.1, 3.5, 4.1, 4.55); lab("HTTPS", 3.1, 4.05, 0.5);
+  arrow(s, 3.1, 4.78, 4.1, 4.78);
+  arrow(s, 6.05, 3.22, 6.7, 3.22); lab("SQL", 6.0, 3.0, 0.75);
+  arrow(s, 5.075, 4.35, 5.075, 3.65); txt(s, "law text", 5.12, 3.9, 0.8, 0.2, { fontSize: 8, color: DEEP, italic: true });
+  arrow(s, 6.05, 3.5, 6.7, 4.5);
+  arrow(s, 6.05, 4.78, 6.7, 4.78);
+  arrow(s, 8.65, 4.5, 9.6, 3.1);
+  arrow(s, 8.65, 4.9, 9.6, 4.98);
+  txt(s, "to GPU 1: OpenAI-compatible\nto GPU 2: /embeddings, /rerank", 6.7, 5.23, 1.95, 0.34, { fontSize: 7.5, color: DEEP, italic: true, align: "center" });
+  const dep = [
+    ["Testing today", "A laptop runs the API, Nomosphere and PostgreSQL; two Kaggle 2×T4 sessions run the models, joined by the relay."],
+    ["Production", "A cloud server for the API and database; a cloud GPU or our own hardware for the models. The host is not yet chosen."],
+    ["One port per model", "The writer is reached through an OpenAI-compatible port, so the GPU host can change without changing the code."],
+  ];
+  dep.forEach((d, i) => {
+    const x = 0.75 + i * 4.0;
+    card(s, x, 5.82, 3.85, 1.0);
+    txt(s, [{ text: d[0], options: { bold: true, color: PINE, breakLine: true } }, { text: d[1] }], x + 0.18, 5.9, 3.5, 0.88, { fontSize: 9.5 });
+  });
+  s.addNotes("About 40 s. Where it runs. The phone holds the Flutter app and the optional Unity courtroom, and talks only to our API and the courtroom service. The application server runs the API, the courtroom service and PostgreSQL; the database never leaves it. A tunnel relay connects it to two GPU hosts: one runs the writer, Qwen4, the other the 8B encoder and reranker. Today that is a laptop and two Kaggle sessions; in production a cloud server and a cloud GPU or our own hardware; that choice is still open. Transition: those GPU hosts run the AI, which is the next chapter.");
+
+  // 10. How the models work together (native diagram from SRS Figure 11, built step by step on click)
+  s = newSlide("CONTENT", "AI");
+  frame(s, "PROPOSED AI / ML MODELS", "SRS 2.8  |  APPENDIX B: AI MODELS  |  TEST SPLIT, SCORED ONCE", "How the models work together to give one answer",
     "Search and ranking choose the law; the gate decides if it is enough; the writer only explains it; checks decide if it is shown.");
-  const flow = [
-    ["1", "Read the question", "citation grammar; Urdu and Roman Urdu terms"],
-    ["2", "Retrieve", "BM25 + 8B vectors, only law in force on the date"],
-    ["3", "Rerank top 50", "Qwen3-Reranker-8B"],
-    ["4", "Gate", "is the evidence enough?"],
-    ["5", "Write", "Qwen4 returns claims citing source IDs only"],
-    ["6", "Check every claim", "structure, numbers and negation, no advice"],
-    ["7", "Render + record", "citations from the database; replay record stored"],
-  ];
-  flow.forEach((f, i) => {
-    const x = 0.75 + i * 1.7, y = 2.05, gate = i === 3;
-    card(s, x, y, 1.55, 2.05, gate ? "F3E7CB" : CARD);
-    s.addShape(pres.shapes.OVAL, { x: x + 0.55, y: y + 0.15, w: 0.45, h: 0.45, fill: { color: gate ? BRASS : PINE }, line: { color: gate ? BRASS : PINE, width: 0 } });
-    txt(s, f[0], x + 0.55, y + 0.15, 0.45, 0.45, { fontSize: 13, bold: true, color: CARD, align: "center", valign: "middle", fontFace: HEAD });
-    txt(s, f[1], x + 0.08, y + 0.7, 1.39, 0.5, { fontSize: 11, bold: true, color: PINE, align: "center", valign: "middle" });
-    txt(s, f[2], x + 0.1, y + 1.2, 1.35, 0.8, { fontSize: 9, align: "center" });
-    if (i < 6) s.addShape(pres.shapes.LINE, { x: x + 1.56, y: y + 1.0, w: 0.13, h: 0, line: { color: BRASS, width: 1.5, endArrowType: "triangle" } });
-  });
-  // branches
-  s.addShape(pres.shapes.LINE, { x: 6.625, y: 4.12, w: 0, h: 0.38, line: { color: OXIDE, width: 1.5, endArrowType: "triangle" } });
-  card(s, 5.15, 4.52, 2.95, 0.95, "F6E6E1");
-  txt(s, [{ text: "Not enough: abstain. ", options: { bold: true, color: OXIDE } }, { text: "Says what was searched and shows the nearest provisions apart from any answer." }], 5.28, 4.6, 2.7, 0.82, { fontSize: 9.5 });
-  s.addShape(pres.shapes.LINE, { x: 10.025, y: 4.12, w: 0, h: 0.38, line: { color: OXIDE, width: 1.5, endArrowType: "triangle" } });
-  card(s, 8.55, 4.52, 3.0, 0.95, "F6E6E1");
-  txt(s, [{ text: "A claim fails: nothing is shown ", options: { bold: true, color: OXIDE } }, { text: "that the writer wrote; the sources found are listed instead." }], 8.68, 4.6, 2.75, 0.82, { fontSize: 9.5 });
-  const mstats = [["192 / 192", "citations rendered from records"], [".941", "precision of answers let through"], [".952", "unanswerable questions refused"]];
-  mstats.forEach((m, i) => {
-    const x = 0.75 + i * 1.38;
-    pill(s, x, 4.55, 1.28, 0.48, PINE, m[0], { fontSize: 15, fontFace: HEAD });
-    txt(s, m[1], x, 5.07, 1.28, 0.4, { fontSize: 8.5, align: "center" });
-  });
-  banner(s, "Answers state what the law provides, never what the user should do; every sentence ends in a numbered source", 5.8);
-  txt(s, "Measured on the 195-question test split, scored once (D-175, D-239)", 0.75, 6.35, 8, 0.22, { fontSize: 8.5, italic: true, color: DEEP });
-  s.addNotes("About 70 s, the heart of the design. Seven steps. Search, not the model, finds the law, and only law in force on the date. A calibrated gate decides whether the evidence is enough; if not, the system abstains and says what it searched. The writer returns claims that cite source IDs only. Every claim is checked against its source words: numbers, negation, place, and no advice. Then citations are filled in from the database and the whole run is recorded for replay. Results: 192 of 192 citations from records; .941 precision on answers let through; .952 of unanswerable questions refused.");
-
-  // =====================================================================
-  // 9. AI models in service
-  pres.addSection({ title: "AI models and UI" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "AI models and UI" });
-  frame(s, "PROPOSED AI / ML MODELS", "SRS 2.8  |  docs/MODEL-EVALUATIONS", "AI models: each chosen by measurement on our own data",
-    "Open-weight models served by the team on GPUs; no commercial AI service ever receives a user's question.");
-  const models = [
-    ["FaPenNib", "Writer", "Qwen4-35B-A3B", "4-bit, llama.cpp, JSON-schema output", "36 vs 34 on 40 unseen questions; 43 s vs 123 s median (2.9× faster)"],
-    ["FaProjectDiagram", "Embedder", "Qwen3-Embedding-8B", "question encoder; 4,096 sign bits per passage", "recall@50 .951 vs .743 for bge-m3; Urdu .956"],
-    ["FaSortAmountDown", "Reranker", "Qwen3-Reranker-8B", "4-bit; top 50 passages of 800 characters", "NDCG@10 .531 → .775 on the test split"],
-    ["FaShieldAlt", "Evidence gate", "Calibrated classifier", "over retrieval signals, with scope vetoes", "170 of 195 test questions passed at .941 precision"],
-  ];
-  for (let i = 0; i < models.length; i++) {
-    const m = models[i], x = 0.75 + i * 3.0, y = 2.0;
-    card(s, x, y, 2.8, 2.95);
-    s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: y + 0.2, w: 0.5, h: 0.5, fill: { color: PINE }, line: { color: PINE, width: 0 } });
-    s.addImage({ data: await icon(m[0], "E8C77E"), x: x + 0.32, y: y + 0.32, w: 0.26, h: 0.26 });
-    txt(s, m[1].toUpperCase(), x + 0.82, y + 0.3, 1.85, 0.3, { fontSize: 9.5, bold: true, color: DEEP, valign: "middle" });
-    txt(s, m[2], x + 0.2, y + 0.85, 2.45, 0.5, { fontSize: 14, bold: true, color: PINE, fontFace: HEAD, valign: "middle" });
-    txt(s, m[3], x + 0.2, y + 1.4, 2.45, 0.5, { fontSize: 9.5 });
-    s.addShape(pres.shapes.LINE, { x: x + 0.2, y: y + 1.98, w: 2.4, h: 0, line: { color: HEX.line, width: 0.75 } });
-    txt(s, "DECIDING RESULT", x + 0.2, y + 2.06, 2.4, 0.2, { fontSize: 8, bold: true, color: BRASS });
-    txt(s, m[4], x + 0.2, y + 2.3, 2.45, 0.8, { fontSize: 10, bold: true, color: TEXT });
+  {
+    const MINT = "D7E5DE", GATE = "F3E7CB", OFF = "F3EFE6", RED = "F6E6E1";
+    const BW = 1.15, BH = 1.05, STEP = 1.53, Y = 2.02, CY = Y + BH / 2;
+    const bx = (i) => 0.75 + i * STEP;
+    const node = (i, title, sub, fill, g, shape = pres.shapes.ROUNDED_RECTANGLE, tcol = PINE, scol = INK) => {
+      const n = A(g, "click", "n" + i);
+      s.addShape(shape, { x: bx(i), y: Y, w: BW, h: BH, rectRadius: 0.08, fill: { color: fill }, line: { color: PINE, width: 1 }, shadow: shadow(), objectName: n });
+      txt(s, [{ text: title, options: { bold: true, color: tcol, breakLine: true } }, { text: sub, options: { color: scol, fontSize: 8 } }], bx(i) + 0.05, Y + (shape === pres.shapes.CAN ? 0.12 : 0), BW - 0.1, BH, { fontSize: 10, align: "center", valign: "middle", objectName: n });
+    };
+    const link = (i, label, g) => {            // arrow from node i to node i+1, label under it
+      const n = A(g, "click", "l" + i);
+      arrow(s, bx(i) + BW, CY, bx(i + 1), CY, { color: BRASS, width: 1.75, name: n });
+      if (label) txt(s, label, bx(i) + BW - 0.06, CY + 0.06, STEP - BW + 0.12, 0.2, { fontSize: 7, color: DEEP, align: "center", objectName: n });
+    };
+    const side = (x, w, title, sub, fill, g, tag) => {
+      const n = A(g, "click", tag);
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 3.5, w, h: 0.78, rectRadius: 0.08, fill: { color: fill }, line: { color: fill === RED ? OXIDE : PINE, width: 0.75 }, objectName: n });
+      txt(s, [{ text: title, options: { bold: true, color: fill === RED ? OXIDE : PINE, breakLine: true } }, { text: sub, options: { color: INK, fontSize: 8 } }], x + 0.1, 3.5, w - 0.2, 0.78, { fontSize: 9.5, valign: "middle", objectName: n });
+      return n;
+    };
+    // click 1: find the law
+    node(0, "Question", "English, Urdu or Roman Urdu", CARD, 1);
+    link(0, "", 1);
+    node(1, "Encoder", "Qwen3-Embedding-8B", MINT, 1);
+    link(1, "vector", 1);
+    node(2, "PostgreSQL", "BM25 + 8B vectors; law in force on the date", OFF, 1, pres.shapes.CAN);
+    const nb = side(3.25, 2.3, "Corpus building (offline)", "once per law: PyMuPDF; OCR by Tesseract, Surya, Qwen3-VL; 8B vectors", OFF, 1, "build");
+    arrow(s, bx(2) + BW / 2, 3.5, bx(2) + BW / 2, Y + BH, { color: INK, width: 1.25, name: nb });
+    // click 2: rank and decide
+    link(2, "top 50", 2);
+    node(3, "Reranker", "Qwen3-Reranker-8B", MINT, 2);
+    link(3, "scores", 2);
+    node(4, "Gate", "calibrated classifier: is the evidence enough?", GATE, 2);
+    // click 3: the refusal branch
+    const na = side(6.4, 2.1, "Not enough: abstain", "says what was searched; nearest provisions shown apart", RED, 3, "abstain");
+    arrow(s, bx(4) + BW / 2, Y + BH, bx(4) + BW / 2, 3.5, { color: OXIDE, width: 1.5, name: na });
+    // click 4: write, check, render
+    link(4, "packet", 4);
+    node(5, "Writer", "Qwen4-35B-A3B; no tools, no web", MINT, 4);
+    link(5, "IDs only", 4);
+    node(6, "Checks", "each claim against its source; no advice", CARD, 4);
+    link(6, "", 4);
+    node(7, "Answer", "citations rendered from records", PINE, 4, pres.shapes.ROUNDED_RECTANGLE, CARD, "E9E4D6");
+    const nf = side(9.6, 2.0, "A claim fails", "nothing the writer wrote is shown; the sources are listed", RED, 4, "fail");
+    arrow(s, bx(6) + BW / 2, Y + BH, bx(6) + BW / 2, 3.5, { color: OXIDE, width: 1.5, name: nf });
+    // legend (always shown)
+    [[MINT, "model on a GPU host"], [GATE, "the evidence gate"], [CARD, "rules on the API server"], [OFF, "data, built before serving"]].forEach((l, i) => {
+      const x = 0.75 + i * 2.35;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 4.42, w: 0.22, h: 0.16, rectRadius: 0.03, fill: { color: l[0] }, line: { color: PINE, width: 0.5 } });
+      txt(s, l[1], x + 0.3, 4.38, 2.0, 0.24, { fontSize: 8.5, color: INK, valign: "middle" });
+    });
+    // click 5: what each part measured
+    const res = [
+      ["ENCODER", ".951", "search recall@50 (bge-m3: .743); Urdu .956"],
+      ["RERANKER", ".775", "ranking NDCG@10 on test, up from .531"],
+      ["GATE", ".941", "precision of answers let through; .952 of unanswerable refused"],
+      ["WRITER", "2.9×", "faster than the previous writer, as accurate (36 vs 34 of 40)"],
+      ["CHECKS + RENDERER", "192/192", "citations rendered from records, none by the model"],
+    ];
+    res.forEach((r, i) => {
+      const x = 0.75 + i * 2.4, y = 4.78, n = A(5, "click", "r" + i);
+      card(s, x, y, 2.25, 1.42, CARD, n);
+      txt(s, r[0], x + 0.15, y + 0.1, 1.95, 0.2, { fontSize: 8, bold: true, color: BRASS, objectName: n, charSpacing: 0.3 });
+      txt(s, r[1], x + 0.15, y + 0.3, 1.95, 0.45, { fontSize: 20, bold: true, color: PINE, fontFace: HEAD, valign: "middle", objectName: n });
+      txt(s, r[2], x + 0.15, y + 0.8, 1.95, 0.55, { fontSize: 8.5, color: INK, objectName: n });
+    });
+    banner(s, "Fine-tuning: writer LoRA on 3,153 checked corpus examples (paused at step 110 of 198); courtroom set from public hearings", 6.42, A(5, "click", "banner"));
   }
-  card(s, 0.75, 5.2, 5.85, 0.85);
-  txt(s, [{ text: "Fine-tuning. ", options: { bold: true, color: PINE } }, { text: "Writer LoRA on 3,153 checked examples built from the corpus (paused at step 110 of 198). Courtroom set transcribed from public Supreme Court hearings." }], 0.95, 5.28, 5.5, 0.72, { fontSize: 9.5 });
-  card(s, 6.75, 5.2, 5.85, 0.85);
-  txt(s, [{ text: "Also in the system. ", options: { bold: true, color: PINE } }, { text: "BM25 and a citation grammar (224 of 224 golden citations resolved); OCR with Tesseract, Surya and Qwen3-VL, every page checked against its image." }], 6.95, 5.28, 5.5, 0.72, { fontSize: 9.5 });
-  txt(s, "The writer has no tools: the server retrieves the law, checks it and hands it one sealed packet.", 0.75, 6.25, 11.85, 0.25, { fontSize: 9.5, italic: true, color: DEEP });
-  s.addNotes("About 60 s. Four models in service, each picked by a comparison on our own data. Writer Qwen4-35B-A3B: as accurate as the previous writer on unseen questions and 2.9 times faster. Embedder Qwen3-Embedding-8B: recall at 50 of .951, against .743 for the smaller model, and .956 on Urdu. Reranker Qwen3-Reranker-8B lifts ranking quality from .531 to .775. The gate is a calibrated classifier. The writer's fine-tune and the courtroom's dataset are below.");
+  s.addNotes("About 75 s; five clicks, the heart of the design. [click] A question arrives in English, Urdu or Roman Urdu. The 8B encoder turns it into a vector, and PostgreSQL searches words and meaning together, only among provisions in force on the date asked. The corpus was built and embedded beforehand. [click] The 8B reranker orders the top 50, and a calibrated gate decides whether the evidence is enough. [click] If not, the system abstains: it says what it searched and shows the nearest provisions apart from any answer. There is no fallback to model memory. [click] If it is enough, the writer, Qwen4, receives one sealed packet and returns claims citing source IDs only. Every claim is checked against its source; if one fails, nothing the writer wrote is shown. Citations are filled in from the database. [click] The measured results, on 195 held-out test questions scored once: recall .951, ranking .775, .941 precision on answers let through, the writer 2.9 times faster than the previous one at equal accuracy, and 192 of 192 citations from records. Transition: how did we choose these four models?");
 
-  // 10. Model selection evidence (charts)
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "AI models and UI" });
+  // 11. Model selection evidence (charts)
+  s = newSlide("CONTENT", "AI");
   frame(s, "MODEL SELECTION", "SAME QUESTIONS, SAME SCORER", "How we chose: every candidate tested on the same questions",
     "Ranking quality (NDCG@10) on our development questions; the model we serve is shown in pine.");
   const emb = [["Qwen3-Embedding-8B", 0.770], ["Linq-Embed-Mistral*", 0.754], ["e5-mistral-7b", 0.686], ["gte-Qwen2-7B", 0.667], ["arctic-embed-l-v2", 0.658], ["bge-m3", 0.647], ["multilingual-e5-large", 0.604], ["Qwen3-Embedding-0.6B", 0.560]];
@@ -408,32 +548,32 @@ function txt(s, text, x, y, w, h, o = {}) {
     { text: "Claim-checking models: best AUROC .856, yet each rejected correct legal claims; deterministic checks used instead", options: { bullet: true, breakLine: true } },
     { text: "Urdu translators: none improved search; Urdu questions are searched as written", options: { bullet: true } },
   ], 7.15, 4.98, 5.3, 1.18, { fontSize: 9, paraSpaceAfter: 2 });
-  s.addNotes("About 50 s. Every candidate was scored on the same development questions by the same evaluator. Left: eight embedders; ours is best among those we may use (Linq is non-commercial). Right: rerankers; ours is best. Below: what failed. Legal-domain models answered from memory and invented section numbers, which our checks reject. That is why we do not trust a model's legal knowledge: we ground it.");
+  s.addNotes("About 50 s. Every candidate was scored on the same development questions by the same evaluator. Left: eight embedders; ours is best among those we may use (Linq is non-commercial). Right: rerankers; ours is best. Below: what failed. Legal-domain models answered from memory and invented section numbers, which our checks reject. That is why we do not trust a model's legal knowledge: we ground it. Transition: that is the engine; now what the user sees.");
 
-  // 11. UI 1
+  // 12. UI 1
   const shot = (s, file, x, y, w, cap) => {
     const h = w * 2400 / 1080;
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - 0.04, y: y - 0.04, w: w + 0.08, h: h + 0.08, rectRadius: 0.08, fill: { color: CARD }, line: { color: HEX.line, width: 0.75 }, shadow: shadow() });
     s.addImage({ path: path.join(DOCS, "wireframes", file), x, y, w, h, altText: cap });
     txt(s, cap, x - 0.1, y + h + 0.1, w + 0.2, 0.4, { fontSize: 9.5, bold: true, color: PINE, align: "center" });
   };
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "AI models and UI" });
+  s = newSlide("CONTENT", "SCREENS");
   frame(s, "UI WIREFRAMES  ·  1 OF 3", "SCREENSHOTS OF THE BUILT APP  |  SRS 3.1", "UI: sign in, ask, and read the law as at a date",
     "Stamp-paper design: parchment, pine and brass; Georgia-style serif for law, a clean sans for the interface.");
   [["12-sign-in.png", "Sign in (proposed)"], ["01-discover.png", "Discover: Ask Nizam"], ["02-library.png", "Library: most cited first"], ["03-law.png", "A law and its status"], ["05-reader.png", "A section as at a date"], ["15-search-lexical.png", "Combined search"]]
     .forEach((f, i) => shot(s, f[0], 0.85 + i * 2.0, 1.98, 1.8, f[1]));
-  s.addNotes("About 40 s. In the order a user meets them. Sign-in is proposed, drawn but not connected. Discover holds Ask Nizam. The library lists every law, most cited first. A law shows its status, for example 'Treated as in force' where force is presumed. The reader shows a section as it stood on the chosen date. Search combines words, meaning and citations.");
+  s.addNotes("About 40 s. These are screenshots of the built app, used as the wireframes, in the order a user meets them. Sign-in is proposed, drawn but not connected. Discover holds Ask Nizam. The library lists every law, most cited first. A law shows its status, for example 'Treated as in force' where force is presumed. The reader shows a section as it stood on the chosen date. Search combines words, meaning and citations.");
 
-  // 12. UI 2
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "AI models and UI" });
+  // 13. UI 2
+  s = newSlide("CONTENT", "SCREENS");
   frame(s, "UI WIREFRAMES  ·  2 OF 3", "SCREENSHOTS OF THE BUILT APP  |  SRS 3.1", "UI: judgments and the document factory",
     "Judgments open onto the laws they cite; documents end in a checklist of how and where to submit.");
   [["06-judgments.png", "Courts held"], ["07-court.png", "A court, newest first"], ["08-judgment.png", "A judgment and its laws"], ["09-documents.png", "Choose a template"], ["10-document-form.png", "Fill it in"], ["11-document-checklist.png", "How and where to submit"]]
     .forEach((f, i) => shot(s, f[0], 0.85 + i * 2.0, 1.98, 1.8, f[1]));
-  s.addNotes("About 40 s. Judgments: the twelve courts held, a court's judgments newest first, and a judgment with the laws it cites, linked as they stood on the decision date. Documents: 44 reviewed templates, a form with each field validated, and a checklist of stamp paper, signing, witnesses and where to submit, with sources. The model writes nothing in a document.");
+  s.addNotes("About 40 s. Judgments: the twelve courts held, a court's judgments newest first, and a judgment with the laws it cites, linked as they stood on the decision date. Documents: 44 reviewed templates, a form with each field validated, and a checklist of stamp paper, signing, witnesses and where to submit, with sources. The model writes nothing in a document. Transition: the last section of the app is the courtroom.");
 
-  // 13. Nomosphere
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "AI models and UI" });
+  // 14. Nomosphere
+  s = newSlide("CONTENT", "SCREENS");
   frame(s, "UI WIREFRAMES  ·  3 OF 3", "NOMOSPHERE  |  SRS 4.6", "Nomosphere: practise a hearing before an AI bench",
     "A 3D courtroom on the phone: the user argues as counsel; an AI judge and opposing counsel answer from the case record.");
   const ns = (file, x, y, w) => {
@@ -454,74 +594,10 @@ function txt(s, text, x, y, w, h, o = {}) {
     const x = 0.8 + i * 2.5, y = 5.75;
     txt(s, [{ text: p[0], options: { bold: true, color: PINE, breakLine: true } }, { text: p[1], options: { color: INK } }], x, y, 2.35, 0.6, { fontSize: 9.5 });
   });
-  s.addNotes("About 40 s. Nomosphere, the practice courtroom. The user chooses a fictional case and argues as counsel, typing or speaking. The judge and opposing counsel respond from the case packet; any law cited is quoted from our corpus. The verdict is labelled practice feedback, never a prediction. The courtroom's language comes from a fine-tuning set transcribed from public Supreme Court hearings.");
+  s.addNotes("About 40 s. Nomosphere, the practice courtroom. The user chooses a fictional case and argues as counsel, typing or speaking. The judge and opposing counsel respond from the case packet; any law cited is quoted from our corpus. The verdict is labelled practice feedback, never a prediction. The courtroom's language comes from a fine-tuning set transcribed from public Supreme Court hearings. Transition: so the screens exist; the next chapter shows that requirements, design and screens fit together, and how well.");
 
-  // =====================================================================
-  // 14. Requirement specification
-  pres.addSection({ title: "Specification" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Specification" });
-  frame(s, "REQUIREMENT SPECIFICATION", "IEEE SRS v2.0  |  SECTIONS 4 AND 5", "Requirements: 9 features, 67 functional requirements",
-    "Each requirement has an ID, a priority and a status: Built (implemented and tested) or Planned (in scope, not yet built).");
-  const feats = [["Law Library", 8, 0, "High"], ["Combined Search", 5, 0, "High"], ["Ask Nizam", 13, 0, "High"], ["Judgments", 9, 0, "High"], ["Corpus pipeline", 7, 0, "High"], ["Document factory", 7, 1, "Medium"], ["Accounts", 1, 5, "Medium"], ["Offline pack", 0, 4, "Medium"], ["Nomosphere", 7, 0, "Low"]];
-  card(s, 0.75, 2.0, 7.3, 4.25);
-  const fl = feats.map((f) => f[0] + "  (" + f[3] + ")").reverse();
-  s.addChart(pres.charts.BAR, [
-    { name: "Built", labels: fl, values: feats.map((f) => f[1]).reverse() },
-    { name: "Planned", labels: fl, values: feats.map((f) => f[2]).reverse() },
-  ], {
-    x: 0.9, y: 2.08, w: 7.0, h: 4.1, barDir: "bar", barGrouping: "stacked", chartColors: [THEME.colors.accent1, THEME.colors.accent2],
-    showTitle: true, title: "Functional requirements per feature (priority)", titleFontSize: 12, titleColor: THEME.colors.accent1, titleFontFace: "+mn-lt",
-    showValue: true, dataLabelPosition: "ctr", dataLabelFormatCode: "0;;;", dataLabelColor: "FFFFFF", dataLabelFontSize: 9, dataLabelFontFace: "+mn-lt",
-    catAxisLabelColor: THEME.colors.accent6, catAxisLabelFontSize: 9.5, catAxisLabelFontFace: "+mn-lt",
-    valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
-    showLegend: true, legendPos: "b", legendFontSize: 9, legendFontFace: "+mn-lt", legendColor: THEME.colors.accent6, barGapWidthPct: 40,
-  });
-  const tot = [["57", "functional requirements built", PINE], ["10", "planned: accounts, offline pack, Urdu typesetting", BRASS], ["20", "non-functional: performance, safety, security", TEAL], ["6", "business rules, e.g. information, never advice", OXIDE]];
-  tot.forEach((t, i) => {
-    const y = 2.0 + i * 0.78;
-    card(s, 8.3, y, 4.3, 0.66);
-    pill(s, 8.42, y + 0.1, 0.9, 0.46, t[2], t[0], { fontSize: 17, fontFace: HEAD });
-    txt(s, t[1], 9.45, y + 0.08, 3.05, 0.5, { fontSize: 10, color: TEXT, valign: "middle" });
-  });
-  card(s, 8.3, 5.17, 4.3, 0.9, "F3E7CB");
-  txt(s, [{ text: "Example  FR-ASK-3 (Built)", options: { bold: true, color: DEEP, breakLine: true } }, { text: "The writer shall emit identifiers only; every section number, citation and date shown shall be rendered from database records." }], 8.48, 5.25, 3.95, 0.95, { fontSize: 9.5, color: TEXT });
-  s.addNotes("About 50 s. The SRS follows the IEEE template. Nine features, 67 functional requirements; 57 are built and tested, 10 are planned, mainly accounts and the offline pack. Plus 20 non-functional requirements and 6 business rules. Every requirement is testable and has an ID, priority and status. Example: FR-ASK-3, the writer emits identifiers only.");
-
-  // 15. NFR measured
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Specification" });
-  frame(s, "NON-FUNCTIONAL REQUIREMENTS", "SRS 5.1 TO 5.5  |  TEST SPLIT, SCORED ONCE", "Quality requirements: measured, not claimed",
-    "Measured on 195 held-out test questions that were never used for tuning, on the testing setup (laptop server, Kaggle GPUs).");
-  const met = [[".951", "search recall@50", "target .90"], [".775", "ranking NDCG@10", "target .75"], [".941", "answer precision", "170 of 195 passed the gate"], [".952", "unanswerable refused", "no fallback to memory"], ["192/192", "citations from records", "none written by the model"], ["≥ .999", "text extraction accuracy", "against a second extractor"]];
-  met.forEach((m, i) => {
-    const x = 0.75 + (i % 3) * 2.62, y = 2.0 + Math.floor(i / 3) * 1.62;
-    card(s, x, y, 2.45, 1.45);
-    pill(s, x + 0.18, y + 0.16, 2.09, 0.58, PINE, m[0], { fontSize: 20, fontFace: HEAD });
-    txt(s, m[1], x + 0.18, y + 0.8, 2.09, 0.28, { fontSize: 10.5, bold: true, color: PINE });
-    txt(s, m[2], x + 0.18, y + 1.08, 2.09, 0.28, { fontSize: 9 });
-  });
-  card(s, 8.75, 2.0, 3.85, 1.6);
-  txt(s, [{ text: "Safety and security (built)", options: { bold: true, color: PINE, fontSize: 11.5, breakLine: true } }], 8.95, 2.1, 3.5, 0.3, {});
-  txt(s, [
-    { text: "Repealed or out-of-area law never served as operative", options: { bullet: true, breakLine: true } },
-    { text: "Secrets in files only; every GPU upload private", options: { bullet: true, breakLine: true } },
-    { text: "Names withheld in sexual-offence, minor, family and medical judgments", options: { bullet: true } },
-  ], 8.95, 2.45, 3.5, 1.1, { fontSize: 9.5, paraSpaceAfter: 3 });
-  card(s, 8.75, 3.75, 3.85, 1.32, "F6E6E1");
-  txt(s, "Not yet met, stated openly", 8.95, 3.83, 3.5, 0.28, { fontSize: 11.5, bold: true, color: OXIDE });
-  txt(s, [
-    { text: "Answer time about 2.5 min end to end through the test tunnel (target 60 s)", options: { bullet: true, breakLine: true } },
-    { text: "Gate refuses some answerable questions: strict abstention precision .74 (target .90)", options: { bullet: true } },
-  ], 8.95, 4.13, 3.5, 0.9, { fontSize: 9.5, paraSpaceAfter: 3 });
-  card(s, 0.75, 5.25, 11.85, 0.82);
-  txt(s, "PERFORMANCE", 0.95, 5.33, 2.0, 0.22, { fontSize: 8.5, bold: true, color: DEEP });
-  [["Provision text", "about 10 ms (under 1 s): met"], ["Warm search", "about 8.6 s (under 10 s): met"], ["Repeated question", "served from the cache: met"], ["Smooth scrolling", "section list: partly met"]].forEach((pf, i) => {
-    txt(s, [{ text: pf[0] + "  ", options: { bold: true, color: PINE } }, { text: pf[1], options: { color: INK } }], 0.95 + i * 2.92, 5.6, 2.85, 0.4, { fontSize: 9.5 });
-  });
-  banner(s, "The remedy for a cautious gate is more annotated data, never a lower threshold (INV-2)", 6.3);
-  s.addNotes("About 50 s. Quality requirements are measured on 195 held-out questions scored once. Search recall .951 against a .90 target, ranking .775 against .75, .941 precision on answers given, .952 of unanswerable questions refused, every citation from records. We state what is not met: answers take about 2.5 minutes through the test tunnel, and the gate is cautious. We will not lower its threshold to look better.");
-
-  // 16. Requirement-to-design mapping
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Specification" });
+  // 15. Requirement-to-design mapping
+  s = newSlide("CONTENT", "PROVE");
   frame(s, "REQUIREMENT-TO-DESIGN MAPPING", "SRS APPENDIX F", "Requirement-to-design mapping: features to layers",
     "A filled dot means the layer delivers the feature today; an open dot means planned. Full mapping with code paths in SRS Appendix F.");
   const cols = ["L1\nCorpus", "L2\nStorage", "L3\nRetrieval", "L4\nGeneration", "L5\nServices", "L6\nAPI", "L7\nApp"];
@@ -555,12 +631,65 @@ function txt(s, text, x, y, w, h, o = {}) {
     });
     txt(s, r[3], xc + 7 * wC + 0.1, y, wD - 0.1, hR, { fontSize: 9, valign: "middle" });
   });
-  s.addNotes("About 45 s. Each feature traced to the layers that deliver it and the diagram that shows it. Ask Nizam runs through storage, retrieval, generation, API and the app, shown in the activity diagram. The document factory lives in services. Open dots are planned: accounts and the offline pack. Appendix F also names the code path and API route for each row.");
+  s.addNotes("About 45 s. Each feature traced to the layers that deliver it and the diagram that shows it. Ask Nizam runs through storage, retrieval, generation, API and the app, shown in the activity diagram. The document factory lives in services. Open dots are planned: accounts and the offline pack. Appendix F also names the code path and API route for each row. Transition: the mapping shows where each requirement lives; next, how well the quality requirements are met.");
 
-  // =====================================================================
-  // 17. Task breakdown on GitHub Projects
-  pres.addSection({ title: "Project management" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Project management" });
+  // 16. NFR measured
+  s = newSlide("CONTENT", "PROVE");
+  frame(s, "NON-FUNCTIONAL REQUIREMENTS", "SRS 5.1 TO 5.5  |  TEST SPLIT, SCORED ONCE", "Quality requirements: measured, not claimed",
+    "Measured on 195 held-out test questions that were never used for tuning, on the testing setup (laptop server, Kaggle GPUs).");
+  const met = [[".951", "search recall@50", "target .90"], [".775", "ranking NDCG@10", "target .75"], [".941", "answer precision", "170 of 195 passed the gate"], [".952", "unanswerable refused", "no fallback to memory"], ["192/192", "citations from records", "none written by the model"], ["≥ .999", "text extraction accuracy", "against a second extractor"]];
+  met.forEach((m, i) => {
+    const x = 0.75 + (i % 3) * 2.62, y = 2.0 + Math.floor(i / 3) * 1.62;
+    card(s, x, y, 2.45, 1.45);
+    pill(s, x + 0.18, y + 0.16, 2.09, 0.58, PINE, m[0], { fontSize: 20, fontFace: HEAD });
+    txt(s, m[1], x + 0.18, y + 0.8, 2.09, 0.28, { fontSize: 10.5, bold: true, color: PINE });
+    txt(s, m[2], x + 0.18, y + 1.08, 2.09, 0.28, { fontSize: 9 });
+  });
+  card(s, 8.75, 2.0, 3.85, 1.6);
+  txt(s, [{ text: "Safety and security (built)", options: { bold: true, color: PINE, fontSize: 11.5, breakLine: true } }], 8.95, 2.1, 3.5, 0.3, {});
+  txt(s, [
+    { text: "Repealed or out-of-area law never served as operative", options: { bullet: true, breakLine: true } },
+    { text: "Secrets in files only; every GPU upload private", options: { bullet: true, breakLine: true } },
+    { text: "Names withheld in sexual-offence, minor, family and medical judgments", options: { bullet: true } },
+  ], 8.95, 2.45, 3.5, 1.1, { fontSize: 9.5, paraSpaceAfter: 3 });
+  card(s, 8.75, 3.75, 3.85, 1.32, "F6E6E1");
+  txt(s, "Not yet met, stated openly", 8.95, 3.83, 3.5, 0.28, { fontSize: 11.5, bold: true, color: OXIDE });
+  txt(s, [
+    { text: "Answer time about 2.5 min end to end through the test tunnel (target 60 s)", options: { bullet: true, breakLine: true } },
+    { text: "Gate refuses some answerable questions: strict abstention precision .74 (target .90)", options: { bullet: true } },
+  ], 8.95, 4.13, 3.5, 0.9, { fontSize: 9.5, paraSpaceAfter: 3 });
+  card(s, 0.75, 5.25, 11.85, 0.82);
+  txt(s, "PERFORMANCE", 0.95, 5.33, 2.0, 0.22, { fontSize: 8.5, bold: true, color: DEEP });
+  [["Provision text", "about 10 ms (under 1 s): met"], ["Warm search", "about 8.6 s (under 10 s): met"], ["Repeated question", "served from the cache: met"], ["Smooth scrolling", "section list: partly met"]].forEach((pf, i) => {
+    txt(s, [{ text: pf[0] + "  ", options: { bold: true, color: PINE } }, { text: pf[1], options: { color: INK } }], 0.95 + i * 2.92, 5.6, 2.85, 0.4, { fontSize: 9.5 });
+  });
+  banner(s, "The remedy for a cautious gate is more annotated data, never a lower threshold (INV-2)", 6.3);
+  s.addNotes("About 50 s. Quality requirements are measured on 195 held-out questions scored once. Search recall .951 against a .90 target, ranking .775 against .75, .941 precision on answers given, .952 of unanswerable questions refused, every citation from records. We state what is not met: answers take about 2.5 minutes through the test tunnel, and the gate is cautious. We will not lower its threshold to look better. Transition: these results also answer what the panel asked us last time.");
+
+  // 17. Panel questions answered
+  s = newSlide("CONTENT", "PROVE");
+  frame(s, "PRESENTATION I FEEDBACK", "PANEL RESPONSES DOCUMENT", "The panel's questions from Presentation I, answered",
+    "Each answer is built into the system and measured; the full responses are in the separate panel-response document.");
+  const qa = [
+    ["Can we trust it to find the right law and not fabricate?", "The model cannot write a reference; a gate refuses thin evidence; every claim is checked before it is shown", "192/192 citations from records"],
+    ["Are the sources credible and authentic?", "Official portals and court sites only; address, date and hash for every file; 59-criterion audit before release", "10,887 source records"],
+    ["Can the outputs be validated?", "Checks before display, scoring on held-out questions, a source per sentence, and a replay record", "lawyer review: 94.1% faithful"],
+    ["Citizens or lawyers?", "Both, on one grounded engine; a reading mode changes the depth, never the law", "4 reading modes"],
+    ["Better than international tools for Pakistan?", "Law of every territory as at a date, Pakistan's precedent rules, Urdu and Roman Urdu, no invented citations", "8 jurisdictions, 12 courts"],
+    ["How is it kept up to date?", "New laws, amendments and rulings land as new dated versions; daily, weekly and monthly jobs planned", "4,084 → 10,809 laws since Sep"],
+  ];
+  qa.forEach((q, i) => {
+    const x = 0.75 + (i % 3) * 4.0, y = 2.0 + Math.floor(i / 3) * 2.2;
+    card(s, x, y, 3.75, 2.02);
+    txt(s, "Q" + i, x + 0.2, y + 0.16, 0.5, 0.3, { fontSize: 13, bold: true, color: BRASS, fontFace: HEAD });
+    txt(s, q[0], x + 0.68, y + 0.14, 2.9, 0.48, { fontSize: 10.5, bold: true, color: PINE, valign: "middle" });
+    txt(s, q[1], x + 0.2, y + 0.7, 3.35, 0.78, { fontSize: 9.5 });
+    pill(s, x + 0.2, y + 1.52, 3.35, 0.34, TEAL, q[2], { fontSize: 9.5 });
+  });
+  s.addNotes("About 50 s. Last time the panel asked how we validate the model, verify sources, check outputs, who the users are, how we compare internationally and how we update. Each is now answered by the design: the model cannot write a reference, sources are official and traced, every claim is checked, one engine serves citizens and lawyers, and updates land as new dated versions. A lawyer reviewed 579 claims and found 94.1 percent faithful; each error class was fixed in the check that missed it. Transition: last chapter, how four people did this.");
+
+  // 18. Task breakdown on GitHub Projects
+  s = newSlide("CONTENT", "TEAM");
   frame(s, "TASK BREAKDOWN AND ALLOCATION", "NOTION  →  GITHUB PROJECTS  |  SRS APPENDIX G", "Task breakdown: 20 work packages on GitHub Projects",
     "First distribution planned in Notion; from then on GitHub Projects, branches and the decision log tracked every task.");
   const bw = 7.35, bh = bw * 1862 / 2960;
@@ -582,10 +711,10 @@ function txt(s, text, x, y, w, h, o = {}) {
     txt(s, o[2], 8.82, y + 0.56, 3.68, 0.42, { fontSize: 8.5 });
   });
   txt(s, "Model research and fine-tuning data were shared by all four.", 8.65, 6.47, 3.95, 0.25, { fontSize: 9, italic: true, color: DEEP });
-  s.addNotes("About 45 s. Tasks were first distributed in Notion; then GitHub Projects became the tool: 20 work packages, each with an owner, start and end date and status, on a public board linked to the repository. Each member owned one part end to end, including its section of the app: Wali the sources, Bilal the database and answer pipeline, Muzzammil the document factory, Ammar Nomosphere.");
+  s.addNotes("About 45 s. Tasks were first distributed in Notion; then GitHub Projects became the tool: 20 work packages, each with an owner, start and end date and status, on a public board linked to the repository. Each member owned one part end to end, including its section of the app: Wali the sources, Bilal the database and answer pipeline, Muzzammil the document factory, Ammar Nomosphere. Transition: and when each part happened.");
 
-  // 18. Timeline
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Project management" });
+  // 19. Timeline
+  s = newSlide("CONTENT", "TEAM");
   frame(s, "WORK PLAN AND TIMELINE", "AUG TO DEC 2026  |  LAYER ORDER", "Work plan: four parallel tracks, built in layer order",
     "Dates from the decision log and git history; each member worked on a branch from September and merged on 5 to 8 December.");
   const gx0 = 4.6, gx1 = 12.5, day0 = Date.UTC(2026, 7, 1), dayN = Date.UTC(2026, 11, 10);
@@ -626,34 +755,10 @@ function txt(s, text, x, y, w, h, o = {}) {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 4.6 + i * 1.5, y: 6.5, w: 0.22, h: 0.14, rectRadius: 0.03, fill: { color: v }, line: { color: v, width: 0 } });
     txt(s, k, 4.88 + i * 1.5, 6.45, 1.1, 0.24, { fontSize: 8.5, bold: true, color: TEXT, valign: "middle" });
   });
-  s.addNotes("About 40 s. Four tracks in parallel from September. The corpus came first, in layer order: sources, extraction and audit, the data layer, retrieval, judgments, then generation. Ammar's courtroom dataset ran from September, the app courtroom from November. Muzzammil researched documents in October and November and built the factory in December. Everything was integrated and served live on 7 and 8 December.");
-
-  // =====================================================================
-  // 19. Panel questions answered
-  pres.addSection({ title: "Closing" });
-  s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Closing" });
-  frame(s, "PRESENTATION I FEEDBACK", "PANEL RESPONSES DOCUMENT", "The panel's questions from Presentation I, answered",
-    "Each answer is built into the system and measured; the full responses are in the separate panel-response document.");
-  const qa = [
-    ["Can we trust it to find the right law and not fabricate?", "The model cannot write a reference; a gate refuses thin evidence; every claim is checked before it is shown", "192/192 citations from records"],
-    ["Are the sources credible and authentic?", "Official portals and court sites only; address, date and hash for every file; 59-criterion audit before release", "10,887 source records"],
-    ["Can the outputs be validated?", "Checks before display, scoring on held-out questions, a source per sentence, and a replay record", "lawyer review: 94.1% faithful"],
-    ["Citizens or lawyers?", "Both, on one grounded engine; a reading mode changes the depth, never the law", "4 reading modes"],
-    ["Better than international tools for Pakistan?", "Law of every territory as at a date, Pakistan's precedent rules, Urdu and Roman Urdu, no invented citations", "8 jurisdictions, 12 courts"],
-    ["How is it kept up to date?", "New laws, amendments and rulings land as new dated versions; daily, weekly and monthly jobs planned", "4,084 → 10,809 laws since Sep"],
-  ];
-  qa.forEach((q, i) => {
-    const x = 0.75 + (i % 3) * 4.0, y = 2.0 + Math.floor(i / 3) * 2.2;
-    card(s, x, y, 3.75, 2.02);
-    txt(s, "Q" + i, x + 0.2, y + 0.16, 0.5, 0.3, { fontSize: 13, bold: true, color: BRASS, fontFace: HEAD });
-    txt(s, q[0], x + 0.68, y + 0.14, 2.9, 0.48, { fontSize: 10.5, bold: true, color: PINE, valign: "middle" });
-    txt(s, q[1], x + 0.2, y + 0.7, 3.35, 0.78, { fontSize: 9.5 });
-    pill(s, x + 0.2, y + 1.52, 3.35, 0.34, TEAL, q[2], { fontSize: 9.5 });
-  });
-  s.addNotes("About 50 s. Last time the panel asked how we validate the model, verify sources, check outputs, who the users are, how we compare internationally and how we update. Each is now answered by the design: the model cannot write a reference, sources are official and traced, every claim is checked, one engine serves citizens and lawyers, and updates land as new dated versions. A lawyer reviewed 579 claims and found 94.1 percent faithful; each error class was fixed in the check that missed it.");
+  s.addNotes("About 40 s. Four tracks in parallel from September. The corpus came first, in layer order: sources, extraction and audit, the data layer, retrieval, judgments, then generation. Ammar's courtroom dataset ran from September, the app courtroom from November. Muzzammil researched documents in October and November and built the factory in December. Everything was integrated and served live on 7 and 8 December. Transition: what remains.");
 
   // 20. Next steps + thank you
-  s = pres.addSlide({ masterName: "DARK", sectionTitle: "Closing" });
+  s = newSlide("DARK", "CLOSE");
   txt(s, "WHAT COMES NEXT", 0.9, 0.8, 6.0, 0.3, { fontSize: 10, bold: true, color: BRASS });
   txt(s, "Open items, in order", 0.9, 1.12, 6.0, 0.55, { fontSize: 24, bold: true, color: CARD, fontFace: HEAD });
   const nxt = [
