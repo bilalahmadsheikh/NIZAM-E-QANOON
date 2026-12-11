@@ -12,8 +12,8 @@ Status words: *measured* (our own figure, with its D-number), *reported* (a publ
 
 ---
 
-> **Update, 8 Dec 2026.** Since this plan: the writer is Qwen4-35B-A3B (D-278) and its fine-tune is paused at step 110 of 198 and resumes on a new Colab account (D-319,
-> paused at step 110 of 198); the grounded answer route and the app's chat are built (D-334, D-336); answers draw on
+> **Update, 8 Dec 2026.** Since this plan: the writer is Qwen4-35B-A3B (D-278) and its fine-tune finished on 11 Dec (D-319, D-344: held-out loss 0.0564;
+> the comparison against the base model decides whether it ships); the grounded answer route and the app's chat are built (D-334, D-336); answers draw on
 > every area when none is chosen (D-337); retrieval serves on the 8B GPU models only (D-338). The preview runs its GPU
 > models on Kaggle sessions (D-333, D-335); production hosting is still to be chosen.
 

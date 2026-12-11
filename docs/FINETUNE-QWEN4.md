@@ -408,6 +408,41 @@ account's My Drive, open `tools/kaggle/colab/qwen4_train.ipynb` on an A100 and r
 resume if the training data's fingerprint differs. About 12 hours of training remain; then the held-out loss and the
 comparison against the base model on the 4-bit served build decide whether the adapter ships (FINETUNE-PLAN §0.5).
 
+**Finished on a second account, 11 Dec 2026 (D-344).** The second account opened the first account's `nizam-ft` folder
+through a shortcut, so the run, its checkpoints and its log never moved. It took three A100 80 GB sessions:
+
+| Session | Resumed from | Trained | Ended |
+|---|---|---|---|
+| 10 Dec, 16:40 UTC | `step-000110.pt` (example 1,760) | steps 111–121 | the runtime was lost at ~18:17 UTC |
+| 10 Dec, 19:15 UTC | `step-000118.pt` | steps 119–129 | the runtime was lost at ~21:03 UTC |
+| 11 Dec, 11:09 UTC | `step-000126.pt` (example 2,016) | steps 127–198 | finished at 20:19 UTC |
+
+- **The resume is exact.** Step 119 was trained twice, in two separate sessions, and gave loss 0.0716 both times.
+  Step 127 gave 0.0690 in the second session and 0.0688 in the third. Each session's preflight peaked at 61.18 GiB.
+- **The two lost sessions** each ended about 1 h 50 min after starting. The 9-hour session that finished ran with the
+  tab kept open and the laptop kept awake.
+- **One fix to the trainer.** On a fresh machine with the tokens already cached on Drive, the trainer never fetched
+  the model's config, because only tokenizing fetched it. `load_model` now fetches it when `config.json` is missing.
+  The bundle on Drive still holds the old trainer, so the Colab sessions ran `qwen4_train.source_files(SRC)` before
+  cell 6. A bundle rebuilt by `colab_bundle.py` carries the fix.
+
+**The result** (`run-1/summary.json`):
+- **Training loss:**
+  - the step loss stayed between 0.05 and 0.07 from step ~90 to the end;
+  - steps 189–198 averaged 0.065, against 0.059 for steps 91–100;
+  - the last step held one example, since 3,153 = 197 × 16 + 1.
+- **Held-out loss on 62 examples** (871,548 tokens, longest 32,284), from laws never trained on:
+  - **0.0564 overall**;
+  - statute answers 0.0483;
+  - judgment summaries 0.0670.
+- **The adapter** is at `nizam-ft/run-1/adapter` in PEFT 0.22.0 format: `adapter_model.safetensors` is 76,747,704
+  bytes, holding 500 LoRA tensors and 19,169,280 trainable parameters, with r 16 and alpha 16 on §4's targets. The
+  final checkpoint is `step-000198.pt`.
+- **What this shows:** the base model's loss on the same held-out set was not measured, so these figures do not show
+  how much the fine-tune changed. The ship decision is still FINETUNE-PLAN §0.5: the tuned 4-bit model against the
+  base 4-bit model on the same server, on held-out laws and then golden dev. Before that, `convert_lora_to_gguf` must
+  read Qwen4's adapter (§8).
+
 ## 9. A second adapter for the court simulation (proposed, D-315)
 
 The simulation (judge and advocate dialogue) is a different behaviour from the writer's: the writer answers "the law

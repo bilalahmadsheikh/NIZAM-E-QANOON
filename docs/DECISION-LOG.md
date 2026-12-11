@@ -1172,6 +1172,32 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-344 · 2026-12-11 · The writer's fine-tune finished on a second Colab account through a shared Drive folder: held-out loss 0.0564; it ships only after the 4-bit comparison
+Area: L4 generation (fine-tune; follows D-319) · Status: standing
+- **Decision:**
+  - The run resumed on a second Google account. It reached the first account's `nizam-ft` folder through Editor
+    sharing and a shortcut in its own My Drive, so the checkpoints, the log and the token cache stayed in one place.
+    This is how any later account resumes.
+  - The trainer now fetches the model's config when `config.json` is missing.
+  - The adapter is not served until the FINETUNE-PLAN §0.5 comparison has run.
+- **Why:**
+  - The first account's compute ended at step 110 (D-319).
+  - A fresh machine with the tokens cached on Drive crashed at load, because only tokenizing fetched the config.
+  - A held-out loss with no base figure beside it cannot show the tuned model answers better.
+- **Measured:**
+  - **Sessions:** three A100 80 GB sessions. Two of them lost the runtime about 1 h 50 min after starting. The third
+    trained steps 127–198 in 9 hours, ending 20:19 UTC on 11 Dec.
+  - **Resume:** exact. Step 119, trained in two separate sessions, gave 0.0716 both times.
+  - **Training loss:** between 0.05 and 0.07 from step ~90 to the end. Steps 189–198 averaged 0.065.
+  - **Held-out loss** (62 examples, 871,548 tokens): **0.0564**; statute 0.0483, summaries 0.0670.
+  - **Adapter:** 19.2 M parameters, r 16 and alpha 16, PEFT format, 76.7 MB.
+- **Next:**
+  - Convert the adapter to a GGUF LoRA (`convert_lora_to_gguf` must read `qwen4exp`, §8).
+  - Serve base and tuned from one llama-server on Kaggle, the adapter's scale set per request.
+  - Compare held-out laws first, then golden dev.
+- Where: docs/FINETUNE-QWEN4.md §7h, tools/kaggle/qwen4_train.py (`load_model`), Drive `nizam-ft/run-1/`
+  (`summary.json`, `adapter/`, `ckpt/step-000198.pt`).
+
 ### D-343 · 2026-12-09 · A proposed sign-in screen in the app, wired to nothing; SRS wireframes are screenshots of the built app
 Area: L7 client behaviour and the SRS (follows D-342) · Status: built (screen only); accounts not built
 - **Why:** the owner asked for the SRS wireframes to be real screenshots of the built app, and for the one missing

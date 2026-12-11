@@ -172,6 +172,8 @@ def load_model(src: str, layers: int, device: str, nf4: bool = True, small_ngram
     from transformers import AutoConfig
     from transformers.models.qwen4_moe.modeling_qwen4_moe import Qwen4MoeForCausalLM
     t0 = time.time()
+    if not os.path.exists(f"{src}/config.json"):   # a fresh machine with the tokens cached: tokenize never fetched them
+        source_files(src)
     cfg = AutoConfig.from_pretrained(src)
     tc = cfg.text_config if hasattr(cfg, "text_config") else cfg
     if layers < tc.num_hidden_layers:

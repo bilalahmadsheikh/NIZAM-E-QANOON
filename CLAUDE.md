@@ -22,8 +22,9 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   chosen the province veto steps aside and the answer covers every area found (D-337); the threshold never moves (INV-2).
 - **L4 generation — G0–G2 built** (D-190–D-202): sealed packet, one contract, prompt compiler, T0/T1/T4 (T2 optional),
   database renderer, INV-3 record, OpenAI-compatible adapter. The writer is **Qwen4-35B-A3B** (D-278), served 4-bit by
-  llama.cpp on Kaggle 2×T4 (D-333). Its LoRA fine-tune on assembly-6 (3,153 examples, D-319) is paused at step 110 of
-  198 (`step-000110.pt` on the first Colab account's Drive) and resumes on a new account (`docs/FINETUNE-QWEN4.md`).
+  llama.cpp on Kaggle 2×T4 (D-333). Its LoRA fine-tune on assembly-6 (3,153 examples, D-319) **finished all 198 steps on 11 Dec**
+  (D-344): held-out loss 0.0564, adapter in `nizam-ft/run-1/adapter`. Whether it ships waits on the 4-bit comparison
+  against the base model (FINETUNE-PLAN §0.5; `docs/FINETUNE-QWEN4.md` §7h).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` (D-334, with an answer and search cache,
@@ -118,7 +119,7 @@ Layer rule: a layer calls **only** the layer immediately below it, plus the shar
 | `PRECEDENT-MODEL.md` | Judgments, decided 22 Nov 2026 (D-116–D-122). Covers courts as data and dated authority rules read from Arts. 189/201/203/203GG; case and provision treatments; opinions, paragraphs, lineage; judgment → provision links at the decision date; reporter reprints; judgment search tables; coverage and privacy; build order |
 | `ANSWER-COMPOSITION.md` | Proposed (D-172): how the law and judgments make one grounded answer. Seven stages from route to display, the precedent context in L5, the `interpretation` block, per-claim checks (exists, faithful, applies), the join study's figures, external research, build order S1–S7 |
 | `FINETUNE-PLAN.md` | Proposed (D-208): fine-tuning the writer (planned on Qwen3.8-27B; the writer is Qwen4-35B-A3B since D-278, its training in FINETUNE-QWEN4): targets from measured failures, rejection-sampled data from the corpus, distractor-trimmed packets, bf16 LoRA on the TPU or a rented GPU, 4-bit served and compared, decision points |
-| `FINETUNE-QWEN4.md` | Fine-tuning the writer, Qwen4-35B-A3B, on Colab (D-271 onwards): 4-bit experts, attention + shared-expert LoRA, the measurements, the training set (assembly-6, D-319), the run (paused at step 110 of 198) and how it resumes |
+| `FINETUNE-QWEN4.md` | Fine-tuning the writer, Qwen4-35B-A3B, on Colab (D-271 onwards): 4-bit experts, attention + shared-expert LoRA, the measurements, the training set (assembly-6, D-319), the run (finished 11 Dec, D-344: held-out loss 0.0564) and what decides whether it ships |
 | `WRITER-QWEN4-COMPARISON.md` | Qwen3.8-27B against Qwen4-35B-A3B on the same prompts (D-267, D-269): accuracy, speed, memory; the owner then made Qwen4 the writer for everything (D-278) |
 | `MODEL-EVALUATIONS.md` | Every model tested on our data or considered, by role (embeddings, rerankers, writer, checker, Urdu helper, OCR, legal LLMs), with the measured result and the decision (D-212) |
 | `PRODUCTION-READINESS-PLAN.md` | Proposed (D-229): what the field's legal assistants do and the evidence; our gaps in priority order (accuracy, time, memory, production) with fixes and measures; training-data coverage, the learning curve, re-checking examples |

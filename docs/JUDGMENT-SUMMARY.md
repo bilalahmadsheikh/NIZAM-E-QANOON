@@ -7,8 +7,8 @@
 > **Update, 8 Dec 2026.** S-1 to S-5 are built (D-289–D-294, D-302): the contract and packet, the checks, records for
 > everything citable, the S-4 measurement (Qwen4 verified 31 of 63 on the dev sample, D-296), storage with a job
 > queue, worker and route (migrations 0153–0156), and the summary in the app's judgment screen. S-6 (judgments
-> longer than one pass) is measured on section/2 and waits for the fine-tune (D-299, D-301), which is paused at
-> step 110 of 198 (`FINETUNE-QWEN4.md`).
+> longer than one pass) is measured on section/2 and waits for the fine-tune (D-299, D-301). The fine-tune finished on
+> 11 Dec (D-344, `FINETUNE-QWEN4.md` §7h); its comparison against the base model is next.
 
 ## 1. What a summary is
 
