@@ -206,6 +206,8 @@ def _serve(path, m, n_par):
     # D-261: each slot keeps the whole context, nothing is trimmed
     base = (f"exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m {path} --alias {m['alias']} -ngl 999 "
             f"--split-mode layer -c {m['ctx'] * n_par} -np {n_par} --host 127.0.0.1 --port {port} --jinja {m.get('flags') or ''}")
+    if CFG.get("lora"):                                    # D-344: loaded once, unapplied; each request sets its scale
+        base += f" --lora {lora_file()} --lora-init-without-apply"
     for extra in (" --chat-template-kwargs '{\"enable_thinking\": false}'", ""):
         proc = subprocess.Popen(base + extra, shell=True, stdout=open(OUT + "/server.log", "a"),
                                 stderr=subprocess.STDOUT, start_new_session=True)
@@ -233,6 +235,17 @@ def _serve(path, m, n_par):
             stop(proc)
         say("server did not come up with flags:", extra or "(none)")
     raise RuntimeError("llama-server never became healthy (see server.log)")
+
+
+def lora_file():
+    """config "lora": the GGUF adapter's file name in the dataset (tools/kaggle/qwen4_lora_gguf_check.py proves the
+    conversion); its sha256 is recorded with the results"""
+    import hashlib
+    path = glob.glob(f"/kaggle/input/**/{CFG['lora']}", recursive=True)[0]
+    if "lora" not in res:
+        res["lora"] = dict(file=CFG["lora"], bytes=os.path.getsize(path),
+                           sha256=hashlib.sha256(open(path, "rb").read()).hexdigest())
+    return path
 
 
 def post(body, timeout=1800, port=None):
@@ -275,11 +288,18 @@ def run_prompts(m, cfg):
     cands = open(os.path.join(OUT, "candidates.jsonl"), "a", encoding="utf-8")
     lock = threading.Lock()
 
-    def ask(p, j):
+    def ask(p, j, arm=None):
         body = {"model": m["alias"], "messages": as_messages(p["messages"], m.get("merge_system")),
                 "max_tokens": max_tokens,
                 "temperature": 0.0 if j == 0 else temp, "seed": j,
                 "chat_template_kwargs": {"enable_thinking": False}}
+        alias = m["alias"]
+        if arm is not None:
+            # D-344: config "arms" [{alias, lora_scale}]: the same server, the adapter's scale set per request; the prompt
+            # cache is off, so no arm reads keys and values computed under another arm's weights
+            body["lora"] = [{"id": 0, "scale": float(arm["lora_scale"])}]
+            body["cache_prompt"] = False
+            alias = arm["alias"]
         # "grammar": false (legalcmp4: SaulLM-54B's GGUF could not build the schema's grammar, every request 400):
         # the schema stays in the system prompt, unenforced; the reply is graded by the same checks
         if m.get("grammar", True):
@@ -293,19 +313,19 @@ def run_prompts(m, cfg):
             ch = d["choices"][0]
             usage = d.get("usage") or {}
             secs = round(time.time() - t, 1)
-            row = dict(request_id=p["request_id"], k=j, alias=m["alias"], seconds=secs, finish=ch.get("finish_reason"),
+            row = dict(request_id=p["request_id"], k=j, alias=alias, seconds=secs, finish=ch.get("finish_reason"),
                        model=d.get("model"), usage=usage, timings=d.get("timings"),
                        text=(ch.get("message") or {}).get("content") or "",
                        reasoning=(ch.get("message") or {}).get("reasoning_content"))
-            say(m["alias"], p["request_id"], j, secs, "s", usage, ch.get("finish_reason"))
+            say(alias, p["request_id"], j, secs, "s", usage, ch.get("finish_reason"))
         except Exception as e:                                 # noqa: BLE001
-            row = dict(request_id=p["request_id"], k=j, alias=m["alias"], error=repr(e), seconds=round(time.time() - t, 1),
+            row = dict(request_id=p["request_id"], k=j, alias=alias, error=repr(e), seconds=round(time.time() - t, 1),
                        text="", finish=None)
             say(p["request_id"], j, "ERROR", repr(e))
         with lock:
             res["replies"].append(row)
             # the format tools/finetune/select_examples.py reads (as generate_candidates.py writes it)
-            cands.write(json.dumps(dict(qid=p.get("qid", p["request_id"]), k=j, text=row["text"],
+            cands.write(json.dumps(dict(qid=p.get("qid", p["request_id"]), k=j, alias=row["alias"], text=row["text"],
                                         finish=row["finish"], model=row.get("model"), usage=row.get("usage") or {},
                                         failure=row.get("error"), seconds=row["seconds"]), ensure_ascii=False) + "\n")
             cands.flush()
@@ -318,7 +338,8 @@ def run_prompts(m, cfg):
             late.append(p["request_id"])
             return
         for j in range(int(p.get("k") or k)):          # D-233: a prompt may carry its own count (difficulty tier)
-            ask(p, j)
+            for arm in cfg.get("arms") or [None]:       # D-344: base and tuned answer each prompt back to back
+                ask(p, j, arm)
         with lock:
             save()
 

@@ -1172,6 +1172,45 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-345 · 2026-12-12 · The adapter reaches llama.cpp through its own converter plus the qkv + gate merge, proven numerically; base and tuned answer on one server
+Area: L4 generation (serving the fine-tune; follows D-344) · Status: standing
+- **Decision:**
+  - The PEFT adapter becomes a GGUF LoRA through `tools/kaggle/convert_qwen4_lora.py`. This is llama.cpp's own
+    `convert_lora_to_gguf.py` at the served commit 8b8de44, with one step added:
+    - each linear-attention layer's `in_proj_qkv` and `in_proj_z` LoRAs are merged into the one `attn_qkv_gate`
+      tensor the base has, as `[[B1, 0], [0, B2]] @ [A1 ; A2]`;
+    - B is doubled, because llama.cpp divides alpha by each tensor's own rank.
+  - The FINETUNE-PLAN §0.5 comparison runs base and tuned from one llama-server: the adapter is loaded unapplied and
+    each request sets its scale (0 base, 1 tuned). The prompt cache is off, so no arm reads keys computed under the
+    other's weights. Both arms answer each prompt back to back (`gen_smoke_kernel.py`, config `lora` + `arms`).
+  - Round 1 prompts are the 62 held-out examples, compiled again from their packets and still byte-identical to the
+    held-out prompts (`tools/finetune/heldout_compare_export.py`). Round 2 is golden dev.
+- **Why:**
+  - The served build (`ggml-org/Qwen4-35B-A3B-GGUF` @ 06c1bf2) stores `blk.N.attn_qkv_gate.weight [2048, 12288]`.
+    The converter skips that merge for LoRA tensors, and llama.cpp refuses the result ("LoRA tensor
+    'blk.0.attn_gate.weight' does not exist in base model"). On Kaggle that failure would have come after the
+    20-minute model load.
+  - One server for both arms means the only difference between them is the adapter.
+- **Measured** (`tools/kaggle/qwen4_lora_gguf_check.py`, CPU, a tiny random Qwen4 in Qwen's layout with the real
+  tokenizer and a large random adapter from the trainer):
+  - llama.cpp with the converted adapter equals the same checkpoint with the adapter merged into its weights, to
+    **1e-6** on the top 20 log-probabilities. At scale 0 it equals the base exactly.
+  - Every target group gives the same result against the merged model: attention, shared expert, and the
+    linear-attention qkv, gate and out projections.
+  - Against transformers (reported, not gated):
+    - the base agrees within 5e-3, and attention and shared-expert LoRAs as closely;
+    - LoRAs that change linear-attention values agree less closely;
+    - llama.cpp's merged-weight model has the same gap, so the gap belongs to the two implementations, not to the
+      adapter.
+  - Transformers' merged reference equals PEFT on the trainer's own model exactly.
+  - **The real adapter:** 500 tensors, 19,169,280 parameters, all finite. It converts to 440 GGUF tensors (30 merged
+    qkv-gate pairs of rank 32, 10 attention layers, 40 shared experts) with alpha 16, 100.3 MB in f32.
+  - **The grading harness:** the 62 trained target replies grade 62/62 verified and clean, 624/624 claims rendered.
+    This is the ceiling for round 1.
+- Where: tools/kaggle/{convert_qwen4_lora,qwen4_lora_gguf_check,gen_smoke_kernel}.py,
+  tools/finetune/heldout_compare_export.py, docs/FINETUNE-QWEN4.md §8; data in
+  /mnt/e/nizam-data/finetune/{adapter-step198,heldout-cmp}/.
+
 ### D-344 · 2026-12-11 · The writer's fine-tune finished on a second Colab account through a shared Drive folder: held-out loss 0.0564; it ships only after the 4-bit comparison
 Area: L4 generation (fine-tune; follows D-319) · Status: standing
 - **Decision:**

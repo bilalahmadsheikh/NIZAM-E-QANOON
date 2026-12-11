@@ -465,6 +465,6 @@ way the turns name parties and counsel, so the withheld-name rules (D-131, D-314
 |---|---|
 | Unsloth's 4-bit path does not quantise Qwen4's fused experts | bf16 experts with block swap on the A100; or 8-bit experts (torchao) |
 | Colab gives neither an A100 nor an L4 | wait or retry; the T4 cannot train this model (no bf16, fp32 DeltaNet state) |
-| `convert_lora_to_gguf` does not support `qwen4exp` | merge on CPU from disk (slow, one-off), or wait for llama.cpp |
+| `convert_lora_to_gguf` does not support `qwen4exp` | **Happened in part (D-345):** it converts, but skips the qkv + gate merge the base has, and llama.cpp refuses the result. `tools/kaggle/convert_qwen4_lora.py` adds the merge; `qwen4_lora_gguf_check.py` shows the result equals the merged-weight model to 1e-6 |
 | The tuned adapter on the 4-bit base answers worse than the base | the comparison catches it (tuned 4-bit against base 4-bit, FINETUNE-PLAN §0.5); nothing ships |
 | The MTP head drafts worse for the tuned model | only matters if speculative decoding is adopted (C14); measure acceptance then |
