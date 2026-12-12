@@ -9,7 +9,8 @@ renderer, T1, [T2], T4 -> VerifiedAnswer | AnswerIncomplete | GenerationFailure,
 the records' own (INV-1); provisions are the unit (INV-4); every read is at `as_of` (INV-5).
 
 The writer is configured by NIZAM_WRITER_URL (base URL, no /v1), NIZAM_WRITER_TOKEN (bearer, optional),
-NIZAM_WRITER_MODEL (the exact served id; default qwen4-35b-a3b-q4km) and NIZAM_WRITER_DEADLINE_S (default 600).
+NIZAM_WRITER_MODEL (the exact served id; default qwen4-35b-a3b-q4km), NIZAM_WRITER_LORA (the fine-tuned adapter,
+nizam.generation.writer_adapter; default the shipped one, D-346) and NIZAM_WRITER_DEADLINE_S (default 600).
 Without a writer the route answers 503 WRITER_UNAVAILABLE: there is no fallback to anything else.
 """
 from __future__ import annotations
@@ -35,6 +36,7 @@ WRITER_MODEL_DEFAULT = "qwen4-35b-a3b-q4km"
 CORPUS_TTL_S = 15.0
 _CORPUS: dict = {"at": float("-inf"), "value": None}
 _PIPELINE_ENV = ("NIZAM_DENSE_PROFILE", "NIZAM_RERANK_PROFILE", "NIZAM_CPU_MODELS", "NIZAM_T2", "NIZAM_WRITER_MODEL",
+                 "NIZAM_WRITER_LORA",
                  "NIZAM_EVIDENCE_CHARS", "NIZAM_LAY_TERMS", "NIZAM_ALIASES", "NIZAM_DENSE_GLOSS", "NIZAM_ROMAN_FRAME",
                  "NIZAM_CHOOSER_CANDIDATES", "NIZAM_GPU_ENCODER_DIR", "NIZAM_GPU_RERANKER_DIR")
 
@@ -149,9 +151,11 @@ def writer():
         def complete(self, req):
             return super().complete(replace(req, deadline_s=max(req.deadline_s, deadline)))
 
+    from nizam.generation.writer_adapter import adapter_from_env
     return _Writer(url, os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT),
                    api_key=os.environ.get("NIZAM_WRITER_TOKEN") or None, timeout_s=deadline,
-                   extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                   extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+                   adapter=adapter_from_env())      # D-346: the shipped fine-tune unless NIZAM_WRITER_LORA=off
 
 
 def citation_out(c) -> dict:

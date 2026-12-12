@@ -443,6 +443,32 @@ through a shortcut, so the run, its checkpoints and its log never moved. It took
   base 4-bit model on the same server, on held-out laws and then golden dev. Before that, `convert_lora_to_gguf` must
   read Qwen4's adapter (§8).
 
+**The comparison, and the ship (12 Dec 2026, D-345, D-346).** Base and tuned answered every prompt from one
+llama-server: the adapter was loaded unapplied, each request set its scale, and the prompt cache was off. Every reply
+was graded by T0, the database renderer, T1 and T4.
+
+| | Prompts | Base verified | Tuned verified | Base clean | Tuned clean |
+|---|---|---|---|---|---|
+| Held-out laws: statute answers | 35 | 32 | 29 | 27 | 25 |
+| Held-out laws: judgment summaries | 27 | 18 | 20 | 13 | 14 |
+| **Golden dev** (packets from the served GPU search and gate) | 268 | **195** | **209** | 129 | 143 |
+
+- **Held-out laws:** no effect. 8 replies went pass→fail and 7 fail→pass. The adapter is active: no tuned reply equals
+  its base reply.
+- **Golden dev** (deciding):
+  - 35 replies went fail→pass and 21 pass→fail (exact McNemar p = 0.08);
+  - answers withheld as incomplete fell 49 → 35;
+  - one reply repeated a chapter number from its own quote in its claim text (T0 refused it): forbidden content 0 → 1;
+  - over both rounds every failure class has the same count.
+- **Shipped by the owner for `/v1/answers` (D-346).** The live session loads the adapter unapplied after checking its
+  sha256. The writer pins it (`GET /lora-adapters`) and turns it on per request. Each reply records
+  `qwen4-35b-a3b-q4km+writer-lora-assembly6-step198.gguf@25e15a176a4a3a83`.
+- **Stays on the base:**
+  - the courtroom, which sends no adapter;
+  - judgment summaries, until a summary comparison: 27 prompts are too few, and a new summary key would retire the
+    63 stored summaries.
+- **Golden test** is run once, for reporting (D-347).
+
 ## 9. A second adapter for the court simulation (proposed, D-315)
 
 The simulation (judge and advocate dialogue) is a different behaviour from the writer's: the writer answers "the law
@@ -466,5 +492,5 @@ way the turns name parties and counsel, so the withheld-name rules (D-131, D-314
 | Unsloth's 4-bit path does not quantise Qwen4's fused experts | bf16 experts with block swap on the A100; or 8-bit experts (torchao) |
 | Colab gives neither an A100 nor an L4 | wait or retry; the T4 cannot train this model (no bf16, fp32 DeltaNet state) |
 | `convert_lora_to_gguf` does not support `qwen4exp` | **Happened in part (D-345):** it converts, but skips the qkv + gate merge the base has, and llama.cpp refuses the result. `tools/kaggle/convert_qwen4_lora.py` adds the merge; `qwen4_lora_gguf_check.py` shows the result equals the merged-weight model to 1e-6 |
-| The tuned adapter on the 4-bit base answers worse than the base | the comparison catches it (tuned 4-bit against base 4-bit, FINETUNE-PLAN §0.5); nothing ships |
+| The tuned adapter on the 4-bit base answers worse than the base | the comparison catches it (tuned 4-bit against base 4-bit, FINETUNE-PLAN §0.5); nothing ships. **Measured (D-346):** no worse on held-out laws, better on golden dev (195 → 209 of 268); shipped for grounded answers |
 | The MTP head drafts worse for the tuned model | only matters if speculative decoding is adopted (C14); measure acceptance then |

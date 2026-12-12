@@ -59,19 +59,37 @@ def _filters(it):
     return Filters(as_of=date.fromisoformat(it["as_of"]), territory=it.get("territory"), jurisdictions=j)
 
 
-def cmd_questions(a) -> int:
-    src = json.loads(a.src.read_text(encoding="utf-8"))
-    a.out.mkdir(parents=True, exist_ok=True)
+def golden_items(split: str) -> list[dict]:
+    """every golden case of the split (answerable and abstain alike), scoped as the gate was calibrated on it
+    (evals/gate_features.py: the case's as-of date, its place plus federal law, no territory)"""
+    from gate_features import all_cases
     items = []
-    for p in src:
-        pk = p["packet"]
-        items.append(dict(request_id=p["request_id"], question=" ".join(pk["question"].split()),
-                          as_of=pk["as_of"], territory=pk.get("territory"), jurisdictions=pk.get("jurisdictions"),
-                          cpu_units=[i.get("unit_id") or i.get("id") for i in pk.get("items") or []]))
+    for d in all_cases(split):
+        j = d["scope"]["jurisdiction"]
+        items.append(dict(request_id=d["caseId"], question=" ".join(d["question"]["text"].split()),
+                          as_of=d["scope"]["asOf"], territory=None,
+                          jurisdictions=["fed"] if j in ("fed", "foreign") else [j, "fed"],
+                          expected=d["expectedOutcome"], stratum=d["stratum"], family=d["familyId"],
+                          script=d["question"].get("script", "latin"), cpu_units=[]))
+    return items
+
+
+def cmd_questions(a) -> int:
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.golden:
+        items = golden_items(a.golden)
+    else:
+        items = []
+        for p in json.loads(a.src.read_text(encoding="utf-8")):
+            pk = p["packet"]
+            items.append(dict(request_id=p["request_id"], question=" ".join(pk["question"].split()),
+                              as_of=pk["as_of"], territory=pk.get("territory"), jurisdictions=pk.get("jurisdictions"),
+                              cpu_units=[i.get("unit_id") or i.get("id") for i in pk.get("items") or []]))
     with open(a.out / "items.jsonl", "w", encoding="utf-8") as f:
         for it in items:
             f.write(json.dumps(it, ensure_ascii=False) + "\n")
-    (a.out / "config.json").write_text(json.dumps(dict(src=str(a.src), built=date.today().isoformat())))
+    (a.out / "config.json").write_text(json.dumps(dict(src=f"golden:{a.golden}" if a.golden else str(a.src),
+                                                       built=date.today().isoformat())))
     k = a.out / "q-kaggle"
     k.mkdir(exist_ok=True)
     # the dense generator embeds dense_text(spec), not the raw question: the query's own glosses (a lay word's statute
@@ -159,7 +177,8 @@ def cmd_packets(a) -> int:
         t = time.perf_counter()
         ctx = G.retrieve(it["question"], _filters(it), encoder=enc, reranker=rr)
         wall = round((time.perf_counter() - t) * 1000)
-        row = dict(request_id=it["request_id"], question=it["question"][:160], retrieve_wall_ms=wall)
+        row = dict(request_id=it["request_id"], question=it["question"][:160], retrieve_wall_ms=wall,
+                   **{k: it[k] for k in ("expected", "stratum", "family", "script") if k in it})
         if not isinstance(ctx, G.GroundingContext):
             row.update(outcome="ABSTAIN", code=ctx.code, gate=ctx.gate, stage_ms=_stage_ms(ctx.trace))
             report.append(row)
@@ -277,8 +296,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("questions")
-    q.add_argument("src", type=Path)
+    q.add_argument("src", type=Path, help="a prompts.json whose packets give the questions and scopes, or '-' with --golden")
     q.add_argument("out", type=Path)
+    q.add_argument("--golden", choices=("dev", "test"), help="the golden split's cases instead (FINETUNE-PLAN §0.5)")
     p = sub.add_parser("pairs")
     p.add_argument("out", type=Path)
     k = sub.add_parser("packets")

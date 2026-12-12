@@ -29,6 +29,12 @@ REPO, REV = "ggml-org/Qwen4-35B-A3B-GGUF", "06c1bf24df22f0045948928730f4ac8169a8
 FILES = [f"Qwen4-35B-A3B-Q4_K_M-0000{i}-of-00003.gguf" for i in (1, 2, 3)]
 ALIAS = "qwen4-35b-a3b-q4km"
 CTX = 32768
+# D-346: the writer's shipped fine-tune (nizam/generation/writer_adapter.py), read from the account's private dataset
+# <user>/nizam-writer-lora, its sha256 checked before the server starts, loaded unapplied: only the writer's requests turn
+# it on, so the courtroom answers from the base model as before. --no-lora serves the base alone.
+LORA_DATASET = "nizam-writer-lora"
+LORA_FILE = "writer-lora-assembly6-step198.gguf"
+LORA_SHA256 = "25e15a176a4a3a836480c2bd4682694fa11b776027e1f07bc8cb7b2dc61647f2"
 
 JOB = r'''
 import os, pathlib, re, subprocess, sys, threading, time, traceback, urllib.request
@@ -51,10 +57,24 @@ sh("cd /kaggle/tmp/llama.cpp && cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHI
 print("NQ_STAGE=fetching_qwen4", flush=True)
 from huggingface_hub import hf_hub_download
 paths = [hf_hub_download("@REPO@", f, revision="@REV@", local_dir="/kaggle/tmp/model") for f in @FILES@]
+lora_arg = ""
+if "@LORA_FILE@":
+    import glob, hashlib
+    found = sorted(glob.glob("/kaggle/input/**/@LORA_FILE@", recursive=True))
+    if not found:
+        raise RuntimeError("the writer's adapter @LORA_FILE@ is not in the attached dataset")
+    h = hashlib.sha256()
+    with open(found[0], "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    if h.hexdigest() != "@LORA_SHA256@":
+        raise RuntimeError("the writer's adapter has sha256 " + h.hexdigest() + ", not the shipped one")
+    lora_arg = " --lora " + found[0] + " --lora-init-without-apply"
+    print("NQ_STAGE=writer_adapter_checked", flush=True)
 print("NQ_STAGE=starting_qwen4", flush=True)
 cmd = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
        "-c @CTX@ -np 1 --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
-       "--chat-template-kwargs '{\"enable_thinking\": false}'")
+       "--chat-template-kwargs '{\"enable_thinking\": false}'" + lora_arg)
 llama = subprocess.Popen(cmd, shell=True, stdout=open("/kaggle/working/llama.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
 deadline = time.time() + 25 * 60
 while True:
@@ -126,12 +146,12 @@ except Exception:
 '''
 
 
-def job_source(token: str) -> str:
+def job_source(token: str, lora: bool = True) -> str:
     """The kernel script: carries the shim's source and the token's digest, never the token."""
     shim = (HERE / "serve_qwen4.py").read_text(encoding="utf-8")
     values = {"@TOKEN_SHA256@": hashlib.sha256(token.encode()).hexdigest(), "@SERVER@": repr(shim),
               "@LLAMA_CPP@": LLAMA_CPP, "@REPO@": REPO, "@REV@": REV, "@FILES@": repr(FILES), "@ALIAS@": ALIAS,
-              "@CTX@": str(CTX)}
+              "@CTX@": str(CTX), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256}
     out = JOB
     for k, v in values.items():
         out = out.replace(k, v)
@@ -144,6 +164,8 @@ def main() -> None:
     parser.add_argument("--timeout-seconds", type=int, default=4 * 3600)
     parser.add_argument("--connection-file", type=Path, required=True)
     parser.add_argument("--launch", action="store_true", help="push the kernel; without it only the connection file is written")
+    parser.add_argument("--no-lora", action="store_true",
+                        help="serve the base model alone (the writer then needs NIZAM_WRITER_LORA=off), D-346")
     args = parser.parse_args()
     if not 300 <= args.timeout_seconds <= 12 * 3600:
         raise SystemExit("timeout must be between 300 seconds and 12 hours (Kaggle's session limit)")
@@ -165,11 +187,13 @@ def main() -> None:
     build = HERE / "live_build_qwen4"
     shutil.rmtree(build, ignore_errors=True)
     build.mkdir()
-    (build / "run_job.py").write_text(job_source(token), encoding="utf-8")
+    (build / "run_job.py").write_text(job_source(token, lora=not args.no_lora), encoding="utf-8")
+    user = args.kernel.split("/", 1)[0]
     (build / "kernel-metadata.json").write_text(json.dumps({
         "id": args.kernel, "title": args.kernel.rsplit("/", 1)[-1], "code_file": "run_job.py",
         "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
-        "enable_internet": True, "dataset_sources": [], "competition_sources": [], "kernel_sources": [],
+        "enable_internet": True, "dataset_sources": [] if args.no_lora else [f"{user}/{LORA_DATASET}"],
+        "competition_sources": [], "kernel_sources": [],
         "model_sources": [],
     }, indent=2), encoding="utf-8")
     print(kaggle("kernels", "push", "-p", str(build), "-t", str(args.timeout_seconds), "--accelerator", "NvidiaTeslaT4").strip())

@@ -112,3 +112,59 @@ def test_the_served_model_is_checked_once_per_provider():
     propose(_req(), p)
     propose(_req(), p)
     assert calls.count("/v1/models") == 1 and calls.count("/v1/chat/completions") == 2
+
+
+# D-346: the fine-tuned writer is the base model plus a LoRA the server holds unapplied, pinned like the model
+SHA = "25e15a176a4a3a836480c2bd4682694fa11b776027e1f07bc8cb7b2dc61647f2"
+ADAPTER = {"file": "writer-lora-assembly6-step198.gguf", "sha256": SHA}
+
+
+def _lora_server(held, seen):
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/v1/models":
+            return httpx.Response(200, json={"data": [{"id": MODEL}]})
+        if request.url.path == "/lora-adapters":
+            return httpx.Response(200, json=[{"id": i, "path": p, "scale": 0.0} for i, p in enumerate(held)])
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"model": MODEL, "choices": [
+            {"message": {"content": json.dumps(_reply())}, "finish_reason": "stop"}]})
+    return httpx.MockTransport(handler)
+
+
+def test_the_adapter_is_turned_on_by_its_id_and_recorded_with_the_model():
+    seen = []
+    held = ["/kaggle/input/other/x.gguf", "/kaggle/input/nizam-writer-lora/writer-lora-assembly6-step198.gguf"]
+    p = OpenAICompatProvider("http://gpu-host:8000", MODEL, transport=_lora_server(held, seen), adapter=ADAPTER)
+    out = propose(_req(), p)
+    assert isinstance(out, Draft)
+    assert seen[0]["lora"] == [{"id": 1, "scale": 1.0}]                     # this request only; others stay base
+    assert out.completion.model == f"{MODEL}+writer-lora-assembly6-step198.gguf@{SHA[:16]}"      # INV-3
+    assert p.capabilities()["snapshot"] == out.completion.model
+    assert isinstance(propose(_req(), p, model_snapshot=out.completion.model), Draft)
+
+
+@pytest.mark.parametrize("held", [[], ["/kaggle/input/x/writer-lora-other.gguf"],
+                                  ["/a/writer-lora-assembly6-step198.gguf", "/b/writer-lora-assembly6-step198.gguf"]])
+def test_a_server_without_exactly_the_pinned_adapter_is_refused(held):
+    seen = []
+    p = OpenAICompatProvider("http://gpu-host:8000", MODEL, transport=_lora_server(held, seen), adapter=ADAPTER)
+    out = propose(_req(), p)
+    assert isinstance(out, GenerationFailure) and "MODEL_NOT_PINNED" in out.detail and not seen
+
+
+def test_the_base_model_sends_no_adapter_and_an_adapter_needs_its_full_hash():
+    seen = []
+    assert isinstance(propose(_req(), _provider(seen=seen)), Draft) and "lora" not in seen[0]
+    for bad in ({"file": "a.gguf", "sha256": SHA[:16]}, {"file": "", "sha256": SHA}, {"file": "a.gguf", "sha256": "Z" * 64}):
+        with pytest.raises(ValueError):
+            OpenAICompatProvider("http://gpu-host:8000", MODEL, adapter=bad)
+    with pytest.raises(ValueError):
+        OpenAICompatProvider("http://gpu-host:8000", MODEL, extra_body={"lora": []})    # only through the pin
+
+
+def test_the_shipped_adapter_is_the_default_and_off_means_base():
+    from nizam.generation.writer_adapter import SHIPPED, adapter_from_env
+    assert adapter_from_env("") == SHIPPED and adapter_from_env("off") is None
+    assert adapter_from_env(f"x.gguf@{SHA.upper()}") == {"file": "x.gguf", "sha256": SHA, "scale": 1.0}
+    with pytest.raises(ValueError):
+        adapter_from_env("x.gguf")

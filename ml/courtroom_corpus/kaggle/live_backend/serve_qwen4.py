@@ -124,6 +124,16 @@ def models() -> dict:
         raise HTTPException(503, f"llama-server unavailable: {exc}")
 
 
+# D-346: the writer's fine-tune is a LoRA the server holds unapplied (--lora-init-without-apply). The writer's adapter
+# pins it by file name here and turns it on per request; the courtroom's /v1/generate never sends it, so it stays base.
+@app.get("/lora-adapters", dependencies=[Depends(require_token)])
+def lora_adapters() -> list:
+    try:
+        return llama("/lora-adapters", timeout=10)
+    except (urllib.error.URLError, OSError) as exc:
+        raise HTTPException(503, f"llama-server unavailable: {exc}")
+
+
 @app.post("/v1/chat/completions", dependencies=[Depends(require_token)])
 def chat_completions(body: dict[str, Any] = Body(...)) -> dict:
     with generation_lock:                          # a sync route: FastAPI runs it in its thread pool

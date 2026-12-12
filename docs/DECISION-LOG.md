@@ -1172,6 +1172,53 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-346 · 2026-12-12 · The fine-tuned writer ships for grounded answers: golden dev verified 195 → 209 of 268; judgment summaries stay on the base
+Area: L4 generation (ship decision; follows D-344, D-345; FINETUNE-PLAN §0.5) · Status: standing (owner)
+- **Decision (owner, 12 Dec, chat: "yes ship it and run golden test"):**
+  - `/v1/answers` writes with Qwen4-35B-A3B plus the assembly-6 adapter (`writer-lora-assembly6-step198.gguf`,
+    sha256 25e15a17…47f2).
+  - The live session holds the adapter unapplied (`--lora … --lora-init-without-apply`); the launcher checks the
+    adapter's sha256 before the server starts. The writer turns it on per request by its id.
+  - The adapter is pinned like the model: the server must list exactly that file (`GET /lora-adapters`), or the reply
+    is `MODEL_NOT_PINNED`.
+  - The model each reply records (INV-3) is `qwen4-35b-a3b-q4km+writer-lora-assembly6-step198.gguf@25e15a176a4a3a83`.
+  - The courtroom's requests carry no adapter, so Nomosphere still answers from the base, unchanged.
+  - **Judgment summaries stay on the base.** Only 27 held-out summaries were measured (18 → 20 verified). Moving them
+    changes the summary pipeline key, so the 63 stored verified summaries would stop being served until they are
+    regenerated. Summaries move when a summary comparison says so.
+  - `NIZAM_WRITER_LORA=off` (with `launch_live_qwen4.py --no-lora`) serves the base; `FILE@SHA256` pins another adapter.
+  - Golden test is run once, for reporting only (D-347).
+- **Why — the measurements** (base 4-bit against tuned 4-bit, one llama-server, D-345; every reply graded by T0, the
+  database renderer, T1 and T4):
+  - **Round 1, held-out laws (62: 35 statute answers, 27 judgment summaries):**
+    - verified 50 → 49, clean 40 → 39, claims rendered 473/487 → 475/490;
+    - statute 32 → 29, summaries 18 → 20;
+    - by prompt 8 pass→fail against 7 fail→pass: no effect either way. None of the 62 tuned replies equals its base
+      reply (median similarity 0.65), so the adapter is active.
+  - **Round 2, golden dev (deciding):**
+    - all 305 dev cases through the served GPU path: the 8B encoder and the 8B reranker in nf4 run on Kaggle, replayed
+      into the real `retrieve()` (`tools/kaggle/gpu_e2e.py --golden dev`, D-239). The space check gives cosine 1.0;
+    - the gate passed 268 and abstained on 37: 27 of the 29 abstain cases, and 10 of the 276 answerable or conditional;
+    - **verified 195 → 209 (72.8% → 78.0%)**, clean 129 → 143, claims rendered 1553/1690 → 1565/1689;
+    - by prompt 35 fail→pass against 21 pass→fail: exact McNemar p = 0.08 (clean: 45 against 31, p = 0.14);
+    - by stratum: citizen 89 → 97 of 121, procedural 30 → 35 of 43, Urdu 18 → 20 of 28, conditional 12 → 17 of 21,
+      professional 57 → 56 of 74. Federal 142 → 153 of 199, KP 9 → 11, Sindh 9 → 10; Punjab, Balochistan, AJK and
+      GB unchanged;
+    - failure classes: answer incomplete 49 → 35, support invalid 24 → 23, forbidden content 0 → **1**;
+    - the one forbidden reply (S6-P07) repeats "chapter XVI" of the Pakistan Penal Code from its own quote in its
+      claim text. T0 refused it, so no reader sees it (INV-1 held).
+  - **The ship rule read strictly fails on that one reply.** The owner shipped anyway:
+    - over both rounds every failure class has the same count (forbidden content 6 = 6, support invalid 29 = 29) and
+      incomplete answers fall 50 → 37;
+    - the gain is in the failure readers meet most, an answer withheld as incomplete;
+    - speed is unchanged (median 63 → 61 s a reply); the adapter adds 100 MB.
+  - **Not done yet** (FINETUNE-PLAN §0.5): the lawyer's reading of 10 replies per hard family.
+- Where: nizam/generation/{writer_adapter.py, providers/openai_compat.py}, nizam/api/answers.py,
+  ml/courtroom_corpus/kaggle/live_backend/{launch_live_qwen4,serve_qwen4}.py, tools/kaggle/gpu_e2e.py (`--golden`);
+  tests/test_generation_g2_provider.py, tests/test_writer_adapter_ship.py; docs/FINETUNE-QWEN4.md §7h. Data in
+  /mnt/e/nizam-data/finetune/{heldout-cmp,golddev-cmp,writer-lora}/; the adapter is the private Kaggle dataset
+  `nizam-writer-lora` on accounts 9 and 8.
+
 ### D-345 · 2026-12-12 · The adapter reaches llama.cpp through its own converter plus the qkv + gate merge, proven numerically; base and tuned answer on one server
 Area: L4 generation (serving the fine-tune; follows D-344) · Status: standing
 - **Decision:**

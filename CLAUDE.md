@@ -23,8 +23,11 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
 - **L4 generation — G0–G2 built** (D-190–D-202): sealed packet, one contract, prompt compiler, T0/T1/T4 (T2 optional),
   database renderer, INV-3 record, OpenAI-compatible adapter. The writer is **Qwen4-35B-A3B** (D-278), served 4-bit by
   llama.cpp on Kaggle 2×T4 (D-333). Its LoRA fine-tune on assembly-6 (3,153 examples, D-319) **finished all 198 steps on 11 Dec**
-  (D-344): held-out loss 0.0564, adapter in `nizam-ft/run-1/adapter`. Whether it ships waits on the 4-bit comparison
-  against the base model (FINETUNE-PLAN §0.5; `docs/FINETUNE-QWEN4.md` §7h).
+  (D-344): held-out loss 0.0564. **Shipped for grounded answers on 12 Dec (owner, D-346):** against the base, both
+  4-bit on one server, golden dev verified answers rose 195 → 209 of 268, and held-out laws were unchanged (50 → 49 of
+  62). The live session holds the adapter unapplied (`nizam-writer-lora` dataset, sha256-checked); the writer pins it
+  and turns it on per request (`nizam/generation/writer_adapter.py`, `NIZAM_WRITER_LORA=off` for the base). The
+  courtroom and judgment summaries stay on the base (`docs/FINETUNE-QWEN4.md` §7h).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` (D-334, with an answer and search cache,

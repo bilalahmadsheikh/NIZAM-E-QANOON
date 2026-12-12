@@ -12,7 +12,12 @@ What it does, and what it refuses (docs/05 §5):
     provider and on every reply's `model` field); a different or "latest" model is a failure, never a silent swap;
   * no retry and no repair: a timeout, a transport error, an overloaded or failing server is PROVIDER_UNAVAILABLE; a
     reply cut at its token limit is `length` (TRUNCATED in propose); a refusal or content filter is `refusal`;
-  * no tools, no functions, no network for the model: the request carries messages and the schema only (docs/05 §4.1).
+  * no tools, no functions, no network for the model: the request carries messages and the schema only (docs/05 §4.1);
+  * a fine-tuned writer is the base model plus a LoRA adapter the server holds unapplied (llama-server --lora FILE
+    --lora-init-without-apply, D-346). The adapter is PINNED like the model: the server must list exactly that file
+    (GET /lora-adapters, checked with the model), every request turns it on by its id at the given scale, and the
+    model this provider reports (and so the INV-3 record) is `<model>+<file>@<sha256[:16]>`. A request without the
+    adapter is the base model: the same server answers the courtroom unchanged.
 Plain HTTP (httpx); no vendor SDK is imported (.importlinter provider-port).
 """
 from __future__ import annotations
@@ -47,24 +52,36 @@ def inline_refs(schema: dict) -> dict:
 class OpenAICompatProvider:
     # request fields that would hand the model a tool or change what it answers to: never accepted as extra settings
     FORBIDDEN_EXTRA = frozenset({"tools", "tool_choice", "functions", "function_call", "messages", "model",
-                                 "response_format", "stream"})
+                                 "response_format", "stream", "lora"})
 
     def __init__(self, base_url: str, model: str, api_key: str | None = None, timeout_s: float = 60.0,
-                 transport: httpx.BaseTransport | None = None, extra_body: dict | None = None):
+                 transport: httpx.BaseTransport | None = None, extra_body: dict | None = None,
+                 adapter: dict | None = None):
         """extra_body: fixed per deployment, sent with every request. The writer's thinking is turned off with
         {"chat_template_kwargs": {"enable_thinking": False}} (D-199: thinking off; the writer is Qwen4-35B-A3B
-        since D-278, whose served Jinja template reads the same switch, measured in qwen4p8)."""
+        since D-278, whose served Jinja template reads the same switch, measured in qwen4p8).
+        adapter: {"file", "sha256", "scale" (default 1.0)} -- the fine-tuned writer's LoRA as the server holds it
+        (D-346); None is the base model."""
         if not model:
             raise ValueError("the generator's model id is pinned (docs/05 §5): give the exact served id")
         bad = set(extra_body or {}) & self.FORBIDDEN_EXTRA
         if bad:
             raise ValueError(f"extra_body may not set {sorted(bad)}: the model holds no tools (docs/05 §4.1)")
+        if adapter is not None:
+            sha = str(adapter.get("sha256") or "")
+            if not adapter.get("file") or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+                raise ValueError("an adapter is pinned by its file name and full sha256 (D-346)")
+            adapter = dict(file=str(adapter["file"]), sha256=sha, scale=float(adapter.get("scale", 1.0)))
+        self.adapter = adapter
         self.extra_body = dict(extra_body or {})
         self.base_url = base_url.rstrip("/")
         self.model = model
+        # what this provider answers as, recorded with every reply (INV-3): the base model, or the base and its adapter
+        self.snapshot = model if adapter is None else f"{model}+{adapter['file']}@{adapter['sha256'][:16]}"
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._client = httpx.Client(base_url=self.base_url, headers=headers, timeout=timeout_s, transport=transport)
         self._served: bool | None = None
+        self._adapter_id: int | None = None
 
     def _check_served(self) -> ProviderFailure | None:
         if self._served:
@@ -77,12 +94,24 @@ class OpenAICompatProvider:
             return ProviderFailure("PROVIDER_UNAVAILABLE", f"model list unreadable: {type(e).__name__}")
         if self.model not in ids:
             return ProviderFailure("MODEL_NOT_PINNED", f"the server serves {ids}, not {self.model!r}")
+        if self.adapter is not None:
+            try:
+                r = self._client.get("/lora-adapters")
+                r.raise_for_status()
+                held = [(a.get("id"), str(a.get("path") or "").replace("\\", "/").rsplit("/", 1)[-1]) for a in r.json()]
+            except (httpx.HTTPError, ValueError, AttributeError, TypeError) as e:
+                return ProviderFailure("PROVIDER_UNAVAILABLE", f"adapter list unreadable: {type(e).__name__}")
+            match = [i for i, name in held if name == self.adapter["file"] and isinstance(i, int)]
+            if len(match) != 1:
+                return ProviderFailure("MODEL_NOT_PINNED",
+                                       f"the server holds adapters {[n for _, n in held]}, not {self.adapter['file']!r}")
+            self._adapter_id = match[0]
         self._served = True
         return None
 
     def complete(self, req: ProviderRequest) -> ProviderCompletion | ProviderFailure:
-        if req.model_snapshot and req.model_snapshot != self.model:
-            return ProviderFailure("MODEL_NOT_PINNED", f"asked for {req.model_snapshot!r}, pinned {self.model!r}")
+        if req.model_snapshot and req.model_snapshot not in (self.model, self.snapshot):
+            return ProviderFailure("MODEL_NOT_PINNED", f"asked for {req.model_snapshot!r}, pinned {self.snapshot!r}")
         bad = self._check_served()
         if bad:
             return bad
@@ -96,6 +125,8 @@ class OpenAICompatProvider:
                                                 "strict": True}},
             **self.extra_body,
         }
+        if self.adapter is not None:
+            body["lora"] = [{"id": self._adapter_id, "scale": self.adapter["scale"]}]
         try:
             r = self._client.post("/v1/chat/completions", json=body, timeout=req.deadline_s)
         except httpx.TimeoutException:
@@ -126,11 +157,12 @@ class OpenAICompatProvider:
             finish = str(reason)
         if msg.get("tool_calls"):
             return ProviderFailure("PROVIDER_UNAVAILABLE", "the model attempted a tool call; it has no tools")
-        return ProviderCompletion(text=msg.get("content") or "", finish=finish, model=served or self.model,
+        return ProviderCompletion(text=msg.get("content") or "", finish=finish,
+                                  model=self.snapshot if self.adapter is not None else (served or self.model),
                                   usage=dict(d.get("usage") or {}))
 
     def capabilities(self) -> dict:
-        return dict(schema="json_schema_2020_12 (inlined)", snapshot=self.model, retention="self-hosted",
+        return dict(schema="json_schema_2020_12 (inlined)", snapshot=self.snapshot, retention="self-hosted",
                     region="self-hosted", max_context=None)
 
     def close(self):
