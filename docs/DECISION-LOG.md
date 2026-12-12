@@ -1172,6 +1172,35 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-347 · 2026-12-13 · Golden test, run once for reporting: the fine-tuned writer 126 against the base 135 verified of 175 (no significant difference)
+Area: L4 generation (evaluation; follows D-346; docs/10 frozen test split) · Status: recorded (reporting only)
+- **What was run:**
+  - all 195 golden-test cases, once, through the served GPU path: the 8B encoder and the 8B reranker in nf4 on Kaggle,
+    replayed into the real `retrieve()` (`tools/kaggle/gpu_e2e.py --golden test`);
+  - both arms answered from one llama-server, as for golden dev (D-345), and every reply was graded by T0, the
+    renderer, T1 and T4;
+  - the 175 prompts were split into two halves, each pushed privately to several Kaggle accounts. The first copy of
+    each half to start was kept, and the copies still queued or running were deleted (owner, 12 Dec). Both halves
+    ran on one account.
+- **Gate:** passed 175, abstained on 20. That is 18 of the 21 abstain cases, and 2 of the 174 answerable.
+- **Writer, base 4-bit against tuned 4-bit:**
+  - **verified 135 → 126 (77.1% → 72.0%)**. By prompt, 25 went pass→fail and 16 fail→pass: exact McNemar p = 0.21;
+  - clean 89 → 92 (21 against 24, p = 0.77). Claims rendered 1016/1110 → 1018/1105;
+  - by stratum: citizen 57 → 50 of 76, professional 36 → 34 of 44, procedural 26 → 27 of 34, Urdu 15 → 14 of 18;
+  - failure classes: answer incomplete 30 → 35 (no verified short-answer claim 11 → 17), support invalid 10 → 13,
+    forbidden content 0 → 1. The forbidden reply (S1-P11) was refused by T0, so no reader sees it (INV-1 held);
+  - median time per reply 65 → 62 s.
+- **Reading:**
+  - golden dev gave +14 (p = 0.08); golden test gives −9 (p = 0.21). Pooled over the 443 golden prompts, base
+    330 and tuned 335 verified (51 fail→pass against 46 pass→fail);
+  - **the adapter is not shown to be better or worse than the base on grounded answers.** The dev gain did not hold
+    on the frozen test split. Neither difference is significant;
+  - the test split was used once and not for tuning; nothing is changed on its result.
+- **The ship (D-346) is not changed here.** It is the owner's ruling. If it is revisited, `NIZAM_WRITER_LORA=off`
+  with `launch_live_qwen4.py --no-lora` returns `/v1/answers` to the base without a code change.
+- Where: `/mnt/e/nizam-data/finetune/goldtest-cmp/` (packets, `kaggle-a`/`kaggle-b` results and `compare.json`);
+  docs/FINETUNE-QWEN4.md §7h.
+
 ### D-346 · 2026-12-12 · The fine-tuned writer ships for grounded answers: golden dev verified 195 → 209 of 268; judgment summaries stay on the base
 Area: L4 generation (ship decision; follows D-344, D-345; FINETUNE-PLAN §0.5) · Status: standing (owner)
 - **Decision (owner, 12 Dec, chat: "yes ship it and run golden test"):**

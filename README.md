@@ -61,7 +61,7 @@ provision that passes its calibrated gate. Abstaining is a first-class outcome, 
 | **L1 Corpus** | Done. 10,809 laws released, 0 held; 64,273 judgments from 12 courts. |
 | **L2 Storage** | Done. PostgreSQL 17 with temporal serving, BM25, two dense vector spaces, link tables. |
 | **L3 Retrieval** | Closed for the statute book (`docs/RETRIEVAL-STATE-2026-11-21.md`); precedent search, rerank and gate built. |
-| **L4 Generation** | G0–G2 built: sealed evidence packets, typed answers, database-rendered citations, checks T0/T1/T4 (T2 optional). The writer, Qwen4-35B-A3B, is served 4-bit on Kaggle; its LoRA fine-tune (198 steps, held-out loss 0.0564, D-344) writes the grounded answers since 12 Dec (D-346): on golden dev it verified 209 of 268 answers against the base model's 195, both 4-bit on one server. The courtroom and judgment summaries use the base model. |
+| **L4 Generation** | G0–G2 built: sealed evidence packets, typed answers, database-rendered citations, checks T0/T1/T4 (T2 optional). The writer, Qwen4-35B-A3B, is served 4-bit on Kaggle; its LoRA fine-tune (198 steps, held-out loss 0.0564, D-344) writes the grounded answers since 12 Dec (D-346): on golden dev it verified 209 of 268 answers against the base model's 195, both 4-bit on one server; on golden test, run once for reporting, 126 of 175 against 135 (D-347), so over both splits the two are level. The courtroom and judgment summaries use the base model. |
 | **L5 Services** | Precedent context and gate built; **document factory** built (templates, Word/PDF, checklist, management); **Nomosphere** courtroom simulation (service, Unity client, app entry). |
 | **L6 API** | Library, search, citation, **answers** (the gate, the writer, the checks), precedent and documents routes (FastAPI), with an answer and search cache. |
 | **L7 Clients** | Flutter app: the Ask Nizam chat, header search, library and reader, judgments, the Simulation (Nomosphere) tab, documents. |
@@ -330,6 +330,9 @@ Plan: `docs/FINETUNE-PLAN.md` (targets from measured failures) and `docs/FINETUN
   residual path, checkpoints to Google Drive every 30 minutes with automatic resume.
 - **Acceptance:** the adapter on the 4-bit served model is compared against the untuned 4-bit model on the held-out
   set, the golden questions and the full check pass. It ships only if it wins.
+- **Outcome:** held-out laws level (50 → 49 of 62), golden dev 195 → 209 of 268, golden test 135 → 126 of 175; no
+  difference is significant. The owner shipped it for grounded answers on the dev result (D-346, D-347);
+  `NIZAM_WRITER_LORA=off` serves the base.
 
 ---
 

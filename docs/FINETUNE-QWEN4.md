@@ -452,6 +452,7 @@ was graded by T0, the database renderer, T1 and T4.
 | Held-out laws: statute answers | 35 | 32 | 29 | 27 | 25 |
 | Held-out laws: judgment summaries | 27 | 18 | 20 | 13 | 14 |
 | **Golden dev** (packets from the served GPU search and gate) | 268 | **195** | **209** | 129 | 143 |
+| **Golden test** (run once, for reporting, D-347) | 175 | **135** | **126** | 89 | 92 |
 
 - **Held-out laws:** no effect. 8 replies went pass→fail and 7 fail→pass. The adapter is active: no tuned reply equals
   its base reply.
@@ -467,7 +468,13 @@ was graded by T0, the database renderer, T1 and T4.
   - the courtroom, which sends no adapter;
   - judgment summaries, until a summary comparison: 27 prompts are too few, and a new summary key would retire the
     63 stored summaries.
-- **Golden test** is run once, for reporting (D-347).
+- **Golden test** (run once, for reporting, 13 Dec, D-347):
+  - 25 replies went pass→fail and 16 fail→pass (exact McNemar p = 0.21);
+  - incomplete answers rose 30 → 35; one more forbidden-content reply, refused by T0;
+  - pooled over golden dev and test (443 prompts): base 330, tuned 335 verified;
+  - **so the adapter is not shown to be better or worse than the base.** The dev gain did not hold on the frozen
+    split. The ship stands as the owner's ruling (D-346); `NIZAM_WRITER_LORA=off` with `--no-lora` restores the
+    base.
 
 ## 9. A second adapter for the court simulation (proposed, D-315)
 
