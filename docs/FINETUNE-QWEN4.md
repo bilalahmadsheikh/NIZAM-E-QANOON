@@ -475,6 +475,7 @@ was graded by T0, the database renderer, T1 and T4.
   - **so the adapter is not shown to be better or worse than the base.** The dev gain did not hold on the frozen
     split. The ship stands as the owner's ruling (D-346); `NIZAM_WRITER_LORA=off` with `--no-lora` restores the
     base.
+- **Kept shipped by the owner after the golden test (13 Dec, D-348).**
 
 ## 9. A second adapter for the court simulation (proposed, D-315)
 

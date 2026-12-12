@@ -1172,6 +1172,16 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-348 · 2026-12-13 · Owner: the writer adapter stays shipped after the golden test
+Area: L4 generation (ship decision; follows D-346, D-347) · Status: standing (owner)
+- **Decision (owner, 13 Dec, chat: "keep the adapter shipped"):** `/v1/answers` keeps writing with the assembly-6
+  adapter (D-346), with the golden test result (D-347) in view.
+- **Why:** over both golden splits the tuned and base writers are level (335 against 330 verified of 443), and neither
+  split's difference is significant. Withdrawing it would change nothing measurable.
+- **Not changed:** judgment summaries and the courtroom stay on the base. The test split is spent for this adapter. A
+  later writer or adapter is compared on a fresh split, or on golden dev with the lawyer-labelled oracle set.
+- Where: docs/FINETUNE-QWEN4.md §7h.
+
 ### D-347 · 2026-12-13 · Golden test, run once for reporting: the fine-tuned writer 126 against the base 135 verified of 175 (no significant difference)
 Area: L4 generation (evaluation; follows D-346; docs/10 frozen test split) · Status: recorded (reporting only)
 - **What was run:**
