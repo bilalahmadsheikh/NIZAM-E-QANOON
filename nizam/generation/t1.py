@@ -159,8 +159,50 @@ _PERMISSION = re.compile(r"\b(?:may|can|is entitled to|are entitled to|entitled|
 # D-234 (pilot3): what a SOURCE says that grants a power without the word "may". "with power, subject to the provisions
 # of this Ordinance, to acquire and hold property" grants the power its claim "has the power to acquire" states; a
 # person "who shall be competent to act" may act. Read in the source only: a claim still needs its own permission word.
-_PERMISSION_IN_SOURCE = re.compile(r"\b(?:with|has|have|having)\s+(?:the\s+|full\s+|all\s+)?powers?\b|\bcompetent to\b",
+_PERMISSION_IN_SOURCE = re.compile(r"\b(?:with|has|have|having)\s+(?:the\s+|full\s+|all\s+)?powers?\b|\bcompetent to\b"
+                                   # D-349 (golden dev, read claim by claim): "the right ... shall be exercisable only in
+                                   # case of", "the Court ... shall have jurisdiction to try a suit", "Nothing in this
+                                   # Chapter shall be deemed to prevent a Magistrate from acquitting" each grant what a
+                                   # claim's "can be exercised", "can be filed in" and "may acquit" state
+                                   r"|\bexercisable\b|(?<!\bnot\s)\b(?:have|has|having)\s+(?:the\s+)?jurisdiction\b"
+                                   r"|\bnothing\b[^.;]{0,120}?\bprevent\w*\b[^.;]{0,120}?\bfrom\b",
                                    re.I)
+# D-349: "no person ... may discriminate" is a prohibition in the words of a permission; it is read by the negation
+# check (which needs a negation in the source), never as a permission
+_NO_MAY = re.compile(r"\b(?:no|nor|neither)\b(?:(?!\b(?:and|but|while|whereas|however)\b)[^.;]){0,120}?"
+                     r"\b(?:may|can)\b", re.I)
+# D-349: a permission bounded by "only" ("can stay ... only with the manager's prior written permission") restates a ban
+# with its exception ("shall not stay ... without prior permission in writing of the manager")
+_BAN_WITH_EXCEPTION = re.compile(
+    r"\b(?:shall|may|must)\s+not\b[^.;]{0,200}?\b(?:without|unless|except|other\s+than|save|until|otherwise\s+than)\b|"
+    r"\bno\b[^.;]{0,120}?\bshall\b[^.;]{0,200}?\b(?:without|unless|except|other\s+than|save|until|otherwise\s+than)\b",
+    re.I)
+# D-349: an Article of the Limitation Act's schedule states a period of limitation ("113. For specific performance of a
+# contract. Three years ..."): a suit "must be filed within three years" is what the period means (s. 3: a suit
+# instituted after it shall be dismissed). Only this duty, only from that Act; the quantity is still checked
+_LIMITATION_DUTY = re.compile(r"\b(?:must|shall|has\s+to|have\s+to|is\s+required\s+to|are\s+required\s+to)\s+be\s+"
+                              r"(?:filed|brought|instituted|presented|made|preferred|lodged)\s+within\b", re.I)
+_LIMITATION_ACT = re.compile(r"\blimitation\s+act\b", re.I)
+# D-349: the reader's own age, as a claim applies the law to it ("a 17-year-old", "a ten-year-old"); never a value the
+# law states
+_N = rf"(\d{{1,3}}|{_NUMWORD}(?:[\s-]+{_NUMWORD})?)"
+_PERSONS_AGE = re.compile(rf"\b{_N}[\s-]+years?[\s-]+old\b", re.I)
+# ... and the ages the law states, which the reader's is measured against: "below the age of eighteen years", "of the
+# age of five to sixteen years", "not below the age of fourteen", "fourteen years of age". A term of punishment ("two
+# years") is not an age (golden test, S10-C17)
+_LAW_AGE = re.compile(rf"\b(?:age\s+of|aged|under|below|above|over|not\s+(?:below|less\s+than|more\s+than|above))\s+"
+                      rf"(?:the\s+age\s+of\s+)?{_N}(?:\s+(?:to|and)\s+{_N})?|\b{_N}\s+years?\s+of\s+age\b", re.I)
+
+
+def _ages_in(text: str, rx) -> set:
+    out = set()
+    for m in rx.finditer(text):
+        for g in m.groups():
+            if g:
+                v = int(g) if g.isdigit() else _words_value(g)
+                if v is not None:
+                    out.add(float(v))
+    return out
 # "may extend to" / "may extend up to" is a ceiling on a punishment or a term, not a permission: a claim "the fine may
 # extend up to one hundred rupees" from "fine not exceeding one hundred rupees" states the source's ceiling. It is set
 # aside before the permission check only when the source states a ceiling.
@@ -198,7 +240,12 @@ _NOT_ONLY = re.compile(r"\bnot\s+only\b", re.I)
 _EXCLUSIVE_SOURCE = re.compile(
     r"\b(?:only|solely|exclusively|unless|except|excepting|save|other\s+than|no\s+(?:person|one|other|court|"
     r"suit|appeal|application|order|officer)|none|nobody|nothing\s+(?:in|shall))\b|"
-    r"\bnot\b(?:\W+\w+){0,6}?\W+(?:without|until|till|before|unless)\b", re.I)
+    r"\bnot\b(?:\W+\w+){0,6}?\W+(?:without|until|till|before|unless)\b"
+    # D-349: "No direction under clause (i) ... shall be made until the civil servant has been informed" is exclusive
+    r"|\bno\b[^.;]{0,120}?\bshall\b[^.;]{0,80}?\b(?:until|till|unless|before|without|except)\b", re.I)
+# D-349: a proviso is a condition the rule holds only under ("provided that the transferee ... has acted in good faith"):
+# a claim whose own quote is that proviso may say "only if"
+_PROVISO = re.compile(r"\bprovided\s+(?:also\s+)?that\b", re.I)
 
 
 # D-307 (the author's read of the training set: 7 of 12 sampled were real drops): a claim whose OWN quoted words carry a
@@ -271,7 +318,10 @@ def polarity_reversed(claim: str, quotes: list[str], src: str) -> str | None:
 #    performance", "Provided that ... only if he has not attained the age of superannuation", "save as provided by
 #    sub-section (4)", "if he is not required or involved in any other case". 20 of the 31 real problems. Read in the
 #    quote's own sentence (and a proviso that opens the next): a claim keeping no condition word drops it.
-_CONDITION = re.compile(r"\b(?:unless|except(?:\s+(?:where|when|in|as|that|for))?|excepting|save(?:\s+as|\s+where|\s+in)?|"
+# D-349: "except" and "save" are words, not the heading "Exception" (PPC s. 494: "Exception __ This section does not
+# extend to ...") or "saved"
+_CONDITION = re.compile(r"\b(?:unless|except(?![a-z])(?:\s+(?:where|when|in|as|that|for))?|excepting|"
+                        r"save(?![a-z])(?:\s+as|\s+where|\s+in)?|"
                         r"if\s+known|otherwise\s+than|only\s+if|only\s+where|only\s+when|"
                         r"on\s+satisfactory|if\s+(?:he|she|it|they|the\s+\w+)\s+(?:is|are|has|have|be)\s+not\b|"
                         r"should\s+(?:the\s+)?\w+\s+consider|in\s+the\s+case\s+of\s+an?\s+\w+\s+other\s+than|"
@@ -300,8 +350,10 @@ def quote_sentence(quote: str, source: str) -> str | None:
         return None
     starts = [m.end() for m in _SENTENCE_END.finditer(s, 0, i) if m.end() <= i]
     a = max(starts[-1] if starts else 0, i - _NEAR)
-    m = _SENTENCE_END.search(s, i + len(q))
-    b = min(m.start() if m else len(s), i + len(q) + _NEAR)
+    # D-349: a quote that ends with its sentence's own stop ends the sentence there; searching after it read the next
+    # sentence's "except" (Art. 10(3), "... providing for preventive detention.", then 10(4) "... except to deal with")
+    m = _SENTENCE_END.search(s, i + len(q) - (1 if q[-1:] in ".;:" else 0))
+    b = max(min(m.start() if m else len(s), i + len(q) + _NEAR), i + len(q))       # the quote is always whole in it
     return s[a:b]
 
 
@@ -318,8 +370,18 @@ def condition_kept(claim: str, marker: str, clause: str) -> bool:
     of the condition's own content words ('resident', 'pakistan'): a claim's unrelated 'if' or 'where' does not keep it"""
     if re.search(r"\b" + re.escape(marker.split()[0]) + r"\b", claim, re.I):
         return True
+    # D-349: "a licence can generally be taken back, subject to certain exceptions" keeps "unless" by naming it
+    if re.match(r"(?:unless|except|save)", marker, re.I) and re.search(r"\bexceptions?\b", claim, re.I):
+        return True
     words = _content(clause) - _content(marker)
     return bool(words) and len(words & _content(claim)) * 2 >= len(words)
+
+
+# D-349: "Save as otherwise provided in this Chapter" is boilerplate, as D-307 found "subject to the provisions of this
+# Act" is; and "except as follows" introduces the list the quote is part of, so the quote is that exception itself
+_BOILERPLATE_CONDITION = re.compile(r"(?:save|except)\s+as\s+(?:otherwise\s+)?(?:expressly\s+)?provided\s+(?:in|by)\s+"
+                                    r"this\s+(?:chapter|act|ordinance|part|code|order|regulation)\s*$", re.I)        # "this section": its own sub-sections
+_LEAD_IN = re.compile(r"except\s+(?:as\s+follows|in\s+the\s+following\s+cases?)\W*$", re.I)
 
 
 def dropped_condition(claim: str, quotes: list[str], sources: list[str]) -> str | None:
@@ -336,6 +398,8 @@ def dropped_condition(claim: str, quotes: list[str], sources: list[str]) -> str 
             outside = sent[:j] + " " * len(nq) + sent[j + len(nq):] if j >= 0 else sent
             for m in _CONDITION.finditer(outside):
                 clause = re.split(r"[,;:]", outside[m.start():m.start() + 160])[0]
+                if _BOILERPLATE_CONDITION.match(clause) or (j >= 0 and m.start() < j and _LEAD_IN.match(clause)):
+                    continue
                 if not condition_kept(claim, m.group(0), clause):
                     return m.group(0)
             break
@@ -409,7 +473,7 @@ def unknown_law_name(claim: str, known: set[str]) -> str | None:
 
 
 def check(text: str, sources: list[str], jurisdictions: set[str], territory: str | None,
-          block_kind: str | None = None, names: str = "") -> str | None:
+          block_kind: str | None = None, names: str = "", question: str = "", quotes: tuple = ()) -> str | None:
     """the first T1 reason a claim fails, or None. sources: the cited items' texts; jurisdictions: theirs.
     block_kind: a coverage_limit claim's negation of the evidence is not read as a negation of the law (D-225).
     names: the cited items' record labels and headings. A place the sources' words or names state is theirs to state
@@ -418,22 +482,37 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     src = "\n".join(sources)
     negated = _ABSENT_FROM_EVIDENCE.sub(" ", text) if block_kind == "coverage_limit" else text
     held = quantities(src)
-    for q in sorted(quantities(text), key=lambda q: (q[0], q[1] or "")):
-        if q == (1.0, None):         # "no one", "one of them": English, not a quantity
-            continue
+    stated = [q for q in quantities(text) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
+    # D-349: an age the reader gave ("my son is 10") that the claim applies the law to ("a ten-year-old falls within five
+    # to sixteen"): allowed only as "N years old", only when the question states it, and only beside an age the law
+    # states, which is what the claim measures it against
+    asked = {v for v, _ in quantities(question)}
+    ages = _ages_in(text, _PERSONS_AGE)
+    anchored = bool(_ages_in(src, _LAW_AGE) & {q[0] for q in stated})
+    for q in sorted(stated, key=lambda q: (q[0], q[1] or "")):
         if not _held(q, held):
+            if anchored and q[0] in asked and q[0] in ages and q[1] in ("year", None):
+                continue
             v = int(q[0]) if q[0] == int(q[0]) else q[0]
             return f"T1_QUANTITY: {v}{' ' + q[1] if q[1] else ''} is in no cited text"
-    if _OBLIGATION.search(text) and not _OBLIGATION.search(src):
+    duty = _LIMITATION_DUTY.sub(" ", text) if _LIMITATION_ACT.search(names) else text
+    if _OBLIGATION.search(duty) and not _OBLIGATION.search(src):
         return "T1_MODALITY: the claim states a duty its sources do not"
     permitted = _CEILING_CLAIM.sub(" ", text) if _CEILING_SOURCE.search(src) else text
-    if _PERMISSION.search(permitted) and not (_PERMISSION.search(src) or _PERMISSION_IN_SOURCE.search(src)):
+    permitted = _NO_MAY.sub(" ", permitted)
+    bounded = bool(_EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text))) and bool(_BAN_WITH_EXCEPTION.search(src))
+    if _PERMISSION.search(permitted) and not (_PERMISSION.search(src) or _PERMISSION_IN_SOURCE.search(src) or bounded):
         return "T1_MODALITY: the claim states a permission its sources do not"
     if _NEGATION.search(negated) and not (_NEGATION.search(src) or _EXCLUSION.search(src)):
         return "T1_NEGATION: the claim negates what its sources do not"
-    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(src):
+    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(src) \
+            and not any(_PROVISO.search(q or "") for q in quotes):
         return "T1_EXCLUSIVE: the claim says only/solely/exclusively where its sources state no such limit"
     for code, pat in _PLACES:
+        # D-349: Islamabad's law is federal law (the corpus tags ICT's own Acts "fed"): naming Islamabad on federal
+        # sources is within them
+        if code == "ict" and "fed" in jurisdictions:
+            continue
         if re.search(pat, text, re.I) and code != territory and code not in jurisdictions \
                 and not re.search(pat, src + "\n" + names, re.I):
             return f"T1_PLACE: the claim names {code}, outside its sources and the packet's scope"
@@ -523,7 +602,8 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
         why = check(c.text, sources,
                     {str(dict(i.facts).get("jurisdiction")) for i in items if dict(i.facts).get("jurisdiction")},
                     packet.territory, c.block_kind,
-                    "\n".join(f"{i.label or ''} {i.heading or ''}" for i in items))
+                    "\n".join(f"{i.label or ''} {i.heading or ''}" for i in items),
+                    question=packet.question or "", quotes=tuple(q.text for q in c.quotes))
         if not why and judged(c) and not summary:
             reads = {u for it in items if it.kind == "judgment_paragraph" for u in it.reads}
             if not reads & ruled:

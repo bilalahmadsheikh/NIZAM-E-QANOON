@@ -26,8 +26,10 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   (D-344): held-out loss 0.0564. **Shipped for grounded answers on 12 Dec (owner, D-346):** against the base, both
   4-bit on one server, golden dev verified answers rose 195 → 209 of 268, and held-out laws were unchanged (50 → 49 of
   62). Golden test, run once for reporting (D-347), went the other way, 135 → 126 of 175 (p 0.21): over both
-  golden splits base and tuned are level (330 against 335 of 443). The live session holds the adapter unapplied (`nizam-writer-lora` dataset, sha256-checked); the writer pins it
-  and turns it on per request (`nizam/generation/writer_adapter.py`, `NIZAM_WRITER_LORA=off` for the base). The
+  golden splits base and tuned are level (330 against 335 of 443). T1/2 (D-349) then fixed eight checks that
+  refused faithful claims: the shipped writer verifies 224 of 268 on golden dev and 133 of 175 on golden test.
+  The live session holds the adapter unapplied (`nizam-writer-lora` dataset, sha256-checked); the writer pins it and
+  turns it on per request (`nizam/generation/writer_adapter.py`, `NIZAM_WRITER_LORA=off` for the base). The
   courtroom and judgment summaries stay on the base (`docs/FINETUNE-QWEN4.md` §7h).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).

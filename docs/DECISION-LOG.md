@@ -1172,6 +1172,89 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-349 · 2026-12-13 · T1/2: eight false rejections fixed, read claim by claim; the shipped writer verifies 224 of 268 on golden dev (was 209) and 133 of 175 on golden test (was 126)
+Area: L4 generation (T1, docs/05 §7; follows D-204, D-225, D-306, D-307, D-316) · Status: built
+- **Why now:** after D-348 the largest refusal was "answer incomplete": 35 of 175 test answers and 35 of 268 dev
+  answers. Most lost their one required claim, usually the short answer, to T1. A reader then gets nothing although
+  the law was found.
+- **How it was decided:**
+  - every claim whose rejection made a golden dev answer incomplete (69, both writers) was read against the words it
+    was checked on;
+  - a rule changed only where that reading showed a faithful claim refused;
+  - every rule has a test with the claim it wrongly refused and a wrong claim it must still refuse;
+  - golden test was re-graded once afterwards and every newly passing claim there was read too.
+  - **No retry and no repair prompt.** docs/05 rules both out (D-225), so the fix is in the checks, not the writer.
+- **The eight fixes** (`nizam/generation/t1.py`):
+  1. **A power granted without "may" supports a permission:** "shall be exercisable", "shall have jurisdiction" (not
+     "shall not have"), and "Nothing … shall be deemed to prevent X from …". These support "can be exercised",
+     "can be filed in" and "may acquit".
+  2. **"No person … may discriminate" is a prohibition.** The negation check reads it, so its source needs a
+     negation. It no longer reaches across "and", "but" or "while".
+  3. **A permission bounded by "only" restates a ban with its exception:** "can stay only with the manager's
+     permission" from "shall not stay … without prior permission".
+  4. **A Limitation Act article supports "must be filed within" its period**, from that Act only. The period itself
+     is still checked.
+  5. **The reader's own age:**
+     - a claim may apply the law to the reader's age ("a 17-year-old falls below eighteen");
+     - only in the form "N years old", only when the question gives that age, and only beside an age the law states
+       ("under the age of eighteen years");
+     - a term of punishment is not an age: in golden test S10-C17 the claim's only number besides the age was
+       "two years", so it stays refused.
+  6. **"Only if" may restate a proviso the claim itself quotes** ("provided that the transferee … has acted in good
+     faith"). And "No direction … shall be made until …" counts as exclusive.
+  7. **Islamabad's law is federal law.**
+     - ICT has no legislature (Art. 142(d)), and the corpus tags its Acts `fed`, so a claim naming Islamabad on
+       federal sources is within them.
+     - D-225's test is moved to a provincial source: "Islamabad" without its name, on a federal source, was the false
+       rejection itself.
+  8. **The condition check reads the quote's own sentence, not the next one:**
+     - a quote ending in its own full stop ends the sentence there. Art. 10(3) was refused for Art. 10(4)'s
+       "except", in seven answers;
+     - the sentence always holds the whole quote, so the quote's own "except under a licence" is the quote's. A
+       first version broke this; caught by re-grading, fixed before measuring;
+     - "except" and "save" are whole words: the heading "Exception —" (PPC s. 494) and "General Exceptions" are not
+       conditions;
+     - "Save/Except as otherwise provided in this Chapter/Act/…" is boilerplate, as D-307 found "subject to the
+       provisions of this Act" is. **"In this section" stays a condition:** it points at the section's own other
+       sub-sections, such as the service-of-Pakistan exception in Elections Act s. 27(2);
+     - "except as follows" introduces the list the quote is part of;
+     - a claim saying "subject to … exceptions" keeps an "unless".
+- **Kept as they were (the reading showed the rejection right):**
+  - a confession's condition of admissibility turned into a duty;
+  - "can complain" where the law only implies it;
+  - "shall be admitted" turned into "may be admitted";
+  - a dropped "except in the case of a vacation department";
+  - "unless a contrary intention appears";
+  - inferences no source states ("does not itself create a right to sue");
+  - a negation inside an "if" clause. Allowing it would also pass "if X, a person shall Y" where the law says
+    "if X, no person shall Y".
+- **Measured: the same stored replies, only the checks changed** (base and tuned 4-bit, D-347):
+
+  | | Before (T1/1) | After (T1/2) |
+  |---|---|---|
+  | Golden dev, shipped writer verified | 209 / 268 (78.0%) | **224 / 268 (83.6%)** |
+  | Golden dev, answer incomplete | 35 | 20 |
+  | Golden dev, base verified | 195 | 210 |
+  | Golden test, shipped writer verified | 126 / 175 (72.0%) | **133 / 175 (76.0%)** |
+  | Golden test, answer incomplete | 35 | 28 |
+  | Golden test, base verified | 135 | 140 |
+
+  - No answer that verified before is refused now. 59 claims pass on dev and 32 on test that did not; each was read
+    against its source.
+  - One wrong claim now passes T1 inside an answer that stays refused for another reason. In S6-P06 the writer says
+    no provision gives a Court of Session the power to acquit, but CrPC s. 265K is that power. Its text says only
+    "Nothing in this Chapter", and the packet does not carry which Chapter (XXII-A, trials before High Courts and
+    Courts of Session). This is open: an item whose words refer to "this Chapter" should carry its Chapter heading.
+- **Versioning (INV-3):**
+  - the generation record names `t1="nizam.t1/2"`;
+  - `replay()` reports `t1_version` when a record was made under another T1, so a changed verdict is explained;
+  - the answer cache key hashes the generation code, so cached answers refresh;
+  - the summary key keeps `t1/1`. Every change relaxes a false rejection and adds none, so the 63 stored summaries
+    still hold what they passed.
+- Where: `nizam/generation/t1.py`, `nizam/generation/record.py`; `tests/test_generation_d349_checks.py`,
+  `tests/test_generation_g1_t1.py`; re-grades in `/mnt/e/nizam-data/finetune/golddev-cmp/t1v2-*` and
+  `goldtest-cmp/t1v2-*`.
+
 ### D-348 · 2026-12-13 · Owner: the writer adapter stays shipped after the golden test
 Area: L4 generation (ship decision; follows D-346, D-347) · Status: standing (owner)
 - **Decision (owner, 13 Dec, chat: "keep the adapter shipped"):** `/v1/answers` keeps writing with the assembly-6

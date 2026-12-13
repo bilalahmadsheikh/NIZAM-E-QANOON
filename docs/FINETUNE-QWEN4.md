@@ -476,6 +476,9 @@ was graded by T0, the database renderer, T1 and T4.
     split. The ship stands as the owner's ruling (D-346); `NIZAM_WRITER_LORA=off` with `--no-lora` restores the
     base.
 - **Kept shipped by the owner after the golden test (13 Dec, D-348).**
+- **The checks then fixed (13 Dec, D-349, T1/2).** Eight T1 rules were rejecting faithful claims (each read against
+  its source). Re-grading the same replies, the shipped writer verifies 224 of 268 on golden dev (was 209) and 133 of
+  175 on golden test (was 126). The base model moves 195 → 210 and 135 → 140. No verified answer was lost.
 
 ## 9. A second adapter for the court simulation (proposed, D-315)
 

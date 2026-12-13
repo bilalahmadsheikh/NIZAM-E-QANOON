@@ -130,9 +130,13 @@ def test_a_place_the_cited_law_itself_names_may_be_stated():
     art = ["(1) The High Court for the Islamabad Capital Territory shall have its principal seat at Islamabad."]
     assert t1.check("The High Court for the Islamabad Capital Territory sits at Islamabad.", art, {"fed"}, None) is None
     act = ["The Authority shall maintain a register of all healthcare establishments."]
+    # D-349: Islamabad's law is federal, so a federal source may name it; a provincial one only by its own words or name
     claim = "Under the Islamabad Healthcare Regulation Act, the Authority shall maintain a register."
-    assert t1.check(claim, act, {"fed"}, None).startswith("T1_PLACE")
-    assert t1.check(claim, act, {"fed"}, None, names="Islamabad Healthcare Regulation Act, 2018, s. 11") is None
+    assert t1.check(claim, act, {"fed"}, None) is None
+    assert t1.check(claim, act, {"punjab"}, None).startswith("T1_PLACE")
+    lahore = "Under the Punjab Healthcare Commission Act, the Authority in Punjab shall maintain a register."
+    assert t1.check(lahore, act, {"sindh"}, None).startswith("T1_PLACE")
+    assert t1.check(lahore, act, {"sindh"}, None, names="Punjab Healthcare Commission Act, 2010, s. 4") is None
     # a place neither the words nor the names state is still refused
     assert t1.check("In Sindh, the Authority shall maintain a register.", act, {"fed"}, None,
                     names="Islamabad Healthcare Regulation Act, 2018, s. 11").startswith("T1_PLACE")
