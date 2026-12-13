@@ -89,11 +89,28 @@ def test_a_rejected_qualification_fails_the_whole_answer():
     assert isinstance(out, t4.AnswerIncomplete) and any("qualification C3" in r for r in out.reasons)
 
 
-def test_a_conflict_between_cited_units_must_be_disclosed():
+def test_a_conflict_between_cited_units_is_disclosed_from_the_record():
+    """D-350: the precedence is disclosed from the link record, in a fixed sentence with the records' labels; the
+    writer need not write a conflict block (golden dev: 7 answers were refused for want of one)"""
     from dataclasses import replace
     p = replace(_packet(), conflicts=({"prevails": "p161", "over": "p171e", "kind": "notwithstanding"},))
     out, _ = _verify(_d(), packet=p)
-    assert isinstance(out, t4.AnswerIncomplete) and any("conflict" in r for r in out.reasons)
+    assert isinstance(out, t4.VerifiedAnswer), out
+    hp, ho = p.handle_of("p161"), p.handle_of("p171e")
+    (c,) = out.conflicts
+    assert (c.prevails, c.over, c.kind, c.said_by, c.by_writer) == (hp, ho, "notwithstanding", hp, False)
+    lp, lo = out.citations[hp].label, out.citations[ho].label
+    assert c.text == f"{lp} applies notwithstanding {lo}: where the two differ, {lp} prevails."
+    # "subject to": the unit saying it yields, and it is the one that says so
+    p2 = replace(_packet(), conflicts=({"prevails": "p161", "over": "p171e", "kind": "subject_to"},))
+    (c2,) = _verify(_d(), packet=p2)[0].conflicts
+    assert c2.said_by == ho and c2.text == f"{lo} is subject to {lp}: where the two differ, {lp} prevails."
+    # a precedence with a unit the answer does not cite is not the answer's to disclose
+    p3 = replace(_packet(), conflicts=({"prevails": "p161", "over": "nowhere", "kind": "subject_to"},))
+    assert _verify(_d(), packet=p3)[0].conflicts == ()
+    # an edge kind without its own reviewed sentence is never given a guessed one
+    with pytest.raises(KeyError):
+        t4.conflict_note("refers_to", lp, lo)
 
 
 def test_liberty_and_deadline_answers_carry_escalation():
@@ -165,3 +182,19 @@ def test_a_generated_run_is_recorded_and_replays_through_every_tier():
         assert again.exact, again.mismatches
     finally:
         _erase(connect, rid)
+
+
+def test_the_note_carries_the_records_own_clause_that_names_the_other_unit():
+    """D-350: the clause shows the precedence's scope (CrPC s. 167: only where the accused is a female); it is a slice of
+    the record, and given only when exactly one clause names the other unit"""
+    s167 = ("(5) Notwithstanding anything contained in sections 60 and 61 or hereinbefore to the contrary, where the "
+            "accused forwarded under sub-section (2) is a female, the Magistrate shall not authorise detention.")
+    w = t4.precedence_words(s167, "Code of Criminal Procedure, 1898, s. 61")
+    assert w and w.startswith("Notwithstanding anything contained in sections 60 and 61") and w in s167
+    assert t4.precedence_words(s167, "Code of Criminal Procedure, 1898, s. 62") is None      # names it nowhere
+    nadra = ("(2) issue, subject to every citizen who has attained the age of eighteen years and got himself registered "
+             "under section 9, a card; (3) cards shall subject to sections 17, 18 and 30 remain valid till such period")
+    assert t4.precedence_words(nadra, "National Database and Registration Authority Ordinance, 2000, s. 18") == \
+        "subject to sections 17, 18 and 30 remain valid till such period"
+    twice = "Subject to section 4, a person may apply. Subject to section 4, the court may hear."
+    assert t4.precedence_words(twice, "Act, s. 4") is None                                    # which one: unknown

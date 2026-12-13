@@ -123,7 +123,9 @@ def forbidden(text: str, about_a_judgment: bool = False) -> str | None:
 # D-296: Unicode private-use characters (U+E000-U+F8FF) are symbol-font glyphs a PDF's text layer kept (706 released
 # judgments, a third of the AJK High Court's: 'marks are to be "   " obtained'). They carry no words; a
 # writer quoting the court skips them. Ignored on both sides like quotation marks; the span stays in the record's text.
-_IGNORABLE = re.compile(r"\d{1,2}\[|(?<!\w)l\[|[\[\]*“”‘’\"'​-]")
+# D-350: the record also prints low and reversed quotation marks („B‟ in the Passports Rules 2021, s. 22; ‚ ‛): marks
+# like the others
+_IGNORABLE = re.compile(r"\d{1,2}\[|(?<!\w)l\[|[\[\]*“”‘’„‟‚‛\"'​-]")
 # D-217: the record prints a clause's lead-in dash as "___", "—" or "⸻" ("unless___\n (a) such nomination"); a model
 # copying the words writes "unless (a) such nomination". A dash run reads as a space on both sides.
 _DASH_RUN = re.compile(r"_{2,}|[—–⸻]+")
@@ -198,6 +200,55 @@ def _view(s: str, lenient: bool = False) -> tuple[str, list[int]]:
     return "".join(out), pos
 
 
+# D-350 (golden dev, 4 refused replies whose quotes hold the law's exact words): the record's own extraction joins or
+# splits words where the page did not ("enforce attendanceof any person and examine himon oath", AJK harassment Act
+# s. 5; "they have.been living separately", Hindu Marriage Act s. 15; "al- though", Contract Act s. 148) and glues a
+# footnote's number to a word ("may by order2 make provision", Foreigners Act s. 3). A quote that is found neither way
+# above is located a last time on letters and digits alone: spaces and punctuation are left out on both sides, except a
+# point or comma between two digits ("5.00" is never "500"), and a 1-2 digit footnote number glued to the end of a word
+# of three or more small letters is left out of the record's side only (a quote's own number always counts). The words
+# must still start and end where the record's words do, and the span is the record's own text.
+_GLUED_NOTE = re.compile(r"(?<=[a-z][a-z][a-z])\d{1,2}(?![\w])")
+
+
+def _letters(s: str, record: bool) -> tuple[str, list[int]]:
+    out, pos = [], []
+    i = 0
+    while i < len(s):
+        m = _IGNORABLE.match(s, i) or (_GLUED_NOTE.match(s, i) if record else None)
+        if m:
+            i = m.end()
+            continue
+        ch = s[i]
+        if ch == "-" or ch in _HYPHENS or ch == "­":
+            # a hyphen is still a hyphen (D-225: "powers of attorney" is not "powers-of-attorney"), except the record's
+            # hyphen that ends a line inside a word ("al- though")
+            if not (record and i + 1 < len(s) and s[i + 1].isspace() and i > 0 and s[i - 1].isalpha()):
+                out.append("-")
+                pos.append(i)
+        elif ch.isalnum() or (ch in ".," and 0 < i < len(s) - 1 and s[i - 1].isdigit() and s[i + 1].isdigit()):
+            out.append(ch)
+            pos.append(i)
+        i += 1
+    return "".join(out), pos
+
+
+def _locate_letters(quote: str, text: str) -> tuple[int, int] | None:
+    q, _ = _letters(quote, record=False)
+    if len(q) < 12:                                  # a few letters alone could stand anywhere
+        return None
+    for record in (False, True):                     # the record's glued numbers kept ("Article25"), then left out
+        t, pos = _letters(text, record=record)
+        for cand in dict.fromkeys((q, q[0].swapcase() + q[1:])):
+            i = t.find(cand)
+            while i >= 0:
+                a, z = pos[i], pos[i + len(cand) - 1] + 1
+                if not (a > 0 and text[a - 1].isalnum()) and not (z < len(text) and text[z].isalnum()):
+                    return a, z
+                i = t.find(cand, i + 1)
+    return None
+
+
 def locate(quote: str, text: str) -> tuple[int, int] | None:
     """where the quoted words stand in the item's text: the same words, in order, any whitespace between them;
     amendment markers and quotation marks ignored on both sides (D-204). None when the item does not hold them.
@@ -218,10 +269,11 @@ def locate(quote: str, text: str) -> tuple[int, int] | None:
             i = t.find(q[0].swapcase() + q[1:])
         if i >= 0:
             return pos[i], pos[i + len(q) - 1] + 1
-    return None
+    return _locate_letters(quote, text)                 # D-350: the record's own joins and splits
 
 
 _SENTENCE_END = (".", "?", "!", ")", "\"", "'", "”", "’", ";")
+_A_WORD = re.compile(r"[^\W\d_]{3,}")                   # D-350: a short quote must hold a word of three letters
 
 
 def _cut_off(text: str, limit: int) -> bool:
@@ -260,12 +312,18 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
                 errs.append(f"{c['claim_id']}: no support")
             kinds = []
             quoted = False
+            # D-350: a short quote is a pointer, not the claim's ground: a table's cell ("Three years", "Dower",
+            # "Maintenance.") or a phrase beside the sentence quoted in full ("shall not"). It is accepted where the same
+            # claim quotes words of MIN_QUOTE_WORDS or more that are found, and it is still found itself and holds a
+            # word ("No. " never). Alone, it remains too little to rest a claim on (D-200)
+            anchored = any(s.get("quote") is not None and len(s["quote"].split()) >= MIN_QUOTE_WORDS
+                           and locate(s["quote"], packet.item(s["handle"]).text) is not None for s in c["support"])
             for s in c["support"]:
                 it = packet.item(s["handle"])
                 kinds.append(it.kind)
                 q = s.get("quote")
                 if q is not None:
-                    if len(q.split()) < MIN_QUOTE_WORDS:
+                    if len(q.split()) < MIN_QUOTE_WORDS and not (anchored and _A_WORD.search(q)):
                         errs.append(f"{c['claim_id']}: a quote of fewer than {MIN_QUOTE_WORDS} words")
                     elif locate(q, it.text) is None:
                         errs.append(f"{c['claim_id']}: the quoted words are not in {s['handle']}")   # invented law
@@ -299,9 +357,14 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
         if f["fact_id"] in seen_facts:
             errs.append(f"fact id {f['fact_id']} repeated")
         seen_facts.add(f["fact_id"])
-        if _cut_off(f["question"], MAX_QUESTION_CHARS):              # D-306: a question cut at its limit
-            errs.append(f"{f['fact_id']}: the question reaches the {MAX_QUESTION_CHARS}-character limit (cut off)")
+        # D-306 refused the whole reply for a question cut at its limit. D-350: a missing-fact question asks the reader
+        # something and states no law; the renderer drops a cut one with its verdict (cut_question), the claims stand
     return errs
+
+
+def cut_question(question: str) -> bool:
+    """D-350: a missing-fact question the decoder cut at its limit (D-306), which the renderer drops"""
+    return _cut_off(question, MAX_QUESTION_CHARS)
 
 
 def texts(draft: dict, packet: EvidencePacket):

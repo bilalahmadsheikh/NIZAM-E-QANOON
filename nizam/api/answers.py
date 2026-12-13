@@ -174,7 +174,11 @@ def answer_out(out, scope: dict, mode: dict) -> dict:
         return dict(outcome="answer", scope=scope, mode=mode, blocks=blocks,
                     citations={h: citation_out(c) for h, c in out.citations.items()},
                     missing_facts=[dict(id=f[0], question=f[1]) for f in out.missing_facts],
-                    conflicts=[list(map(str, c)) for c in out.conflicts], escalation=list(out.escalation),
+                    # D-350: each statutory precedence among the cited units, rendered from the link record (until
+                    # D-350 this listed each conflict's dict keys, never its units)
+                    conflicts=[dict(prevails=c.prevails, over=c.over, kind=c.kind, said_by=c.said_by, text=c.text,
+                                    by_writer=c.by_writer, words=c.words) for c in out.conflicts],
+                    escalation=list(out.escalation),
                     disclaimer=out.disclaimer)
     if isinstance(out, AnswerIncomplete):
         return dict(outcome="incomplete", scope=scope, mode=mode, code=out.code, reasons=list(out.reasons),

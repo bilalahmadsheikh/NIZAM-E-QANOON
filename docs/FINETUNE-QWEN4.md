@@ -479,6 +479,11 @@ was graded by T0, the database renderer, T1 and T4.
 - **The checks then fixed (13 Dec, D-349, T1/2).** Eight T1 rules were rejecting faithful claims (each read against
   its source). Re-grading the same replies, the shipped writer verifies 224 of 268 on golden dev (was 209) and 133 of
   175 on golden test (was 126). The base model moves 195 → 210 and 135 → 140. No verified answer was lost.
+- **Then D-350 (13 Dec).** A "subject to"/"notwithstanding" link between cited sections is disclosed from the record
+  instead of refusing the answer. Short quotes beside full ones are accepted, quotes are found past the record's
+  joined and split words, and a cut-off missing-fact question is dropped. The shipped writer verifies 242 of 268 on
+  golden dev and 144 of 175 on golden test (base 233 and 150); no verified answer was lost. The 26 dev answers left
+  are mostly the writer's mistakes, which policy/9 (D-351) targets.
 
 ## 9. A second adapter for the court simulation (proposed, D-315)
 

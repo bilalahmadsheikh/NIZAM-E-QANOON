@@ -1172,6 +1172,82 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-350 · 2026-12-13 · Statutory precedence disclosed from the link record; four more false rejections fixed; the shipped writer verifies 242 of 268 on golden dev (was 224) and 144 of 175 on golden test (was 133)
+Area: L4 generation (T0, renderer, T1, T4; docs/05 §3.1, §7; follows D-200, D-204, D-225, D-306, D-349) and L6/L7 (the answer's conflicts) · Status: built
+- **Why now:** after D-349 the shipped writer still failed 44 of 268 golden dev answers. All 44 were read against
+  their law. About half were the checks', not the writer's.
+- **The five changes:**
+  1. **Statutory precedence is disclosed from the record (T4, `nizam.t4/2`).**
+     - Before, two cited units linked "subject to" or "notwithstanding" refused the whole answer unless the writer
+       wrote a verified conflict block. The writer skipped it in 7 dev answers, although the policy asks for it.
+     - Now T4 always discloses the link as a `ResolvedConflict` (docs/05 §3.1 already lists `conflicts:
+       ResolvedConflict[]` in the verified answer; ANSWER-COMPOSITION routes conflict to deterministic findings).
+     - Its text is a fixed, versioned sentence (`nizam.conflict_note/1`) filled with the two records' citation
+       labels: "X is subject to Y: where the two differ, Y prevails" / "X applies notwithstanding Y: …". With it go
+       the record's own clause that names the other unit (`words`; given only when exactly one clause does), so its
+       scope shows: CrPC s. 167 overrides ss. 60–61 only "where the accused … is a female".
+     - The model writes none of it (INV-1). A verified conflict block the writer wrote is kept beside it; an edge kind
+       without its own reviewed sentence raises rather than gets a guessed one.
+     - `/v1/answers` returns each one (prevails, over, kind, said_by, text, words, by_writer). Until now it returned
+       each conflict's dict **keys**, never its units: a defect fixed here. The app shows them under "Where the laws
+       pull different ways", with numbered markers to both sections.
+  2. **A short quote beside a full one (T0, `nizam.t0/2`).** A quote under three words ("Three years", "Dower",
+     "Maintenance.", "shall not") is accepted when the same claim also quotes three or more words that are found, and
+     it is found itself and holds a word of three letters. Alone it is still refused (D-200), and "No. " always is.
+     The Limitation Act and Family Courts Act schedules are tables whose cells are one or two words.
+  3. **Quotes found past the record's own glitches (T0).**
+     - Low and reversed quotation marks („B‟, Passports Rules 2021 s. 22) are marks, like the others.
+     - A last pass locates a quote on letters and digits alone: words the extraction ran together
+       ("attendanceof", "himon", AJK harassment Act s. 5), "have.been" (Hindu Marriage Act s. 15), a line-break
+       hyphen inside a word ("al- though", Contract Act s. 148), a footnote number glued to a word ("by order2 make",
+       Foreigners Act s. 3; record side only, a quote's own number always counts).
+     - Kept: a point or comma between digits ("5.00" is never "500"), a hyphen is still a hyphen (D-225), at least
+       twelve letters, and the words must start and end where the record's do. The span is the record's own text.
+  4. **The reader's age written "at sixteen" / "aged sixteen" (T1).** D-349's other conditions all still hold. On
+     golden dev it corrects the reason in S1-C06, whose quantity was a false rejection.
+  5. **A cut-off missing-fact question is dropped, not the answer (T0, renderer `nizam.render/2`).** A question to the
+     reader states no law. The renderer drops one cut at its 200-character limit with a recorded verdict
+     (`QUESTION_CUT_OFF`, INV-3). A claim cut at its limit still refuses the whole reply (D-306): it can lose a
+     condition.
+- **Measured: the same stored replies, only the checks changed:**
+
+  | | Before (D-349) | After (D-350) |
+  |---|---|---|
+  | Golden dev, shipped writer verified | 224 / 268 (83.6%) | **242 / 268 (90.3%)** |
+  | Golden dev, answer incomplete | 20 | 14 |
+  | Golden dev, base verified | 210 | 233 |
+  | Golden test, shipped writer verified | 133 / 175 (76.0%) | **144 / 175 (82.3%)** |
+  | Golden test, answer incomplete | 28 | 21 |
+  | Golden test, base verified | 140 | 150 |
+
+  - No answer that verified before is refused now.
+  - Every newly passing answer was read (41 on dev, 21 on test, both writers): each precedence note against the
+    clause that states it, each short quote and each quote found past a glitch against the record.
+  - **What the reading found besides:**
+    - S1-C06 passes with "a marriage at sixteen … is not allowed", citing two definition sections. The law is right,
+      but T1's negation check is lexical: a "not" elsewhere in the cited items satisfied it. An existing limit of T1,
+      not changed here.
+    - **The Income-Tax Ordinance, 1979 is marked in force and served** (golden test S9-X02 was answered from it).
+      The corpus's own Income Tax Ordinance, 2001, s. 238 reads "The lncome Tax Ordinance, 1979 … shall stand
+      repealed on the date this Ordinance comes into force". The repeal recorder missed it, probably because the OCR
+      reads "lncome". This is an L1 currency defect (INV-5) and is open below.
+- **Left for the writer (not the checks):** 26 dev answers still fail. Examples:
+  - a quote changed ("ensuring" → "ensure");
+  - a quote of a provision the item does not hold (India's CrPC s. 417(4) quoted for Pakistan's s. 417);
+  - "does not" claims no item states;
+  - the reader's number without the law's;
+  - "chapter XVI" written out.
+  D-351 adds policy rules for these and measures them.
+- **Versioning (INV-3):**
+  - the record names `t0="nizam.t0/2"`, `render="nizam.render/2"`, `t4="nizam.t4/2"`;
+  - `replay()` reports `t0_version` and `render_version` as it does `t1_version`;
+  - the answer cache key hashes the generation code;
+  - the summary key keeps its versions, because every change relaxes a false rejection and adds none.
+- Where: `nizam/generation/t0.py`, `t1.py`, `t4.py`, `render.py`, `record.py`, `generate.py`; `nizam/api/answers.py`;
+  `apps/mobile/lib/presentation/answer_view.dart`; `tests/test_generation_d350_checks.py`,
+  `tests/test_generation_g2_t4.py`; re-grades in `/mnt/e/nizam-data/finetune/golddev-cmp/d350-*` and
+  `goldtest-cmp/d350-*`.
+
 ### D-349 · 2026-12-13 · T1/2: eight false rejections fixed, read claim by claim; the shipped writer verifies 224 of 268 on golden dev (was 209) and 133 of 175 on golden test (was 126)
 Area: L4 generation (T1, docs/05 §7; follows D-204, D-225, D-306, D-307, D-316) · Status: built
 - **Why now:** after D-348 the largest refusal was "answer incomplete": 35 of 175 test answers and 35 of 268 dev
@@ -10551,6 +10627,21 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 ## Open questions (not yet decided)
 
 These were found and deliberately left open. Each will become an entry when it is decided.
+
+- **The Income-Tax Ordinance, 1979 is served as in force, although repealed (found 13 Dec 2026, D-350).**
+  - `instrument` 01d56160… has status `in_force` and no `repealed_on`.
+  - The corpus's own Income Tax Ordinance, 2001, s. 238 reads "The lncome Tax Ordinance, 1979 … shall stand repealed
+    on the date this Ordinance comes into force in pursuance of sub-section (3) of section 1". The repeal recorder
+    likely missed it because the OCR reads "lncome".
+  - Golden test S9-X02 was answered from it (INV-5).
+  - Recommendation:
+    - record the repeal from s. 238 with the 2001 Ordinance's commencement as its date, through the repeal recorder
+      and `post_replay_sequence` (never by hand);
+    - then sweep for other repeal sections whose named law failed to resolve because of OCR letter swaps ("l" for
+      "I", "|" for "f").
+- **Items whose words say "this Chapter" carry no Chapter heading (found 13 Dec 2026, D-349).** In golden dev S6-P06
+  the writer denied a Court of Session's power to acquit, because CrPC s. 265K's item does not say it sits in Chapter
+  XXII-A. Recommendation: assembly attaches the enclosing Chapter's heading to such an item, measured on dev.
 
 - **Urdu and Roman Urdu precedent questions miss (D-133; D-137 measured the statute gloss here, no gain).**
   Recommendation: embed the judgment chunks in the 8B GPU space (D-099's route, which took statute Urdu r@50 to 1.0)

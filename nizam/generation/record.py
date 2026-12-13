@@ -29,8 +29,9 @@ from nizam.generation.prompt import POLICY_VERSION, compile_prompt
 from nizam.generation.providers.fake import ReplayProvider, request_key
 from nizam.generation.render import RenderedDraft, render
 
-PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/1", render="nizam.render/1",
-                t1="nizam.t1/2")   # /2 D-349: eight false rejections fixed, none added
+PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/2", render="nizam.render/2",
+                t1="nizam.t1/2")   # t1/2 D-349: eight false rejections fixed, none added. t0/2, render/2 D-350: a
+# short quote beside a full one, quotes found past the record's joined and split words, a cut question dropped
 
 
 def _sha(obj) -> str:
@@ -139,8 +140,10 @@ def replay(request_id: str, reader=None, connect_fn=None, nli=None, t2_calibrati
         rendered = t1.apply(render(outcome, packet, reader or DatabaseReader()), packet)
         ran = run.get("pipeline") or {}
         # D-349: T1 runs as built today; a record made under another T1 says so, so a changed verdict is explained
-        if ran.get("t1") and ran["t1"] != PIPELINE["t1"]:
-            mism.append(("t1_version", ran["t1"], PIPELINE["t1"]))
+        # D-350: so do T0 and the renderer
+        for tier in ("t0", "render", "t1"):
+            if ran.get(tier) and ran[tier] != PIPELINE[tier]:
+                mism.append((f"{tier}_version", ran[tier], PIPELINE[tier]))
         if ran.get("t2"):
             from nizam.generation import t2 as _t2
             if nli is None:

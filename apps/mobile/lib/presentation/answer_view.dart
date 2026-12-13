@@ -124,6 +124,39 @@ class AnswerBody extends StatelessWidget {
             style: kind == 'short_answer' ? body.copyWith(fontWeight: FontWeight.w700) : body, children: spans)),
       ));
     }
+    // D-350: where one cited section yields to another ("subject to", "notwithstanding"), the server states it from
+    // the link record, in a fixed sentence with the records' own labels; the markers open both sections.
+    final conflicts = (a['conflicts'] as List?) ?? const [];
+    if (conflicts.isNotEmpty) {
+      final heading = _blockHeading['conflict']!;
+      if (lastHeading != heading) {
+        widgets.add(Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 4),
+          child: Text(heading, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ));
+      }
+      for (final c in conflicts) {
+        if (c is! Map || c['text'] == null) continue;
+        final spans = <InlineSpan>[TextSpan(text: '${c['text']} ')];
+        for (final h in [c['over'], c['prevails']]) {
+          final cit = citations['$h'];
+          if (cit == null) continue;
+          spans.add(TextSpan(
+            text: '[${number('$h')}] ',
+            style: marker,
+            recognizer: TapGestureRecognizer()..onTap = () => _open(context, cit as Map),
+          ));
+        }
+        widgets.add(Padding(padding: const EdgeInsets.only(bottom: 4), child: Text.rich(TextSpan(style: body, children: spans))));
+        // the record's own clause, when the server found exactly one: its scope shows with it
+        if (c['words'] != null) {
+          widgets.add(Padding(
+            padding: const EdgeInsets.only(left: 12, bottom: 8),
+            child: Text('“${c['words']}”', style: body.copyWith(fontStyle: FontStyle.italic, fontSize: 14)),
+          ));
+        }
+      }
+    }
     return [
       if (a['scope'] is Map && (a['scope'] as Map)['all_areas'] == true)
         Padding(

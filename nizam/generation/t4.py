@@ -3,10 +3,13 @@
   register   a claim that tells the user what to do, recommends, or predicts an outcome is rejected (T4_REGISTER):
              the register is "the law provides", never "you should" (docs/05 §8.1)
   whole      after every tier, the answer must still hold a verified short answer and a verified governing rule; no
-             qualification the model wrote may have been rejected (dropping a proviso misleads); a statutory conflict
-             between two units the answer cites must be disclosed in a verified conflict block. Otherwise
+             qualification the model wrote may have been rejected (dropping a proviso misleads). Otherwise
              ANSWER_INCOMPLETE_AFTER_VERIFICATION: a collection of true fragments can still mislead (docs/05 §7).
              Background (interpretation, conditional_application, procedure, coverage_limit) may lose claims.
+  conflicts  a statutory precedence between two units the answer cites ("subject to", "notwithstanding") is always
+             disclosed: D-350 renders it from the link record as a ResolvedConflict (docs/05 §3.1), a fixed sentence
+             filled with the records' citation labels. The model writes none of it, so nothing in it can be invented
+             (INV-1). A verified conflict block the writer wrote is kept beside it; one is no longer required.
   escalate   a verified claim tagged liberty, deadline, custody, eviction, family_status or irreversible_transfer, or
              a question about arrest, bail, eviction, custody, a filing deadline or violence, sets escalation with its
              reasons (docs/05 §8.2). Contact routes are maintained data, never generated (L6/L7 render them).
@@ -52,10 +55,62 @@ class VerifiedAnswer:
     blocks: tuple                    # VerifiedBlock, the draft's order
     citations: dict                  # {handle: ResolvedCitation} for the handles the verified claims cite
     missing_facts: tuple             # (fact id, question, handles) the user may be asked
-    conflicts: tuple                 # statutory precedence among cited units, by handle
-    escalation: tuple                # reasons human review matters; empty when none
+    conflicts: tuple                 # ResolvedConflict (D-350): statutory precedence among cited units, from records
+    escalation: tuple               # reasons human review matters; empty when none
     disclaimer: str
     dropped: tuple                   # (claim id, reason): optional claims removed by verification
+
+
+@dataclass(frozen=True)
+class ResolvedConflict:
+    """docs/05 §3.1 ResolvedConflict, as built (D-350): which of two cited units yields, from the link record that the
+    one saying "subject to" or "notwithstanding" carries. `text` is a fixed sentence (CONFLICT_NOTE) filled with the two
+    records' citation labels; `by_writer` says the writer also disclosed it in a verified conflict block."""
+    prevails: str                    # handle
+    over: str                        # handle
+    kind: str                        # subject_to | notwithstanding
+    said_by: str                     # handle of the unit whose words state the precedence
+    text: str
+    by_writer: bool
+    words: str | None = None         # the record's own clause stating it, when exactly one names the other unit
+
+
+CONFLICT_NOTE = "nizam.conflict_note/1"     # the sentences below, versioned like the disclaimer
+_CONFLICT_SENTENCE = {
+    "subject_to": "{over} is subject to {prevails}: where the two differ, {prevails} prevails.",
+    "notwithstanding": "{prevails} applies notwithstanding {over}: where the two differ, {prevails} prevails.",
+}
+
+
+_PRECEDENCE = re.compile(r"\b(?:subject\s+to|notwithstanding)\b[^.;:]{0,240}", re.I)
+_UNIT_NUMBER = re.compile(r"\b(?:s|ss|art|arts|r|reg|rule|section|article)\.?\s*(\d+[A-Z]{0,3})\b", re.I)
+
+
+def precedence_words(said_text: str, other_label: str) -> str | None:
+    """the clause of the record that states the precedence over (or under) the other unit: the one "subject to" or
+    "notwithstanding" clause of `said_text` that names the other unit's number. Its scope shows with it ("where the
+    accused forwarded ... is a female", CrPC s. 167). None unless exactly one clause names it. The record's words,
+    never reworded (INV-1): only line breaks read as spaces, and a clause cut at 240 characters ends " …\""""
+    nums = _UNIT_NUMBER.findall(other_label)
+    if not nums:
+        return None
+    num = re.compile(rf"(?<![\w(]){re.escape(nums[-1])}(?![\w])")
+    found = []
+    for m in _PRECEDENCE.finditer(said_text):
+        s = m.group(0)
+        cut = m.end() - m.start() >= 240 and not said_text[m.end():m.end() + 1] in ".;:"
+        if cut:
+            s = s[:s.rfind(" ")] if " " in s else s          # never end inside a word
+        s = " ".join(s.split()).rstrip(" ,:—–―‒-_")
+        if num.search(s):
+            found.append(s + (" …" if cut else ""))         # a clause cut short says so
+    return found[0] if len(found) == 1 else None
+
+
+def conflict_note(kind: str, prevails_label: str, over_label: str) -> str:
+    """the disclosure of one statutory precedence, from the records' labels only; KeyError for an unknown kind (a new
+    edge kind must get its own reviewed sentence, never a guessed one)"""
+    return _CONFLICT_SENTENCE[kind].format(prevails=prevails_label, over=over_label)
 
 
 @dataclass(frozen=True)
@@ -132,13 +187,18 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
                     reasons.append(f"qualification {c.claim_id} failed verification: {c.reason}")
     cited = {h for b in passed.values() for c in b for h in c.citations}
     conflicts = []
+    by_writer = any(kinds[b] == "conflict" and passed[b] for b in by_block)
     for k in packet.conflicts:
         hp, ho = packet.handle_of(k["prevails"]), packet.handle_of(k["over"])
         if hp in cited and ho in cited:
-            conflicts.append(dict(prevails=hp, over=ho, kind=k.get("kind")))
-            if not any(kinds[b] == "conflict" and passed[b] for b in by_block):
-                reasons.append(f"the cited units {hp} and {ho} conflict ({k.get('kind')}) and no verified conflict "
-                               "block discloses it")
+            # D-350: disclosed from the record whether or not the writer wrote a conflict block. A unit the renderer
+            # could not hold has no citation; a verified claim citing it cannot exist (CITATION_DRIFT), so both are here
+            kind = k.get("kind")
+            lp, lo = rendered.citations[hp].label, rendered.citations[ho].label
+            said, other = (hp, lo) if kind == "notwithstanding" else (ho, lp)
+            conflicts.append(ResolvedConflict(prevails=hp, over=ho, kind=kind, said_by=said,
+                                              text=conflict_note(kind, lp, lo), by_writer=by_writer,
+                                              words=precedence_words(packet.item(said).text, other)))
     if reasons:
         return AnswerIncomplete("ANSWER_INCOMPLETE_AFTER_VERIFICATION", tuple(reasons), rendered.draft.request_id)
     esc = []

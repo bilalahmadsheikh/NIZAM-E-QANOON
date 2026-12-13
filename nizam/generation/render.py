@@ -184,7 +184,14 @@ def render(draft: Draft, packet: EvidencePacket, reader: RenderReader) -> Render
                 block_id=b.block_id, block_kind=b.kind, claim_id=c.claim_id, text=c.text, citations=handles,
                 quotes=tuple(quotes) if reason is None else (), status="rejected" if reason else "rendered",
                 reason=reason))
-    facts = tuple((f.fact_id, f.question, tuple(h for h in f.turns_on if h in held)) for f in draft.missing_facts)
+    # D-350: a missing-fact question cut at its length limit is not asked (it would be shown half-written); it is
+    # dropped with its verdict, in the record (INV-3). The claims are the answer and are judged on their own
+    from nizam.generation.t0 import cut_question
+    cut = {f.fact_id for f in draft.missing_facts if cut_question(f.question)}
+    facts = tuple((f.fact_id, f.question, tuple(h for h in f.turns_on if h in held)) for f in draft.missing_facts
+                  if f.fact_id not in cut)
     verdicts = tuple((c.claim_id, "render", "reject" if c.status == "rejected" else "pass", c.reason) for c in claims)
+    verdicts += tuple((f.fact_id, "render", "reject", "QUESTION_CUT_OFF: the question reaches its length limit")
+                      for f in draft.missing_facts if f.fact_id in cut)
     return RenderedDraft(draft=draft, citations={h: held[h] for h in used if h in held}, claims=tuple(claims),
                          missing_facts=facts, defects=tuple(defects), verdicts=verdicts)

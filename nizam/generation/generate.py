@@ -55,7 +55,8 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
         from nizam.generation.record import PIPELINE, build
         from nizam.storage.generation_record import write_run
         pipeline = dict(PIPELINE, t2=getattr(getattr(nli, "info", None), "key", None) if use_t2 else None,
-                        t2_mode="on" if use_t2 else "off (D-201)", t4="nizam.t4/1",
+                        t2_mode="on" if use_t2 else "off (D-201)",
+                        t4="nizam.t4/2",          # /2 D-350: statutory precedence disclosed from the link record
                         answer="verified" if isinstance(out, t4.VerifiedAnswer) else getattr(out, "code", None))
         if summary:                                     # the summary's own schema and policy ran (D-289), not the answer's
             from nizam.generation.prompt import SUMMARY_POLICY_VERSION

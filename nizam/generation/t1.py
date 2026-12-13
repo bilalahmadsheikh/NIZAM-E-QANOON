@@ -186,7 +186,10 @@ _LIMITATION_ACT = re.compile(r"\blimitation\s+act\b", re.I)
 # D-349: the reader's own age, as a claim applies the law to it ("a 17-year-old", "a ten-year-old"); never a value the
 # law states
 _N = rf"(\d{{1,3}}|{_NUMWORD}(?:[\s-]+{_NUMWORD})?)"
-_PERSONS_AGE = re.compile(rf"\b{_N}[\s-]+years?[\s-]+old\b", re.I)
+# D-350: also "married at sixteen", "a girl aged sixteen" (golden dev S1-C06: "a marriage at sixteen is a child
+# marriage", the question "marry her off at 16"); every other condition below still holds
+_PERSONS_AGE = re.compile(rf"\b{_N}[\s-]+years?[\s-]+old\b|\b(?:at|aged)\s+(?:the\s+age\s+of\s+)?{_N}\b(?![\s-]+"
+                          rf"(?:days?|weeks?|months?|per\s*cent|percent|rupees|o'?clock|am|pm)\b)", re.I)
 # ... and the ages the law states, which the reader's is measured against: "below the age of eighteen years", "of the
 # age of five to sixteen years", "not below the age of fourteen", "fourteen years of age". A term of punishment ("two
 # years") is not an age (golden test, S10-C17)
