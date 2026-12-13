@@ -475,6 +475,29 @@ def unknown_law_name(claim: str, known: set[str]) -> str | None:
     return None
 
 
+# D-351 (golden dev under policy/10, read claim by claim): two refusals of faithful claims.
+# (a) An amendment marker inside a number the record prints ("one hundred and 1[eighty-three] days", ITO 2001 s. 82)
+#     hid the number from the source's quantities, so "183 days" was refused. The source's markers are set aside before
+#     its numbers are read: a footnote number of one or two digits glued to "[", and the closing "]". Source side only.
+_AMENDMENT_MARK = re.compile(r"\b\d{1,2}\[|\]")
+# (b) A law's own title is not the claim's assertion: "the Prohibition of Interest on Private Loans Act" was read as a
+#     negation ("prohibit"). A title the cited items' labels hold is set aside before the modality, negation and "only"
+#     tests; a title they do not hold is T1_LAWNAME's to judge, and stays.
+_TITLE_LEAD = re.compile(r"^(?:(?:Under|In|By|Of|For|As|Per|With|From|To|At|On|Unlike|Like|Whereas|While|Also|And|Both|"
+                         r"Section|Sections|Article|Articles|Rule|Rules)\s+)+(?:the\s+)?")
+
+
+def _without_held_titles(text: str, names: str) -> str:
+    held = {_law_key(line) for line in names.splitlines() if line.strip()} - {""}
+    if not held:
+        return text
+
+    def blank(m: re.Match) -> str:
+        k = _law_key(_TITLE_LEAD.sub("", m.group(1)))
+        return " " if len(k.split()) >= 2 and any(k in h for h in held) else m.group(0)
+    return _LAW_NAME.sub(blank, text)
+
+
 def check(text: str, sources: list[str], jurisdictions: set[str], territory: str | None,
           block_kind: str | None = None, names: str = "", question: str = "", quotes: tuple = ()) -> str | None:
     """the first T1 reason a claim fails, or None. sources: the cited items' texts; jurisdictions: theirs.
@@ -483,9 +506,11 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     (D-225, pilot3: "the High Court for the Islamabad Capital Territory has its principal seat at Islamabad", from the
     Constitution, was refused as naming ICT; so was the Islamabad Healthcare Regulation Act by its own title)."""
     src = "\n".join(sources)
+    full = text
+    text = _without_held_titles(text, names)               # D-351 (b): the law's title asserts nothing
     negated = _ABSENT_FROM_EVIDENCE.sub(" ", text) if block_kind == "coverage_limit" else text
-    held = quantities(src)
-    stated = [q for q in quantities(text) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
+    held = quantities(src) | quantities(_AMENDMENT_MARK.sub("", src))      # D-351 (a)
+    stated = [q for q in quantities(full) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
     # D-349: an age the reader gave ("my son is 10") that the claim applies the law to ("a ten-year-old falls within five
     # to sixteen"): allowed only as "N years old", only when the question states it, and only beside an age the law
     # states, which is what the claim measures it against
@@ -516,7 +541,7 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
         # sources is within them
         if code == "ict" and "fed" in jurisdictions:
             continue
-        if re.search(pat, text, re.I) and code != territory and code not in jurisdictions \
+        if re.search(pat, full, re.I) and code != territory and code not in jurisdictions \
                 and not re.search(pat, src + "\n" + names, re.I):
             return f"T1_PLACE: the claim names {code}, outside its sources and the packet's scope"
     return None

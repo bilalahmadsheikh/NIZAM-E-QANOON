@@ -30,8 +30,9 @@ from nizam.generation.providers.fake import ReplayProvider, request_key
 from nizam.generation.render import RenderedDraft, render
 
 PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/2", render="nizam.render/2",
-                t1="nizam.t1/2")   # t1/2 D-349: eight false rejections fixed, none added. t0/2, render/2 D-350: a
-# short quote beside a full one, quotes found past the record's joined and split words, a cut question dropped
+                t1="nizam.t1/3")   # t1/2 D-349: eight false rejections fixed, none added. t0/2, render/2 D-350: a
+# short quote beside a full one, quotes found past the record's joined and split words, a cut question dropped.
+# t1/3 D-351: a law's own title is not the claim's negation; a number read past an amendment marker
 
 
 def _sha(obj) -> str:

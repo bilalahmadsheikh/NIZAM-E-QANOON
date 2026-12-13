@@ -28,7 +28,8 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   62). Golden test, run once for reporting (D-347), went the other way, 135 → 126 of 175 (p 0.21): over both
   golden splits base and tuned are level (330 against 335 of 443). T1/2 (D-349) then fixed eight checks that
   refused faithful claims, and D-350 disclosed "subject to"/"notwithstanding" links from the record and fixed four
-  more: the shipped writer verifies 242 of 268 on golden dev and 144 of 175 on golden test.
+  more. D-351 shipped policy/10 (the writer's mistakes named, "only if" as T1 reads it) and T1/3: 247 of 268 on
+  golden dev, level with policy/8 (p 0.46); golden test, policy/8's replies re-graded, 145 of 175.
   The live session holds the adapter unapplied (`nizam-writer-lora` dataset, sha256-checked); the writer pins it and
   turns it on per request (`nizam/generation/writer_adapter.py`, `NIZAM_WRITER_LORA=off` for the base). The
   courtroom and judgment summaries stay on the base (`docs/FINETUNE-QWEN4.md` §7h).

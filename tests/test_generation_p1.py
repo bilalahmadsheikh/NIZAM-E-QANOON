@@ -146,20 +146,23 @@ def test_the_policy_states_the_drafting_rules_and_quote_first():
         assert rule in POLICY, rule
     # a statute-only prompt is policy /8; one whose packet holds a judgment adds the judgment section (D-275, D-280)
     # D-308: the default audience (citizen) adds its section last
-    assert compile_prompt(_req(_packet(with_judgment=False))).policy_version == "nizam.policy/8" + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen"
+    assert compile_prompt(_req(_packet(with_judgment=False))).policy_version == "nizam.policy/10" + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen"
     from nizam.generation.prompt import JUDGMENT_SECTION_VERSION
-    assert compile_prompt(_req()).policy_version == f"nizam.policy/8+{JUDGMENT_SECTION_VERSION}" + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen"
+    assert compile_prompt(_req()).policy_version == f"nizam.policy/10+{JUDGMENT_SECTION_VERSION}" + f"+{__import__('nizam.generation.prompt', fromlist=['x']).AUDIENCE_VERSION}-citizen"
     assert "the law's own language" in POLICY and "gratification (a bribe)" in POLICY                # D-233
     for lesson in ("with its year", "ONLY for items of kind", "At most 8 claims",          # D-204, the smoke test's
                    "under another's handle",                                              # D-205
                    "as LAWS names it", "citation the QUESTION gives", "an item's words give",  # D-228
                    "ONE unbroken run", 'Never join two places with "..."', "a short_answer alone is refused",  # D-234
-                   "only after giving three days' notice", "write \"both\" or \"each\"", "anywhere but a coverage_limit claim",
+                   "stays \"after giving three days' notice\"", "write \"both\" or \"each\"",  # D-351 /10 "anywhere but a coverage_limit claim",
                    "each missing_facts question", '"Section 12 provides"', "Part, Chapter or Schedule",  # D-269
                    "A quote of one or two words", "one claim per law", "A condition written as a duty",
                    "Before you end the reply"):
         assert lesson in POLICY, lesson
     assert "Never quote." not in POLICY      # D-234: rule 3 no longer contradicts "Quote first"
+    # D-351 (policy/10): the prompt never teaches the "only if" that T1_EXCLUSIVE refuses (D-306)
+    assert "applies only if" not in POLICY and "is \"only after" not in POLICY
+    assert 'never "only if" unless' in POLICY
 
 
 @pytest.mark.parametrize("title, name", [

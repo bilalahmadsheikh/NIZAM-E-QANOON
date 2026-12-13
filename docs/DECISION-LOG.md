@@ -1172,6 +1172,76 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-351 · 2026-12-13 · The writer's prompt names its measured mistakes (policy/10), and two more T1 false refusals fixed (T1/3); golden dev 247 of 268, level with policy/8
+Area: L4 generation (prompt, T1; docs/05 §4, §7; follows D-269, D-306, D-349, D-350) · Status: built, shipped
+- **Why:** after D-350, 26 golden dev answers of the shipped writer failed, mostly on the writer's own mistakes. The
+  owner asked for rules so the writer does not hallucinate. Rules in a prompt cannot make that impossible; the checks
+  do that, and refuse what slips through. What a prompt can do is make the mistakes rarer, so fewer answers are lost.
+  It is measured as one: the same stored packets, generated afresh by the shipped writer (tuned arm only, 4-bit, two
+  Kaggle 2×T4 sessions), graded by the same checks, paired question by question with policy/8's replies.
+- **Policy/9** names five mistakes golden dev showed, with what to write instead:
+  - a provision quoted from memory (India's CrPC s. 417(4) quoted for Pakistan's);
+  - a quote "corrected" ("ensure" for "ensuring", "includes" for "include", a word left out of the run);
+  - a "does not" no item states (it goes in coverage_limit);
+  - the reader's number applied without the law's ("a child is a person under eighteen, so a twelve-year-old …");
+  - a long missing_facts question.
+  It also adds two lines to the reply's last check.
+  - **Measured:** 246 of 268 against 242 (12 lost, 16 gained, McNemar p 0.57). Claims dropped by the checks: 94
+    against 94.
+  - Made-up quantities fell (8 → 3), and so did unsupported duties (17 → 12) and wrong law names (4 → 1).
+  - **But unsupported "only" doubled (8 → 16).** The cause is in the prompt itself. Policy/8's rule told the writer to
+    write a condition as "the provision applies only if the applicant is a citizen", and "after giving notice" as
+    "only after giving notice". T1 has refused exactly that since D-306: a condition the law lists is sufficient, not
+    the only one, unless the law says "only", "unless", "except" or "no person shall". Policy/9's checklist line
+    named "only" without resolving the contradiction.
+- **Policy/10 (shipped)** is policy/9 with the contradiction removed:
+  - a listed condition is written "requires", never "only if";
+  - "after giving three days' notice" stays as printed;
+  - the last check allows "only" where an item says "only", "unless", "except", "save" or "no … shall".
+  - A test asserts the prompt never teaches "applies only if" again.
+- **T1/3: two false refusals found reading policy/10's failures claim by claim** (`nizam.t1/3`):
+  1. **A law's own title is not the claim's assertion.** "Under the Prohibition of Interest on Private Loans Act,
+     every obligation … stands extinguished" was refused as a negation: `prohibit\w*` matched the title.
+     - A title that a cited item's label holds is set aside before the duty, permission, negation and "only" tests.
+     - A title no cited item holds stays, and is T1_LAWNAME's to judge.
+     - Quantities and places still read the claim whole (D-349 already reads a place in a title from the labels).
+  2. **A number the record prints round an amendment marker.** ITO 2001 s. 82 reads "one hundred and
+     1[eighty-three] days", so "183 days" was refused.
+     - The source's numbers are now also read with its markers set aside (a one- or two-digit footnote number glued to
+       "[", and "]").
+     - This is read beside the printed text, never instead of it, so the fix only accepts more.
+     - Known limit, not tightened: a footnote number ("7[") still counts as a number the source prints, as before.
+  - Re-grading every stored reply with T1/3 refused no answer that verified before. Newly passing: dev base S1-P10,
+    test tuned S9-R03, policy/9 S9-C03, policy/10 S1-P10, S9-C03 and S9-C15. Each was read; each was refused only
+    by the title or the marker.
+- **Measured (golden dev, 268, T1/3 throughout, shipped writer):**
+
+  | | policy/8 (D-350 replies) | policy/9 | **policy/10** |
+  |---|---|---|---|
+  | Verified | 242 | 247 | **247** |
+  | Clean (no claim dropped) | 180 | — | **191** |
+  | Answer incomplete | 14 | — | 15 |
+  | Refused by T0 (whole reply) | 12 | — | **6** |
+  | Claims shown / dropped | 1,681 / 91 | — | **1,724 / 87** |
+
+  - Policy/10 against policy/8: 12 lost, 17 gained, McNemar p 0.46. So the prompt is **level, not shown better**.
+  - Policy/10 ships because it measures no worse, refuses half as many whole replies, shows the most claims, and
+    no longer contradicts its own checks. Policy/9 is level with it (247 against 247, p 1.0) but keeps the
+    contradiction.
+  - The 12 answers it lost are the writer's own quote errors, which the checks rightly refused. Examples: "where"
+    for the law's "When", two places joined in one quote, words quoted under another item's handle, a hedge "may be
+    responsible", "three main rights" counted. These are sampling churn, not answers the policy caused to fail.
+  - Answers took longer (median 73 s against 61 s), but not because of the policy. The replies are no longer (median
+    806 against 822 output tokens) and the prompt is 2.6% longer. The server's per-request generation rate differed
+    (16.4 against 29.7 tokens/s).
+- **Golden test** was not generated again: it is spent for this writer (D-348), and dev decides. Policy/8's replies
+  re-graded with T1/3 verify 145 of 175 (was 144); the base model's 150 is unchanged.
+- **Versioning (INV-3):** the record names `policy="nizam.policy/10"` and `t1="nizam.t1/3"`. The answer cache key
+  hashes the generation code, so cached answers are recomputed.
+- Where: `nizam/generation/prompt.py`, `t1.py`, `record.py`; `tests/test_generation_p1.py`,
+  `tests/test_generation_d351_checks.py`. Runs and re-grades are in `/mnt/e/nizam-data/finetune/golddev-cmp/`:
+  `p9-*`, `p10-*` (Kaggle replies), `d351-*`, `p9-t13-*`, `p10-t13-*` (T1/3 re-grades), and `goldtest-cmp/d351-*`.
+
 ### D-350 · 2026-12-13 · Statutory precedence disclosed from the link record; four more false rejections fixed; the shipped writer verifies 242 of 268 on golden dev (was 224) and 144 of 175 on golden test (was 133)
 Area: L4 generation (T0, renderer, T1, T4; docs/05 §3.1, §7; follows D-200, D-204, D-225, D-306, D-349) and L6/L7 (the answer's conflicts) · Status: built
 - **Why now:** after D-349 the shipped writer still failed 44 of 268 golden dev answers. All 44 were read against

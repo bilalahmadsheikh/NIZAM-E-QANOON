@@ -484,6 +484,13 @@ was graded by T0, the database renderer, T1 and T4.
   joined and split words, and a cut-off missing-fact question is dropped. The shipped writer verifies 242 of 268 on
   golden dev and 144 of 175 on golden test (base 233 and 150); no verified answer was lost. The 26 dev answers left
   are mostly the writer's mistakes, which policy/9 (D-351) targets.
+- **Then D-351 (13 Dec): policy/10 and T1/3.** The writer's prompt names the mistakes golden dev showed (a provision
+  quoted from memory, a quote "corrected", a "does not" no item states, the reader's number without the law's) and no
+  longer teaches the "only if" that T1 refuses. Generated afresh on golden dev, the shipped writer verifies 247 of 268
+  (policy/8's replies: 242; p 0.46, so level, not shown better), with the most clean answers (191) and the fewest
+  claims dropped (87). Two more false refusals were fixed in T1 (a law's own title read as a negation; a number
+  printed round an amendment marker). Golden test was not run again (spent); policy/8's replies re-graded verify 145
+  of 175.
 
 ## 9. A second adapter for the court simulation (proposed, D-315)
 
