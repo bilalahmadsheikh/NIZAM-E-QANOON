@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (8 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-343) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-352) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -29,7 +29,9 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   golden splits base and tuned are level (330 against 335 of 443). T1/2 (D-349) then fixed eight checks that
   refused faithful claims, and D-350 disclosed "subject to"/"notwithstanding" links from the record and fixed four
   more. D-351 shipped policy/10 (the writer's mistakes named, "only if" as T1 reads it) and T1/3: 247 of 268 on
-  golden dev, level with policy/8 (p 0.46); golden test, policy/8's replies re-graded, 145 of 175.
+  golden dev, level with policy/8 (p 0.46); golden test, policy/8's replies re-graded, 145 of 175. D-352's T1/4
+  (no negation from a definitions formula or a footnote number; the reader's own measure beside the law's): 248 of
+  268 on golden dev; 144 of 175 on test, its two ITO 1979 answers now refused because that law is recorded repealed.
   The live session holds the adapter unapplied (`nizam-writer-lora` dataset, sha256-checked); the writer pins it and
   turns it on per request (`nizam/generation/writer_adapter.py`, `NIZAM_WRITER_LORA=off` for the base). The
   courtroom and judgment summaries stay on the base (`docs/FINETUNE-QWEN4.md` §7h).
@@ -158,7 +160,8 @@ From the built corpus (`nizam_clean`), measured 4 Dec 2026 (`docs/DATABASE-STATE
 - **10,809 laws released, 0 held**: federal 4,026 · Sindh 2,004 · AJK 1,443 · Punjab 1,366 ·
   Balochistan 1,030 · KP 911 · GB 29 (`docs/law-register/`). Another 147 active rows are exact duplicates linked by
   `duplicate_of`. 63 as-made Gazette texts are served through their consolidated twin, so 10,746 are served directly
-- **Currency: 8,715 current, 1,422 not current (repealed, lapsed, replaced or superseded), 672 historical**
+- **Currency: 8,682 current, 1,455 not current (repealed, lapsed, replaced or superseded), 672 historical**
+  (13 Dec, D-352: 56 repeals by Ordinances the Constitution continues and by titles spelt two ways, ITO 1979 among them)
   (pre-1947 archive texts and laws of places outside Pakistan); an as-made text carries its twin's currency.
   Laws whose force could not be verified are presumed in force (owner decision, 16 Nov). The presumption never
   covers a pre-1947 archive text of any kind

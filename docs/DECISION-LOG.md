@@ -1172,6 +1172,115 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-352 · 2026-12-13 · The open items of D-350/D-351 closed: 56 statutory repeals recorded (ITO 1979 among them, 44 laws no longer served as current); T1/4 closes the definitions-formula negation, the footnote number and the reader's own measure
+Area: L1 corpus (repeal recorder; docs/02 §6, INV-5; follows D-066, D-103, D-188) and L4 generation (T1; docs/05 §7; follows D-349, D-351) · Status: built
+- **Why:** the owner asked to close everything left open except production hosting. Open after D-351:
+  - the Income-Tax Ordinance, 1979 served as in force although repealed (D-350, open questions);
+  - T1's negation check reads words, so a "not" anywhere in the cited items let S1-C06's "a marriage at sixteen … is
+    not allowed" stand on two definitions sections (D-350);
+  - a footnote number ("7[") still counted as a number the law states (D-351, known limit).
+- **1. Repeals made by a continued Ordinance (`record_statutory_repeals.py`, `nizam.statutory_repeal_text/2`).**
+  - **Cause.** The recorder took repeal clauses from Acts only: "an Ordinance's repeal can lapse with it: not settled
+    here". The Income Tax Ordinance, 2001 is an Ordinance. Its s. 238 ("The Income Tax Ordinance, 1979 (XXXI of 1979),
+    shall stand repealed", read from the clean consolidated text; the as-made OCR reads "lncome … shal") was skipped.
+  - **The rule, from the Constitution as held.**
+    - Art. 270AA(2) continues the laws "made between the twelfth day of October, one thousand nine hundred and
+      ninety-nine and the thirty-first day of December, two thousand and three (both days inclusive) and still in force"
+      "until altered, repealed or amended by the competent authority".
+    - Art. 270A(3) continues those "in force immediately before" its commencement (1985).
+    - Such an Ordinance is permanent law, so its repeal clause stands as an Act's does.
+    - The windows are `record_status.protected_reason`'s, the lapse test's own (D-115), so the two tools cannot
+      disagree on which Ordinance is permanent. With no date established, the years 2000–2003 and 1978–1985 count; 1999
+      and 1977 do not.
+    - Only federal and provincial Ordinances count: the AJK and GB constitutions are not Pakistan's. An Ordinance
+      recorded as lapsed does not count.
+    - An Ordinance later repealed itself still repealed: General Clauses Act, 1897, s. 6(a), a repeal does not "revive
+      anything not in force or existing at the time at which the repeal takes effect".
+  - **A qualifier the recorder missed:** "as applicable to" and "in relation to" between the title and the verb
+    confine a repeal. "The Sind Courts Act, 1926, as applicable to Karachi … are hereby repealed" (Civil Courts
+    (Amendment) Ordinance, 1981) was about to repeal the whole 1926 Act.
+  - **39 rows.** Each was read against its clause; four were read in full (the Karachi Water Management Board,
+    Sindh Irrigation and Drainage Authority, Dorab Patel institute and Sind Public Service Commission clauses). Among them:
+    - ITO 1979;
+    - the Industrial Relations Ordinance, 1969 and the National Registration Act, 1973;
+    - the University Grants Commission Act, 1974 and the Estate Duty Act, 1950 (Finance Ordinance, 1982);
+    - the Contempt of Court Act, 1976 and the Natural Gas Regulatory Authority Ordinance, 2000;
+    - the Punjab and federal Boilers Acts, 1923, and the Insurance Act, 1938.
+- **2. One title spelt two ways (`near_hits`).**
+  - The 529 clauses that matched no held law were swept for near spellings. Most were our catalogue's own
+    misspellings: "COSTAL DEVELOPMENT AUTHORITY ORDINANCE", "BADIN DEVELOPENT …", "GRANT OF PROPRIETORY RIGHTS",
+    "Agriculture" for "Agricultural", "WILD LIFE" and "DADA BHOY" split, "Karachi Water Sewerage Board" with no "and".
+  - A third matching tier is used only when the exact title and the plural fold (D-103) find nothing. It compares
+    titles without small words, spaces or the repealer's own place name in front, and requires all of:
+    - the same place and year;
+    - the kind the clause names;
+    - a similarity of at least 0.95;
+    - one law alone at the best similarity.
+  - **17 rows**, each read. Among them:
+    - the KP Land Tax and Agricultural Income Tax Ordinance, 2000;
+    - the Karachi Water and Sewerage Board Act, 1996 (repealed by the 2023 Corporation Act);
+    - the NED University Ordinance, 1977 and the Sind Wild Life Protection Ordinance, 1972;
+    - the Sindh Explosives Act, 2019.
+- **Applied** through the 4a3 status chain and `refresh_serving` (post_replay_sequence; never by hand):
+  - 56 new rows, 55 laws.
+  - Released laws: **8,726 → 8,682 current, 1,404 → 1,455 not current, 679 → 672 historical**.
+  - The repeals take a printed commencement date where there is one. The rest are `repealed_date_not_established`
+    and are served until the repealing law's year begins (0088). ITO 2001 commences by notification (s. 1(3)), not
+    held, so ITO 1979 is not served from 2001-01-01; at today's date the view returns none of it.
+  - Audit 59/59.
+  - No golden case's gold evidence lies in a law repealed here.
+  - The 11 standing rows the recorder does not reproduce were already not reproduced before this change; they come
+    from older rules and stand.
+- **3. T1/4 (`nizam.t1/4`).**
+  1. **S1-C06's negation.** Neither cited definitions section says such a marriage is not allowed. Two source words
+     satisfied the check: the definitions formula "unless there is anything repugnant in the subject or context", and
+     "No." in "(No. V of 1898)". Both are set aside on the source side before the negation and "only" tests, along with
+     "unless the context otherwise requires" and "if there is nothing repugnant …". "Unless a different intention
+     appears" stays: it is law (Sale of Goods Act; GCA s. 6).
+  2. **A footnote number is no number the law states.** The source's quantities are now read from its marker-free
+     text alone, no longer also as printed.
+  3. **The reader's own measure (generalises D-349's ages).** S5-C09 and S5-U02 ("an oral lease for three years does
+     not meet that requirement") had stood only on s. 107's footnote "3[". A quantity the claim states and the law
+     does not is accepted only when all hold:
+     - the question states the same value and unit;
+     - it is not an age (D-349 keeps those);
+     - the claim also states a quantity of that unit that the cited law holds (the law's "a term exceeding one year").
+     An Urdu or Roman Urdu question's measure is read too ("تین سال", "teen saal", "pachas hazar rupay"), but only as
+     a number directly followed by a unit word, so "do" alone means nothing.
+  - **Measured before shipping**, by re-running `check()` on all 7,737 claims of the stored replies (both splits,
+    policies 8–10): one claim newly refused, S1-C06 C1, rightly.
+  - Newly accepted, each read and faithful:
+    - S5-U04: twenty-five years of enjoyment against the law's twenty;
+    - S7-U01: five years' absence against the law's four;
+    - S4-C19: fifty thousand rupees against the law's one hundred thousand.
+  - S10-C17's "16-year-old" stays refused: it is an age, and the claim does not state the law's age it is measured
+    against (D-349).
+- **Rejected after measuring: a negation must share its clause's words with a source negation.**
+  - Of 519 passing negation claims of the shipped writer, it would refuse 27. On reading, most were faithful: S3-C05
+    "a nikah registrar shall not register …", S8-C18 "a person on deputation … is not a civil servant", S9-C04 "No
+    person … shall engage in private money lending".
+  - Words cannot tell those from S1-C06. Whether a negation means what its source means is the semantic tier's (T2, D-196;
+    off by default since D-201), which is the remaining limit.
+- **Measured (full grader, stored replies, T1/4):**
+
+  | | before (T1/3) | T1/4 | changed |
+  |---|---|---|---|
+  | Golden dev, shipped writer (policy/10) | 247 | **248** | + S5-U04 |
+  | Golden dev, policy/8 tuned / base | 242 / 234 | 242 / 236 | − S1-C06; + S5-U04 (both), S7-U01 (base) |
+  | Golden test, policy/8 tuned / base | 145 / 150 | **144** / 150 | − S9-X02, S2-P09; + S4-C19 |
+
+  - The two test answers lost cite the Income-Tax Ordinance, 1979 (ss. 41, 43, 45 and s. 130). The renderer now
+    finds those units not operative (CITATION_DRIFT) and drops the claims. That is the repeal working, not a check
+    refusing a faithful claim.
+- **Versioning (INV-3):** the record names `t1="nizam.t1/4"`. The answer cache key hashes the generation code, and
+  the corpus write counter changed with the repeals, so cached answers are recomputed.
+- Where:
+  - code: `tools/record_statutory_repeals.py` (`continued_ordinance`, `near_hits`, QUALIFIER), `nizam/generation/t1.py`
+    (`_CONTEXT_FORMULA`, `_urdu_quantities`, the reader-measure rule), `nizam/generation/record.py`;
+  - tests: `tests/test_statutory_repeal.py`, `tests/test_generation_d352_checks.py`;
+  - generated docs: `docs/law-register/`, `docs/DATABASE-STATE.md`, `docs/PENDING-REGISTER.md`;
+  - re-grades: `/mnt/e/nizam-data/finetune/golddev-cmp/{d352-*,p10-t14-*}` and `goldtest-cmp/d352-*`.
+
 ### D-351 · 2026-12-13 · The writer's prompt names its measured mistakes (policy/10), and two more T1 false refusals fixed (T1/3); golden dev 247 of 268, level with policy/8
 Area: L4 generation (prompt, T1; docs/05 §4, §7; follows D-269, D-306, D-349, D-350) · Status: built, shipped
 - **Why:** after D-350, 26 golden dev answers of the shipped writer failed, mostly on the writer's own mistakes. The
@@ -10698,7 +10807,9 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
-- **The Income-Tax Ordinance, 1979 is served as in force, although repealed (found 13 Dec 2026, D-350).**
+- **The Income-Tax Ordinance, 1979 is served as in force, although repealed (found 13 Dec 2026, D-350)** — decided by
+  D-352: the cause was the recorder's Act-only rule, not the OCR. Ordinances the Constitution continues (Art. 270A,
+  270AA) now repeal, and the sweep found 55 laws in all, 17 of them through a near-spelling match.
   - `instrument` 01d56160… has status `in_force` and no `repealed_on`.
   - The corpus's own Income Tax Ordinance, 2001, s. 238 reads "The lncome Tax Ordinance, 1979 … shall stand repealed
     on the date this Ordinance comes into force in pursuance of sub-section (3) of section 1". The repeal recorder

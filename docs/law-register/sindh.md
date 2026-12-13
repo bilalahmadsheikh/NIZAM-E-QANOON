@@ -1,6 +1,6 @@
 # Sindh: 2,004 laws
 
-Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 1,712 current, 292 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 1,697 current, 307 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -37,7 +37,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 31 | Sind Public Conveyances Act, 1920 | act | VII | 1920 | current | 1920-06-17 |  | 87 | en |
 | 32 | Town Improvement Act, 1922 | act | IV | 1922 | current | 1922-09-26 |  | 512 | en |
 | 33 | Preventation of Cruelty to Animals (Sind Amendment) Act, 1923 | act | IX | 1923 | current | 1923-10-04 |  | 2 | en |
-| 34 | Sind Co-Operative Societies Act, 1925 | act | VII | 1925 | current | 1925-12-04 |  | 393 | en |
+| 34 | Sind Co-Operative Societies Act, 1925 | act | VII | 1925 | not_current from 2020-09-22 | 1925-12-04 |  | 393 | en |
 | 35 | Sind Securities Contracts Control Act, 1925 | act | VIII | 1925 | current | 1925-12-29 |  | 23 | en |
 | 36 | Sind Courts Act, 1926 | act | VII | 1926 | current |  |  | 88 | en |
 | 37 | Sind Municipal Boroughs Act, 1926 | act |  | 1926 | current | 1926-06-08 |  | 1,000 | en |
@@ -133,7 +133,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 127 | Sindh Rent Restriction Act, 1952 | act | XIX | 1952 | current | 1952-10-06 |  | 123 | en |
 | 128 | Sindh Special Tribunal Act, 1952 | act |  | 1952 | current |  |  | 18 | en |
 | 129 | The Sind Frontier Regulations (Repeal) Act, 1952 | act | XXXII | 1952 | current |  |  | 14 | en |
-| 130 | Sindh Local Boards(Cancellation Of Nomination) Act, 1953 | act | XIII | 1953 | current | 1953-10-06 |  | 7 | en |
+| 130 | Sindh Local Boards(Cancellation Of Nomination) Act, 1953 | act | XIII | 1953 | current | 1953-10-06 | 1953-10-06 | 7 | en |
 | 131 | Sindh Cotton (Control) Act, 1954 | act | I | 1954 | current | 1954-04-26 |  | 157 | en |
 | 132 | Sind Children Act, 1955 | act |  | 1955 | current |  |  | 272 | en |
 | 133 | Sind Foodgrains Nationalization Board Act, 1955 | act |  | 1955 | current |  |  | 11 | en |
@@ -222,7 +222,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 216 | Sind University Act, 1972 | act | XXIV | 1972 | current | 1972-12-28 |  | 513 | en |
 | 217 | Sind University Employees Pension Statutes | act |  | 1972 | current |  |  | 666 | en |
 | 218 | Sind Wild Life Protection (Second Amendment Act, 1972 | act | XVII | 1972 | current | 1972-12-08 | 1972-12-08 | 6 | en |
-| 219 | Sind Wild Life Protection Ordinance, 1972 | ordinance | V | 1972 | current |  |  | 235 | en |
+| 219 | Sind Wild Life Protection Ordinance, 1972 | ordinance | V | 1972 | not_current from 2020-01-01 |  |  | 235 | en |
 | 220 | Sind Wild-Life Protection (Amendment) Ordinance, 1972 | ordinance | VIII | 1972 | not_current from 1972-01-01 | 1972-05-26 | 1972-05-26 | 5 | en |
 | 221 | Sind Wild-Life Protection Second Amendment) Ordinance, 1972 | ordinance | XVIII | 1972 | not_current from 1972-12-08 | 1972-06-10 | 1972-06-10 | 5 | en |
 | 222 | Sind Wildlife Management Board Financial Rules 1972 | rules | V | 1972 | current |  |  | 43 | en |
@@ -270,10 +270,10 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 264 | Sind People’s Local Council Service Welfare Fund Rules, 1973 | rules |  | 1973 | current | 1973-08-23 |  | 112 | en |
 | 265 | Sind People’s Local Government (Amendment) Act, 1973 | act | VI | 1973 | current | 1973-06-28 |  | 7 | en |
 | 266 | Sind People’s Local Government (Amendment) Ordinance, 1973 | ordinance | II | 1973 | current | 1973-02-17 | 1973-02-17 | 6 | en |
-| 267 | Sind Public Service Commission Ordinance, 1973 | ordinance | XII | 1973 | current |  |  | 24 | en |
+| 267 | Sind Public Service Commission Ordinance, 1973 | ordinance | XII | 1973 | not_current from 1973-12-05 |  |  | 24 | en |
 | 268 | Sind Service Tribunals Ordinance, 1973 | ordinance | XI | 1973 | not_current from 1973-01-01 |  |  | 36 | en |
 | 269 | Sind Urban Immovable Property Tax (Amendment) Act, 1973 | act | XIX | 1973 | current | 1973-12-05 |  | 16 | en |
-| 270 | Sindh Public Service Commission Act, 1973 | act | XVI | 1973 | current |  |  | 25 | en |
+| 270 | Sindh Public Service Commission Act, 1973 | act | XVI | 1973 | not_current from 1978-03-29 |  |  | 25 | en |
 | 271 | Sindh Service Tribunals Act, 1973 | act | XV | 1973 | current |  |  | 48 | en |
 | 272 | West Pakistan Employees’ Social Security (Sind Amendment) Act, 1973 | act | XIII | 1973 | current | 1973-07-04 | 1973-07-04 | 10 | en |
 | 273 | West Pakistan Employees’ Social Security (Sind Amendment) Ordinance, 1973 | ordinance | V | 1973 | not_current from 1973-07-04 | 1973-03-15 | 1973-03-15 | 8 | en |
@@ -383,7 +383,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 377 | Provincial Assembly (Members) Welfare Fund Rules, 1976 | rules |  | 1976 | current | 1976-12-29 |  | 44 | en |
 | 378 | Provincial Motor Vehicles (Sind Amendment) Act, 1976 | act | XVI | 1976 | current | 1976-12-11 | 1976-12-11 | 7 | en |
 | 379 | Provincial Motor Vehicles (Sind Amendment) Ordinance, 1976 | ordinance | VII | 1976 | not_current from 1976-12-11 | 1976-10-26 | 1976-10-26 | 29 | en |
-| 380 | Regional Plan Organization Act, 1976 | act | I | 1976 | current |  |  | 94 | en |
+| 380 | Regional Plan Organization Act, 1976 | act | I | 1976 | not_current from 2006-12-27 |  |  | 94 | en |
 | 381 | Service Regulations of the Sindh Seed Corporation, 1976 | regulation |  | 1976 | current |  |  | 359 | en |
 | 382 | Sind Amendment of Laws Act, 1976 | act | V | 1976 | current | 1976-03-31 | 1976-03-31 | 34 | en |
 | 383 | Sind Amendment of Laws Ordinance, 1976 | ordinance | III | 1976 | not_current from 1976-03-31 |  |  | 28 | en |
@@ -417,8 +417,8 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 411 | Mehran Engineering and Technology University Ordinance, 1977 | ordinance | IV | 1977 | not_current from 1977-01-01 |  |  | 338 | en |
 | 412 | Mehran University of Engineering and Technology Act, 1977 | act | IV | 1977 | current |  |  | 347 | en |
 | 413 | N.E.D. University of Engineering and Technology Act, 1977 | act | III | 1977 | current |  |  | 333 | en |
-| 414 | Nadirshaw Edulji Dinshaw Engineering and Technology University Ordinance, 1977 | ordinance | III | 1977 | current |  |  | 339 | en |
-| 415 | Sind Abolition of Land Revenue and Agriculture Income Tax Act, 1977 | act | VIII | 1977 | current | 1977-07-06 | 1977-07-06 | 6 | en |
+| 414 | Nadirshaw Edulji Dinshaw Engineering and Technology University Ordinance, 1977 | ordinance | III | 1977 | not_current from 1977-01-01 |  |  | 339 | en |
+| 415 | Sind Abolition of Land Revenue and Agriculture Income Tax Act, 1977 | act | VIII | 1977 | not_current from 1978-02-02 | 1977-07-06 | 1977-07-06 | 6 | en |
 | 416 | Sind Abolition of Land Revenue and Agriculture Income Tax Ordinance, 1977 | ordinance | VI | 1977 | not_current from 1977-07-06 | 1977-04-28 | 1977-04-28 | 7 | en |
 | 417 | Sind Agriculture University Act, 1977 | act | V | 1977 | current |  |  | 309 | en |
 | 418 | Sind Agriculture University Ordinance, 1977 | ordinance | V | 1977 | not_current from 1977-05-30 |  |  | 301 | en |
@@ -507,7 +507,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 501 | Cotton Control (Amendment) Ordinance, 1981 | ordinance | IV | 1981 | current |  |  | 11 | en |
 | 502 | Finance (Amendment) Ordinance, 1981 | ordinance | III | 1981 | current | 1981-02-11 |  | 7 | en |
 | 503 | Finance Ordinance, 1981 | ordinance | XII | 1981 | current | 1981-06-29 |  | 31 | en |
-| 504 | Karachi Water Management Board Ordinance, 1981 | ordinance | X | 1981 | current | 1981-05-21 |  | 103 | en |
+| 504 | Karachi Water Management Board Ordinance, 1981 | ordinance | X | 1981 | not_current from 1983-01-25 | 1981-05-21 |  | 103 | en |
 | 505 | Local Government (Amendment) Ordinance, 1981 | ordinance | I | 1981 | current | 1981-01-04 | 1981-01-04 | 38 | en |
 | 506 | Local Government (Fourth Amendment) Ordinance, 1981 | ordinance | XV | 1981 | current | 1981-09-23 | 1981-09-23 | 12 | en |
 | 507 | Local Government (Second Amendment) Ordinance, 1981 | ordinance | V | 1981 | current | 1981-03-28 | 1981-03-28 | 5 | en |
@@ -839,9 +839,9 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 833 | Sugar Factories Control (Sindh Amendment) Act, 1993 | act |  | 1993 | current | 1994-03-07 | 1994-03-07 | 40 | en |
 | 834 | Agricultural Produce Market (Amendment) Act, 1994 | act | IV | 1994 | current | 1994-02-20 |  | 6 | en |
 | 835 | Coastal Development Authority Act, 1994 | act | XXVIII | 1994 | current | 1994-11-29 | 1994-11-29 | 146 | en |
-| 836 | Costal Development Authority Ordinance, 1994 | ordinance | XVIII | 1994 | not_current from 1995-03-31 |  |  | 109 | en |
+| 836 | Costal Development Authority Ordinance, 1994 | ordinance | XVIII | 1994 | not_current from 1994-11-29 |  |  | 109 | en |
 | 837 | Dr. Ziauddin Post Graduate Institute of Medical Sciences Act, 1994 | act | XXIX | 1994 | current | 1994-11-29 | 1994-11-29 | 124 | en |
-| 838 | Dr. Ziauddin Post Graduate Institute of Medical Sciences Ordinance, 1994 | ordinance | XVII | 1994 | not_current from 1995-03-31 |  |  | 121 | en |
+| 838 | Dr. Ziauddin Post Graduate Institute of Medical Sciences Ordinance, 1994 | ordinance | XVII | 1994 | not_current from 1994-11-29 |  |  | 121 | en |
 | 839 | Forest Act (Sindh Amendment) Act, 1994 | act | XXX | 1994 | current | 1994-01-16 | 1994-01-16 | 29 | en |
 | 840 | Health Foundation (Grant Loans and Land) Rules, 1994 | rules |  | 1994 | current | 1994-11-01 |  | 65 | en |
 | 841 | Indus Valley School of Art and Architecutre at Karachi Act, 1994 | act | XVI | 1994 | current |  |  | 228 | en |
@@ -854,7 +854,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 848 | Malir Development Authority Act. 1994 | act |  | 1994 | current | 1994-04-02 |  | 150 | en |
 | 849 | Provincial Small Causes Courts (Sindh Amendment) Act, 1994 | act | I | 1994 | current | 1994-02-02 | 1993-10-22 | 5 | en |
 | 850 | Sehwan Development Authority Act, 1994 | act | V | 1994 | current | 1994-02-02 | 1994-02-02 | 63 | en |
-| 851 | Sind Agricultural Income Tax Act, 1994 | act | XXII | 1994 | current | 1994-10-04 | 1994-10-04 | 31 | en |
+| 851 | Sind Agricultural Income Tax Act, 1994 | act | XXII | 1994 | not_current from 2000-10-16 | 1994-10-04 | 1994-10-04 | 31 | en |
 | 852 | Sind Local Government (Second Amendment) Act, 1994 | act | XXVII | 1994 | current | 1994-10-12 | 1994-10-12 | 9 | en |
 | 853 | Sindh and Punjab Judicial Services Rules, 1994 | rules |  | 1994 | current | 1994-11-24 |  | 147 | en |
 | 854 | Sindh Building Control (Amendment) Act, 1994 | act | XXIV | 1994 | current | 1994-10-04 |  | 6 | en |
@@ -888,7 +888,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 882 | Stamp (Sindh Amendment) Ordinance, 1994 | ordinance | XI | 1994 | not_current from 1994-08-19 | 1994-05-19 | 1994-05-02 | 5 | en |
 | 883 | Stamp Sindh (Amendment) Ordinance, 1994 | ordinance | V | 1994 | not_current from 1994-05-02 | 1994-02-02 | 1994-02-02 | 5 | en |
 | 884 | Sugar Factories Control (Sindh Amendment) Act, 1994 | act |  | 1994 | current | 1994-02-02 |  | 31 | en |
-| 885 | Badin Developent Authority Ordinance, 1995 | ordinance | III | 1995 | not_current from 1996-03-31 |  |  | 81 | en |
+| 885 | Badin Developent Authority Ordinance, 1995 | ordinance | III | 1995 | not_current from 1995-10-25 |  |  | 81 | en |
 | 886 | Badin Development Authority Act, 1995 | act | VII | 1995 | current |  |  | 81 | en |
 | 887 | Bilawal Institute of Historical Research Act, 1995 | act |  | 1995 | current |  |  | 91 | en |
 | 888 | Colonization of Government Lands (Sindh Amendment) Act, 1995 | act | VII | 1995 | current | 1996-02-01 | 1996-02-01 | 8 | en |
@@ -922,7 +922,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 916 | Karachi Development Authority (Amendment) Ordinance, 1996 | ordinance | IX | 1996 | not_current from 1997-03-31 | 1996-12-31 | 1996-12-31 | 5 | en |
 | 917 | Karachi Fisheries Harbour Authority (Amendment) Act, 1996 | act | XVI | 1996 | current | 1996-07-16 | 1996-07-16 | 8 | en |
 | 918 | Karachi Fisheries Harbour Authority (Amendment) Ordinance, 1996 | ordinance | II | 1996 | not_current from 1996-08-19 | 1996-05-19 | 1996-05-19 | 7 | en |
-| 919 | Karachi Water and Sewerage Board Act, 1996 | act | X | 1996 | current |  |  | 187 | en |
+| 919 | Karachi Water and Sewerage Board Act, 1996 | act | X | 1996 | not_current from 2023-01-01 |  |  | 187 | en |
 | 920 | People’s Medical College and Hospital Nawabshah (Amendment) Act, 1995 | act | VI | 1996 | current | 1996-02-26 | 1996-02-26 | 9 | en |
 | 921 | People’s Medical College and Hospital Nawabshah (Amendment) Act, 1996 | act | XVIII | 1996 | current | 1996-10-06 | 1996-10-06 | 8 | en |
 | 922 | Police (Sindh Amendment) Act, 1996 | act | XVII | 1996 | current | 1996-07-21 | 1996-07-21 | 5 | en |
@@ -956,7 +956,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 950 | Sindh Arid Zone Development Authority (Amendment) Ordinance, 1997 | ordinance | XI | 1997 | not_current from 1997-08-17 | 1997-05-17 | 1997-05-17 | 11 | en |
 | 951 | Sindh Buildings Control (Amendment) Ordinance, 1997 | ordinance | XIII | 1997 | not_current from 1998-01-25 | 1997-10-25 | 1997-10-25 | 5 | en |
 | 952 | Sindh Development Authorities (Amendment) Ordinance, 1997 | ordinance | XIV | 1997 | not_current from 1998-01-29 | 1997-10-29 | 1997-06-18 | 8 | en |
-| 953 | Sindh Irrigation and Drainage Authority Act, 1997 | act | IV | 1997 | current |  |  | 196 | en |
+| 953 | Sindh Irrigation and Drainage Authority Act, 1997 | act | IV | 1997 | not_current from 2002-01-01 |  |  | 196 | en |
 | 954 | Sindh Irrigation and Drainage Authority Ordinance, 1997 | ordinance | III | 1997 | not_current from 1997-09-15 |  |  | 195 | en |
 | 955 | Sindh Poultry Vaccine Centre (Appointment, Promotion and Transfer) Regulation 1997 | regulation |  | 1997 | current | 1997-09-17 |  | 64 | en |
 | 956 | Sindh Poultry Vaccine Centre (Efficiency and Disciplinary) Regulation 1997 | regulation |  | 1997 | current |  |  | 88 | en |
@@ -1037,7 +1037,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1031 | Sindh University and Boards Examination (Eradication of Malpractice) Ordinance 2000 | ordinance |  | 2000 | current |  |  | 39 | en |
 | 1032 | Sindh Urban State Land (Cancellation) of Allotments, Conversions and Exchanges) Ordinance, 2000 | ordinance |  | 2000 | current |  |  | 16 | en |
 | 1033 | Stamp (Sindh Amendment) Ordinance, 2000 | ordinance | XV | 2000 | current | 2000-11-22 | 2000-11-22 | 9 | en |
-| 1034 | Dorab Patel Post Graduate Training Institute for Nephrology and Urology Ordinance, 2001 | ordinance | XI | 2001 | current | 2001-02-10 | 2001-02-10 | 115 | en |
+| 1034 | Dorab Patel Post Graduate Training Institute for Nephrology and Urology Ordinance, 2001 | ordinance | XI | 2001 | not_current from 2001-08-08 | 2001-02-10 | 2001-02-10 | 115 | en |
 | 1035 | Khadim Ali Shah Bukhari Institute of Technology Ordinance, 2001 | ordinance | XXII | 2001 | current |  |  | 89 | en |
 | 1036 | Kidney Centre Post Graduate Training Institute Ordinance, 2001 | ordinance | XXVIII | 2001 | current | 2001-08-08 | 2001-08-08 | 93 | en |
 | 1037 | Liaquat University of Medical and Health Sciences Ordinance, 2001 | ordinance |  | 2001 | current |  |  | 303 | en |
@@ -1139,7 +1139,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1133 | Stamp (Sindh Amendment) Ordinance, 2002 | ordinance | XVIII | 2002 | current | 2002-06-15 | 2002-06-15 | 170 | en |
 | 1134 | Stamp (Third Sindh Amendment) Ordinance, 2002 | ordinance | XXVIII | 2002 | current | 2002-09-03 | 2002-09-03 | 5 | en |
 | 1135 | Sugar Factories Control (Sindh Amendment) Ordinance. 2002 | ordinance | XXVII | 2002 | current | 2002-09-03 | 2002-09-03 | 5 | en |
-| 1136 | Dada Bhoy Institute of Higher Education Ordinance, 2003 | ordinance | II | 2003 | current |  |  | 260 | en |
+| 1136 | Dada Bhoy Institute of Higher Education Ordinance, 2003 | ordinance | II | 2003 | not_current from 2004-01-12 |  |  | 260 | en |
 | 1137 | Dadabhoy Institute of Higher Educatoin Act, 2003 | act | III | 2003 | current |  |  | 265 | en |
 | 1138 | Dow University of Health Sciences Ordinance, 2003 | ordinance | VI | 2003 | not_current from 2004-07-19 |  |  | 400 | en |
 | 1139 | Institute of Business and Technology Act, 2003 | act | III | 2003 | current |  |  | 265 | en |
@@ -1458,7 +1458,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1452 | Sindh Prevention and Control of Thalassemia Act, 2013 | act |  | 2013 | current |  |  | 50 | en |
 | 1453 | Sindh Prevention and Control of Thalassemia Ordinance, 2013 | ordinance | II | 2013 | not_current from 2014-06-29 |  |  | 50 | en |
 | 1454 | Sindh Prevention of Defacement of Property Act, 2013 | act |  | 2013 | current |  |  | 29 | en |
-| 1455 | Sindh Protection and Promotion of Breast-Feeding and Child Nutrition Act, 2013 | act | XVII | 2013 | current |  |  | 124 | en |
+| 1455 | Sindh Protection and Promotion of Breast-Feeding and Child Nutrition Act, 2013 | act | XVII | 2013 | not_current from 2023-01-01 |  |  | 124 | en |
 | 1456 | Sindh Protection of Communal Properties of Minorities Act, 2013 | act | XL | 2013 | current |  |  | 16 | en |
 | 1457 | Sindh Provincial Assembly (Members) Privileges (Amendment) Act, 2013 | act | XXXII | 2013 | current | 2013-04-01 | 2013-04-01 | 10 | en |
 | 1458 | Sindh Public Procurement (Amendment) Act, 2013 | act | IV | 2013 | current | 2013-03-01 | 2013-03-01 | 7 | en |
@@ -1723,7 +1723,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1717 | Code of Civil Procedure (Sindh Amendment) Act, 2018 | act |  | 2019 | current |  |  | 12 | en |
 | 1718 | Consumer Protection (Amendment) Act, 2019 | act |  | 2019 | current |  |  | 9 | en |
 | 1719 | Evacuee Trust Properties (Management and Disposal) Act, 2019 | act |  | 2019 | current | 2021-07-02 | 2021-07-02 | 141 | en |
-| 1720 | Explosive Act, 2019 | act |  | 2019 | current |  |  | 116 | en |
+| 1720 | Explosive Act, 2019 | act |  | 2019 | not_current from 2025-05-27 |  |  | 116 | en |
 | 1721 | Finance Act, 2019 | act | XII | 2019 | current | 2019-07-05 | 2019-07-01 | 132 | en |
 | 1722 | Institute of Cardiovascular Diseases Act, 2019 | act |  | 2019 | current |  |  | 76 | en |
 | 1723 | INSTITUTE OF CHILD HEATH AND NEONATOLOGY ACT, 2019 | act | VII | 2019 | current |  |  | 126 | en |

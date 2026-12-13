@@ -1,6 +1,6 @@
 # Khyber Pakhtunkhwa: 911 laws
 
-Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 902 current, 9 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 900 current, 11 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -442,7 +442,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 436 | National Environmental Quality Standards (Certification of Environmental Laboratories) Regulations, 2000 | regulation |  | 2000 | current | 2000-02-10 |  | 92 | en |
 | 437 | Pakistan Environmental Protection Agency Review of Initial Environmental Examination and Environmental Impact Assessment Regulations, 2000 | regulation |  | 2000 | current | 2000-06-13 |  | 141 | en |
 | 438 | The Khyber Pakhtunkhwa Finance Ordinance, 2000 | ordinance | II | 2000 | current | 2000-06-27 | 2000-07-01 | 50 | en |
-| 439 | The Khyber Pakhtunkhwa Land Tax and Agriculture Income Tax Ordinance, 2000 | ordinance | IV | 2000 | current |  |  | 72 | en |
+| 439 | The Khyber Pakhtunkhwa Land Tax and Agriculture Income Tax Ordinance, 2000 | ordinance | IV | 2000 | not_current from 2025-01-01 |  |  | 72 | en |
 | 440 | The Khyber Pakhtunkhwa Secretariat Allowance (Rescission of Orders, etc.) Ordinance, 2000 | ordinance | I | 2000 | current | 2000-04-22 |  | 6 | en |
 | 441 | Agriculture Income Tax Rules, 2001 | rules |  | 2001 | current |  |  | 87 | en |
 | 442 | Environmental Samples Rules, 2001 | rules |  | 2001 | current | 2001-07-18 |  | 78 | en |
@@ -502,7 +502,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 496 | Joint Forest Management (Community Participation) Rules, 2004 | rules |  | 2004 | current | 2004-12-24 |  | 188 | en |
 | 497 | Management of Guzara Forest Rules, 2004 | rules |  | 2004 | current | 2004-11-02 |  | 63 | en |
 | 498 | Mazri Control Rules, 2004 | rules |  | 2004 | current | 2004-11-02 |  | 67 | en |
-| 499 | Medical Relief Endowment Fund Act, 2004 | act | IV | 2004 | current |  |  | 60 | en |
+| 499 | Medical Relief Endowment Fund Act, 2004 | act | IV | 2004 | not_current from 2022-01-01 |  |  | 60 | en |
 | 500 | Recovery of Tobacco Development Cess Rules, 2004 | rules |  | 2004 | current | 2004-08-12 |  | 22 | en |
 | 501 | Sale, Sawing and Processing of Timber Rules, 2004 | rules |  | 2004 | current | 2004-12-14 |  | 68 | en |
 | 502 | Agricultural Research System (Handing Over) (Repeal) Act, 2005 | act | XV | 2005 | current |  |  | 5 | en |

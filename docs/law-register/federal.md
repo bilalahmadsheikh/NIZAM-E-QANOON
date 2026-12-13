@@ -1,6 +1,6 @@
 # Federal (incl. Islamabad Capital Territory): 4,026 laws
 
-Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 2,900 current, 459 not current, 667 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 2,876 current, 489 not current, 661 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -499,12 +499,12 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 493 | The Calcutta Improvement (Appeals) Act, 1911 | act |  | 1911 | historical from 1947-08-15 | 1911-09-28 | 1911-09-28 | 18 | en |
 | 494 | The Criminal Tribes Act, 1911 | act |  | 1911 | historical from 1947-08-15 |  |  | 21 | en |
 | 495 | The Indian Factories Act, 1911 | act | XII | 1911 | historical from 1947-08-15 | 1911-03-24 |  | 233 | en |
-| 496 | The Patents and Designs Act, 1911 | act | II | 1911 | historical from 1947-08-15 | 1911-03-01 |  | 324 | en |
+| 496 | The Patents and Designs Act, 1911 | act | II | 1911 | not_current from 2000-01-01 | 1911-03-01 |  | 324 | en |
 | 497 | Co-operative Societies Act, 1912 | act |  | 1912 | current | 1912-03-01 |  | 159 | en |
 | 498 | The Bengal Bihar and Orissa and Assam Laws Act, 1912 | act | VII | 1912 | historical from 1947-08-15 | 1912-03-26 |  | 39 | en |
 | 499 | The Delhi Laws Act, 1912 | act | XIII | 1912 | historical from 1947-08-15 | 1912-09-18 |  | 23 | en |
 | 500 | The Indian Life Assurance Companies Act, 1912 | act |  | 1912 | historical from 1947-08-15 |  |  | 138 | en |
-| 501 | The Lunacy Act, 1912 | act | IV | 1912 | historical from 1947-08-15 | 1912-03-16 |  | 285 | en |
+| 501 | The Lunacy Act, 1912 | act | IV | 1912 | not_current from 2001-02-20 | 1912-03-16 |  | 285 | en |
 | 502 | The Motor Vehicles International Circulation Act, 1912 | act | XII | 1912 | historical from 1947-08-15 | 1912-09-18 |  | 8 | en |
 | 503 | The Provident Insurance Societies Act, 1912 | act | V | 1912 | historical from 1947-08-15 | 1912-03-18 |  | 96 | en |
 | 504 | Wild Birds and Animals Protection Act, 1912 | act |  | 1912 | current | 1912-09-18 |  | 24 | en |
@@ -553,7 +553,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 547 | Indian Companies (Foreign Interests) Act, 1918 | act |  | 1918 | historical from 1947-08-15 |  |  | 9 | en |
 | 548 | Provisional Collection of Taxes Act, 1918 | act |  | 1918 | historical from 1947-08-15 |  |  | 6 | en |
 | 549 | The Bronze Coin (Legal Tender) Act, 1918 | act | XXII | 1918 | historical from 1947-08-15 |  |  | 4 | en |
-| 550 | The Cinematograph Act, 1918 | act | II | 1918 | historical from 1947-08-15 | 1918-03-06 |  | 21 | en |
+| 550 | The Cinematograph Act, 1918 | act | II | 1918 | not_current from 1979-09-03 | 1918-03-06 |  | 21 | en |
 | 551 | The Enemy Trading Orders (Validation) Act, 1918 | act |  | 1918 | historical from 1947-08-15 |  |  | 2 | en |
 | 552 | The Gold Coinage Act, 1918 | act | XIV | 1918 | historical from 1947-08-15 |  |  | 16 | en |
 | 553 | The Indian Companies Restriction Act, 1918 | act |  | 1918 | historical from 1947-08-15 |  |  | 3 | en |
@@ -614,7 +614,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 608 | The Punjab Town Improvement Act, 1922 | act |  | 1922 | historical from 1947-08-15 |  |  | 4 | en |
 | 609 | The Ranchi Mental Hospital Act, 1922 | act |  | 1922 | historical from 1947-08-15 |  |  | 45 | en |
 | 610 | The Special Laws Repeal Act, 1922 | act | IV | 1922 | historical from 1947-08-15 |  |  | 3 | en |
-| 611 | Boilers Act, 1923(Repeal by Ord. 52 of 2001, S, 610) | act |  | 1923 | not_current from 2026-06-19 | 1923-02-23 |  | 154 | en |
+| 611 | Boilers Act, 1923(Repeal by Ord. 52 of 2001, S, 610) | act |  | 1923 | not_current from 2002-11-13 | 1923-02-23 |  | 154 | en |
 | 612 | Cantonments (House-Accommodation) Act, 1923 | act | VI | 1923 | current | 1923-03-05 |  | 107 | en |
 | 613 | Cotton Cess Act, 1923 | act |  | 1923 | current | 1923-03-16 |  | 70 | en |
 | 614 | Cotton Transport Act, 1923 | act | III | 1923 | current | 1923-02-23 |  | 32 | en |
@@ -624,7 +624,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 618 | Mussalman Wakf Act, 1923 | act | XLII | 1923 | current | 1923-08-05 |  | 56 | en |
 | 619 | Naval Armaments Act, 1923 | act | VII | 1923 | current | 1923-03-05 |  | 48 | en |
 | 620 | Official Secrets Act, 1923 | act |  | 1923 | current | 1923-04-02 |  | 103 | en |
-| 621 | The Boilers Act, 1923 | act | V | 1923 | not_current from 2026-06-19 (as made; served via its consolidated text) | 1923-02-23 |  | 146 | en |
+| 621 | The Boilers Act, 1923 | act | V | 1923 | not_current from 2002-11-13 (as made; served via its consolidated text) | 1923-02-23 |  | 146 | en |
 | 622 | The Bombay Prevention of Prostitution Act, 1923 | act | XI | 1923 | historical from 1947-08-15 |  |  | 27 | en |
 | 623 | The Indian Merchant Shipping Act, 1923 | act | XXI | 1923 | historical from 1947-08-15 |  |  | 1,119 | en |
 | 624 | The Indian Paper Currency Act, 1923 | act |  | 1923 | not_current from 1934-03-06 |  |  | 37 | en |
@@ -785,7 +785,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 779 | The Employment of Children Act, 1938 | act | XXVI | 1938 | not_current from 1991-04-02 |  |  | 20 | en |
 | 780 | The Indian Finance Act, 1938 | act |  | 1938 | historical from 1947-08-15 |  |  | 8 | en |
 | 781 | The Indian Tea Control Act, 1938 | act | VIII | 1938 | historical from 1947-08-15 |  | 1938-04-01 | 148 | en |
-| 782 | The Insurance Act, 1938 | act | IV | 1938 | historical from 1947-08-15 |  |  | 669 | en |
+| 782 | The Insurance Act, 1938 | act | IV | 1938 | not_current from 2000-08-19 |  |  | 669 | en |
 | 783 | The Repealing Act, 1938 | act | I | 1938 | historical from 1947-08-15 | 1938-02-26 |  | 25 | en |
 | 784 | The Sugar Industry Protection (Temporary Extension) Act, 1938 | act | XIV | 1938 | historical from 1947-08-15 |  |  | 4 | en |
 | 785 | The Zhob Militia Law, 1938 | act |  | 1938 | historical from 1947-08-15 |  |  | 10 | en |
@@ -820,7 +820,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 814 | The Repealing and Amending Act, 1940 | act |  | 1940 | historical from 1947-08-15 |  |  | 12 | en |
 | 815 | The Reserve Bank of India (Closing of Annual Accounts) Act, 1940 | act | VII | 1940 | historical from 1947-08-15 |  |  | 7 | en |
 | 816 | The Royal Indian Navy (Extension of Service) Act, 1940 | act | III | 1940 | historical from 1947-08-15 | 1940-02-28 | 1940-02-28 | 4 | en |
-| 817 | The Trade Marks Act, 1940 | act | V | 1940 | historical from 1947-08-15 | 1940-03-11 |  | 256 | en |
+| 817 | The Trade Marks Act, 1940 | act | V | 1940 | not_current from 2001-01-01 | 1940-03-11 |  | 256 | en |
 | 818 | The War Donations Donations Investments (Companies) Act, 1940 | act | XXXVII | 1940 | historical from 1947-08-15 |  |  | 5 | en |
 | 819 | The War Risks (Goods) Insurance Ordinance, 1940 | ordinance |  | 1940 | historical from 1947-08-15 |  |  | 9 | en |
 | 820 | Mines Maternity Benefit Act, 1941 | act | XIX | 1941 | current | 1941-11-26 |  | 76 | en |
@@ -1008,7 +1008,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1002 | The Cotton Contracts (Extension of Time) Ordinance, 1950 | ordinance |  | 1950 | current |  |  | 7 | en |
 | 1003 | The Cotton Ordinance, 1950 | ordinance | IX | 1950 | not_current from 1951-01-01 |  |  | 39 | en |
 | 1004 | The East Bengal (Smuggling of Foodgrains) Act, 1950 | act | LXXVI | 1950 | historical from 1947-08-15 | 1950-12-07 | 1950-12-07 | 53 | en |
-| 1005 | The Estate Duty Act, 1950 | act | IX | 1950 | current |  |  | 264 | en |
+| 1005 | The Estate Duty Act, 1950 | act | IX | 1950 | not_current from 1982-01-01 |  |  | 264 | en |
 | 1006 | The Federal Court (Enlargement of Jurisdiction) Act, 1949 | act | I | 1950 | current | 1950-01-13 |  | 18 | en |
 | 1007 | The Federal Court Rules, 1950 | rules |  | 1950 | current | 1950-03-20 |  | 441 | en |
 | 1008 | The Finance (Supplementary Taxes) Rules, 1950 | rules | LXIV | 1950 | current | 1950-11-14 |  | 43 | en |
@@ -1323,7 +1323,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1317 | The West Pakistan Appropriation Act, 1957 | act | XVII | 1957 | current |  |  | 4 | en |
 | 1318 | The West Pakistan Board of Revenue Act, 1957 | act | XI | 1957 | current |  |  | 38 | en |
 | 1319 | The West Pakistan Continuance of Supplementary Taxes Ordinance, 1957 | ordinance |  | 1957 | not_current from 1958-01-01 |  |  | 30 | en |
-| 1320 | The West Pakistan Deputy Ministers (Salaries and Allowances) Act, 1957 | act |  | 1957 | current |  | 1957-02-28 | 14 | en |
+| 1320 | The West Pakistan Deputy Ministers (Salaries and Allowances) Act, 1957 | act |  | 1957 | current |  |  | 14 | en |
 | 1321 | The West Pakistan Development Fund Cess Act, 1957 | act | XV | 1957 | current | 1957-07-20 |  | 10 | en |
 | 1322 | The West Pakistan Development Fund Cess Ordinance, 1957 | ordinance |  | 1957 | not_current from 1957-07-20 |  |  | 15 | en |
 | 1323 | The West Pakistan Entertainments Duty Act, 1957 | act | I | 1957 | current | 1957-07-04 | 1957-07-04 | 61 | en |
@@ -1448,7 +1448,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1442 | The Legislative Powers Order, 1959 | order | 2 | 1959 | current | 1959-03-20 |  | 6 | en |
 | 1443 | The North-West Frontier Province Sugarcane (Additional Land Revenue)(West Pakistan Repeal) Ordinance, 1959 | ordinance |  | 1959 | current | 1959-10-10 |  | 3 | en |
 | 1444 | The Pakistan Rangers Ordinance, 1959 | ordinance | XIV | 1959 | current | 1959-04-01 |  | 126 | en |
-| 1445 | The Pakistan Refugees Rehabilitation Finance Corporation Ordinance, 1959 | ordinance |  | 1959 | current |  |  | 70 | en |
+| 1445 | The Pakistan Refugees Rehabilitation Finance Corporation Ordinance, 1959 | ordinance |  | 1959 | not_current from 1980-01-07 |  |  | 70 | en |
 | 1446 | The Pensionary Options Order, 1959 | order | 6 | 1959 | current | 1959-05-02 |  | 2 | en |
 | 1447 | The Pensions and Provident Funds (Payment in Rupees) Order, 1959 | order | 14 | 1959 | current |  |  | 5 | en |
 | 1448 | The Police (West Pakistan and the Federal Capital) Order, 1959 | order | 12 | 1959 | current |  |  | 4 | en |
@@ -1573,13 +1573,13 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1567 | Road Transport Workers Ordinance, 1961 | ordinance | XXVIII | 1961 | current | 1961-07-04 | 1961-07-04 | 64 | en |
 | 1568 | Rules For The Examination Of Masters and Mates | rules |  | 1961 | current |  |  | 660 | en |
 | 1569 | The Administration of Karachi (Removal of Doubts) Order, 1961 | order | 14 | 1961 | current | 1961-09-30 |  | 3 | en |
-| 1570 | The Agricultural Development Bank Ordinance, 1961 | ordinance | IV | 1961 | current |  |  | 148 | en |
+| 1570 | The Agricultural Development Bank Ordinance, 1961 | ordinance | IV | 1961 | not_current from 2002-01-01 |  |  | 148 | en |
 | 1571 | The Appropriation (Railways) Ordinance, 1961 | ordinance | XXII | 1961 | current | 1961-06-27 |  | 14 | en |
 | 1572 | The Appropriation (Supplementary) Ordinance, 1961 | ordinance | XXVII | 1961 | current | 1961-06-30 |  | 10 | en |
 | 1573 | The Appropriation Ordinance, 1961 | ordinance | XXVI | 1961 | current |  |  | 12 | en |
 | 1574 | The Associated Press of Pakistan (Taking Over) Ordinance, 1961 | ordinance | XX | 1961 | not_current from 2026-06-19 (as made; served via its consolidated text) |  |  | 30 | en |
 | 1575 | The Cement (Surcharge) Ordinance, 1961 | ordinance | XLVII | 1961 | current |  |  | 19 | en |
-| 1576 | The Censorship of Films Rules, 1961 | rules |  | 1961 | historical from 1947-08-15 |  |  | 110 | en |
+| 1576 | The Censorship of Films Rules, 1961 | rules |  | 1961 | current |  |  | 110 | en |
 | 1577 | The Central Trade Union Regulations, 1961 | regulation |  | 1961 | historical from 1947-08-15 | 1961-07-25 |  | 158 | en |
 | 1578 | The Civilian Employees in Defence Services (Classification, Control and Appeal) Rules, 1961 | rules |  | 1961 | current |  |  | 148 | en |
 | 1579 | The Dir (Extension of Laws) Regulation, 1961 | regulation |  | 1961 | current |  |  | 11 | en |
@@ -1588,7 +1588,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1582 | The Land Acquisition Regulation, 1961 | regulation |  | 1961 | current |  |  | 95 | en |
 | 1583 | The Land Use (Restriction on Graveyards) Regulation, 1961 | regulation |  | 1961 | current |  |  | 14 | en |
 | 1584 | The Malaria Eradication Board Ordinance, 1961 | ordinance | XVIII | 1961 | not_current from 1975-07-24 | 1961-06-03 |  | 66 | en |
-| 1585 | The Oil and Gas Development Corporation Ordinance, 1961 | ordinance | XXXVII | 1961 | current |  |  | 92 | en |
+| 1585 | The Oil and Gas Development Corporation Ordinance, 1961 | ordinance | XXXVII | 1961 | not_current from 2001-07-05 |  |  | 92 | en |
 | 1586 | The Pakistan Naturalization Rules, 1961 | rules |  | 1961 | current |  |  | 63 | en |
 | 1587 | The Pakistan Navy Rules, 1961 | rules | XXXV | 1961 | current |  |  | 1,193 | en |
 | 1588 | The Pakistan Standard Institution (Certification Marks) Ordinance, 1961 | ordinance | XLVIII | 1961 | current |  |  | 69 | en |
@@ -1650,7 +1650,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1644 | The Gwadur (Application of West Pakistan Laws) Ordinance, 1962 | ordinance |  | 1962 | current |  |  | 16 | en |
 | 1645 | The Indo-Pakistan Disputes (Border Areas) Order, 1962 | order | 18 | 1962 | current | 1962-05-19 |  | 22 | en |
 | 1646 | The Industrial Corporations (Dissolution) Ordinance, 1962 | ordinance | XXXVI | 1962 | current | 1962-06-04 | 1962-06-04 | 19 | en |
-| 1647 | The Jute Ordinance, 1962 | ordinance | LXXIV | 1962 | current |  |  | 86 | en |
+| 1647 | The Jute Ordinance, 1962 | ordinance | LXXIV | 1962 | not_current from 1983-12-22 |  |  | 86 | en |
 | 1648 | The Martial Law (Confirmation of Sentences) Ordinance, 1962 | ordinance | LXXII | 1962 | current |  |  | 9 | en |
 | 1649 | The Medical Council Ordinance, 1962 | ordinance | XXXII | 1962 | current |  |  | 111 | en |
 | 1650 | The Miani Sahib Graveyard Ordinance, 1962 | ordinance | XLIV | 1962 | current |  |  | 15 | en |
@@ -1702,7 +1702,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1696 | The Gift-tax Act, 1963 | act |  | 1963 | current | 1963-06-30 |  | 279 | en |
 | 1697 | The Islamabad Building Regulations, 1963 | regulation |  | 1963 | current |  |  | 537 | en |
 | 1698 | The Medical Service of Pakistan Order (Repeal) Act, 1963 | act | XX | 1963 | current | 1963-09-09 |  | 3 | en |
-| 1699 | The National Shipping Corporation Ordinance, 1963 | ordinance | IV | 1963 | current |  |  | 84 | en |
+| 1699 | The National Shipping Corporation Ordinance, 1963 | ordinance | IV | 1963 | not_current from 1979-03-29 |  |  | 84 | en |
 | 1700 | The Privileges of Members of National Assembly (Exemption from Preventive Detention and Personal Appearance) Act, 1963 | act |  | 1963 | current | 1963-03-21 | 1963-03-21 | 8 | en |
 | 1701 | The Representation of the People (Repeal) Act, 1963 | act | XXIII | 1963 | current |  |  | 4 | en |
 | 1702 | The Republic (Determination of Area) Ordinance, 1963 | ordinance | VI | 1963 | current (as made; served via its consolidated text) |  |  | 3 | en |
@@ -1717,7 +1717,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1711 | The West Pakistan Establishment and Improvement of Parks and Historical Places (Lahore) Ordinance, 1963 | ordinance |  | 1963 | current |  |  | 15 | en |
 | 1712 | The West Pakistan Finance Act, 1963 | act | IX | 1963 | current |  |  | 107 | en |
 | 1713 | The West Pakistan Milk Boards Ordinance, 1963 | ordinance |  | 1963 | current |  |  | 167 | en |
-| 1714 | The West Pakistan Press and Publications Ordinance, 1963 | ordinance |  | 1963 | current |  |  | 286 | en |
+| 1714 | The West Pakistan Press and Publications Ordinance, 1963 | ordinance |  | 1963 | not_current from 2002-10-26 |  |  | 286 | en |
 | 1715 | The West Pakistan Recovery of Cost (Copies of Essential Revenue Records) Ordinance, 1963 | ordinance |  | 1963 | current |  |  | 23 | en |
 | 1716 | The West Pakistan Timber Market (Lahore) Ordinance, 1963 | ordinance |  | 1963 | current |  |  | 30 | en |
 | 1717 | The West Pakistan Use of Loud-Speakers (Prohibition) Ordinance, 1963 | ordinance |  | 1963 | current |  |  | 16 | en |
@@ -1770,7 +1770,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1764 | The Defence of Pakistan Ordinance, 1965 | ordinance |  | 1965 | current | 1965-09-06 |  | 136 | en |
 | 1765 | The Detention of Enemy Ships, Aircraft and Goods Ordinance, 1965 | ordinance | XXX | 1965 | current |  |  | 10 | en |
 | 1766 | The Exit from Pakistan (Control) Ordinance, 1965 | ordinance |  | 1965 | current |  |  | 16 | en |
-| 1767 | The Finance (Supplementary) Act, 1965 | act |  | 1965 | current | 1965-12-03 |  | 15 | en |
+| 1767 | The Finance (Supplementary) Act, 1965 | act |  | 1965 | current | 1965-12-03 | 1965-12-03 | 15 | en |
 | 1768 | The Finance Act, 1965 | act | V | 1965 | current | 1965-06-30 |  | 329 | en |
 | 1769 | The High Court Judges (Travelling Allowances) Order, 1965 | order | 4 | 1965 | current | 1965-08-11 | 1965-08-11 | 39 | en |
 | 1770 | The Leader of the Opposition (Privileges) Act, 1965 | act |  | 1965 | current |  | 1965-08-15 | 5 | en |
@@ -1845,7 +1845,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1839 | The Customs Act, 1969 | act |  | 1969 | current (as made; served via its consolidated text) |  |  | 750 | en |
 | 1840 | The Finance Ordinance, 1969 | ordinance | XVI | 1969 | current |  |  | 697 | en |
 | 1841 | The Improper Acquisition of Property (Special Committee) Ordinance, 1969 | ordinance | IX | 1969 | current |  |  | 31 | en |
-| 1842 | The Industrial Relations Ordinance, 1969 | ordinance | XXIII | 1969 | current |  |  | 274 | en |
+| 1842 | The Industrial Relations Ordinance, 1969 | ordinance | XXIII | 1969 | not_current from 2002-01-01 |  |  | 274 | en |
 | 1843 | The Second Capital of the Republic ( Determination of Area) Act, 1969 | act | I | 1969 | current |  |  | 5 | en |
 | 1844 | The Securities and Exchange Ordinance, 1969 | ordinance | XVII | 1969 | not_current from 2026-06-19 (as made; served via its consolidated text) |  |  | 168 | en |
 | 1845 | The War Risks Insurance Continuance Ordinance, 1969 | ordinance | V | 1969 | current |  |  | 8 | en |
@@ -1880,7 +1880,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1874 | Quaid-i-Azam’s Mazar (Protection and Maintenance) Ordinance, 1971 | ordinance | XXVII | 1971 | current | 1971-10-14 | 1971-10-14 | 19 | en |
 | 1875 | The Civil Commotion Compensation Fund Ordinance, 1971 | ordinance |  | 1971 | not_current from 1972-09-10 |  |  | 41 | en |
 | 1876 | The Commander-in-Chief (Delegation of Powers) Ordinance, 1971 | ordinance | VI | 1971 | current | 1971-03-03 | 1971-03-03 | 9 | en |
-| 1877 | The Defence of Pakistan Ordinance, 1971 | ordinance | XXX | 1971 | current | 1971-11-23 | 1971-11-23 | 212 | en |
+| 1877 | The Defence of Pakistan Ordinance, 1971 | ordinance | XXX | 1971 | not_current from 1977-09-15 | 1971-11-23 | 1971-11-23 | 212 | en |
 | 1878 | The Delegation of Powers (Revocation) Order, 1971 | order | 20 | 1971 | current |  |  | 3 | en |
 | 1879 | The Detention of Enemy Ships, Aircraft and Goods Ordinance, 1971 | ordinance |  | 1971 | current | 1971-12-08 |  | 12 | en |
 | 1880 | The Dissolution of West Pakistan Province (Rights, Properties, Assets and Liabilities) Order, 1971 | order | 2 | 1971 | current | 1971-03-12 |  | 66 | en |
@@ -1937,7 +1937,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1931 | The National Book Foundation Ordinance, 1972 | ordinance | XXVI | 1972 | not_current from 1972-09-25 | 1972-07-04 | 1972-07-04 | 10 | en |
 | 1932 | The National Development Finance Corporation Ordinance, 1972 | ordinance | LVIII | 1972 | not_current from 1973-01-01 | 1972-12-23 | 1972-12-23 | 96 | en |
 | 1933 | The National Sport Trust Ordinance, 1972 | ordinance | XXVII | 1972 | not_current from 1972-01-01 | 1972-07-04 | 1972-07-04 | 12 | en |
-| 1934 | The National Sports Trust Act, 1972 | act | XVIII | 1972 | current |  |  | 39 | en |
+| 1934 | The National Sports Trust Act, 1972 | act | XVIII | 1972 | not_current from 1980-06-30 |  |  | 39 | en |
 | 1935 | The Pakistan Broadcasting Corporation Ordinance, 1972 | ordinance | LXVI | 1972 | not_current from 1973-02-09 |  |  | 87 | en |
 | 1936 | The Pakistan Citizenship (Amendment) Ordinance, 1972 | ordinance | XXV | 1972 | current | 1972-06-30 | 1972-06-30 | 7 | en |
 | 1937 | The Pakistan Coast Guards Ordinance, 1972 | ordinance | XLIII | 1972 | not_current from 1973-02-04 | 1972-10-23 |  | 81 | en |
@@ -1992,7 +1992,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1986 | The Dock Workers (Regulation of Employment) Ordinance, 1973 | ordinance |  | 1973 | not_current from 1974-03-01 | 1973-10-27 | 1973-10-27 | 25 | en |
 | 1987 | The Federal Public Service Commission Act, 1973 | act | LXVI | 1973 | current | 1973-09-17 | 1973-09-17 | 23 | en |
 | 1988 | The Federal Public Service Commission Ordinance, 1973 | ordinance | XVI | 1973 | not_current from 1973-09-17 |  |  | 20 | en |
-| 1989 | The Federal Security Force Act, 1973 | act | XL | 1973 | current |  |  | 146 | en |
+| 1989 | The Federal Security Force Act, 1973 | act | XL | 1973 | not_current from 1977-11-30 |  |  | 146 | en |
 | 1990 | The Federal Security Force Ordinance, 1973 | ordinance |  | 1973 | not_current from 1973-01-01 | 1973-05-09 | 1973-05-09 | 123 | en |
 | 1991 | The Finance (Supplementary) Act, 1973 | act | L | 1973 | current |  |  | 29 | en |
 | 1992 | The Finance (Supplementary) Ordinance, 1973 | ordinance | L | 1973 | current | 1973-09-15 | 1973-09-15 | 33 | en |
@@ -2001,9 +2001,9 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 1995 | The Loans for Agricultural Purposes Ordinance, 1973 | ordinance |  | 1973 | not_current from 1973-01-01 | 1973-03-04 | 1973-03-04 | 20 | en |
 | 1996 | The Members of the Senate (Salaries, Allowances and Privileges) Order, 1973 | order |  | 1973 | current | 1973-07-28 | 1973-07-28 | 6 | en |
 | 1997 | The National Development Finance Corporation Act, 1973 | act | XIII | 1973 | current |  |  | 88 | en |
-| 1998 | The National Development Volunteer Programme Act, 1973 | act |  | 1973 | current |  |  | 57 | en |
+| 1998 | The National Development Volunteer Programme Act, 1973 | act |  | 1973 | not_current from 1980-07-21 |  |  | 57 | en |
 | 1999 | The National Development Volunteer Programme Ordinance, 1973 | ordinance | XII | 1973 | not_current from 1973-01-01 | 1973-05-23 | 1973-05-23 | 44 | en |
-| 2000 | The National Registration Act, 1973 | act | LVI | 1973 | current |  |  | 75 | en |
+| 2000 | The National Registration Act, 1973 | act | LVI | 1973 | not_current from 2000-01-01 |  |  | 75 | en |
 | 2001 | The Pakistan (Audit and Accounts) Order, 1973 | order | 21 | 1973 | current | 1973-10-11 | 1973-10-11 | 47 | en |
 | 2002 | The Prevention of Anti-National Activities Ordinance, 1973 | ordinance | XXIX | 1973 | not_current from 1974-02-09 | 1973-11-12 | 1973-11-12 | 85 | en |
 | 2003 | The Removal of Accused Persons Ordinance, 1973 | ordinance |  | 1973 | not_current from 1973-09-15 |  |  | 6 | en |
@@ -2043,7 +2043,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2037 | The Sukkur Barrage (Validation of Orders) Act, 1974 | act | XXXV | 1974 | current |  |  | 5 | en |
 | 2038 | The Suppression of Terrorist Activities (Special Court) Ordinance, 1974 | ordinance | XVIII | 1974 | current |  |  | 12 | en |
 | 2039 | The Transfer of Property Ordinance (Repeal) Act, 1974 | act |  | 1974 | current | 1974-07-31 | 1974-07-31 | 5 | en |
-| 2040 | The University Grants Commission Act, 1974 | act |  | 1974 | current |  |  | 64 | en |
+| 2040 | The University Grants Commission Act, 1974 | act |  | 1974 | not_current from 2002-09-11 |  |  | 64 | en |
 | 2041 | Abandoned Properties (Management) Act, 1975 | act | XX | 1975 | current | 1975-02-12 | 1975-02-12 | 103 | en |
 | 2042 | Airports Security Force Act, 1975 | act |  | 1975 | current | 1975-12-13 | 1975-12-13 | 82 | en |
 | 2043 | Antiquities Act, 1975 | act |  | 1975 | current |  |  | 160 | en |
@@ -2070,7 +2070,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2064 | The Abandoned Properties (Taking Over and Management) Act, 1975 | act | XX | 1975 | current (as made; served via its consolidated text) |  |  | 89 | en |
 | 2065 | The Airports Security Force Ordinance, 1975 | ordinance |  | 1975 | not_current from 1975-12-13 | 1975-09-16 | 1975-09-16 | 60 | en |
 | 2066 | The Antiquities Ordinance, 1975 | ordinance | XX | 1975 | not_current from 1975-01-01 | 1975-10-17 | 1975-10-17 | 138 | en |
-| 2067 | The Balochistan Constabulary Act, 1975 | act |  | 1975 | current |  |  | 97 | en |
+| 2067 | The Balochistan Constabulary Act, 1975 | act |  | 1975 | not_current from 1978-01-01 |  |  | 97 | en |
 | 2068 | The Companies (Appointment of Legal Advisers) Rules, 1975 | rules |  | 1975 | current |  |  | 11 |  |
 | 2069 | The Cutting of Trees (Prohibition) Act, 1975 | act |  | 1975 | current | 1975-12-09 |  | 9 | en |
 | 2070 | The Distribution of Revenues and Grants-in-Aid Order, 1975 | order | 2 | 1975 | current |  |  | 4 | en |
@@ -2110,27 +2110,27 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2104 | The Auqaf (Federal Control) Act, 1976 | act | LVI | 1976 | current |  |  | 80 | en |
 | 2105 | The Balochistan and Sindh (High Courts) Order, 1976 | order | 6 | 1976 | current | 1976-11-25 | 1976-11-25 | 34 | en |
 | 2106 | The Co-operative Farming Ordinance, 1976 | ordinance | XXII | 1976 | not_current from 1976-07-19 |  |  | 199 | en |
-| 2107 | The Contempt of Court Act, 1976 | act | LXIV | 1976 | current | 1976-11-28 | 1976-11-28 | 58 | en |
-| 2108 | The Cotton Ginning Control and Development Act, 1976 | act | LIX | 1976 | current |  |  | 98 | en |
+| 2107 | The Contempt of Court Act, 1976 | act | LXIV | 1976 | not_current from 2003-12-15 | 1976-11-28 | 1976-11-28 | 58 | en |
+| 2108 | The Cotton Ginning Control and Development Act, 1976 | act | LIX | 1976 | not_current from 1977-09-12 |  |  | 98 | en |
 | 2109 | The Cotton Ginning Control and Development Ordinance, 1976 | ordinance |  | 1976 | not_current from 1976-01-01 | 1976-07-17 | 1976-07-17 | 85 | en |
 | 2110 | The Drugs (Licensing, Registering and Advertising) Rules, 1976 | rules | IV | 1976 | current |  |  | 865 | en |
 | 2111 | The Drugs Ordinance, 1976 | ordinance | IV | 1976 | current |  |  | 275 | en |
 | 2112 | The Emigration Act, 1976 | act | XXXII | 1976 | current |  |  | 11 | en |
 | 2113 | The Emigration Ordinance, 1976 | ordinance |  | 1976 | not_current from 1976-01-01 | 1976-01-10 | 1976-01-10 | 154 | en |
 | 2114 | The Esso Undertakings (Vesting) Ordinance, 1976 | ordinance | XXXII | 1976 | not_current from 1976-12-27 | 1976-09-15 | 1976-09-15 | 86 | en |
-| 2115 | The Establishment of the Federal Cooperatives and Regulation of Cooperative Banking Ordinance, 1976 | ordinance | XL | 1976 | current | 1976-10-09 | 1976-10-09 | 237 | en |
+| 2115 | The Establishment of the Federal Cooperatives and Regulation of Cooperative Banking Ordinance, 1976 | ordinance | XL | 1976 | not_current from 1977-01-01 | 1976-10-09 | 1976-10-09 | 237 | en |
 | 2116 | The Finance Act, 1976 | act | XLVII | 1976 | current | 1976-06-28 |  | 172 | en |
-| 2117 | The Flour Milling Control and Development Act, 1976 | act | LVII | 1976 | current | 1976-09-04 | 1976-09-04 | 106 | en |
+| 2117 | The Flour Milling Control and Development Act, 1976 | act | LVII | 1976 | not_current from 1977-09-05 | 1976-09-04 | 1976-09-04 | 106 | en |
 | 2118 | The Flour Milling Control and Development Ordinance, 1976 | ordinance | XXIV | 1976 | not_current from 1976-09-04 | 1976-07-17 |  | 91 | en |
 | 2119 | The National Insurance Corporation Act, 1976 | act |  | 1976 | not_current from 2026-06-19 (as made; served via its consolidated text) |  |  | 87 | en |
 | 2120 | The Pakistan Railways Police Ordinance, 1976 | ordinance | XLI | 1976 | not_current from 1977-01-09 | 1976-10-20 | 1976-10-20 | 89 | en |
 | 2121 | The Pakistan Shipping Corporation Act, 1976 | act | LIV | 1976 | current | 1976-08-26 | 1976-08-26 | 159 | en |
 | 2122 | The Parliament and Provincial Assemblies (Disqualification for Membership) Act, 1976 | act |  | 1976 | current |  |  | 38 | en |
-| 2123 | The Rice Milling Control and Development Act, 1976 | act | LVIII | 1976 | current |  |  | 113 | en |
+| 2123 | The Rice Milling Control and Development Act, 1976 | act | LVIII | 1976 | not_current from 1977-09-05 |  |  | 113 | en |
 | 2124 | The Rice Milling Control and Development Ordinance, 1976 | ordinance | XXV | 1976 | not_current from 1976-01-01 | 1976-07-17 | 1976-07-17 | 103 | en |
 | 2125 | The System of Sardari (Abolition) Ordinance, 1976 | ordinance | XV | 1976 | not_current from 1976-05-19 | 1976-04-08 | 1976-04-08 | 11 | en |
 | 2126 | The Territorial Waters and Maritime Zones Act, 1976 | act | LXXXII | 1976 | not_current from 2023-04-26 (as made; served via its consolidated text) |  |  | 88 | en |
-| 2127 | The Withdrawal of Remission of Sentences Act, 1976 | act | XX | 1976 | current |  |  | 5 | en |
+| 2127 | The Withdrawal of Remission of Sentences Act, 1976 | act | XX | 1976 | not_current from 1978-01-04 |  |  | 5 | en |
 | 2128 | The Withdrawal of Remission of Sentences Ordinance, 1976 | ordinance |  | 1976 | not_current from 1976-01-01 | 1976-02-13 |  | 6 | en |
 | 2129 | Travel Agencies Act, 1976 | act | XXX | 1976 | current | 1976-05-11 | 1976-05-11 | 76 | en |
 | 2130 | Civil Servants (Appeal) Rules, 1977 | rules |  | 1977 | current |  |  | 57 | en |
@@ -2226,7 +2226,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2220 | The Dealerships (Cancellation of Agreements and Contracts) Order, 1979 | order | 1 | 1979 | current | 1979-01-22 | 1979-01-22 | 12 | en |
 | 2221 | The Employees of Pakistan Water and Power Development Authority (Allocation to Provinces) Order, 1979 | order | 24 | 1979 | current |  |  | 5 | en |
 | 2222 | The Finance Ordinance, 1979 | ordinance | XXX | 1979 | current | 1979-06-28 | 1979-06-28 | 374 | en |
-| 2223 | The Income-Tax Ordinance, 1979 | ordinance | XXXI | 1979 | current | 1979-06-28 |  | 1,515 | en |
+| 2223 | The Income-Tax Ordinance, 1979 | ordinance | XXXI | 1979 | not_current from 2001-01-01 | 1979-06-28 |  | 1,515 | en |
 | 2224 | The Islamabad (Upkeep of Cleanliness) Regulations, 1979 | regulation |  | 1979 | current | 1979-06-13 | 1979-06-13 | 24 | en |
 | 2225 | The Islamabad Wildlife (Protection, Preservation, Conservation and Management) Ordinance, 1979 | ordinance | LXX | 1979 | not_current from 2026-06-19 (as made; served via its consolidated text) |  |  | 140 | en |
 | 2226 | The National and Provincial Assemblies (Basis of Elections) Order, 1979 | order | 14 | 1979 | current | 1979-09-13 | 1979-09-13 | 26 | en |
@@ -2250,7 +2250,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2244 | The Election Commission (Reconstitution) Order, 1980 | order |  | 1980 | current |  |  | 5 | en |
 | 2245 | The Finance Ordinance, 1980 | ordinance | XXV | 1980 | current |  |  | 2,029 | en |
 | 2246 | The Islamabad Capital Territory (Administration) (Repeal) Order, 1980 | order |  | 1980 | current |  |  | 2 | en |
-| 2247 | The Islamic University Ordinance, 1980 | ordinance |  | 1980 | current |  |  | 266 | en |
+| 2247 | The Islamic University Ordinance, 1980 | ordinance |  | 1980 | not_current from 1985-03-31 |  |  | 266 | en |
 | 2248 | The National Institute of Health Ordinance, 1980 | ordinance |  | 1980 | not_current from 2021-07-29 (as made; served via its consolidated text) |  |  | 110 | en |
 | 2249 | The Pakistan Defence Officers Housing Authority Order, 1980 | order | 7 | 1980 | current |  |  | 90 | en |
 | 2250 | The Settlement of Disputes of Immovable Property (Chitral) Order, 1980 | order | 12 | 1980 | current | 1980-09-10 |  | 40 | en |
@@ -2319,7 +2319,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2313 | The Federally Administered Tribal Areas (Exclusion of Jurisdiction of Federal Shariat Court) Order, 1984 | order | 5 | 1984 | current |  |  | 5 | en |
 | 2314 | The Finance Ordinance, 1984 | ordinance | XXVIII | 1984 | current |  |  | 227 | en |
 | 2315 | The Judges of the Federal Shariat Court (Assignment of Functions) Order, 1984 | order |  | 1984 | current | 1984-10-01 | 1984-10-01 | 11 | en |
-| 2316 | The Pakistan Nuclear Safety and Radiation Protection Ordinance, 1984 | ordinance |  | 1984 | current |  |  | 67 | en |
+| 2316 | The Pakistan Nuclear Safety and Radiation Protection Ordinance, 1984 | ordinance |  | 1984 | not_current from 2001-01-22 |  |  | 67 | en |
 | 2317 | The Qanun-e-Shahadat, 1984 | act |  | 1984 | current |  |  | 504 | en |
 | 2318 | The Referendum Order, 1984 | order | 11 | 1984 | current | 1984-12-01 | 1984-12-01 | 73 | en |
 | 2319 | The Revised Sixth Schedule to the Companies Ordinance, 1984. | notification | XLVII | 1984 | current |  |  | 43 |  |
@@ -2596,7 +2596,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 2590 | National Insurance Corporation (Reorganization) Ordinance, 2000 | ordinance | XXXVII | 2000 | current | 2000-08-11 | 2000-08-11 | 36 | en |
 | 2591 | National University of Computer and Emerging Sciences Ordinance, 2000 | ordinance | XXIII | 2000 | current | 2000-07-01 | 2000-07-01 | 288 | en |
 | 2592 | National University of Modern Languages Ordinance, 2000 | ordinance | XVIII | 2000 | current | 2000-05-29 | 2000-05-29 | 278 | en |
-| 2593 | Natural Gas Regulatory Authority Ordinance, 2000 | ordinance | I | 2000 | current |  |  | 142 | en |
+| 2593 | Natural Gas Regulatory Authority Ordinance, 2000 | ordinance | I | 2000 | not_current from 2002-01-01 |  |  | 142 | en |
 | 2594 | Non-Performing Assets and Rehabilitation of Industrial Undertaking (Legal Proceedings) Ordinance, 2000 | ordinance | LVIII | 2000 | current | 2000-11-17 |  | 103 | en |
 | 2595 | Notification No. SRO 183(I)/2001- amendments in Notification No. SRO 862(I)/2000- dated December 06, 2000 | notification |  | 2000 | current | 2000-12-06 |  | 5 |  |
 | 2596 | Notification No. SRO 528(I)/2000- regarding constitution of Appellate Benches | notification |  | 2000 | current |  |  | 3 |  |

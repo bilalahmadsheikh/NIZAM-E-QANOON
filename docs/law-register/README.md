@@ -1,6 +1,6 @@
 # The law register
 
-Every law released in the corpus, **10,809 laws**, generated 2026-12-08 by `tools/law_register.py` from the database. Do not edit these files by hand: change the database (through its recorders and migrations) and regenerate.
+Every law released in the corpus, **10,809 laws**, generated 2026-12-13 by `tools/law_register.py` from the database. Do not edit these files by hand: change the database (through its recorders and migrations) and regenerate.
 
 - [laws.csv](laws.csv): every law, every column below (UTF-8 with BOM; opens in Excel with Urdu intact)
 - [Federal (incl. Islamabad Capital Territory)](federal.md)
@@ -15,14 +15,14 @@ Every law released in the corpus, **10,809 laws**, generated 2026-12-08 by `tool
 
 | Place | Laws | Current | Not current | Historical | Provisions | Urdu/Sindhi text |
 |---|---:|---:|---:|---:|---:|---:|
-| Federal (incl. Islamabad Capital Territory) | 4,026 | 2,900 | 459 | 667 | 538,822 | 0 |
-| Punjab | 1,366 | 1,345 | 17 | 4 | 194,567 | 2 |
-| Sindh | 2,004 | 1,712 | 292 | 0 | 180,501 | 0 |
-| Khyber Pakhtunkhwa | 911 | 902 | 9 | 0 | 97,395 | 1 |
-| Balochistan | 1,030 | 1,019 | 10 | 1 | 110,972 | 10 |
-| Azad Jammu & Kashmir | 1,443 | 808 | 635 | 0 | 74,474 | 0 |
+| Federal (incl. Islamabad Capital Territory) | 4,026 | 2,876 | 489 | 661 | 538,822 | 0 |
+| Punjab | 1,366 | 1,344 | 18 | 4 | 194,567 | 2 |
+| Sindh | 2,004 | 1,697 | 307 | 0 | 180,501 | 0 |
+| Khyber Pakhtunkhwa | 911 | 900 | 11 | 0 | 97,395 | 1 |
+| Balochistan | 1,030 | 1,018 | 11 | 1 | 110,972 | 10 |
+| Azad Jammu & Kashmir | 1,443 | 807 | 636 | 0 | 74,474 | 0 |
 | Gilgit-Baltistan | 29 | 29 | 0 | 0 | 3,337 | 0 |
-| **All** | **10,809** | **8,715** | **1,422** | **672** | **1,200,068** | **13** |
+| **All** | **10,809** | **8,671** | **1,472** | **666** | **1,200,068** | **13** |
 
 Currency counts every released law. 63 of them are as-made Gazette texts served through their consolidated twin and carry the twin's currency, so the laws served directly are 10,746.
 
@@ -71,14 +71,14 @@ Currency counts every released law. 63 of them are as-made Gazette texts served 
 
 | Reason | Laws |
 |---|---:|
-| ordinance_lapsed | 1,064 |
-| pre_1947_text_not_in_official_consolidation | 545 |
+| ordinance_lapsed | 1,061 |
+| pre_1947_text_not_in_official_consolidation | 540 |
 | replaced_by_later_act | 142 |
+| repealed | 120 |
 | law_of_a_place_outside_pakistan | 117 |
-| repealed | 99 |
-| repealed_date_not_established | 75 |
-| official_portal_marks_repealed | 40 |
-| subordinate_rules_enabling_law_historical | 7 |
+| repealed_date_not_established | 109 |
+| official_portal_marks_repealed | 38 |
+| subordinate_rules_enabling_law_historical | 6 |
 | subordinate_notification_enabling_law_historical | 2 |
 | repealed_in_each_territory | 1 |
 | superseded_by_later_instrument | 1 |

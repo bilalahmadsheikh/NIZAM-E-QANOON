@@ -1,6 +1,6 @@
 # Punjab: 1,366 laws
 
-Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 1,345 current, 17 not current, 4 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 1,344 current, 18 not current, 4 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -81,7 +81,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 75 | Charitable and Religious Trusts Act, 1920 | act | XIV | 1920 | current | 1920-04-02 |  | 40 | en |
 | 76 | Provincial Insolvency Act, 1920 | act | V | 1920 | current |  |  | 326 | en |
 | 77 | Town Improvement Act, 1922 | act | IV | 1922 | current |  |  | 485 | en |
-| 78 | Boilers Act, 1923 | act | V | 1923 | current | 1923-02-23 |  | 150 | en |
+| 78 | Boilers Act, 1923 | act | V | 1923 | not_current from 2002-11-13 | 1923-02-23 |  | 150 | en |
 | 79 | Mines Act, 1923 | act | IV | 1923 | current |  |  | 330 | en |
 | 80 | Repealing (Punjab Loans Limitation) Act, 1923 | act | III | 1923 | current | 1923-05-18 |  | 7 | en |
 | 81 | Workmen’s COMPENSATION ACT, 1923 | act | VIII | 1923 | current | 1923-03-10 |  | 307 | en |

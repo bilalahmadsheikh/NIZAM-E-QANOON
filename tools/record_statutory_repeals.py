@@ -4,7 +4,11 @@ Reads every released provision mentioning 'repealed' and keeps a clause only whe
 
   * it names a whole enactment: '<Title> <Act|Ordinance|Regulation(s)|Rules|Order>, <year> [(number)] is/are/shall
     stand [hereby] repealed';
-  * the repealing instrument is an ACT (an Ordinance's repeal can lapse with it: not settled here);
+  * the repealing instrument is an ACT, or (D-352) an Ordinance the Constitution as held continues as permanent law:
+    federal or provincial, promulgated in the Art. 270A window (5 July 1977 - 1985) or the Art. 270AA window (12 Oct
+    1999 - 31 Dec 2003), and not itself recorded as lapsed (any other Ordinance's repeal can lapse with it: not
+    settled here). A repealer later repealed itself still repealed: General Clauses Act, 1897, s. 6(a), a repeal
+    does not "revive anything not in force or existing at the time at which the repeal takes effect";
   * no partial or qualifying words sit in the clause or just before it ('in its application to', 'so far as',
     'to the extent', 'except', 'save as', 'section/clause/rule/article/schedule N of');
   * title and year match EXACTLY ONE released canonical instrument of the SAME jurisdiction (titles folded for
@@ -29,14 +33,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-METHOD = "nizam.statutory_repeal_text/1"
+METHOD = "nizam.statutory_repeal_text/2"   # /2 D-352: an Ordinance continued by Art. 270A/270AA repeals too
 KIND = r"(?:Act|Ordinance|Regulations?|Rules|Order)"
 REPEAL = re.compile(
     r"(?:^|[.;:]\s+|\(\d+\)\s*|\b(?:The|the)\s+)"
     r"(?P<title>(?:the\s+)?[A-Z][^.;:()\n]{2,160}?\b" + KIND + r"),?\s*(?P<year>1[89]\d\d|20\d\d)"
     r"(?P<num>\s*\((?:[^()]|\([^()]*\))*\))?"
     r"(?P<qual>[^.;]{0,120}?)\s+(?:is|are|shall\s+stand|stands)\s+(?:hereby\s+)?repealed", re.S)
+# (D-352) 'as applicable to' / 'in relation to' between the title and the verb confine the repeal too: 'The Sind
+# Courts Act, 1926, as applicable to Karachi and the Karachi Courts Order, 1956 are hereby repealed' (Civil Courts
+# (Amendment) Ordinance, 1981, s.5) repeals the 1926 Act for Karachi only
 QUALIFIER = re.compile(r"in\s+its\s+application|so\s+far\s+as|to\s+the\s+extent|insofar|in\s+so\s+far|"
+                       r"as\s+applicable\s+to|as\s+applied\s+to|in\s+relation\s+to|"
                        r"except|save\s+as|section|clause|schedule|rule\s+\d|article", re.I)
 AFTER_QUALIFIER = re.compile(r"in\s+(?:its|their)\s+application|so\s+far\s+as|to\s+the\s+extent|insofar|"
                              r"in\s+so\s+far|in\s+relation\s+to|as\s+applicable\s+to|except|save\s+as", re.I)
@@ -176,6 +184,34 @@ def _single_clauses(text: str) -> list[dict]:
     return found
 
 
+# D-352, 13 Dec 2026: the Income Tax Ordinance, 2001, s. 238 -- "The Income Tax Ordinance, 1979 ... shall stand
+# repealed" -- was skipped because its repealer is an Ordinance, and the 1979 Ordinance was served as current law.
+# The Constitution as held continues the Ordinances of two windows as permanent law: Art. 270A(3) ("in force
+# immediately before" 1985 "shall continue in force until altered, repealed or amended by competent authority") and
+# Art. 270AA(2) (laws "made between the twelfth day of October, one thousand nine hundred and ninety-nine and the
+# thirty-first day of December, two thousand and three ... and still in force shall, continue to be in force until
+# altered, repealed or amended"). Such an Ordinance's repeal clause stands as an Act's does. The windows are
+# record_status.protected_reason's (the lapse test's), so the two tools cannot disagree about which Ordinance is
+# permanent law. AJK and GB are outside Pakistan's Constitution and stay Act-only.
+CONTINUED_WINDOWS = {"ordinance_continued_by_art270A_1977_1985", "ordinance_continued_by_art270AA_1999_2003"}
+CONSTITUTION_PLACES = {"fed", "punjab", "sindh", "kp", "balochistan"}
+
+
+def continued_ordinance(jur: str, year: int | None, enacted: str | None, status: str | None) -> str | None:
+    """The Article continuing this Ordinance as permanent law ('ordinance_continued_by_art270A_1977_1985' or
+    '..._art270AA_1999_2003'), or None. None also for an Ordinance recorded as lapsed. One later repealed itself
+    still counts: its own repeal does not revive what it repealed (General Clauses Act, 1897, s. 6(a))."""
+    if jur not in CONSTITUTION_PLACES or year is None or status == "lapsed":
+        return None
+    try:                                         # lazy: record_status imports this module
+        from record_status import protected_reason
+    except ImportError:
+        from tools.record_status import protected_reason
+    import datetime
+    reason = protected_reason(year, datetime.date.fromisoformat(enacted) if enacted else None)
+    return reason if reason in CONTINUED_WINDOWS else None
+
+
 def resolve_hits(hits: list[str], clause_title: str, meta: dict, twins: frozenset) -> list[str]:
     """The instruments a clause repeals, from its title-and-year hits (16 Nov 2026):
       * one hit: it;
@@ -203,13 +239,60 @@ def fold_plural(key: str) -> str:
     return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in key.split())
 
 
+# D-352, 13 Dec 2026: a clause and a held title that spell one law differently. Read from the 529 clauses that matched
+# no held law: the catalogue's own misspellings ('COSTAL DEVELOPMENT AUTHORITY ORDINANCE, 1994', 'BADIN DEVELOPENT
+# ...', 'GRANT OF PROPRIETORY RIGHTS'), 'Agriculture' for 'Agricultural' ('THE [KHYBER PAKHTUNKHWA] LAND TAX AND
+# AGRICULTURE INCOME TAX ORDINANCE', repealed by the KP Agricultural Income Tax Act and served as current), words run
+# together or split ('WILD LIFE', 'DADA BHOY', 'BREAST-FEEDING'), a dropped 'and' ('Karachi Water Sewerage Board
+# Act'), OCR ('lncome'). Used only when the exact title and the plural fold find nothing, and only to a law of the
+# same place, year and kind as the clause names, alone at that similarity.
+NEAR_RATIO = 0.95
+_NEAR_STOP = re.compile(r"\b(?:the|and|of|for|in|on)\b")
+_PLACE_LEAD = {"sindh": "sindh", "punjab": "punjab", "kp": "khyber pakhtunkhwa", "balochistan": "balochistan",
+               "ajk": "ajk", "gb": "gilgit baltistan", "fed": "pakistan"}
+
+
+def near_key(key: str, jur: str = "") -> str:
+    """a normed title with its small words, spaces and its own place's name in front taken out: the form two
+    spellings of one title share ('sind wild life protection ordinance' and 'sindh wildlife protection ordinance')"""
+    lead = _PLACE_LEAD.get(jur)
+    if lead and key.startswith(lead + " "):
+        key = key[len(lead) + 1:]
+    return re.sub(r"\s+", "", _NEAR_STOP.sub(" ", key))
+
+
+def near_hits(printed_key: str, jur: str, year: int, candidates: list[tuple[str, str, str]]) -> list[str]:
+    """the one held law (id) whose title is the printed one spelt differently, or []. candidates: (title key, kind,
+    id) of every held law of that place and year. The printed kind word must be the law's kind; the similarity of the
+    near keys at least NEAR_RATIO; and only one law may reach the best similarity."""
+    import difflib
+    word = (printed_key.split() or [""])[-1]
+    kind = {"regulations": "regulation", "rules": "rules"}.get(word, word)
+    mine = near_key(printed_key, jur)
+    scored: dict[str, float] = {}
+    for key, k, iid in candidates:
+        if k != kind or (key.split() or [""])[-1] != word:
+            continue
+        r = difflib.SequenceMatcher(None, mine, near_key(key, jur)).ratio()
+        if r >= NEAR_RATIO:
+            scored[iid] = max(r, scored.get(iid, 0.0))
+    if not scored:
+        return []
+    best = max(scored.values())
+    top = [i for i, r in scored.items() if r == best]
+    return top
+
+
 def plan(instruments: list[tuple], provisions: list[tuple], revival_texts: list[str],
-         twins: frozenset = frozenset()) -> tuple[list[dict], dict]:
+         twins: frozenset = frozenset(), continued: dict | None = None) -> tuple[list[dict], dict]:
     """Decide the rows. instruments: (id, jurisdiction, kind, title, year, observation, ordinal[, display title]);
     provisions: (instrument id, relative path, first block, text); twins: frozenset of {instrument id, instrument id}
-    pairs that are standing consolidated twins."""
+    pairs that are standing consolidated twins; continued: Ordinance id -> the Article continuing it as permanent law
+    (continued_ordinance), whose repeal clauses stand as an Act's (D-352)."""
+    continued = continued or {}
     by_key: dict = collections.defaultdict(list)
     by_fold: dict = collections.defaultdict(list)
+    by_place_year: dict = collections.defaultdict(list)
     meta = {}
     for iid, jur, kind, title, year, obs, ordinal, *display in instruments:
         # the stored short title and (16 Nov 2026) the display title verified in the law's own print: either may be
@@ -219,6 +302,8 @@ def plan(instruments: list[tuple], provisions: list[tuple], revival_texts: list[
                 by_key[(jur, t, year)].append(iid)
             if t and iid not in by_fold[(jur, fold_plural(t), year)]:
                 by_fold[(jur, fold_plural(t), year)].append(iid)
+            if t:
+                by_place_year[(jur, year)].append((t, kind, iid))
         meta[iid] = (jur, kind, title, obs, ordinal)
     revived = " ".join(norm(t) for t in revival_texts)
     stats: collections.Counter = collections.Counter()
@@ -243,13 +328,20 @@ def plan(instruments: list[tuple], provisions: list[tuple], revival_texts: list[
                     stats["qualifier names only the repealer's own province"] += 1
             if c["qualified"] and not own_copy:
                 stats["skipped: partial or qualified"] += 1; continue
-            if kind != "act":
+            if kind != "act" and iid not in continued:
                 stats["skipped: repealing instrument is not an Act"] += 1; continue
+            if kind != "act":
+                stats["repealer: an Ordinance continued by " + continued[iid].split("_by_")[1]] += 1
             hits = by_key.get((jur, norm(c["title"]), c["year"]), [])
             if not hits:
                 hits = by_fold.get((jur, fold_plural(norm(c["title"])), c["year"]), [])
                 if hits:
                     stats["matched but for a plural"] += 1
+            if not hits:
+                hits = near_hits(norm(c["title"]), jur, c["year"],
+                                 [x for x in by_place_year.get((jur, c["year"]), []) if x[2] != iid])
+                if hits:
+                    stats["matched as the same title spelt differently"] += 1
             targets = resolve_hits(hits, c["title"], meta, twins)
             if not targets:
                 stats["skipped: not held" if not hits else "skipped: ambiguous"] += 1; continue
@@ -268,7 +360,8 @@ def plan(instruments: list[tuple], provisions: list[tuple], revival_texts: list[
                     continue
                 seen.add(key)
                 stats["recordable"] += 1
-                rows.append({"repealed_observation_id": t_obs, "repealed_expression_ordinal": t_ord,
+                rows.append({"repealer_continued_by": continued.get(iid),
+                             "repealed_observation_id": t_obs, "repealed_expression_ordinal": t_ord,
                              "repealing_observation_id": obs, "repealing_expression_ordinal": ordinal,
                              "repealing_source_block_id": block, "repealing_relative_path": rel_path,
                              "clause_text": c["clause"], "matched_title": t_title, "matched_year": c["year"],
@@ -304,7 +397,11 @@ def main() -> int:
         cur.execute("""SELECT as_made_instrument_id::text, consolidated_instrument_id::text
                          FROM v_consolidated_twin_current""")
         twins = frozenset(frozenset(r) for r in cur.fetchall())
-        rows, stats = plan(instruments, provisions, revival, twins)
+        cur.execute("""SELECT i.id::text, i.jurisdiction::text, i.year, i.enacted_on::text, i.status::text
+                         FROM v_release_instrument r JOIN instrument i ON i.id=r.id WHERE i.kind='ordinance'""")
+        continued = {iid: why for iid, jur, year, enacted, status in cur.fetchall()
+                     if (why := continued_ordinance(jur, year, enacted, status))}
+        rows, stats = plan(instruments, provisions, revival, twins, continued)
         dated = {}
         for repealing in {r["repealing_instrument_id"] for r in rows}:
             cur.execute("""SELECT i.document_id, i.source_start_block_id FROM instrument i WHERE i.id=%s""",
@@ -344,9 +441,12 @@ def main() -> int:
                              r["repealing_source_block_id"], r["repealing_relative_path"], r["clause_text"],
                              r["matched_title"], r["matched_year"], r["repealed_on"], r["repealed_on_basis"], METHOD,
                              json.dumps({"reviewer_type": "rule",
-                                         "rule": "whole-enactment repeal in a released Act; exact same-jurisdiction "
-                                                 "match, unique or the linked twin texts of one law or the one of "
-                                                 "the clause's kind; no qualifier; no revival",
+                                         "rule": "whole-enactment repeal in a released Act, or in a released "
+                                                 "Ordinance the Constitution continues as permanent law (Art. 270A or "
+                                                 "Art. 270AA, D-352); exact same-jurisdiction match, unique or the "
+                                                 "linked twin texts of one law or the one of the clause's kind; no "
+                                                 "qualifier; no revival",
+                                         "repealer_continued_by": r["repealer_continued_by"],
                                          "repealing_instrument_id_at_record": r["repealing_instrument_id"],
                                          "repealed_instrument_id_at_record": r["repealed_instrument_id"]})))
                 written += 1

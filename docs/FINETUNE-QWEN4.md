@@ -491,6 +491,11 @@ was graded by T0, the database renderer, T1 and T4.
   claims dropped (87). Two more false refusals were fixed in T1 (a law's own title read as a negation; a number
   printed round an amendment marker). Golden test was not run again (spent); policy/8's replies re-graded verify 145
   of 175.
+- **Then D-352 (13 Dec): T1/4 and the repeals.** A definitions section's opening formula and a citation's "No." no
+  longer count as the source's negation (S1-C06), a footnote number no longer as its quantity, and the reader's own
+  measure is accepted beside the law's of that unit (Urdu and Roman Urdu questions too). Golden dev: 248 of 268.
+  Golden test, re-graded: 144 of 175. Its two answers from the Income-Tax Ordinance, 1979 now fail, because D-352
+  records that law repealed by the Income Tax Ordinance, 2001.
 
 ## 9. A second adapter for the court simulation (proposed, D-315)
 

@@ -1,6 +1,6 @@
 # Balochistan: 1,030 laws
 
-Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 1,019 current, 10 not current, 1 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 1,018 current, 11 not current, 1 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -307,7 +307,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 301 | Balochistan Livestock Department Officers (Livestock Farm Wing) (BPS-16 and above) Service Rules, 1996 | rules |  | 1996 | current |  |  | 99 | en |
 | 302 | Balochistan Livestock Department Officers (Research Wing) (BPS-16 and above) Service Rules, 1996 | rules |  | 1996 | current |  |  | 90 | en |
 | 303 | Livestock (B 16 and Above) Service Rules, 1996 | rules |  | 1996 | current |  |  | 75 | en |
-| 304 | The Balochistan Agricultural Income Tax Act, 1996 | act |  | 1996 | current |  |  | 25 | en |
+| 304 | The Balochistan Agricultural Income Tax Act, 1996 | act |  | 1996 | not_current from 2000-01-01 |  |  | 25 | en |
 | 305 | The Balochistan Chief Minister and Provincial Ministers (Salaries, Allowances and Privileges) (Amendment) Act, 1996 | act | 1 | 1996 | current |  |  | 3 | en |
 | 306 | The Balochistan Finance Act, 1996 | act | IV | 1996 | current |  |  | 66 | en |
 | 307 | The University of Balochistan Act, 1996 | act | III | 1996 | current |  |  | 552 | en |

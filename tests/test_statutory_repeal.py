@@ -124,6 +124,63 @@ def test_only_an_act_repeals_and_only_an_exact_unique_same_jurisdiction_match():
     assert stats["skipped: not held"] == 1
 
 
+def test_an_ordinance_the_constitution_continues_repeals_like_an_act():
+    # D-352: the Income Tax Ordinance, 2001, s. 238 repeals the 1979 Ordinance; it was skipped as "not an Act" and the
+    # 1979 Ordinance stayed served as current law. Art. 270AA(2) continues the laws of 12 Oct 1999 - 31 Dec 2003.
+    from tools.record_statutory_repeals import continued_ordinance
+    inst = [("N", "fed", "ordinance", "The Income Tax Ordinance, 2001", 2001, 1, 0),
+            ("O", "fed", "ordinance", "The Income-Tax Ordinance, 1979", 1979, 2, 0)]
+    clause = [("N", "ch_XIII.s_238", 10, "The Income Tax Ordinance, 1979 (XXXI of 1979), shall stand repealed on the "
+                                          "date this Ordinance comes into force in pursuance of sub-section (3) of "
+                                          "section 1.")]
+    rows, stats = plan(inst, clause, [])
+    assert rows == [] and stats["skipped: repealing instrument is not an Act"] == 1      # no window known: Act-only
+    cont = {"N": continued_ordinance("fed", 2001, None, "in_force")}
+    assert cont["N"] == "ordinance_continued_by_art270AA_1999_2003"
+    rows, stats = plan(inst, clause, [], continued=cont)
+    assert [(r["repealed_instrument_id"], r["repealing_instrument_id"]) for r in rows] == [("O", "N")]
+    assert rows[0]["repealer_continued_by"] == "ordinance_continued_by_art270AA_1999_2003"
+
+
+def test_only_the_270A_and_270AA_windows_continue_an_ordinance():
+    from tools.record_statutory_repeals import continued_ordinance
+    assert continued_ordinance("sindh", 1983, "1983-01-25", "in_force") == "ordinance_continued_by_art270A_1977_1985"
+    assert continued_ordinance("fed", 1999, "1999-10-12", None) == "ordinance_continued_by_art270AA_1999_2003"
+    assert continued_ordinance("fed", 1999, "1999-10-11", None) is None        # a day before the window
+    assert continued_ordinance("fed", 1999, None, None) is None                # 1999 without a date: not settled
+    assert continued_ordinance("fed", 1993, None, "in_force") is None          # outside both windows
+    assert continued_ordinance("fed", 2004, None, "in_force") is None
+    assert continued_ordinance("ajk", 2001, None, "in_force") is None          # Pakistan's Constitution does not govern
+    assert continued_ordinance("gb", 2001, None, "in_force") is None
+    assert continued_ordinance("fed", 2001, None, "lapsed") is None            # a lapsed repealer: not settled
+    # repealed later itself: its own repeal stands (General Clauses Act, 1897, s. 6(a): no revival)
+    assert continued_ordinance("fed", 2002, None, "repealed") == "ordinance_continued_by_art270AA_1999_2003"
+
+
+def test_one_title_spelt_two_ways_matches_only_its_own_law():
+    from tools.record_statutory_repeals import near_hits
+    held = [(title_key("THE [KHYBER PAKHTUNKHWA] LAND TAX AND AGRICULTURE INCOME TAX ORDINANCE, 2000"), "ordinance", "L"),
+            (title_key("THE KHYBER PAKHTUNKHWA AGRICULTURAL INCOME TAX RULES, 2000"), "rules", "R")]
+    printed = norm("The Khyber Pakhtunkhwa Land Tax and Agricultural Income Tax Ordinance")
+    assert near_hits(printed, "kp", 2000, held) == ["L"]
+    sindh = [(title_key("COSTAL DEVELOPMENT AUTHORITY ORDINANCE, 1994"), "ordinance", "C"),
+             (title_key("LARKANA DEVELOPMENT AUTHORITY ORDINANCE, 1994"), "ordinance", "K")]
+    assert near_hits(norm("The coastal Development Authority Ordinance"), "sindh", 1994, sindh) == ["C"]
+    assert near_hits(norm("Hyderabad Development Authority Ordinance"), "sindh", 1994, sindh) == []
+    wild = [(title_key("SIND WILD LIFE PROTECTION ORDINANCE, 1972"), "ordinance", "W")]
+    assert near_hits(norm("The Sindh Wildlife Protection Ordinance"), "sindh", 1972, wild) == ["W"]
+    # the kind the clause names must be the law's: an Act's clause never reaches a same-name Ordinance
+    assert near_hits(norm("The Sindh Wildlife Protection Act"), "sindh", 1972, wild) == []
+    kwsb = [(title_key("KARACHI WATER AND SEWERAGE BOARD ACT, 1996"), "act", "B")]
+    assert near_hits(norm("The Karachi Water Sewerage Board Act"), "sindh", 1996, kwsb) == ["B"]
+
+
+def test_as_applicable_to_confines_a_repeal():
+    text = "The Sind Courts Act, 1926, as applicable to Karachi and the Karachi Courts Order, 1956 are hereby repealed."
+    found = [c for c in repeal_clauses(text) if c["title"].endswith("Courts Act")]
+    assert found and all(c["qualified"] for c in found)
+
+
 def test_a_title_equal_but_for_a_plural_matches_only_when_the_exact_title_does_not():
     # D-103: the Balochistan Maternity Benefits Act, 2022 repeals 'the West Pakistan Maternity Benefits Ordinance,
     # 1958', held as '... Maternity Benefit Ordinance 1958' -- it stayed served where it was repealed

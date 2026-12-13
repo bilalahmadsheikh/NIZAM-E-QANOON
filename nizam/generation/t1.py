@@ -145,6 +145,51 @@ def quantities(text: str) -> set[tuple]:
     return out
 
 
+# D-352: the reader's own measures in an Urdu or Roman Urdu question ("کیا تین سال کے لیے زمین کا زبانی پٹہ درست ہے",
+# "teen saal ka zabani patta"), read only for the reader-measure allowance in check(), question side only. A number
+# word counts only directly before a unit word, so "do" (two / do) and "nau" stand alone as nothing.
+_UR_ONES = {"ایک": 1, "دو": 2, "تین": 3, "چار": 4, "پانچ": 5, "چھ": 6, "چھے": 6, "سات": 7, "آٹھ": 8, "نو": 9,
+            "دس": 10, "گیارہ": 11, "بارہ": 12, "تیرہ": 13, "چودہ": 14, "پندرہ": 15, "سولہ": 16, "سترہ": 17,
+            "اٹھارہ": 18, "انیس": 19, "بیس": 20, "پچیس": 25, "تیس": 30, "چالیس": 40, "پچاس": 50, "ساٹھ": 60,
+            "ستر": 70, "اسی": 80, "نوے": 90, "سو": 100,
+            "ek": 1, "do": 2, "teen": 3, "tin": 3, "char": 4, "chaar": 4, "panch": 5, "paanch": 5, "chay": 6,
+            "chhe": 6, "che": 6, "saat": 7, "aath": 8, "aat": 8, "nau": 9, "das": 10, "gyara": 11, "gyarah": 11,
+            "bara": 12, "barah": 12, "tera": 13, "terah": 13, "chauda": 14, "chodah": 14, "pandra": 15,
+            "pandrah": 15, "sola": 16, "solah": 16, "satra": 17, "satrah": 17, "athara": 18, "atharah": 18,
+            "unees": 19, "unnees": 19, "bees": 20, "pachees": 25, "tees": 30, "chalees": 40, "chalis": 40,
+            "pachas": 50, "pachaas": 50, "saath": 60, "sattar": 70, "assi": 80, "nabbe": 90, "sau": 100}
+_UR_SCALE = {"ہزار": 1000, "لاکھ": 100000, "کروڑ": 10000000, "hazar": 1000, "hazaar": 1000, "lakh": 100000,
+             "lac": 100000, "crore": 10000000, "karor": 10000000}
+_UR_UNITS = {"سال": "year", "برس": "year", "مہینے": "month", "مہینہ": "month", "ماہ": "month", "ہفتے": "week",
+             "ہفتہ": "week", "دن": "day", "روپے": "money", "روپیہ": "money",
+             "saal": "year", "sal": "year", "baras": "year", "mahina": "month", "mahine": "month", "mahinay": "month",
+             "maah": "month", "hafta": "week", "haftay": "week", "hafte": "week", "din": "day", "rupay": "money",
+             "rupaye": "money", "rupey": "money", "rupees": "money", "rupee": "money"}
+_UR_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
+def _urdu_quantities(text: str) -> set[tuple]:
+    """{(value, unit)} an Urdu or Roman Urdu question states as a number directly followed by a unit word"""
+    toks = re.findall(r"[\w\u0600-\u06FF]+", (text or "").translate(_UR_DIGITS).lower())
+    out: set[tuple] = set()
+    for i, t in enumerate(toks):
+        unit = _UR_UNITS.get(t)
+        if unit is None or i == 0:
+            continue
+        j, value, scale = i - 1, 0.0, 1.0
+        if toks[j] in _UR_SCALE:
+            scale, j = _UR_SCALE[toks[j]], j - 1
+            if j < 0:
+                continue
+        w = toks[j]
+        n = float(w) if w.isdigit() else _UR_ONES.get(w)
+        if n is None:
+            continue
+        value = n * scale
+        out.add((value, unit))
+    return out
+
+
 def _held(q: tuple, source: set[tuple]) -> bool:
     v, u = q
     if u == "fraction":
@@ -217,6 +262,18 @@ _NEGATION = re.compile(r"\b(?:not|no|never|nothing|neither|nor|without|cannot|no
 # how a statute excludes: a source's "other than legal remuneration" supports a claim's "is not punished if ..."
 _EXCLUSION = re.compile(r"\b(?:other than|except|excepting|unless|save|saving|exempt\w*|notwithstanding|otherwise than)\b",
                         re.I)
+# D-352 (golden dev S1-C06): the words an interpretation section opens with -- "unless there is anything repugnant in
+# the subject or context", "unless the context otherwise requires", "if there is nothing repugnant in the subject or
+# context" -- state no rule of law; they only let a definition yield to its context. Read as the source's negation or
+# exclusion they let "a marriage at sixteen is a child marriage and is not allowed" stand on two definitions sections
+# that say nothing of whether such a marriage is allowed. Set aside, source side only, before the negation and "only"
+# tests.
+_CONTEXT_FORMULA = re.compile(
+    r"\b(?:unless|if|where)\s+(?:there\s+is\s+)?(?:anything|nothing)\s+repugnant\s+in\s+the\s+(?:subject\s+or\s+)?"
+    r"context\b"
+    r"|\bunless\s+(?:the\s+)?(?:subject\s+or\s+)?context\s+(?:otherwise\s+)?(?:so\s+)?requires?(?:\s+otherwise)?\b"
+    # the same claim stood on "the Code of Criminal Procedure, 1898 (No. V of 1898)": "No." is "number" there
+    r"|\b(?-i:Nos?)\.\s*(?=(?-i:[IVXLCDM]+|\d+)\b)|\b(?-i:No)\s+(?=(?-i:[IVXLCDM]+|\d+)\s+of\s+\d{4})", re.I)
 # D-225 (pilot3: 31 of 52 rejected claims): a coverage_limit claim says what the EVIDENCE does not hold ("the rules
 # that prescribe this are not before you"; the policy asks for exactly that, prompt.py). That negation speaks of the
 # items, not of the law, so no source states it. Only such a negation is set aside, and only in a coverage_limit
@@ -479,6 +536,8 @@ def unknown_law_name(claim: str, known: set[str]) -> str | None:
 # (a) An amendment marker inside a number the record prints ("one hundred and 1[eighty-three] days", ITO 2001 s. 82)
 #     hid the number from the source's quantities, so "183 days" was refused. The source's markers are set aside before
 #     its numbers are read: a footnote number of one or two digits glued to "[", and the closing "]". Source side only.
+#     D-352: read from the marker-free text alone. D-351 also kept the text as printed, so a footnote number ("7[")
+#     still counted as a number the law states: "7 days" stood on a provision whose only 7 was its footnote mark.
 _AMENDMENT_MARK = re.compile(r"\b\d{1,2}\[|\]")
 # (b) A law's own title is not the claim's assertion: "the Prohibition of Interest on Private Loans Act" was read as a
 #     negation ("prohibit"). A title the cited items' labels hold is set aside before the modality, negation and "only"
@@ -509,17 +568,25 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     full = text
     text = _without_held_titles(text, names)               # D-351 (b): the law's title asserts nothing
     negated = _ABSENT_FROM_EVIDENCE.sub(" ", text) if block_kind == "coverage_limit" else text
-    held = quantities(src) | quantities(_AMENDMENT_MARK.sub("", src))      # D-351 (a)
+    held = quantities(_AMENDMENT_MARK.sub("", src))      # D-351 (a); D-352: a footnote number is no number the law states
     stated = [q for q in quantities(full) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
     # D-349: an age the reader gave ("my son is 10") that the claim applies the law to ("a ten-year-old falls within five
     # to sixteen"): allowed only as "N years old", only when the question states it, and only beside an age the law
     # states, which is what the claim measures it against
-    asked = {v for v, _ in quantities(question)}
+    asked_q = quantities(question) | _urdu_quantities(question)
+    asked = {v for v, _ in asked_q}
     ages = _ages_in(text, _PERSONS_AGE)
     anchored = bool(_ages_in(src, _LAW_AGE) & {q[0] for q in stated})
+    # D-352: the same for any measure the reader gave. "My landlord agreed by word of mouth to lease me his farmland for
+    # three years": "an oral lease for three years does not meet that requirement" measures the reader's three years
+    # against the law's "a term exceeding one year". Allowed only with the question's own value and unit, and only
+    # beside a quantity of that unit the cited law states (S5-C09, S5-U02; until D-352 they stood on a footnote "3[")
+    measured = {q[1] for q in stated if q[1] and _held(q, held)}
     for q in sorted(stated, key=lambda q: (q[0], q[1] or "")):
         if not _held(q, held):
             if anchored and q[0] in asked and q[0] in ages and q[1] in ("year", None):
+                continue
+            if q[1] and q in asked_q and q[1] in measured and q[0] not in ages:      # an age: D-349's rule alone
                 continue
             v = int(q[0]) if q[0] == int(q[0]) else q[0]
             return f"T1_QUANTITY: {v}{' ' + q[1] if q[1] else ''} is in no cited text"
@@ -531,9 +598,10 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     bounded = bool(_EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text))) and bool(_BAN_WITH_EXCEPTION.search(src))
     if _PERMISSION.search(permitted) and not (_PERMISSION.search(src) or _PERMISSION_IN_SOURCE.search(src) or bounded):
         return "T1_MODALITY: the claim states a permission its sources do not"
-    if _NEGATION.search(negated) and not (_NEGATION.search(src) or _EXCLUSION.search(src)):
+    rule_src = _CONTEXT_FORMULA.sub(" ", src)                # D-352: a definitions section's opening states no rule
+    if _NEGATION.search(negated) and not (_NEGATION.search(rule_src) or _EXCLUSION.search(rule_src)):
         return "T1_NEGATION: the claim negates what its sources do not"
-    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(src) \
+    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(rule_src) \
             and not any(_PROVISO.search(q or "") for q in quotes):
         return "T1_EXCLUSIVE: the claim says only/solely/exclusively where its sources state no such limit"
     for code, pat in _PLACES:

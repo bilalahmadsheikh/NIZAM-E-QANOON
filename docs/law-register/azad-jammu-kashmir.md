@@ -1,6 +1,6 @@
 # Azad Jammu & Kashmir: 1,443 laws
 
-Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit by hand. 808 current, 635 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 807 current, 636 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -877,7 +877,7 @@ Generated 2026-12-08 by `tools/law_register.py` from the database; do not edit b
 | 871 | The Azad Jammu and Kashmir Court Fees (Abolition) Act, 1985 | act | XXII | 1985 | current |  |  | 9 | en |
 | 872 | The Azad Jammu and Kashmir Maintenance of Public Order Act, 1985 | act | XXIV | 1985 | current | 1985-11-05 |  | 157 | en |
 | 873 | The Azad Jammu and Kashmir Protection of Forests and Distribution of Timber Act, 1985 | act | XXV | 1985 | current | 1985-11-25 |  | 51 | en |
-| 874 | The Azad Jammu and Kashmir Urban Immovable Property Tax Act, 1985 | act | XXI | 1985 | current |  |  | 113 | en |
+| 874 | The Azad Jammu and Kashmir Urban Immovable Property Tax Act, 1985 | act | XXI | 1985 | not_current from 1991-12-30 |  |  | 113 | en |
 | 875 | The Execution of the Punishment of Whipping Act, 1985 | act | VI | 1985 | current |  |  | 29 | en |
 | 876 | The Housing Schemes at Rawlakot and Kotli Act, 1985 (ACT XVI OF 1985) | act | XVI | 1985 | current |  |  | 42 | en |
 | 877 | The Imposition of Restrictions (on construction and alienation in Master Plan Area) Act, 1985 | act | XX | 1985 | current |  |  | 30 | en |
