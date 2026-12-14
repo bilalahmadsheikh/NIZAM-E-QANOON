@@ -1172,6 +1172,119 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-371 · 2026-12-15 · Thresholds: no gate moves; each one proved from its frozen dev evidence and held by a test
+Area: L3 gate, L5 precedent and situation gates, evaluation (INV-2; docs/04 §6; docs/10 §3; D-174, D-248, D-284) ·
+Status: decided (owner asked for proof and tests before any change)
+- **The proof:** `evals/threshold_proof.py` refits each served gate from its frozen dev features with the project's own
+  fit functions and rules. Its output is `evals/results/threshold-proof-2026-12-15.json`.
+  - It checks the refit against the served calibration: same features, same τ, same weights.
+  - It sweeps τ out of fold over the rule's own levels: passed, wrong, precision with its Wilson 95% interval, and
+    coverage of the sufficient cases.
+  - It prices higher coverage in wrong answers.
+- **Law gate, served `gpu-nf4`** (features top and margin; τ 0.663215):
+  - It reproduces exactly from `gate-features-dev-wl-gloss.json` under the reach addendum (D-175: vetoed cases
+    never score; 283 cases).
+  - Out of fold: 269 pass, 13 of them wrong, precision 0.9517 [0.919, 0.972], coverage 0.9697.
+  - The next level down passes one more case, a wrong one: 0.9481, below the 0.95 target, coverage unchanged.
+    Reaching coverage 0.99 costs 17 wrong (0.939).
+  - Test, read once (D-248): 175 passed at 0.931.
+  - **Keep.**
+- **Precedent gate, `gpu`, the judgments-only route** (D-359; feature top; τ 0.488853):
+  - It reproduces exactly.
+  - Out of fold: 14 pass, none wrong, coverage 0.298.
+  - Every level below adds only wrong answers. Coverage stays at 0.298 down to τ 0.477, where precision is 0.70.
+  - Coverage 0.5 would cost precision 0.43 [0.31, 0.56], so more wrong than right.
+  - The low coverage is a limit of the feature and of the labels, not of τ. Gold under-counts sufficiency, so the
+    precision is a lower bound. A move needs reviewed precedent labels or a new feature (the situation judge,
+    D-284), refitted under the rule, never a lower τ.
+  - **Keep.**
+- **Situation gate** (D-284): no numeric threshold. It passes iff the judge labels the pair same_situation.
+  Confirmed precision is 54 of 60, Wilson [0.80, 0.95], recomputed. **Keep**, provisional until two people
+  review a labelled sample.
+- **Found, not changed:** `gate_fit.choose_tau` rounds probabilities to 9 places before testing `p >= level`.
+  - A case whose probability rounds up is therefore not passed at its own level.
+  - Both served levels are such a case, and both cases are wrong. The law gate's case would break its target
+    anyway.
+  - The precedent gate's would not (15 passed, 1 wrong, 0.933 ≥ 0.90), but it adds no coverage.
+  - Exact arithmetic would only admit one more wrong judgment. The fit is left as it is, and the sweep reports
+    `rounded_out`.
+- **Held by:** `tests/test_threshold_proof.py`. It asserts the rule, not today's numbers:
+  - served equals refit;
+  - the served level meets the target;
+  - no lower level meets it with more coverage;
+  - a hand-moved τ is caught;
+  - the sweep uses the rule's levels;
+  - the situation interval reproduces.
+
+### D-370 · 2026-12-15 · Stored and offline answers: planned, not built (owner: "plan 9 only yet")
+Area: L2 storage, L6 serving, L7 offline (docs/05 §9, §9.2, §11, G4; docs/08 §3.4, CDR-13; docs/03 §3.1; docs/07) ·
+Status: proposed
+- **Plan:** `docs/STORED-ANSWERS-PLAN.md`. Answers are stored as artefacts cut from their INV-3 records, which already
+  hold the per-claim proof that docs/05 §9.2 says `stored_answer` cannot. Each artefact has its dependencies
+  (provision versions, judgment paragraphs, schedule rows) and append-only events (withdrawn, invalidated,
+  reverified). Online exact reuse comes first and replaces D-336's in-memory answer cache. A release step then
+  invalidates by dependency and re-runs retrieval to compare each artefact's evidence fingerprint: a new Act is not
+  among an answer's dependencies, so dependency invalidation alone (docs/08) cannot catch it. The offline tier
+  follows.
+- **For the owner (plan §4):**
+  - D1, the order;
+  - D2, how a phone matches a question offline: docs/08's on-device encoder is a CPU model, which the standing rule
+    forbids until the owner says otherwise; lexical matching is to be measured first;
+  - D3, which questions are stored;
+  - D4, "verified" as every claim passing every tier, replacing `verifier_score >= 0.97` (T2 is off, D-201);
+  - D5, current law only offline;
+  - D6, withdrawals.
+- **Why planned, not built:** the owner asked for the plan only. Building S1 needs a reviewed migration.
+
+### D-369 · 2026-12-15 · Multi-part questions measured before any coverage verdict: a set of 48 paired golden questions
+Area: L3/L4 evaluation (docs/04 §7 coverage; docs/10 §4; follows D-110) · Status: set built; Kaggle measurement pending
+- **Why:** assembly splits a text into its questions and traces each one (D-110). No verdict is drawn: word overlap
+  misjudged both real dev cases, and only 3 of 305 dev cases ask two questions. The writer is told to put whatever
+  the evidence lacks in a `coverage_limit` claim. Nothing measures whether, given two questions, it answers both,
+  says it cannot, or drops one silently.
+- **Decision:** measure first.
+  - `answer_layer_eval.py questions OUT --sets M` builds 48 two-part questions from golden dev answerable cases,
+    each part keeping its own necessary units.
+  - 24 are **related**: both parts answered from one law (their gold units share an instrument), as one matter's two
+    questions.
+  - 24 are **unrelated**: no shared law, so one search must serve two matters.
+  - Families are not used for pairing: a family is one question in its scripts, so its pairs would be paraphrases.
+  - Same date and place in each pair; dev only. The set is synthetic over text-checked gold and is labelled so.
+  - `run` reports each part's gold in the bundle and the evidence.
+  - `grade` puts the writer's replies through the production checks. Per part it reports covered (the verified answer
+    cites a gold unit of the part), limit stated (a `coverage_limit` claim and no gold cited), or silent.
+- **What follows:** if parts are dropped silently at a measurable rate, a per-part verdict is built. It would be the
+  reranker scoring each part against the answer's cited units, its threshold fitted on this set, so a part found
+  uncovered is said to be uncovered in fixed words. If not, the trace stays a trace and the measurement is recorded.
+- **Where:** tools/kaggle/answer_layer_eval.py (`multipart_items`, `cmd_grade`); data in
+  /mnt/e/nizam-data/finetune/alm.
+
+### D-368 · 2026-12-15 · Treatments: a connective before "overruled" is read; every unreviewed reading goes to the lawyer sheet
+Area: L1 precedent links, L5 citator (follows D-160, D-360) · Status: built, rebuilt (case_treatments/2)
+- **Why (gap 6):** 498 treatments, all positive or neutral machine readings, none verified, none negative. The
+  review sheet listed only negative readings, so a lawyer could never verify the positive ones answers show as
+  "unverified".
+- **Survey (15 Dec):** 34,063 sentence-and-case pairs around resolved case citations. 38 hold negative vocabulary
+  (overruled, per incuriam, not good law, not binding, unable to subscribe, departed from, no longer good). Each was
+  read. All but one report a third case's treatment, a party's case, an objection overruled, or "not binding on the
+  competent authority", and are rightly not read. The one miss is the Supreme Court's own words: "The view taken in
+  Sami Ullah Baloch v Abdul Karim Nausherwani (PLD 2018 SC 405) … amounts to reading into the Constitution and is
+  therefore overruled." /1 required "is (hereby) overruled". So the absence of negative treatments is mostly the
+  corpus: only 1 in about 34,000 cited sentences holds a court's own overruling of a case it cites by a resolvable
+  citation.
+- **Decision:**
+  - The overruled rule takes up to two connectives (therefore, thus, accordingly, consequently, hence, also,
+    respectfully, expressly) between "is" and "overruled", and "we therefore overrule". The objection and third-case
+    guards are unchanged, and tested against "the office objection is therefore overruled" and "is therefore
+    overruled by".
+  - `case_treatments --sheet` writes every reading not yet reviewed, one row per review key, negative first. The
+    loader is unchanged. Verified counts rise only through a named reviewer's decisions (append-only); nothing here
+    verifies anything.
+- **Rebuilt:** 500 rows (applied 479, distinguished 19, overruled 2: the one sentence in two paragraphs of the
+  judgment); 3 negative readings by a court below skipped as reports. Sheet: 445 readings awaiting review, 1
+  negative. The overruling is shown in answers only once a lawyer verifies it (D-360).
+- **Where:** nizam/storage/treatment.py; nizam/workers/case_treatments.py (/2); tests/test_treatment.py.
+
 ### D-367 · 2026-12-15 · Answers in Urdu: the same checked answer, each statement in Urdu and checked against its English
 Area: L4 generation, L6 API, L7 app (docs/13 §9.1; docs/05 §12.2; docs/08 §6.1; docs/10 §11) · Status: built; Kaggle
 measurement pending

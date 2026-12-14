@@ -13,6 +13,16 @@ def test_the_courts_own_treatment_is_read():
     assert treatment_of("Khawaja Muhammad Dawood (2016 SCMR 1420) is distinguishable on facts.") == "distinguished"
     assert treatment_of("We respectfully follow Ali v. State (2020 SCMR 2134).") == "followed"
     assert treatment_of("Reliance is placed upon Abdul Ghani v. State (2019 SCMR 608).") == "applied"
+    # D-368: the Supreme Court's own words (Hamza Rasheed Khan, 2024), missed by /1 for the "therefore"
+    assert treatment_of("The view taken in Sami Ullah Baloch v Abdul Karim Nausherwani (PLD 2018 SC 405) treating the "
+                        "declaration ... amounts to reading into the Constitution and is therefore overruled.") \
+        == "overruled"
+    assert treatment_of("For these reasons the law declared in X (2020 SCMR 1) is not correct and is accordingly "
+                        "overruled.") == "overruled"
+    # the connective does not open the objection or the third-case forms
+    assert treatment_of("In view of X (2012 SCMR 152), the above mentioned office objection is therefore overruled.") \
+        != "overruled"
+    assert treatment_of("X (PLD 2016 SC 961) is therefore overruled by Gul Taiz Khan Marwat.") is None
 
 
 def test_the_misreadings_the_survey_found_are_refused():

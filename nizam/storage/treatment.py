@@ -35,8 +35,12 @@ _PARTY = re.compile(r"\b(?:counsel|advocate|a\.?\s?s\.?\s?c\b|contend(?:s|ed|ing
 _RULES: list[tuple[str, re.Pattern]] = [
     # the citing court itself overrules: 'is/are/stands (hereby) overruled', 'we overrule'; never an objection,
     # and never 'was/has been overruled in/by' (a third case's act)
-    ("overruled", re.compile(r"\b(?:is|are|stands|stand)\s+(?:hereby\s+)?overruled\b(?!\s+(?:in|by)\b)|"
-                             r"\bwe\s+(?:hereby\s+)?overrule\b", re.I)),
+    # D-368: a connective may stand between ('... amounts to reading into the Constitution and is therefore
+    # overruled', the Supreme Court overruling Sami Ullah Baloch, PLD 2018 SC 405); the objection guard still applies
+    ("overruled", re.compile(r"\b(?:is|are|stands|stand)\s+(?:(?:hereby|therefore|thus|accordingly|consequently|hence|"
+                             r"also|respectfully|expressly)\s+){0,2}overruled\b(?!\s+(?:in|by)\b)|"
+                             r"\bwe\s+(?:(?:hereby|therefore|accordingly|respectfully|expressly)\s+){0,2}overrule\b",
+                             re.I)),
     ("per_incuriam", re.compile(r"\b(?:is|are|was|were|being)\s+(?:a\s+(?:judgment|decision)\s+)?per\s+incuriam\b|"
                                 r"\bwe\s+(?:hold|find|declare)\b[^.;]{0,80}\bper\s+incuriam\b", re.I)),
     ("disapproved", re.compile(r"\b(?:is|was|are|were)\s+not\s+(?:a\s+)?good\s+law\b|"

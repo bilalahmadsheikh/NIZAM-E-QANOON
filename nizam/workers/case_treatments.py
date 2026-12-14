@@ -5,8 +5,9 @@
 For every resolved case citation (judgment_case_reference, resolution 'resolved', of a released judgment) the
 sentence holding it is read by nizam.storage.treatment; a treatment read is a row of case_treatment (0145), a
 machine candidate, its review_status set from the latest review of its key (case_treatment_review). Rebuilt in one
-transaction by one builder. --sheet writes the negative readings not yet reviewed, with their evidence, for a lawyer
-(a CSV the review loader reads back: decision, reviewer, note per review_key).
+transaction by one builder. --sheet writes every reading not yet reviewed, with its evidence, for a lawyer: negative
+first (shown only once verified), then neutral and positive (shown in answers labelled unverified until then, D-360);
+a CSV the review loader reads back (decision, reviewer, note per review_key). D-368.
 Run after nizam.workers.judgment_links, whose citations this reads.
 """
 from __future__ import annotations
@@ -19,9 +20,9 @@ import time
 from pathlib import Path
 
 from nizam.storage.db import connect
-from nizam.storage.treatment import NEGATIVE, review_key, sentence_bounds, treatment_of
+from nizam.storage.treatment import NEGATIVE, POLARITY, review_key, sentence_bounds, treatment_of
 
-BUILDER = "nizam.case_treatments/1"
+BUILDER = "nizam.case_treatments/2"   # /2 D-368: a connective before "overruled"; the sheet holds every unreviewed reading
 # A court bound by another's decisions cannot overrule, disapprove or hold per incuriam that court's case: its words
 # report the superior court's own treatment (an IHC judgment: 'PLD 2016 SC 769 ... is not good law', quoting the
 # Supreme Court). Ranked by the recorded court class: apex courts above the shariat and high courts.
@@ -41,6 +42,7 @@ def build(cur) -> tuple[list[tuple], collections.Counter, list[dict]]:
                      JOIN judgment_paragraph p ON p.id = r.paragraph_id AND p.decided_on = r.decided_on
                     WHERE r.resolution = 'resolved' AND r.dst_case_key IS NOT NULL""")
     rows, tally, sheet = [], collections.Counter(), []
+    sheet_keys: set[str] = set()
     seen = set()
     for jid, day, pid, s, e, dst, dst_j, text, court, case in cur.fetchall():
         a, b = sentence_bounds(text, s, e)
@@ -59,16 +61,19 @@ def build(cur) -> tuple[list[tuple], collections.Counter, list[dict]]:
         rows.append((jid, day, pid, s, e, a, b, dst, dst_j, t, "grammar", key, status, BUILDER))
         tally[f"treatment:{t}"] += 1
         tally[f"review:{status}"] += 1
-        if t in NEGATIVE and status == "machine_candidate":
-            sheet.append(dict(review_key=key, treatment=t, treating=f"{court} {case} ({day})", case_treated=dst,
-                              sentence=" ".join(sentence.split()), decision="", reviewer="", note=""))
+        if status == "machine_candidate" and key not in sheet_keys:   # one decision per key (a repeated sentence)
+            sheet_keys.add(key)
+            sheet.append(dict(review_key=key, polarity=POLARITY[t], treatment=t, treating=f"{court} {case} ({day})",
+                              case_treated=dst, sentence=" ".join(sentence.split()), decision="", reviewer="", note=""))
+    # D-368: negative readings first (nothing of them is shown until verified), then neutral, then positive
+    sheet.sort(key=lambda r: ({"negative": 0, "neutral": 1, "positive": 2}[r["polarity"]], r["case_treated"]))
     return rows, tally, sheet
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="case treatments from the court's own words (D-160)")
     ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--sheet", type=Path, help="write the negative readings awaiting review to DIR")
+    ap.add_argument("--sheet", type=Path, help="write every reading awaiting review to DIR, negative first")
     a = ap.parse_args()
     t0 = time.time()
     with connect() as conn, conn.cursor() as cur:
@@ -83,12 +88,13 @@ def main() -> int:
             print(f"  {k:28} {v:7,}")
         if a.sheet:
             a.sheet.mkdir(parents=True, exist_ok=True)
-            out = a.sheet / f"negative-treatments-{time.strftime('%Y-%m-%d')}.csv"
+            out = a.sheet / f"treatments-awaiting-review-{time.strftime('%Y-%m-%d')}.csv"
             with open(out, "w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=list(sheet[0]) if sheet else ["review_key"])
                 w.writeheader()
                 w.writerows(sheet)
-            print(f"review sheet: {len(sheet)} negative readings -> {out}")
+            neg = sum(r["polarity"] == "negative" for r in sheet)
+            print(f"review sheet: {len(sheet)} readings awaiting review ({neg} negative) -> {out}")
         if a.apply:
             conn.commit()
             print(f"applied {len(rows)} treatments in {time.time() - t0:.0f}s ({BUILDER})")

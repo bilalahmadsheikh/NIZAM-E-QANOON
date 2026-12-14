@@ -1,0 +1,535 @@
+{
+ "built": "2026-12-15",
+ "law": {
+  "gate": "law (retrieval, D-102/D-248)",
+  "profile": "gpu-nf4",
+  "evidence": "evals/results/gate-features-dev-wl-gloss.json",
+  "label": "sufficient: a necessary gold unit in the bundle (gold names the units that answer)",
+  "scored": 283,
+  "sufficient": 264,
+  "chosen": "F2",
+  "target_precision": 0.95,
+  "tau_served": 0.663215,
+  "tau_refit": 0.663215,
+  "mismatches": [],
+  "oof": {
+   "passed": 269,
+   "wrong": 13,
+   "precision": 0.9517,
+   "wilson95": [
+    0.9191,
+    0.9715
+   ],
+   "coverage_of_sufficient": 0.9697,
+   "sufficient_refused": 8
+  },
+  "sweep": [
+   {
+    "tau": 0.738885208,
+    "is_served": false,
+    "passed": 263,
+    "wrong": 12,
+    "precision": 0.9544,
+    "wilson95": [
+     0.922,
+     0.9737
+    ],
+    "coverage_of_sufficient": 0.9508,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.714889073,
+    "is_served": false,
+    "passed": 264,
+    "wrong": 12,
+    "precision": 0.9545,
+    "wilson95": [
+     0.9222,
+     0.9738
+    ],
+    "coverage_of_sufficient": 0.9545,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.709879226,
+    "is_served": false,
+    "passed": 266,
+    "wrong": 13,
+    "precision": 0.9511,
+    "wilson95": [
+     0.9182,
+     0.9712
+    ],
+    "coverage_of_sufficient": 0.9583,
+    "meets_target": true,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.701911456,
+    "is_served": false,
+    "passed": 266,
+    "wrong": 13,
+    "precision": 0.9511,
+    "wilson95": [
+     0.9182,
+     0.9712
+    ],
+    "coverage_of_sufficient": 0.9583,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.677829848,
+    "is_served": false,
+    "passed": 267,
+    "wrong": 13,
+    "precision": 0.9513,
+    "wilson95": [
+     0.9185,
+     0.9713
+    ],
+    "coverage_of_sufficient": 0.9621,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.67410291,
+    "is_served": false,
+    "passed": 269,
+    "wrong": 13,
+    "precision": 0.9517,
+    "wilson95": [
+     0.9191,
+     0.9715
+    ],
+    "coverage_of_sufficient": 0.9697,
+    "meets_target": true,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.663215077,
+    "is_served": true,
+    "passed": 269,
+    "wrong": 13,
+    "precision": 0.9517,
+    "wilson95": [
+     0.9191,
+     0.9715
+    ],
+    "coverage_of_sufficient": 0.9697,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.638929004,
+    "is_served": false,
+    "passed": 270,
+    "wrong": 14,
+    "precision": 0.9481,
+    "wilson95": [
+     0.9149,
+     0.9689
+    ],
+    "coverage_of_sufficient": 0.9697,
+    "meets_target": false,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.636477013,
+    "is_served": false,
+    "passed": 272,
+    "wrong": 15,
+    "precision": 0.9449,
+    "wilson95": [
+     0.911,
+     0.9663
+    ],
+    "coverage_of_sufficient": 0.9735,
+    "meets_target": false,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.620658081,
+    "is_served": false,
+    "passed": 272,
+    "wrong": 15,
+    "precision": 0.9449,
+    "wilson95": [
+     0.911,
+     0.9663
+    ],
+    "coverage_of_sufficient": 0.9735,
+    "meets_target": false,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.609154712,
+    "is_served": false,
+    "passed": 274,
+    "wrong": 15,
+    "precision": 0.9453,
+    "wilson95": [
+     0.9117,
+     0.9665
+    ],
+    "coverage_of_sufficient": 0.9811,
+    "meets_target": false,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.594618375,
+    "is_served": false,
+    "passed": 275,
+    "wrong": 15,
+    "precision": 0.9455,
+    "wilson95": [
+     0.912,
+     0.9667
+    ],
+    "coverage_of_sufficient": 0.9848,
+    "meets_target": false,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.589354164,
+    "is_served": false,
+    "passed": 276,
+    "wrong": 16,
+    "precision": 0.942,
+    "wilson95": [
+     0.9079,
+     0.964
+    ],
+    "coverage_of_sufficient": 0.9848,
+    "meets_target": false,
+    "rounded_out": 0
+   }
+  ],
+  "to_reach": [
+   {
+    "coverage": 0.5,
+    "tau": 0.979017,
+    "passed": 132,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.9717,
+     1.0
+    ]
+   },
+   {
+    "coverage": 0.8,
+    "tau": 0.936068,
+    "passed": 214,
+    "wrong": 2,
+    "precision": 0.9907,
+    "wilson95": [
+     0.9666,
+     0.9974
+    ]
+   },
+   {
+    "coverage": 0.9,
+    "tau": 0.875074,
+    "passed": 243,
+    "wrong": 5,
+    "precision": 0.9794,
+    "wilson95": [
+     0.9527,
+     0.9912
+    ]
+   },
+   {
+    "coverage": 0.99,
+    "tau": 0.467656,
+    "passed": 279,
+    "wrong": 17,
+    "precision": 0.9391,
+    "wilson95": [
+     0.9046,
+     0.9616
+    ]
+   }
+  ]
+ },
+ "precedent": {
+  "gate": "precedent (S2, D-174; the judgments-only route, D-359)",
+  "profile": "gpu",
+  "evidence": "evals/results/precedent-gate-features-dev-gpu.json",
+  "label": "sufficient = at least one of the case's necessary gold judgments is among the first 5 presented judgments. The gold is incomplete by nature (precedent_common: it names some of the judgments that answer, not all), so this label UNDER-counts sufficiency and any precision computed from it is a lower bound: the gate it yields errs toward abstaining",
+  "scored": 87,
+  "sufficient": 47,
+  "chosen": "P1",
+  "target_precision": 0.9,
+  "tau_served": 0.488853,
+  "tau_refit": 0.488853,
+  "mismatches": [],
+  "oof": {
+   "passed": 14,
+   "wrong": 0,
+   "precision": 1.0,
+   "wilson95": [
+    0.7847,
+    1.0
+   ],
+   "coverage_of_sufficient": 0.2979,
+   "sufficient_refused": 33
+  },
+  "sweep": [
+   {
+    "tau": 0.966089928,
+    "is_served": false,
+    "passed": 8,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.6756,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.1702,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.965667333,
+    "is_served": false,
+    "passed": 10,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.2128,
+    "meets_target": true,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.965498183,
+    "is_served": false,
+    "passed": 10,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.2128,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.964527301,
+    "is_served": false,
+    "passed": 11,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.7412,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.234,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.964494219,
+    "is_served": false,
+    "passed": 13,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.7719,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.2766,
+    "meets_target": true,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.964448014,
+    "is_served": false,
+    "passed": 14,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.7847,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": true,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.488853497,
+    "is_served": true,
+    "passed": 14,
+    "wrong": 0,
+    "precision": 1.0,
+    "wilson95": [
+     0.7847,
+     1.0
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": true,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.488371433,
+    "is_served": false,
+    "passed": 16,
+    "wrong": 2,
+    "precision": 0.875,
+    "wilson95": [
+     0.6398,
+     0.965
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": false,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.481278114,
+    "is_served": false,
+    "passed": 17,
+    "wrong": 3,
+    "precision": 0.8235,
+    "wilson95": [
+     0.5897,
+     0.9381
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": false,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.480267814,
+    "is_served": false,
+    "passed": 18,
+    "wrong": 4,
+    "precision": 0.7778,
+    "wilson95": [
+     0.5479,
+     0.91
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": false,
+    "rounded_out": 0
+   },
+   {
+    "tau": 0.47893892,
+    "is_served": false,
+    "passed": 18,
+    "wrong": 4,
+    "precision": 0.7778,
+    "wilson95": [
+     0.5479,
+     0.91
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": false,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.478111544,
+    "is_served": false,
+    "passed": 19,
+    "wrong": 5,
+    "precision": 0.7368,
+    "wilson95": [
+     0.5121,
+     0.8819
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": false,
+    "rounded_out": 1
+   },
+   {
+    "tau": 0.477207983,
+    "is_served": false,
+    "passed": 20,
+    "wrong": 6,
+    "precision": 0.7,
+    "wilson95": [
+     0.481,
+     0.8545
+    ],
+    "coverage_of_sufficient": 0.2979,
+    "meets_target": false,
+    "rounded_out": 1
+   }
+  ],
+  "to_reach": [
+   {
+    "coverage": 0.5,
+    "tau": 0.454558,
+    "passed": 56,
+    "wrong": 32,
+    "precision": 0.4286,
+    "wilson95": [
+     0.3077,
+     0.5586
+    ]
+   },
+   {
+    "coverage": 0.8,
+    "tau": 0.446503,
+    "passed": 76,
+    "wrong": 38,
+    "precision": 0.5,
+    "wilson95": [
+     0.3903,
+     0.6097
+    ]
+   },
+   {
+    "coverage": 0.9,
+    "tau": 0.438757,
+    "passed": 84,
+    "wrong": 40,
+    "precision": 0.5238,
+    "wilson95": [
+     0.4183,
+     0.6272
+    ]
+   },
+   {
+    "coverage": 0.99,
+    "tau": 0.435751,
+    "passed": 87,
+    "wrong": 40,
+    "precision": 0.5402,
+    "wilson95": [
+     0.436,
+     0.641
+    ]
+   }
+  ]
+ },
+ "situation": {
+  "gate": "situation (D-284)",
+  "threshold": "none: passes iff the judge labels the pair same_situation",
+  "confirmed": {
+   "pairs": 60,
+   "correct": 54,
+   "precision": 0.9,
+   "wilson": [
+    0.799,
+    0.953
+   ],
+   "data": "golden dev, fresh pairs, author's blind labels (evals/results/situation-dev-2026-12-06/confirm-*)"
+  },
+  "wilson95_recomputed": [
+   0.7985,
+   0.9534
+  ],
+  "coverage_dev": {
+   "questions": 253,
+   "with_a_passing_judgment": 68,
+   "share": 0.269
+  },
+  "provisional": "labels by the author on golden DEV pairs, read blind; adopted until two people review a labelled sample, then the test split is scored once"
+ }
+}
