@@ -259,7 +259,8 @@ external audits separate (§4):
    - (d) the date is at or before as_of.
 
    Claims of authority, conflict, liberty, custody and limitation also go to T3 (adversarial), because NLI is
-   weakest at contradiction (§4).
+   weakest at contradiction (§4). *(Not built: the owner ruled out the adversarial check, D-353. Authority words
+   are rendered from records and conflicts are shown, never resolved; the plan is docs/ANSWER-LAYER-PLAN.md.)*
 
 Then the docs/05 T4 answer gate: the direct answer, the governing rule, required qualifications and any conflict
 must all survive. Otherwise `ANSWER_INCOMPLETE_AFTER_VERIFICATION`.

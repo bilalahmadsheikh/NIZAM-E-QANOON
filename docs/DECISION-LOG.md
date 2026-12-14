@@ -1172,6 +1172,30 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-353 · 2026-12-14 · Owner: no adversarial check; the answer-layer plan (judgments in live answers, Chapter names, full case citations from records)
+Area: owner ruling; L4 generation (docs/05 §5, §13 G3; ANSWER-COMPOSITION stage 6) and the answer layer's plan · Status: standing (ruling); plan proposed
+- **Decision (owner, 14 Dec):** the strict tier T3, a second model call that tries to refute risk-tagged claims
+  (docs/05 §5 and G3; ANSWER-COMPOSITION stage 6, "authority, conflict, liberty, custody and limitation also go to
+  T3"), is not built. Verification is T0, the renderer, T1 with the applies check (D-282) and T4; a meaning check
+  (T2 or a support labeller) may be added only on narrow claim kinds and only after a precision measurement on dev.
+- **Found while planning (read in the code):**
+  - `/v1/answers` never puts a judgment in the packet: `from_grounding(ctx)` is called with no `extra_items`. The
+    precedent context (D-173), the situation gate (D-284), judgment items with facts and holding (D-280, D-285), the
+    applies check (D-282) and 211 law + judgment training examples (D-300) all exist; the live route does not use
+    them. This is why the owner has not seen a case in an answer.
+  - Retrieval computes each unit's Parts and Chapters (`Evidence.divisions`, assembly), but `from_grounding` drops
+    them, so neither the writer nor the citation names the Chapter: the cause of the D-349 open question.
+  - A judgment citation renders "court, case, decided, para" only, though the records hold parties as displayed,
+    bench, disposition, neutral and reporter citations, later history and the provisions and cases it cites.
+- **Plan (proposed):** `docs/ANSWER-LAYER-PLAN.md`: A1 Chapter and Part in the packet and the citation; B1 the
+  precedent context wired into `/v1/answers` behind the situation gate; A2–A3 the judgment card and "the court relied
+  on", from records; A4 citations in the sentence (renderer prose forms now, reference tokens with the next
+  fine-tune); then the app's answer, follow-ups, progress, the research trail, precedent questions, and docs/05 G4's
+  explainers and stored answers. Each slice is measured on golden dev before the next.
+- **Why:** the owner's ruling; the owner asked for answers that name the law, the section, its Chapter and the case
+  (court, judges, what was held, what it relied on), as general assistants cite their sources.
+- **Where:** this entry; docs/ANSWER-LAYER-PLAN.md; notes in docs/05 §13 and ANSWER-COMPOSITION stage 6.
+
 ### D-352 · 2026-12-13 · The open items of D-350/D-351 closed: 56 statutory repeals recorded (ITO 1979 among them, 44 laws no longer served as current); T1/4 closes the definitions-formula negation, the footnote number and the reader's own measure
 Area: L1 corpus (repeal recorder; docs/02 §6, INV-5; follows D-066, D-103, D-188) and L4 generation (T1; docs/05 §7; follows D-349, D-351) · Status: built
 - **Why:** the owner asked to close everything left open except production hosting. Open after D-351:
