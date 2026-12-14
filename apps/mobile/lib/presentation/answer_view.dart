@@ -167,6 +167,16 @@ class AnswerBody extends StatelessWidget {
       }
     }
 
+    // D-365: the checks' escalation above the answer (deadline before doctrine, docs/13): what is at stake in the
+    // reader's words, from the verified claims' tags and the question; never the writer's
+    final esc = a['escalate'];
+    if (esc is Map) {
+      widgets.add(Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Notice(escalationLine(esc), icon: Icons.schedule_outlined),
+      ));
+    }
+
     for (final b in (a['blocks'] as List)) {
       final kind = '${(b as Map)['kind']}';
       final h = _blockHeading[kind];
@@ -401,6 +411,15 @@ class AnswerBody extends StatelessWidget {
           .toString());
     }
   }
+}
+
+/// D-365: the escalation line from the server's {about, question, note}: what is at stake, then the note.
+String escalationLine(Map esc) {
+  final about = [for (final x in (esc['about'] as List? ?? const [])) '$x'];
+  final lead = about.isEmpty
+      ? 'This question concerns liberty, safety, a home, a family or a time limit.'
+      : 'This answer concerns ${about.length == 1 ? about.first : '${about.sublist(0, about.length - 1).join(', ')} and ${about.last}'}.';
+  return '$lead ${esc['note'] ?? ''}'.trim();
 }
 
 /// A judgment's standing for the reader's courts, from the recorded constitutional rules (A24); the writer never

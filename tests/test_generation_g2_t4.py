@@ -177,6 +177,7 @@ def test_a_generated_run_is_recorded_and_replays_through_every_tier():
         assert isinstance(out, t4.VerifiedAnswer), out
         run = read_run(rid)
         assert run["pipeline"]["t2"] == FakeNLI.info.key and run["pipeline"]["answer"] == "verified"
+        assert set(run["pipeline"]["timing_ms"]) == {"writer", "checks"}          # D-366: kept with the run
         assert {v[1] for v in run["verdicts"]} >= {"render", "T1", "T2", "T4"}
         again = replay(rid, reader=_reader(), nli=FakeNLI(), t2_calibration=CAL)
         assert again.exact, again.mismatches

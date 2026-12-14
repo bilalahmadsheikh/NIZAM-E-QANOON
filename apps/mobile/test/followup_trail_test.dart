@@ -78,4 +78,17 @@ void main() {
     expect(lines.any((l) => l.startsWith('Not passed (INSUFFICIENT_EVIDENCE, at threshold)') && l.endsWith('Nothing was written from them.')),
         isTrue);
   });
+
+  test('D-366: the time each step took is shown, from the server\'s clock', () {
+    final lines = trailLines({
+      'scope': {'as_of': '2026-12-15'},
+      'trail': {
+        'route': 'law',
+        'law': {'decision': 'pass', 'mode': 'gpu-nf4', 'p': 0.9, 'threshold': 0.66},
+        'timing_ms': {'retrieve': 14210, 'precedent': 31050, 'write_and_check': 48120, 'total': 93380},
+      }
+    }).map((l) => l.text).toList();
+    expect(lines, contains('searching the law 14.2 s; the judgments 31.1 s; writing and checking 48.1 s'));
+    expect(lines, contains('In all 93.4 s.'));
+  });
 }

@@ -157,4 +157,18 @@ void main() {
     expect(find.text('Supreme Court, C.A. 415 of 2018'), findsOneWidget);
     expect(find.textContaining('Searched: Supreme Court, 2010-2026'), findsOneWidget);
   });
+
+  testWidgets('D-365: what is at stake is said above the answer, in plain words from the checks', (t) async {
+    await _pump(t, {
+      ..._answer(),
+      'escalate': {'about': ['a time limit', 'eviction'], 'question': false, 'note': 'An advocate can say what applies.'}
+    });
+    final notice = find.text('This answer concerns a time limit and eviction. An advocate can say what applies.');
+    expect(notice, findsOneWidget);
+    expect(t.getTopLeft(notice).dy, lessThan(t.getTopLeft(find.textContaining('A Court of Session may acquit')).dy));
+    await _pump(t, _answer());
+    expect(find.textContaining('This answer concerns'), findsNothing);
+    expect(escalationLine({'about': [], 'question': true, 'note': 'N.'}),
+        'This question concerns liberty, safety, a home, a family or a time limit. N.');
+  });
 }

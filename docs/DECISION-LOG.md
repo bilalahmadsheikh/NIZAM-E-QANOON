@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-366 · 2026-12-15 · Every answer's time is measured and kept: in the INV-3 record and in "How this was found"
+Area: L4 record, L6 API, L7 app (INV-3; docs/07 SLOs; docs/10 latency) · Status: built
+- **Why:** no live answer carried its time. The 8 live records (8 Dec) hold none, so the answer time could only be
+  estimated from parts measured on Kaggle; the docs' latency targets could not be checked at all.
+- **Decision:** each figure is a clock read on that request, never an estimate:
+  - the record's `retrieval` holds `stage_ms` (the retrieve() trace's stages: encode, lexical and dense windows, the
+    reranker's passages and scoring, assembly, gate) and `timing_ms` {retrieve, precedent};
+  - the record's `pipeline.timing_ms` holds {writer, checks} (the writer's call; render, T1, T2, T4);
+  - the completion's `usage.timings` keeps the model server's own reading and writing times when it reports them
+    (llama.cpp: prompt_n, prompt_ms, predicted_n, predicted_ms, cache_n): prefill, decode and the prompt-cache reuse;
+  - the reply's trail holds `timing_ms` {retrieve, precedent, write_and_check, total} (an abstention: retrieve,
+    precedent, total), shown in the app's "How this was found" as "Time taken".
+- An exact replay is unaffected (timings are facts of the run, not compared). `gpu_e2e.py` now reads the same
+  `stage_ms` extractor.
+- **Where:** nizam/generation/record.py (`stage_ms`, `retrieval_of`), generate.py, providers/openai_compat.py
+  (`_usage`), nizam/api/answers.py; apps/mobile lib/presentation/trail_sheet.dart; tests/test_answers_timing.py (5),
+  test_generation_g2_t4.py; test/followup_trail_test.dart.
+
+### D-365 · 2026-12-15 · The checks' escalation is shown above the answer, in plain words
+Area: L6 API, L7 app (docs/05 §8 escalation; docs/13 "deadline before doctrine") · Status: built
+- **Why:** T4 has always set `escalation` when a verified claim is tagged liberty, deadline, custody, eviction,
+  family status or an irreversible transfer, or the question names arrest, bail, eviction, custody, a deadline or
+  violence (D-197). The app never showed it.
+- **Decision:** the answer carries `escalate` {about: the tags in the reader's words, question: whether the question's
+  own words set it, note}. The app shows it as a notice above the answer: "This answer concerns a time limit and
+  eviction. Where liberty, safety, a home, a family or a time limit is at stake, time can matter: an advocate can say
+  what applies to your own matter." Nothing of it is the writer's; every tag has its words (a test ties them to
+  `t4.ESCALATING_TAGS`).
+- **Where:** nizam/api/answers.py (`escalation_out`, `ESCALATION_WORDS`); apps/mobile answer_view.dart
+  (`escalationLine`); tests/test_answers_escalation.py (5); test/answer_view_test.dart.
+
 ### D-364 · 2026-12-15 · Owner: no fallback while a GPU model is down, the reply says the models are down; the live writer's context raised to 65,536
 Area: L6 API, L5 precedent, L7 app, serving (supersedes the degraded-answer parts of docs/04 §9.2 and D-338's "a GPU
 failure degrades to lexical_only / unreranked, marked") · Status: built

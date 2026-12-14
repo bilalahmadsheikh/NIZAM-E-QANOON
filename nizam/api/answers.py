@@ -425,6 +425,29 @@ def precedent_out(summary: dict | None) -> dict | None:
     return out
 
 
+# D-365: T4's escalation (docs/05 §8; t4.ESCALATING_TAGS) in the reader's words, shown above the answer. The tags are
+# the verified claims' own risk tags and the question's words (t4._ESCALATING_QUESTION); nothing here is the writer's.
+ESCALATION_WORDS = {"liberty": "arrest or detention", "deadline": "a time limit", "custody": "custody",
+                    "eviction": "eviction", "family_status": "marriage, divorce or family status",
+                    "irreversible_transfer": "a transfer that cannot be undone"}
+_TOUCHES = "the answer touches "
+ESCALATION_NOTE = ("Where liberty, safety, a home, a family or a time limit is at stake, time can matter: an advocate "
+                   "can say what applies to your own matter.")
+
+
+def escalation_out(reasons) -> dict | None:
+    """{about: [plain words], question: bool, note} from T4's escalation reasons, or None when there is none"""
+    if not reasons:
+        return None
+    about, question = [], False
+    for r in reasons:
+        if r.startswith(_TOUCHES):
+            about += [ESCALATION_WORDS.get(t.strip(), t.strip().replace("_", " ")) for t in r[len(_TOUCHES):].split(",")]
+        else:
+            question = True
+    return dict(about=list(dict.fromkeys(about)), question=question, note=ESCALATION_NOTE)
+
+
 def answer_out(out, scope: dict, mode: dict) -> dict:
     from nizam.generation.contracts import GenerationFailure
     from nizam.generation.t4 import AnswerIncomplete, VerifiedAnswer
@@ -440,6 +463,7 @@ def answer_out(out, scope: dict, mode: dict) -> dict:
                     conflicts=[dict(prevails=c.prevails, over=c.over, kind=c.kind, said_by=c.said_by, text=c.text,
                                     by_writer=c.by_writer, words=c.words) for c in out.conflicts],
                     escalation=list(out.escalation),
+                    escalate=escalation_out(out.escalation),
                     disclaimer=out.disclaimer)
     if isinstance(out, AnswerIncomplete):
         return dict(outcome="incomplete", scope=scope, mode=mode, code=out.code, reasons=list(out.reasons),
@@ -499,10 +523,19 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         raise HTTPException(503, detail=dict(code="WRITER_UNAVAILABLE",
                                              message="The answer writer is not connected. Search still works."))
     yield "scope", scope
+    import time
+    clock = [time.perf_counter()]
+
+    def lap() -> int:                                    # D-366: ms since the last lap
+        now = time.perf_counter()
+        ms, clock[0] = round((now - clock[0]) * 1000), now
+        return ms
+    timing = {}
     # D-337 (owner): with no area chosen, answer from the law of every area found, each rule under its own law
     # and jurisdiction, instead of refusing for want of a province; the calibrated threshold is unchanged (INV-2)
     all_areas = not body.territory
     ctx = (retrieve_fn or retrieve)(question, f, **({"territory_check": False} if all_areas else {}))
+    timing["retrieve"] = lap()
     scope["all_areas"] = all_areas
     down = law_path_down(ctx)
     if down:
@@ -523,6 +556,7 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         extra, prec_cov, prec = (precedent_fn or precedent_for)(question, ctx, day, body.territory)
     else:
         extra, prec_cov, prec = (), (), dict(outcome="off")
+    timing["precedent"] = lap()
     if prec.get("outcome") == "unavailable":
         mode["precedent"] = "unavailable"                  # not cached: the outage must not outlive itself
     shown = precedent_out(prec)
@@ -538,6 +572,7 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         if route == "precedent":
             out.update(route="precedent", precedent=shown)  # what the judgment search found, apart, as leads
         out["trail"] = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None)
+        out["trail"]["timing_ms"] = dict(timing, total=sum(timing.values()))
         if key is not None and cacheable(out) and not mode.get("precedent"):
             ANSWERS.put(key, out)
         yield "answer", out
@@ -547,11 +582,13 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     if law_passed:
         packet = from_grounding(ctx, extra_items=extra, precedent_coverage=prec_cov)
         retrieval = dict(retrieval_of(ctx), precedent=prec)  # INV-3: the judgment search's decisions with the law's
+        retrieval["timing_ms"] = dict(timing)               # D-366: retrieval and the judgment search, this request
     else:
         # D-359: the law gate abstained and the precedent gate passed: an answer from the judgments alone
         packet = from_precedent(question, day, body.territory or None, tuple(f.jurisdictions or ()), extra,
                                 prec_cov)
-        retrieval = dict(law=dict(outcome="abstained", code=ctx.code, gate=ctx.gate), precedent=prec)
+        retrieval = dict(law=dict(outcome="abstained", code=ctx.code, gate=ctx.gate), precedent=prec,
+                         timing_ms=dict(timing))
     req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer", packet=packet,
                             language=body.language, reading_level=body.reading_level)
     trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id)
@@ -560,7 +597,9 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     result = (generate_fn or generate)(req, provider, retrieval=retrieval)
     if isinstance(result, GenerationFailure) and result.code == "PROVIDER_UNAVAILABLE":
         raise ModelsDown("writer", result.detail)       # D-364: the writer being down is not a failed check
+    timing["write_and_check"] = lap()
     out = answer_out(result, scope, mode)
+    trail["timing_ms"] = dict(timing, total=sum(timing.values()))
     out["trail"] = trail
     if out["outcome"] == "answer":
         out["route"] = route

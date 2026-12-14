@@ -95,6 +95,18 @@ List<TrailLine> trailLines(Map<String, dynamic> reply) {
       out.add(TrailLine('Searched: $c'));
     }
   }
+  // D-366: each step's time, measured on this request
+  final tm = t['timing_ms'] is Map ? t['timing_ms'] as Map : null;
+  if (tm != null) {
+    String sec(Object? ms) => ms is num ? '${(ms / 1000).toStringAsFixed(1)} s' : '—';
+    out.add(const TrailLine('Time taken', heading: true));
+    out.add(TrailLine([
+      'searching the law ${sec(tm['retrieve'])}',
+      'the judgments ${sec(tm['precedent'])}',
+      if (tm.containsKey('write_and_check')) 'writing and checking ${sec(tm['write_and_check'])}',
+    ].join('; ')));
+    out.add(TrailLine('In all ${sec(tm['total'])}.'));
+  }
   if (t['request_id'] != null) out.add(TrailLine('Record: ${t['request_id']}'));
   return out;
 }

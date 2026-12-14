@@ -159,7 +159,7 @@ class OpenAICompatProvider:
             return ProviderFailure("PROVIDER_UNAVAILABLE", "the model attempted a tool call; it has no tools")
         return ProviderCompletion(text=msg.get("content") or "", finish=finish,
                                   model=self.snapshot if self.adapter is not None else (served or self.model),
-                                  usage=dict(d.get("usage") or {}))
+                                  usage=_usage(d))
 
     def capabilities(self) -> dict:
         return dict(schema="json_schema_2020_12 (inlined)", snapshot=self.snapshot, retention="self-hosted",
@@ -167,3 +167,14 @@ class OpenAICompatProvider:
 
     def close(self):
         self._client.close()
+
+
+def _usage(d: dict) -> dict:
+    """the reply's token counts, and (D-366) the server's own timings when it reports them (llama.cpp: prompt_n,
+    prompt_ms, predicted_n, predicted_ms, cache_n), so the INV-3 record says how long reading and writing took"""
+    u = dict(d.get("usage") or {})
+    tm = d.get("timings")
+    if isinstance(tm, dict):
+        u["timings"] = {k: tm[k] for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms", "cache_n")
+                        if isinstance(tm.get(k), (int, float))}
+    return u

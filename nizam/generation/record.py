@@ -47,7 +47,30 @@ def retrieval_of(context) -> dict:
                 degraded=context.degraded, lexical=getattr(context.query, "lexical", None),
                 bundle=[dict(unit_id=i.unit_id, version_id=i.version_id, instrument_id=i.instrument_id, rank=i.rank,
                              rerank_score=i.rerank_score, fused_score=i.fused_score, via_citation=i.via_citation)
-                        for i in context.items])
+                        for i in context.items],
+                stage_ms=stage_ms(getattr(context, "trace", None) or {}))      # D-366: where the time went
+
+
+def stage_ms(trace: dict) -> dict:
+    """D-366: each stage's time from a retrieve() trace, in milliseconds (INV-3's record): the encode, the lexical and
+    dense windows, the reranker's passages and scoring, assembly and the gate. Missing stages are absent, never 0."""
+    out = {}
+    for k in ("ms", "encode_ms"):
+        if k in trace:
+            out[k] = trace[k]
+    for k, v in (trace.get("stage_ms") or {}).items():
+        out[f"lexical.{k}"] = v
+    for k, v in (trace.get("dense_stage_ms") or {}).items():
+        if isinstance(v, (int, float)):
+            out[f"dense.{k}"] = v
+    rr = trace.get("rerank") or {}
+    for k in ("passages_ms", "score_ms"):
+        if k in rr:
+            out[f"rerank.{k}"] = rr[k]
+    for k in ("assembly_ms", "gate_ms"):
+        if k in trace:
+            out[k] = trace[k]
+    return out
 
 
 def build(req: GenerationRequest, outcome: Draft | GenerationFailure, rendered: RenderedDraft | None,

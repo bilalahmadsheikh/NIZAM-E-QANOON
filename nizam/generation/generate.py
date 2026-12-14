@@ -36,9 +36,12 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
                       t2_check: bool | None = None) -> tuple:
     """generate(), returning (outcome, the INV-3 run id or None when not recorded): a stored artefact names its run
     (judgment_summary.run_id, D-293)"""
+    import time
     use_t2 = t2_enabled() if t2_check is None else t2_check
     summary = req.task == "judgment_summary"
+    t0 = time.perf_counter()
     draft = propose(req, provider, **({"max_tokens": SUMMARY_MAX_TOKENS} if summary else {}))
+    t1_ = time.perf_counter()
     rendered = None
     out = draft
     if isinstance(draft, Draft):
@@ -50,6 +53,8 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
             rendered = t2.apply(rendered, req.packet, nli, t2_calibration)
         rendered = t4.register(rendered)
         out = t4.gate(rendered, req.packet)
+    # D-366: the writer's call and the checks (render, T1, T2, T4), in milliseconds, kept with the run
+    timing_ms = dict(writer=round((t1_ - t0) * 1000), checks=round((time.perf_counter() - t1_) * 1000))
     run_id = None
     if record and not req.anonymous:
         from nizam.generation.record import PIPELINE, build
@@ -57,7 +62,8 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
         pipeline = dict(PIPELINE, t2=getattr(getattr(nli, "info", None), "key", None) if use_t2 else None,
                         t2_mode="on" if use_t2 else "off (D-201)",
                         t4="nizam.t4/2",          # /2 D-350: statutory precedence disclosed from the link record
-                        answer="verified" if isinstance(out, t4.VerifiedAnswer) else getattr(out, "code", None))
+                        answer="verified" if isinstance(out, t4.VerifiedAnswer) else getattr(out, "code", None),
+                        timing_ms=timing_ms)
         if summary:                                     # the summary's own schema and policy ran (D-289), not the answer's
             from nizam.generation.prompt import SUMMARY_POLICY_VERSION
             pipeline.update(schema=req.schema_version, policy=SUMMARY_POLICY_VERSION)

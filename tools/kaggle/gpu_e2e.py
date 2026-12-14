@@ -141,25 +141,8 @@ def cmd_pairs(a) -> int:
 
 
 def _stage_ms(trace: dict) -> dict:
-    """the local stages' times from a retrieve() trace (INV-3's record): what this host did; the encoder's and the
-    reranker's model time is the T4's, reported from Kaggle's own timings"""
-    out = {}
-    for k in ("ms", "encode_ms"):
-        if k in trace:
-            out[k] = trace[k]
-    for k, v in (trace.get("stage_ms") or {}).items():
-        out[f"lexical.{k}"] = v
-    for k, v in (trace.get("dense_stage_ms") or {}).items():
-        if isinstance(v, (int, float)):
-            out[f"dense.{k}"] = v
-    rr = trace.get("rerank") or {}
-    for k in ("passages_ms", "score_ms"):
-        if k in rr:
-            out[f"rerank.{k}"] = rr[k]
-    for k in ("assembly_ms", "gate_ms"):
-        if k in trace:
-            out[k] = trace[k]
-    return out
+    from nizam.generation.record import stage_ms   # D-366: one extractor, the API's record and this tool
+    return stage_ms(trace)
 
 
 def cmd_packets(a) -> int:
