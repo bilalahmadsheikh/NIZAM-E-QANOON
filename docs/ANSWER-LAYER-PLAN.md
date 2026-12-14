@@ -156,7 +156,7 @@ watch; copies on several accounts allowed, keep whichever starts first).
 
 | Slice | State | Entry |
 |---|---|---|
-| A1 Chapter and Part | Built: packet, prompt ("In:" under the head line), citation, API, app source row. Only divisions whose record has a heading are shown (36% of Part and Chapter records have none; CrPC has no Chapter XXII-A node, an L1 repair left open). Golden dev: paired run with and without the lines on the same 268 packets | D-354 |
+| A1 Chapter and Part | Built: packet, prompt ("In:" under the head line), citation, API, app source row. Only divisions whose record has a heading are shown (36% of Part and Chapter records have none; CrPC has no Chapter XXII-A node, an L1 repair left open). Golden dev, paired on the same 268 packets: 249 verified with the lines, 244 without (13 against 8 discordant, p 0.38); kept | D-354, D-363 |
 | B1 judgments in live answers | Built: `precedent_for` (context, situation gate on the base writer, packet items), INV-3 record, precedent note and coverage; `NIZAM_ANSWER_PRECEDENT=off`. Golden dev with B2 measured on Kaggle | D-355 |
 | A2 + A3 judgment card, relied on | Built: `JudgmentRead.cards`, records only; coverage per field measured (outcome 76%, parties 38%, reporter 19%, bench 11%) | D-356 |
 | A4a, A5, A6, C4 | Built in the app: law named in the sentence, judgments under their case, quoted words highlighted in the reader, every source's recorded standing | D-357 |

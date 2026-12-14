@@ -1172,6 +1172,21 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-363 · 2026-12-14 · A1 measured: the Chapter and Part lines cost nothing on golden dev (249 against 244 verified of 268, p 0.38); they stay
+Area: L4 generation (ANSWER-LAYER-PLAN A1; D-354; docs/10 decision rule) · Status: measured, kept
+- **Run:** the shipped writer (Qwen4-35B-A3B Q4_K_M, the assembly-6 adapter at scale 1.0, policy/10, T1/4) on the
+  268 golden dev packets rebuilt from the 8B GPU encoder and the 8B NF4 reranker (no laptop model), each packet
+  twice on the same server: with the "In:" lines (187 of 268 prompts carry 1,202 of them) and with them stripped
+  (`tools/kaggle/answer_layer_run.py`, two Kaggle 2×T4 sessions, 17:24–17:25 UTC finish).
+- **Measured** (`model_compare_grade.py`, `/mnt/e/nizam-data/finetune/a1run/grade/compare.json`):
+  - with the lines 249 verified (192 clean, 1,683 of 1,765 claims rendered); without 244 (192 clean, 1,689 of
+    1,762). Refusals: incomplete after verification 10 against 14, T0 support invalid 9 against 10.
+  - paired by question: 13 verify only with the lines, 8 only without; McNemar exact p 0.38, so no difference
+    the set can show. Median writer time 66.5 s against 65.1 s; median output tokens 821 against 822.5.
+- **Decision:** the lines stay. They cost no verified answer and no measurable time, and the reader sees the
+  Chapter and Part from the record (INV-1) either way. 249 is level with D-352's 248 on the same policy.
+- **Where:** tools/kaggle/answer_layer_run.py; docs/ANSWER-LAYER-PLAN.md §6.
+
 ### D-362 · 2026-12-14 · C3: "How this was found", the reply's trail from the records the INV-3 record holds
 Area: L6 API and L7 (ANSWER-LAYER-PLAN C3; docs/13 uncertainty; INV-3) · Status: built
 - **Decision:** every reply (answer, abstention, failure) carries `trail`: the route and why; whether it was a
