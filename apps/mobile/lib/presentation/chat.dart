@@ -126,7 +126,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           case 'answer':
             ex.answer = e.data;
           case 'error':
-            ex.error = '${e.data['message'] ?? 'The answer could not be completed.'}';
+            ex.error = unavailableMessage(e.data);       // D-364: the models being down says which
         }
         if (mounted) setState(() {});
         _toEnd();

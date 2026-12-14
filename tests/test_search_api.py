@@ -42,8 +42,17 @@ def client():
         yield c
 
 
+def _searched(client, body):
+    """a search that needs the models: on a host without the GPU session, D-364 answers 503 MODELS_UNAVAILABLE
+    (never a lexical-only list), so the test cannot run here"""
+    r = client.post('/v1/search', json=body)
+    if r.status_code == 503 and r.json()["detail"]["code"] == "MODELS_UNAVAILABLE":
+        pytest.skip("the GPU models are not reachable from this host (D-364: no degraded search)")
+    return r
+
+
 def test_search_returns_record_rendered_operative_units(client):
-    r = client.post('/v1/search', json={"q": "punishment for theft", "as_of": "2026-11-27", "limit": 5})
+    r = _searched(client, {"q": "punishment for theft", "as_of": "2026-11-27", "limit": 5})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["kind"] == "law_discovery" and body["refer_to"] is None and "Not legal advice" in body["note"]
@@ -67,8 +76,8 @@ def test_copies_of_one_unit_are_marked_not_hidden():
 
 
 def test_a_territory_search_holds_no_other_province_law(client):
-    r = client.post('/v1/search', json={"q": "eviction of a tenant for non payment of rent", "territory": "punjab",
-                                         "limit": 10}).json()
+    r = _searched(client, {"q": "eviction of a tenant for non payment of rent", "territory": "punjab",
+                           "limit": 10}).json()
     assert r["results"], r
     assert {x["jurisdiction"] for x in r["results"]} <= {"punjab", "fed"}
 
@@ -86,7 +95,7 @@ def test_another_countrys_law_is_not_listed_as_pakistani_sections(client):
 
 
 def test_a_live_figure_question_still_lists_the_law_with_its_finding(client):
-    r = client.post('/v1/search', json={"q": "What is the current petrol price today?"}).json()
+    r = _searched(client, {"q": "What is the current petrol price today?"}).json()
     if r["scope_findings"]:
         assert r["mode"]["searched"] and r["scope_findings"][0]["reason"]
 
@@ -113,3 +122,16 @@ def test_a_citation_is_not_served_before_its_law_existed(client):
 
 def test_no_citation_in_the_text_is_a_422(client):
     assert client.post('/v1/citations/resolve', json={"citation": "hello there"}).status_code == 422
+
+
+def test_a_degraded_search_is_refused_as_models_down(client):
+    """D-364 (owner, 15 Dec 2026): while a GPU model is down the search says so; no lexical-only or unreranked list"""
+    from nizam.api.library import create_app
+
+    class R:
+        degraded, candidates, trace, filters = "lexical_only+unreranked", [], {}, None
+    with TestClient(create_app(search=lambda spec, f, k: R())) as c:
+        r = c.post('/v1/search', json={"q": "punishment for theft", "as_of": "2026-11-27"})
+    assert r.status_code == 503
+    d = r.json()["detail"]
+    assert d["code"] == "MODELS_UNAVAILABLE" and d["which"] == "search" and "down" in d["message"]

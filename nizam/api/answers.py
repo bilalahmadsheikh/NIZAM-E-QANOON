@@ -203,6 +203,53 @@ def judge():
                                  extra_body={"chat_template_kwargs": {"enable_thinking": False}}), model)
 
 
+# D-364 (owner, 15 Dec 2026): while a GPU model is down nothing stands in for it -- not the laptop's models, not a
+# lexical-only or unreranked search, not an answer without the judgments the judge could not read. The reply says the
+# models are down, and which, and nothing else.
+MODELS_DOWN_MESSAGE = ("The models are down, so no answer can be given now. Nothing else is used in their place. "
+                       "Try again when they are back.")
+_MODEL_NAMES = {"search": "the search models (the 8B encoder and reranker)", "judge": "the judgment reader",
+                "writer": "the answer writer"}
+
+
+class ModelsDown(Exception):
+    """a GPU model of the answer path did not serve: `which` is search | judge | writer"""
+
+    def __init__(self, which: str, reason: str):
+        super().__init__(f"{which}: {reason}")
+        self.which, self.reason = which, reason
+
+    def detail(self) -> dict:
+        return dict(code="MODELS_UNAVAILABLE", which=self.which, model=_MODEL_NAMES.get(self.which, self.which),
+                    message=MODELS_DOWN_MESSAGE)
+
+
+def law_path_down(ctx) -> str | None:
+    """why the statute retrieval did not run wholly on the 8B GPU models, or None: a degraded context (lexical_only,
+    dense_cpu, unreranked) or an abstention made in a degraded mode"""
+    from nizam.retrieval.gate import Abstention
+    if isinstance(ctx, Abstention):
+        tr = getattr(ctx, "trace", None) or {}
+        if ctx.code == "RETRIEVAL_DEGRADED" or tr.get("degraded") or tr.get("degraded_stages"):
+            return str((tr.get("degraded") or {}).get("mode") or tr.get("degraded_stages") or ctx.code)
+        return None
+    return getattr(ctx, "degraded", None) or None
+
+
+def precedent_path_down(trace: dict | None) -> str | None:
+    """why the judgment search did not run on the 8B GPU models, or None. A forum veto searched nothing (no model)."""
+    s = (trace or {}).get("search")
+    if not s:
+        return None
+    if s.get("dense_space") != "gpu":
+        return "judgment search without the 8B encoder" + (f" ({s['dense_unavailable']})" if s.get(
+            "dense_unavailable") else "")
+    pc = s.get("paragraph_chooser")
+    if pc is not None and not pc.get("used"):
+        return f"the 8B reranker did not choose the paragraphs ({pc.get('reason', '')[:120]})"
+    return None
+
+
 # what a reader is told about the judgments searched for a law answer (ANSWER-COMPOSITION stage 3): a precedent
 # abstention is never an answer abstention; the law answer goes on and says what was searched
 PRECEDENT_NOTE = {
@@ -224,15 +271,21 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
         from nizam.domain.precedent import context_for, seed_from
         from nizam.domain.precedent.context import PrecedentContext
         from nizam.domain.precedent.packet import coverage_of, packet_items
-        from nizam.domain.precedent.situation import ProviderJudge, situation_gate
+        from nizam.domain.precedent.situation import JudgeUnavailable, ProviderJudge, situation_gate
         from nizam.storage.authority import Subordinate
         j = (judge_fn or judge)()
         if j is None:
-            return (), (), dict(outcome="unavailable", why="no judge")
+            raise ModelsDown("judge", "no judge model is configured")
         provider, model = j
         forum = Subordinate(territory) if territory else None
         ungated = (context_fn or context_for)(question, as_of=day, forum=forum, gate=False, **seed_from(law))
-        prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model)
+        down = precedent_path_down(getattr(ungated, "trace", None))
+        if down:
+            raise ModelsDown("search", down)
+        try:
+            prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model)
+        except JudgeUnavailable as exc:
+            raise ModelsDown("judge", str(exc)) from exc
         tr = (getattr(prec, "trace", None) or {}).get("situation") or {}
         summary = dict(candidates=tr.get("candidates"), labels=tr.get("labels"), kept=tr.get("kept"),
                        calibration=tr.get("calibration"))
@@ -242,6 +295,8 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
         items = packet_items(prec)
         cov = coverage_of(prec)
         return items, cov, dict(summary, outcome="joined", judgments=len(prec.items), coverage=list(cov))
+    except ModelsDown:
+        raise                                           # D-364: said, never answered around
     except Exception as exc:                            # noqa: BLE001 -- the law answer never depends on L5
         return (), (), dict(outcome="unavailable", why=type(exc).__name__)
 
@@ -260,6 +315,9 @@ def gated_precedent(question: str, law, day, territory: str, context_fn=None):
         from nizam.storage.authority import Subordinate
         forum = Subordinate(territory) if territory else None
         prec = (context_fn or context_for)(question, as_of=day, forum=forum, gate=True, **seed_from(law))
+        down = precedent_path_down(getattr(prec, "trace", None))
+        if down:
+            raise ModelsDown("search", down)
         g = (getattr(prec, "trace", None) or {}).get("gate")
         cov = coverage_of(prec) if getattr(prec, "coverage", None) else ()
         if isinstance(prec, PrecedentContext):
@@ -269,6 +327,8 @@ def gated_precedent(question: str, law, day, territory: str, context_fn=None):
                             nearest=[dict(judgment_id=str(i.judgment_id), paragraph_id=str(i.paragraph_id),
                                           citation=i.citation, court=i.court, decided_on=i.decided_on)
                                      for i in prec.nearest])
+    except ModelsDown:
+        raise
     except Exception as exc:                            # noqa: BLE001 -- the law answer never depends on L5
         return (), (), dict(outcome="unavailable", why=type(exc).__name__)
 
@@ -444,6 +504,9 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     all_areas = not body.territory
     ctx = (retrieve_fn or retrieve)(question, f, **({"territory_check": False} if all_areas else {}))
     scope["all_areas"] = all_areas
+    down = law_path_down(ctx)
+    if down:
+        raise ModelsDown("search", down)                  # D-364: no lexical-only or unreranked answer, ever
     mode = dict(degraded=getattr(ctx, "degraded", None))
     law_passed = not isinstance(ctx, Abstention)
     # D-359 (B3): the route, from the question's words and the law gate's own finding (never a model)
@@ -492,8 +555,12 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer", packet=packet,
                             language=body.language, reading_level=body.reading_level)
     trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id)
+    from nizam.generation.contracts import GenerationFailure
     from nizam.generation.generate import generate
-    out = answer_out((generate_fn or generate)(req, provider, retrieval=retrieval), scope, mode)
+    result = (generate_fn or generate)(req, provider, retrieval=retrieval)
+    if isinstance(result, GenerationFailure) and result.code == "PROVIDER_UNAVAILABLE":
+        raise ModelsDown("writer", result.detail)       # D-364: the writer being down is not a failed check
+    out = answer_out(result, scope, mode)
     out["trail"] = trail
     if out["outcome"] == "answer":
         out["route"] = route
@@ -557,9 +624,12 @@ def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, 
     @app.post('/v1/answers')
     def answer(body: AnswerIn):
         last = None
-        for event, payload in answer_events(body, resolved, **seams):
-            if event == "answer":
-                last = payload
+        try:
+            for event, payload in answer_events(body, resolved, **seams):
+                if event == "answer":
+                    last = payload
+        except ModelsDown as exc:                         # D-364: 503, and which model, nothing else
+            raise HTTPException(503, detail=exc.detail()) from exc
         return last
 
     @app.post('/v1/answers/stream')
@@ -575,6 +645,8 @@ def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, 
             try:
                 for event, payload in events:
                     yield sse(event, payload)
+            except ModelsDown as exc:                     # D-364: the models are down: said, nothing in their place
+                yield sse("error", exc.detail())
             except Exception as exc:                      # noqa: BLE001 -- the stream has begun; say so, show nothing
                 yield sse("error", dict(code="ANSWER_FAILED", kind=type(exc).__name__,
                                         message="The answer could not be completed. Nothing it wrote is shown."))

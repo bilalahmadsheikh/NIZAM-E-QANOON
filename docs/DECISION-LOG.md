@@ -1172,6 +1172,41 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-364 · 2026-12-15 · Owner: no fallback while a GPU model is down, the reply says the models are down; the live writer's context raised to 65,536
+Area: L6 API, L5 precedent, L7 app, serving (supersedes the degraded-answer parts of docs/04 §9.2 and D-338's "a GPU
+failure degrades to lexical_only / unreranked, marked") · Status: built
+- **Owner (15 Dec 2026):** while the GPU models are down nothing is used in their place: not the laptop's models
+  (D-338) and not a lexical-only or unreranked search. The reply says the models are down. The CPU models are never
+  used until the owner says so.
+- **Decision:**
+  - `/v1/answers` answers 503 `MODELS_UNAVAILABLE` {which: search | judge | writer, model, message}; the stream sends
+    it as an `error` event after `scope`. Nothing is written and nothing cached.
+  - **search** is down when the statute retrieval is degraded (`lexical_only`, `dense_cpu`, `unreranked`, or an
+    abstention made in such a mode, `RETRIEVAL_DEGRADED`), or the judgment search ran outside the 8B space or without
+    the 8B paragraph chooser (`precedent_path_down`). A forum veto searches nothing and is not down.
+  - **judge:** the situation judge's server not answering (`PROVIDER_UNAVAILABLE`) raises `JudgeUnavailable`. Until
+    now it read as "no label" and the judgment was dropped silently, so the answer went on without it.
+  - **writer:** a writer that never answered is down, no longer "did not pass the checks". A real check failure is
+    still a failed reply.
+  - `/v1/search` answers the same 503 instead of a lexical-only or unreranked list. A database fault in L5 is still
+    "the judgment search did not complete" (not a model).
+  - The app names the model that is down ("Down: the answer writer."), as a notice, never error styling. The
+    search screen's reduced-mode note is removed: the server no longer sends a degraded list.
+- **Context:** the live writer (`launch_live_qwen4.py`) serves 65,536 tokens, the context every golden-dev answer
+  run was measured at. At 32,768, 3 of the 82 golden-dev law + judgment prompts (S1-C01, S1-P09, S2-P01) could not
+  fit. One slot fits the T4 pair (the A1 run held two: 12.3 and 11.8 GB of 15 GB). Nothing is trimmed (owner rule).
+  The writer's accuracy above its longest training example (29,273 tokens) is read from the B1 run on those three.
+  Applies from the next live session start.
+- **E1 instrument:** `gen_smoke_kernel.py` takes a model entry's own `lora_scale` (the prompt cache stays on, as the
+  live server has it) and `parallel`. llama.cpp at the pinned commit clears a slot and skips a host-RAM cache entry
+  computed under another LoRA set (`are_lora_equal` compares scales; `lora_should_clear_cache`;
+  `server_prompt_cache::find_better`), so the live server's judge (scale 0) and writer (scale 1) never share keys.
+- **Where:** nizam/api/answers.py (`ModelsDown`, `law_path_down`, `precedent_path_down`, the routes),
+  nizam/api/search.py, nizam/domain/precedent/situation.py (`JudgeUnavailable`); apps/mobile
+  library_repository.dart (`unavailableMessage`), chat.dart, search.dart; ml/.../launch_live_qwen4.py;
+  tests/test_answers_models_down.py (11), test_answers_api.py, test_search_api.py, test_live_context.py (2);
+  test/answer_stream_test.dart. Memory: the owner's rule.
+
 ### D-363 · 2026-12-14 · A1 measured: the Chapter and Part lines cost nothing on golden dev (249 against 244 verified of 268, p 0.38); they stay
 Area: L4 generation (ANSWER-LAYER-PLAN A1; D-354; docs/10 decision rule) · Status: measured, kept
 - **Run:** the shipped writer (Qwen4-35B-A3B Q4_K_M, the assembly-6 adapter at scale 1.0, policy/10, T1/4) on the

@@ -6,6 +6,12 @@ import 'sse.dart';
 
 export 'sse.dart' show SseEvent;
 
+/// A 503's detail in words (D-364): when the models are down the server says which, and nothing stands in for them.
+String unavailableMessage(Map detail) {
+  final message = '${detail['message'] ?? 'The service is not available right now.'}';
+  return detail['code'] == 'MODELS_UNAVAILABLE' && detail['model'] != null ? '$message Down: ${detail['model']}.' : message;
+}
+
 class LibraryFailure implements Exception {
   final String message;
   final bool offline;
@@ -210,7 +216,7 @@ class LibraryRepository {
           .timeout(timeout);
       final decoded = response.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
-        throw LibraryFailure('${(decoded['detail'] as Map)['message'] ?? 'The service is not available right now.'}');
+        throw LibraryFailure(unavailableMessage(decoded['detail'] as Map));
       }
       if (response.statusCode != 200) {
         throw const LibraryFailure('The library could not complete this request. Please try again.');
@@ -277,7 +283,7 @@ class LibraryRepository {
         decoded = null;
       }
       if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
-        throw LibraryFailure('${(decoded['detail'] as Map)['message'] ?? 'The service is not available right now.'}');
+        throw LibraryFailure(unavailableMessage(decoded['detail'] as Map));
       }
       throw const LibraryFailure('The library could not complete this request. Please try again.');
     }

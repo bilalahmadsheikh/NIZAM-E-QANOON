@@ -89,6 +89,10 @@ def calibration(path: Path | None = None) -> dict:
     return _calibration(str(path or CALIBRATION))
 
 
+class JudgeUnavailable(RuntimeError):
+    """the judge's model server did not answer (timeout, transport, overload): the models are down (D-364)"""
+
+
 class ProviderJudge:
     """the writer behind the L4 provider port, asked the calibrated prompt; `model` is the served model id the
     provider reports, checked against the calibration's judge"""
@@ -106,6 +110,10 @@ class ProviderJudge:
                                   json_schema=SCHEMA, schema_version="situation/1", model_snapshot=self.model,
                                   max_tokens=400, temperature=0.0, deadline_s=self.deadline_s)
             r = self.provider.complete(req)
+            if getattr(r, "code", None) == "PROVIDER_UNAVAILABLE":
+                # D-364 (owner, 15 Dec): the model being down is said, never read as "not the same situation" (which
+                # dropped the judgment silently and let the answer go on without it)
+                raise JudgeUnavailable(getattr(r, "detail", "") or "the judge model did not answer")
             label = None
             if isinstance(r, ProviderCompletion) and r.finish == "stop":
                 try:

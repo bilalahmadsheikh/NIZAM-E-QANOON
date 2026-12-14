@@ -176,14 +176,17 @@ def test_when_the_corpus_version_cannot_be_read_nothing_is_cached(monkeypatch):
     assert len(calls) == 2 and not answers.ANSWERS._d
 
 
-def test_a_degraded_reply_is_never_cached(monkeypatch):
-    """made while the GPU session was down: it must not outlive the outage"""
+def test_a_degraded_retrieval_is_refused_as_models_down(monkeypatch):
+    """D-364 (owner, 15 Dec 2026): made while a GPU model was down, the retrieval is not answered from at all: 503
+    MODELS_UNAVAILABLE, nothing written, nothing cached (`calls` counts retrievals)"""
     c, calls = _writing_client(monkeypatch, degraded="unreranked")
     q = {"q": "punishment for bribery", "territory": "punjab"}
-    for _ in range(2):
-        body = c.post('/v1/answers', json=q).json()
-        assert body["outcome"] == "answer" and body["mode"]["degraded"] == "unreranked" and "cached" not in body
-    assert len(calls) == 2
+    r = c.post('/v1/answers', json=q)
+    assert r.status_code == 503
+    d = r.json()["detail"]
+    assert d["code"] == "MODELS_UNAVAILABLE" and d["which"] == "search" and "Nothing else is used" in d["message"]
+    assert len(calls) == 1 and not answers.ANSWERS._d
+    assert c.post('/v1/answers', json=q).status_code == 503 and len(calls) == 2    # asked afresh, never cached
 
 
 def test_the_key_carries_the_corpus_and_pipeline_versions():

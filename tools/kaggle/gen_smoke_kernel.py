@@ -186,7 +186,7 @@ def serve(path, m):
     """config "parallel" slots if the cards hold them, else half as many, down to one (D-273: Qwen4-35B-A3B was only
     ever served with one slot; a server that cannot allocate four whole contexts fails at start, so fewer slots are
     tried then, never a shorter context). The slots served are recorded and used by run_prompts."""
-    want = int(CFG.get("parallel", 1))
+    want = int(m.get("parallel") or CFG.get("parallel", 1))     # E1: a model entry may set its own slots
     for n_par in sorted({max(1, want >> i) for i in range(4)}, reverse=True):
         try:
             proc = _serve(path, m, n_par)
@@ -302,6 +302,12 @@ def run_prompts(m, cfg):
             body["lora"] = [{"id": 0, "scale": float(arm["lora_scale"])}]
             body["cache_prompt"] = False
             alias = arm["alias"]
+        elif m.get("lora_scale") is not None:
+            # E1 (D-364): a model entry's own adapter scale on every request, the prompt cache left ON as the live
+            # server has it. One scale per server, and llama.cpp at the pinned commit clears a slot and skips a
+            # host-RAM cache entry computed under another LoRA set (are_lora_equal compares scales), so no reply
+            # reads keys from other weights
+            body["lora"] = [{"id": 0, "scale": float(m["lora_scale"])}]
         # "grammar": false (legalcmp4: SaulLM-54B's GGUF could not build the schema's grammar, every request 400):
         # the schema stays in the system prompt, unenforced; the reply is graded by the same checks
         if m.get("grammar", True):

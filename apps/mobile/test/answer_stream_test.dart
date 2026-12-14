@@ -62,6 +62,22 @@ void main() {
         throwsA(isA<LibraryFailure>().having((f) => f.message, 'message', 'Not connected.')));
   });
 
+  test('D-364: models that are down are said, and which, on the plain reply and on the stream', () async {
+    const detail = {'code': 'MODELS_UNAVAILABLE', 'which': 'writer', 'model': 'the answer writer',
+        'message': 'The models are down, so no answer can be given now.'};
+    final client = MockClient.streaming((req, _) async =>
+        http.StreamedResponse(Stream.value(utf8.encode(jsonEncode({'detail': detail}))), 503));
+    await expectLater(LibraryRepository(client, 'http://x').answerStream('bribery', '2026-12-14').toList(),
+        throwsA(isA<LibraryFailure>().having((f) => f.message, 'message',
+            'The models are down, so no answer can be given now. Down: the answer writer.')));
+    final streamed = MockClient.streaming((req, _) async => http.StreamedResponse(
+        Stream.value(utf8.encode(frame('scope', {'as_of': '2026-12-14'}) + frame('error', detail))), 200));
+    final events = await LibraryRepository(streamed, 'http://x').answerStream('bribery', '2026-12-14').toList();
+    expect(events.map((e) => e.event), ['scope', 'error']);
+    expect(unavailableMessage(events.last.data), endsWith('Down: the answer writer.'));
+    expect(unavailableMessage({'code': 'ANSWER_FAILED', 'message': 'Could not complete.'}), 'Could not complete.');
+  });
+
   test('the waiting line says what has been found at each step', () {
     expect(progressLine(null, null, 3), 'Searching the law…');
     final found = {'items': [{'unit_id': 'a'}, {'unit_id': 'b'}]};

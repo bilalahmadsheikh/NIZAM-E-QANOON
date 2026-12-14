@@ -203,6 +203,10 @@ def register(app, resolved, ranked_fn=None) -> None:
                         refer_to='precedent' if finding.kind == 'source' else None,
                         note=findings[0]['reason'], scope_findings=findings, results=[])
         r = (ranked_fn or ranked)(spec, f, max(body.limit, 10))
+        if r.degraded:
+            # D-364 (owner, 15 Dec 2026): no lexical-only or unreranked results while a GPU model is down; say so
+            from nizam.api.answers import ModelsDown
+            raise HTTPException(503, detail=ModelsDown("search", r.degraded).detail())
         head = r.candidates[:body.limit]
         with unit_search.session(r.filters) as s:
             info = describe(s, [(c.unit_id, c.version_id) for c in head])

@@ -6,7 +6,7 @@ import '../data/library_repository.dart';
 import '../domain/reading_mode.dart';
 import '../platform/source_actions.dart';
 export '../domain/reading_mode.dart';
-export '../data/library_repository.dart' show LibraryFailure, SseEvent;
+export '../data/library_repository.dart' show LibraryFailure, SseEvent, unavailableMessage;
 
 String pakistanDate() => DateTime.now()
     .toUtc()

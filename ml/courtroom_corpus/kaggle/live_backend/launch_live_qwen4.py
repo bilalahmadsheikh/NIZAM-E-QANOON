@@ -28,7 +28,10 @@ LLAMA_CPP = "8b8de44c287ae2390adbb7a6d7e251f514602c43"
 REPO, REV = "ggml-org/Qwen4-35B-A3B-GGUF", "06c1bf24df22f0045948928730f4ac8169a81f30"
 FILES = [f"Qwen4-35B-A3B-Q4_K_M-0000{i}-of-00003.gguf" for i in (1, 2, 3)]
 ALIAS = "qwen4-35b-a3b-q4km"
-CTX = 32768
+# D-364: 65,536, the context every golden-dev answer run was measured at (answer_layer_run.py, precedent_e2e.py). At
+# 32,768 a law + judgment prompt could not fit: 3 of the 82 golden-dev B1 prompts are longer. One slot of 65,536 fits
+# the T4 pair (the A1 run held two: 12.3 and 11.8 GB peak of 15 GB); nothing is trimmed to fit (owner rule).
+CTX = 65536
 # D-346: the writer's shipped fine-tune (nizam/generation/writer_adapter.py), read from the account's private dataset
 # <user>/nizam-writer-lora, its sha256 checked before the server starts, loaded unapplied: only the writer's requests turn
 # it on, so the courtroom answers from the base model as before. --no-lora serves the base alone.
