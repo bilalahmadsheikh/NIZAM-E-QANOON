@@ -53,6 +53,9 @@ class AnswerBody extends StatelessWidget {
           const SizedBox(height: 6),
           for (final s in (a['suggestions'] as List)) Text('• $s'),
           if (asksPlace) ..._areas(context, 'Ask again for:'),
+          // D-359 (B3): the precedent route found no judgment it could rely on; what it found nearest is listed apart,
+          // as research leads, never as authority
+          if (a['route'] == 'precedent' && a['precedent'] is Map) ..._leads(context, a['precedent'] as Map),
           if (a['refer_to'] == 'precedent')
             TextButton(onPressed: () => context.push('/judgments'), child: const Text('Search the judgments instead')),
           if ((a['nearest'] as List).isNotEmpty) ...[
@@ -69,6 +72,30 @@ class AnswerBody extends StatelessWidget {
       default:
         return [Notice('${a['note'] ?? 'No answer could be shown.'}', icon: Icons.info_outline)];
     }
+  }
+
+  List<Widget> _leads(BuildContext context, Map precedent) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final nearest = (precedent['nearest'] as List?) ?? const [];
+    return [
+      if (precedent['note'] != null) ...[const SizedBox(height: 8), Text('${precedent['note']}', style: small)],
+      if (nearest.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        const Text('Nearest judgments (research leads, not authority):', style: TextStyle(fontWeight: FontWeight.w700)),
+        for (final n in nearest)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => context.push('/judgment/${(n as Map)['judgment_id']}?paragraph=${n['paragraph_id']}'),
+              child: Text('${n['citation']}'),
+            ),
+          ),
+      ],
+      if ((precedent['coverage'] as List? ?? const []).isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text('Searched: ${(precedent['coverage'] as List).join('; ')}', style: small),
+      ],
+    ];
   }
 
   List<Widget> _areas(BuildContext context, String label) => [
@@ -209,6 +236,20 @@ class AnswerBody extends StatelessWidget {
             child: Text('“${c['words']}”', style: body.copyWith(fontStyle: FontStyle.italic, fontSize: 14)),
           ));
         }
+      }
+    }
+    // D-360 (B4): how the answer's judgments treat each other, from the treatment records; a recorded conflict shows
+    // both and the answer does not choose between them
+    final relations = (a['judgment_relations'] as List?) ?? const [];
+    if (relations.isNotEmpty) {
+      heading('How these judgments treat each other');
+      for (final r in relations) {
+        if (r is! Map) continue;
+        widgets.add(Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(relationLine(r, caseName(citations, '${r['citing']}'), caseName(citations, '${r['cited']}')),
+              style: small),
+        ));
       }
     }
     final precedent = a['precedent'] is Map ? a['precedent'] as Map : null;
@@ -371,4 +412,29 @@ String? lawStatusLine(Map? law) {
     _ => 'Status recorded as ${status.replaceAll('_', ' ')}',
   };
   return '$word$on: check its standing before relying on it';
+}
+
+/// The name a reader knows a cited judgment by, from its record card: parties as displayed, else the case as printed,
+/// else the record citation (D-357); never composed by the writer
+String caseName(Map citations, String judgmentId) {
+  for (final c in citations.values) {
+    if (c is Map && c['kind'] == 'judgment_paragraph' && '${c['judgment_id']}' == judgmentId) {
+      final card = c['judgment'] is Map ? c['judgment'] as Map : const {};
+      final parties = card['parties'];
+      return '${parties ?? card['case'] ?? c['label']}';
+    }
+  }
+  return 'another judgment';
+}
+
+/// One recorded treatment between two judgments of the answer (D-360): positive and neutral ones are machine-read
+/// from the citing judgment's words until a lawyer verifies them; a negative one is shown only once verified
+String relationLine(Map r, String citing, String cited) {
+  final verb = switch ('${r['treatment']}') {
+    'per_incuriam' => 'held per incuriam',
+    final t => t,
+  };
+  final read = r['verified'] == true ? 'verified' : 'read by machine from its words, not yet verified';
+  final line = '$citing $verb $cited ($read).';
+  return r['conflict'] == true ? '$line Both are shown; this answer does not choose between them.' : line;
 }

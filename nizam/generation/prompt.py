@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, replace
 
 from nizam.generation.contracts import GenerationRequest, output_schema
-from nizam.generation.packet import EvidencePacket, division_names
+from nizam.generation.packet import EvidencePacket, division_names, judgments_only
 
 POLICY_VERSION = "nizam.policy/10"      # /2 D-202 quote first, rules, example; /3 D-204 and /4 D-205: smoke lessons;
 #                                        /5 D-228: LAWS names, citations from the question and from an item's words;
@@ -234,6 +234,36 @@ the rule, an interpretation block shows how a court applied that law.
 - Leave a judgment out only if its quoted words do not bear on the question.
 """
 JUDGMENT_SECTION_VERSION = "j2"                    # served (D-285); j1 kept for the measured comparison
+
+# D-359 (B3): the precedent route. The question asks what courts have held (a case, a law report, "judgments on
+# section X", "case law on ..."), no provision passed the law gate, and the precedent gate (D-174) passed these
+# judgments for the question itself. Compiled INSTEAD of the judgment section when every item is a judgment.
+PRECEDENT_ONLY_VERSION = "pj1"
+PRECEDENT_ONLY_SECTION = """
+This packet holds judgment paragraphs only (items of kind judgment_paragraph): a court's own words, as shown. The
+question asks what courts have held, and these judgments were found for it. No provision of law is in this packet,
+so there is no rule block: the answer is what the courts said.
+- Write a short_answer claim, then interpretation blocks, one judgment at a time. Write no rule, qualification,
+  conditional_application or procedure block: those cite provisions, and none is here.
+- Role "facts": the judgment's opening paragraphs, usually who the parties were and what happened. Role
+  "interpretation": the paragraph where the court read or applied the law. Both are the court's words.
+- For each judgment you use, write first one claim of what happened in that case, quoting its facts item ("In a
+  case where a tenant ..."), then the claim of what the court decided, quoting its interpretation item. Say only what
+  the quoted words say: no outcome, period or number they do not contain.
+- The short answer says what the judgments shown say on the question, "In the judgments found, the courts ...",
+  never what the law is everywhere: these are the judgments the library holds, not every judgment on the point.
+- "The court held" is only for the court's decision on the question before it. Where the court restates the law or
+  says something in passing, write "the court observed".
+- If a judgment's Facts say decided_on_an_earlier_text, the court read a text of the provision since replaced: say
+  that in the claim ("on an earlier text of the provision, the court held ..."), never present it as today's law.
+- Where two judgments say different things, show each in its own claim and do not choose between them: the system
+  states each one's authority for the user's court from records.
+- Never write the case's name or number, the parties, the judge or the date: the system renders them from records.
+  Write "a judgment", "the court", "in that case". Where a name is withheld ("[name withheld]"), never guess it.
+- Never call a judgment binding, persuasive, overruled, followed or good law ("authority_for_this_forum" in its Facts
+  is for you to read, not to write).
+- Leave a judgment out only if its quoted words do not bear on the question.
+"""
 JUDGMENT_SECTION = JUDGMENT_SECTIONS[JUDGMENT_SECTION_VERSION]
 
 # D-288 (docs/JUDGMENT-SUMMARY.md): the judgment-summary task's own policy, compiled only for that task
@@ -532,8 +562,9 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     schema = output_schema(p.handles, req.task) if summary else output_schema(p.handles)
     judged = any(it.kind == "judgment_paragraph" for it in p.items)
     sectioned = summary and "section" in (p.coverage or {})
+    precedent_only = not summary and judgments_only(p)               # D-359 (B3): the precedent route
     policy = (SUMMARY_POLICY + (SUMMARY_SECTION if sectioned else "")) if summary else \
-        POLICY + (JUDGMENT_SECTION if judged else "")
+        POLICY + (PRECEDENT_ONLY_SECTION if precedent_only else JUDGMENT_SECTION if judged else "")
     # D-308: the reader's audience changes the claims' wording only: the packet, schema, citations, quotes and every
     # check are the same in each mode. A legacy level (plain, professional) compiles no section: a run recorded before
     # D-308 replays byte-identically
@@ -555,7 +586,8 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     sha = hashlib.sha256(json.dumps(dict(messages=list(messages), schema=schema), sort_keys=True,
                                     ensure_ascii=False).encode("utf-8")).hexdigest()
     version = (SUMMARY_POLICY_VERSION + (f"+{SUMMARY_SECTION_VERSION}" if sectioned else "")) if summary else \
-        POLICY_VERSION + (f"+{JUDGMENT_SECTION_VERSION}" if judged else "")
+        POLICY_VERSION + (f"+{PRECEDENT_ONLY_VERSION}" if precedent_only else
+                          f"+{JUDGMENT_SECTION_VERSION}" if judged else "")
     if audience:
         version += f"+{AUDIENCE_VERSION}-{req.reading_level}"
     return PromptArtifact(messages=messages, json_schema=schema, sha256=sha, policy_version=version,

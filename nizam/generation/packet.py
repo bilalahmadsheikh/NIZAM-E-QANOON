@@ -230,3 +230,27 @@ def from_grounding(context: GroundingContext, extra_items: tuple = (), precedent
         question=context.query.text, as_of=f.as_of, territory=getattr(f, "territory", None),
         jurisdictions=tuple(getattr(f, "jurisdictions", None) or ()), items=tuple(items), conflicts=conflicts,
         coverage=dict(context.coverage or {}), precedent_coverage=tuple(precedent_coverage))
+
+
+def judgments_only(p: EvidencePacket) -> bool:
+    """D-359 (B3): a legal answer from judgments alone, the precedent route (ANSWER-COMPOSITION stage 1): no provision
+    passed the law gate, and the precedent gate (D-174) passed the judgments for the question itself"""
+    return bool(p.items) and all(i.kind == "judgment_paragraph" for i in p.items)
+
+
+def from_precedent(question: str, as_of, territory: str | None, jurisdictions: tuple, items: tuple,
+                   precedent_coverage: tuple) -> EvidencePacket:
+    """D-359 (B3): the packet for a precedent-route answer: the judgment paragraphs of a GATED precedent context
+    (nizam.domain.precedent.packet.packet_items over a context_for(gate=True) PrecedentContext) and nothing else.
+    INV-2: the caller holds a passed precedent gate; an abstention never becomes a packet."""
+    if not items:
+        raise ValueError("a precedent packet needs the gated context's judgment paragraphs")
+    for x in items:
+        if not isinstance(x, PacketItem) or x.kind != "judgment_paragraph":
+            raise TypeError("a precedent packet holds judgment paragraphs from a gated precedent context only")
+    if len(items) > MAX_ITEMS:
+        raise ValueError(f"{len(items)} items exceed the packet's {MAX_ITEMS}")
+    if len({i.key for i in items}) != len(items):
+        raise ValueError("a node appears twice in the packet")
+    return EvidencePacket(question=question, as_of=as_of, territory=territory, jurisdictions=tuple(jurisdictions or ()),
+                          items=tuple(items), precedent_coverage=tuple(precedent_coverage))

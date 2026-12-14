@@ -71,7 +71,7 @@ def _client(monkeypatch, precedent_fn, seen, cards_fn=lambda ids, day: {}):
     app = FastAPI()
     answers.register(app, lambda d: d or DAY, retrieve_fn=lambda q, f, **kw: Ctx(),
                      writer_fn=lambda: ScriptedProvider(*[json.dumps(_d())] * 3), generate_fn=gen,
-                     precedent_fn=precedent_fn, cards_fn=cards_fn)
+                     precedent_fn=precedent_fn, cards_fn=cards_fn, relations_fn=lambda ids, day: [])
     return TestClient(app)
 
 

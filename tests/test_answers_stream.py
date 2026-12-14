@@ -60,7 +60,7 @@ def _client(retrieve_fn, writer_fn, generate_fn=None, precedent_fn=None):
     app = FastAPI()
     answers.register(app, lambda d: d or DAY, retrieve_fn=retrieve_fn, writer_fn=writer_fn, generate_fn=generate_fn,
                      precedent_fn=precedent_fn or (lambda *a: ((), (), {"outcome": "off"})),
-                     cards_fn=lambda ids, day: {})
+                     cards_fn=lambda ids, day: {}, relations_fn=lambda ids, day: [])
     return TestClient(app)
 
 

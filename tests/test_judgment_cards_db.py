@@ -63,3 +63,21 @@ def test_a_judgment_decided_after_the_answers_date_has_no_card(repo):
     row = _one(repo, "SELECT id, decided_on FROM v_release_judgment WHERE decided_on_basis <> 'undated' LIMIT 1")
     assert repo.cards([row["id"]], row["decided_on"] - timedelta(days=1)) == {}
     assert str(row["id"]) in repo.cards([row["id"]], row["decided_on"])
+
+
+def test_a_recorded_treatment_between_two_cited_judgments_is_shown_as_machine_read(repo):
+    """D-360 (B4): case_treatment between the answer's own judgments, positive or neutral ones labelled unverified"""
+    row = _one(repo, """SELECT t.judgment_id::text AS citing, t.dst_judgment_id::text AS cited, t.treatment,
+                               t.decided_on
+                          FROM case_treatment t
+                          JOIN v_release_judgment a ON a.id = t.judgment_id
+                          JOIN v_release_judgment b ON b.id = t.dst_judgment_id
+                         WHERE t.review_status = 'machine_candidate' AND t.judgment_id <> t.dst_judgment_id
+                         LIMIT 1""")
+    rel = repo.relations([row["citing"], row["cited"]], DAY)
+    mine = [r for r in rel if r["citing"] == row["citing"] and r["cited"] == row["cited"]]
+    assert mine and mine[0]["treatment"] == row["treatment"] and mine[0]["verified"] is False
+    assert mine[0]["conflict"] is False                            # no negative treatment is shown unverified
+    assert repo.relations([row["citing"]], DAY) == []                 # one judgment has no relation
+    assert not [r for r in repo.relations([row["citing"], row["cited"]], row["decided_on"] - timedelta(days=1))
+                if r["citing"] == row["citing"]]                       # before the citing judgment, nothing

@@ -131,4 +131,30 @@ void main() {
     expect(lawStatusLine(null), isNull);
     expect(lawStatusLine({'status': 'repealed', 'currency': 'not_current'}), startsWith('Recorded as repealed'));
   });
+
+  test('a recorded relation names both cases; a verified conflict says the answer does not choose', () {
+    final cits = (_answer()['citations'] as Map);
+    expect(caseName(cits, 'j1'), 'A. v. The State');
+    expect(caseName(cits, 'missing'), 'another judgment');
+    expect(relationLine({'treatment': 'distinguished', 'verified': false, 'conflict': false}, 'B. v. C.', 'A. v. The State'),
+        'B. v. C. distinguished A. v. The State (read by machine from its words, not yet verified).');
+    expect(relationLine({'treatment': 'per_incuriam', 'verified': true, 'conflict': true}, 'B', 'A'),
+        'B held per incuriam A (verified). Both are shown; this answer does not choose between them.');
+  });
+
+  testWidgets('a precedent abstention lists the nearest judgments apart, as leads', (t) async {
+    await _pump(t, {
+      'outcome': 'abstained', 'code': 'INSUFFICIENT_EVIDENCE', 'reason': 'Nothing held answers this.',
+      'suggestions': [], 'nearest': [], 'route': 'precedent',
+      'precedent': {
+        'outcome': 'none',
+        'note': 'No judgment in the library answers this clearly enough to rely on.',
+        'coverage': ['Supreme Court, 2010-2026'],
+        'nearest': [{'judgment_id': 'j9', 'paragraph_id': 'p9', 'citation': 'Supreme Court, C.A. 415 of 2018'}],
+      },
+    });
+    expect(find.text('Nearest judgments (research leads, not authority):'), findsOneWidget);
+    expect(find.text('Supreme Court, C.A. 415 of 2018'), findsOneWidget);
+    expect(find.textContaining('Searched: Supreme Court, 2010-2026'), findsOneWidget);
+  });
 }

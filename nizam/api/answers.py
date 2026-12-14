@@ -214,6 +214,33 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
         return (), (), dict(outcome="unavailable", why=type(exc).__name__)
 
 
+def gated_precedent(question: str, law, day, territory: str, context_fn=None):
+    """D-359 (B3): the precedent route's judgments: the precedent context WITH its gate (D-174, calibrated on the
+    precedent dev stratum; the forum veto first), seeded by the law's units when its gate passed (they mark which
+    sections each judgment reads; they never choose the judgments, D-173). A precedent abstention keeps its nearest
+    judgments as leads, never as authority. Returns (packet items, coverage lines, summary) like precedent_for."""
+    if os.environ.get("NIZAM_ANSWER_PRECEDENT", "on") == "off":
+        return (), (), dict(outcome="off")
+    try:
+        from nizam.domain.precedent import context_for, seed_from
+        from nizam.domain.precedent.context import PrecedentContext
+        from nizam.domain.precedent.packet import coverage_of, packet_items
+        from nizam.storage.authority import Subordinate
+        forum = Subordinate(territory) if territory else None
+        prec = (context_fn or context_for)(question, as_of=day, forum=forum, gate=True, **seed_from(law))
+        g = (getattr(prec, "trace", None) or {}).get("gate")
+        cov = coverage_of(prec) if getattr(prec, "coverage", None) else ()
+        if isinstance(prec, PrecedentContext):
+            return packet_items(prec), cov, dict(outcome="joined", gate=g, judgments=len(prec.items),
+                                                 coverage=list(cov))
+        return (), (), dict(outcome="none", code=prec.code, reason=prec.public_reason, gate=g, coverage=list(cov),
+                            nearest=[dict(judgment_id=str(i.judgment_id), paragraph_id=str(i.paragraph_id),
+                                          citation=i.citation, court=i.court, decided_on=i.decided_on)
+                                     for i in prec.nearest])
+    except Exception as exc:                            # noqa: BLE001 -- the law answer never depends on L5
+        return (), (), dict(outcome="unavailable", why=type(exc).__name__)
+
+
 def citation_out(c) -> dict:
     return dict(handle=c.handle, kind=c.kind, key=c.key, label=c.label, heading=c.heading, unit_id=c.unit_id,
                 judgment_id=c.judgment_id, source_url=c.source_url,
@@ -268,12 +295,42 @@ def attach_cards(out: dict, day, cards_fn=None) -> None:
             c["judgment"] = cards.get(str(c.get("judgment_id")))
 
 
+def judgment_relations(judgment_ids: list, day) -> list:
+    """JudgmentRead.relations for an answer's judgments; [] if they cannot be read"""
+    from nizam.storage.judgment_read import JudgmentRead
+    repo = JudgmentRead()
+    repo.open()
+    try:
+        return repo.relations(judgment_ids, day)
+    finally:
+        repo.close()
+
+
+def attach_relations(out: dict, day, relations_fn=None) -> None:
+    """D-360 (B4): where one judgment in the answer treats another, say so from the record. A recorded conflict
+    shows both judgments and the answer does not choose between them (ANSWER-COMPOSITION §10); nothing here is the
+    writer's."""
+    ids = list(dict.fromkeys(c["judgment_id"] for c in out["citations"].values()
+                             if c["kind"] == "judgment_paragraph" and c.get("judgment_id")))
+    if len(ids) < 2:
+        return
+    try:
+        rel = (relations_fn or judgment_relations)(ids, day)
+    except Exception:                                   # noqa: BLE001
+        rel = []
+    if rel:
+        out["judgment_relations"] = rel
+
+
 def precedent_out(summary: dict | None) -> dict | None:
     """what the reader sees of the judgment search: the outcome, a plain note, the courts and years searched"""
     if not summary or summary.get("outcome") == "off":
         return None
-    return dict(outcome=summary["outcome"], note=PRECEDENT_NOTE.get(summary["outcome"]),
-                coverage=list(summary.get("coverage") or []))
+    out = dict(outcome=summary["outcome"], note=summary.get("reason") or PRECEDENT_NOTE.get(summary["outcome"]),
+               coverage=list(summary.get("coverage") or []))
+    if summary.get("nearest"):                          # D-359: research leads, shown apart, never as authority
+        out["nearest"] = list(summary["nearest"])
+    return out
 
 
 def answer_out(out, scope: dict, mode: dict) -> dict:
@@ -325,13 +382,13 @@ FOUND_SNIPPET = 280
 
 
 def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, precedent_fn=None,
-                  cards_fn=None):
+                  cards_fn=None, gated_fn=None, relations_fn=None):
     """the answer's steps as events, in order: ("scope"), then ("found") once the gate passes, ("precedent") once
     the judgment search ends, and ("answer") last; an abstention, a cached reply or a failure is a single ("answer").
     The JSON route returns the last event; the stream route sends each as it happens (D-358). Nothing the writer
     produced is sent before T0-T4 have passed it: the answer event is the checked outcome or nothing."""
     from nizam.generation.contracts import GenerationRequest
-    from nizam.generation.packet import from_grounding
+    from nizam.generation.packet import from_grounding, from_precedent
     from nizam.generation.record import retrieval_of
     from nizam.retrieval.gate import Abstention, retrieve
     from nizam.storage import unit_search
@@ -355,7 +412,25 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     ctx = (retrieve_fn or retrieve)(body.q.strip(), f, **({"territory_check": False} if all_areas else {}))
     scope["all_areas"] = all_areas
     mode = dict(degraded=getattr(ctx, "degraded", None))
-    if isinstance(ctx, Abstention):
+    law_passed = not isinstance(ctx, Abstention)
+    # D-359 (B3): the route, from the question's words and the law gate's own finding (never a model)
+    from nizam.domain.precedent.route import route_of
+    route, why = route_of(body.q, ctx)
+    if law_passed:
+        yield "found", found_out(ctx)
+    if route == "precedent":
+        # the judgments are cited only if the precedent gate (D-174) passes them for the question itself
+        extra, prec_cov, prec = (gated_fn or gated_precedent)(body.q.strip(), ctx, day, body.territory)
+        prec = dict(prec, route=why)
+    elif law_passed:
+        # D-355 (B1): the judgments that join the answer, from L5; the law answer stands without them
+        extra, prec_cov, prec = (precedent_fn or precedent_for)(body.q.strip(), ctx, day, body.territory)
+    else:
+        extra, prec_cov, prec = (), (), dict(outcome="off")
+    if prec.get("outcome") == "unavailable":
+        mode["precedent"] = "unavailable"                  # not cached: the outage must not outlive itself
+    shown = precedent_out(prec)
+    if not law_passed and not extra:
         nearest = [n for n in ctx.nearest if getattr(n, "unit_id", None)]
         info = {}
         if nearest:
@@ -364,27 +439,31 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         out = dict(outcome="abstained", scope=scope, mode=mode, code=ctx.code, reason=ctx.public_reason,
                    suggestions=list(ctx.suggestions), refer_to=ctx.gate.get("refer_to"),
                    nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
-        if key is not None and cacheable(out):
+        if route == "precedent":
+            out.update(route="precedent", precedent=shown)  # what the judgment search found, apart, as leads
+        if key is not None and cacheable(out) and not mode.get("precedent"):
             ANSWERS.put(key, out)
         yield "answer", out
         return
-    yield "found", found_out(ctx)
-    # D-355 (B1): the judgments that join the answer, from L5; the law answer stands without them
-    extra, prec_cov, prec = (precedent_fn or precedent_for)(body.q.strip(), ctx, day, body.territory)
-    if prec.get("outcome") == "unavailable":
-        mode["precedent"] = "unavailable"                  # not cached: the outage must not outlive itself
-    shown = precedent_out(prec)
     if shown is not None:
         yield "precedent", dict(shown, judgments=prec.get("judgments") or 0)
-    req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer",
-                            packet=from_grounding(ctx, extra_items=extra, precedent_coverage=prec_cov),
+    if law_passed:
+        packet = from_grounding(ctx, extra_items=extra, precedent_coverage=prec_cov)
+        retrieval = dict(retrieval_of(ctx), precedent=prec)  # INV-3: the judgment search's decisions with the law's
+    else:
+        # D-359: the law gate abstained and the precedent gate passed: an answer from the judgments alone
+        packet = from_precedent(body.q.strip(), day, body.territory or None, tuple(f.jurisdictions or ()), extra,
+                                prec_cov)
+        retrieval = dict(law=dict(outcome="abstained", code=ctx.code, gate=ctx.gate), precedent=prec)
+    req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer", packet=packet,
                             language=body.language, reading_level=body.reading_level)
     from nizam.generation.generate import generate
-    retrieval = dict(retrieval_of(ctx), precedent=prec)  # INV-3: the judgment search's decisions with the law's
     out = answer_out((generate_fn or generate)(req, provider, retrieval=retrieval), scope, mode)
     if out["outcome"] == "answer":
+        out["route"] = route
         out["precedent"] = shown
         attach_cards(out, day, cards_fn)
+        attach_relations(out, day, relations_fn)
     if key is not None and out["outcome"] == "answer" and cacheable(out) and not mode.get("precedent"):
         ANSWERS.put(key, out)
     yield "answer", out
@@ -398,11 +477,11 @@ def sse(event: str, payload) -> bytes:
 
 
 def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, precedent_fn=None,
-             cards_fn=None) -> None:
+             cards_fn=None, gated_fn=None, relations_fn=None) -> None:
     """the seams are injected by tests; serving uses L3's retrieve(), L5's precedent_for(), L4's generate() and the
     configured writer"""
     seams = dict(retrieve_fn=retrieve_fn, generate_fn=generate_fn, writer_fn=writer_fn, precedent_fn=precedent_fn,
-                 cards_fn=cards_fn)
+                 cards_fn=cards_fn, gated_fn=gated_fn, relations_fn=relations_fn)
 
     @app.post('/v1/answers')
     def answer(body: AnswerIn):

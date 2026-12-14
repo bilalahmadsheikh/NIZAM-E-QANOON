@@ -43,20 +43,22 @@ def cmd_questions(a) -> int:
     import nizam.retrieval.rerank as RR
     from nizam.retrieval.candidates import dense_text
     from nizam.retrieval.query import parse
-    split = json.loads((GOLDEN / "split-v1.json").read_text(encoding="utf-8"))
-    dev = set(split["dev"])
-    items = []
+    from tools.kaggle.gpu_e2e import golden_items
+    # D-355: the law is scoped exactly as gpu_e2e scopes it (the gate's calibration: the case's place plus federal
+    # law, no territory), so B1's law packets are A1's and the 8B reranker's stored scores cover them; until 14 Dec
+    # this set the territory too, which changed the candidates (214 of 254 RETRIEVAL_DEGRADED, every pair unscored).
+    # The case's territory is still the precedent forum (the reader's courts).
+    terr_of = {}
     for p in sorted(GOLDEN.glob("golden-pk-v1-set*.draft.jsonl")):
         for x in open(p, encoding="utf-8"):
             c = json.loads(x)
-            if not ((c["caseId"] in dev or c["familyId"] in dev) and c.get("expectedOutcome") == "answer"):
-                continue
-            s = c["scope"]
-            terr = s.get("territory")
-            items.append(dict(request_id=c["caseId"], question=" ".join(c["question"]["text"].split()),
-                              as_of=s["asOf"], territory=terr if terr not in (None, "fed") else None,
-                              jurisdictions=["fed"] if terr in (None, "ict", "fed") else [terr, "fed"],
-                              forum_territory=terr if terr not in (None, "fed") else None))
+            terr_of[c["caseId"]] = c["scope"].get("territory")
+    items = []
+    for it in golden_items("dev"):
+        if it["expected"] != "answer":
+            continue
+        terr = terr_of.get(it["request_id"])
+        items.append(dict(it, forum_territory=terr if terr not in (None, "fed") else None))
     a.out.mkdir(parents=True, exist_ok=True)
     with open(a.out / "items.jsonl", "w", encoding="utf-8") as f:
         for it in items:

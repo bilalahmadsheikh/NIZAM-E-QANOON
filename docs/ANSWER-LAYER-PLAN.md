@@ -162,3 +162,5 @@ watch; copies on several accounts allowed, keep whichever starts first).
 | A4a, A5, A6, C4 | Built in the app: law named in the sentence, judgments under their case, quoted words highlighted in the reader, every source's recorded standing | D-357 |
 | C2 progress | Built: `/v1/answers/stream` (scope, found, precedent, answer); the chat's second search removed | D-358 |
 | E1 writer time | Next, measured on Kaggle | — |
+| B3 precedent questions | Built: the route (case number, "judgments on", the source veto), the precedent gate, judgments-only packets (pj1), T4 short answer + interpretation; routes 34 of 34 case and provision questions and no answerable law question | D-359 |
+| B4 conflicting judgments | Built: recorded treatments between an answer's judgments; negative ones only once verified, shown never resolved. No negative or verified treatment is recorded yet | D-360 |

@@ -1172,6 +1172,52 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-360 · 2026-12-14 · B4: how an answer's judgments treat each other, from the treatment records; a recorded conflict shown, never resolved
+Area: L2 read and L6 API, L7 (ANSWER-LAYER-PLAN B4; ANSWER-COMPOSITION §10; follows D-160) · Status: built
+- **Decision:** when an answer cites two or more judgments, `JudgmentRead.relations` reads `case_treatment` between
+  them (both decided by `as_of`): applied, followed, approved, explained and distinguished are shown labelled "read
+  by machine from its words, not yet verified" until a lawyer verifies them; overruled, per incuriam and disapproved
+  only once `lawyer_verified`, and then as a conflict: both judgments stay in the answer and it says it does not
+  choose between them. Rejected and contested rows are never shown. The API attaches `judgment_relations`; the app
+  names each case from its card (parties, else the case as printed, else the record citation).
+- **What the records hold (14 Dec):** 498 treatment rows, all machine candidates: applied 479, distinguished 19; no
+  negative treatment and none verified. So today no conflict can be shown from records. Two judgments of equal
+  authority that disagree without a recorded treatment cannot be told apart from agreement by any check we have; the
+  writer is told to show each in its own claim and choose neither (pj1). Detecting it is left to the lawyer review
+  queue (P2) and a measured meaning check (D2), not a model's word.
+- **Where:** nizam/storage/judgment_read.py (`relations`, `NEGATIVE_TREATMENTS`); nizam/api/answers.py
+  (`judgment_relations`, `attach_relations`); apps/mobile/lib/presentation/answer_view.dart (`relationLine`,
+  `caseName`); tests/test_answers_route.py, tests/test_judgment_cards_db.py, test/answer_view_test.dart.
+
+### D-359 · 2026-12-14 · B3: precedent questions answered directly (the precedent route), behind the precedent gate
+Area: L5 route and L6 orchestration, L4 generation (ANSWER-COMPOSITION stage 1; ANSWER-LAYER-PLAN B3; follows D-170, D-174) · Status: built; writer measurement on precedent dev to follow
+- **Decision:**
+  - **Route (never a model):** precedent when the statute search's source veto names a court's decision, case law,
+    precedents or a law report (`refer_to`, D-170), when the question names a case by number ("Civil Appeal No.
+    415 of 2018", "Crl. Appeal 138/2024", "Crl. Misc. Appl. No. S-424 of 2025"), or asks for "judgments on / case
+    law on / rulings under …"; otherwise law first with judgments joined by the situation gate (D-355).
+  - **Evidence:** on the precedent route the judgments come from `context_for(gate=True)`: the forum veto, then the
+    precedent gate (D-174, gpu profile, OOF precision 1.0 on dev, provisional). Law that passed its own gate stands
+    beside them (`from_grounding` with the gated items); if the law gate abstained, `from_precedent` builds a packet
+    of the judgments alone. Both gates abstaining is an abstention that shows the precedent note, the courts and
+    years searched and the nearest judgments apart, as research leads (INV-2).
+  - **Writing and checking a judgments-only packet:** the prompt compiles `pj1` instead of j2 (no rule block; a
+    short answer about "the judgments found"; each judgment's facts then its decision; differing judgments shown
+    each in its own claim). T4 requires a verified short answer and a verified interpretation instead of a rule.
+    T1's applies check (D-282) steps aside only here (ANSWER-COMPOSITION stage 7, applies (a): "or is a
+    precedent-route answer"); every other T1 check, T0 (a rule still cites provisions only) and the register stand.
+    A law packet compiles and is checked exactly as before.
+- **Measured (regex only, every golden case):** of the 500 law cases none answerable is routed (the 9 routed are the
+  existing "what did the court decide" abstentions); of the precedent sets, 19 of 19 case lookups and 15 of 15
+  "judgments on" questions route (the first grammar caught 11 of 19; the misses were "CP 5364/2024", "W.P. No.
+  2155/2026", "F.A.B No. 02-D/2023", "Crl. Appeal 138/2024", numbers without "No."). Issue questions stay on the law
+  route (B1). The writer on precedent-route packets is measured on precedent dev on Kaggle next (8B GPU models only).
+- **Why:** D-353; ANSWER-COMPOSITION stage 1 had the route and the gate but no answer path.
+- **Where:** nizam/domain/precedent/route.py; nizam/api/answers.py (`gated_precedent`, the route in
+  `answer_events`, `precedent_out` leads); nizam/generation/packet.py (`judgments_only`, `from_precedent`), prompt.py
+  (`PRECEDENT_ONLY_SECTION`, pj1), t1.py, t4.py (`PRECEDENT_REQUIRED_BLOCKS`); app answer_view.dart (`_leads`);
+  tests/test_generation_d359_precedent_only.py (7), tests/test_answers_route.py (19).
+
 ### D-358 · 2026-12-14 · C2: the answer's steps streamed (found, precedent, answer); the app drops its second search
 Area: L6 API (docs/07 §B2) and L7 client (docs/08, docs/13 waiting states); follows ANSWER-LAYER-PLAN C2 · Status: built
 - **Decision:** `POST /v1/answers/stream` (text/event-stream) sends the answer's steps as they happen: `scope`; `found`

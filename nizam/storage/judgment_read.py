@@ -413,6 +413,41 @@ class JudgmentRead:
                     statutes_cited=statutes, case=case, privacy=self.privacy_public(priv),
                     citation=render_judgment_citation(j["court_name"], j["case_no_printed"], shown["decided_on"]))
 
+    NEGATIVE_TREATMENTS = ("overruled", "per_incuriam", "disapproved")
+
+    def relations(self, judgment_ids: list, as_of: date) -> list[dict]:
+        """D-360 (B4): how the judgments of one answer treat each other, as case_treatment records it (D-160): the
+        citing judgment's own words read by the grammar. A positive or neutral treatment (applied, followed,
+        approved, explained, distinguished) is shown labelled as machine-read until a lawyer verifies it; a negative
+        one (overruled, per incuriam, disapproved) only once lawyer_verified, and then as a conflict the answer
+        shows and never resolves. Rejected and contested rows are never shown. Both judgments decided by `as_of`."""
+        ids = list(dict.fromkeys(str(j) for j in judgment_ids if j))
+        if len(ids) < 2:
+            return []
+        with self.transaction() as conn:
+            rows = conn.execute("""
+                SELECT t.judgment_id::text AS citing, t.dst_judgment_id::text AS cited, t.treatment, t.review_status,
+                       t.paragraph_id::text AS paragraph_id
+                  FROM case_treatment t
+                  JOIN v_release_judgment d ON d.id = t.dst_judgment_id AND d.decided_on <= %s
+                 WHERE t.judgment_id = ANY(%s::uuid[]) AND t.dst_judgment_id = ANY(%s::uuid[])
+                   AND t.judgment_id <> t.dst_judgment_id AND t.decided_on <= %s
+                   AND t.review_status IN ('machine_candidate', 'lawyer_verified')
+                 ORDER BY t.judgment_id, t.dst_judgment_id, t.id""", (as_of, ids, ids, as_of)).fetchall()
+        out, seen = [], set()
+        for r in rows:
+            negative = r["treatment"] in self.NEGATIVE_TREATMENTS
+            verified = r["review_status"] == "lawyer_verified"
+            if negative and not verified:
+                continue
+            k = (r["citing"], r["cited"], r["treatment"])
+            if k in seen:
+                continue
+            seen.add(k)
+            out.append(dict(citing=r["citing"], cited=r["cited"], treatment=r["treatment"], verified=verified,
+                            conflict=negative, paragraph_id=r["paragraph_id"]))
+        return out
+
     def cards(self, judgment_ids: list, as_of: date, cites_limit: int = 12) -> dict:
         """judgment id -> the card an answer shows beside a judgment it cites (D-356, ANSWER-LAYER-PLAN A2/A3), every
         field a record: the court, the case as printed, the parties as displayed (withheld names stay withheld,

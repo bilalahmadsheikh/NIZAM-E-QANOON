@@ -34,6 +34,8 @@ _DIRECTIVE = re.compile(
     r"|\bguarantee[sd]?\s+(?:that\s+)?(?:you|your|a\s+win|success|acquittal|conviction|the\s+outcome)\b",
     re.I)
 REQUIRED_BLOCKS = ("short_answer", "rule")
+# D-359 (B3): a precedent-route answer holds judgments only: what the courts said, and no rule block
+PRECEDENT_REQUIRED_BLOCKS = ("short_answer", "interpretation")
 ESCALATING_TAGS = {"liberty", "deadline", "custody", "eviction", "family_status", "irreversible_transfer"}
 _ESCALATING_QUESTION = re.compile(
     r"\b(?:arrest\w*|bail|custody|remand|detain\w*|evict\w*|deadline|limitation|time.?barred|violence|threat\w*|"
@@ -175,7 +177,10 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
     # S-6 (D-295): one section of a long judgment need not hold its facts or decision; the joined summary must
     # (summary.combine). A section still needs one verified claim
     section = summary and "section" in (packet.coverage or {})
-    for need in (() if section else SUMMARY_REQUIRED_BLOCKS if summary else REQUIRED_BLOCKS):
+    from nizam.generation.packet import judgments_only
+    required = (() if section else SUMMARY_REQUIRED_BLOCKS if summary else
+                PRECEDENT_REQUIRED_BLOCKS if judgments_only(packet) else REQUIRED_BLOCKS)
+    for need in required:
         if not any(kinds[b] == need and passed[b] for b in by_block):
             reasons.append(f"no verified {need} claim")
     if section and not any(passed.values()):

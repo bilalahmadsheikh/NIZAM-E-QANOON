@@ -676,6 +676,8 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
     # claims to its rule claims, does not apply; quantities, modality, negation and place still do
     from nizam.generation.contracts import SUMMARY_QUOTE_REQUIRED
     summary = any(c.block_kind in SUMMARY_QUOTE_REQUIRED for c in claims)
+    from nizam.generation.packet import judgments_only
+    precedent_route = judgments_only(packet)
 
     def judged(c) -> bool:
         return any(packet.item(h).kind == "judgment_paragraph" for h in c.citations)
@@ -700,7 +702,9 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
                     packet.territory, c.block_kind,
                     "\n".join(f"{i.label or ''} {i.heading or ''}" for i in items),
                     question=packet.question or "", quotes=tuple(q.text for q in c.quotes))
-        if not why and judged(c) and not summary:
+        # D-359 (B3): on the precedent route there is no rule claim; the precedent gate (D-174) passed these
+        # judgments for the question itself (ANSWER-COMPOSITION stage 7, applies (a): "or is a precedent-route answer")
+        if not why and judged(c) and not summary and not precedent_route:
             reads = {u for it in items if it.kind == "judgment_paragraph" for u in it.reads}
             if not reads & ruled:
                 why = "T1_APPLIES: the judgment reads no provision the answer's rule claims cite"
