@@ -1172,6 +1172,38 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-372 · 2026-12-15 · B1 measured: judgments in the packet cost nothing (72 against 74 verified of 82, p 0.75), 42 answers cite one; B3 and C1 retrieval measured
+Area: L4/L5 answer layer (D-355, D-359, D-361; ANSWER-LAYER-PLAN B1, B3, C1; docs/10 decision rule) · Status: measured; B1 kept
+- **B1:** the 82 golden dev questions whose answers carry judgments (law plus situation-gated judgments, D-355).
+  - Setup: the 8B GPU retrieval replayed; the shipped writer with its adapter, 4-bit, on Kaggle 2×T4 at 65,536
+    context (`b1run`, graded by `model_compare_grade.py` through the production checks,
+    /mnt/e/nizam-data/finetune/b1run/grade/compare.json).
+  - **72 of 82 verified.** Paired with A1's law-only answers to the same 82 questions (tuned arm, 74), 4 verify
+    only with judgments and 6 only without: McNemar exact p 0.75, no difference.
+  - **42 verified answers cite a judgment** (87 judgment claims).
+  - The three prompts that did not fit 32,768 tokens (S1-C01, S1-P09, S2-P01; D-364) all verify, so the writer
+    holds above its longest training example.
+  - Median 88 s per answer against A1's 65 s (longer prompts); speed is the last item (owner).
+  - Of the 10 failures, 6 cite a judgment:
+    - 3 write a judgment's year in a claim ("in 2019", "in 2020", "year 2010"), which T0 refuses as a generated
+      date (INV-1);
+    - 2 cite a judgment for a qualification, which only a provision may support.
+  - Both are writer mistakes the checks catch; the reply is refused, never shown wrong. A policy line naming them
+    is a candidate, to be measured on dev before it ships.
+- **B3 retrieval, the judgments-only route** (`answer_layer_eval.py run alx`; 32 precedent dev questions):
+  - The precedent gate passed 14, all case-number lookups, every one with a gold judgment among the first five.
+  - It refused all 16 issue, provision and temporal questions, at p 0.447 to 0.474 against τ 0.489. 8 of them had
+    a gold judgment in the first five and 8 did not, interleaved across that range.
+  - So no τ separates them: this confirms D-371 on the served path. The route answers case lookups. Issue
+    questions need a feature that reads the judgment (the situation judge, refitted under the rule), never a lower τ.
+  - The writer run on the 14 is on Kaggle (`alxgen`).
+- **C1, follow-ups** (18 pairs from golden dev families):
+  - The composed turn (the earlier question as words, D-361) put 18 of 19 gold units in the evidence and passed the
+    law gate 18 times.
+  - The bare follow-up got 16 of 19 and abstained once.
+  - The composition stays.
+- **Where:** tools/kaggle/answer_layer_eval.py, model_compare_grade.py; /mnt/e/nizam-data/finetune/{b1run,alx}.
+
 ### D-371 · 2026-12-15 · Thresholds: no gate moves; each one proved from its frozen dev evidence and held by a test
 Area: L3 gate, L5 precedent and situation gates, evaluation (INV-2; docs/04 §6; docs/10 §3; D-174, D-248, D-284) ·
 Status: decided (owner asked for proof and tests before any change)
