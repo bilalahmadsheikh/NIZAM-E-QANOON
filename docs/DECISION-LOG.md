@@ -1172,6 +1172,37 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-362 · 2026-12-14 · C3: "How this was found", the reply's trail from the records the INV-3 record holds
+Area: L6 API and L7 (ANSWER-LAYER-PLAN C3; docs/13 uncertainty; INV-3) · Status: built
+- **Decision:** every reply (answer, abstention, failure) carries `trail`: the route and why; whether it was a
+  follow-up; the law gate's decision (mode, p and threshold, or the abstention's code and stage; an exact-citation
+  pass said as such); the sections written from, with their roles; what assembly found but left out, counted by
+  reason (too long to fit, more sections than an answer holds, inside another section shown, not in force on the
+  date asked); the judgment search (outcome, candidates looked at, kept, its gate, the courts and years searched);
+  and the request id of an answer's INV-3 record. Built from the same objects the record is written from, at answer
+  time; nothing the writer produced. The app shows it in a sheet, "How this was found", under every reply.
+- **Not stored:** the trail travels with the reply only; nothing of it is kept on the device (docs/11, anonymous).
+- **Where:** nizam/api/answers.py (`trail_out`); apps/mobile/lib/presentation/trail_sheet.dart (`trailLines`,
+  `showTrail`), chat.dart; tests/test_answers_followup_trail.py, test/followup_trail_test.dart.
+
+### D-361 · 2026-12-14 · C1: follow-up questions, each retrieved afresh behind its own gate
+Area: L6 API and L7 (ANSWER-LAYER-PLAN C1; INV-2; docs/11 anonymous) · Status: built; retrieval measurement on follow-up pairs to follow
+- **Decision:** `/v1/answers` and `/v1/answers/stream` take an optional `follow_up` {previous, facts: [{question,
+  answer}]} (at most 6 facts, each ≤ 300 characters). The turn's text is "Earlier question: … / Facts given: … /
+  Question: …"; retrieval, the gates, the route and the writer read it, and the cache keys on it. Only what the
+  reader asked and said is carried, never the earlier answer, so nothing written earlier can become evidence. Each
+  turn retrieves afresh and passes its own gate (INV-2). The thread lives in the app's memory only; the server
+  keeps nothing of it beyond the turn's own INV-3 record.
+- **App:** a follow-up is the reader's choice ("Follow up" under an answer; the composer shows what it follows), so
+  an unrelated new question never inherits old words. Each "It depends on" question is a chip: the reader answers
+  it and the same question is asked again with the fact.
+- **To measure (8B GPU models only):** follow-up pairs from golden dev families (the earlier case's question, then
+  the next case's), the composed turn against the bare follow-up: gold-unit recall and the gate's pass rate; no turn
+  answered without its own passing gate.
+- **Where:** nizam/api/answers.py (`Fact`, `FollowUp`, `asked`); apps/mobile lib/data/library_repository.dart,
+  presentation/chat.dart, answer_view.dart (fact chips); tests/test_answers_followup_trail.py (7),
+  test/followup_trail_test.dart (4).
+
 ### D-360 · 2026-12-14 · B4: how an answer's judgments treat each other, from the treatment records; a recorded conflict shown, never resolved
 Area: L2 read and L6 API, L7 (ANSWER-LAYER-PLAN B4; ANSWER-COMPOSITION §10; follows D-160) · Status: built
 - **Decision:** when an answer cites two or more judgments, `JudgmentRead.relations` reads `case_treatment` between

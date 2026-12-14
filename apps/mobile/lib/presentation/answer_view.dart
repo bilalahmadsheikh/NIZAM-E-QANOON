@@ -35,7 +35,9 @@ const _blockHeading = <String, String>{
 class AnswerBody extends StatelessWidget {
   final Map<String, dynamic> answer;
   final void Function(String territory)? onPickTerritory;
-  const AnswerBody(this.answer, {super.key, this.onPickTerritory});
+  /// D-361 (C1): the reader answers an "It depends on" question; the chat asks again with the fact given
+  final void Function(String question)? onAnswerFact;
+  const AnswerBody(this.answer, {super.key, this.onPickTerritory, this.onAnswerFact});
 
   @override
   Widget build(BuildContext context) =>
@@ -265,7 +267,17 @@ class AnswerBody extends StatelessWidget {
       if ((a['missing_facts'] as List).isNotEmpty) ...[
         const SizedBox(height: 6),
         Text('It depends on', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-        for (final f in (a['missing_facts'] as List)) Text('• ${(f as Map)['question']}', style: body),
+        for (final f in (a['missing_facts'] as List))
+          onAnswerFact == null
+              ? Text('• ${(f as Map)['question']}', style: body)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.edit_note, size: 18),
+                    label: Text('${(f as Map)['question']}'),
+                    onPressed: () => onAnswerFact!('${f['question']}'),
+                  ),
+                ),
       ],
       if (onPickTerritory != null && a['scope'] is Map && (a['scope'] as Map)['all_areas'] == true)
         ..._areas(context, 'Where do you live? Ask again for your area:'),

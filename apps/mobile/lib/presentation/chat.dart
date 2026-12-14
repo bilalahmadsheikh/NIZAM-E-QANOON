@@ -6,6 +6,7 @@ import '../data/area_store.dart';
 import '../design/components.dart';
 import '../state/library_state.dart';
 import 'answer_view.dart';
+import 'trail_sheet.dart';
 
 /// One question and what came back for it.
 class ChatExchange {
@@ -16,7 +17,12 @@ class ChatExchange {
   Map<String, dynamic>? answer;      // the checked outcome: answer | abstained | incomplete | failed
   String? error;
   final DateTime asked = DateTime.now();
-  ChatExchange(this.question, this.territory);
+  /// D-361 (C1): the question this one follows, and the facts the reader has given in the thread (kept in memory only)
+  final String? previous;
+  final List<Map<String, String>> facts;
+  ChatExchange(this.question, this.territory, {this.previous, this.facts = const []});
+  Map<String, Object?>? get followUp =>
+      previous == null && facts.isEmpty ? null : {'previous': previous, 'facts': facts};
   bool get pending => answer == null && error == null;
 }
 
@@ -41,6 +47,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   Timer? _tick;
+  ChatExchange? _following;           // D-361: the answered exchange the next question follows, when the reader chose so
 
   static const _examples = [
     'Can my landlord evict me without notice?',
@@ -84,13 +91,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
       });
 
-  Future<void> _send(String text, {String? territory}) async {
+  Future<void> _send(String text, {String? territory, String? previous, List<Map<String, String>>? facts}) async {
     final q = text.trim();
     if (q.length < 3 || ref.read(chatProvider).any((e) => e.pending)) return;
     _input.clear();
     FocusScope.of(context).unfocus();
     final String t = territory ?? ref.read<String>(territoryProvider);
-    final ex = ChatExchange(q, t);
+    // a follow-up the reader chose carries the question it follows and the facts given in that thread (D-361)
+    final on = _following;
+    _following = null;
+    final ex = ChatExchange(q, on?.territory ?? t,
+        previous: previous ?? on?.question, facts: facts ?? on?.facts ?? const []);
     ref.read(chatProvider.notifier).state = [...ref.read(chatProvider), ex];
     _tick ??= Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
@@ -106,7 +117,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     };
     // one request: the passed sections arrive in seconds, the checked answer in a minute or two (D-358)
     try {
-      await for (final e in repo.answerStream(q, day, territory: t, readingLevel: level)) {
+      await for (final e in repo.answerStream(q, day, territory: ex.territory, readingLevel: level, followUp: ex.followUp)) {
         switch (e.event) {
           case 'found':
             ex.found = e.data;
@@ -130,6 +141,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     setState(() {});
     _toEnd();
+  }
+
+  /// D-361 (C1): the reader answers one of the answer's "It depends on" questions; the same question is asked again
+  /// with the fact, retrieved afresh and passed through its own gate (INV-2)
+  Future<void> _answerFact(ChatExchange ex, String question) async {
+    final field = TextEditingController();
+    final given = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(question),
+        content: TextField(controller: field, autofocus: true, maxLength: 300,
+            decoration: const InputDecoration(hintText: 'Your answer, in your own words')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, field.text.trim()), child: const Text('Ask again with this')),
+        ],
+      ),
+    );
+    field.dispose();
+    if (given == null || given.isEmpty || !mounted) return;
+    _send(ex.question, territory: ex.territory, previous: ex.previous,
+        facts: [...ex.facts.where((f) => f['question'] != question), {'question': question, 'answer': given}]);
   }
 
   @override
@@ -234,11 +267,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ]),
           ],
           if (ex.error != null) Notice(ex.error!, icon: Icons.cloud_off_outlined),
+          if (ex.previous != null || ex.facts.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                  [
+                    if (ex.previous != null) 'Following up on: ${ex.previous}',
+                    for (final f in ex.facts) '${f['question']} ${f['answer']}',
+                  ].join('\n'),
+                  style: theme.textTheme.bodySmall),
+            ),
           if (ex.answer != null)
-            AnswerBody(ex.answer!, onPickTerritory: ex.territory.isNotEmpty ? null : (t) {
-              _setArea(t);
-              _send(ex.question, territory: t);
-            }),
+            AnswerBody(ex.answer!,
+                onPickTerritory: ex.territory.isNotEmpty ? null : (t) {
+                  _setArea(t);
+                  _send(ex.question, territory: t);
+                },
+                onAnswerFact: ex.answer!['outcome'] == 'answer' ? (q) => _answerFact(ex, q) : null),
+          if (ex.answer != null)
+            Wrap(spacing: 8, children: [
+              if (ex.answer!['trail'] is Map)
+                TextButton.icon(
+                  onPressed: () => showTrail(context, ex.answer!),
+                  icon: const Icon(Icons.manage_search, size: 18),
+                  label: const Text('How this was found'),
+                ),
+              if (ex.answer!['outcome'] == 'answer')
+                TextButton.icon(
+                  onPressed: () => setState(() => _following = ex),
+                  icon: const Icon(Icons.reply, size: 18),
+                  label: const Text('Follow up'),
+                ),
+            ]),
           // while waiting, and after a reply that did not pass: the sections that passed the gate (an abstention
           // never has these; it lists its own nearest). Records only: citation, heading, Parts and Chapters, standing.
           if (foundItems(ex.found).isNotEmpty && ex.answer?['outcome'] != 'answer') ...[
@@ -256,7 +316,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Row(children: [
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (_following != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  label: Text('Following up on: ${_following!.question}', overflow: TextOverflow.ellipsis),
+                  onDeleted: () => setState(() => _following = null),
+                ),
+              ),
+            Row(children: [
             Expanded(
               child: TextField(
                 controller: _input,
@@ -278,6 +347,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               onPressed: busy ? null : () => _send(_input.text),
               icon: const Icon(Icons.send),
             ),
+          ]),
           ]),
         ),
       );

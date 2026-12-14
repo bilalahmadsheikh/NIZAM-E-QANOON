@@ -131,12 +131,44 @@ class ResponseCache:
 ANSWERS = ResponseCache()
 
 
+class Fact(BaseModel):
+    """an "It depends on" question of an earlier answer and the reader's own answer to it (D-361, C1)"""
+    question: str = Field(..., min_length=3, max_length=300)
+    answer: str = Field(..., min_length=1, max_length=300)
+
+
+class FollowUp(BaseModel):
+    """D-361 (C1): the thread a follow-up continues: the question it follows and the facts the reader has given.
+    Sent by the client each turn (nothing of a thread is kept on the server)."""
+    previous: str | None = Field(None, min_length=3, max_length=600)
+    facts: list[Fact] = Field(default_factory=list, max_length=6)
+
+
 class AnswerIn(BaseModel):
     q: str = Field(..., min_length=3, max_length=600)
     as_of: date | None = None
     territory: TERRITORY = ''
     language: Literal['en', 'ur'] = 'en'
     reading_level: Literal['citizen', 'lawyer', 'judge', 'student'] = 'citizen'
+    follow_up: FollowUp | None = None
+
+
+def asked(body: AnswerIn) -> str:
+    """D-361 (C1): the text retrieval and the writer read for this turn. A follow-up carries the facts the reader gave
+    and the question it follows, as words added to the question; the turn retrieves afresh and passes its own gate
+    (INV-2). The previous ANSWER is never carried: only what the reader asked and said."""
+    q = " ".join(body.q.split())
+    fu = body.follow_up
+    if fu is None or (not fu.previous and not fu.facts):
+        return q
+    parts = []
+    if fu.previous:
+        parts.append(f"Earlier question: {' '.join(fu.previous.split())}")
+    if fu.facts:
+        parts.append("Facts given: " + " ".join(
+            f"{' '.join(f.question.split()).rstrip('?')}? {' '.join(f.answer.split()).rstrip('.')}." for f in fu.facts))
+    parts.append(f"Question: {q}")
+    return "\n".join(parts)
 
 
 def writer():
@@ -395,7 +427,8 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     day = resolved(body.as_of)
     f = filters_for(day, body.territory)
     scope = dict(as_of=day, territory=body.territory or None, jurisdictions=list(f.jurisdictions or []) or None)
-    key = serving_key(body.q, day, body.territory, body.language, body.reading_level,
+    question = asked(body)                               # D-361: the turn's own text, follow-up facts included
+    key = serving_key(question, day, body.territory, body.language, body.reading_level,
                       os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT))
     cached = ANSWERS.get(key) if key is not None else None
     if cached is not None:
@@ -409,22 +442,22 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     # D-337 (owner): with no area chosen, answer from the law of every area found, each rule under its own law
     # and jurisdiction, instead of refusing for want of a province; the calibrated threshold is unchanged (INV-2)
     all_areas = not body.territory
-    ctx = (retrieve_fn or retrieve)(body.q.strip(), f, **({"territory_check": False} if all_areas else {}))
+    ctx = (retrieve_fn or retrieve)(question, f, **({"territory_check": False} if all_areas else {}))
     scope["all_areas"] = all_areas
     mode = dict(degraded=getattr(ctx, "degraded", None))
     law_passed = not isinstance(ctx, Abstention)
     # D-359 (B3): the route, from the question's words and the law gate's own finding (never a model)
     from nizam.domain.precedent.route import route_of
-    route, why = route_of(body.q, ctx)
+    route, why = route_of(question, ctx)
     if law_passed:
         yield "found", found_out(ctx)
     if route == "precedent":
         # the judgments are cited only if the precedent gate (D-174) passes them for the question itself
-        extra, prec_cov, prec = (gated_fn or gated_precedent)(body.q.strip(), ctx, day, body.territory)
+        extra, prec_cov, prec = (gated_fn or gated_precedent)(question, ctx, day, body.territory)
         prec = dict(prec, route=why)
     elif law_passed:
         # D-355 (B1): the judgments that join the answer, from L5; the law answer stands without them
-        extra, prec_cov, prec = (precedent_fn or precedent_for)(body.q.strip(), ctx, day, body.territory)
+        extra, prec_cov, prec = (precedent_fn or precedent_for)(question, ctx, day, body.territory)
     else:
         extra, prec_cov, prec = (), (), dict(outcome="off")
     if prec.get("outcome") == "unavailable":
@@ -441,6 +474,7 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
                    nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
         if route == "precedent":
             out.update(route="precedent", precedent=shown)  # what the judgment search found, apart, as leads
+        out["trail"] = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None)
         if key is not None and cacheable(out) and not mode.get("precedent"):
             ANSWERS.put(key, out)
         yield "answer", out
@@ -452,13 +486,15 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         retrieval = dict(retrieval_of(ctx), precedent=prec)  # INV-3: the judgment search's decisions with the law's
     else:
         # D-359: the law gate abstained and the precedent gate passed: an answer from the judgments alone
-        packet = from_precedent(body.q.strip(), day, body.territory or None, tuple(f.jurisdictions or ()), extra,
+        packet = from_precedent(question, day, body.territory or None, tuple(f.jurisdictions or ()), extra,
                                 prec_cov)
         retrieval = dict(law=dict(outcome="abstained", code=ctx.code, gate=ctx.gate), precedent=prec)
     req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer", packet=packet,
                             language=body.language, reading_level=body.reading_level)
+    trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id)
     from nizam.generation.generate import generate
     out = answer_out((generate_fn or generate)(req, provider, retrieval=retrieval), scope, mode)
+    out["trail"] = trail
     if out["outcome"] == "answer":
         out["route"] = route
         out["precedent"] = shown
@@ -467,6 +503,41 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     if key is not None and out["outcome"] == "answer" and cacheable(out) and not mode.get("precedent"):
         ANSWERS.put(key, out)
     yield "answer", out
+
+
+_OMIT_WHY = {"unit cap": "more sections than an answer holds", "budget": "too long to fit with the rest",
+             "definition text not in node": "a definition whose text was not found"}
+
+
+def trail_out(ctx, route: str, why: str | None, prec: dict | None, follow_up: bool = False,
+              request_id: str | None = None) -> dict:
+    """D-362 (C3): how this reply was found, from the same objects the INV-3 record holds: the law gate's decision
+    (its mode, p and threshold, or the abstention's code and stage), the sections the answer was written from with
+    their roles, what was found but left out and why, the route, and the judgment search's decisions. Every entry is
+    a record or a count; no text the writer produced. `request_id` names the INV-3 record of an answer."""
+    from collections import Counter
+    from nizam.retrieval.gate import Abstention
+    g = dict(getattr(ctx, "gate", None) or {})
+    law = dict(decision=g.get("decision"), mode=g.get("mode"), p=g.get("p"), threshold=g.get("tau"),
+               stage=g.get("stage"), code=getattr(ctx, "code", None) if isinstance(ctx, Abstention) else None,
+               exact_citation=g.get("rule") == "exact_citation")
+    out = dict(route=route, route_why=why, follow_up=follow_up, law=law, request_id=request_id)
+    if not isinstance(ctx, Abstention):
+        ev = list(getattr(ctx, "evidence", ()) or ())
+        out["used"] = [dict(citation=e.citation, role=e.role) for e in ev]
+        cov = dict(getattr(ctx, "coverage", None) or {})
+        left = Counter(_OMIT_WHY.get(o.get("reason"), "inside another section shown" if str(o.get("reason", ""))
+                                     .startswith("inside") else str(o.get("reason"))) for o in cov.get("omitted") or ())
+        out["left_out"] = [dict(why=k, count=v) for k, v in sorted(left.items())]
+        if cov.get("not_operative"):
+            out["left_out"].append(dict(why="not in force on the date asked", count=len(cov["not_operative"])))
+        out["bundle"] = len(getattr(ctx, "items", ()) or ())
+    if prec and prec.get("outcome") not in (None, "off"):
+        out["precedent"] = dict(outcome=prec.get("outcome"), candidates=prec.get("candidates"),
+                                labels=prec.get("labels"), kept=prec.get("kept"), judgments=prec.get("judgments"),
+                                gate=prec.get("gate"), code=prec.get("code"),
+                                coverage=list(prec.get("coverage") or []))
+    return out
 
 
 def sse(event: str, payload) -> bytes:

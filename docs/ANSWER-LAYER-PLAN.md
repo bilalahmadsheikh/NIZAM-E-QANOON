@@ -164,3 +164,5 @@ watch; copies on several accounts allowed, keep whichever starts first).
 | E1 writer time | Next, measured on Kaggle | — |
 | B3 precedent questions | Built: the route (case number, "judgments on", the source veto), the precedent gate, judgments-only packets (pj1), T4 short answer + interpretation; routes 34 of 34 case and provision questions and no answerable law question | D-359 |
 | B4 conflicting judgments | Built: recorded treatments between an answer's judgments; negative ones only once verified, shown never resolved. No negative or verified treatment is recorded yet | D-360 |
+| C1 follow-ups | Built: `follow_up` (earlier question, facts given; never the earlier answer), each turn behind its own gate; the app's Follow up and fact chips | D-361 |
+| C3 how this was found | Built: `trail` on every reply from the record's objects; the app's sheet | D-362 |

@@ -231,16 +231,25 @@ class LibraryRepository {
 
   /// A grounded answer (D-334): the gate, then the writer, then the checks; an abstention comes back as one. The
   /// writer is a 35B model, so this waits up to ten minutes.
-  Future<Map<String, dynamic>> answer(String q, String asOf, {String territory = '', String readingLevel = 'citizen'}) =>
-      _post('/v1/answers', {'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel},
-          const Duration(minutes: 10));
+  Future<Map<String, dynamic>> answer(String q, String asOf,
+          {String territory = '', String readingLevel = 'citizen', Map<String, Object?>? followUp}) =>
+      _post('/v1/answers', {
+        'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel,
+        if (followUp != null) 'follow_up': followUp,
+      }, const Duration(minutes: 10));
 
   /// The same answer, step by step as the server takes them (D-358): `scope`, then `found` (the sections that passed
   /// the gate, from the records), `precedent` (what the judgment search found) and `answer` last, the checked
   /// outcome; or `error` if the stream broke after it opened. Nothing the writer wrote arrives before the checks have
   /// passed it. A server without the stream route is asked the plain way and its reply is the one `answer` event.
-  Stream<SseEvent> answerStream(String q, String asOf, {String territory = '', String readingLevel = 'citizen'}) async* {
-    final body = {'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel};
+  /// `followUp` (D-361): {previous, facts: [{question, answer}]}, what the reader asked and said before; the server
+  /// retrieves afresh for every turn and nothing of the thread is kept there.
+  Stream<SseEvent> answerStream(String q, String asOf,
+      {String territory = '', String readingLevel = 'citizen', Map<String, Object?>? followUp}) async* {
+    final body = {
+      'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel,
+      if (followUp != null) 'follow_up': followUp,
+    };
     final http.StreamedResponse response;
     try {
       final req = http.Request('POST', Uri.parse('$baseUrl/v1/answers/stream'))
@@ -255,7 +264,8 @@ class LibraryRepository {
     }
     if (response.statusCode == 404 || response.statusCode == 405) {
       await response.stream.drain<void>();
-      yield SseEvent('answer', await answer(q, asOf, territory: territory, readingLevel: readingLevel));
+      yield SseEvent('answer',
+          await answer(q, asOf, territory: territory, readingLevel: readingLevel, followUp: followUp));
       return;
     }
     if (response.statusCode != 200) {
