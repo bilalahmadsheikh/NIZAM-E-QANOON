@@ -188,6 +188,27 @@ def replay(request_id: str, reader=None, connect_fn=None, nli=None, t2_calibrati
         gv = [tuple(v) for v in rendered.verdicts]
         if gv != [tuple(v) for v in run["verdicts"]]:
             mism.append(("verdicts", run["verdicts"], gv))
+        if ran.get("urdu"):
+            # D-367: the Urdu step's reply re-read and every item re-judged by today's parity check; its English must
+            # be the claims and questions this replay verified
+            from nizam.generation import t4 as _t4
+            from nizam.generation import urdu as _urdu
+            rec = ran["urdu"]
+            if rec.get("check") != _urdu.BILINGUAL_VERSION:
+                mism.append(("bilingual_version", rec.get("check"), _urdu.BILINGUAL_VERSION))
+            ans = _t4.gate(rendered, packet)
+            if isinstance(ans, _t4.VerifiedAnswer):
+                srcs = _urdu.sources(ans)
+                if srcs != [(i["id"], i["en"]) for i in rec.get("items") or ()]:
+                    mism.append(("urdu_sources", [(i["id"], i["en"]) for i in rec.get("items") or ()], srcs))
+                sha = _urdu.prompt_sha256(_urdu.messages(srcs, req.reading_level),
+                                          _urdu.schema([i for i, _ in srcs]))
+                if sha != rec.get("prompt_sha256"):
+                    mism.append(("urdu_prompt_sha256", rec.get("prompt_sha256"), sha))
+            want_u = [(i["id"], i["verdict"], i["reason"]) for i in rec.get("items") or ()]
+            got_u = _urdu.rejudge(rec)
+            if got_u != want_u:
+                mism.append(("urdu", want_u, got_u))
     else:
         if run["outcome"] != "failure" or outcome.code != run["failure_code"]:
             mism.append(("outcome", (run["outcome"], run["failure_code"]), ("failure", outcome.code)))

@@ -92,7 +92,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       _answerError = null;
     });
     try {
-      final a = await repo.answer(_asked, ref.read(asOfProvider), territory: ref.read(territoryProvider), readingLevel: level);
+      final a = await repo.answer(_asked, ref.read(asOfProvider), territory: ref.read(territoryProvider), readingLevel: level,
+          language: ref.read(answerLanguageProvider));
       if (mounted) setState(() => _answer = a);
     } on LibraryFailure catch (e) {
       if (mounted) setState(() => _answerError = e.message);

@@ -171,8 +171,9 @@ def asked(body: AnswerIn) -> str:
     return "\n".join(parts)
 
 
-def writer():
-    """the configured writer, or None. The deadline is the deployment's (a 35B model on a T4 pair is not 30 s)."""
+def writer(base: bool = False):
+    """the configured writer, or None. The deadline is the deployment's (a 35B model on a T4 pair is not 30 s).
+    base: the writer's base model with no adapter, as the Urdu step runs (D-367)."""
     url = os.environ.get("NIZAM_WRITER_URL", "").strip()
     if not url:
         return None
@@ -187,7 +188,7 @@ def writer():
     return _Writer(url, os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT),
                    api_key=os.environ.get("NIZAM_WRITER_TOKEN") or None, timeout_s=deadline,
                    extra_body={"chat_template_kwargs": {"enable_thinking": False}},
-                   adapter=adapter_from_env())      # D-346: the shipped fine-tune unless NIZAM_WRITER_LORA=off
+                   adapter=None if base else adapter_from_env())  # D-346: the shipped fine-tune unless off
 
 
 def judge():
@@ -448,16 +449,39 @@ def escalation_out(reasons) -> dict | None:
     return dict(about=list(dict.fromkeys(about)), question=question, note=ESCALATION_NOTE)
 
 
+URDU_NOTE = ("The law's own words are shown in English, as enacted. The Urdu explains the answer; each statement was "
+             "checked to say the same as its English.")
+URDU_WITHHELD_NOTE = ("Where a statement's Urdu did not pass the check that it says the same as the English, the "
+                      "statement is shown in English only.")
+
+
+def urdu_out(u) -> dict:
+    """D-367: how many statements are in Urdu and how many are shown in English only (docs/13 §9.1)"""
+    shown = sum(1 for i in u.items if i.verdict == "pass")
+    withheld = len(u.items) - shown
+    return dict(shown=shown, withheld=withheld,
+                note=URDU_NOTE + (" " + URDU_WITHHELD_NOTE if withheld else ""))
+
+
 def answer_out(out, scope: dict, mode: dict) -> dict:
     from nizam.generation.contracts import GenerationFailure
     from nizam.generation.t4 import AnswerIncomplete, VerifiedAnswer
     if isinstance(out, VerifiedAnswer):
+        u = out.urdu                                     # D-367: None unless the reader asked for Urdu
+
+        def ur(item_id: str) -> dict:
+            return {} if u is None else dict(ur=u.shown(item_id))
+
         blocks = [dict(kind=b.kind, claims=[dict(text=c.text, citations=list(c.citations),
-                                                quotes=[dict(handle=q.handle, text=q.text) for q in c.quotes])
+                                                quotes=[dict(handle=q.handle, text=q.text) for q in c.quotes],
+                                                **ur(f"{b.block_id}.{c.claim_id}"))
                                            for c in b.claims]) for b in out.blocks]
         return dict(outcome="answer", scope=scope, mode=mode, blocks=blocks,
                     citations={h: citation_out(c) for h, c in out.citations.items()},
-                    missing_facts=[dict(id=f[0], question=f[1]) for f in out.missing_facts],
+                    missing_facts=[dict(id=f[0], question=f[1], **({} if u is None else
+                                                                   dict(question_ur=u.shown(str(f[0])))))
+                                   for f in out.missing_facts],
+                    **({} if u is None else dict(urdu=urdu_out(u))),
                     # D-350: each statutory precedence among the cited units, rendered from the link record (until
                     # D-350 this listed each conflict's dict keys, never its units)
                     conflicts=[dict(prevails=c.prevails, over=c.over, kind=c.kind, said_by=c.said_by, text=c.text,
@@ -594,7 +618,9 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id)
     from nizam.generation.contracts import GenerationFailure
     from nizam.generation.generate import generate
-    result = (generate_fn or generate)(req, provider, retrieval=retrieval)
+    # D-367: a reader's Urdu is written by the base model (no adapter); a test's writer stands in for both
+    more = {} if body.language != "ur" else dict(urdu_provider=provider if writer_fn else writer(base=True))
+    result = (generate_fn or generate)(req, provider, retrieval=retrieval, **more)
     if isinstance(result, GenerationFailure) and result.code == "PROVIDER_UNAVAILABLE":
         raise ModelsDown("writer", result.detail)       # D-364: the writer being down is not a failed check
     timing["write_and_check"] = lap()

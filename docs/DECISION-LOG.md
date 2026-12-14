@@ -1172,6 +1172,43 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-367 · 2026-12-15 · Answers in Urdu: the same checked answer, each statement in Urdu and checked against its English
+Area: L4 generation, L6 API, L7 app (docs/13 §9.1; docs/05 §12.2; docs/08 §6.1; docs/10 §11) · Status: built; Kaggle
+measurement pending
+- **Why:** the API took `language: ur` but nothing used it. The app never sent it; the writer's prompt only repeated it
+  in its scope line, untrained (assembly-6 is all English), and T1 reads English claims. An Urdu reader got English.
+- **Decision.** One grounded payload drives both languages (docs/13 §9.1):
+  - The writer writes and the checks verify the English answer exactly as for an English reader. Its scope line now
+    always says `en`, so a reader's language cannot change what the writer sees (the prompt hash is the same).
+  - One more call explains each verified claim, and each question to the reader, in Urdu. It runs on the writer's base
+    model with no adapter, as the courtroom and judgment summaries do. Its schema is strict over the answer's own ids,
+    it is a single call with no retry, and its limit is 6,000 tokens.
+  - Every Urdu text faces `urdu.parity()`, a deterministic counterpart of T1 (docs/05 §12.2's bilingual verifier). It
+    fails a text that loses or adds any of these against its English: a number, a unit, a negation (with "جب تک ... نہ"
+    and "نہ صرف" read as unless and not only), an invalidity, a duty ("strengthens duty"), a permission, an exception
+    ("removes exception"), an "only" or a condition. It also fails advice to the reader, T0's INV-1 rules (Urdu section
+    references included), English left as English, and a question no longer a question.
+  - A text that fails is not shown: its claim appears in its verified English. The answer says how many statements
+    are in Urdu and that the law's words are shown as enacted. docs/13 §9.1 allows "translation under review"; it
+    never allows a different legal claim.
+  - The Urdu model being down is the writer down (D-364): the reply says so and shows no answer.
+  - The INV-3 record keeps the step's prompt hash, the reply verbatim, every item's verdict and its time. Replay
+    re-reads the reply, re-judges every item and checks the English is the claims it verified.
+- **App:** an English / اردو chip beside the area, remembered on the device like the area (one word). Urdu claims are
+  shown right to left in Nastaliq. The record labels and markers inside them are isolated English runs (U+2068 ...
+  U+2069, docs/08 §6.2). A withheld claim is shown in English. The questions to the reader are in Urdu; a follow-up
+  still sends the English question. "The same answer in English" opens beneath.
+- **Not claimed:** parity() reads the markers of legal force, not meaning. Its misses fall on the safe side (an Urdu
+  text withheld, its English shown). The independent bilingual legal review docs/13 §9.1 asks for is open below. The
+  fixed notes (disclaimer, escalation, conflict sentences) stay English until their Urdu is reviewed (docs/13 §16).
+- **Measure:** `tools/kaggle/urdu_eval.py` rebuilt A1's 249 verified golden dev answers through the production checks
+  (all 249 reproduced) and wrote 249 Urdu prompts with 1,836 statements for the base model on Kaggle. The pass rate
+  and every English-Urdu pair (`pairs.md`, for a bilingual reader) are recorded when the run returns.
+- **Where:** nizam/generation/urdu.py; generate.py; prompt.py (scope); record.py (replay); t4.py (`VerifiedAnswer.urdu`);
+  nizam/api/answers.py (`urdu_out`, `writer(base=True)`); apps/mobile answer_view.dart, chat.dart, search.dart,
+  data/area_store.dart (`AnswerLanguageStore`), library_repository.dart; tests/test_urdu.py (52);
+  test/answer_view_test.dart.
+
 ### D-366 · 2026-12-15 · Every answer's time is measured and kept: in the INV-3 record and in "How this was found"
 Area: L4 record, L6 API, L7 app (INV-3; docs/07 SLOs; docs/10 latency) · Status: built
 - **Why:** no live answer carried its time. The 8 live records (8 Dec) hold none, so the answer time could only be
@@ -11083,6 +11120,13 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 ## Open questions (not yet decided)
 
 These were found and deliberately left open. Each will become an entry when it is decided.
+
+- **Urdu answers have no bilingual legal review yet (D-367, 15 Dec 2026).** docs/13 §9.1 asks independent bilingual
+  legal reviewers to label material propositions, omissions, modality, dates, actors and qualifications. docs/10 §11
+  makes a legally weaker Urdu explanation a substantive failure. parity() checks the markers automatically; it cannot
+  see a changed actor or a dropped clause without a marker word. The fixed notes have no reviewed Urdu (docs/13 §16).
+  Recommendation: two bilingual reviewers label a sample of `pairs.md` from the Kaggle run (at least 100 statements,
+  every withheld one included); report agreement and the missed-defect rate; release Urdu as default only after it.
 
 - **The Income-Tax Ordinance, 1979 is served as in force, although repealed (found 13 Dec 2026, D-350)** — decided by
   D-352: the cause was the recorder's Act-only rule, not the OCR. Ordinances the Constitution continues (Art. 270A,

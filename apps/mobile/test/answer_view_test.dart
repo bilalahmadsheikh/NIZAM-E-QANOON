@@ -171,4 +171,39 @@ void main() {
     expect(escalationLine({'about': [], 'question': true, 'note': 'N.'}),
         'This question concerns liberty, safety, a home, a family or a time limit. N.');
   });
+
+  testWidgets('D-367: an Urdu answer shows each checked Urdu claim right to left, a withheld one in English, '
+      'and the same answer in English on request', (t) async {
+    const ur0 = 'سیشن عدالت کسی بھی مرحلے پر ملزم کو بری کر سکتی ہے۔';
+    final a = _answer();
+    final blocks = [for (final b in a['blocks'] as List) Map<String, dynamic>.from(b as Map)];
+    blocks[0]['claims'] = [
+      {...((blocks[0]['claims'] as List)[0] as Map), 'ur': ur0}
+    ];
+    blocks[1]['claims'] = [for (final c in blocks[1]['claims'] as List) {...(c as Map), 'ur': null}];
+    await _pump(t, {
+      ...a,
+      'blocks': blocks,
+      'missing_facts': [
+        {'id': 'F1', 'question': 'Has the charge been framed?', 'question_ur': 'کیا فرد جرم عائد ہو چکی ہے؟'}
+      ],
+      'urdu': {'shown': 2, 'withheld': 2, 'note': 'The Urdu explains the answer. Some statements are in English only.'},
+    });
+    expect(find.text('The Urdu explains the answer. Some statements are in English only.'), findsOneWidget);
+    final urdu = t.widgetList<RichText>(find.byType(RichText)).firstWhere((r) => r.text.toPlainText().contains(ur0));
+    expect(urdu.textDirection, TextDirection.rtl);
+    // the record's label and marker stay one isolated English run inside the Urdu paragraph (docs/08 §6.2)
+    expect(urdu.text.toPlainText(), contains('\u2068(Code of Criminal Procedure, 1898, s. 265K)\u2069'));
+    expect(urdu.text.toPlainText(), contains('\u2068[1]\u2069'));
+    final english = t.widgetList<RichText>(find.byType(RichText))
+        .firstWhere((r) => r.text.toPlainText().contains('This provision lets the court acquit'));
+    expect(english.textDirection, TextDirection.ltr);
+    expect(find.text('• کیا فرد جرم عائد ہو چکی ہے؟'), findsOneWidget);
+    expect(find.textContaining('A Court of Session may acquit'), findsNothing);
+    await t.ensureVisible(find.text('The same answer in English'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('The same answer in English'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('A Court of Session may acquit'), findsOneWidget);
+  });
 }

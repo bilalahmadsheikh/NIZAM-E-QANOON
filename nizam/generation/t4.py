@@ -61,6 +61,7 @@ class VerifiedAnswer:
     escalation: tuple               # reasons human review matters; empty when none
     disclaimer: str
     dropped: tuple                   # (claim id, reason): optional claims removed by verification
+    urdu: object = None              # D-367: urdu.UrduResult when the reader asked for Urdu; each text checked by parity()
 
 
 @dataclass(frozen=True)

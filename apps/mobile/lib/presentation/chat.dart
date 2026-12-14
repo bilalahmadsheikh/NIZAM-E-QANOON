@@ -65,6 +65,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (!mounted) return;
         if (saved != null) ref.read(territoryProvider.notifier).state = saved;
         ref.read(areaChosenProvider.notifier).state = saved != null;
+        final language = await AnswerLanguageStore.load();
+        if (!mounted) return;
+        ref.read(answerLanguageProvider.notifier).state = language;
       }
       if (widget.initial.trim().length >= 3) _send(widget.initial);
     });
@@ -74,6 +77,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ref.read(territoryProvider.notifier).state = area;
     ref.read(areaChosenProvider.notifier).state = true;
     AreaStore.save(area);
+  }
+
+  void _setLanguage(String language) {
+    ref.read(answerLanguageProvider.notifier).state = language;
+    AnswerLanguageStore.save(language);
   }
 
   @override
@@ -117,7 +125,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     };
     // one request: the passed sections arrive in seconds, the checked answer in a minute or two (D-358)
     try {
-      await for (final e in repo.answerStream(q, day, territory: ex.territory, readingLevel: level, followUp: ex.followUp)) {
+      await for (final e in repo.answerStream(q, day, territory: ex.territory, readingLevel: level,
+          language: ref.read(answerLanguageProvider), followUp: ex.followUp)) {
         switch (e.event) {
           case 'found':
             ex.found = e.data;
@@ -198,6 +207,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         children: [
+          // D-367: the answer's language, beside the area; the law's own words stay as enacted
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: ChoiceChip(
+              avatar: const Icon(Icons.translate, size: 18),
+              label: Text(ref.watch(answerLanguageProvider) == 'ur' ? 'اردو' : 'English'),
+              selected: ref.watch(answerLanguageProvider) == 'ur',
+              tooltip: 'Answer language: English or Urdu',
+              onSelected: (_) => _setLanguage(ref.read(answerLanguageProvider) == 'ur' ? 'en' : 'ur'),
+            ),
+          ),
           for (final e in {'': 'All areas', ...answerTerritories}.entries)
             Padding(
               padding: const EdgeInsets.only(right: 6),

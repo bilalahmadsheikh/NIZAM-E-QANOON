@@ -541,8 +541,10 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
                                                                       *division_names(it.divisions))]
     if any(nonce in (t or "") for t in every_text):
         raise ValueError("packet text contains the prompt delimiter")
+    # D-367: the writer always writes the English grounded payload, as it was trained; a reader's Urdu is a later,
+    # checked step (nizam.generation.urdu), so "ur" never reaches this prompt
     scope = dict(as_of=p.as_of.isoformat(), territory=p.territory or "all places held",
-                 jurisdictions=list(p.jurisdictions) or "all", language=req.language, reading_level=req.reading_level)
+                 jurisdictions=list(p.jurisdictions) or "all", language="en", reading_level=req.reading_level)
     manifest = [f"{h} | {it.kind} | {it.role} | {clean(it.label)}" for h, it in zip(p.handles, p.items)]
     bodies = []
     for h, it in zip(p.handles, p.items):

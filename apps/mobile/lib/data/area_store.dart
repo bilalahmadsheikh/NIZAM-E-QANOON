@@ -29,3 +29,33 @@ class AreaStore {
     } catch (_) {}
   }
 }
+
+/// The language the reader wants answers in (D-367): 'en' or 'ur', remembered on the device as the area is; one word,
+/// nothing else. An Urdu answer is the same checked answer, each statement explained in Urdu and checked against its
+/// English on the server.
+class AnswerLanguageStore {
+  static Future<File?> _file() async {
+    try {
+      return File('${(await getApplicationSupportDirectory()).path}/answer_language.txt');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 'en' when the reader has never chosen, or the device cannot remember
+  static Future<String> load() async {
+    try {
+      final f = await _file();
+      final v = f != null && await f.exists() ? (await f.readAsString()).trim() : '';
+      return v == 'ur' ? 'ur' : 'en';
+    } catch (_) {
+      return 'en';
+    }
+  }
+
+  static Future<void> save(String language) async {
+    try {
+      await (await _file())?.writeAsString(language == 'ur' ? 'ur' : 'en');
+    } catch (_) {}
+  }
+}

@@ -180,6 +180,10 @@ final heritageProvider = FutureProvider<HeritagePage>(
 /// like the date: a Punjab reader must not be served a law that does not run in Punjab (docs/04 Â§6).
 final territoryProvider = StateProvider<String>((ref) => '');
 
+/// The language answers are written in for this reader (D-367): 'en' or 'ur'. Remembered on the device
+/// (AnswerLanguageStore). The law's own words stay in the enacted language whatever is chosen.
+final answerLanguageProvider = StateProvider<String>((ref) => 'en');
+
 // ------------------------------------------------------------------------------------------ precedent (D-184)
 
 /// Keeps a read for five minutes after its last screen closes: going back to a judgment and forward again, or from a

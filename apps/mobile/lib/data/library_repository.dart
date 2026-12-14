@@ -238,9 +238,9 @@ class LibraryRepository {
   /// A grounded answer (D-334): the gate, then the writer, then the checks; an abstention comes back as one. The
   /// writer is a 35B model, so this waits up to ten minutes.
   Future<Map<String, dynamic>> answer(String q, String asOf,
-          {String territory = '', String readingLevel = 'citizen', Map<String, Object?>? followUp}) =>
+          {String territory = '', String readingLevel = 'citizen', String language = 'en', Map<String, Object?>? followUp}) =>
       _post('/v1/answers', {
-        'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel,
+        'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel, 'language': language,
         if (followUp != null) 'follow_up': followUp,
       }, const Duration(minutes: 10));
 
@@ -251,9 +251,9 @@ class LibraryRepository {
   /// `followUp` (D-361): {previous, facts: [{question, answer}]}, what the reader asked and said before; the server
   /// retrieves afresh for every turn and nothing of the thread is kept there.
   Stream<SseEvent> answerStream(String q, String asOf,
-      {String territory = '', String readingLevel = 'citizen', Map<String, Object?>? followUp}) async* {
+      {String territory = '', String readingLevel = 'citizen', String language = 'en', Map<String, Object?>? followUp}) async* {
     final body = {
-      'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel,
+      'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel, 'language': language,
       if (followUp != null) 'follow_up': followUp,
     };
     final http.StreamedResponse response;
@@ -271,7 +271,7 @@ class LibraryRepository {
     if (response.statusCode == 404 || response.statusCode == 405) {
       await response.stream.drain<void>();
       yield SseEvent('answer',
-          await answer(q, asOf, territory: territory, readingLevel: readingLevel, followUp: followUp));
+          await answer(q, asOf, territory: territory, readingLevel: readingLevel, language: language, followUp: followUp));
       return;
     }
     if (response.statusCode != 200) {

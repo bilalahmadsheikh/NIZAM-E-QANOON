@@ -27,16 +27,23 @@ SUMMARY_MAX_TOKENS = 8000
 
 
 def generate(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
-             t2_calibration: dict | None = None, record: bool = True, connect_fn=None, t2_check: bool | None = None):
-    return generate_recorded(req, provider, retrieval, reader, nli, t2_calibration, record, connect_fn, t2_check)[0]
+             t2_calibration: dict | None = None, record: bool = True, connect_fn=None, t2_check: bool | None = None,
+             urdu_provider: LLMProvider | None = None):
+    return generate_recorded(req, provider, retrieval, reader, nli, t2_calibration, record, connect_fn, t2_check,
+                             urdu_provider)[0]
 
 
 def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
                       t2_calibration: dict | None = None, record: bool = True, connect_fn=None,
-                      t2_check: bool | None = None) -> tuple:
+                      t2_check: bool | None = None, urdu_provider: LLMProvider | None = None) -> tuple:
     """generate(), returning (outcome, the INV-3 run id or None when not recorded): a stored artefact names its run
-    (judgment_summary.run_id, D-293)"""
+    (judgment_summary.run_id, D-293). `urdu_provider` writes a language=ur answer's Urdu (D-367: the base model); the
+    writer itself when not given."""
     import time
+    from dataclasses import replace
+
+    from nizam.generation import urdu as _urdu
+    from nizam.generation.contracts import GenerationFailure
     use_t2 = t2_enabled() if t2_check is None else t2_check
     summary = req.task == "judgment_summary"
     t0 = time.perf_counter()
@@ -55,6 +62,18 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
         out = t4.gate(rendered, req.packet)
     # D-366: the writer's call and the checks (render, T1, T2, T4), in milliseconds, kept with the run
     timing_ms = dict(writer=round((t1_ - t0) * 1000), checks=round((time.perf_counter() - t1_) * 1000))
+    # D-367: a reader who asked for Urdu gets the same verified answer, each claim and question explained in Urdu and
+    # checked against its English (urdu.parity); one that fails is shown in its verified English. The model being down
+    # is the writer being down (D-364): no answer is shown in a language the reader did not ask for in its place.
+    explained = None
+    if req.language == "ur" and req.task == "legal_answer" and isinstance(out, t4.VerifiedAnswer):
+        explained = _urdu.explain(out, urdu_provider or provider, req.reading_level)
+        timing_ms["urdu"] = explained.ms
+        if explained.failure == "PROVIDER_UNAVAILABLE":
+            out = GenerationFailure(code="PROVIDER_UNAVAILABLE", detail=f"the Urdu step: {explained.detail}",
+                                    request_id=req.request_id, prompt_sha256=draft.prompt_sha256)
+        else:
+            out = replace(out, urdu=explained)
     run_id = None
     if record and not req.anonymous:
         from nizam.generation.record import PIPELINE, build
@@ -64,6 +83,8 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
                         t4="nizam.t4/2",          # /2 D-350: statutory precedence disclosed from the link record
                         answer="verified" if isinstance(out, t4.VerifiedAnswer) else getattr(out, "code", None),
                         timing_ms=timing_ms)
+        if explained is not None:
+            pipeline["urdu"] = explained.record()
         if summary:                                     # the summary's own schema and policy ran (D-289), not the answer's
             from nizam.generation.prompt import SUMMARY_POLICY_VERSION
             pipeline.update(schema=req.schema_version, policy=SUMMARY_POLICY_VERSION)

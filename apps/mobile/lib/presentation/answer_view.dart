@@ -133,7 +133,12 @@ class AnswerBody extends StatelessWidget {
     final marker = TextStyle(fontSize: 11, color: theme.colorScheme.secondary, fontWeight: FontWeight.w700);
     final inline = TextStyle(fontSize: 13, color: theme.colorScheme.primary, height: 1.55);
     final small = theme.textTheme.bodySmall?.copyWith(fontSize: 13, height: 1.45) ?? const TextStyle(fontSize: 13);
-    final widgets = <Widget>[];
+    // D-367: the reader asked for Urdu. Each claim's Urdu was checked against its English on the server; a claim whose
+    // Urdu did not pass carries none and is shown in its verified English. The record labels and markers stay English
+    // runs, isolated so an RTL paragraph cannot reorder them (docs/08 §6.2: U+2068 ... U+2069).
+    final urduAnswer = a['urdu'] is Map;
+    final urduBody = body.copyWith(fontFamily: 'Noto Nastaliq Urdu', fontSize: 17, height: 2.1);
+    var widgets = <Widget>[];
     String? lastHeading;
     String? lastSource;                             // the source named in the sentence last, so it is named once
 
@@ -142,16 +147,18 @@ class AnswerBody extends StatelessWidget {
           child: Text(text, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
         ));
 
+    String iso(String s, bool urdu) => urdu ? '\u2068$s\u2069' : s;
+
     // one claim: its words, then (D-357, A4a) its source's record label in the sentence when the source changes, then
     // the numbered markers. Every label is the server's record citation; the app never composes one (INV-1).
-    void claim(List<InlineSpan> spans, Map c, {bool nameSource = true}) {
-      spans.add(TextSpan(text: '${c['text']}'));
+    void claim(List<InlineSpan> spans, Map c, {bool nameSource = true, bool urdu = false}) {
+      spans.add(TextSpan(text: urdu ? '${c['ur']}' : '${c['text']}'));
       final hs = [for (final h in (c['citations'] as List)) '$h'].where((h) => citations[h] != null).toList();
       final first = hs.isEmpty ? null : citations[hs.first] as Map;
       if (nameSource && first != null && first['kind'] == 'provision' && first['label'] != lastSource) {
         lastSource = '${first['label']}';
         spans.add(TextSpan(
-          text: ' (${first['label']})',
+          text: ' ${iso('(${first['label']})', urdu)}',
           style: inline,
           recognizer: TapGestureRecognizer()..onTap = () => _open(context, first, quoted[hs.first]),
         ));
@@ -160,15 +167,33 @@ class AnswerBody extends StatelessWidget {
       for (final h in hs) {
         final cit = citations[h] as Map;
         spans.add(TextSpan(
-          text: '[${number(h)}] ',
+          text: '${iso('[${number(h)}]', urdu)} ',
           style: marker,
           recognizer: TapGestureRecognizer()..onTap = () => _open(context, cit, quoted[h]),
         ));
       }
     }
 
+    // a paragraph in one language: Urdu right to left in Nastaliq, English as before
+    void paragraph(List<InlineSpan> spans, bool urdu, {bool bold = false, double bottom = 8}) {
+      if (spans.isEmpty) return;
+      final style = urdu ? urduBody : body;
+      widgets.add(Padding(
+        padding: EdgeInsets.only(bottom: bottom),
+        child: Text.rich(TextSpan(style: bold ? style.copyWith(fontWeight: FontWeight.w700) : style, children: spans),
+            textDirection: urdu ? TextDirection.rtl : TextDirection.ltr),
+      ));
+    }
+
     // D-365: the checks' escalation above the answer (deadline before doctrine, docs/13): what is at stake in the
     // reader's words, from the verified claims' tags and the question; never the writer's
+    final urdu = a['urdu'];
+    if (urdu is Map && urdu['note'] != null) {
+      widgets.add(Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Notice('${urdu['note']}', icon: Icons.translate),
+      ));
+    }
     final esc = a['escalate'];
     if (esc is Map) {
       widgets.add(Padding(
@@ -177,50 +202,83 @@ class AnswerBody extends StatelessWidget {
       ));
     }
 
-    for (final b in (a['blocks'] as List)) {
-      final kind = '${(b as Map)['kind']}';
-      final h = _blockHeading[kind];
-      if (h != null && h != lastHeading) heading(h);
-      lastHeading = h;
-      if (kind == 'interpretation') {
-        // D-357 (A2, A3): each judgment's claims under its case, from the records' card: what the case was, the
-        // court's words as the claims quote them, then its standing for this reader and what it cites
-        String? judgment;
-        var spans = <InlineSpan>[];
-        Map? cit;
-        void flush() {
-          if (spans.isNotEmpty) {
-            widgets.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Text.rich(TextSpan(style: body, children: spans))));
+    // the blocks, in Urdu where a claim's Urdu passed (inUrdu) or all in the verified English
+    void blocksIn(bool inUrdu) {
+      lastHeading = null;
+      lastSource = null;
+      bool ur(Map c) => inUrdu && c['ur'] is String;
+      for (final b in (a['blocks'] as List)) {
+        final kind = '${(b as Map)['kind']}';
+        final h = _blockHeading[kind];
+        if (h != null && h != lastHeading) heading(h);
+        lastHeading = h;
+        if (kind == 'interpretation') {
+          // D-357 (A2, A3): each judgment's claims under its case, from the records' card: what the case was, the
+          // court's words as the claims quote them, then its standing for this reader and what it cites
+          String? judgment;
+          var spans = <InlineSpan>[];
+          var spansUrdu = false;
+          Map? cit;
+          void para() {
+            paragraph(spans, spansUrdu, bottom: 6);
+            spans = <InlineSpan>[];
           }
-          if (cit != null) widgets.addAll(_caseFoot(context, cit, small));
-          spans = <InlineSpan>[];
-        }
 
-        for (final c in (b['claims'] as List)) {
-          final hs = [for (final x in ((c as Map)['citations'] as List)) '$x'];
-          final jh = hs.firstWhere((x) => (citations[x] as Map?)?['kind'] == 'judgment_paragraph', orElse: () => '');
-          final jc = jh.isEmpty ? null : citations[jh] as Map;
-          final jid = jc == null ? null : '${jc['judgment_id']}';
-          if (jid != judgment) {
-            flush();
-            judgment = jid;
-            cit = jc;
-            if (jc != null) widgets.add(_caseHead(context, jc, small));
+          void flush() {
+            para();
+            if (cit != null) widgets.addAll(_caseFoot(context, cit, small));
           }
-          claim(spans, c, nameSource: false);
+
+          for (final c in (b['claims'] as List)) {
+            final hs = [for (final x in ((c as Map)['citations'] as List)) '$x'];
+            final jh = hs.firstWhere((x) => (citations[x] as Map?)?['kind'] == 'judgment_paragraph', orElse: () => '');
+            final jc = jh.isEmpty ? null : citations[jh] as Map;
+            final jid = jc == null ? null : '${jc['judgment_id']}';
+            if (jid != judgment) {
+              flush();
+              judgment = jid;
+              cit = jc;
+              if (jc != null) widgets.add(_caseHead(context, jc, small));
+            }
+            if (ur(c) != spansUrdu) {
+              para();
+              spansUrdu = ur(c);
+            }
+            claim(spans, c, nameSource: false, urdu: ur(c));
+          }
+          flush();
+          continue;
         }
-        flush();
-        continue;
+        var spans = <InlineSpan>[];
+        var spansUrdu = false;
+        for (final c in (b['claims'] as List)) {
+          if (spans.isNotEmpty && ur(c as Map) != spansUrdu) {
+            paragraph(spans, spansUrdu, bold: kind == 'short_answer');
+            spans = <InlineSpan>[];
+          }
+          spansUrdu = ur(c as Map);
+          claim(spans, c, urdu: spansUrdu);
+        }
+        paragraph(spans, spansUrdu, bold: kind == 'short_answer');
       }
-      final spans = <InlineSpan>[];
-      for (final c in (b['claims'] as List)) {
-        claim(spans, c as Map);
-      }
-      widgets.add(Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text.rich(TextSpan(
-            style: kind == 'short_answer' ? body.copyWith(fontWeight: FontWeight.w700) : body, children: spans)),
-      ));
+    }
+
+    blocksIn(urduAnswer);
+    if (urduAnswer) {
+      // the same verified answer in English, for a reader who wants to compare (docs/13 §9: explanation visibly apart)
+      final inUrdu = widgets;
+      widgets = <Widget>[];
+      blocksIn(false);
+      final english = widgets;
+      widgets = inUrdu
+        ..add(Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text('The same answer in English', style: small.copyWith(fontWeight: FontWeight.w600)),
+            children: english,
+          ),
+        ));
     }
     // D-350: where one cited section yields to another ("subject to", "notwithstanding"), the server states it from
     // the link record, in a fixed sentence with the records' own labels; the markers open both sections.
@@ -277,14 +335,16 @@ class AnswerBody extends StatelessWidget {
       if ((a['missing_facts'] as List).isNotEmpty) ...[
         const SizedBox(height: 6),
         Text('It depends on', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        // D-367: a question's checked Urdu when the reader asked for Urdu; the follow-up still names the English
+        // question the server asked (its record's words)
         for (final f in (a['missing_facts'] as List))
           onAnswerFact == null
-              ? Text('• ${(f as Map)['question']}', style: body)
+              ? _question('• ', f as Map, body, urduBody)
               : Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: ActionChip(
                     avatar: const Icon(Icons.edit_note, size: 18),
-                    label: Text('${(f as Map)['question']}'),
+                    label: _question('', f as Map, null, urduBody.copyWith(fontSize: 15)),
                     onPressed: () => onAnswerFact!('${f['question']}'),
                   ),
                 ),
@@ -312,6 +372,13 @@ class AnswerBody extends StatelessWidget {
       Text('Legal information, not legal advice. Check the sources; for your own matter, consult an advocate.',
           style: theme.textTheme.bodySmall),
     ];
+  }
+
+  /// A question to the reader: its checked Urdu right to left when there is one, else its English
+  Widget _question(String lead, Map f, TextStyle? english, TextStyle urdu) {
+    final ur = f['question_ur'];
+    if (ur is String) return Text('$lead$ur', style: urdu, textDirection: TextDirection.rtl);
+    return Text('$lead${f['question']}', style: english);
   }
 
   /// One numbered source: its record citation, heading, the Part and Chapter it sits in (D-354), and its standing as
