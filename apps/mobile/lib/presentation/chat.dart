@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../contracts/library_models.g.dart';
 import '../data/area_store.dart';
 import '../design/components.dart';
 import '../state/library_state.dart';
@@ -12,8 +11,9 @@ import 'answer_view.dart';
 class ChatExchange {
   final String question;
   final String territory;
-  SearchPage? found;                 // the combined search, shown within seconds while the answer is written
-  Map<String, dynamic>? answer;      // POST /v1/answers: answer | abstained | incomplete | failed
+  Map<String, dynamic>? found;       // D-358: the sections that passed the gate, from the records, before the writer
+  Map<String, dynamic>? precedent;   // what the judgment search found, before the answer is written
+  Map<String, dynamic>? answer;      // the checked outcome: answer | abstained | incomplete | failed
   String? error;
   final DateTime asked = DateTime.now();
   ChatExchange(this.question, this.territory);
@@ -27,8 +27,9 @@ final chatProvider = StateProvider<List<ChatExchange>>((ref) => []);
 final areaChosenProvider = StateProvider<bool?>((ref) => null);
 
 /// The main chat (D-336): ask in your own words; each question is answered on its own through the trust path
-/// (retrieve -> gate -> the writer -> the checks, D-334). The sections the combined search found come first, in
-/// seconds; the written answer follows with the records' citations, or the abstention in its own words.
+/// (retrieve -> gate -> the writer -> the checks, D-334). One stream carries each step (D-358): the sections that
+/// passed the gate come first, then what the judgment search found, then the checked answer with the records'
+/// citations, or the abstention in its own words. Nothing the writer wrote is shown before the checks pass it.
 class ChatScreen extends ConsumerStatefulWidget {
   final String initial;
   const ChatScreen({super.key, this.initial = ''});
@@ -103,14 +104,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ReadingMode.lawyer => 'lawyer',
       ReadingMode.judge => 'judge',
     };
-    // the two run together: the search comes back in seconds, the written answer in a minute or two
-    unawaited(repo.lawSearch(q, day, territory: t, limit: 5).then((p) {
-      ex.found = p;
-      if (mounted) setState(() {});
-      _toEnd();
-    }).catchError((Object _) {}));
+    // one request: the passed sections arrive in seconds, the checked answer in a minute or two (D-358)
     try {
-      ex.answer = await repo.answer(q, day, territory: t, readingLevel: level);
+      await for (final e in repo.answerStream(q, day, territory: t, readingLevel: level)) {
+        switch (e.event) {
+          case 'found':
+            ex.found = e.data;
+          case 'precedent':
+            ex.precedent = e.data;
+          case 'answer':
+            ex.answer = e.data;
+          case 'error':
+            ex.error = '${e.data['message'] ?? 'The answer could not be completed.'}';
+        }
+        if (mounted) setState(() {});
+        _toEnd();
+      }
     } on LibraryFailure catch (e) {
       ex.error = e.message;
     }
@@ -221,10 +230,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             Row(children: [
               const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
               const SizedBox(width: 10),
-              Expanded(
-                  child: Text(ex.found == null
-                      ? 'Searching the law…'
-                      : 'Writing the answer from what was found, then checking every sentence… ${secs}s')),
+              Expanded(child: Text(progressLine(ex.found, ex.precedent, secs))),
             ]),
           ],
           if (ex.error != null) Notice(ex.error!, icon: Icons.cloud_off_outlined),
@@ -233,20 +239,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               _setArea(t);
               _send(ex.question, territory: t);
             }),
-          // while waiting, and after a failed reply: what the search found (an abstention lists its own nearest)
-          if (ex.found != null && ex.found!.results.isNotEmpty &&
-              !const {'answer', 'abstained'}.contains(ex.answer?['outcome'])) ...[
+          // while waiting, and after a reply that did not pass: the sections that passed the gate (an abstention
+          // never has these; it lists its own nearest). Records only: citation, heading, Parts and Chapters, standing.
+          if (foundItems(ex.found).isNotEmpty && ex.answer?['outcome'] != 'answer') ...[
             const SizedBox(height: 10),
-            Text(ex.pending ? 'Found so far (not yet an answer):' : 'Sections found (not an answer):',
+            Text(ex.pending ? 'Found and checked so far (not yet an answer):' : 'Sections found (not an answer):',
                 style: const TextStyle(fontWeight: FontWeight.w700)),
-            for (final h in ex.found!.results.take(3))
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => context.push('/provision/${h.provision_id}'),
-                  child: Text(h.heading == null ? h.citation : '${h.citation}: ${h.heading}'),
-                ),
-              ),
+            for (final h in foundItems(ex.found).take(5)) FoundRow(h),
           ],
         ]),
       ),
@@ -282,4 +281,49 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ]),
         ),
       );
+}
+
+/// the found event's items, or none
+List<Map<String, dynamic>> foundItems(Map<String, dynamic>? found) =>
+    [for (final i in (found?['items'] as List?) ?? const []) if (i is Map<String, dynamic>) i];
+
+/// what the reader is told while waiting, step by step (D-358)
+String progressLine(Map<String, dynamic>? found, Map<String, dynamic>? precedent, int secs) {
+  if (found == null) return 'Searching the law…';
+  final n = foundItems(found).length;
+  final law = n == 1 ? '1 section passed the check' : '$n sections passed the check';
+  if (precedent == null) return '$law. Searching the judgments that apply them… ${secs}s';
+  final j = (precedent['judgments'] as num?)?.toInt() ?? 0;
+  final judged = switch ('${precedent['outcome']}') {
+    'joined' => j == 1 ? '1 judgment joins them' : '$j judgments join them',
+    'none' => 'no judgment applies them to a situation like this',
+    _ => 'the judgment search did not complete',
+  };
+  return '$law; $judged. Writing the answer, then checking every sentence… ${secs}s';
+}
+
+/// one section that passed the gate, as the records give it: citation and heading, its Parts and Chapters, and its
+/// law's standing when that is anything but in force and current
+class FoundRow extends StatelessWidget {
+  final Map<String, dynamic> item;
+  const FoundRow(this.item, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final divisions = [for (final d in (item['divisions'] as List?) ?? const []) '$d'];
+    final status = lawStatusLine(item);
+    final heading = item['heading'];
+    return InkWell(
+      onTap: () => context.push('/provision/${item['unit_id']}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(heading == null ? '${item['citation']}' : '${item['citation']}: $heading',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
+          if (divisions.isNotEmpty) Text(divisions.join(' › '), style: small),
+          if (status != null && !status.startsWith('In force')) Text(status, style: small),
+        ]),
+      ),
+    );
+  }
 }

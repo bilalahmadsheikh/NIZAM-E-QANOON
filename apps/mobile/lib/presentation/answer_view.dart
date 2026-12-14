@@ -90,33 +90,92 @@ class AnswerBody extends StatelessWidget {
       return order.indexOf(h) + 1;
     }
 
+    // D-357 (A6): the words each source was quoted for, so opening it marks them where they stand
+    final quoted = <String, List<String>>{};
+    for (final b in (a['blocks'] as List)) {
+      for (final c in ((b as Map)['claims'] as List)) {
+        for (final q in (((c as Map)['quotes'] as List?) ?? const [])) {
+          quoted.putIfAbsent('${(q as Map)['handle']}', () => []).add('${q['text']}');
+        }
+      }
+    }
+
     final body = theme.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.55) ?? const TextStyle(fontSize: 16, height: 1.55);
     final marker = TextStyle(fontSize: 11, color: theme.colorScheme.secondary, fontWeight: FontWeight.w700);
+    final inline = TextStyle(fontSize: 13, color: theme.colorScheme.primary, height: 1.55);
+    final small = theme.textTheme.bodySmall?.copyWith(fontSize: 13, height: 1.45) ?? const TextStyle(fontSize: 13);
     final widgets = <Widget>[];
     String? lastHeading;
-    for (final b in (a['blocks'] as List)) {
-      final kind = '${(b as Map)['kind']}';
-      final heading = _blockHeading[kind];
-      if (heading != null && heading != lastHeading) {
-        widgets.add(Padding(
+    String? lastSource;                             // the source named in the sentence last, so it is named once
+
+    void heading(String text) => widgets.add(Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text(heading, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          child: Text(text, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ));
+
+    // one claim: its words, then (D-357, A4a) its source's record label in the sentence when the source changes, then
+    // the numbered markers. Every label is the server's record citation; the app never composes one (INV-1).
+    void claim(List<InlineSpan> spans, Map c, {bool nameSource = true}) {
+      spans.add(TextSpan(text: '${c['text']}'));
+      final hs = [for (final h in (c['citations'] as List)) '$h'].where((h) => citations[h] != null).toList();
+      final first = hs.isEmpty ? null : citations[hs.first] as Map;
+      if (nameSource && first != null && first['kind'] == 'provision' && first['label'] != lastSource) {
+        lastSource = '${first['label']}';
+        spans.add(TextSpan(
+          text: ' (${first['label']})',
+          style: inline,
+          recognizer: TapGestureRecognizer()..onTap = () => _open(context, first, quoted[hs.first]),
         ));
       }
-      lastHeading = heading;
+      spans.add(const TextSpan(text: ' '));
+      for (final h in hs) {
+        final cit = citations[h] as Map;
+        spans.add(TextSpan(
+          text: '[${number(h)}] ',
+          style: marker,
+          recognizer: TapGestureRecognizer()..onTap = () => _open(context, cit, quoted[h]),
+        ));
+      }
+    }
+
+    for (final b in (a['blocks'] as List)) {
+      final kind = '${(b as Map)['kind']}';
+      final h = _blockHeading[kind];
+      if (h != null && h != lastHeading) heading(h);
+      lastHeading = h;
+      if (kind == 'interpretation') {
+        // D-357 (A2, A3): each judgment's claims under its case, from the records' card: what the case was, the
+        // court's words as the claims quote them, then its standing for this reader and what it cites
+        String? judgment;
+        var spans = <InlineSpan>[];
+        Map? cit;
+        void flush() {
+          if (spans.isNotEmpty) {
+            widgets.add(Padding(padding: const EdgeInsets.only(bottom: 6), child: Text.rich(TextSpan(style: body, children: spans))));
+          }
+          if (cit != null) widgets.addAll(_caseFoot(context, cit, small));
+          spans = <InlineSpan>[];
+        }
+
+        for (final c in (b['claims'] as List)) {
+          final hs = [for (final x in ((c as Map)['citations'] as List)) '$x'];
+          final jh = hs.firstWhere((x) => (citations[x] as Map?)?['kind'] == 'judgment_paragraph', orElse: () => '');
+          final jc = jh.isEmpty ? null : citations[jh] as Map;
+          final jid = jc == null ? null : '${jc['judgment_id']}';
+          if (jid != judgment) {
+            flush();
+            judgment = jid;
+            cit = jc;
+            if (jc != null) widgets.add(_caseHead(context, jc, small));
+          }
+          claim(spans, c, nameSource: false);
+        }
+        flush();
+        continue;
+      }
       final spans = <InlineSpan>[];
       for (final c in (b['claims'] as List)) {
-        spans.add(TextSpan(text: '${(c as Map)['text']} '));
-        for (final h in (c['citations'] as List)) {
-          final cit = citations['$h'];
-          if (cit == null) continue;
-          final n = number('$h');
-          spans.add(TextSpan(
-            text: '[$n] ',
-            style: marker,
-            recognizer: TapGestureRecognizer()..onTap = () => _open(context, cit as Map),
-          ));
-        }
+        claim(spans, c as Map);
       }
       widgets.add(Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -128,23 +187,18 @@ class AnswerBody extends StatelessWidget {
     // the link record, in a fixed sentence with the records' own labels; the markers open both sections.
     final conflicts = (a['conflicts'] as List?) ?? const [];
     if (conflicts.isNotEmpty) {
-      final heading = _blockHeading['conflict']!;
-      if (lastHeading != heading) {
-        widgets.add(Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: Text(heading, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-        ));
-      }
+      final h = _blockHeading['conflict']!;
+      if (lastHeading != h) heading(h);
       for (final c in conflicts) {
         if (c is! Map || c['text'] == null) continue;
         final spans = <InlineSpan>[TextSpan(text: '${c['text']} ')];
-        for (final h in [c['over'], c['prevails']]) {
-          final cit = citations['$h'];
+        for (final x in [c['over'], c['prevails']]) {
+          final cit = citations['$x'];
           if (cit == null) continue;
           spans.add(TextSpan(
-            text: '[${number('$h')}] ',
+            text: '[${number('$x')}] ',
             style: marker,
-            recognizer: TapGestureRecognizer()..onTap = () => _open(context, cit as Map),
+            recognizer: TapGestureRecognizer()..onTap = () => _open(context, cit as Map, quoted['$x']),
           ));
         }
         widgets.add(Padding(padding: const EdgeInsets.only(bottom: 4), child: Text.rich(TextSpan(style: body, children: spans))));
@@ -157,6 +211,7 @@ class AnswerBody extends StatelessWidget {
         }
       }
     }
+    final precedent = a['precedent'] is Map ? a['precedent'] as Map : null;
     return [
       if (a['scope'] is Map && (a['scope'] as Map)['all_areas'] == true)
         Padding(
@@ -173,34 +228,147 @@ class AnswerBody extends StatelessWidget {
       ],
       if (onPickTerritory != null && a['scope'] is Map && (a['scope'] as Map)['all_areas'] == true)
         ..._areas(context, 'Where do you live? Ask again for your area:'),
+      // D-355 (B1): what the judgment search found; "none" is information about the library, never an error
+      if (precedent != null && precedent['outcome'] != 'joined' && precedent['note'] != null) ...[
+        const SizedBox(height: 10),
+        Text('${precedent['note']}', style: small),
+        if ((precedent['coverage'] as List? ?? const []).isNotEmpty)
+          Theme(
+            data: theme.copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text('Courts and years searched', style: small.copyWith(fontWeight: FontWeight.w600)),
+              children: [for (final c in (precedent['coverage'] as List)) Align(alignment: Alignment.centerLeft, child: Text('$c', style: small))],
+            ),
+          ),
+      ],
       const SizedBox(height: 12),
       Text('Sources', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-      for (final h in order)
-        InkWell(
-          onTap: () => _open(context, citations[h] as Map),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 28, child: Text('[${order.indexOf(h) + 1}]', style: marker.copyWith(fontSize: 13))),
-              Expanded(
-                child: Text(
-                  [(citations[h] as Map)['label'], (citations[h] as Map)['heading']].where((x) => x != null).join(': '),
-                  style: TextStyle(fontSize: 13, color: theme.colorScheme.primary, decoration: TextDecoration.underline),
-                ),
-              ),
-            ]),
-          ),
-        ),
+      for (final h in order) _source(context, order.indexOf(h) + 1, citations[h] as Map, quoted[h], marker, small),
       const SizedBox(height: 10),
       Text('Legal information, not legal advice. Check the sources; for your own matter, consult an advocate.',
           style: theme.textTheme.bodySmall),
     ];
   }
 
-  void _open(BuildContext context, Map citation) {
-    if (citation['kind'] == 'provision' && citation['key'] != null) context.push('/provision/${citation['key']}');
+  /// One numbered source: its record citation, heading, the Part and Chapter it sits in (D-354), and its standing as
+  /// the records hold it (D-357, C4), or for a judgment its court and date line.
+  Widget _source(BuildContext context, int n, Map c, List<String>? quotes, TextStyle marker, TextStyle small) {
+    final theme = Theme.of(context);
+    final divisions = [for (final d in (c['divisions'] as List? ?? const [])) '$d'];
+    final status = c['kind'] == 'provision' ? lawStatusLine(c['law'] as Map?) : null;
+    final card = c['judgment'] is Map ? c['judgment'] as Map : null;
+    return InkWell(
+      onTap: () => _open(context, c, quotes),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 28, child: Text('[$n]', style: marker.copyWith(fontSize: 13))),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(
+                [c['label'], c['heading']].where((x) => x != null).join(': '),
+                style: TextStyle(fontSize: 13, color: theme.colorScheme.primary, decoration: TextDecoration.underline),
+              ),
+              if (divisions.isNotEmpty) Text(divisions.join(' › '), style: small),
+              if (status != null) Text(status, style: small),
+              if (card != null && (card['reported_as'] as List? ?? const []).isNotEmpty)
+                Text('Reported as ${(card['reported_as'] as List).join('; ')}', style: small),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  /// The case a group of judgment claims comes from (D-357, A2): parties as published (withheld names stay withheld),
+  /// the record citation, the bench as printed and the outcome as recorded. Every field is a record.
+  Widget _caseHead(BuildContext context, Map c, TextStyle small) {
+    final card = c['judgment'] is Map ? c['judgment'] as Map : null;
+    final bench = [for (final b in (card?['bench'] as List? ?? const [])) '$b'];
+    final outcome = card?['outcome'] == null ? null : '${card!['outcome']}'.replaceAll('_', ' ');
+    final title = card?['parties'] ?? card?['case'];
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: Theme.of(context).colorScheme.secondary, width: 3)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (title != null) Text('$title', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+          Text('${card?['citation'] ?? c['label']}', style: small),
+          if (bench.isNotEmpty) Text('Bench: ${bench.join('; ')}', style: small),
+          if (outcome != null) Text('Outcome (as recorded): $outcome', style: small),
+          if (card?['names_withheld'] == true) Text('Names are withheld in this judgment.', style: small),
+        ]),
+      ),
+    );
+  }
+
+  /// After a judgment's claims: its standing for this reader (the recorded rules, never the writer's word), a note
+  /// when the court read a text of the law since replaced, what later courts did, and what it cites (A3).
+  List<Widget> _caseFoot(BuildContext context, Map c, TextStyle small) {
+    final card = c['judgment'] is Map ? c['judgment'] as Map : null;
+    final provs = [for (final p in (card?['cites_provisions'] as List? ?? const [])) '${(p as Map)['citation']}'];
+    final cases = [
+      for (final x in (card?['cites_cases'] as List? ?? const [])) '${(x as Map)['citation'] ?? x['as_printed']}'
+    ];
+    final later = (card?['later_history'] as List? ?? const []).cast<Map>();
+    String few(List<String> xs) => xs.length <= 5 ? xs.join('; ') : '${xs.take(5).join('; ')}; and ${xs.length - 5} more';
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Text(authorityLine('${c['authority'] ?? 'not_recorded'}'), style: small),
+      ),
+      if (c['earlier_text'] == true)
+        Text('The court read an earlier text of this law; the law has been amended since.', style: small),
+      for (final l in later)
+        Text(
+            l['outcome'] != null
+                ? 'Later: ${l['court']}, ${'${l['outcome']}'.replaceAll('_', ' ')}${l['decided_on'] != null ? ' (${l['decided_on']})' : ''}.'
+                : 'Later: a decision of the ${l['court']} exists; its outcome awaits a lawyer\'s review.',
+            style: small),
+      if (provs.isNotEmpty) Text('The judgment cites: ${few(provs)}', style: small),
+      if (cases.isNotEmpty) Text('Cases it cites: ${few(cases)}', style: small),
+      const SizedBox(height: 8),
+    ];
+  }
+
+  void _open(BuildContext context, Map citation, [List<String>? quotes]) {
+    if (citation['kind'] == 'provision' && citation['key'] != null) {
+      context.push(Uri(path: '/provision/${citation['key']}',
+              queryParameters: (quotes == null || quotes.isEmpty) ? null : {'quote': quotes})
+          .toString());
+    }
     if (citation['kind'] == 'judgment_paragraph' && citation['judgment_id'] != null) {
-      context.push('/judgment/${citation['judgment_id']}');
+      // the judgment opens at the paragraph the claim rests on, highlighted (A6)
+      context.push(Uri(path: '/judgment/${citation['judgment_id']}', queryParameters: {'paragraph': '${citation['key']}'})
+          .toString());
     }
   }
+}
+
+/// A judgment's standing for the reader's courts, from the recorded constitutional rules (A24); the writer never
+/// says it (policy rule 4).
+String authorityLine(String authority) => switch (authority) {
+      'binding' => 'Binding on the courts of the area asked about, under the recorded rules.',
+      'not_binding' => 'Not binding on the courts of the area asked about; a court there may still follow it.',
+      _ => 'Whether this judgment binds the courts of the area asked about is not recorded.',
+    };
+
+/// The cited law's standing as the records hold it at the answer's date (D-357, C4).
+String? lawStatusLine(Map? law) {
+  if (law == null || law['status'] == null) return null;
+  final on = law['as_of'] == null ? '' : ' on ${law['as_of']}';
+  final status = '${law['status']}';
+  if (status == 'in_force' && law['currency'] == 'current') return 'In force$on (as recorded)';
+  final word = switch (status) {
+    'lapsed' => 'Recorded as lapsed',
+    'repealed' => 'Recorded as repealed',
+    'in_force' => 'Recorded as in force, but not current',
+    _ => 'Status recorded as ${status.replaceAll('_', ' ')}',
+  };
+  return '$word$on: check its standing before relying on it';
 }

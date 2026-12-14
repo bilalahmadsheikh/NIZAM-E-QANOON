@@ -34,9 +34,10 @@ def _fresh_cache(monkeypatch):
     answers.ANSWERS._d.clear()
 
 
-def _client(retrieve_fn, writer_fn, generate_fn=None, calls=None):
+def _client(retrieve_fn, writer_fn, generate_fn=None, calls=None, precedent_fn=None):
     app = FastAPI()
-    answers.register(app, lambda d: d or DAY, retrieve_fn=retrieve_fn, writer_fn=writer_fn, generate_fn=generate_fn)
+    answers.register(app, lambda d: d or DAY, retrieve_fn=retrieve_fn, writer_fn=writer_fn, generate_fn=generate_fn,
+                     precedent_fn=precedent_fn or (lambda *a: ((), (), {"outcome": "off"})), cards_fn=lambda ids, day: {})
     return TestClient(app)
 
 
@@ -60,7 +61,7 @@ def test_an_abstention_is_returned_and_never_reaches_the_writer():
 
 def test_a_passing_context_is_written_checked_and_returned_with_record_citations(monkeypatch):
     packet = _packet()
-    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx: packet)
+    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx, **kw: packet)
     monkeypatch.setattr("nizam.generation.record.retrieval_of", lambda ctx: {"gate": {}})
     seen = {}
 
@@ -82,7 +83,7 @@ def test_a_passing_context_is_written_checked_and_returned_with_record_citations
 
 
 def test_a_reply_that_fails_the_checks_shows_nothing_the_writer_wrote(monkeypatch):
-    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx: _packet())
+    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx, **kw: _packet())
     monkeypatch.setattr("nizam.generation.record.retrieval_of", lambda ctx: {"gate": {}})
     gen = lambda req, provider, retrieval: generate(req, provider, retrieval, reader=FakeReader(), record=False)  # noqa: E731
     c = _client(lambda q, f, **kw: object(), lambda: ScriptedProvider("not json at all"), generate_fn=gen)
@@ -93,7 +94,7 @@ def test_a_reply_that_fails_the_checks_shows_nothing_the_writer_wrote(monkeypatc
 def test_a_repeated_question_is_answered_from_the_cache_without_searching_or_writing(monkeypatch):
     """D-336: same question, date, place, language and reading level -> the remembered answer, marked cached; a
     different place is a different question"""
-    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx: _packet())
+    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx, **kw: _packet())
     monkeypatch.setattr("nizam.generation.record.retrieval_of", lambda ctx: {"gate": {}})
     calls = []
 
@@ -112,7 +113,7 @@ def test_a_repeated_question_is_answered_from_the_cache_without_searching_or_wri
 
 
 def test_a_failed_reply_is_never_cached(monkeypatch):
-    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx: _packet())
+    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx, **kw: _packet())
     monkeypatch.setattr("nizam.generation.record.retrieval_of", lambda ctx: {"gate": {}})
     gen = lambda req, provider, retrieval: generate(req, provider, retrieval, reader=FakeReader(), record=False)  # noqa: E731
     c = _client(lambda q, f, **kw: object(), lambda: ScriptedProvider("not json", "not json"), generate_fn=gen)
@@ -138,7 +139,7 @@ def test_with_no_area_the_province_veto_steps_aside_and_with_an_area_it_stays():
 
 
 def _writing_client(monkeypatch, replies=3, degraded=None):
-    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx: _packet())
+    monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx, **kw: _packet())
     monkeypatch.setattr("nizam.generation.record.retrieval_of", lambda ctx: {"gate": {}})
     calls = []
 

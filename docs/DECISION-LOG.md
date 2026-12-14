@@ -1172,6 +1172,101 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-358 · 2026-12-14 · C2: the answer's steps streamed (found, precedent, answer); the app drops its second search
+Area: L6 API (docs/07 §B2) and L7 client (docs/08, docs/13 waiting states); follows ANSWER-LAYER-PLAN C2 · Status: built
+- **Decision:** `POST /v1/answers/stream` (text/event-stream) sends the answer's steps as they happen: `scope`; `found`
+  once the gate passes (the governing units in bundle order, each with its citation, heading, Parts and Chapters, law,
+  jurisdiction, status and currency and a 280-character snippet of the record text); `precedent` once the judgment
+  search ends (outcome, note, courts and years searched, judgments kept); `answer` last, the checked outcome exactly
+  as `/v1/answers` returns it. Both routes run one generator (`answer_events`), so they cannot drift. Nothing the
+  writer produced is sent before T0-T4 pass it; a reply that fails sends no blocks. A writer that is not connected is
+  a 503 before the stream opens; a fault after it opens is an `error` event with no text. An abstention or a cached
+  reply is the single `answer` event.
+- **App:** the chat reads the stream (`LibraryRepository.answerStream`, `lib/data/sse.dart`) and no longer calls
+  `/v1/search` beside `/v1/answers`, which ran the 8B reranker twice per question and showed results that were not
+  the answer's own. The waiting line says what each step found ("3 sections passed the check; no judgment applies
+  them to a situation like this. Writing the answer…"); the found sections show their Parts and Chapters and, when
+  not in force and current, their recorded standing. A server without the stream route is asked the plain way.
+- **Why:** the owner saw one long wait; docs/13 asks that what was found be shown, and C2 that unverified text never
+  be. The second search doubled the reranker's GPU time on every question.
+- **Not done (E1):** the writer's time itself (prefix cache, KV q8_0, parallel judge calls) is measured on Kaggle in
+  its own slice; the stream shortens the time to the first useful screen, not the time to the answer.
+- **Where:** nizam/api/answers.py (`answer_events`, `found_out`, `sse`, the two routes); tests/test_answers_stream.py
+  (8); apps/mobile/lib/data/sse.dart, library_repository.dart (`answerStream`), presentation/chat.dart
+  (`progressLine`, `FoundRow`); test/answer_stream_test.dart (7).
+
+### D-357 · 2026-12-14 · The app's answer: citations in the sentence, judgments under their case, every source's standing, the quoted words highlighted (A4a, A5, A6, C4)
+Area: L6 API and L7 client (docs/13 answer anatomy and provenance; ANSWER-LAYER-PLAN A4a, A5, A6, C4) · Status: built
+- **Decision:**
+  - **C4:** each provision citation carries `law` = the record's status, currency and its reason, commencement,
+    jurisdiction, from-when its text is known and the answer's date (`law_status`, from the packet's record facts at
+    `as_of`, INV-5). The app's source row says "In force on <date> (as recorded)" or, for anything else, the recorded
+    status with "check its standing before relying on it". Golden dev has 11 packet items lapsed or not current.
+  - **A4a (no model change):** the app names a claim's law in the sentence, " (Punjab Rented Premises Act, 2009, s.
+    7)", once per run of claims citing the same source; markers otherwise.
+  - **A5:** judgment claims are grouped under their case: parties or case number, citation, bench, outcome as
+    recorded, the court's standing for the reader's courts (`authority`, from the recorded rules), "decided on an
+    earlier text" (D-285), later history, the provisions and cases it cites (first five, then "and N more"). A
+    precedent note and the courts and years searched are shown when no judgment joined.
+  - **A6:** a source tap opens the provision with each quoted span highlighted (`/provision/<id>?quote=…`, matched
+    across whitespace and the printed-dash form; a quote under 3 characters marks nothing) or the judgment at its
+    paragraph.
+- **Why:** the owner asked that answers name the law, the section, its Chapter and the case as general assistants
+  do; docs/13 asks for the matched span highlighted two taps from a claim and status above what it qualifies.
+- **Where:** nizam/api/answers.py (`citation_out`, `law_status`, `judgment_facts`); apps/mobile/lib/presentation/
+  answer_view.dart, statute_text.dart (`quoteRanges`, `markedSpans`), reader.dart, main.dart;
+  test/answer_view_test.dart (5), test/statute_text_test.dart (+3).
+
+### D-356 · 2026-12-14 · A2 + A3: the judgment card and what the court relied on, from records only
+Area: L2 storage read and L6 API (ANSWER-LAYER-PLAN A2, A3; PRECEDENT-MODEL) · Status: built
+- **Decision:** `JudgmentRead.cards(ids, as_of)` returns, per cited judgment, only what columns hold: court, case and
+  case type, parties as displayed (withheld names respected), dates as shown (an undated judgment says so, D-124),
+  bench as printed, outcome (disposition) and its printed words, neutral citation, reporter citations held, the
+  provisions it cites (`statutes_cited`, each with its status now and mentions) and the cases it cites (as printed,
+  with the held judgment where resolved, up to 12), and verified later history. No card for a judgment decided after
+  `as_of`. `/v1/answers` attaches each card beside its citation; a card that cannot be read leaves the record
+  citation alone. The model writes none of it.
+- **Coverage, measured over the 64,273 released judgments** (a field is shown only where held): outcome 48,689
+  (76%), parties as displayed 24,527 (38%), reporter citation 11,978 (19%), bench 7,016 (11%), neutral citation 0.
+  Three cards read in 679 ms.
+- **Why:** a judgment citation rendered court, case, date and paragraph only, though the records hold much more.
+- **Where:** nizam/storage/judgment_read.py (`cards`); nizam/api/answers.py (`judgment_cards`, `attach_cards`);
+  tests/test_judgment_cards_db.py (4).
+
+### D-355 · 2026-12-14 · B1: judgments join live answers through the precedent context and the situation gate
+Area: L5 precedent and L6 orchestration (ANSWER-COMPOSITION §9.3; ANSWER-LAYER-PLAN B1; follows D-173, D-282, D-284) · Status: built; golden-dev measurement running
+- **Decision:** after `retrieve()` passes, `/v1/answers` asks L5 (`precedent_for`): the precedent context seeded by
+  the law's units (`context_for(gate=False, **seed_from(law))`, the reader's area as the forum), then the situation
+  gate (D-284) with the writer's **base** model as judge (no adapter, as calibrated; `judge()`), then
+  `packet_items` into `from_grounding(ctx, extra_items, precedent_coverage)`; the applies check (D-282) runs after
+  generation as before. A precedent abstention is never an answer abstention: the answer goes on and says what was
+  searched. Any fault in L5 is outcome `unavailable` (the law answer stands; that reply is not cached).
+  `NIZAM_ANSWER_PRECEDENT=off` turns it off and is in the pipeline key. The judgment search's candidates, labels and
+  kept judgments go into the INV-3 record beside the law's.
+- **Measuring (8B GPU models only, owner):** golden dev through `tools/kaggle/precedent_e2e.py`; the situation judge
+  is replayed from stored labels and the candidates without one are labelled on Kaggle by the base arm in the same
+  session (`--more-labels`; the kernel's per-prompt `arms` and `max_tokens`). Results in the next entry.
+- **Why:** D-353 found the route never put a judgment in the packet, though every piece existed.
+- **Where:** nizam/api/answers.py (`judge`, `precedent_for`, `PRECEDENT_NOTE`, `precedent_out`); tools/kaggle/
+  precedent_e2e.py (`ReplayJudge.unlabelled`, `--more-labels`), gen_smoke_kernel.py (per-prompt arms and
+  max_tokens); tests/test_answers_precedent.py (9), tests/test_answers_api.py.
+
+### D-354 · 2026-12-14 · A1: a provision's Chapter and Part in the packet, the prompt and the citation, when the record names them
+Area: L4 generation (docs/05 §3 packet; ANSWER-LAYER-PLAN A1; the D-349 open question) and L1 corpus finding · Status: built; golden-dev measurement running
+- **Decision:** each provision item carries its divisions from `Evidence.divisions` (`PacketItem.divisions`, in the
+  digest and the record only when present). The prompt shows them under the head line ("In: Chapter II (CREATION
+  OF TENANCY)"); the rendered citation and the API carry them (`citations[h].divisions`). **Only a division whose
+  record has both a label and a heading is shown**; a bare "Chapter XXII" says nothing a reader can use and may be
+  the wrong one. The policy is unchanged (policy/10: the writer never writes a Part or Chapter number).
+- **Found:** 7,760 of 21,476 active Part and Chapter records have no heading (36%). The CrPC record has no Chapter
+  XXII-A node: ss. 265A-265N sit under a headless Chapter XXII (summary trials, ss. 260-265), and the XXII-A heading
+  appears nowhere, so S6-P06 still gets no Chapter cue. That is an L1 repair (the division tree), recorded open.
+- **On golden dev:** the rebuilt packets pass 268 and abstain 37 as on 12 Dec; 187 of 268 prompts carry Chapter or
+  Part lines (1,202 lines). Measured as a paired run on the same packets with and without the lines (8B retrieval
+  replayed, shipped writer on Kaggle); results in the next entry.
+- **Where:** nizam/generation/packet.py (`_divisions`, `division_name(s)`), prompt.py, render.py;
+  tests/test_generation_d354_divisions.py (8).
+
 ### D-353 · 2026-12-14 · Owner: no adversarial check; the answer-layer plan (judgments in live answers, Chapter names, full case citations from records)
 Area: owner ruling; L4 generation (docs/05 §5, §13 G3; ANSWER-COMPOSITION stage 6) and the answer layer's plan · Status: standing (ruling); plan proposed
 - **Decision (owner, 14 Dec):** the strict tier T3, a second model call that tries to refute risk-tagged claims
@@ -10847,6 +10942,10 @@ These were found and deliberately left open. Each will become an entry when it i
 - **Items whose words say "this Chapter" carry no Chapter heading (found 13 Dec 2026, D-349).** In golden dev S6-P06
   the writer denied a Court of Session's power to acquit, because CrPC s. 265K's item does not say it sits in Chapter
   XXII-A. Recommendation: assembly attaches the enclosing Chapter's heading to such an item, measured on dev.
+  Partly decided by D-354 (headed divisions now reach the packet). What is left is in the corpus: the CrPC record has
+  no Chapter XXII-A node (ss. 265A-265N sit under a headless Chapter XXII), and 7,760 of 21,476 active Part and
+  Chapter records carry no heading. Recommendation: an L1 division-tree repair read from each law's own contents
+  table (the TOC reconciliation gate, docs/02 §8), CrPC first, through replay and `post_replay_sequence`.
 
 - **Urdu and Roman Urdu precedent questions miss (D-133; D-137 measured the statute gloss here, no gain).**
   Recommendation: embed the judgment chunks in the 8B GPU space (D-099's route, which took statute Urdu r@50 to 1.0)

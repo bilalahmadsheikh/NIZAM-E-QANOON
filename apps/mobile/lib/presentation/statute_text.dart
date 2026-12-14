@@ -9,13 +9,39 @@ import '../domain/law_units.dart';
 class StatuteText extends StatelessWidget {
   final List<law.UnitNode> nodes;
   final double size;
-  const StatuteText({super.key, required this.nodes, required this.size});
+  /// D-357 (A6): the words an answer quoted from this unit, marked where they stand (docs/13: the provenance sheet
+  /// shows the source verbatim with the matched span highlighted). The text itself is never changed.
+  final List<String> quotes;
+  const StatuteText({super.key, required this.nodes, required this.size, this.quotes = const []});
 
   @override
   Widget build(BuildContext context) => SliverList.builder(
         itemCount: nodes.length,
-        itemBuilder: (context, i) => _NodeRow(node: nodes[i], size: size, first: i == 0),
+        itemBuilder: (context, i) => _NodeRow(node: nodes[i], size: size, first: i == 0, quotes: quotes),
       );
+}
+
+String _folded(String s) => printedDashes(s).replaceAll(RegExp(r'\s+'), ' ').trim();
+
+/// Where [quotes] stand in [text] (after the same dash display as the text): each quote found in the text, or the
+/// whole text when it lies inside a quote that runs across several lines of the unit. Whitespace may differ.
+List<(int, int)> quoteRanges(String text, List<String> quotes) {
+  final out = <(int, int)>[];
+  final whole = _folded(text);
+  for (final q in quotes) {
+    final f = _folded(q);
+    if (f.length < 3 || whole.isEmpty) continue;
+    if (f.contains(whole)) {
+      out.add((0, text.length));
+      continue;
+    }
+    final words = f.split(' ').map(RegExp.escape).join(r'\s+');
+    for (final m in RegExp(words).allMatches(text)) {
+      out.add((m.start, m.end));
+    }
+  }
+  out.sort((a, b) => a.$1.compareTo(b.$1));
+  return out;
 }
 
 /// An amendment footnote marker -- the '2' of '2[Balochistan]' -- is part of the printed consolidated text and is
@@ -31,12 +57,26 @@ final _dashGlyph = RegExp(r'(?<!_)__(?!_)');
 
 String printedDashes(String text) => text.replaceAll(_dashGlyph, '—');
 
-List<InlineSpan> markedSpans(String raw, TextStyle body) {
+List<InlineSpan> markedSpans(String raw, TextStyle body, {List<String> quotes = const [], Color? mark}) {
   final text = printedDashes(raw);
+  final ranges = quotes.isEmpty ? const <(int, int)>[] : quoteRanges(text, quotes);
   final spans = <InlineSpan>[];
+  // a run of plain text, with the quoted stretches inside it set on the highlight
+  void plain(int from, int to) {
+    var at = from;
+    for (final (a, b) in ranges) {
+      final s0 = a < from ? from : a, e0 = b > to ? to : b;
+      if (e0 <= s0 || s0 < at) continue;
+      if (s0 > at) spans.add(TextSpan(text: text.substring(at, s0)));
+      spans.add(TextSpan(text: text.substring(s0, e0), style: TextStyle(backgroundColor: mark)));
+      at = e0;
+    }
+    if (to > at) spans.add(TextSpan(text: text.substring(at, to)));
+  }
+
   var at = 0;
   for (final m in _marker.allMatches(text)) {
-    if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
+    if (m.start > at) plain(at, m.start);
     spans.add(TextSpan(
       text: m.group(1),
       // Spectral carries real superscript numerals ('sups'); scaling them down as well made them a dot
@@ -47,7 +87,7 @@ List<InlineSpan> markedSpans(String raw, TextStyle body) {
     ));
     at = m.end;
   }
-  if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+  if (at < text.length) plain(at, text.length);
   return spans;
 }
 
@@ -55,7 +95,8 @@ class _NodeRow extends StatelessWidget {
   final law.UnitNode node;
   final double size;
   final bool first;
-  const _NodeRow({required this.node, required this.size, required this.first});
+  final List<String> quotes;
+  const _NodeRow({required this.node, required this.size, required this.first, this.quotes = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +115,7 @@ class _NodeRow extends StatelessWidget {
       color: omitted ? scheme.onSurface.withValues(alpha: .55) : scheme.onSurface,
     );
     if ((text == null || text.isEmpty) && !showHeading && label.isEmpty) return const SizedBox.shrink();
+    final mark = scheme.secondary.withValues(alpha: .22);
     return Padding(
       padding: EdgeInsetsDirectional.only(start: indent, top: first ? 0 : 10),
       child: Column(
@@ -93,7 +135,7 @@ class _NodeRow extends StatelessWidget {
             for (final (k, para) in preambleParagraphs(text).indexed)
               Padding(
                 padding: EdgeInsets.only(top: k == 0 ? 0 : size * .7),
-                child: Text.rich(TextSpan(children: markedSpans(para, body)), style: body),
+                child: Text.rich(TextSpan(children: markedSpans(para, body, quotes: quotes, mark: mark)), style: body),
               )
           else if (text != null && text.isNotEmpty)
             Row(
@@ -113,7 +155,7 @@ class _NodeRow extends StatelessWidget {
                   ),
                 Expanded(
                   child: Text.rich(
-                    TextSpan(children: markedSpans(omitted ? '[Omitted] $text' : text, body)),
+                    TextSpan(children: markedSpans(omitted ? '[Omitted] $text' : text, body, quotes: quotes, mark: mark)),
                     textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
                     style: body,
                   ),

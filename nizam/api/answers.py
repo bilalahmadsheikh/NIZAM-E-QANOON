@@ -36,7 +36,7 @@ WRITER_MODEL_DEFAULT = "qwen4-35b-a3b-q4km"
 CORPUS_TTL_S = 15.0
 _CORPUS: dict = {"at": float("-inf"), "value": None}
 _PIPELINE_ENV = ("NIZAM_DENSE_PROFILE", "NIZAM_RERANK_PROFILE", "NIZAM_CPU_MODELS", "NIZAM_T2", "NIZAM_WRITER_MODEL",
-                 "NIZAM_WRITER_LORA",
+                 "NIZAM_WRITER_LORA", "NIZAM_ANSWER_PRECEDENT",
                  "NIZAM_EVIDENCE_CHARS", "NIZAM_LAY_TERMS", "NIZAM_ALIASES", "NIZAM_DENSE_GLOSS", "NIZAM_ROMAN_FRAME",
                  "NIZAM_CHOOSER_CANDIDATES", "NIZAM_GPU_ENCODER_DIR", "NIZAM_GPU_RERANKER_DIR")
 
@@ -66,7 +66,7 @@ def pipeline_version() -> str:
         from pathlib import Path
         root = Path(__file__).resolve().parents[1]
         h = hashlib.sha256(json.dumps({k: os.environ.get(k, "") for k in _PIPELINE_ENV}, sort_keys=True).encode())
-        for sub in ("retrieval", "generation", "storage", "inference"):
+        for sub in ("retrieval", "generation", "storage", "inference", "domain"):
             for f in sorted((root / sub).rglob("*")):
                 if f.is_file() and f.suffix in (".py", ".json"):
                     h.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes())
@@ -158,10 +158,122 @@ def writer():
                    adapter=adapter_from_env())      # D-346: the shipped fine-tune unless NIZAM_WRITER_LORA=off
 
 
+def judge():
+    """the situation judge (D-284): the writer's BASE model, no adapter, as the gate was calibrated
+    (situation_calibration.json: judge_alias); on the live server a request without the adapter is the base model
+    (D-346). Returns (provider, served model id) or None without a writer."""
+    url = os.environ.get("NIZAM_WRITER_URL", "").strip()
+    if not url:
+        return None
+    from nizam.generation.providers.openai_compat import OpenAICompatProvider
+    model = os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT)
+    return (OpenAICompatProvider(url, model, api_key=os.environ.get("NIZAM_WRITER_TOKEN") or None, timeout_s=120.0,
+                                 extra_body={"chat_template_kwargs": {"enable_thinking": False}}), model)
+
+
+# what a reader is told about the judgments searched for a law answer (ANSWER-COMPOSITION stage 3): a precedent
+# abstention is never an answer abstention; the law answer goes on and says what was searched
+PRECEDENT_NOTE = {
+    "joined": "Judgments that apply this law to a situation like yours are shown with the law.",
+    "none": "No judgment in the library was found that applies this law to a situation like yours.",
+    "unavailable": "The judgment search did not complete, so this answer gives the law only.",
+    "off": None,
+}
+
+
+def precedent_for(question: str, law, day, territory: str, judge_fn=None, context_fn=None, gate_fn=None):
+    """L5 for a passed law context (D-355, ANSWER-LAYER-PLAN B1): judgments join the answer only through the
+    precedent context (D-173) seeded by the law's units, the situation gate (D-284: the judgment cites a unit of the
+    law context and the base writer labels it same_situation) and, after generation, the applies check (D-282).
+    Returns (packet items, precedent coverage lines, summary for the response and the record)."""
+    if os.environ.get("NIZAM_ANSWER_PRECEDENT", "on") == "off":
+        return (), (), dict(outcome="off")
+    try:
+        from nizam.domain.precedent import context_for, seed_from
+        from nizam.domain.precedent.context import PrecedentContext
+        from nizam.domain.precedent.packet import coverage_of, packet_items
+        from nizam.domain.precedent.situation import ProviderJudge, situation_gate
+        from nizam.storage.authority import Subordinate
+        j = (judge_fn or judge)()
+        if j is None:
+            return (), (), dict(outcome="unavailable", why="no judge")
+        provider, model = j
+        forum = Subordinate(territory) if territory else None
+        ungated = (context_fn or context_for)(question, as_of=day, forum=forum, gate=False, **seed_from(law))
+        prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model)
+        tr = (getattr(prec, "trace", None) or {}).get("situation") or {}
+        summary = dict(candidates=tr.get("candidates"), labels=tr.get("labels"), kept=tr.get("kept"),
+                       calibration=tr.get("calibration"))
+        if not isinstance(prec, PrecedentContext):
+            cov = coverage_of(prec) if getattr(prec, "coverage", None) else ()
+            return (), (), dict(summary, outcome="none", code=getattr(prec, "code", None), coverage=list(cov))
+        items = packet_items(prec)
+        cov = coverage_of(prec)
+        return items, cov, dict(summary, outcome="joined", judgments=len(prec.items), coverage=list(cov))
+    except Exception as exc:                            # noqa: BLE001 -- the law answer never depends on L5
+        return (), (), dict(outcome="unavailable", why=type(exc).__name__)
+
+
 def citation_out(c) -> dict:
     return dict(handle=c.handle, kind=c.kind, key=c.key, label=c.label, heading=c.heading, unit_id=c.unit_id,
                 judgment_id=c.judgment_id, source_url=c.source_url,
-                pages=list(c.pages) if c.pages else None)
+                pages=list(c.pages) if c.pages else None,
+                divisions=list(getattr(c, "divisions", ()) or ()),     # D-354 (A1): the Parts and Chapters
+                **(judgment_facts(c) if c.kind == "judgment_paragraph" else law_status(c)))
+
+
+def law_status(c) -> dict:
+    """D-357 (C4): the cited law's standing as the records hold it at the answer's date (INV-5): its status and
+    currency with the reason, when it commenced, where it applies and from when its text is known. The reader's
+    status line is drawn from these, never from the writer."""
+    f = dict(c.facts or ())
+    return dict(law=dict(status=f.get("status"), currency=f.get("currency"), currency_reason=f.get("currency_reason"),
+                         commenced_on=f.get("commenced_on"), jurisdiction=f.get("jurisdiction"),
+                         text_known_from=f.get("text_known_from"), as_of=str(c.as_of)))
+
+
+def judgment_facts(c) -> dict:
+    """D-356 (A2): what the packet's record facts say of a cited judgment for this reader: its authority for the
+    reader's courts (the recorded rules, A24; never the writer's word) and whether the court read a text of the law
+    since replaced (D-285)"""
+    f = dict(c.facts or ())
+    return dict(authority=f.get("authority_for_this_forum") or "not_recorded",
+                earlier_text=bool(f.get("decided_on_an_earlier_text")))
+
+
+def judgment_cards(judgment_ids: list, day) -> dict:
+    """the cards of the judgments an answer cites (JudgmentRead.cards, records only); {} if they cannot be read"""
+    from nizam.storage.judgment_read import JudgmentRead
+    repo = JudgmentRead()
+    repo.open()
+    try:
+        return repo.cards(judgment_ids, day)
+    finally:
+        repo.close()
+
+
+def attach_cards(out: dict, day, cards_fn=None) -> None:
+    """D-356 (A2, A3): each cited judgment's card from records beside its citation. A card that cannot be read
+    leaves the record citation alone (the claim was already verified against the paragraph)."""
+    ids = [c["judgment_id"] for c in out["citations"].values() if c["kind"] == "judgment_paragraph"
+           and c.get("judgment_id")]
+    if not ids:
+        return
+    try:
+        cards = (cards_fn or judgment_cards)(ids, day)
+    except Exception:                                   # noqa: BLE001
+        cards = {}
+    for c in out["citations"].values():
+        if c["kind"] == "judgment_paragraph":
+            c["judgment"] = cards.get(str(c.get("judgment_id")))
+
+
+def precedent_out(summary: dict | None) -> dict | None:
+    """what the reader sees of the judgment search: the outcome, a plain note, the courts and years searched"""
+    if not summary or summary.get("outcome") == "off":
+        return None
+    return dict(outcome=summary["outcome"], note=PRECEDENT_NOTE.get(summary["outcome"]),
+                coverage=list(summary.get("coverage") or []))
 
 
 def answer_out(out, scope: dict, mode: dict) -> dict:
@@ -189,50 +301,133 @@ def answer_out(out, scope: dict, mode: dict) -> dict:
     raise TypeError(f"unexpected outcome {type(out).__name__}")
 
 
-def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None) -> None:
-    """the three seams are injected by tests; serving uses L3's retrieve(), L4's generate() and the configured writer"""
+def found_out(ctx) -> dict:
+    """D-358 (C2): what the passed gate found, shown before the writer starts: the governing units in bundle order,
+    each with its citation, heading, Parts and Chapters, law and standing, all from the evidence records (INV-1,
+    INV-5). Record text only, never the writer's; it is labelled as found, not as an answer."""
+    from nizam.generation.packet import _divisions, division_names
+    gov = sorted((e for e in getattr(ctx, "evidence", ()) if e.role == "governing"),
+                 key=lambda e: (e.rank if e.rank is not None else 10 ** 6))
+    items = []
+    for e in gov:
+        law = dict(e.law or {})
+        items.append(dict(unit_id=e.unit_id, citation=e.citation, heading=e.heading,
+                          divisions=list(division_names(_divisions(e.divisions))),
+                          law=law.get("title"), jurisdiction=law.get("jurisdiction"),
+                          status=law.get("status"), currency=law.get("currency"),
+                          currency_reason=law.get("currency_reason"),
+                          snippet=" ".join(e.text.split())[:FOUND_SNIPPET]))
+    return dict(items=items, degraded=getattr(ctx, "degraded", None),
+                note="Found by the search and passed the check. The answer is being written from these.")
+
+
+FOUND_SNIPPET = 280
+
+
+def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, precedent_fn=None,
+                  cards_fn=None):
+    """the answer's steps as events, in order: ("scope"), then ("found") once the gate passes, ("precedent") once
+    the judgment search ends, and ("answer") last; an abstention, a cached reply or a failure is a single ("answer").
+    The JSON route returns the last event; the stream route sends each as it happens (D-358). Nothing the writer
+    produced is sent before T0-T4 have passed it: the answer event is the checked outcome or nothing."""
+    from nizam.generation.contracts import GenerationRequest
+    from nizam.generation.packet import from_grounding
+    from nizam.generation.record import retrieval_of
+    from nizam.retrieval.gate import Abstention, retrieve
+    from nizam.storage import unit_search
+    day = resolved(body.as_of)
+    f = filters_for(day, body.territory)
+    scope = dict(as_of=day, territory=body.territory or None, jurisdictions=list(f.jurisdictions or []) or None)
+    key = serving_key(body.q, day, body.territory, body.language, body.reading_level,
+                      os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT))
+    cached = ANSWERS.get(key) if key is not None else None
+    if cached is not None:
+        yield "answer", dict(cached, cached=True)
+        return
+    provider = (writer_fn or writer)()
+    if provider is None:
+        raise HTTPException(503, detail=dict(code="WRITER_UNAVAILABLE",
+                                             message="The answer writer is not connected. Search still works."))
+    yield "scope", scope
+    # D-337 (owner): with no area chosen, answer from the law of every area found, each rule under its own law
+    # and jurisdiction, instead of refusing for want of a province; the calibrated threshold is unchanged (INV-2)
+    all_areas = not body.territory
+    ctx = (retrieve_fn or retrieve)(body.q.strip(), f, **({"territory_check": False} if all_areas else {}))
+    scope["all_areas"] = all_areas
+    mode = dict(degraded=getattr(ctx, "degraded", None))
+    if isinstance(ctx, Abstention):
+        nearest = [n for n in ctx.nearest if getattr(n, "unit_id", None)]
+        info = {}
+        if nearest:
+            with unit_search.session(f) as s:
+                info = describe(s, [(n.unit_id, n.version_id) for n in nearest])
+        out = dict(outcome="abstained", scope=scope, mode=mode, code=ctx.code, reason=ctx.public_reason,
+                   suggestions=list(ctx.suggestions), refer_to=ctx.gate.get("refer_to"),
+                   nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
+        if key is not None and cacheable(out):
+            ANSWERS.put(key, out)
+        yield "answer", out
+        return
+    yield "found", found_out(ctx)
+    # D-355 (B1): the judgments that join the answer, from L5; the law answer stands without them
+    extra, prec_cov, prec = (precedent_fn or precedent_for)(body.q.strip(), ctx, day, body.territory)
+    if prec.get("outcome") == "unavailable":
+        mode["precedent"] = "unavailable"                  # not cached: the outage must not outlive itself
+    shown = precedent_out(prec)
+    if shown is not None:
+        yield "precedent", dict(shown, judgments=prec.get("judgments") or 0)
+    req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer",
+                            packet=from_grounding(ctx, extra_items=extra, precedent_coverage=prec_cov),
+                            language=body.language, reading_level=body.reading_level)
+    from nizam.generation.generate import generate
+    retrieval = dict(retrieval_of(ctx), precedent=prec)  # INV-3: the judgment search's decisions with the law's
+    out = answer_out((generate_fn or generate)(req, provider, retrieval=retrieval), scope, mode)
+    if out["outcome"] == "answer":
+        out["precedent"] = shown
+        attach_cards(out, day, cards_fn)
+    if key is not None and out["outcome"] == "answer" and cacheable(out) and not mode.get("precedent"):
+        ANSWERS.put(key, out)
+    yield "answer", out
+
+
+def sse(event: str, payload) -> bytes:
+    """one server-sent event (the WHATWG event-stream format): an event name and one JSON data line"""
+    import json
+    from fastapi.encoders import jsonable_encoder
+    return f"event: {event}\ndata: {json.dumps(jsonable_encoder(payload), ensure_ascii=False)}\n\n".encode("utf-8")
+
+
+def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, precedent_fn=None,
+             cards_fn=None) -> None:
+    """the seams are injected by tests; serving uses L3's retrieve(), L5's precedent_for(), L4's generate() and the
+    configured writer"""
+    seams = dict(retrieve_fn=retrieve_fn, generate_fn=generate_fn, writer_fn=writer_fn, precedent_fn=precedent_fn,
+                 cards_fn=cards_fn)
 
     @app.post('/v1/answers')
     def answer(body: AnswerIn):
-        from nizam.generation.contracts import GenerationRequest
-        from nizam.generation.packet import from_grounding
-        from nizam.generation.record import retrieval_of
-        from nizam.retrieval.gate import Abstention, retrieve
-        from nizam.storage import unit_search
-        day = resolved(body.as_of)
-        f = filters_for(day, body.territory)
-        scope = dict(as_of=day, territory=body.territory or None, jurisdictions=list(f.jurisdictions or []) or None)
-        key = serving_key(body.q, day, body.territory, body.language, body.reading_level,
-                          os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT))
-        cached = ANSWERS.get(key) if key is not None else None
-        if cached is not None:
-            return dict(cached, cached=True)
-        provider = (writer_fn or writer)()
-        if provider is None:
-            raise HTTPException(503, detail=dict(code="WRITER_UNAVAILABLE",
-                                                 message="The answer writer is not connected. Search still works."))
-        # D-337 (owner): with no area chosen, answer from the law of every area found, each rule under its own law
-        # and jurisdiction, instead of refusing for want of a province; the calibrated threshold is unchanged (INV-2)
-        all_areas = not body.territory
-        ctx = (retrieve_fn or retrieve)(body.q.strip(), f, **({"territory_check": False} if all_areas else {}))
-        scope["all_areas"] = all_areas
-        mode = dict(degraded=getattr(ctx, "degraded", None))
-        if isinstance(ctx, Abstention):
-            nearest = [n for n in ctx.nearest if getattr(n, "unit_id", None)]
-            info = {}
-            if nearest:
-                with unit_search.session(f) as s:
-                    info = describe(s, [(n.unit_id, n.version_id) for n in nearest])
-            out = dict(outcome="abstained", scope=scope, mode=mode, code=ctx.code, reason=ctx.public_reason,
-                       suggestions=list(ctx.suggestions), refer_to=ctx.gate.get("refer_to"),
-                       nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
-            if key is not None and cacheable(out):
-                ANSWERS.put(key, out)
-            return out
-        req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer",
-                                packet=from_grounding(ctx), language=body.language, reading_level=body.reading_level)
-        from nizam.generation.generate import generate
-        out = answer_out((generate_fn or generate)(req, provider, retrieval=retrieval_of(ctx)), scope, mode)
-        if key is not None and out["outcome"] == "answer" and cacheable(out):
-            ANSWERS.put(key, out)
-        return out
+        last = None
+        for event, payload in answer_events(body, resolved, **seams):
+            if event == "answer":
+                last = payload
+        return last
+
+    @app.post('/v1/answers/stream')
+    def answer_stream(body: AnswerIn):
+        """D-358 (C2): the same steps as /v1/answers, sent as they happen (text/event-stream). A writer that is not
+        connected is a 503 before the stream opens; a fault after it opens is an "error" event, never partial text."""
+        from fastapi.responses import StreamingResponse
+        events = answer_events(body, resolved, **seams)
+        first = next(events)                              # the cache hit or the scope; raises 503 before streaming
+
+        def frames():
+            yield sse(*first)
+            try:
+                for event, payload in events:
+                    yield sse(event, payload)
+            except Exception as exc:                      # noqa: BLE001 -- the stream has begun; say so, show nothing
+                yield sse("error", dict(code="ANSWER_FAILED", kind=type(exc).__name__,
+                                        message="The answer could not be completed. Nothing it wrote is shown."))
+
+        return StreamingResponse(frames(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

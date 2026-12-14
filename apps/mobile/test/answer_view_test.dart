@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nizam_app/presentation/answer_view.dart';
+
+/// D-354..D-357: an answer names each provision's source in the sentence (the record's label, once per run of claims),
+/// shows a cited judgment under its case card from records, its standing for the reader, what it cites, and each
+/// source's Part and Chapter and status. Every string below that names a source comes from the server (INV-1).
+Map<String, dynamic> _answer({Map<String, dynamic>? precedent, String status = 'in_force', String currency = 'current'}) => {
+      'outcome': 'answer',
+      'scope': {'as_of': '2026-12-14', 'territory': 'punjab', 'all_areas': false},
+      'mode': {},
+      'blocks': [
+        {
+          'kind': 'short_answer',
+          'claims': [
+            {'text': 'A Court of Session may acquit the accused at any stage.', 'citations': ['E1'], 'quotes': []}
+          ]
+        },
+        {
+          'kind': 'rule',
+          'claims': [
+            {
+              'text': 'This provision lets the court acquit if there is no probability of conviction.',
+              'citations': ['E1'],
+              'quotes': [
+                {'handle': 'E1', 'text': 'from acquitting an accused at any stage'}
+              ]
+            },
+            {'text': 'The same rule holds after the charge is framed.', 'citations': ['E1'], 'quotes': []},
+          ]
+        },
+        {
+          'kind': 'interpretation',
+          'claims': [
+            {'text': 'In that case the accused applied for acquittal after one witness.', 'citations': ['E2'], 'quotes': []},
+            {'text': 'The court held the power may be used before all the evidence is recorded.', 'citations': ['E2'], 'quotes': []},
+          ]
+        },
+      ],
+      'citations': {
+        'E1': {
+          'handle': 'E1',
+          'kind': 'provision',
+          'key': 'p265k',
+          'label': 'Code of Criminal Procedure, 1898, s. 265K',
+          'heading': 'Power of Court to acquit accused at any stage',
+          'divisions': ['Part VI (PROCEEDINGS IN PROSECUTIONS)'],
+          'law': {'status': status, 'currency': currency, 'as_of': '2026-12-14'},
+        },
+        'E2': {
+          'handle': 'E2',
+          'kind': 'judgment_paragraph',
+          'key': 'para14',
+          'judgment_id': 'j1',
+          'label': 'Lahore High Court, Crl. A. No. 5 of 2021, decided 4 Mar 2021, para 14',
+          'authority': 'binding',
+          'earlier_text': true,
+          'judgment': {
+            'court': 'Lahore High Court',
+            'case': 'Crl. A. No. 5 of 2021',
+            'parties': 'A. v. The State',
+            'citation': 'Lahore High Court, Crl. A. No. 5 of 2021, decided 4 Mar 2021',
+            'bench': ['Mr. Justice X', 'Mr. Justice Y'],
+            'outcome': 'partly_allowed',
+            'reported_as': ['2021 LHC 100'],
+            'cites_provisions': [
+              {'citation': 'Code of Criminal Procedure, 1898, s. 265K'}
+            ],
+            'cites_cases': [
+              {'as_printed': 'PLD 2016 SC 1'}
+            ],
+            'later_history': [],
+          },
+        },
+      },
+      'missing_facts': [],
+      'conflicts': [],
+      'precedent': precedent,
+      'disclaimer': 'x',
+    };
+
+Future<void> _pump(WidgetTester t, Map<String, dynamic> a) => t.pumpWidget(
+    MaterialApp(home: Scaffold(body: SingleChildScrollView(child: AnswerBody(a)))));
+
+String _all(WidgetTester t) => t
+    .widgetList<RichText>(find.byType(RichText))
+    .map((r) => r.text.toPlainText())
+    .join('\n');
+
+void main() {
+  testWidgets('the law is named in the sentence once per run, with its Part and its standing in the sources', (t) async {
+    await _pump(t, _answer());
+    final text = _all(t);
+    expect('(Code of Criminal Procedure, 1898, s. 265K)'.allMatches(text).length, 1);
+    expect(text, contains('Part VI (PROCEEDINGS IN PROSECUTIONS)'));
+    expect(text, contains('In force on 2026-12-14 (as recorded)'));
+  });
+
+  testWidgets('a judgment is shown under its case, with the court\'s standing and what it cites', (t) async {
+    await _pump(t, _answer());
+    final text = _all(t);
+    expect(text, contains('A. v. The State'));
+    expect(text, contains('Bench: Mr. Justice X; Mr. Justice Y'));
+    expect(text, contains('Outcome (as recorded): partly allowed'));
+    expect(text, contains('Binding on the courts of the area asked about'));
+    expect(text, contains('The court read an earlier text of this law'));
+    expect(text, contains('The judgment cites: Code of Criminal Procedure, 1898, s. 265K'));
+    expect(text, contains('Cases it cites: PLD 2016 SC 1'));
+    expect(text, contains('Reported as 2021 LHC 100'));
+  });
+
+  testWidgets('a lapsed law says so in its source line', (t) async {
+    await _pump(t, _answer(status: 'lapsed', currency: 'not_current'));
+    expect(_all(t), contains('Recorded as lapsed on 2026-12-14: check its standing before relying on it'));
+  });
+
+  testWidgets('no judgment found is a plain note with what was searched, never an error', (t) async {
+    await _pump(t, _answer(precedent: {
+      'outcome': 'none',
+      'note': 'No judgment in the library was found that applies this law to a situation like yours.',
+      'coverage': ['LHC: 8063 judgments released'],
+    }));
+    expect(_all(t), contains('No judgment in the library was found'));
+    expect(find.text('Courts and years searched'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+  });
+
+  test('authority and status lines', () {
+    expect(authorityLine('not_binding'), contains('may still follow it'));
+    expect(authorityLine('anything'), contains('not recorded'));
+    expect(lawStatusLine(null), isNull);
+    expect(lawStatusLine({'status': 'repealed', 'currency': 'not_current'}), startsWith('Recorded as repealed'));
+  });
+}

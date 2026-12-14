@@ -87,13 +87,31 @@ class ReplayJudge:
                 self.by[(r["case"], str(r["judgment_id"]))] = labels[r["pid"]]["label"]
         self.case = None
         self.missing = 0
+        self.unlabelled: list = []
+
+    def add(self, results: Path) -> None:
+        """labels of a later labelling run (request ids "CASE|JUDGMENT", D-355): the same prompt, the base writer"""
+        sys.path.insert(0, str(ROOT / "evals"))
+        from situation_gate_fit import labels_from
+        for rid, lab in labels_from(results).items():
+            case, _, jid = str(rid).partition("|")
+            if jid:
+                self.by[(case, jid)] = lab["label"]
 
     def __call__(self, question, items, facts):
+        from nizam.domain.precedent.situation import SCHEMA, SYSTEM, user_text
         out = []
         for it in items:
             lab = self.by.get((self.case, str(it.judgment_id)))
             if lab is None:
                 self.missing += 1
+                # D-355: the exact prompt the served judge would send, for a labelling run on the base writer
+                self.unlabelled.append(dict(
+                    request_id=f"{self.case}|{it.judgment_id}", json_schema=SCHEMA, max_tokens=400,
+                    arms=[{"alias": "judge", "lora_scale": 0.0}],
+                    messages=[{"role": "system", "content": SYSTEM},
+                              {"role": "user", "content": user_text(question, it.court,
+                                                                    facts.get(str(it.judgment_id), []), it.text)}]))
             out.append(lab)
         return out
 
@@ -113,6 +131,8 @@ def cmd_packets(a) -> int:
     enc = encoder_for(a.out)
     rr = PrecomputedReranker(gpu_reranker_info(), a.out / "rr-kaggle" / "pairs.jsonl", a.out / "rr" / "scores-qwen3-8b.npy")
     judge = ReplayJudge(a.pairs, a.labels)
+    for extra in a.more_labels or []:
+        judge.add(extra)
     prompts, report = [], []
     for it in (json.loads(x) for x in open(a.out / "items.jsonl", encoding="utf-8")):
         row = dict(request_id=it["request_id"], question=it["question"][:160])
@@ -159,6 +179,8 @@ def cmd_packets(a) -> int:
     for r_ in report:
         k_ = f"law={r_.get('law')} precedent={r_.get('precedent')}"
         c[k_] = c.get(k_, 0) + 1
+    if judge.unlabelled:      # D-355: what a labelling run must answer before these packets are final
+        (a.out / "unlabelled.json").write_text(json.dumps(judge.unlabelled, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(dict(outcomes=c, prompts=len(prompts), unlabelled_candidates=judge.missing), indent=1))
     return 0
 
@@ -172,6 +194,8 @@ def main() -> int:
     k.add_argument("out", type=Path)
     k.add_argument("--labels", type=Path, default=Path("/mnt/e/nizam-data/embed/out-situjudge/out/results.json"))
     k.add_argument("--pairs", type=Path, default=Path("/mnt/e/nizam-data/finetune/situation-dev"))
+    k.add_argument("--more-labels", type=Path, action="append",
+                   help="a later labelling run's results.json (request ids CASE|JUDGMENT; D-355)")
     a = ap.parse_args()
     return cmd_questions(a) if a.cmd == "questions" else cmd_packets(a)
 

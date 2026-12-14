@@ -62,7 +62,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/provision/:id',
-        pageBuilder: (context, state) => _stitched(state, ProvisionScreen(id: state.pathParameters['id']!)),
+        pageBuilder: (context, state) => _stitched(
+            state,
+            ProvisionScreen(
+                key: ValueKey(state.uri.toString()),
+                id: state.pathParameters['id']!,
+                quotes: state.uri.queryParametersAll['quote'] ?? const [])),
       ),
       // Nomosphere, the courtroom practice service (D-323)
       GoRoute(path: '/search', pageBuilder: (context, state) => _stitched(state, SearchScreen(initial: state.uri.queryParameters['q'] ?? ''))),

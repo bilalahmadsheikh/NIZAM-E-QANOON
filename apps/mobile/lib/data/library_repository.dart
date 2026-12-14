@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../contracts/library_models.g.dart';
+import 'sse.dart';
+
+export 'sse.dart' show SseEvent;
 
 class LibraryFailure implements Exception {
   final String message;
@@ -231,6 +234,58 @@ class LibraryRepository {
   Future<Map<String, dynamic>> answer(String q, String asOf, {String territory = '', String readingLevel = 'citizen'}) =>
       _post('/v1/answers', {'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel},
           const Duration(minutes: 10));
+
+  /// The same answer, step by step as the server takes them (D-358): `scope`, then `found` (the sections that passed
+  /// the gate, from the records), `precedent` (what the judgment search found) and `answer` last, the checked
+  /// outcome; or `error` if the stream broke after it opened. Nothing the writer wrote arrives before the checks have
+  /// passed it. A server without the stream route is asked the plain way and its reply is the one `answer` event.
+  Stream<SseEvent> answerStream(String q, String asOf, {String territory = '', String readingLevel = 'citizen'}) async* {
+    final body = {'q': q, 'as_of': asOf, 'territory': territory, 'reading_level': readingLevel};
+    final http.StreamedResponse response;
+    try {
+      final req = http.Request('POST', Uri.parse('$baseUrl/v1/answers/stream'))
+        ..headers['Content-Type'] = 'application/json'
+        ..headers['Accept'] = 'text/event-stream'
+        ..body = jsonEncode(body);
+      response = await _client.send(req).timeout(const Duration(minutes: 2));
+    } on TimeoutException {
+      throw const LibraryFailure('This is taking longer than expected. Please try again.');
+    } on http.ClientException {
+      throw const LibraryFailure('The library cannot be reached. Check the connection and try again.', offline: true);
+    }
+    if (response.statusCode == 404 || response.statusCode == 405) {
+      await response.stream.drain<void>();
+      yield SseEvent('answer', await answer(q, asOf, territory: territory, readingLevel: readingLevel));
+      return;
+    }
+    if (response.statusCode != 200) {
+      final raw = await response.stream.bytesToString();
+      Object? decoded;
+      try {
+        decoded = raw.isEmpty ? null : jsonDecode(raw);
+      } on FormatException {
+        decoded = null;
+      }
+      if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
+        throw LibraryFailure('${(decoded['detail'] as Map)['message'] ?? 'The service is not available right now.'}');
+      }
+      throw const LibraryFailure('The library could not complete this request. Please try again.');
+    }
+    var ended = false;
+    try {
+      await for (final e in parseSse(sseLines(response.stream)).timeout(const Duration(minutes: 10))) {
+        yield e;
+        if (e.event == 'answer' || e.event == 'error') ended = true;
+      }
+    } on TimeoutException {
+      throw const LibraryFailure('This is taking longer than expected. Please try again.');
+    } on http.ClientException {
+      throw const LibraryFailure('The connection was lost before the answer arrived. Please try again.', offline: true);
+    }
+    if (!ended) {
+      throw const LibraryFailure('The connection was lost before the answer arrived. Please try again.');
+    }
+  }
 
   /// Judgments bearing on a question (discovery, not an answer: no gate is passed).
   Future<PrecedentSearchPage> precedentSearch(String q, String asOf, {String court = ''}) async =>

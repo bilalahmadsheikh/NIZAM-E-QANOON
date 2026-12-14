@@ -151,3 +151,14 @@ verified adverse treatment never enters (D-159).
 
 P1–P3 run alongside from now. Each GPU measurement uses the Kaggle sessions under the queue rules (push once and
 watch; copies on several accounts allowed, keep whichever starts first).
+
+## 6. As built (updated as each slice lands)
+
+| Slice | State | Entry |
+|---|---|---|
+| A1 Chapter and Part | Built: packet, prompt ("In:" under the head line), citation, API, app source row. Only divisions whose record has a heading are shown (36% of Part and Chapter records have none; CrPC has no Chapter XXII-A node, an L1 repair left open). Golden dev: paired run with and without the lines on the same 268 packets | D-354 |
+| B1 judgments in live answers | Built: `precedent_for` (context, situation gate on the base writer, packet items), INV-3 record, precedent note and coverage; `NIZAM_ANSWER_PRECEDENT=off`. Golden dev with B2 measured on Kaggle | D-355 |
+| A2 + A3 judgment card, relied on | Built: `JudgmentRead.cards`, records only; coverage per field measured (outcome 76%, parties 38%, reporter 19%, bench 11%) | D-356 |
+| A4a, A5, A6, C4 | Built in the app: law named in the sentence, judgments under their case, quoted words highlighted in the reader, every source's recorded standing | D-357 |
+| C2 progress | Built: `/v1/answers/stream` (scope, found, precedent, answer); the chat's second search removed | D-358 |
+| E1 writer time | Next, measured on Kaggle | — |

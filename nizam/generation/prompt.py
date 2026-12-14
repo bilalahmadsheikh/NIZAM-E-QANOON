@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, replace
 
 from nizam.generation.contracts import GenerationRequest, output_schema
-from nizam.generation.packet import EvidencePacket
+from nizam.generation.packet import EvidencePacket, division_names
 
 POLICY_VERSION = "nizam.policy/10"      # /2 D-202 quote first, rules, example; /3 D-204 and /4 D-205: smoke lessons;
 #                                        /5 D-228: LAWS names, citations from the question and from an item's words;
@@ -507,7 +507,8 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     nonce = _nonce(p)
     open_, close = f"<<DATA {nonce}", f"<<END {nonce}"
     laws = laws_block(p)
-    every_text = [p.question, *laws] + [x for it in p.items for x in (it.text, it.label, it.heading or "", *it.notes)]
+    every_text = [p.question, *laws] + [x for it in p.items for x in (it.text, it.label, it.heading or "", *it.notes,
+                                                                      *division_names(it.divisions))]
     if any(nonce in (t or "") for t in every_text):
         raise ValueError("packet text contains the prompt delimiter")
     scope = dict(as_of=p.as_of.isoformat(), territory=p.territory or "all places held",
@@ -517,6 +518,8 @@ def compile_prompt(req: GenerationRequest) -> PromptArtifact:
     for h, it in zip(p.handles, p.items):
         facts = model_facts(it.facts)
         head = f"{h} {it.kind} {it.role}: {clean(it.label)}" + (f" -- {clean(it.heading)}" if it.heading else "")
+        if it.divisions:                       # D-354 (A1): where the unit sits, so "this Chapter" is understood
+            head += "\nIn: " + " > ".join(clean(n) for n in division_names(it.divisions))
         notes = ("\nPrinted notes:\n" + "\n".join(clean(n) for n in it.notes)) if it.notes else ""
         bodies.append(f"{open_} {h}>>\n{head}\n{('Facts: ' + facts) if facts else ''}\n{clean(it.text)}{notes}\n"
                       f"{close} {h}>>")

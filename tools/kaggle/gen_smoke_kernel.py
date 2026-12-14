@@ -289,8 +289,10 @@ def run_prompts(m, cfg):
     lock = threading.Lock()
 
     def ask(p, j, arm=None):
+        # D-355: a prompt may carry its own "max_tokens" and "arms" (the situation judge's labels run on the base arm
+        # beside the tuned writer's answers, in one session); prompts without them run exactly as before
         body = {"model": m["alias"], "messages": as_messages(p["messages"], m.get("merge_system")),
-                "max_tokens": max_tokens,
+                "max_tokens": int(p.get("max_tokens") or max_tokens),
                 "temperature": 0.0 if j == 0 else temp, "seed": j,
                 "chat_template_kwargs": {"enable_thinking": False}}
         alias = m["alias"]
@@ -338,7 +340,7 @@ def run_prompts(m, cfg):
             late.append(p["request_id"])
             return
         for j in range(int(p.get("k") or k)):          # D-233: a prompt may carry its own count (difficulty tier)
-            for arm in cfg.get("arms") or [None]:       # D-344: base and tuned answer each prompt back to back
+            for arm in p.get("arms") or cfg.get("arms") or [None]:   # D-344; D-355: a prompt's own arms first
                 ask(p, j, arm)
         with lock:
             save()

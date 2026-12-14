@@ -413,6 +413,86 @@ class JudgmentRead:
                     statutes_cited=statutes, case=case, privacy=self.privacy_public(priv),
                     citation=render_judgment_citation(j["court_name"], j["case_no_printed"], shown["decided_on"]))
 
+    def cards(self, judgment_ids: list, as_of: date, cites_limit: int = 12) -> dict:
+        """judgment id -> the card an answer shows beside a judgment it cites (D-356, ANSWER-LAYER-PLAN A2/A3), every
+        field a record: the court, the case as printed, the parties as displayed (withheld names stay withheld,
+        D-131), the bench as printed, the decision date as shown (D-124), the outcome as recorded (the parser's
+        reading, labelled so by the caller), the neutral and reporter citations held for it, the provisions it cites
+        (resolved, with whether that text is still the law on `as_of`) and the cases it cites (as printed in it, with
+        the held judgment where one resolved), and its later history (later_history: reversals only once a lawyer
+        verifies them). A judgment decided after `as_of` gets no card."""
+        ids = list(dict.fromkeys(str(j) for j in judgment_ids if j))
+        if not ids:
+            return {}
+        with self.transaction() as conn:
+            heads = conn.execute("""
+                SELECT j.id, j.decided_on, j.decided_on_basis, j.decided_not_before, j.undated_reason,
+                       j.case_no_printed, j.bench_printed, j.bench_size, j.disposition, j.disposition_printed,
+                       j.neutral_citation, j.reported_flag, c.name AS court_name, ct.name AS case_type_name
+                  FROM v_release_judgment j JOIN court c ON c.code = j.court_code
+                  LEFT JOIN case_type ct ON ct.code = j.case_type_code
+                 WHERE j.id = ANY(%s::uuid[]) AND j.decided_on <= %s""", (ids, as_of)).fetchall()
+            got = [h["id"] for h in heads]
+            if not got:
+                return {}
+            priv = self.privacy_of(conn, got)
+            statutes = self.statutes_cited(conn, got, as_of)
+            reports = conn.execute("""
+                SELECT judgment_id, series, year, court, page, printed FROM reporter_citation
+                 WHERE judgment_id = ANY(%s::uuid[]) ORDER BY judgment_id, year, series, page""", (got,)).fetchall()
+            refs = conn.execute("""
+                SELECT r.judgment_id, r.raw, r.resolution, r.dst_judgment_id FROM judgment_case_reference r
+                 WHERE r.judgment_id = ANY(%s::uuid[]) ORDER BY r.judgment_id, r.char_start""", (got,)).fetchall()
+            targets = {r["id"]: r for r in conn.execute("""
+                SELECT j.id, j.decided_on, j.decided_on_basis, j.decided_not_before, j.undated_reason,
+                       j.case_no_printed, c.name AS court_name
+                  FROM v_shown_judgment j JOIN court c ON c.code = j.court_code
+                 WHERE j.id = ANY(%s::uuid[]) AND j.decided_on <= %s""",
+                ([r["dst_judgment_id"] for r in refs if r["dst_judgment_id"]], as_of)).fetchall()}
+        out: dict = {}
+        for h in heads:
+            jid = h["id"]
+            shown = dates_shown(h)
+            p = priv.get(jid)
+            reported = []
+            for r in reports:
+                if r["judgment_id"] == jid:
+                    reported.append(" ".join((r["printed"] or f"{r['series']} {r['year']} {r['court'] or ''} "
+                                                              f"{r['page']}").split()))
+            cites_cases, seen = [], set()
+            for r in refs:
+                if r["judgment_id"] != jid or len(cites_cases) >= cites_limit:
+                    continue
+                raw = " ".join((r["raw"] or "").split())
+                t = targets.get(r["dst_judgment_id"]) if r["dst_judgment_id"] else None
+                key = str(r["dst_judgment_id"]) if t else raw
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                ts = dates_shown(t) if t else None
+                cites_cases.append(dict(as_printed=raw, judgment_id=str(t["id"]) if t else None,
+                                        citation=render_judgment_citation(t["court_name"], t["case_no_printed"],
+                                                                          ts["decided_on"]) if t else None))
+            bench = h["bench_printed"]
+            out[str(jid)] = dict(
+                judgment_id=str(jid), court=h["court_name"], case=" ".join((h["case_no_printed"] or "").split()),
+                case_type=h["case_type_name"], parties=(p or {}).get("parties_display"),
+                names_withheld=bool((p or {}).get("redacted")), **shown,
+                bench=[b for b in (bench if isinstance(bench, list) else [bench]) if b] if bench else [],
+                bench_size=h["bench_size"], outcome=h["disposition"], outcome_printed=h["disposition_printed"],
+                neutral_citation=h["neutral_citation"], reported_as=list(dict.fromkeys(reported)),
+                cites_provisions=[dict(provision_id=str(s["dst_provision_id"]), citation=s["citation"],
+                                       status_now=s["status_now"], mentions=s["mentions"])
+                                  for s in statutes.get(jid, [])][:cites_limit],
+                cites_cases=cites_cases,
+                citation=render_judgment_citation(h["court_name"], h["case_no_printed"], shown["decided_on"]))
+        for jid in out:
+            out[jid]["later_history"] = [
+                dict(court=x["court"], outcome=x.get("outcome"), outcome_withheld=x.get("outcome_withheld"),
+                     decided_on=x.get("decided_on"), citation=x.get("citation"), source=x["source"])
+                for x in self.later_history(jid, as_of)]
+        return out
+
     # ------------------------------------------------------------------------------------------------ cases
 
     @staticmethod

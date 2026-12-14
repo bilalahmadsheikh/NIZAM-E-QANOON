@@ -18,7 +18,9 @@ const _containers = {'part', 'chapter', 'schedule', 'division', 'title', 'append
 
 class ProvisionScreen extends ConsumerWidget {
   final String id;
-  const ProvisionScreen({super.key, required this.id});
+  /// D-357 (A6): the words an answer quoted from this unit, highlighted where they stand
+  final List<String> quotes;
+  const ProvisionScreen({super.key, required this.id, this.quotes = const []});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(unitTextProvider(id));
@@ -50,7 +52,7 @@ class ProvisionScreen extends ConsumerWidget {
               if (unit != null && unit.nodes.isNotEmpty)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                  sliver: StatuteText(nodes: unit.nodes, size: size + ref.watch(readingModeProvider).sizeDelta),
+                  sliver: StatuteText(nodes: unit.nodes, size: size + ref.watch(readingModeProvider).sizeDelta, quotes: quotes),
                 ),
               // a Part, Chapter or Schedule -- or a unit too long to show whole -- also lists its sub-units, so the
               // reader can jump in rather than scroll hundreds of rows

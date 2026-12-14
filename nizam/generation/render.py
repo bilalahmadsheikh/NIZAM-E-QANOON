@@ -21,7 +21,7 @@ from datetime import date
 from typing import Protocol
 
 from nizam.generation.contracts import Draft
-from nizam.generation.packet import EvidencePacket, PacketItem
+from nizam.generation.packet import EvidencePacket, PacketItem, division_names
 
 
 @dataclass(frozen=True)
@@ -49,6 +49,7 @@ class ResolvedCitation:
     source_sha256: str | None
     pages: tuple | None              # (first, last)
     facts: tuple
+    divisions: tuple = ()            # D-354 (A1): 'Chapter XXII-A (heading)', top down, from records; provisions only
 
 
 @dataclass(frozen=True)
@@ -121,7 +122,8 @@ def _resolved(handle: str, it: PacketItem, packet: EvidencePacket, source_url: s
     return ResolvedCitation(
         handle=handle, kind=it.kind, key=it.key, label=it.label, heading=it.heading, unit_id=it.unit_id,
         judgment_id=it.judgment_id, as_of=packet.as_of, territory=packet.territory, version_ids=it.version_ids,
-        source_url=source_url or src.get("url"), source_sha256=src.get("sha256"), pages=pages, facts=it.facts)
+        source_url=source_url or src.get("url"), source_sha256=src.get("sha256"), pages=pages, facts=it.facts,
+        divisions=division_names(it.divisions))
 
 
 def render(draft: Draft, packet: EvidencePacket, reader: RenderReader) -> RenderedDraft:

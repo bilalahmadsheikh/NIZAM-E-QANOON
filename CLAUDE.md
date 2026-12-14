@@ -37,7 +37,7 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   courtroom and judgment summaries stay on the base (`docs/FINETUNE-QWEN4.md` §7h).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
-- **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` (D-334, with an answer and search cache,
+- **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.
 - **L7 app (Flutter, `apps/mobile`):** Discover (Ask Nizam chat, Nomosphere intro, Constitution, documents), Library,
   Judgments, Simulation, Documents; header search over the combined retrieval; answers in plain prose with numbered

@@ -12,6 +12,7 @@ the model cites handles, and the database renders what they name. The model read
 from __future__ import annotations
 
 import hashlib
+import re
 import json
 from dataclasses import dataclass, field
 from datetime import date
@@ -50,6 +51,11 @@ class PacketItem:
     # statute citations). The "applies" check reads it; empty for provisions, and then absent from the digest and the
     # record, so a statute-only packet digests and compiles exactly as before
     reads: tuple = ()
+    # provisions (D-354, A1): the Parts and Chapters the unit sits in, top down, ((kind, label, heading), ...), from
+    # records (assembly's Evidence.divisions). The writer reads them, so "this Chapter" in a provision's words is
+    # understood, and the citation shows them. Empty for judgments and for units in no division, and then absent from
+    # the digest and the record, as `reads` is
+    divisions: tuple = ()
 
     def __post_init__(self):
         if self.kind not in KINDS:
@@ -100,7 +106,8 @@ class EvidencePacket:
                         judgment_id=i.judgment_id, version_ids=list(i.version_ids), node_ids=list(i.node_ids),
                         source=[list(s) for s in i.source], facts=[list(f) for f in i.facts],
                         notes=list(i.notes), text_sha256=hashlib.sha256(i.text.encode("utf-8")).hexdigest(),
-                        **({"reads": list(i.reads)} if i.reads else {}))
+                        **({"reads": list(i.reads)} if i.reads else {}),
+                        **({"divisions": [list(d) for d in i.divisions]} if i.divisions else {}))
                    for i in self.items],
             conflicts=[dict(sorted(c.items())) for c in self.conflicts], coverage=self.coverage,
             precedent_coverage=list(self.precedent_coverage))
@@ -115,7 +122,8 @@ def to_record(p: EvidencePacket) -> dict:
                 items=[dict(kind=i.kind, role=i.role, key=i.key, label=i.label, text=i.text, heading=i.heading,
                             unit_id=i.unit_id, judgment_id=i.judgment_id, version_ids=list(i.version_ids),
                             node_ids=list(i.node_ids), facts=[list(f) for f in i.facts], notes=list(i.notes),
-                            source=[list(s) for s in i.source], **({"reads": list(i.reads)} if i.reads else {}))
+                            source=[list(s) for s in i.source], **({"reads": list(i.reads)} if i.reads else {}),
+                            **({"divisions": [list(d) for d in i.divisions]} if i.divisions else {}))
                        for i in p.items],
                 # JSON-safe as the digest reads them (default=str), so a stored packet keeps its digest
                 conflicts=_json_safe([dict(c) for c in p.conflicts]), coverage=_json_safe(p.coverage),
@@ -132,12 +140,42 @@ def from_record(d: dict) -> EvidencePacket:
                              version_ids=tuple(i.get("version_ids") or ()), node_ids=tuple(i.get("node_ids") or ()),
                              facts=tuple(tuple(f) for f in i.get("facts") or ()),
                              notes=tuple(i.get("notes") or ()), source=tuple(tuple(s) for s in i.get("source") or ()),
-                             reads=tuple(i.get("reads") or ()))
+                             reads=tuple(i.get("reads") or ()),
+                             divisions=tuple(tuple(x) for x in i.get("divisions") or ()))
                   for i in d["items"])
     return EvidencePacket(question=d["question"], as_of=date.fromisoformat(d["as_of"]), territory=d.get("territory"),
                           jurisdictions=tuple(d.get("jurisdictions") or ()), items=items,
                           conflicts=tuple(dict(c) for c in d.get("conflicts") or ()), coverage=d.get("coverage") or {},
                           precedent_coverage=tuple(d.get("precedent_coverage") or ()))
+
+
+_HEAD_EDGE = re.compile(r"^[\s_\-\u2013\u2014.:]+|[\s_\-\u2013\u2014:]+$")
+
+
+def _divisions(divs) -> tuple:
+    """((kind, label, heading), ...) as records give them, whitespace folded and the printed rule marks around a
+    heading ("__", "—", "- ") removed. A division is kept only with its label AND its printed heading (D-354): 36% of
+    Part and Chapter records have no heading (7,760 of 21,476 on 14 Dec), and a headless one can be the wrong
+    division -- CrPC ss. 265A-265N sit in a headless "Chapter XXII" because the Chapter XXII-A heading was lost in
+    segmentation, so "Chapter XXII" beside s. 265K would be a wrong citation from a wrong record"""
+    out = []
+    for d in divs or ():
+        kind, label, heading = (tuple(d) + (None, None, None))[:3]
+        label = " ".join(str(label or "").split())
+        heading = _HEAD_EDGE.sub("", " ".join(str(heading or "").split()))
+        if kind and label and heading:
+            out.append((str(kind), label, heading))
+    return tuple(out)
+
+
+def division_name(kind: str, label: str, heading: str | None) -> str:
+    """'Chapter XXII-A (Of the trial before High Courts and Courts of Session)': the record's label and heading"""
+    name = f"{'Chapter' if kind == 'chapter' else 'Part'} {label}"
+    return name + (f" ({heading})" if heading else "")
+
+
+def division_names(divisions: tuple) -> tuple:
+    return tuple(division_name(*d) for d in divisions)
 
 
 def _scalar_facts(d: dict | None) -> tuple:
@@ -168,7 +206,8 @@ def from_grounding(context: GroundingContext, extra_items: tuple = (), precedent
             kind="provision", role=e.role, key=e.provision_id, label=e.citation, text=e.text, heading=e.heading,
             unit_id=e.unit_id, version_ids=tuple(v for _, v in pinned), node_ids=tuple(p for p, _ in pinned),
             facts=_scalar_facts(e.law), notes=tuple(e.amendments),
-            source=_scalar_facts({**src, "page_first": pages[0], "page_last": pages[-1]})))
+            source=_scalar_facts({**src, "page_first": pages[0], "page_last": pages[-1]}),
+            divisions=_divisions(getattr(e, "divisions", ()))))
     for x in extra_items:
         if not isinstance(x, PacketItem) or x.kind != "judgment_paragraph":
             raise TypeError("extra items are judgment paragraphs from a gated precedent context (L5)")
