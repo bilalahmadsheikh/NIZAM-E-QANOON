@@ -92,6 +92,169 @@ def test_each_change_of_legal_force_withholds_the_urdu(en, ur, why):
     assert got is not None and got.startswith(why), got
 
 
+# ------------------------------------------------------------- bilingual/2 (D-377): urdu1's refusals, read pair by pair
+# each faithful pair below was withheld by bilingual/1; each is the writer's own Urdu from the urdu1 run
+
+@pytest.mark.parametrize("en,ur", [
+    # a prohibition is a negated duty, and the Urdu negation carries it
+    ("No person shall give or accept, or agree to give or accept, dowry, bridal gifts or presents above that limit.",
+     "کوئی شخص اس حد سے زیادہ دہج، دولہے کے تحفے یا عطیات نہ دے، نہ لے، اور نہ دینے یا لینے پر رضامند ہو۔"),
+    ("Under the Payment of Wages Act, no wage period shall exceed one month.",
+     "Payment of Wages Act کے مطابق، کوئی بھی اجرت کا دور 1 مہینے سے زیادہ نہیں ہو سکتا۔"),
+    # a noun is no duty; "ذمہ داریاں" and "چاہیے" carry one
+    ("A ground is that the husband has failed to perform his marital obligations without reasonable cause for a period "
+     "of three years.",
+     "ایک وجہ یہ ہے کہ شوہر نے بغیر کسی معقول وجہ کے 3 سال کے عرصے تک اپنی ازدواجی ذمہ داریاں ادا کرنے میں ناکام رہا ہے۔"),
+    ("Both parties must enter into the marriage contract with their free and full consent.",
+     "دونوں فریقین کو نکاح کا معاہدہ اپنی آزادانہ اور مکمل رضامندی سے کرنا چاہیے۔"),
+    ("It is the obligation of the Government under the Sindh law to provide free education to every child.",
+     "سندھ کے قانون کے مطابق حکومت پر لازم ہے کہ ہر بچے کو مفت تعلیم فراہم کرے۔"),
+    # "not less than" is "کم از کم"
+    ("The punishment is rigorous imprisonment of not less than two years and up to three years.",
+     "سزا کم از کم 2 سال اور زیادہ سے زیادہ 3 سال کی سخت قید ہے۔"),
+    # "cannot ... except" said as "only"
+    ("Under the Islamabad Rent Restriction Ordinance, a tenant cannot be evicted except in accordance with the "
+     "eviction provisions of that Ordinance.",
+     "قانون Islamabad Rent Restriction Ordinance کے مطابق کرایہ دار کو صرف اسی قانون کی نکالنے (eviction) کی دفعات کے"
+     " مطابق ہی نکالا جا سکتا ہے، اس کے سوا کسی صورت میں نہیں۔"),
+    # a prohibition said as a restraint
+    ("The Federal Government may prohibit any person or class of persons from leaving Pakistan, even if they have "
+     "valid travel documents.",
+     "قانون کے مطابق وفاقی حکومت کسی شخص یا اشخاص کے کسی گروہ کو پاکستان سے باہر جانے سے روک سکتی ہے، چاہے ان کے پاس"
+     " جائز سفری دستاویزات موجود ہوں۔"),
+    # a law's title kept in English is a name: its words are no marker, its letters do not make the Urdu English
+    ("The Punjab Prohibition of Interest on Private Loans Act applies to the whole of Punjab, which includes Lahore.",
+     "Punjab Prohibition of Interest on Private Loans Act پورے پنجاب پر لاگو ہوتا ہے، جس میں لاہور بھی شامل ہے۔"),
+    ("Was the arrest under the Anti-terrorism Act or the Prevention of Electronic Crimes Act?",
+     "کیا گرفتاری Anti-terrorism Act کے تحت ہوئی تھی یا Prevention of Electronic Crimes Act کے تحت؟"),
+    # "the evidence provided" sets no condition; "When did ...?" asks, it sets none
+    ("The evidence provided does not include the criminal procedure for filing a criminal defamation case.",
+     "دی گئی شہادت میں فوجداری بدنامی کا مقدمہ دائر کرنے کی فوجداری کارروائی شامل نہیں ہے۔"),
+    ("When did you first learn of the cause of action for the complaint?",
+     "آپ کو شکایت کی کارروائی کی وجہ (cause of action) سب سے پہلے کب معلوم ہوئی؟"),
+    # "even if" is "چاہے"; "other than" is "کسی اور"; "subject to conditions" is "شرائط"
+    ("A recognized consumers association can file a complaint even if the affected consumer is not a member of that "
+     "association.",
+     "قانون کے مطابق کوئی تسلیم شدہ صارفین کی تنظیم شکایت دائر کر سکتی ہے، چاہے متاثرہ صارف اُس تنظیم کا رکن نہ ہو۔"),
+    ("The Arbitration Council may grant permission if it is satisfied the proposed marriage is necessary and just, "
+     "subject to any conditions it deems fit.",
+     "قانون کے مطابق Arbitration Council اجازت دے سکتی ہے اگر وہ اس پر مطمئن ہو کہ تجویز کردہ شادی ضروری اور منصفانہ ہے،"
+     " اور وہ اپنی مرضی کی شرائط عائد کر سکتی ہے۔"),
+    # "on the ground of" (بنا پر) and a gloss's own "نہ" add no negation; "due" is "واجب الادا"
+    ("Moveable property means property of every description except immoveable property.",
+     "قانون کے مطابق، منقولہ جائیداد سے مراد ہر قسم کی وہ جائیداد ہے جو غیر منقولہ جائیداد (یعنی وہ جو نقل نہ کی جا سکے،"
+     " مثلاً زمین) کے سوا ہو۔"),
+    ("The guarantor can be liable for the principal amount as well as any interest and charges that have become due.",
+     "قانون کے مطابق ضمانت دینے والا (گارنٹر) اصل رقم کے ساتھ ساتھ جو سود اور فیس یا چارجز بھی واجب الادا ہو چکے ہیں"
+     " ان کے لیے بھی ذمہ دار ہو سکتا ہے۔"),
+    # "as may be prescribed" grants no permission
+    ("The application shall be subject to the payment of the application fee as may be prescribed.",
+     "درخواست مقررہ درخواستی فیس کی ادائیگی کے تابع ہوگی۔"),
+    # a term the English has, the space before it left out
+    ("The specific performance of any contract may, in the discretion of the court, be enforced.",
+     "کسی بھی معاہدے کیspecific performance عدالت کے صوابدیدی اختیار سے لاگو کی جا سکتی ہے۔"),
+    # an English word with a negative's sense said with an Urdu negation, one for one
+    ("Unauthorised access to an information system is an offence.",
+     "کسی معلوماتی نظام میں بغیر اجازت رسائی حاصل کرنا جرم ہے۔"),
+    ("A party aggrieved by the order may appeal to the District Judge within thirty days.",
+     "جو فریق حکم سے راضی نہیں ہے وہ 30 دنوں کے اندر District Judge کے پاس اپیل کر سکتا ہے۔"),
+    ("Such statements are relevant whether or not the person was under expectation of death.",
+     "ایسی باتیں متعلقہ ہوں گی چاہے اُس شخص کو موت کا اندیشہ ہو یا نہ ہو۔"),
+    ("Corporal punishment means any punishment intended to cause pain, however light.",
+     "جسمانی سزا سے مراد وہ سزا ہے جس کا مقصد تکلیف پہنچانا ہو، چاہے وہ کتنی ہی ہلکی کیوں نہ ہو۔"),
+    ("If the minor is old enough to form an intelligent preference, the Court may consider that preference.",
+     "اگر نابالغ اتنا بڑا ہو کہ سمجھ بوجھ سے اپنی پسند بنا سکے، تو عدالت اُس پسند پر غور کر سکتی ہے۔"),
+    ("Before investigation is authorised, the person may offer to return the assets.",
+     "جب تک تفتیش کی اجازت نہیں ہوئی، وہ شخص جائیداد واپس کرنے کی پیشکش کر سکتا ہے۔"),
+    # a requirement in the Urdu subjunctive or as "has to"; a liability or a right, not a duty
+    ("Anyone who wants to recruit a person to emigrate shall apply for a licence.",
+     "کوئی بھی شخص جو کسی کو ہجرت کے لیے بھرتی کرنا چاہے، وہ لائسنس کے لیے درخواست دے۔"),
+    ("A Magistrate taking cognizance of an offence on a complaint shall at once examine the complainant on oath.",
+     "ایک مجسٹریٹ جب کسی شکایت پر جرم کی کارروائی شروع کرے تو اسے فوراً شکایت کنندہ کو حلف پر جانچنا ہے۔"),
+    ("Whoever forges a document for emigration shall be punishable with imprisonment up to fourteen years.",
+     "جو شخص ہجرت سے متعلق کوئی دستاویز جعلی بناتا ہے، اس کو 14 سال تک قید کی سزا ہو سکتی ہے۔"),
+    ("Each party shall be entitled to cross-examine the witnesses against him.",
+     "ہر فریق یہ حق رکھتا ہے کہ وہ اس کے خلاف گواہی دینے والوں سے جرح (cross-examination) کرے۔"),
+    # numbers as Urdu writes them: "ملین", "ایک ہزار پانچ سو", "تیس ہزار 630", "صفر", ordinals, "twice"
+    ("The punishment is imprisonment up to ten years and a fine up to one million rupees.",
+     "سزا دس سال تک کی قید اور ایک ملین روپے تک جرمانہ ہے۔"),
+    ("The offence is punishable by a fine which may extend up to one thousand five hundred rupees.",
+     "اس جرم کی سزا جرمانہ ہے جو ایک ہزار پانچ سو روپے تک ہو سکتا ہے۔"),
+    ("The value shall not be less than the value of thirty thousand six hundred and thirty grams of silver.",
+     "یہ قیمت تیس ہزار 630 گرام چاندی کی قیمت سے کم نہیں ہو گی۔"),
+    ("Exported goods are charged at zero per cent.", "برآمد شدہ اشیاء پر صفر فیصد ٹیکس لگتا ہے۔"),
+    ("Every child has a right to free education from class one to class ten.",
+     "ہر بچے کو پہلی جماعت سے دسویں جماعت تک مفت تعلیم کا حق ہے۔"),
+    ("A person attains majority at the beginning of the twenty-first anniversary of that day.",
+     "شخص کو اُس دن کی اکیسویں سالگرہ کے آغاز پر سنِ بلوغ حاصل ہوتا ہے۔"),
+    ("An adult means a person who has completed his seventeenth year.",
+     "بالغ سے مراد وہ شخص ہے جس نے اپنا 17واں سال مکمل کر لیا ہو۔"),
+    ("The return is due on or before the thirty-first day of December.", "واپسی 31 دسمبر تک جمع کرانا لازم ہے۔"),
+    ("The vacancies are treated as non-reserved after the post has been advertised twice.",
+     "عہدے کا اعلان 2 بار کرنے کے بعد خالی نشستوں کو غیر محفوظ سمجھا جائے گا۔"),
+])
+def test_bilingual_2_passes_what_bilingual_1_withheld_in_error(en, ur):
+    assert urdu.parity(en, ur) is None
+
+
+@pytest.mark.parametrize("en,ur,why", [
+    # the numbers urdu1 refused stay refused: forty-eight is not چوالیس (44), sixty is not چھپن (56)
+    ("The landlord shall provide information about the tenant to the police within forty-eight hours of delivering "
+     "possession.",
+     "مکیرہ دینے والا قبضہ دینے کے چوالیس گھنٹوں کے اندر ٹیننٹ (کرایہ دار) کی معلومات پولیس کو فراہم کرے گا۔",
+     "number_missing"),
+    ("A senior citizen is defined as an elderly person who has attained sixty years of age or more.",
+     "قانون کے مطابق بزرگ شہری سے مراد وہ بزرگ شخص ہے جس کی عمر چھپن سال یا اس سے زیادہ ہو۔", "number_missing"),
+    # a word in a third script, a word broken between scripts, a place garbled into another word
+    ("No money lender shall lend money or advance a loan to any person for the purpose of receiving interest.",
+     "کوئی بھی ساہوکار کسی شخص کو سود حاصل کرنے کے لیے پیسے उधार نہیں دے سکتا یا قرض نہیں دے سکتا۔",
+     "foreign_script"),
+    ("The court shall issue summons to the defendant.", "عدالت defendant کو سمmons جاری کرے گی۔", "garbled"),
+    ("The Act extends to the whole of the Province of Sindh, which includes Karachi.",
+     "یہ قانون پورے صندلی صوبے پر لاگو ہوتا ہے، جس میں کراچی بھی شامل ہے۔", "place_lost"),
+    # the bilingual/2 readings do not excuse a lost force
+    ("No person shall give dowry above that limit.", "کوئی شخص اس حد سے زیادہ جہیز دے سکتا ہے۔", "negation_lost"),
+    ("The punishment is imprisonment of not less than two years.", "سزا 2 سال سے کم قید ہے۔", "negation_lost"),
+    ("A tenant cannot be evicted except by order of the Controller.", "کرایہ دار کو بے دخل کیا جا سکتا ہے۔",
+     "negation_lost"),
+    ("The tenant may apply to the Controller, subject to such conditions as may be prescribed.",
+     "کرایہ دار Controller کو درخواست دے سکتا ہے۔", "exception_lost"),
+    ("No court other than an Environmental Tribunal shall exercise jurisdiction over these matters.",
+     "ان معاملات پر ماحولیاتی ٹریبونل کا اختیار ہو گا۔", "negation_lost"),
+    ("The tenant may pay the rent that has become due.", "کرایہ دار پر لازم ہے کہ واجب الادا کرایہ ادا کرے۔",
+     "permission_lost"),
+    ("The court may grant bail.", "عدالت پر ضمانت دینا لازم ہے (یعنی عدالت کو ضمانت دینی ہوگی)۔", "duty_added"),
+    # a negative-sense word excuses one Urdu negation, not two
+    ("Unauthorised access to an information system is an offence.",
+     "کسی معلوماتی نظام میں بغیر اجازت رسائی حاصل کرنا جرم نہیں ہے۔", "negation_added"),
+    # "show cause why it should not be made": "کیوں نہ" here denies, and losing it loses the "not"
+    ("The board shall give notice to show cause why the order should not be made.",
+     "بورڈ نوٹس دے گا کہ حکم کیوں دیا جائے۔", "negation_lost"),
+    # the subjunctive carries "shall" only where no "سکنا" makes it a permission
+    ("Anyone who wants to recruit a person to emigrate shall apply for a licence.",
+     "کوئی بھی شخص جو کسی کو ہجرت کے لیے بھرتی کرنا چاہے، وہ لائسنس کے لیے درخواست دے سکتا ہے۔", "duty_lost"),
+    # "shall be punished" is a duty; only "punishable" and "liable" are liabilities
+    ("Whoever forges a document shall be punished with imprisonment up to fourteen years.",
+     "جو شخص کوئی دستاویز جعلی بناتا ہے، اس کو 14 سال تک قید کی سزا ہو سکتی ہے۔", "duty_lost"),
+    # the number reader's new forms still catch a wrong number
+    ("The Authority may impose a fine of up to one hundred thousand rupees.",
+     "Authority ایک لاکھ 3 روپے تک جرمانہ عائد کر سکتی ہے۔", "number_missing"),
+    ("The fine may extend to one million rupees.", "جرمانہ دس ملین روپے تک ہو سکتا ہے۔", "number_missing"),
+    ("An adult means a person who has completed his seventeenth year.",
+     "بالغ سے مراد وہ شخص ہے جس نے اپنا 18واں سال مکمل کر لیا ہو۔", "number_missing"),
+    ("A person attains majority at the beginning of the twenty-first anniversary.",
+     "شخص کو بیسویں سالگرہ کے آغاز پر سنِ بلوغ حاصل ہوتا ہے۔", "number_missing"),
+    # "may extend to" is a ceiling only where the Urdu says "تک"
+    ("The court may extend the period to thirty days.", "عدالت مدت 30 دن کر دیتی ہے۔", "permission_lost"),
+    # an English word of the sentence left inside the Urdu
+    ("The person shall be liable to a fine not exceeding one million rupees.",
+     "اس پر ایک ملین روپے سے زیادہ نہ exceeding جرمانہ ہو گا۔", "garbled"),
+])
+def test_bilingual_2_still_withholds_a_change_of_force(en, ur, why):
+    got = urdu.parity(en, ur)
+    assert got is not None and got.startswith(why), got
+
+
 def test_a_question_to_the_reader_stays_a_question():
     assert urdu.parity("Was the payment made in cash?", "کیا ادائیگی نقد کی گئی تھی؟", question=True) is None
     assert urdu.parity("Was the payment made in cash?", "ادائیگی نقد کی گئی تھی۔", question=True) == \

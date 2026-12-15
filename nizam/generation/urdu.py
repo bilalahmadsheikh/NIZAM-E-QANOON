@@ -33,7 +33,7 @@ from nizam.generation.contracts import ProviderCompletion, ProviderFailure, Prov
 
 URDU_POLICY_VERSION = "nizam.urdu/1"
 URDU_SCHEMA_VERSION = "nizam.urdu.schema/1"
-BILINGUAL_VERSION = "nizam.bilingual/1"
+BILINGUAL_VERSION = "nizam.bilingual/2"
 URDU_MAX_TOKENS = 6000            # 20 claims and 3 questions of up to 400 characters each, in Urdu, never cut
 MAX_URDU_CHARS = 1000
 
@@ -222,7 +222,36 @@ def _w(*words: str) -> str:
 # and "دو" as "give" are no number), as T1 reads the reader's Urdu (D-352)
 _UR_ONES = {k: v for k, v in t1._UR_ONES.items() if re.search(r"[؀-ۿ]", k)}
 _UR_ONES.update({"اکیس": 21, "بائیس": 22, "تئیس": 23, "چوبیس": 24, "پینتیس": 35, "پینتالیس": 45, "پچپن": 55})
-_UR_SCALES = {"سو": 100, "ہزار": 1_000, "لاکھ": 100_000, "کروڑ": 10_000_000, "ارب": 1_000_000_000}
+_UR_ONES["صفر"] = 0                                         # bilingual/2: "صفر فیصد", zero per cent
+_UR_SCALES = {"سو": 100, "ہزار": 1_000, "لاکھ": 100_000, "کروڑ": 10_000_000, "ارب": 1_000_000_000,
+              "ملین": 1_000_000, "بلین": 1_000_000_000}
+# bilingual/2: ordinals ("دسویں جماعت", class ten; "اکیسویں سالگرہ"), read where the English needs a number
+_UR_ORDINALS = {"پہلا": 1, "پہلی": 1, "پہلے": 1, "دوسرا": 2, "دوسری": 2, "دوسرے": 2, "تیسرا": 3, "تیسری": 3,
+                "تیسرے": 3, "چوتھا": 4, "چوتھی": 4, "چوتھے": 4, "چھٹا": 6, "چھٹی": 6, "چھٹے": 6, "نواں": 9, "نویں": 9}
+_UR_ORDINAL_END = re.compile(r"^(\w+?)(?:واں|ویں|وی)$")
+_EN_ORD_UNITS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+                 "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+                 "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18, "nineteenth": 19}
+_EN_ORD_TENS = {"twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "seventieth": 70,
+                "eightieth": 80, "ninetieth": 90, "hundredth": 100}
+_EN_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80,
+            "ninety": 90}
+_EN_ORDINAL = re.compile(r"\b(?:(" + "|".join(_EN_TENS) + r")[\s-])?(" + "|".join(list(_EN_ORD_UNITS) + list(_EN_ORD_TENS))
+                         + r")\b", re.I)
+_EN_TIMES = {"once": 1, "twice": 2, "thrice": 3, "duplicate": 2, "triplicate": 3, "quadruplicate": 4}
+_EN_ONE_UNIT = re.compile(r"\b(?:a|an|one|each|every|per)\s+(?:year|month|week|day|hour)s?\b", re.I)
+
+
+def _en_ordinals(en: str) -> tuple[set, set]:
+    """({ordinal values} the English names, {the tens t1 reads inside a compound ordinal: 20 in "twenty-first"})"""
+    vals, parts = set(), set()
+    for m in _EN_ORDINAL.finditer(en):
+        tens = _EN_TENS.get((m.group(1) or "").lower(), 0)
+        unit = m.group(2).lower()
+        vals.add(float(tens + _EN_ORD_UNITS.get(unit, _EN_ORD_TENS.get(unit, 0))))
+        if tens:
+            parts.add(float(tens))
+    return vals, parts
 _UR_UNITS = {"سال": "year", "برس": "year", "سالوں": "year", "برسوں": "year", "مہینے": "month", "مہینہ": "month",
              "مہینوں": "month", "ماہ": "month", "ہفتے": "week", "ہفتہ": "week", "ہفتوں": "week", "دن": "day",
              "دنوں": "day", "یوم": "day", "ایام": "day", "روز": "day", "گھنٹے": "hour", "گھنٹہ": "hour",
@@ -260,9 +289,31 @@ def urdu_quantities(text: str) -> set[tuple]:
             value = float(_UR_ONES[t])
         if value is not None:
             j = i + 1
+            last = None
             while j < len(toks) and toks[j] in _UR_SCALES:
                 value *= _UR_SCALES[toks[j]]
+                last = _UR_SCALES[toks[j]]
                 j += 1
+            while last and j < len(toks):                 # a smaller group after a scale adds to it
+                t2 = toks[j]
+                if t2[0].isdigit():
+                    try:
+                        part = float(t2.replace(",", ""))
+                    except ValueError:
+                        break
+                elif t2 in _UR_ONES and j + 1 < len(toks) and (toks[j + 1] in _UR_SCALES or toks[j + 1] in _UR_UNITS):
+                    part = float(_UR_ONES[t2])
+                else:
+                    break
+                k, sub = j + 1, None
+                while k < len(toks) and toks[k] in _UR_SCALES:
+                    part *= _UR_SCALES[toks[k]]
+                    sub = _UR_SCALES[toks[k]]
+                    k += 1
+                if part >= last:
+                    break
+                value += part
+                last, j = sub, k
             unit = _UR_UNITS.get(toks[j]) if j < len(toks) else None
             out.add((value, unit))
             i = j
@@ -278,9 +329,21 @@ def _numbers(en: str, ur: str) -> str | None:
     uv = {round(v, 4) for v, _ in uq}
     # a bare "one" ("any one of them") may be "ایک" or nothing in Urdu; with a unit it is a number like any other
     need = {round(v, 4) for v, u in eq if not (v == 1.0 and u is None)}
+    # bilingual/2: an English ordinal is a number ("the eighteenth anniversary" is "18ویں سالگرہ"; "twenty-first" is
+    # 21, not the 20 inside it); "once", "twice", "triplicate" and "a year" are numbers the Urdu may write in digits
+    ords, ord_parts = _en_ordinals(en)
+    need = (need - {round(v, 4) for v in ord_parts}) | {round(v, 4) for v in ords if v > 1}
+    ev |= {round(v, 4) for v in ords}
+    ev |= {float(v) for w, v in _EN_TIMES.items() if re.search(rf"\b{w}\b", en, re.I)}
+    if _EN_ONE_UNIT.search(en):
+        ev.add(1.0)
     # a number the English needs may be spelt as a word anywhere ("دو یا زیادہ افراد"); an ADDED number is read only
     # from digits and from words before a scale or unit, so "ایک شخص" (a person) adds nothing
-    spelt = {round(float(_UR_ONES[w]), 4) for w in _TOKEN.findall(norm_ur(ur)) if w in _UR_ONES}
+    words = _TOKEN.findall(norm_ur(ur))
+    spelt = {round(float(_UR_ONES[w]), 4) for w in words if w in _UR_ONES}
+    spelt |= {float(_UR_ORDINALS[w]) for w in words if w in _UR_ORDINALS}
+    spelt |= {float(_UR_ONES[m.group(1)]) for w in words for m in [_UR_ORDINAL_END.match(w)]
+              if m and m.group(1) in _UR_ONES}
     missing = sorted(need - uv - spelt)
     if missing:
         return f"number_missing: {missing[0]:g}"
@@ -299,41 +362,140 @@ def _numbers(en: str, ur: str) -> str | None:
 _EN_NEG = t1._NEGATION
 _EN_FAILS = re.compile(r"\bfail(?:s|ed|ing|ure)?\s+to\b|\bomit(?:s|ted|ting)?\s+to\b|\brefus\w+|\bdefault\w*\b|"
                        r"\babsence\s+of\b|\bin\s+default\b|\bun(?:less|til)\b", re.I)
-_UR_NEG = re.compile(_w("نہیں", "نہ", "مت", "بغیر", "بنا", "ممنوع", "منع", "ہرگز", "ناممکن"))
-_UR_UNLESS = re.compile(r"(?<!\w)جب\s+تک(?:(?![۔.؛;])[\s\S]){0,120}?(?<!\w)نہ(?!\w)")
+# "بنا" is "without" only before what it is without ("بنا اجازت"); before a helper or a pause it is the verb "made",
+# "became" ("پسند بنا سکے", "موت کا سبب بنا،")
+_UR_NEG = re.compile(_w("نہیں", "نہ", "مت", "بغیر", "ممنوع", "منع", "ہرگز", "ناممکن") + r"|(?<!\w)بنا(?!\w)(?!\s*(?:"
+                     r"سک\w*|دیا|دی|دیے|دیں|لیا|لی|لیے|کر|ہے|ہیں|تھا|تھی|تھے|ہو|ہوا|ہوئی|ہوں|رہا|رہی|رہے|گیا|گئی|گئے|"
+                     r"پر|[،۔,.;؛)]|$))")
+_UR_UNLESS = re.compile(r"(?<!\w)جب\s+تک(?:(?![۔.؛;])[\s\S]){0,120}?(?<!\w)(?:نہ|نہیں)(?!\w)")
 _UR_NOT_ONLY = re.compile(r"(?<!\w)نہ\s+صرف(?!\w)")
 _EN_NOT_ONLY = re.compile(r"\bnot\s+only\b", re.I)
 _EN_HARMLESS = t1._NEG_HARMLESS          # "whether or not", "not only", "not limited to"
 
-_EN_DUTY = re.compile(t1._OBLIGATION.pattern + r"|\b(?:required|necessary|compulsory|obliged|obligat\w+|duty|duties|"
-                      r"needs?\s+to|essential|bound\s+to)\b", re.I)
+# bilingual/2 (D-377, urdu1's refusals read pair by pair): a noun or an adjective is no duty ("marital obligations", "an
+# essential term"); "چاہیے" ("ہونا چاہیے", must be) and the plural "ذمہ داریاں" carry one
+_EN_DUTY = re.compile(t1._OBLIGATION.pattern + r"|\b(?:required|necessary|compulsory|obliged|"
+                      r"obligated|under\s+an?\s+obligation|"
+                      r"(?:is|are|be|has|have)\s+(?:the\s+|a\s+|an\s+|his\s+|her\s+|its\s+|their\s+)?(?:duty|obligation)|"
+                      r"duty\s+to|"
+                      r"needs?\s+to|(?:is|are|be)\s+essential|essential\s+(?:that|to|for)|bound\s+to)\b", re.I)
 _EN_DUTY_NOT = re.compile(r"\b(?:shall|must|is\s+bound\s+to|are\s+bound\s+to)\s+not\b", re.I)
 _UR_DUTY = re.compile(_w("لازم", "لازمی", "ضروری", "پابند", "واجب", "فرض", "ہوگا", "ہوگی", "ہونگے", "ہوں گے",
-                         "لازماً", "لازما", "ذمہ داری", "ذمہ دار") + r"|(?:گا|گی|گے)(?!\w)")
+                         "لازماً", "لازما", "ذمہ داری", "ذمہ داریاں", "ذمہ داریوں", "ذمہ دار", "چاہیے", "چاہئے",
+                         "چاہیئے", "چاہییں", "چاہئیں") + r"|(?:گا|گی|گے)(?!\w)|" +
+                     # "has to" as an infinitive with "to be" ("جانچنا ہے", "رائے بنانی ہو")
+                     r"(?<!\w)\w+(?:نا|نی|نے)\s+(?:ہے|ہیں|ہو|ہوں|ہوگا|ہوگی|تھا|تھی|پڑ\w*)(?!\w)")
+# bilingual/2: Urdu states a requirement in the subjunctive ("بیان کی جائیں", "درخواست دے", "مکمل کرے"), with no
+# "سکنا" to make it a permission; "shall be punishable / liable / entitled" is a liability or a right, not a duty
+_UR_SUBJ_DUTY = re.compile(r"(?<!\w)(?:جائے|جائیں|کرے|کریں|دے|دیں|لے|لیں|رکھے|رکھیں|بنائے|ہو|ہوں)\s*[۔.]|"
+                           r"(?<!\w)(?:جائے|جائیں|کرے|کریں|دے|دیں)(?!\w)")
+_EN_DUTY_LIABLE = re.compile(r"\b(?:shall|must)\s*(?:also\s+)?(?:,[^,]{0,80},\s*)?be\s+(?:punishable|liable|entitled)\b|"
+                             r"\b(?:the|such)\s+required\b|\brequired\s+by\b|\bcompulsory\s+(?:nature|acquisition)\b",
+                             re.I)
+_UR_LIABLE = re.compile(_w("سزا", "جرمانہ", "جرمانے", "حق", "مطلوب", "مطلوبہ", "مجبوری", "مستوجب", "مستحق"))
 _UR_STRONG_DUTY = re.compile(_w("لازم", "لازمی", "ضروری", "پابند", "واجب", "لازماً", "لازما"))
+# Urdu may state as a duty what the English states as owed or required ("ادا کرنا لازم ٹیکس", tax payable; "افسر کو
+# لازم ہے", "requires the officer to"): no added duty. "requires" is not itself read as one (a condition is "requires",
+# D-306). "واجب الادا" is "due"
+_EN_OWED = re.compile(r"\b(?:payable|due|liable|owed|owes|owing|requires?|requiring)\b", re.I)
+_UR_DUE = re.compile(r"(?<!\w)واجب\s*الادا(?!\w)")
 _EN_PERMIT = re.compile(t1._PERMISSION.pattern + r"|\b(?:right|rights|allowed|permitted|permissible|authori[sz]ed|"
                         r"discretion|option|valid|legal|lawfully)\b", re.I)
 _UR_PERMIT = re.compile(r"(?<!\w)سک(?:تا|تی|تے|یں|ے|ا|ی)?(?!\w)|" +
-                        _w("اختیار", "حق", "مجاز", "جائز", "اجازت", "حقدار", "قانونی", "درست", "صحیح", "مؤثر", "موثر"))
+                        _w("اختیار", "حق", "حقوق", "مجاز", "جائز", "اجازت", "حقدار", "قانونی", "درست", "صحیح", "مؤثر",
+                           "موثر"))
+# a drafting formula is no permission: "as he may deem fit", "as may be prescribed" (the Urdu "جتنے وہ مناسب سمجھے",
+# "مقررہ")
+_EN_MAY_FORMULA = re.compile(r"\b(?:as|which|that)\s+(?:\w+\s+){0,2}?may\s+(?:be\s+)?(?:deem\w*|think\w*|consider\w*|"
+                             r"prescribed|determined|specified|notified|fixed|directed|appointed|fit|appropriate|"
+                             r"necessary|required)\b", re.I)
+# "a fine which may extend to one million rupees" is a ceiling, "... تک جرمانہ": no permission to lose
+# "except in conformity with X" said as "X کے مطابق عمل کے بغیر" (without conforming to X)
+_EN_EXCEPT_CONFORMING = re.compile(r"\b(?:except|otherwise\s+than|other\s+than)\s+(?:in\s+)?(?:conformity|accordance)\b",
+                                   re.I)
+_EN_MAY_EXTEND = re.compile(r"\b(?:which\s+|that\s+)?may\s+extend\s+(?:up\s+)?to\b", re.I)
+_UR_UP_TO = re.compile(r"(?<!\w)تک(?!\w)")
 
 _EN_EXCEPT = re.compile(t1._EXCLUSION.pattern + r"|\bprovided\s+(?:also\s+)?that\b|\bsubject\s+to\b|\bbut\s+not\b", re.I)
 _UR_EXCEPT = re.compile(_w("سوائے", "ماسوائے", "علاوہ", "بجز", "مستثنی", "مستثنیٰ", "استثنا", "استثنی", "بشرطیکہ", "بشرط",
-                           "تابع", "باوجود", "البتہ", "لیکن", "مگر", "ماسوا"))
+                           "تابع", "باوجود", "البتہ", "لیکن", "مگر", "ماسوا", "سوا", "چھوٹ", "رعایت") +
+                        r"|(?<!\w)جب\s+تک\s+کہ(?!\w)")
+# "other than X" may be "any other" ("کسی اور عدالت"); "subject to such conditions" may be "conditions" ("شرائط")
+_EN_OTHER_THAN = re.compile(r"\b(?:other|otherwise)\s+than\b", re.I)
+_UR_ANY_OTHER = re.compile(_w("کسی اور", "کوئی اور", "اور کوئی", "دوسری", "دوسرے", "دوسرا"))
+_EN_SUBJECT_TO_TERMS = re.compile(r"\bsubject\s+to\s+(?:such\s+|the\s+|any\s+)?(?:conditions|terms|restrictions)\b", re.I)
+_UR_TERMS = re.compile(_w("شرط", "شرائط", "پابندیاں", "پابندیوں"))
 _UR_STRONG_EXCEPT = re.compile(_w("سوائے", "ماسوائے", "بجز", "مستثنی", "مستثنیٰ", "بشرطیکہ", "ماسوا"))
 _EN_ONLY = re.compile(r"\b(?:only|solely|exclusively|sole)\b", re.I)
 _UR_ONLY = re.compile(_w("صرف", "محض", "فقط", "ہی", "تنہا", "سوائے", "بجز", "ماسوائے"))
 _UR_STRONG_ONLY = re.compile(_w("صرف", "محض", "فقط"))
 # a condition: "where" and "when" open one in a statute; Urdu keeps it as a condition or as a relative clause ("جو شخص")
-_EN_IF = re.compile(r"\b(?:if|where|when|whenever|in\s+case|in\s+the\s+event|provided)\b", re.I)
+# "provided" opens a condition only as "provided that" ("the evidence provided", "shall be provided" do not); "When
+# did ...?" asks, it sets no condition; "even if" may be "چاہے"
+_EN_IF = re.compile(r"\b(?:if|where|when|whenever|in\s+case|in\s+the\s+event|provided\s+(?:also\s+)?that|"
+                    r"provided\s*,)\b", re.I)
+_EN_ASKS_WHEN = re.compile(r"^\s*(?:when|where)\s+(?:did|does|do|was|were|is|are|will|would|should|can|could|has|have)\b",
+                           re.I)
 _UR_IF = re.compile(_w("اگر", "جب", "جہاں", "صورت", "بشرط", "بشرطیکہ", "اگرچہ", "جونہی", "جو", "جس", "جن", "جنہوں",
-                       "جسے", "جنہیں"))
-_EN_VOID = re.compile(r"\b(?:unlawful|illegal|invalid|void|voidable|null|illegitimate|unauthori[sz]ed)\b", re.I)
+                       "جسے", "جنہیں", "چاہے"))
+_EN_VOID = re.compile(r"\b(?:unlawful|unlawfully|illegal|illegally|invalid|void|voidable|null|nullity|annul\w*|"
+                      r"illegitimate|unauthori[sz]ed)\b", re.I)
+# a word with a negative's force in English: "prevent", "prohibit", "disapproving", "other than"
+_EN_NEGATIVE_VERB = re.compile(r"\b(?:prevent\w*|prohibit\w*|disapprov\w*|forbid\w*|other\s+than|otherwise\s+than)\b",
+                               re.I)
+# a prohibition may be said in Urdu as a restraint: "روکتا ہے" (prohibits), "ممانعت" (the prohibition)
+_UR_RESTRAINT = re.compile(r"(?<!\w)روک(?:تا|تی|تے|نا|نے|ا|ی|ے|یں)?(?!\w)|" + _w("ممانعت", "ممنوع"))
+# a bound written as its Urdu idiom: "not less than" is "کم از کم" (at least), "not more than" "زیادہ سے زیادہ"
+_EN_NOT_LESS = re.compile(r"\bnot\s+less\s+than\b", re.I)
+_EN_NOT_MORE = re.compile(r"\bnot\s+(?:more\s+than|exceeding)\b", re.I)
+_UR_AT_LEAST = re.compile(r"(?<!\w)کم\s+از\s+کم(?!\w)")
+_UR_AT_MOST = re.compile(r"(?<!\w)زیادہ\s+سے\s+زیادہ(?!\w)")
+# not negations: "کی بنا پر" (on the ground of; "بنا" alone is "without"), "کیا ... یا نہیں" (whether ... or not)
+_UR_ON_GROUND = re.compile(r"(?<!\w)بنا\s+پر(?!\w)")
+_UR_OR_NOT = re.compile(r"(?<!\w)یا\s+(?:نہیں|نہ)(?!\w)")
+# "however light" is "کتنی ہی ہلکی کیوں نہ ہو": the "نہ" of "کیوں نہ" asks, it does not deny
+_UR_RHETORICAL = re.compile(r"(?<!\w)کیوں\s+نہ\s+(?=ہو(?:ں)?(?!\w))")   # "show cause why ... کیوں نہ دیا جائے" denies
+# bilingual/2: an English word with a negative's sense ("unauthorised" is "بغیر اجازت", "non-cognizable", "excluding" is
+# "شامل نہیں", "rather than" is "نہ کہ", "aggrieved" is "راضی نہیں"); the Urdu may say as many negations, no more
+_EN_NEG_SENSE = re.compile(r"\bun(?!der|til|ion|it|iform|iversit|less\b|ited|ique|animous|anim)[a-z]{4,}|\bnon-?[a-z]{3,}|"
+                           r"\bdishonest\w*|\b[a-z]{3,}less(?:ly|ness)?\b|\bomi(?:t|ts|tted|tting|ssion|ssions)\b|"
+                           r"\bexclud\w*|\bexclusive\s+of\b|\brather\s+than\b|\baggrieved\b|\bdissatisf\w*|"
+                           r"\bwithout\b|\babsen\w+|\black\w*|\b(?:except|otherwise\s+than|other\s+than)\s+(?:in\s+)?"
+                           r"(?:conformity|accordance)\b", re.I)
+_EN_WHETHER = re.compile(r"\bwhether\b", re.I)
+# a gloss the Urdu adds to explain a term, "(یعنی ...)": its words add no force ("غیر منقولہ (یعنی نقل نہ ہو سکنے والی)")
+_UR_GLOSS = re.compile(r"\(\s*یعنی[^()]*\)|\(\s*[^()\sA-Za-z]+(?:\s+[^()\sA-Za-z]+){0,2}\s*\)")   # or a gloss of 3 words
+_LATIN_RUN = re.compile(r"[A-Za-z][A-Za-z'’.\-]*(?:\s+[A-Za-z(][A-Za-z'’.()\-]*)+")
 _UR_VOID = re.compile(_w("غیر قانونی", "غیرقانونی", "ناجائز", "باطل", "کالعدم", "غیر مؤثر", "غیر موثر", "خلاف قانون",
                          "غیر مجاز", "ناقابل"))
 _UR_ADVICE = re.compile(r"(?<!\w)(?:آپ|تم|آپکو|تمہیں)(?!\w)(?:(?![۔.؛;])[\s\S]){0,80}?(?<!\w)چاہی(?:ے|ئے|یں)(?!\w)|" +
                         _w("مشورہ دیا جاتا ہے", "بہتر ہوگا کہ آپ", "بہتر ہے کہ آپ"))
 _ARABIC_LETTER = re.compile(r"[؀-ۿ]")
 _LATIN_LETTER = re.compile(r"[A-Za-z]")
+# bilingual/2: a reader of Urdu cannot read a word in a third script ("उधार", "要么"), and a word whose letters run
+# from Urdu into English ("کارoba") is a broken word, not a name
+_OTHER_SCRIPT = re.compile(r"[^\W\d_A-Za-z\u00C0-\u024F\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
+# bilingual/2: a place the English names is a jurisdiction; the Urdu names it too, in Urdu or kept in English (a place
+# garbled into another word, "صندلی صوبے" for Sindh, is a different law)
+_PLACES = [(re.compile(e, re.I), re.compile(_w(*u))) for e, u in [
+    (r"\bSindh\b", ("سندھ",)), (r"\bPunjab\b", ("پنجاب",)),
+    (r"\b(?:Khyber\s+Pakhtunkhwa|KP|KPK|N\.?W\.?F\.?P\.?)\b", ("خیبر", "پختونخوا", "پختونخواہ", "سرحد")),
+    (r"\bBaloch?istan\b|\bBaluchistan\b", ("بلوچستان",)), (r"\bIslamabad\b", ("اسلام آباد", "اسلامآباد")),
+    (r"\bGilgit\b|\bBaltistan\b", ("گلگت", "بلتستان")),
+    (r"\bAzad\s+(?:Jammu|Kashmir)\b|\bAJK\b", ("آزاد", "کشمیر")),
+    (r"\bKarachi\b", ("کراچی",)), (r"\bLahore\b", ("لاہور",)), (r"\bPeshawar\b", ("پشاور",)),
+    (r"\bQuetta\b", ("کوئٹہ",)), (r"\bRawalpindi\b", ("راولپنڈی",)), (r"\bMultan\b", ("ملتان",)),
+    (r"\bMardan\b", ("مردان",)), (r"\bHyderabad\b", ("حیدرآباد", "حیدر آباد")),
+    (r"\bFaisalabad\b", ("فیصل آباد", "فیصلآباد")), (r"\bMuzaffarabad\b", ("مظفرآباد", "مظفر آباد")),
+    (r"\bPakistan\b", ("پاکستان",)),
+]]
+# an English word of the sentence's own grammar left alone inside the Urdu ("سے زیادہ نہ exceeding جرمانہ") breaks
+# the sentence; a term the Urdu keeps ("renew", "specific performance", "(retailer)", "انسانی/smuggling") does not
+_STRAY_EN = re.compile(r"(?<![A-Za-z/][\s])(?<![A-Za-z/])\b([a-z]+(?:ing|ed)|not|and|or|the|of|to|shall|may|must|is|are|"
+                       r"be|than|which|that)\b(?!\s*[A-Za-z)/])")
+_UR_LETTERS = r"\u0621-\u064A\u0671-\u06D3\u06D5"                # Urdu letters (no punctuation, no digits)
+_MIXED_WORD = re.compile(rf"[{_UR_LETTERS}A-Za-z]*(?:[{_UR_LETTERS}][A-Za-z]|[A-Za-z][{_UR_LETTERS}])"
+                         rf"[{_UR_LETTERS}A-Za-z]*")
 
 
 def parity(en: str, ur: str, question: bool = False) -> str | None:
@@ -343,9 +505,28 @@ def parity(en: str, ur: str, question: bool = False) -> str | None:
     u = norm_ur(ur)
     if not u:
         return "empty"
-    ar, la = len(_ARABIC_LETTER.findall(u)), len(_LATIN_LETTER.findall(u))
-    if ar < max(8, la):
+    # bilingual/2: a law's English title kept in the Urdu ("Right of Access to Information Act کے تحت") is a name: its
+    # words are no marker in the English, and its letters do not make the Urdu English
+    shared = [m.group(0) for m in _LATIN_RUN.finditer(u)
+              if m.group(0)[:1].isupper() and m.group(0).strip(" .()").lower() in en.lower()]
+    en_named = en
+    for run in sorted(shared, key=len, reverse=True):
+        en_named = re.sub(re.escape(run.strip(" .()")), " ", en_named, flags=re.I)
+    ar = len(_ARABIC_LETTER.findall(u))
+    la_shared = sum(len(_LATIN_LETTER.findall(run)) for run in shared)
+    la_own = len(_LATIN_LETTER.findall(u)) - la_shared
+    if ar < max(8, la_own, la_shared // 2):
         return "not_urdu"
+    other = _OTHER_SCRIPT.search(u)
+    if other:
+        return f"foreign_script: {other.group(0)!r}"
+    en_words = {w.lower() for w in re.findall(r"[A-Za-z]+", en)}
+    for m in _MIXED_WORD.finditer(u):          # "کیspecific" is a space left out before a term the English has
+        if any(w.lower() not in en_words for w in re.findall(r"[A-Za-z]+", m.group(0))):
+            return f"garbled: {m.group(0)!r}"
+    stray = _STRAY_EN.search(re.sub(r"\([^()]*\)", " ", u))
+    if stray:
+        return f"garbled: {stray.group(0)!r}"
     why = t0.forbidden(ur) or t0.forbidden(u)          # as written (bidi and control characters), then normalised
     if why:
         return "inv1: " + why
@@ -356,43 +537,74 @@ def parity(en: str, ur: str, question: bool = False) -> str | None:
         return "advice"
     if question and en.rstrip().endswith("?") and not re.search(r"[?؟]\s*$", u):
         return "question_not_kept"
-    # negation, with "جب تک ... نہ" (unless) and "نہ صرف" (not only) read as what they are
-    u_neg = _UR_NEG.search(_UR_NOT_ONLY.sub(" ", _UR_UNLESS.sub(" ", u)))
-    e_neg = _EN_NEG.search(_EN_HARMLESS.sub(" ", en))
-    if e_neg and not u_neg and not (_EN_NOT_ONLY.search(en) and _UR_NOT_ONLY.search(u)):
+    en = en_named                                         # the markers are read past the law's names (bilingual/2)
+    for e_place, u_place in _PLACES:
+        place = e_place.search(en)
+        if place and not (u_place.search(u) or e_place.search(u)):
+            return f"place_lost: {place.group(0)!r}"
+    # a gloss the Urdu adds to explain a term adds no force: the "added" tests read the Urdu without it; the "lost"
+    # tests read all of it
+    ua = _UR_GLOSS.sub(" ", u)
+    # negation, with "جب تک ... نہ" (unless) and "نہ صرف" (not only) read as what they are; "کی بنا پر" (on the ground
+    # of) and a whether-question's "یا نہیں" (or not) are no negation
+    def neg_bare(s):
+        s = _UR_RHETORICAL.sub(" ", _UR_ON_GROUND.sub(" ", _UR_NOT_ONLY.sub(" ", _UR_UNLESS.sub(" ", s))))
+        return _UR_OR_NOT.sub(" ", s) if _EN_WHETHER.search(en) else s
+
+    def neg_in(s):
+        return _UR_NEG.search(neg_bare(s))
+    u_neg, ua_neg = neg_in(u), neg_in(ua)
+    # a bound said as its Urdu idiom carries the English "not": "not less than" / "کم از کم"
+    en_bounds = re.sub(r"\bor\s+not\b", " ", en, flags=re.I) if _EN_WHETHER.search(en) else en   # "whether X or not"
+    if _UR_AT_LEAST.search(u):
+        en_bounds = _EN_NOT_LESS.sub(" ", en_bounds)
+    if _UR_AT_MOST.search(u):
+        en_bounds = _EN_NOT_MORE.sub(" ", en_bounds)
+    e_neg = _EN_NEG.search(_EN_HARMLESS.sub(" ", en_bounds))
+    e_exc = _EN_EXCEPT.search(en)
+    # "cannot be evicted except in accordance with X" said as "can be evicted only in accordance with X"
+    only_for_neg_except = bool(e_neg and e_exc and _UR_STRONG_ONLY.search(u))
+    if e_neg and not u_neg and not (_EN_NOT_ONLY.search(en) and _UR_NOT_ONLY.search(u)) and not only_for_neg_except \
+            and not (_EN_NEGATIVE_VERB.search(en) and _UR_RESTRAINT.search(u)):
         return f"negation_lost: {e_neg.group(0)!r}"
-    if u_neg and not e_neg and not _EN_FAILS.search(en):
-        return f"negation_added: {u_neg.group(0)!r}"
+    if ua_neg and not _EN_NEG.search(_EN_HARMLESS.sub(" ", en)) and not _EN_FAILS.search(en) \
+            and not _EN_NEGATIVE_VERB.search(en) \
+            and len(_UR_NEG.findall(neg_bare(ua))) > len(_EN_NEG_SENSE.findall(en)):
+        return f"negation_added: {ua_neg.group(0)!r}"
     # "void" may be "مؤثر نہیں" in Urdu, but only where the English has no negation of its own to supply that "نہیں"
     # ("A marriage without consent is void": "بغیر" is the "without", and the "void" still needs its word)
     if _EN_VOID.search(en) and not (_UR_VOID.search(u) or (u_neg and not e_neg)):
         return f"invalidity_lost: {_EN_VOID.search(en).group(0)!r}"
-    if _UR_VOID.search(u) and not (_EN_VOID.search(en) or e_neg or _EN_FAILS.search(en)):
-        return f"invalidity_added: {_UR_VOID.search(u).group(0)!r}"
-    # duty and permission (docs/05 §12.2: "strengthens duty")
-    e_duty = _EN_DUTY.search(en)
-    if e_duty and not (_UR_DUTY.search(u) or (_EN_DUTY_NOT.search(en) and u_neg)):
+    if _UR_VOID.search(ua) and not (_EN_VOID.search(en) or e_neg or _EN_FAILS.search(en)):
+        return f"invalidity_added: {_UR_VOID.search(ua).group(0)!r}"
+    # duty and permission (docs/05 §12.2: "strengthens duty"). A prohibition ("No person shall give", "no wage period
+    # shall exceed") is a negated duty: the Urdu negation carries it ("نہ دے", "نہیں ہو سکتا")
+    e_duty = _EN_DUTY.search(_EN_DUTY_LIABLE.sub(" ", en) if _UR_LIABLE.search(u) else en)
+    if e_duty and not (_UR_DUTY.search(u) or ((_EN_DUTY_NOT.search(en) or e_neg) and u_neg)
+                       or (_UR_SUBJ_DUTY.search(u) and not _UR_PERMIT.search(u))):
         return f"duty_lost: {e_duty.group(0)!r}"
-    s_duty = _UR_STRONG_DUTY.search(u)
-    if s_duty and not e_duty:
+    s_duty = _UR_STRONG_DUTY.search(_UR_DUE.sub(" ", ua))
+    if s_duty and not (e_duty or _EN_OWED.search(en)):
         return f"duty_added: {s_duty.group(0)!r}"
-    e_perm = _EN_PERMIT.search(en)
+    e_perm = _EN_PERMIT.search(_EN_MAY_FORMULA.sub(" ", _EN_MAY_EXTEND.sub(" ", en) if _UR_UP_TO.search(u) else en))
     if e_perm and not _UR_PERMIT.search(u) and not (e_neg and u_neg):
         return f"permission_lost: {e_perm.group(0)!r}"
     # exceptions, "only" and conditions (docs/05 §12.2: "removes exception")
-    e_exc = _EN_EXCEPT.search(en)
-    if e_exc and not (_UR_EXCEPT.search(u) or _UR_UNLESS.search(u)):
+    if e_exc and not (_UR_EXCEPT.search(u) or _UR_UNLESS.search(u) or only_for_neg_except
+                      or (_EN_OTHER_THAN.search(e_exc.group(0)) and _UR_ANY_OTHER.search(u))
+                      or (_EN_SUBJECT_TO_TERMS.search(en) and _UR_TERMS.search(u))
+                      or (_EN_EXCEPT_CONFORMING.search(en) and u_neg)):
         return f"exception_lost: {e_exc.group(0)!r}"
     e_only = _EN_ONLY.search(_EN_NOT_ONLY.sub(" ", en))
     if e_only and not (_UR_ONLY.search(u) or _UR_UNLESS.search(u)):
         return f"only_lost: {e_only.group(0)!r}"
-    s_exc = _UR_STRONG_EXCEPT.search(u)
+    s_exc = _UR_STRONG_EXCEPT.search(ua)
     if s_exc and not (e_exc or e_only or e_neg):
         return f"exception_added: {s_exc.group(0)!r}"
-    s_only = _UR_STRONG_ONLY.search(_UR_NOT_ONLY.sub(" ", u))
+    s_only = _UR_STRONG_ONLY.search(_UR_NOT_ONLY.sub(" ", ua))
     if s_only and not (e_only or e_exc or e_neg):
         return f"only_added: {s_only.group(0)!r}"
-    e_if = _EN_IF.search(en)
+    e_if = _EN_IF.search(_EN_ASKS_WHEN.sub(" ", en) if en.rstrip().endswith("?") else en)
     if e_if and not (_UR_IF.search(u) or _UR_UNLESS.search(u) or _UR_EXCEPT.search(u)):
         return f"condition_lost: {e_if.group(0)!r}"
     return None

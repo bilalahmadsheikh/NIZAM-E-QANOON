@@ -233,7 +233,25 @@ the rule, an interpretation block shows how a court applied that law.
   provision your rule claims cite; where the court's words and the provision's differ, write a conflict block.
 - Leave a judgment out only if its quoted words do not bear on the question.
 """
-JUDGMENT_SECTION_VERSION = "j2"                    # served (D-285); j1 kept for the measured comparison
+# j3 (from B1's refusals, D-372; measured on Kaggle as run b1j3, not served): j2 with two of its rules named as the
+# writer broke them -- a year the court's own words give ("in 2019", "since the year 2010") written into a claim, and
+# a court's words cited for a qualification
+JUDGMENT_SECTIONS["j3"] = JUDGMENT_SECTIONS["j2"].replace(
+    """- Never write the case's name or number, the parties, the judge or the date: the system renders them from records.
+  Write "a judgment", "the court", "in that case". Where a name is withheld ("[name withheld]"), never guess it.""",
+    """- Never write the case's name or number, the parties, the judge, a date or a year: the system renders them from
+  records. This holds for a year the court's own words give ("in 2019", "since the year 2010", "in the year 2021"):
+  the quote shows the court's words, so the claim says "at the time", "before the law was amended", "after the
+  amendment". Write "a judgment", "the court", "in that case". Where a name is withheld ("[name withheld]"), never
+  guess it.""").replace(
+    """- The statute comes first. Rule and qualification claims cite provisions only. A judgment claim must concern a
+  provision your rule claims cite; where the court's words and the provision's differ, write a conflict block.""",
+    """- The statute comes first. Rule and qualification claims cite provisions only: a qualification never cites a
+  judgment, even where the court states an exception or says who bears a burden ("The burden of proof lies on the
+  husband"); that is an interpretation claim, "the court observed that ...". A judgment claim must concern a
+  provision your rule claims cite; where the court's words and the provision's differ, write a conflict block.""")
+assert JUDGMENT_SECTIONS["j3"].count("since the year 2010") == 1 and "never cites a" in JUDGMENT_SECTIONS["j3"]
+JUDGMENT_SECTION_VERSION = "j2"                    # served (D-285); j1 kept for the measured comparison; j3 measured
 
 # D-359 (B3): the precedent route. The question asks what courts have held (a case, a law report, "judgments on
 # section X", "case law on ..."), no provision passed the law gate, and the precedent gate (D-174) passed these

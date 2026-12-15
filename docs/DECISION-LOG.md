@@ -1172,6 +1172,72 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-377 · 2026-12-15 · The Urdu check reads Urdu as Urdu writes law (bilingual/2): 1,390 → 1,669 of 1,836 statements shown in Urdu, every newly passing one read
+Area: L4 generation (docs/05 §12.2, docs/13 §9.1; D-367) · Status: built; served (`BILINGUAL_VERSION`
+"nizam.bilingual/2")
+- **Problem.** urdu1, the Kaggle run of D-367's Urdu step over the shipped writer's 249 golden dev answers, showed
+  only 1,390 of 1,836 statements in Urdu (0.757). Only 49 of 249 answers were Urdu throughout. I read the withheld
+  statements pair by pair. Most refusals were the checker, not the Urdu:
+  - "No person shall give dowry" was written "کوئی شخص جہیز نہ دے". The negation carries the prohibition, but
+    parity() wanted a duty word.
+  - "not less than two years" was written "کم از کم 2 سال". The "not" seemed lost.
+  - "Unauthorised access" was written "بغیر اجازت رسائی". The negation seemed added.
+  - A law's English title kept in the Urdu made the text "not Urdu", and its words ("Prohibition", "Rights",
+    "Compulsory") were read as markers.
+  - Urdu states a requirement in the subjunctive ("درخواست دے", "بیان کی جائیں"). "shall be punishable" is "سزا ہو
+    سکتی ہے". "ملین", "ایک ہزار پانچ سو" and the ordinals ("دسویں", "18ویں") were not read as numbers.
+- **Decision.** parity() keeps its rule: it reads markers, never meaning, and a missed marker withholds the Urdu. It
+  learns these Urdu forms of the same marker:
+  - A prohibition is a negated duty, and the Urdu negation carries it.
+  - "کم از کم" / "زیادہ سے زیادہ" carry "not less / more than".
+  - "cannot … except" may be said "صرف … ہی".
+  - A prohibition may be said "روکتا ہے".
+  - A noun or adjective ("obligations", "essential term", "the required facility") is no duty.
+  - "چاہیے", the subjunctive (with no "سکنا"), and "has to" ("جانچنا ہے") carry one.
+  - "shall be punishable / liable / entitled" is a liability or a right.
+  - "as may be prescribed" and "may extend to" (where the Urdu says "تک") grant no permission.
+  - English words with a negative's sense ("unauthorised", "non-", "excluding", "rather than", "aggrieved",
+    "except in conformity") excuse an Urdu negation one for one.
+  - "whether … or not" ("ہو یا نہ ہو"), "کی بنا پر", "کیوں نہ ہو" and "بنا" as the verb "made" are no negation.
+  - A gloss ("(یعنی …)" or three words in brackets) adds no force.
+  - "even if" may be "چاہے". "other than" may be "کسی اور". "subject to conditions" may be "شرائط".
+  - "the evidence provided" sets no condition, and "When did …?" asks.
+  - Numbers: "ملین"/"بلین" are scales. Groups compose ("ایک ہزار پانچ سو" 1,500, "تیس ہزار 630" 30,630). "صفر" is
+    0. English ordinals, "once", "twice", "triplicate" and "a year" are numbers. "twenty-first" is 21, not the 20
+    inside it.
+  - A law's English title kept in the Urdu is a name. Its words are no marker, and its letters do not make the
+    text English.
+- **New refusals.** Reading the newly passing items found defects the markers could not see. Each now withholds
+  the Urdu:
+  - `foreign_script`: a word in a third script ("उधार", "要么").
+  - `garbled`: a word running from Urdu into English ("سمmons", "کارoba"), or an English word of the sentence left
+    inside it ("سے زیادہ نہ exceeding جرمانہ"). A space left out before a term the English has ("کیspecific
+    performance") is not refused.
+  - `place_lost`: a place the English names, missing ("صندلی صوبے" for Sindh).
+  These refuse 11 statements that bilingual/1 passed, all real defects.
+- **Measured** (urdu1 regraded, `urdu_eval.py grade`; the bilingual/1 report kept as `report-bilingual1.json`):
+  - Statements: 1,390 → 1,669 of 1,836 (0.757 → 0.909).
+  - Answers in Urdu throughout: 49 → 148 of 249.
+  - Every statement that changed verdict was read, 290 newly passing and 11 newly refused. Each newly passing one
+    keeps the English's legal force.
+  - Three newly passing statements carry a mistranslated term no marker can see: "بالیدگی کی شادی" for child
+    marriage (×2) and "مکروہ" for eviction. Both are glossed or bracketed beside the English term.
+  - One is awkward but recoverable: "used for the purpose for which it was let, i.e. some other purpose".
+  - The true errors the checker exists for are still refused: "چوالیس" (44) for forty-eight, "چھپن" (56) for
+    sixty, "ایک لاکھ 3" for one hundred thousand.
+  - Remaining refusals: SCHEMA_INVALID 24, foreign_script 16, negation_lost 15, negation_added 14, exception_lost
+    14, duty_added 10, exception_added 9, invalidity_added 9, garbled 9, number_missing 7, and fewer of each other
+    reason.
+- **Tests.** tests/test_urdu.py, 111 in all. Each faithful pair above is the writer's own Urdu from urdu1 and passes.
+  Each rule has a wrong-force case that is still refused: two negations for one "unauthorised"; "کیوں نہ" in "show
+  cause why … not"; a subjunctive with "سکتا"; "shall be punished"; "دس ملین" for one million; "18واں" for
+  seventeenth; "بیسویں" for twenty-first; "may extend" with no "تک". The 44/48 and 56/60 cases are kept.
+- **Why:** docs/13 §9.1 shows the reader the Urdu only where it keeps the law's force. Withholding a faithful
+  statement costs the reader the Urdu for no protection. The markers stay the rule (docs/05 §12.2), and the open
+  question on bilingual legal review (below) stays open: it is what would catch a mistranslated term.
+- **Where:** nizam/generation/urdu.py (`parity`, `_numbers`, `urdu_quantities`, `_en_ordinals`, the bilingual/2
+  patterns); tests/test_urdu.py.
+
 ### D-376 · 2026-12-15 · A question that asks several things is also searched one question at a time: built behind a switch, measured before it is turned on
 Area: L3 retrieval (docs/04 §7 coverage, §8 gate; D-110, D-369) · Status: built; off (`NIZAM_PART_SEARCH`) until the
 Kaggle measurement decides
@@ -11391,6 +11457,14 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 ## Open questions (not yet decided)
 
 These were found and deliberately left open. Each will become an entry when it is decided.
+
+- **A reference-note marker printed inside the law's words (found 15 Dec 2026, alxgen).** Punjab's Urban Immovable
+  Property Tax Act s. 3 (doc 4045, blocks 562745–562746) is extracted as "notification 4 specify". The "4" is the
+  marker of the note "4For notification, see Gazette of West Pakistan 1958, Part I, p. 515". The doc has no
+  amendment reference, so the marker is not removed as amendment markers are. The writer quoted the words without
+  the "4", and T0 refused the quote. T0 is right to compare against the record. Recommendation: an L1 pass that finds
+  reference-note markers by their note ("For notification, see …"), records them as notes, and removes them from
+  the provision text through the replay path; measure how many laws carry them before the pass.
 
 - **Urdu answers have no bilingual legal review yet (D-367, 15 Dec 2026).** docs/13 §9.1 asks independent bilingual
   legal reviewers to label material propositions, omissions, modality, dates, actors and qualifications. docs/10 §11
