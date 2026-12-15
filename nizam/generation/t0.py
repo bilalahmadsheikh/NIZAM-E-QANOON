@@ -276,6 +276,14 @@ _SENTENCE_END = (".", "?", "!", ")", "\"", "'", "”", "’", ";")
 _A_WORD = re.compile(r"[^\W\d_]{3,}")                   # D-350: a short quote must hold a word of three letters
 
 
+def _whole_item(quote: str, text: str) -> bool:
+    """D-373 (golden dev S1-P06): a short quote that is ALL the item's words ("184. [Omitted]", an Article's whole
+    record) is not too little to rest on: there is nothing more to quote. Markers, brackets and asterisks ignored on both
+    sides, as when locating; the quote must still hold a word"""
+    q = " ".join(_view(quote)[0].split())
+    return bool(q) and bool(_A_WORD.search(q)) and q == " ".join(_view(text)[0].split())
+
+
 def _cut_off(text: str, limit: int) -> bool:
     """D-306: the decoder stops a string at the schema's maxLength, which counts a few characters differently from
     Python (escapes, soft hyphens): claims were cut at 398-399 characters as well as 400. A text at the limit, or within
@@ -305,9 +313,12 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
                 errs.append(f"{c['claim_id']}: the claim reaches the {MAX_CLAIM_CHARS}-character limit (cut off)")
             # D-306: the same claim twice in one reply (22 clean training replies) teaches padding
             norm = " ".join(c["text"].lower().split())
-            if norm in seen_texts:
+            # D-373 (golden dev S7-P06, S5-U04): a one-rule answer's short answer IS the rule, word for word; that is
+            # no padding. A repeat between two claims that are not the short answer still is
+            key = (norm, b["kind"] == "short_answer")
+            if key in seen_texts:
                 errs.append(f"{c['claim_id']}: the same claim text is repeated")
-            seen_texts.add(norm)
+            seen_texts.add(key)
             if not c["support"] and b["kind"] != "coverage_limit":
                 errs.append(f"{c['claim_id']}: no support")
             kinds = []
@@ -323,7 +334,8 @@ def support_errors(draft: dict, packet: EvidencePacket) -> list[str]:
                 kinds.append(it.kind)
                 q = s.get("quote")
                 if q is not None:
-                    if len(q.split()) < MIN_QUOTE_WORDS and not (anchored and _A_WORD.search(q)):
+                    if len(q.split()) < MIN_QUOTE_WORDS and not (anchored and _A_WORD.search(q)) \
+                            and not _whole_item(q, it.text):
                         errs.append(f"{c['claim_id']}: a quote of fewer than {MIN_QUOTE_WORDS} words")
                     elif locate(q, it.text) is None:
                         errs.append(f"{c['claim_id']}: the quoted words are not in {s['handle']}")   # invented law

@@ -239,7 +239,11 @@ def cmd_run(a) -> int:
                 rows.append(row)
                 continue
             extra, cov = packet_items(prec), coverage_of(prec)
-        if passed:
+        # D-374, as served (nizam/api/answers.py): a question naming a case by number is answered from the judgment
+        # alone once the precedent gate passed it
+        case_alone = it["set"] == "P" and passed and route == "precedent" and why == "case" and bool(extra)
+        row["case_alone"] = case_alone
+        if passed and not case_alone:
             packet = from_grounding(law, extra_items=extra, precedent_coverage=cov)
         else:
             f = _filters(it)

@@ -603,7 +603,13 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         return
     if shown is not None:
         yield "precedent", dict(shown, judgments=prec.get("judgments") or 0)
-    if law_passed:
+    # D-374: a question that names a case by its number ("Supreme Court Civil Appeal No. 415 of 2018") asks about
+    # that judgment. When the precedent gate passed it, the answer is written from the judgment alone, as on the
+    # judgments-only route (D-359): a law found by the number's words is not the judgment's law, and joined to it
+    # every claim on the judgment failed the applies check (golden precedent dev: 1 of 7 such answers verified,
+    # against 7 of 7 from the judgment alone). The law gate's own decision is kept in the record.
+    case_alone = law_passed and route == "precedent" and why == "case" and bool(extra)
+    if law_passed and not case_alone:
         packet = from_grounding(ctx, extra_items=extra, precedent_coverage=prec_cov)
         retrieval = dict(retrieval_of(ctx), precedent=prec)  # INV-3: the judgment search's decisions with the law's
         retrieval["timing_ms"] = dict(timing)               # D-366: retrieval and the judgment search, this request
@@ -611,8 +617,9 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         # D-359: the law gate abstained and the precedent gate passed: an answer from the judgments alone
         packet = from_precedent(question, day, body.territory or None, tuple(f.jurisdictions or ()), extra,
                                 prec_cov)
-        retrieval = dict(law=dict(outcome="abstained", code=ctx.code, gate=ctx.gate), precedent=prec,
-                         timing_ms=dict(timing))
+        law_rec = (dict(outcome="passed_not_joined", why="case_lookup", gate=ctx.gate) if case_alone
+                   else dict(outcome="abstained", code=ctx.code, gate=ctx.gate))
+        retrieval = dict(law=law_rec, precedent=prec, timing_ms=dict(timing))
     req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer", packet=packet,
                             language=body.language, reading_level=body.reading_level)
     trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id)

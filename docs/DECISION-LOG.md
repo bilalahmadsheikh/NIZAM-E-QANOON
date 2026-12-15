@@ -1172,6 +1172,66 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-374 · 2026-12-15 · A case named by its number is answered from that judgment alone, even when the law gate passes
+Area: L6 answer route (D-355, D-359; ANSWER-COMPOSITION §2) · Status: standing
+- Decision: on the precedent route, when the question names a case by number (`route_of` gives "case") and the
+  precedent gate passes it, the packet is that judgment's paragraphs only, even if the law gate also passed. The law
+  result is still recorded for replay, as `outcome: passed_not_joined, why: case_lookup`, with its gate (INV-3).
+  Issue, provision and "judgments on" questions keep the law and their judgments together (D-355).
+- Why: the law a case number finds is found by the number's words ("Civil Appeal", "of 2018"). It is not the law the
+  judgment applies.
+  - `alxgen` (14 precedent dev case lookups, the shipped writer through the D-373 checks): with the law joined, 1 of 7
+    verified. 3 failed the applies check (T1_APPLIES); 2 quoted words that were not in the item cited; 1 wrote a
+    date.
+  - From the judgment alone, 7 of 7 verified.
+  - The 7 joined questions have not yet been re-run as judgments-only prompts; they go in the next writer run with
+    policy/11.
+- Where: nizam/api/answers.py (`case_alone`); tools/kaggle/answer_layer_eval.py (the same rule, `row["case_alone"]`);
+  tests/test_answers_route.py::test_a_case_named_by_number_is_answered_from_that_judgment_alone;
+  /mnt/e/nizam-data/finetune/alxgen/grade.
+
+### D-373 · 2026-12-15 · Eight checks that refused faithful claims are fixed; each still refuses the wrong claim
+Area: L4 verification (T0, T1; D-349, D-350, D-351, D-352) · Status: standing
+- Decision: each change narrows a check that refused a claim its source supports. No check is removed, and the
+  writer gets no retry or repair prompt (docs/05, D-225).
+  - **Dropped condition (T1):**
+    - (a) A condition that opens a list ("unless —", "(a)") is not counted as dropped when the claim states the
+      exception: S2-P04, a quote inside an "unless" list.
+    - (b) When the quote is itself the exception ("unless", "except", "save", "other than"), a claim that states the
+      exception keeps it: S7-P07.
+    - (c) A condition after ", but the … shall" belongs to a new clause, not to the quote: S4-U04.
+    - (d) A definitions formula ("In this Act, unless there is anything repugnant…") is not a condition of the
+      definition: S3-C05.
+  - **Numbers (T1):** an ordinal before a unit of time ("fifteenth days" in the printed text) reads as its count:
+    S8-C14.
+  - **Negation (T1):**
+    - A short answer may say what the evidence does not hold ("the evidence before me does not state…"): S3-C08.
+    - A rule claim saying that is still refused (D-225).
+  - **"Only" (T1):** a claim that a law applies only in a place passes when the law's extent clause names that
+    place ("It extends to the whole of …"): S9-R01.
+  - **T0:**
+    - A short answer may repeat a rule claim word for word (S7-P06, S5-U04); any other repeat is still refused.
+    - A short quote that is a whole item's text passes ("184. [Omitted]", S1-P06).
+- Why: I read every A1 and B1 failure against its source.
+  - These were checks refusing faithful claims.
+  - The rest are corpus defects or writer mistakes:
+    - corpus: the Qanun-e-Shahadat OCR garble (S6-C14); a footnote "4" in the Punjab Urban Immovable Property Tax
+      Act s.3 (S5-C10);
+    - writer: judgment years written out, qualifications citing a judgment, misquotes, a wrong handle, "may" for
+      "shall".
+  - Regraded through the new checks:
+    - A1 tuned: 249 → 258 of 268.
+    - A1's control arm, the same packets without Chapter and Part lines (`~nodiv`, D-354): 244 → 248.
+    - B1: 72 → 74 of 82.
+  - Every newly passing claim was read against its source, and each is faithful.
+  - Remaining failures:
+    - A1 tuned: 6 SUPPORT_INVALID and 4 incomplete.
+    - B1: 4 SUPPORT_INVALID, 3 forbidden content, 1 incomplete.
+- Where: nizam/generation/t1.py (`_STATES_EXCEPTION`, `_OPENS_LIST`, `_QUOTE_IS_EXCEPTION`, `_NEW_CLAUSE`,
+  `_ORDINAL_COUNT`, `_EVIDENCE_SUBJECT`, `_only_the_extent`), nizam/generation/t0.py (`_whole_item`, the
+  short-answer duplicate key); tests/test_generation_d373_checks.py (9 tests, each pairing a faithful claim that
+  passes with a wrong one still refused); /mnt/e/nizam-data/finetune/{a1run,b1run}/grade-d373/compare.json.
+
 ### D-372 · 2026-12-15 · B1 measured: judgments in the packet cost nothing (72 against 74 verified of 82, p 0.75), 42 answers cite one; B3 and C1 retrieval measured
 Area: L4/L5 answer layer (D-355, D-359, D-361; ANSWER-LAYER-PLAN B1, B3, C1; docs/10 decision rule) · Status: measured; B1 kept
 - **B1:** the 82 golden dev questions whose answers carry judgments (law plus situation-gated judgments, D-355).

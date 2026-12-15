@@ -132,6 +132,27 @@ def test_law_passes_on_the_precedent_route_and_the_gated_judgments_join_it(monke
     assert seen["extra"] == _items()                                      # the precedent gate's judgments, not B1's
 
 
+def test_a_case_named_by_number_is_answered_from_that_judgment_alone(monkeypatch):
+    """D-374: a law found by a case number's words is not the judgment's law; joined, every claim on the judgment failed
+    the applies check (golden precedent dev: 1 of 7 verified, 7 of 7 from the judgment alone)"""
+    seen = {}
+    monkeypatch.setattr("nizam.generation.packet.from_grounding",
+                        lambda *a, **k: pytest.fail("the law found by the number's words is not joined"))
+    law = SimpleNamespace(evidence=(), degraded=None, gate={"decision": "pass", "p": 0.9})
+
+    def gen(req, provider, retrieval):
+        seen["packet"], seen["retrieval"] = req.packet, retrieval
+        return GenerationFailure("SCHEMA_INVALID", "r", None, None)
+
+    gated = lambda *a: (_items(), ("Supreme Court, 2009-2026",), dict(outcome="joined", judgments=1,  # noqa: E731
+                                                                     coverage=["Supreme Court, 2009-2026"]))
+    c = _client(lambda q, f, **kw: law, gated, generate_fn=gen)
+    c.post('/v1/answers', json={"q": "Supreme Court Civil Appeal No. 415 of 2018"})
+    assert all(i.kind == "judgment_paragraph" for i in seen["packet"].items)
+    assert seen["retrieval"]["law"] == dict(outcome="passed_not_joined", why="case_lookup", gate=law.gate)  # INV-3
+    assert seen["retrieval"]["precedent"]["route"] == "case"
+
+
 def test_a_recorded_relation_between_two_cited_judgments_is_attached():
     out = {"citations": {"E1": dict(kind="judgment_paragraph", judgment_id="j1"),
                          "E2": dict(kind="judgment_paragraph", judgment_id="j2"),

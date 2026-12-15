@@ -142,7 +142,21 @@ def quantities(text: str) -> set[tuple]:
             v = _words_value(m.group(0)[a:b])
             if v is not None:
                 out.add((float(v), _unit(text, m.start() + a, m.start() + b)))
+    for m in _ORDINAL_COUNT.finditer(text):
+        out.add((float(_ORDINALS[m.group(1).lower()]), _unit(text, m.start(1), m.end(1))))
     return out
+
+
+# D-373 (golden dev S8-C14, both writers): the Exit from Pakistan (Control) Ordinance's record prints "may, within
+# fifteenth days of the making of the order, make a representation". An ordinal before a PLURAL unit can only be a
+# misprinted count ("fifteenth days" is fifteen days); "the thirtieth day of September" (singular) stays a date and
+# states no quantity.
+_ORDINALS = {w: i + 1 for i, w in enumerate(
+    "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth "
+    "fifteenth sixteenth seventeenth eighteenth nineteenth twentieth".split())}
+_ORDINALS.update({"thirtieth": 30, "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "ninetieth": 90})
+_ORDINAL_COUNT = re.compile(r"\b(" + "|".join(sorted(_ORDINALS, key=len, reverse=True)) + r")\s+(?=(?:days|weeks|"
+                            r"months|years)\b)", re.I)
 
 
 # D-352: the reader's own measures in an Urdu or Roman Urdu question ("کیا تین سال کے لیے زمین کا زبانی پٹہ درست ہے",
@@ -286,6 +300,9 @@ _ABSENT_FROM_EVIDENCE = re.compile(
     r"\b(?:not|no|nothing|none)\b(?:(?!\b(?:not|no|nothing|none)\b)[^.;,]){0,60}?\b" + _EVIDENCE + r"(?!\w)"
     r"|\b(?:the |these )?(?:\w+ ){0,2}?(?:evidence|items?)(?: (?:before (?:you|me)|provided|given))? (?:do|does|did) not\b",
     re.I)
+_EVIDENCE_SUBJECT = re.compile(
+    r"\b(?:the |these )?(?:\w+ ){0,2}?(?:evidence|items?)(?: (?:before (?:you|me)|provided|given))? (?:do|does|did) not\b",
+    re.I)
 _PLACES = [("punjab", r"punjab"), ("sindh", r"sindh?"), ("kp", r"khyber[\s-]+pakhtunkhwa|\bkpk?\b|n\.?w\.?f\.?p"),
            ("balochistan", r"balochistan|baluchistan"), ("ict", r"islamabad(?:\s+capital\s+territory)?|\bict\b"),
            ("ajk", r"azad\s+(?:jammu\s+(?:and|&)\s+)?kashmir|\bajk\b"), ("gb", r"gilgit[\s-]*baltistan|\bgb\b")]
@@ -303,6 +320,23 @@ _EXCLUSIVE_SOURCE = re.compile(
     r"\bnot\b(?:\W+\w+){0,6}?\W+(?:without|until|till|before|unless)\b"
     # D-349: "No direction under clause (i) ... shall be made until the civil servant has been informed" is exclusive
     r"|\bno\b[^.;]{0,120}?\bshall\b[^.;]{0,80}?\b(?:until|till|unless|before|without|except)\b", re.I)
+_EXTENT = re.compile(r"\b(?:it|this\s+(?:act|ordinance|order|regulation|code|law))\s+(?:shall\s+)?extends?\s+to\b", re.I)
+_ONLY_PLACE = re.compile(r"\bonly\s+(?:in|to|within|throughout)\s+(?:the\s+)?((?:[\w'-]+\s*){1,4})", re.I)
+
+
+def _only_the_extent(claim: str, src: str) -> bool:
+    """every "only in/to/within <place>" of the claim names the place an extent clause of the sources extends to: the
+    first two words after it stand in that clause ("only in the Islamabad Capital Territory" on "It extends to the
+    Islamabad Capital Territory"); "only in the case of ..." names no place the clause holds"""
+    clauses = [re.split(r"[.;\n]", src[m.end():m.end() + 160])[0].lower() for m in _EXTENT.finditer(src)]
+    found = list(_ONLY_PLACE.finditer(claim))
+    if not clauses or not found:
+        return False
+    for m in found:
+        words = [w for w in re.findall(r"[a-z]+", m.group(1).lower()) if w not in ("the", "of", "and")][:2]
+        if not words or not any(all(re.search(r"\b" + w + r"\b", c) for w in words) for c in clauses):
+            return False
+    return True
 # D-349: a proviso is a condition the rule holds only under ("provided that the transferee ... has acted in good faith"):
 # a claim whose own quote is that proviso may say "only if"
 _PROVISO = re.compile(r"\bprovided\s+(?:also\s+)?that\b", re.I)
@@ -442,13 +476,41 @@ def condition_kept(claim: str, marker: str, clause: str) -> bool:
 _BOILERPLATE_CONDITION = re.compile(r"(?:save|except)\s+as\s+(?:otherwise\s+)?(?:expressly\s+)?provided\s+(?:in|by)\s+"
                                     r"this\s+(?:chapter|act|ordinance|part|code|order|regulation)\s*$", re.I)        # "this section": its own sub-sections
 _LEAD_IN = re.compile(r"except\s+(?:as\s+follows|in\s+the\s+following\s+cases?)\W*$", re.I)
+# D-373 (golden dev, the failures of A1 and B1 read against their sources):
+# (a) S2-P04: "Provided that he shall not be asked ... unless__ (i) ...; or (ii) he has personally ... asked questions
+#     of any witness for the prosecution ...": the quote is one of the exceptions the "unless" opens, and the claim
+#     states it as an exception ("the protection ... does not apply if the accused has asked ..."). A claim that
+#     restates such a quote as the rule itself ("shall not be asked ... if he has asked") states no exception and is
+#     still refused.
+# (b) S7-P07: Guardians and Wards Act s. 26: "A guardian ..., unless he is the Collector ..., shall not ... remove the
+#     ward ... except for such purposes as may be prescribed". A claim whose quote IS an exception ("unless he is the
+#     Collector ...") and states it as one is about that exception, not the rule: the rule's other conditions are the
+#     rule's claim to keep.
+# (c) S4-U04: Sindh Shops Act s. 19(2): "No temporary employee ... shall be entitled to any notice ... if his services
+#     are terminated, but the services of a temporary employee shall not be terminated as a punishment unless he has
+#     been given an opportunity ...". After ", but" a new subject and its own verb open another clause, and its
+#     condition qualifies that clause, not the quoted one.
+_STATES_EXCEPTION = re.compile(r"\b(?:unless|except\w*|save\s+(?:where|when|if|in|as|for)|(?:does|do|shall|will)\s+"
+                               r"not\s+apply|not\s+applicable|no\s+longer\s+appl\w+|ceases?\s+to\s+apply)\b", re.I)
+_OPENS_LIST = re.compile(r"\s*(?:_{2,}|[—–:-]|\((?:[a-z]{1,2}|[ivxlc]{1,6}|\d{1,3})\))", re.I)
+_QUOTE_IS_EXCEPTION = re.compile(r"^\W*(?:unless|except(?![a-z])|excepting|save(?![a-z])|other\s+than|otherwise\s+than)",
+                                 re.I)
+_NEW_CLAUSE = re.compile(r"[,;]?\s*\bbut\s+(?:the|a|an|any|no|such|his|her|its|their|he|she|it|they|every)\b[^,;:]{0,100}?"
+                         r"\b(?:shall|may|must|will|is|are|can)\b", re.I)
+
+
+def _blank(m: re.Match) -> str:
+    return " " * len(m.group(0))
 
 
 def dropped_condition(claim: str, quotes: list[str], sources: list[str]) -> str | None:
     """D-316: a condition or exception in the quote's own clause, near it, that the claim does not keep, or None.
     Every condition there is read: keeping one ('except where livestock') does not keep another ('save as provided by
     sub-section (4)')"""
+    states_exception = bool(_STATES_EXCEPTION.search(claim))
     for q in quotes:
+        if states_exception and _QUOTE_IS_EXCEPTION.match(q or ""):       # D-373 (b)
+            continue
         for src in sources:
             sent = quote_sentence(q, src)
             if sent is None:
@@ -456,9 +518,16 @@ def dropped_condition(claim: str, quotes: list[str], sources: list[str]) -> str 
             nq = _norm(q)
             j = sent.find(nq)
             outside = sent[:j] + " " * len(nq) + sent[j + len(nq):] if j >= 0 else sent
+            # D-373 (S3-C05): a definitions section's opening ("In this Act, unless there is anything repugnant in the
+            # subject or context") is no condition of a definition, as D-352 found it is no negation
+            outside = _CONTEXT_FORMULA.sub(_blank, outside)
             for m in _CONDITION.finditer(outside):
                 clause = re.split(r"[,;:]", outside[m.start():m.start() + 160])[0]
                 if _BOILERPLATE_CONDITION.match(clause) or (j >= 0 and m.start() < j and _LEAD_IN.match(clause)):
+                    continue
+                if j >= 0 and m.start() < j and states_exception and _OPENS_LIST.match(outside, m.end()):   # (a)
+                    continue
+                if j >= 0 and m.start() >= j + len(nq) and _NEW_CLAUSE.search(outside, j + len(nq), m.start()):  # (c)
                     continue
                 if not condition_kept(claim, m.group(0), clause):
                     return m.group(0)
@@ -567,7 +636,13 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     src = "\n".join(sources)
     full = text
     text = _without_held_titles(text, names)               # D-351 (b): the law's title asserts nothing
-    negated = _ABSENT_FROM_EVIDENCE.sub(" ", text) if block_kind == "coverage_limit" else text
+    # D-373 (golden dev S3-C08): "... but the evidence provided does not include a law that gives a person a right to
+    # sue" in a short answer speaks of the evidence, as a coverage_limit claim does (D-225): the short answer may say
+    # that the evidence holds no such law. There only the evidence AS SUBJECT is set aside ("the evidence (before you)
+    # does not"), never "not allowed by the provisions given", which states law. A rule or qualification claim states
+    # law and keeps D-225's reading: such a negation there is refused
+    negated = (_ABSENT_FROM_EVIDENCE.sub(" ", text) if block_kind == "coverage_limit"
+               else _EVIDENCE_SUBJECT.sub(" ", text) if block_kind == "short_answer" else text)
     held = quantities(_AMENDMENT_MARK.sub("", src))      # D-351 (a); D-352: a footnote number is no number the law states
     stated = [q for q in quantities(full) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
     # D-349: an age the reader gave ("my son is 10") that the claim applies the law to ("a ten-year-old falls within five
@@ -601,8 +676,12 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     rule_src = _CONTEXT_FORMULA.sub(" ", src)                # D-352: a definitions section's opening states no rule
     if _NEGATION.search(negated) and not (_NEGATION.search(rule_src) or _EXCLUSION.search(rule_src)):
         return "T1_NEGATION: the claim negates what its sources do not"
+    # D-373 (golden dev S9-R01): "The prohibition applies only in the Islamabad Capital Territory", on "It extends to
+    # the Islamabad Capital Territory": an extent clause states the whole of the law's reach, so "only in/to/within"
+    # that place is the clause's own limit. Any other "only" still needs its own source
+    extent = _only_the_extent(text, rule_src)
     if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(rule_src) \
-            and not any(_PROVISO.search(q or "") for q in quotes):
+            and not any(_PROVISO.search(q or "") for q in quotes) and not extent:
         return "T1_EXCLUSIVE: the claim says only/solely/exclusively where its sources state no such limit"
     for code, pat in _PLACES:
         # D-349: Islamabad's law is federal law (the corpus tags ICT's own Acts "fed"): naming Islamabad on federal
