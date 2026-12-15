@@ -1172,6 +1172,55 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-386 · 2026-12-16 · A decline says what was searched and shows the nearest sections in the law's own words; questions of fact about an event and predictions of a particular matter are declined before search; the murder and blood-money lay rows measured and not shipped
+Area: L3 scope, L6 answers, L7 app (docs/04 §8, docs/13 §5, INV-2; D-102, D-106, D-189, D-336) · Status: built; measured
+- **Owner:** questions just below the gate are not answered with caveats (INV-2: no answer below a passing gate; on golden
+  dev the band up to 0.10 below τ holds 6 answerable and 2 unanswerable questions, both of the dangerous kind: "which
+  will get me a better result?" and "will my brother's bail be accepted tomorrow?"). Instead: lay words, and a better
+  decline.
+- **The better decline (built).** `/v1/answers` adds `searched` to an abstention that a retrieval run reached
+  (INSUFFICIENT_EVIDENCE, JURISDICTION_UNRESOLVED): the date, the places and how many released laws they hold
+  (`laws_held`, from `v_release_instrument`, kept per corpus version; a count that cannot be read is left out, never a
+  failed reply). A scope finding searched nothing and says so by having none. The app shows "Searched 10,809 laws:
+  federal law and the law of every province and territory, as in force on 16 Dec 2026"; the nearest sections in a
+  bordered box apart from any answer ("Sections that may be relevant ... We could not confirm that these answer your
+  question, so no answer was written from them"), each with its citation and heading and the opening of its own text
+  (records only, INV-1), opening the provision; and "Ask in other words" (the question back in the box), "Browse the law
+  library" and "For advice on your own matter, consult an advocate". Live: "What is the punishment for murder in
+  Pakistan?" (no area) declined at p 0.540 and showed PPC s.300 Qatl-e-amd and s.302 its punishment, with their words.
+- **Two scope rules (built; docs/04 §8 vetoes, no model, before search).** (a) A question that is only "who
+  murdered/killed/stole ... ?" asks a fact about an event (records). (b) "Will ... my/his ... be sentenced / be granted /
+  get bail / win my case", "what will the court/commission award me", "what are my chances", "which will get me a
+  better result" ask for a forecast of a particular matter (new kind `prediction`, its own public reason). Over golden
+  sets 1-10 (500, read for false catches as D-359 read its routes, not tuned on test): 4 caught, all of the unanswerable
+  stratum (S1-X04, S3-X05, S6-X04, S10-X05; S10-X05 passed the law gate live, D-385); none of any other stratum.
+  Questions that ask the law are left alone: "Who stole my car? Can I file an FIR?", "Will I lose my Pakistani
+  citizenship?", "Will a court grant bail in a non-bailable offence?", "What sentence will the court give for theft?".
+  Live: both declined in 0.1 s.
+- **Lay rows measured on the GPU path and not shipped.** "murder → qatl amd" (the PPC names qatl-e-amd, s.300, and
+  punishes "qatl-i-amd", s.302) and "blood money → diyat" (s.323), each read against the corpus. Only one dev question
+  uses either (S1-C11). The 8B encoder and nf4 reranker through the live service, rows off against on:
+
+  | question | scope | off | on |
+  |---|---|---|---|
+  | S1-C11 "punishment for murder" | federal (golden dev) | 0.628 declined (dev recorded 0.635) | 0.810 answered |
+  | the same | no area (the app's default) | 0.665 answered | 0.540 declined |
+  | "blood money ... killing someone by mistake" | federal | 0.887 | 0.753 |
+  | "Who murdered my neighbour last week?" (fact) | federal | 0.402 declined | 0.791 passed |
+
+  With every area searched the row lifts both Penal Code copies' s.302 (federal 4441, Punjab's own text 4458) to the top
+  together, so the gate's margin falls from 0.91 to 0.04. The blood-money row brings no gain. Neither is shipped. The
+  real fault is the margin counting two copies of one section as rivals: open question below.
+- **Not fixed:** the other gate refusals (khula, Roman Urdu bail and surety, registration, "lian") are not vocabulary:
+  "insanity" and "insane" meet under the index's English stemmer; "lian" is in the corpus but glued inside DMMA s.2(vii)'s
+  proviso as "(viia) lian" (a segmentation defect, open below); the rest are the reranker reading the question as
+  written. τ does not move (INV-2, D-371).
+- **Where:** nizam/retrieval/scope.py (`_EVENT`, `prediction_veto`), nizam/retrieval/gate.py (CORPUS_GAP:prediction),
+  nizam/api/search.py (`laws_held`), nizam/api/answers.py (`laws_count`, `searched`); apps/mobile/lib/presentation/
+  answer_view.dart (`searchedLine`, `NearestSections`, `nearestSnippet`), chat.dart; tests/test_scope.py,
+  tests/test_answers_route.py, apps/mobile/test/answer_view_test.dart; .scratch/lay386*.py, /mnt/e/nizam-data/live/
+  lay386.json and e2e386/.
+
 ### D-385 · 2026-12-16 · Second live batch: 15 golden dev questions through the stream (median 136 s), search 6–9 s, two at once; the repeat missed the answer cache; sessions stopped
 Area: L6 orchestration, serving (docs/07 SLOs, docs/10 latency; D-336, D-358, D-366, D-383) · Status: measured; nothing changed
 - **Setup.** As D-383 (writer + adapter on account 9, 8B GPU retrieval on account 8, relays), `.scratch/live_measure2.py`;
@@ -11723,6 +11772,14 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
+- **The gate's margin counts copies of one section as rivals (found 16 Dec 2026, D-386).** With no area chosen,
+  "punishment for murder" brings the federal PPC s.302 and Punjab's own copy of it to the top together, and the margin
+  feature falls toward 0. Option: take the margin against the best candidate that is not a copy of the top one (the
+  copy links of D-136). It changes a gate feature, so the calibration is re-fitted on dev and measured before it ships.
+- **"(Under Review)" in three federal codes' citations (found 16 Dec 2026, D-386).** The PPC, CrPC and CPC carry the
+  portal's short title, e.g. "Pakistan Penal Code (PPC),1860 (Under Review)", and a citation rendered from it shows the
+  portal's status label as the law's name. Correct through a catalogue assertion (0101), not by hand.
+- **DMMA s.2's "(viia) lian" sits inside clause (vii)'s proviso (found 16 Dec 2026, D-386)**, not as its own clause.
 - **The answer cache missed a repeated question (found 16 Dec 2026, D-385).** A cacheable answer asked again 26 minutes
   later on the same API process was written afresh (116 s). Not reproduced without the models: the next live session
   should log the cache key and `corpus_version()` at put and at get, then ask one question twice.

@@ -37,7 +37,9 @@ class AnswerBody extends StatelessWidget {
   final void Function(String territory)? onPickTerritory;
   /// D-361 (C1): the reader answers an "It depends on" question; the chat asks again with the fact given
   final void Function(String question)? onAnswerFact;
-  const AnswerBody(this.answer, {super.key, this.onPickTerritory, this.onAnswerFact});
+  /// D-386: after a decline, the reader's question goes back into the box to be asked in other words
+  final void Function()? onRephrase;
+  const AnswerBody(this.answer, {super.key, this.onPickTerritory, this.onAnswerFact, this.onRephrase});
 
   @override
   Widget build(BuildContext context) =>
@@ -60,16 +62,27 @@ class AnswerBody extends StatelessWidget {
           if (a['route'] == 'precedent' && a['precedent'] is Map) ..._leads(context, a['precedent'] as Map),
           if (a['refer_to'] == 'precedent')
             TextButton(onPressed: () => context.push('/judgments'), child: const Text('Search the judgments instead')),
-          if ((a['nearest'] as List).isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Text('Nearest provisions (not an answer):', style: TextStyle(fontWeight: FontWeight.w700)),
-            for (final n in (a['nearest'] as List))
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                    onPressed: () => context.push('/provision/${(n as Map)['unit_id']}'), child: Text('${n['citation']}')),
-              ),
+          // D-386 (docs/13 §5): what was searched, so a decline reads as information rather than absence of law
+          if (a['searched'] is Map) ...[
+            const SizedBox(height: 8),
+            Text(searchedLine((a['searched'] as Map).cast<String, dynamic>()), style: Theme.of(context).textTheme.bodySmall),
           ],
+          // the nearest sections, apart from any answer and never styled as one: the law's own words, no model text
+          if (((a['nearest'] as List?) ?? const []).isNotEmpty) ...[
+            const SizedBox(height: 12),
+            NearestSections([for (final n in a['nearest'] as List) (n as Map).cast<String, dynamic>()]),
+          ],
+          const SizedBox(height: 8),
+          Wrap(spacing: 4, runSpacing: 0, children: [
+            if (onRephrase != null)
+              TextButton.icon(
+                  onPressed: onRephrase, icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Ask in other words')),
+            TextButton.icon(
+                onPressed: () => context.push('/library'),
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: const Text('Browse the law library')),
+          ]),
+          Text('For advice on your own matter, consult an advocate.', style: Theme.of(context).textTheme.bodySmall),
         ];
       default:
         return [Notice('${a['note'] ?? 'No answer could be shown.'}', icon: Icons.info_outline)];
@@ -535,4 +548,82 @@ String relationLine(Map r, String citing, String cited) {
   final read = r['verified'] == true ? 'verified' : 'read by machine from its words, not yet verified';
   final line = '$citing $verb $cited ($read).';
   return r['conflict'] == true ? '$line Both are shown; this answer does not choose between them.' : line;
+}
+
+const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// '2026-12-16' -> '16 Dec 2026'; anything else as given
+String humanDate(String iso) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(iso);
+  if (m == null) return iso;
+  return '${int.parse(m[3]!)} ${_monthNames[int.parse(m[2]!) - 1]} ${m[1]}';
+}
+
+String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+/// D-386 (docs/13 §5): what a decline searched -- how many laws, of which places, as in force on which day.
+String searchedLine(Map<String, dynamic> s) {
+  final t = '${s['territory'] ?? ''}';
+  final places = t.isEmpty
+      ? 'federal law and the law of every province and territory'
+      : t == 'ict'
+          ? "federal law, which is Islamabad's law"
+          : '${answerTerritories[t] ?? t} law and federal law';
+  final n = s['laws'];
+  final laws = n is int ? '${_thousands(n)} laws: ' : '';
+  return 'Searched $laws$places, as in force on ${humanDate('${s['as_of']}')}.';
+}
+
+/// D-386: the sections nearest a declined question, apart from any answer and never styled as one. Each shows its
+/// citation and heading (from records, INV-1) and the opening of its own text, and opens the provision.
+class NearestSections extends StatelessWidget {
+  final List<Map<String, dynamic>> items;
+  const NearestSections(this.items, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Sections that may be relevant', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('We could not confirm that these answer your question, so no answer was written from them. '
+            'Below are the law\'s own words: read them, or ask in other words.', style: small),
+        for (final n in items) ...[
+          const SizedBox(height: 12),
+          InkWell(
+            onTap: () => context.push('/provision/${n['unit_id']}'),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(n['heading'] == null || '${n['heading']}'.isEmpty ? '${n['citation']}' : '${n['citation']}: ${n['heading']}',
+                  style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+              if ('${n['snippet'] ?? ''}'.trim().isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(left: 10),
+                  decoration: BoxDecoration(
+                      border: Border(left: BorderSide(color: theme.colorScheme.outlineVariant, width: 2))),
+                  child: Text(nearestSnippet('${n['snippet']}'),
+                      style: const TextStyle(fontFamily: 'Spectral', fontSize: 14, height: 1.5)),
+                ),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// the opening of a section's own text, cut at a word, never past 280 characters
+String nearestSnippet(String text, [int max = 280]) {
+  final t = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (t.length <= max) return t;
+  final cut = t.lastIndexOf(' ', max);
+  return '${t.substring(0, cut > max ~/ 2 ? cut : max)} …';
 }

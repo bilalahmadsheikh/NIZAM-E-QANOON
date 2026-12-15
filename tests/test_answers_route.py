@@ -33,6 +33,7 @@ DAY = dt.date(2026, 11, 29)
 def _fresh(monkeypatch):
     answers.ANSWERS._d.clear()
     monkeypatch.setattr(answers, "corpus_version", lambda: 1)
+    monkeypatch.setattr(answers, "laws_count", lambda f: None)       # D-386: no database here
     yield
     answers.ANSWERS._d.clear()
 
@@ -194,3 +195,41 @@ def test_a_recorded_relation_between_two_cited_judgments_is_attached():
     broken.pop("judgment_relations")
     answers.attach_relations(broken, DAY, lambda *a: 1 / 0)              # a failed read leaves the answer alone
     assert "judgment_relations" not in broken
+
+
+def test_a_decline_says_what_was_searched_and_a_scope_finding_says_none_was(monkeypatch):
+    # D-386 (docs/13 §5): the date, the places and how many laws, from the release view; never for a scope finding
+    monkeypatch.setattr(answers, "laws_count", lambda f: 5392 if f.jurisdictions == ("punjab", "fed") else 10809)
+    c = _client(lambda q, f, **kw: _abst(), lambda *a: pytest.fail("not the precedent route"))
+    body = c.post('/v1/answers', json={"q": "Can my landlord evict me without notice?", "territory": "punjab"}).json()
+    assert body["outcome"] == "abstained"
+    assert body["searched"] == {"as_of": "2026-11-29", "territory": "punjab", "jurisdictions": ["punjab", "fed"],
+                                "laws": 5392}
+    body = c.post('/v1/answers', json={"q": "Can my landlord evict me without notice?"}).json()
+    assert body["searched"]["territory"] is None and body["searched"]["laws"] == 10809
+    c = _client(lambda q, f, **kw: _abst("CORPUS_GAP"), lambda *a: pytest.fail("not the precedent route"))
+    body = c.post('/v1/answers', json={"q": "What is the speed limit in Germany?"}).json()
+    assert body["outcome"] == "abstained" and body["searched"] is None
+
+
+def test_the_count_is_read_from_the_release_view_once_per_corpus_version():
+    from nizam.api import search
+
+    class Cur:
+        calls = []
+
+        def execute(self, sql, args):
+            assert "v_release_instrument" in sql and "duplicate_of IS NULL" in sql
+            self.calls.append(args)
+
+        def fetchone(self):
+            return (1366 + 4026,)
+
+    s = SimpleNamespace(cur=Cur())
+    search._LAWS_HELD.clear()
+    assert search.laws_held(s, ("punjab", "fed"), 7) == 5392
+    assert search.laws_held(s, ("fed", "punjab"), 7) == 5392          # the same scope, any order: not read again
+    assert len(Cur.calls) == 1 and Cur.calls[0] == (["fed", "punjab"], ["fed", "punjab"])
+    search.laws_held(s, ("punjab", "fed"), 8)                          # a new corpus version reads again
+    assert len(Cur.calls) == 2
+    assert search.laws_held(s, None, None) is None                     # corpus unknown: no count

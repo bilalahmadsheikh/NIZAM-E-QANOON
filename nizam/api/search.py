@@ -147,6 +147,26 @@ def filters_for(day: date, territory: str) -> Filters:
     return Filters(as_of=day, territory=territory, jurisdictions=(territory, 'fed'))
 
 
+_LAWS_HELD: dict = {}
+
+
+def laws_held(session, jurisdictions, corpus) -> int | None:
+    """D-386 (docs/13 §5: an abstention states what was searched -- place, date, corpus size): how many released laws
+    the scope's jurisdictions hold (all of them when none is named), counted from the release view; kept per corpus
+    version, so a release recounts. None when the corpus version is unknown"""
+    if corpus is None:
+        return None
+    key = (corpus, tuple(sorted(jurisdictions or ())))
+    if key not in _LAWS_HELD:
+        session.cur.execute("""SELECT count(*) FROM v_release_instrument
+                                WHERE duplicate_of IS NULL AND (%s::text[] IS NULL OR jurisdiction::text = ANY(%s))""",
+                            (list(key[1]) or None, list(key[1]) or None))
+        if len(_LAWS_HELD) > 64:
+            _LAWS_HELD.clear()
+        _LAWS_HELD[key] = int(session.cur.fetchone()[0])
+    return _LAWS_HELD[key]
+
+
 def describe(session, units: list[tuple[str, str]]) -> dict:
     """{unit id: {citation, heading, law, law_kind, year, jurisdiction, snippet}} rendered from records"""
     if not units:

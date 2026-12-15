@@ -158,6 +158,48 @@ void main() {
     expect(find.textContaining('Searched: Supreme Court, 2010-2026'), findsOneWidget);
   });
 
+  testWidgets('D-386: a decline says what was searched and shows the nearest sections in the law\'s own words, apart',
+      (t) async {
+    var rephrased = 0;
+    await t.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: SingleChildScrollView(
+                child: AnswerBody({
+      'outcome': 'abstained', 'code': 'INSUFFICIENT_EVIDENCE',
+      'reason': 'The library holds no provision that answers this clearly enough.',
+      'suggestions': ['Name the law or the place.'],
+      'searched': {'as_of': '2026-12-16', 'territory': 'punjab', 'jurisdictions': ['punjab', 'fed'], 'laws': 5392},
+      'nearest': [
+        {'unit_id': 'u1', 'citation': 'Pakistan Penal Code, s. 302', 'heading': 'Punishment of qatl-i-amd',
+         'snippet': 'Whoever commits qatl-e-amd shall, subject to the provisions of this Chapter be ' * 6},
+        {'unit_id': 'u2', 'citation': 'Pakistan Penal Code, s. 300', 'heading': null, 'snippet': ''},
+      ],
+    }, onRephrase: () => rephrased++)))));
+    expect(find.text('Searched 5,392 laws: Punjab law and federal law, as in force on 16 Dec 2026.'), findsOneWidget);
+    expect(find.text('Sections that may be relevant'), findsOneWidget);
+    expect(find.textContaining('could not confirm that these answer your question'), findsOneWidget);
+    expect(find.text('Pakistan Penal Code, s. 302: Punishment of qatl-i-amd'), findsOneWidget);
+    expect(find.text('Pakistan Penal Code, s. 300'), findsOneWidget);
+    expect(find.textContaining('Whoever commits qatl-e-amd'), findsOneWidget);       // cut, never the whole 480 chars
+    expect(find.text('Browse the law library'), findsOneWidget);
+    expect(find.text('For advice on your own matter, consult an advocate.'), findsOneWidget);
+    await t.tap(find.text('Ask in other words'));
+    expect(rephrased, 1);
+  });
+
+  test('D-386: what was searched, for every scope; a snippet is cut at a word', () {
+    expect(searchedLine({'as_of': '2026-12-16', 'territory': null, 'laws': 10809}),
+        'Searched 10,809 laws: federal law and the law of every province and territory, as in force on 16 Dec 2026.');
+    expect(searchedLine({'as_of': '2026-11-16', 'territory': 'ict', 'laws': 4026}),
+        "Searched 4,026 laws: federal law, which is Islamabad's law, as in force on 16 Nov 2026.");
+    expect(searchedLine({'as_of': '2026-12-16', 'territory': 'sindh', 'laws': null}),
+        'Searched Sindh law and federal law, as in force on 16 Dec 2026.');
+    final cut = nearestSnippet('word ' * 100);
+    expect(cut.length <= 282, isTrue);
+    expect(cut.endsWith(' …'), isTrue);
+    expect(nearestSnippet('short text'), 'short text');
+  });
+
   testWidgets('D-365: what is at stake is said above the answer, in plain words from the checks', (t) async {
     await _pump(t, {
       ..._answer(),

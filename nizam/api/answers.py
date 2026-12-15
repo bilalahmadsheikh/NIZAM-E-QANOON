@@ -24,7 +24,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
-from nizam.api.search import TERRITORY, describe, filters_for
+from nizam.api.search import TERRITORY, describe, filters_for, laws_held
 
 WRITER_MODEL_DEFAULT = "qwen4-35b-a3b-q4km"
 
@@ -34,6 +34,19 @@ WRITER_MODEL_DEFAULT = "qwen4-35b-a3b-q4km"
 # key says what produced the reply. The corpus can change under a running API, so its version is read from the
 # database (at most CORPUS_TTL_S old) and an unreadable version means nothing is cached or served from the cache.
 CORPUS_TTL_S = 15.0
+# D-386: the abstentions a retrieval run reached (the gate, the territory, assembly); a scope finding searched nothing
+SEARCHED_CODES = frozenset({"INSUFFICIENT_EVIDENCE", "JURISDICTION_UNRESOLVED"})
+
+
+def laws_count(f) -> int | None:
+    """D-386: how many released laws a decline's scope searched; None when it cannot be read (the line then names the
+    places and the date only: a count is information, never a reason to fail the reply)"""
+    from nizam.storage import unit_search
+    try:
+        with unit_search.session(f) as s:
+            return laws_held(s, f.jurisdictions, corpus_version())
+    except Exception:
+        return None
 _CORPUS: dict = {"at": float("-inf"), "value": None}
 _PIPELINE_ENV = ("NIZAM_DENSE_PROFILE", "NIZAM_RERANK_PROFILE", "NIZAM_CPU_MODELS", "NIZAM_T2", "NIZAM_WRITER_MODEL",
                  "NIZAM_WRITER_LORA", "NIZAM_ANSWER_PRECEDENT",
@@ -598,8 +611,12 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         if nearest:
             with unit_search.session(f) as s:
                 info = describe(s, [(n.unit_id, n.version_id) for n in nearest])
+        # D-386 (docs/13 §5): what was searched -- the date, the places, how many laws -- so a decline reads as
+        # information, not as absence of law. A scope finding (another country's law, a person's records) searched none
+        searched = (dict(as_of=day, territory=body.territory or None, jurisdictions=list(f.jurisdictions or []) or None,
+                         laws=laws_count(f)) if ctx.code in SEARCHED_CODES else None)
         out = dict(outcome="abstained", scope=scope, mode=mode, code=ctx.code, reason=ctx.public_reason,
-                   suggestions=list(ctx.suggestions), refer_to=ctx.gate.get("refer_to"),
+                   suggestions=list(ctx.suggestions), refer_to=ctx.gate.get("refer_to"), searched=searched,
                    nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
         if route == "precedent":
             out.update(route="precedent", precedent=shown)  # what the judgment search found, apart, as leads

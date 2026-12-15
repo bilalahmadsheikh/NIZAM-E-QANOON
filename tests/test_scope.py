@@ -117,3 +117,49 @@ def test_no_dev_answerable_golden_question_is_vetoed():
                 assert scope.veto(d["question"]["text"], date.fromisoformat(d["scope"]["asOf"]),
                                   today=TODAY) is None, d["caseId"]
     assert n > 0
+
+
+# D-386 -----------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("q", ["Who murdered my neighbour last week in Lahore?", "Who killed Benazir Bhutto?",
+                               "who stole my motorbike from the market"])
+def test_who_did_a_particular_act_is_a_question_of_fact(q):
+    f = scope.records_veto(q)
+    assert f is not None and f.code == "CORPUS_GAP" and f.kind == "records"
+
+
+@pytest.mark.parametrize("q", ["Who stole my car? Can I file an FIR?", "What is the punishment for murder in Pakistan?",
+                               "Is the person who killed the pedestrian liable to pay diyat?",
+                               "Can the family of a murdered person forgive the murderer?"])
+def test_a_question_that_also_asks_the_law_is_searched(q):
+    assert scope.records_veto(q) is None and scope.prediction_veto(q) is None
+
+
+@pytest.mark.parametrize("q", ["Will I win my property case against my brother?",
+                               "Will my brother's bail application in Karachi be accepted tomorrow?",
+                               "Will the man who murdered my father be sentenced to death?",
+                               "How much compensation will the Healthcare Commission award me for my father's death?",
+                               "Which will get me a better result?", "What are my chances in the appeal?"])
+def test_how_a_particular_matter_will_be_decided_is_not_predicted(q):
+    f = scope.prediction_veto(q)
+    assert f is not None and f.code == "CORPUS_GAP" and f.kind == "prediction"
+
+
+@pytest.mark.parametrize("q", ["Will I lose my Pakistani citizenship?", "Will a court grant bail in a non-bailable offence?",
+                               "What sentence will the court give for theft?", "Will I be punished if I do not file my return?",
+                               "Will I be granted bail if the offence is bailable?"])
+def test_what_the_law_provides_is_still_asked(q):
+    assert scope.prediction_veto(q) is None
+
+
+def test_no_answerable_golden_question_is_caught():
+    import glob
+    import json
+    caught = []
+    for f in sorted(glob.glob("evals/golden/golden-pk-v1-set*.draft.jsonl")):
+        for line in open(f, encoding="utf-8"):
+            r = json.loads(line)
+            q = r["question"]["text"]
+            if scope.prediction_veto(q) or (scope.records_veto(q) and scope._EVENT.fullmatch(q)):
+                caught.append((r["caseId"], r["expectedOutcome"]))
+    assert caught and all(e == "abstain" for _, e in caught), caught

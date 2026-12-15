@@ -303,7 +303,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   _setArea(t);
                   _send(ex.question, territory: t);
                 },
-                onAnswerFact: ex.answer!['outcome'] == 'answer' ? (q) => _answerFact(ex, q) : null),
+                onAnswerFact: ex.answer!['outcome'] == 'answer' ? (q) => _answerFact(ex, q) : null,
+                // D-386: the declined question goes back into the box, to be asked in other words
+                onRephrase: () => setState(() => _input.value = TextEditingValue(
+                    text: ex.question, selection: TextSelection.collapsed(offset: ex.question.length)))),
           if (ex.answer != null)
             Wrap(spacing: 8, children: [
               if (ex.answer!['trail'] is Map)

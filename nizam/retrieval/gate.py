@@ -69,6 +69,11 @@ PUBLIC = {   # what a reader is told, and what would let the question be answere
                               ("Ask what the law says on the matter.",)),
     "CORPUS_GAP:live": ("The library holds the law, not live rates, prices or readings.",
                         ("Ask what the law says, for example about how a rate is set.",)),
+    # D-386: never a forecast of the reader's own matter (docs/13 register)
+    "CORPUS_GAP:prediction": ("The library holds the law. It cannot say how a court, official or anyone else will "
+                              "decide a particular matter.",
+                              ("Ask what the law provides: the punishment, the grounds, the procedure or the time "
+                               "limit.",)),
     "JURISDICTION_UNRESOLVED": ("The answer depends on the province or territory, and the question does not say which.",
                                 ("Name the province or territory, for example Punjab, Sindh or Islamabad.",)),
     "RETRIEVAL_DEGRADED": ("Search is running in a reduced mode that has not been checked for accuracy, so no answer "

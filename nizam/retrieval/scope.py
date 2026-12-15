@@ -171,12 +171,54 @@ _LIVE = [re.compile(_LIVE_THING + r"[^?]{0,50}?\b" + _LIVE_TIME + r"\b", re.I),
          re.compile(r"\b" + _LIVE_TIME + r"\b[^?]{0,50}?" + _LIVE_THING, re.I)]
 
 
+# D-386: who did a particular act is a question of fact about an event. Only when that is the whole question: "Who
+# stole my car? Can I file an FIR?" also asks the law, and is searched. Measured on golden sets 1-10 (500): no question
+# of any stratum matches. Probe: "Who murdered my neighbour last week in Lahore?" abstained at p 0.40, but with "murder"
+# also searched as qatl-i-amd (a lay row measured and not shipped, D-386) it passed the gate at p 0.79: a question of
+# fact must not rest on how close the law happens to score.
+_EVENT = re.compile(r"\s*who\s+(?:has\s+|had\s+)?(?:murdered|killed|shot|stabbed|stole|robbed|kidnapped|abducted|attacked|"
+                    r"assaulted|raped|cheated|defrauded|burgled|poisoned|beat)\s+[^.?!]*[.?!]?\s*", re.I)
+
+
 def records_veto(text: str) -> ScopeFinding | None:
     for rx in _RECORDS:
         m = rx.search(text or "")
         if m:
             return ScopeFinding("CORPUS_GAP", "records", "the question asks about a particular record (a case, "
                                 "registration, list or licence); the library holds the law, not records", m.group(0))
+    m = _EVENT.fullmatch(text or "")
+    if m:
+        return ScopeFinding("CORPUS_GAP", "records", "the question asks who did a particular act; the library holds "
+                            "the law, not facts about events", m.group(0).strip())
+    return None
+
+
+# D-386 (docs/13: never predict the reader's own matter; the register is "the law provides X"): how a court, official
+# or opponent WILL decide a particular person's matter. Only about someone's own matter ("my", "his", "award me"): "Will
+# a court grant bail in a non-bailable offence?", "What sentence will the court give for theft?" and "Will I lose my
+# Pakistani citizenship?" ask the law and are searched. Measured on golden sets 1-10 (500): it matches 4 questions, all
+# of the unanswerable stratum (S1-X04, S3-X05, S6-X04, S10-X05; S10-X05 passed the law gate live, D-385), none other.
+_MINE = r"\b(?:my|our|his|her|their)\b"
+_PREDICTION = [
+    re.compile(r"(?:^|[.?!]\s+)will\s+(?=[^?.]{0,60}?" + _MINE + r")[^?.]{0,60}?\b(?:be\s+(?:sentenced|convicted|"
+               r"acquitted|hanged|released|granted|accepted|rejected|approved|dismissed|allowed|successful)|get\s+"
+               r"(?:bail|the\s+death|death|a\s+divorce|custody)|(?:win|lose)\s+(?:my|the|our|this|his|her|their)\s+"
+               r"(?:[\w-]+\s+){0,2}(?:case|appeal|suit|petition|claim|trial))\b", re.I),
+    re.compile(r"\b(?:what|how\s+much|how\s+many\s+years)\s+(?:\w+\s+){0,2}will\s+(?:the\s+)?(?:[\w-]+\s+){0,3}?"
+               r"(?:court|judge|commission|tribunal|board|authority|magistrate)\s+(?:give|award|order|grant|impose)\s+"
+               r"(?:to\s+)?(?:me|us|him|her|them|my|our|his|their)\b", re.I),
+    re.compile(r"\bwhat\s+are\s+(?:my|our|his|her|their)\s+chances\b|\bwhich\s+(?:one\s+)?will\s+get\s+(?:me|us)\s+a\s+"
+               r"better\b|\bam\s+I\s+likely\s+to\s+(?:win|lose|get)\b", re.I),
+]
+
+
+def prediction_veto(text: str) -> ScopeFinding | None:
+    for rx in _PREDICTION:
+        m = rx.search(text or "")
+        if m:
+            return ScopeFinding("CORPUS_GAP", "prediction", "the question asks how a particular matter will be "
+                                "decided; the library holds the law, and does not predict outcomes",
+                                m.group(0).strip())
     return None
 
 
@@ -198,6 +240,6 @@ def live_veto(text: str) -> ScopeFinding | None:
 
 
 def veto(text: str, as_of: date, cited: bool = False, today: date | None = None) -> ScopeFinding | None:
-    """the first finding in a fixed order (time, source, place, records, statistics, live) or None"""
+    """the first finding in a fixed order (time, source, place, records, statistics, live, prediction) or None"""
     return (time_veto(text, as_of, today) or source_veto(text) or place_veto(text, cited) or records_veto(text)
-            or statistics_veto(text) or live_veto(text))
+            or statistics_veto(text) or live_veto(text) or prediction_veto(text))
