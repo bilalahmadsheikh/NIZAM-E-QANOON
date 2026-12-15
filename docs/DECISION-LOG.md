@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-379 · 2026-12-15 · The j3 judgment rules are not shipped: they remove the faults they name and lose more answers elsewhere (j2 74, j3 71 of 82)
+Area: L4 generation (prompt; D-285 j2, D-372 B1) · Status: measured; not shipped (`JUDGMENT_SECTION_VERSION` stays
+"j2"; j3 kept in `prompt.py` for the record)
+- **What j3 is.** j2 with two of B1's refusals (D-372) named in the rule:
+  - a year the court's own words give ("in 2019", "since the year 2010") written into a claim;
+  - a court's words cited for a qualification, where that is an interpretation claim, "the court observed that …".
+- **How it was measured.** Run b1j3 on Kaggle, account 3: the shipped writer and adapter, the same 82 golden dev
+  prompts as B1 recompiled under j3. Recompiling under j2 reproduced all 82 B1 prompt hashes first. Both runs were
+  graded by today's checks (`model_compare_grade.py`; B1 regraded as `b1run/grade-d378`).
+- **Measured:**
+  - Verified: j2 74, j3 71 of 82. 7 verified only under j2, 4 only under j3 (exact McNemar p 0.55).
+  - The two named faults went to 0: no claim with a year, no qualification citing a judgment. j3 recovered S4-P10 and
+    S6-C03 (years), S2-U03 (qualification) and S5-C17.
+  - Of the 7 it lost, 6 are the writer's own errors at the claims j3 asks for:
+    - S8-C01 quotes E44's words under E43.
+    - S8-C20 adds "the Commission" to the provision's words; S6-C05 adds "the".
+    - S10-C01 gives an interpretation claim no quote; S3-R07 quotes fewer than three words.
+    - S3-U03 writes "binding".
+  - The seventh, S2-R03, is the record's fault, not the writer's. The Peshawar High Court judgment in W.P. No.
+    1509-A/2020 (6 Nov 2023) carries its running header inside a sentence: "the suggestion Tahir Saleem (SB) Hon'ble
+    Mr. Justice Muhammad ljaz Khan t4 as a fact". The writer quoted the court's sentence whole, and T0 compared it
+    with the record as stored. That item is in the open questions below.
+- **Decision.** Not shipped, by the rule set before the run (ship only if it does not fall). j3 moves the writer's
+  errors from years and qualifications into interpretation quotes. T0 is right in each of the six. No check is
+  loosened and no retry is added (docs/05 §7). j2 stays served.
+- **Where:** nizam/generation/prompt.py (`JUDGMENT_SECTIONS["j3"]`, unserved); /mnt/e/nizam-data/finetune/b1j3 (prompts,
+  grade).
+
 ### D-378 · 2026-12-15 · An id the Urdu reply writes twice withholds that statement, not the whole answer's Urdu
 Area: L4 generation (docs/05 §7 one call and no repair; D-367, D-377) · Status: built; served (part of bilingual/2)
 - **Problem.** After D-377, urdu1's largest remaining reason was SCHEMA_INVALID: 24 statements in 3 answers. Each
@@ -11482,6 +11510,13 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
+- **A judgment's running header inside a sentence (found 15 Dec 2026, D-379).** The Peshawar High Court judgment
+  in W.P. No. 1509-A/2020 (6 Nov 2023) reads "the suggestion Tahir Saleem (SB) Hon'ble Mr. Justice Muhammad ljaz
+  Khan t4 as a fact …". The page's running header and footer were kept in the paragraph at a page break. A faithful
+  quote of the court's sentence then fails T0, because T0 compares with the record as stored. Recommendation:
+  measure how many judgment paragraphs carry a header run ("(SB)", "(DB)", "Hon'ble Mr. Justice" mid-sentence) per
+  court. Then remove them through the parser's page-furniture rule and a re-record (append-only, the old revision
+  retired), never by editing a quote check.
 - **A reference-note marker printed inside the law's words (found 15 Dec 2026, alxgen).** Punjab's Urban Immovable
   Property Tax Act s. 3 (doc 4045, blocks 562745–562746) is extracted as "notification 4 specify". The "4" is the
   marker of the note "4For notification, see Gazette of West Pakistan 1958, Part I, p. 515". The doc has no
