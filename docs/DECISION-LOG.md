@@ -1172,6 +1172,40 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-383 · 2026-12-16 · The first live answers timed end to end (D-366): median about 2.5 minutes; where the time goes; two faults found
+Area: L6 orchestration, serving (docs/07 SLOs, docs/10 latency; D-338, D-364, D-366) · Status: measured; nothing changed
+- **Setup.** The live sessions as served (writer: Qwen4 + adapter, one slot, 65,536 tokens, account 9; GPU retrieval:
+  8B encoder + nf4 reranker, account 8), reached through `tunnel_relay.py`; the local API; seven questions asked one at
+  a time (`.scratch/live_time.py`; replies in /mnt/e/nizam-data/live/time-2026-12-15{,-retry}). Each figure is the
+  INV-3 record's own (`retrieval.stage_ms`, `timing_ms`, `provider_completion.usage.timings`).
+
+  | question | end to end | search | judgments | writer (+Urdu) | outcome |
+  |---|---|---|---|---|---|
+  | law (theft, PPC) | 148 s | 30 s | 27 s | 88 s | answer, 6 sources |
+  | law issue (confession to police) | 210 s | 29 s | 105 s (5 judge calls) | 75 s | answer with judgments |
+  | two parts (Punjab tenancy) | 216 s | 83 s (whole + parts) | 37 s | 95 s | answer, coverage limit stated |
+  | case number (SC CP 1729-L/2017) | 103 s | — | 30 s | 73 s | answer from the judgment |
+  | follow-up (theft, small value) | 158 s | 33 s | 78 s (5 judge calls) | 47 s | answer |
+  | Urdu (Sindh dismissal) | 187 s | 40 s | 30 s | 91 s + 26 s | answer in Urdu |
+  | no law (speed limit on Mars) | 123 s | 35 s | 32 s | 56 s | passed the law gate (p 0.744, τ 0.663); every claim refused, nothing shown |
+
+  - **Search, 30–40 s:** the 8B reranker's scoring is 20–38 s of it (50 passages on one T4), the 8B encoder 2.5–6.5 s;
+    BM25, windows and assembly about 1 s.
+  - **Judgment search, 27–47 s with no judgment kept;** each candidate the situation judge reads adds about 10 s, one
+    after another on the writer's single slot.
+  - **Writer, 47–91 s:** reading 16,392–26,734 tokens took 28–61 s (270–670 tokens/s), writing 308–1,007 tokens at
+    about 36 tokens/s. The prompt cache hit 0 times: the judge's base-model calls clear the slot between answers.
+    Against the eval (D-382, 13k-token prompts, no judge calls): 45 s.
+  - Checks (T0, render, T1, T4): under 0.2 s.
+- **Faults found:**
+  - **The tunnel.** Two of the first seven failed as "writer down" (D-364 reply): one call cut mid-reply (SSL EOF) and
+    one reply lost for 600 s while the Cloudflare edge refused this network ("no edge address accepted a connection").
+    The writer itself answered both (its log shows 200). Re-asked after the edge recovered, both completed.
+  - **The escalation notice over-fires.** All 7 live answers show "arrest or detention", the Sindh dismissal and a civil
+    servant's penalty included: the writer tags claims `liberty` freely (24–26 of 50 eval answers, base and tuned
+    alike), and T4 escalates on the verified claims' tags (D-365). Open question below.
+- **Where:** this entry; the records of 15–16 Dec in `generation_run`.
+
 ### D-382 · 2026-12-15 · Four writer runs measured the base model, not the shipped writer: the kernel now refuses an adapter it would not apply; D-374 and D-380 re-measured on the tuned writer and both hold
 Area: evaluation instrument (docs/10; D-344, D-346, D-364 E1) · Status: built; re-measured
 - **The fault.** `gen_smoke_kernel.py` loads config "lora" unapplied (`--lora-init-without-apply`), and a request that
@@ -11629,6 +11663,15 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 ## Open questions (not yet decided)
 
 These were found and deliberately left open. Each will become an entry when it is decided.
+
+- **The escalation notice rests on the writer's risk tags (found 16 Dec 2026, D-383).** T4 escalates on the verified
+  claims' own `risk_tags` (D-365), and the writer tags `liberty` on half its answers, employment dismissal included, so
+  "arrest or detention" shows where nothing of the kind is at stake. Options: derive the topic from the record (the
+  cited provisions' facets and the law's kind) instead of the writer; or keep the tags and check each against its
+  evidence. Measured on golden dev before either ships; the notice is never dropped where a real liberty, deadline or
+  eviction question stands.
+- **Live transport (D-383).** The Cloudflare quick tunnel lost 2 of 7 live answers. A transport-level resend of the same
+  request (not a repair prompt, docs/05 §7) or a steadier tunnel; and a production host (not yet chosen) removes the hop.
 
 - **A reference-note marker printed inside the law's words (found 15 Dec 2026, alxgen).** Punjab's Urban Immovable
   Property Tax Act s. 3 (doc 4045, blocks 562745–562746) is extracted as "notification 4 specify". The "4" is the
