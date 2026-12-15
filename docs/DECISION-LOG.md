@@ -1172,6 +1172,30 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-378 · 2026-12-15 · An id the Urdu reply writes twice withholds that statement, not the whole answer's Urdu
+Area: L4 generation (docs/05 §7 one call and no repair; D-367, D-377) · Status: built; served (part of bilingual/2)
+- **Problem.** After D-377, urdu1's largest remaining reason was SCHEMA_INVALID: 24 statements in 3 answers. Each
+  reply wrote one id twice, and the reader refused the whole reply:
+  - S4-C12 repeated F1 with the same text.
+  - S9-C12 and S5-C09 gave one id two different texts. The item asked for at that place (B6.C7, B2.C3) is missing,
+    so a label slipped.
+- **Decision.** `read_reply` reads item by item:
+  - The same text twice is one item.
+  - An id with two different texts is refused (`id_repeated`), because which text is its own cannot be told.
+  - Where an id is repeated, every other item is taken only at its own place in the order asked. One away from it is
+    refused (`id_misplaced`), so a slipped label never pairs one sentence's Urdu with another's English.
+  - An unknown id, a malformed item, an empty or over-long text, or no `{items: [...]}` still withholds the whole
+    reply.
+  - Nothing is asked again (docs/05 §7). Replay (`rejudge`) reads the recorded reply the same way.
+- **Measured** (urdu1 regraded): 1,669 → 1,683 of 1,836 statements (0.909 → 0.917). The 14 recovered were read and
+  keep the English's force. The two refused for `id_repeated` and the three not written are the ambiguous ones.
+  Answers in Urdu throughout stay 148 of 249: none of the three is Urdu throughout, because each has a refusal of
+  its own.
+- **Tests.** `test_bilingual_2_an_id_written_twice_withholds_that_id_alone`: a repeat, a conflict, a slipped order,
+  and replay. The unreadable-reply test now uses an unknown id.
+- **Where:** nizam/generation/urdu.py (`read_reply`, `judge_items`, `explain`, `rejudge`); tools/kaggle/urdu_eval.py;
+  tests/test_urdu.py.
+
 ### D-377 · 2026-12-15 · The Urdu check reads Urdu as Urdu writes law (bilingual/2): 1,390 → 1,669 of 1,836 statements shown in Urdu, every newly passing one read
 Area: L4 generation (docs/05 §12.2, docs/13 §9.1; D-367) · Status: built; served (`BILINGUAL_VERSION`
 "nizam.bilingual/2")

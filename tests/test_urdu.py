@@ -296,7 +296,7 @@ def test_a_text_that_fails_is_withheld_alone():
 
 @pytest.mark.parametrize("reply,code", [
     ("not json", "SCHEMA_INVALID"),
-    (json.dumps({"items": [{"id": "B1.C1", "ur": "ا"}, {"id": "B1.C1", "ur": "ب"}, {"id": "F1", "ur": "ج"}]}),
+    (json.dumps({"items": [{"id": "B1.C1", "ur": "ا"}, {"id": "B9.C9", "ur": "ب"}, {"id": "F1", "ur": "ج"}]}),
      "SCHEMA_INVALID"),
     (ProviderCompletion(text="{", finish="length", model="m"), "TRUNCATED"),
     (ProviderFailure("PROVIDER_UNAVAILABLE", "HTTP 502"), "PROVIDER_UNAVAILABLE"),
@@ -304,6 +304,34 @@ def test_a_text_that_fails_is_withheld_alone():
 def test_an_unreadable_reply_withholds_every_text(reply, code):
     u = urdu.explain(_answer(), ScriptedProvider(reply))
     assert u.failure == code and all(i.verdict == "reject" and i.ur is None for i in u.items)
+
+
+def _items(*pairs):
+    return json.dumps({"items": [{"id": i, "ur": t} for i, t in pairs]}, ensure_ascii=False)
+
+
+def test_bilingual_2_an_id_written_twice_withholds_that_id_alone():
+    """D-378: urdu1 lost three whole answers (24 statements) to one repeated id each"""
+    g = GOOD_UR
+    # the same text twice is one item
+    u = urdu.explain(_answer(), ScriptedProvider(_items(("B1.C1", g["B1.C1"]), ("B2.C2", g["B2.C2"]),
+                                                        ("F1", g["F1"]), ("F1", g["F1"]))))
+    assert u.failure is None and [i.verdict for i in u.items] == ["pass", "pass", "pass"]
+    # one id, two texts: which is its own cannot be told; the item asked for at that place is not written
+    u = urdu.explain(_answer(), ScriptedProvider(_items(("B1.C1", g["B1.C1"]), ("B1.C1", g["B2.C2"]),
+                                                        ("F1", g["F1"]))))
+    assert u.failure is None
+    assert [(i.id, i.verdict, i.reason) for i in u.items] == [
+        ("B1.C1", "reject", "id_repeated"), ("B2.C2", "reject", "not_written"), ("F1", "pass", None)]
+    # with a repeated id, an item away from its own place may be a slipped label: refused, never matched by guess
+    u = urdu.explain(_answer(), ScriptedProvider(_items(("B2.C2", g["B2.C2"]), ("B1.C1", g["B1.C1"]),
+                                                        ("B1.C1", g["B2.C2"]), ("F1", g["F1"]))))
+    assert [(i.id, i.reason) for i in u.items] == [
+        ("B1.C1", "id_repeated"), ("B2.C2", "id_misplaced"), ("F1", "id_misplaced")]
+    assert all(i.verdict == "reject" and u.shown(i.id) is None for i in u.items)
+    # replay reads the recorded reply the same way
+    rec = u.record()
+    assert urdu.rejudge(rec) == [(i.id, i.verdict, i.reason) for i in u.items]
 
 
 # ------------------------------------------------------------------------------------------------ in the pipeline

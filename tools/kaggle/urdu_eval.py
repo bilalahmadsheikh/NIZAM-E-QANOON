@@ -92,8 +92,9 @@ def cmd_grade(out: Path, results_json: Path) -> int:
                       for i, en in items]
         else:
             try:
-                got = urdu.read_reply(r.get("text") or "", [i for i, _ in items])
-                judged = list(urdu.judge_items(items, got))
+                refused: dict = {}
+                got = urdu.read_reply(r.get("text") or "", [i for i, _ in items], refused)
+                judged = list(urdu.judge_items(items, got, refused))
             except t0.T0Error as e:
                 judged = [urdu.UrduItem(i, en, None, "reject", e.code) for i, en in items]
         secs.append(r.get("seconds") or 0)

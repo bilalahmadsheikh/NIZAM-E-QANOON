@@ -126,31 +126,50 @@ def prompt_sha256(msgs: tuple, sch: dict) -> str:
                                      ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def read_reply(text: str, ids: list[str]) -> dict:
-    """{id: Urdu} from the reply; raises t0.T0Error on anything the schema forbids"""
+def read_reply(text: str, ids: list[str], refused: dict | None = None) -> dict:
+    """{id: Urdu} from the reply; raises t0.T0Error on anything the schema forbids.
+
+    bilingual/2 (D-378): an id written twice no longer withholds the whole reply. The same text twice is one item. An
+    id given two different texts cannot say which is its own: that id is refused ("id_repeated"), and because a
+    repeated id may mean the labels slipped, every other item is then taken only where it stands at its own place in
+    the order asked ("id_misplaced" otherwise). `refused`, when given, receives {id: reason}."""
     obj = t0.parse(text)
     if set(obj) != {"items"} or not isinstance(obj["items"], list):
         raise t0.T0Error("SCHEMA_INVALID", "the reply is not {items: [...]}")
-    got: dict[str, str] = {}
+    seq: list[tuple[str, str]] = []
     for it in obj["items"]:
         if not isinstance(it, dict) or set(it) != {"id", "ur"} or not isinstance(it["ur"], str):
             raise t0.T0Error("SCHEMA_INVALID", "an item is not {id, ur}")
         if it["id"] not in ids:
             raise t0.T0Error("SCHEMA_INVALID", f"unknown id {it['id']!r}")
-        if it["id"] in got:
-            raise t0.T0Error("SCHEMA_INVALID", f"id {it['id']!r} twice")
         if not it["ur"].strip() or len(it["ur"]) > MAX_URDU_CHARS:
             raise t0.T0Error("SCHEMA_INVALID", f"{it['id']}: empty or longer than {MAX_URDU_CHARS}")
-        got[it["id"]] = it["ur"]
+        if (it["id"], it["ur"]) not in seq:                  # the same text twice is one item
+            seq.append((it["id"], it["ur"]))
+    count: dict[str, int] = {}
+    for i, _ in seq:
+        count[i] = count.get(i, 0) + 1
+    repeated = {i for i, n in count.items() if n > 1}
+    got: dict[str, str] = {}
+    out_refused: dict[str, str] = {}
+    for k, (i, ur) in enumerate(seq):
+        if i in repeated:
+            out_refused[i] = "id_repeated"
+        elif repeated and (k >= len(ids) or ids[k] != i):
+            out_refused[i] = "id_misplaced"
+        else:
+            got[i] = ur
+    if refused is not None:
+        refused.update(out_refused)
     return got
 
 
-def judge_items(items: list[tuple[str, str]], got: dict) -> tuple:
+def judge_items(items: list[tuple[str, str]], got: dict, refused: dict | None = None) -> tuple:
     out = []
     for i, en in items:
         ur = got.get(i)
         if ur is None:
-            out.append(UrduItem(i, en, None, "reject", "not_written"))
+            out.append(UrduItem(i, en, None, "reject", (refused or {}).get(i, "not_written")))
             continue
         why = parity(en, ur, question=not i.startswith("B"))
         out.append(UrduItem(i, en, ur, "reject" if why else "pass", why))
@@ -182,11 +201,12 @@ def explain(answer, provider, reading_level: str = "citizen", max_tokens: int = 
     if out.finish != "stop":
         code = {"length": "TRUNCATED", "refusal": "PROVIDER_REFUSAL"}.get(out.finish, "PROVIDER_UNAVAILABLE")
         return withheld(code, f"finish reason {out.finish!r}", out, ms)
+    refused: dict = {}
     try:
-        got = read_reply(out.text, ids)
+        got = read_reply(out.text, ids, refused)
     except t0.T0Error as e:
         return withheld(e.code, e.detail, out, ms)
-    return UrduResult(items=judge_items(items, got), prompt_sha256=sha, completion=out, ms=ms)
+    return UrduResult(items=judge_items(items, got, refused), prompt_sha256=sha, completion=out, ms=ms)
 
 
 def rejudge(recorded: dict) -> list[tuple]:
@@ -195,11 +215,12 @@ def rejudge(recorded: dict) -> list[tuple]:
     c = recorded.get("completion")
     if recorded.get("failure") or not c:
         return [(i, "reject", recorded.get("failure")) for i, _ in items]
+    refused: dict = {}
     try:
-        got = read_reply(c["text"], [i for i, _ in items])
+        got = read_reply(c["text"], [i for i, _ in items], refused)
     except t0.T0Error as e:
         return [(i, "reject", e.code) for i, _ in items]
-    return [(x.id, x.verdict, x.reason) for x in judge_items(items, got)]
+    return [(x.id, x.verdict, x.reason) for x in judge_items(items, got, refused)]
 
 
 # ------------------------------------------------------------------------------------------------ the parity check
