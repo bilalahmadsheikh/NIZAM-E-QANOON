@@ -5,8 +5,8 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 14 Nov 2026) Islamabad Capital Territory, Azad Jammu & Kashmir and Gilgit-Baltistan — docs/02 §2.2
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
-**Where things stand (8 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-352) and the live counts in `docs/DATABASE-STATE.md`.
+**Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
+`docs/DECISION-LOG.md` (D-001 to D-381) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -35,6 +35,13 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   The live session holds the adapter unapplied (`nizam-writer-lora` dataset, sha256-checked); the writer pins it and
   turns it on per request (`nizam/generation/writer_adapter.py`, `NIZAM_WRITER_LORA=off` for the base). The
   courtroom and judgment summaries stay on the base (`docs/FINETUNE-QWEN4.md` §7h).
+  **The answer layer (D-353–D-381, `docs/ANSWER-LAYER-PLAN.md`):** no adversarial check (owner); judgments join live
+  answers through the situation gate (D-355, measured free D-372); Chapter/Part lines (D-354, D-363); follow-ups each
+  behind their own gate (D-361); "How this was found" and every answer's time in the INV-3 record (D-362, D-366);
+  answers in Urdu checked against their English (D-367, D-377, D-378); a case named by number answered from that
+  judgment (D-374); a several-question text searched one question at a time, on by default (D-376, D-380: both parts
+  covered 27 → 39 of 48). No gate threshold moved (D-371). No fallback while a GPU model is down: the reply says the
+  models are down (owner, D-364). Stored and offline answers are planned only (D-370). Judgment parser /18 (D-381).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
