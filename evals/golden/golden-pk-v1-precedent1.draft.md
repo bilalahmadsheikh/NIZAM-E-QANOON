@@ -2,7 +2,7 @@
 
 Precedent stratum, set 1: Supreme Court, Lahore and Peshawar High Courts (D-133). Gold is judgment paragraphs read in the released text; it names some of the judgments that answer, not all.
 
-Corpus revision cfba70f. Strata: issue 40, authority 1, temporal 3, case_lookup 4, provision 4, urdu 5, unanswerable 2.
+Corpus revision c07108b. Strata: issue 40, authority 1, temporal 3, case_lookup 4, provision 4, urdu 5, unanswerable 2.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## P1-I01 · issue · forum subordinate:sindh · as of 2026-11-24 · expect **answer**

@@ -2,7 +2,7 @@
 
 Precedent stratum, set 2 (D-168): every court held. Gold is judgment paragraphs read in the released text; it names some of the judgments that answer, not all.
 
-Corpus revision cfba70f. Strata: issue 37, case_lookup 15, provision 11, urdu 10, temporal 6, authority 6, unanswerable 2.
+Corpus revision c07108b. Strata: issue 37, case_lookup 15, provision 11, urdu 10, temporal 6, authority 6, unanswerable 2.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## P2-I01 · issue · forum subordinate:kp · as of 2026-11-24 · expect **answer**

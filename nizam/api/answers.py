@@ -560,8 +560,9 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     all_areas = not body.territory
     kw = {"territory_check": False} if all_areas else {}
     # D-376: a fresh question that asks several things is also searched one question at a time, each search gated
-    # on its own; a composed follow-up never is (its earlier question and facts are context, not questions to answer)
-    if body.follow_up is None and os.environ.get("NIZAM_PART_SEARCH", "off") == "on":
+    # on its own; a composed follow-up never is (its earlier question and facts are context, not questions to answer).
+    # On since D-380 (both parts covered 27 -> 39 of 48, verified 45 = 45); NIZAM_PART_SEARCH=off is the ablation arm
+    if body.follow_up is None and os.environ.get("NIZAM_PART_SEARCH", "on") != "off":
         from nizam.retrieval.query import search_parts
         if len(parts := search_parts(question)) >= 2:
             kw["parts"] = parts

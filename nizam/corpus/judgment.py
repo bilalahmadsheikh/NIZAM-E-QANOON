@@ -36,7 +36,10 @@ from dataclasses import dataclass, field
 
 from nizam.storage.case_key import read_case_line
 
-PARSER = "nizam.judgment/17"    # /2: the lower court's date printed after its name; a skipped number only when unseen
+PARSER = "nizam.judgment/18"    # /2: the lower court's date printed after its name; a skipped number only when unseen
+#                                 /18: the Peshawar High Court's stenographer line at a page's foot ('Tajamul/CS*
+#                                      (S.B) Hon'ble Mr. Justice ...') is page furniture, not text inside the sentence
+#                                      that runs over the page (D-380)
 #                                 /17: the case grammar reads a seat suffix after a slash ('No.01/K OF 2022',
 #                                      'No.853/B/2014'); the 106 judgments it reads newly were re-read; a
 #                                      letter-spaced heading names its court ('I N T H E F E D E R A L ...') (D-157)
@@ -375,9 +378,64 @@ def _mark_furniture(lines: list[Line], pages: int) -> None:
             key = re.sub(r"\d+", "#", fold(ln.text))
             if _PAGENO.match(ln.text) and not ln.footnote:
                 ln.furniture = True
+            elif not ln.footnote and _ocr_page_no(ln.text) == p:
+                ln.furniture = True
             elif (p > 1 and ln in ls[:2] and key and pages >= 3
                   and len(tops.get(key, ())) >= max(2, pages // 3)):
                 ln.furniture = True
+        _mark_steno_footer(ls)
+
+
+# The Peshawar High Court prints its stenographer's line at the foot of a page: '(S.B) Hon'ble Mr. Justice <name>', or
+# '(DB)' with two judges, often after the stenographer's name or a rule ('Tajamul/CS*', 'Nawab', '_____') and with the
+# second judge on lines of its own (D-380); OCR reads the B as 8 ('(S.8.)'). It is page furniture: read as text it lands inside the sentence that runs
+# over the page ('the suggestion Tahir Saleem (SB) Hon'ble Mr. Justice ... as a fact').
+_STENO = re.compile(r"^(?P<pre>[^\d()]{0,40}?|\([A-Za-z .]{2,25}\)\s*)\(\s*[SDsd]\s*\.?\s*[B8]\s*\.?\s*\)\s*(?P<rest>.*)$")
+_STENO_HON = re.compile(r"^(?:&\s*|and\s+)?Hon\W{0,2}ble(?:\b|(?=M))", re.I)
+_STENO_PRE = re.compile(r"^(?:[_\-—–\s|]+|[(*]?[A-Z][A-Za-z,'’`/*|]*(?:\s+[A-Za-z,'’`/*|]+){0,3}\)?\*?\s*\|?)$")
+_JUDGE_SIGN = re.compile(r"J\s*U\s*D\s*G\s*E|JUSTICE|Announced|Sd/|-sd-", re.I)
+
+
+def _ocr_page_no(text: str) -> int | None:
+    """A page number as OCR reads it, its 1 read as t, l, I, ! or | ('t4' on page 14, 'l0' on page 10, D-380); taken
+    only when it is the page's own number, at the page's top or foot."""
+    t = text.strip()
+    if (not re.fullmatch(r"[-–(]?\s*[0-9tlI!|]{1,3}\s*[-–)]?", t) or not re.search(r"[tlI!|]", t)
+            or not re.search(r"\d", t)):           # one digit at least: a lone "I" is a word
+        return None
+    d = re.sub(r"[tlI!|]", "1", re.sub(r"[-–()\s]", "", t))
+    return int(d) if d.isdigit() else None
+
+
+def _mark_steno_footer(ls: list[Line]) -> None:
+    """The stenographer's line in a page's last two blocks, with the name or rule printed before it in the same block
+    and the judges' names after it; a signature ('JUDGE') or an announcement line is never part of it."""
+    tops = {}
+    for ln in ls:
+        tops.setdefault(ln.block, ln.y0)
+    tail = sorted(tops, key=lambda b: (tops[b], b))[-2:]      # the two blocks lowest on the page
+    for blk in tail:
+        bl = [ln for ln in ls if ln.block == blk]
+        for k, ln in enumerate(bl):
+            m = _STENO.match(" ".join(ln.text.split()))      # the name and the mark are set far apart ('Ali/Steno   (S.B.)')
+            pre = m.group("pre").strip().rstrip(".").strip() if m else ""     # 'Tufail.(S.B.)'
+            if not m or _JUDGE_SIGN.search(pre) or (pre and not _STENO_PRE.match(pre)):
+                continue
+            rest = m.group("rest").strip()
+            nxt = bl[k + 1].text.strip() if k + 1 < len(bl) else ""
+            if not (_STENO_HON.match(rest) or (not rest and _STENO_HON.match(nxt))):
+                continue
+            ln.furniture = True
+            j = k + 1
+            while j < len(bl) and (_STENO_HON.match(bl[j].text.strip())
+                                   or re.fullmatch(r"\([A-Za-z .]{2,25}\)\*?", bl[j].text.strip())):
+                bl[j].furniture = True
+                j += 1
+            j = k - 1
+            while j >= 0 and _STENO_PRE.match(bl[j].text.strip()) and not _JUDGE_SIGN.search(bl[j].text):
+                bl[j].furniture = True
+                j -= 1
+            break
 
 
 def _join(texts) -> str:
@@ -743,13 +801,20 @@ _CLOSING_CUE = re.compile(r"^\s*(?:\(?[A-Z][A-Z .'’\-]{3,}\)?\s*$|\*|approved|
                           r"pronounced|dictated|sd/|" + _PLACE + r"\b)", re.I)
 
 
+_JUDGE_TITLE_END = re.compile(r"\b(?:learned|civil|district|sessions?|additional|senior|family|banking|rent|"
+                              r"special|judicial|trial|accountability|anti[- ]terrorism|consumer|guardian)\s*$", re.I)
+
+
 def _signs_off(body: list[Line], i: int) -> bool:
     """Whether a lone 'Judge' line at body[i] is a signature (D-128), not a word wrapped onto its own line ('the
     learned Civil / Judge / Sahiwal dated ...'): it is near the end, or what follows it reads as a closing or a new
-    opinion."""
+    opinion. A 'Judge' after a line ending on the court's title ('... the learned Additional District') with the next
+    numbered paragraph after it is the wrapped word however near the end it falls (/18, D-380)."""
+    nxt = next((x.text for x in body[i + 1:i + 3] if x.text.strip()), "")
+    if i > 0 and _JUDGE_TITLE_END.search(body[i - 1].text) and _PARA.match(nxt):
+        return False
     if len(body) - i <= 40:
         return True
-    nxt = next((x.text for x in body[i + 1:i + 3] if x.text.strip()), "")
     return bool(_CLOSING_CUE.match(nxt) or _SIGN.match(nxt) or _HEADING.match(nxt) or _author(nxt))
 
 

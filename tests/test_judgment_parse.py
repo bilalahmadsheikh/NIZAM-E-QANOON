@@ -606,3 +606,96 @@ def test_sindh_date_of_hearing_and_decision_in_the_header_dates_the_judgment():
              "Date of hearing:", "10.12.2025.", "ORDER",
              "ADNAN IQBAL CHAUDHRY, J.- The petitioner seeks the relief prayed in the petition.", "JUDGE"]
     assert hc(doc([alone]), "SHC").decided_on is None
+
+
+def test_the_peshawar_stenographer_line_at_a_pages_foot_is_furniture_not_text():
+    # D-380: PHC W.P. No. 1509-A/2020 read 'the suggestion Tahir Saleem (SB) Hon'ble Mr. Justice ... as a fact'
+    p1 = HEADER + ["ORDER", "X, J.- The appellant made the suggestion",
+                   "@Tajamul/CS*\n(D.B)\nHon’ble Mr. Justice Dr. Khurshid Iqbal\n\nHon’ble Mr. Justice Qazi Jawad"]
+    p2 = ["as a fact, and nothing turns on it.",
+          "@Nawab     (D.B)    Hon’ble Mr. Justice Sabit Ullah Khan\nHon’ble Mr. Justice Salah-ud-Din"]
+    p3 = ["The petition is dismissed.", "@____________\n(Jamil)\n(DB) Hon’ble Mr.Justice Kamran Hayat,\n"
+          "Hon’ble Mr.Justice Muhammad Ijaz Khan.\n(Sher Hassan)",
+          "Islamabad 26.01.2023", "Judge"]
+    r = parsed(doc([p1, p2, p3]))
+    body = " ".join(p.text for p in r.paragraphs if p.kind == "body")
+    assert "made the suggestion as a fact, and nothing turns on it." in body
+    assert "Hon" not in body and "Tajamul" not in body and "Nawab" not in body and "Jamil" not in body
+    furn = [p.text for p in r.paragraphs if p.kind == "furniture"]
+    assert "(D.B)" in furn and "Hon’ble Mr. Justice Salah-ud-Din" in furn and "(Sher Hassan)" in furn
+    assert r.decided_on == dt.date(2023, 1, 26)
+
+
+def test_a_signature_an_announcement_or_a_sentence_before_the_stenographer_line_stays_text():
+    p1 = HEADER + ["ORDER", "X, J.- The petition is dismissed with costs. Announced.",
+                   "@Dt:07.11.2019.\nJUDGE\nHabib/*\n(SB)\nHon’ble Mr. Justice S.M. Attique Shah"]
+    r = parse_judgment(doc([p1]), ALIASES, TYPES, expected_court="SC", today=TODAY)
+    kept = " ".join(p.text for p in r.paragraphs if p.kind != "furniture")
+    furn = [p.text for p in r.paragraphs if p.kind == "furniture"]
+    assert "Dt:07.11.2019." in kept and "JUDGE" in kept
+    assert furn == ["Habib/*", "(SB)", "Hon’ble Mr. Justice S.M. Attique Shah"]
+    # the same words inside a page's text, not at its foot, are not furniture
+    mid = HEADER + ["ORDER", "X, J.- The bench (DB) Hon'ble Mr. Justice A heard it.", "More text.", "Still more.",
+                    "The petition is dismissed.", "Islamabad 26.01.2023", "Judge"]
+    r2 = parsed(doc([mid]))
+    assert any("(DB) Hon'ble Mr. Justice A heard it." in p.text for p in r2.paragraphs if p.kind == "body")
+    # a sentence's last line in the footer's block ('respondents.') is not taken with it
+    p4 = HEADER + ["ORDER", "X, J.- Notice to the", "@respondents.\n(S.B)\nHon’ble Mr. Justice Sadiq Ali"]
+    r3 = parse_judgment(doc([p4]), ALIASES, TYPES, expected_court="SC", today=TODAY)
+    assert "respondents." in " ".join(p.text for p in r3.paragraphs if p.kind != "furniture")
+    # a sentence naming the bench at the foot of a short page is not the stenographer's line
+    p5 = HEADER + ["ORDER", "X, J.- Dismissed.", "@It was heard by the (DB) Hon'ble Mr. Justice A alone."]
+    r5 = parse_judgment(doc([p5]), ALIASES, TYPES, expected_court="SC", today=TODAY)
+    assert not any("Hon'ble" in p.text for p in r5.paragraphs if p.kind == "furniture")
+
+
+def test_a_judge_wrapped_onto_its_own_line_before_the_next_paragraph_is_not_a_signature():
+    # D-380 (PHC C.R. No. 213-D/2017): '... before the learned Additional District / Judge. / 6. Cheque has been ...'
+    # near the end is the wrapped word; the paragraphs after it stay body, the disposition stays read
+    p1 = HEADER + ["JUDGMENT", "X, J.- The petitioner says the suit is not competent before the learned Additional "
+                   "District", "Judge.", "2.", "Cheque has been defined in the Act.", "3.",
+                   "The revision petition is dismissed.", "Islamabad 26.01.2023", "Judge"]
+    r = parsed(doc([p1]))
+    body = [p for p in r.paragraphs if p.kind == "body"]
+    assert [p.printed_no for p in body][-2:] == ["2", "3"] and r.disposition == "dismissed"
+
+
+def test_the_stenographer_line_as_ocr_reads_it():
+    # D-380: '(S.8.)' for '(S.B.)', a four-word name ('Rahmat Ali / Steno'), 'Hon'bleMr.' run together
+    p1 = HEADER + ["ORDER", "X, J.- The petitioners have",
+                   "@Tahir Saleem\n(s.8.) Hon'ble Mr. Justice Muhammad ljaz Khan"]
+    p2 = ["challenged the order, when he received", "@Rahmat Ali / Steno\n(S.B)\nHon’ble Mr. Justice Salah-Ud-Din"]
+    p3 = ["a call on his phone.", "@Tahir Saleem (SB) Hon'bleMr. Muhammad Ijaz Khan",
+          "The petition is dismissed.", "Islamabad 26.01.2023", "Judge"]
+    r = parsed(doc([p1, p2, p3]))
+    body = " ".join(p.text for p in r.paragraphs if p.kind == "body")
+    assert "petitioners have challenged the order, when he received a call on his phone." in body
+    assert "Hon" not in body and "Steno" not in body and "Saleem" not in body
+
+
+def test_the_stenographer_name_set_far_from_the_mark_or_ending_in_a_stop():
+    # D-380: 'Bakht Sher Ali/Steno      (S.B.) Hon'ble ...' (the name and the mark spaced apart on one line) and
+    # 'Tufail.(S.B.) Hon'ble ...'
+    p1 = HEADER + ["ORDER", "X, J.- The house is the ownership of a lady, namely,",
+                   "@Bakht Sher Ali/Steno" + " " * 60 + "(S.B.) Hon’ble Mr. Justice Salah-ud-Din"]
+    p2 = ["Mst. Tasleem Bibi, and her father that", "@Tufail.(S.B.) Hon’ble Mr. Justice Sadiq Ali"]
+    p3 = ["she was not present.", "The petition is dismissed.", "Islamabad 26.01.2023", "Judge"]
+    r = parsed(doc([p1, p2, p3]))
+    body = " ".join(p.text for p in r.paragraphs if p.kind == "body")
+    assert "namely, Mst. Tasleem Bibi, and her father that she was not present." in body
+    assert "Hon" not in body and "Steno" not in body and "Tufail" not in body
+
+
+def test_a_page_number_as_ocr_reads_it_is_furniture_only_when_it_is_that_pages_number():
+    # D-380: page 14 of PHC W.P. No. 1509-A/2020 opens 't4' (14), inside 'the suggestion t4 as a fact'
+    first = [HEADER + ["ORDER", "X, J.- The record was read."]]
+    middle = [[f"Paragraph text {w} continues here."] for w in "abcdefghij"]            # pages 2 to 11
+    last = ["Fraud includes the suggestion", "@t2"]                                      # page 11's foot: not 11
+    p12 = ["t2", "as a fact of that which is not true.", "The petition is dismissed.", "Islamabad 26.01.2023", "Judge"]
+    r = parsed(doc(first + middle[:-1] + [last] + [p12]))
+    body = " ".join(p.text for p in r.paragraphs if p.kind == "body")
+    assert "the suggestion t2 as a fact of that which is not true." in body     # page 11's 't2' stays: not its number
+    last = ["Fraud includes the suggestion"]
+    r = parsed(doc(first + middle[:-1] + [last] + [p12]))
+    body = " ".join(p.text for p in r.paragraphs if p.kind == "body")
+    assert "the suggestion as a fact of that which is not true." in body          # page 12's 't2' is its number

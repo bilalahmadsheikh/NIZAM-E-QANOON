@@ -1172,6 +1172,86 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-381 · 2026-12-15 · Judgment parser /18: the Peshawar stenographer's line and an OCR'd page number are page furniture, not words inside the court's sentence (597 judgments re-read)
+Area: L1 corpus (docs/02 §3 normalise, page furniture; PRECEDENT-MODEL §3; D-128, D-138) · Status: built; applied
+- **The fault (open since D-379).** The Peshawar High Court prints a stenographer's line at the foot of each page:
+  "Tajamul/CS* (D.B) Hon'ble Mr. Justice …", with the second judge's name on lines of its own. Parser /17 read that
+  line as text, so it landed inside the sentence that runs over the page ("the suggestion Tahir Saleem (SB) Hon'ble
+  Mr. Justice Muhammad ljaz Khan t4 as a fact"). A faithful quote of the court then failed T0, which compares with
+  the record (D-379, S2-R03). Measured first: 481 body paragraphs in PHC, 399 of them at a page break; no other
+  court has it in any form.
+- **The rules (nizam/corpus/judgment.py, parser /18):**
+  - **The steno line.** In the two blocks lowest on a page, a line that opens with the bench mark ("(S.B)", "(DB)",
+    "(D.B.)", OCR's "(S.8.)" and "(s.8.)") followed by "Hon'ble …" is furniture. So is the name or rule printed before
+    it, with the line's runs of spaces collapsed: at most four words, and a separate line before it must not end in
+    a full stop. The judges' names after it are furniture too. A "JUDGE" signature, "Announced", "Sd/-" and the
+    words of a sentence ("respondents.") are never taken.
+  - **A page number as OCR reads it** ("t4" on page 14, "l0" on page 10, "-t2-") is furniture, only when it reads as
+    that page's own number and has a digit. Until now such a number was glued onto the next word by the hyphen join
+    ("t2-request").
+  - **A wrapped "Judge".** "… the learned Additional District / Judge." followed by the next numbered paragraph is
+    the wrapped word, not a signature, however near the end it falls. Taking the footer out had moved one such line
+    inside the 40-line window and swallowed paragraphs 6 and 7 (PHC C.R. 213-D/2017). It also restores 4 judgments
+    of other courts (IHC 1, LHC 1, SHC 2), whose last paragraphs and disposition /17 had read as the closing.
+- **How it was proved.** Every active reading of every court was parsed by the applied parser and by the new one, at
+  each step (`.scratch/steno_diff.py`, 64k files per pass). A file was re-read (`judgments --only`, the earlier
+  reading retired, not deleted) only if its text changed. For each such file:
+  - every removed word was a word of a new furniture line or a hyphen half rejoined ("confidence-inspiring");
+  - no decision date, case number, bench or court changed;
+  - the 10 opinions dropped were false: under /17 the footer's "Hon'ble Mr. Justice X, J." was read as an author line;
+  - the 2 dispositions that changed now read the court's own last words ("stands dismissed").
+- **Applied:**
+  - **Re-read:** 597 judgments (PHC 588, IHC 4, SHC 3, FSC 1, LHC 1). Released judgments per court are unchanged
+    (PHC 2,679 … SHC 45,615).
+  - **Chunks:** 12,603 judgment chunks of the retired readings removed; 12,432 new ones, embedded on Kaggle GPU
+    (bge-m3 run jd381, account 3; the 8B top-up j8d381, account 6). No laptop model was used (D-338).
+  - **Derivation chain**, in D-164's order: judgment_cases, reporter_index, judgment_links (597 linked),
+    judgment_privacy, fix_a30, lineage_links, case_treatments, invalidation_candidates, facets.
+  - **One new invalidation machine candidate**, in PHC W.P. 2197-P/2024: the sentence now reads whole. It is
+    unreviewed, so serving is unchanged (D-160).
+  - **Precedent golden sets 1 and 2 rebuilt** (0 problems). Only the ids and hashes of re-read judgments change.
+- **Measured after:** PHC body paragraphs carrying the mark went from 481 to 35. Most of those left are the signature
+  at the end of the last paragraph ("Announced … J U D G E (SB) Hon'ble …"), which does not split a sentence. About
+  16 paragraphs in 9 OCR'd scans keep a footer mid-sentence because OCR garbled the name ("N!*rb (D.8.)"). No rule is
+  fitted to garbled text; they wait for the OCR lane. D-379's sentence now reads "the suggestion as a fact of that
+  which is not true".
+- **Where:** nizam/corpus/judgment.py (`_mark_steno_footer`, `_ocr_page_no`, `_signs_off`, PARSER /18);
+  tests/test_judgment_parse.py (6 tests); .scratch/reread_d380.sh, chain_d381.sh; evals/golden/*precedent*;
+  docs/invalidation-review/invalidation-candidates-2026-12-15.csv.
+
+### D-380 · 2026-12-15 · A question that asks several things is searched one question at a time as well, by default (both parts covered 27 -> 39 of 48; verified 45 = 45)
+Area: L3 retrieval / L6 orchestration (docs/04 §7 coverage, §8 gate; D-369, D-376) · Status: built; served
+(`NIZAM_PART_SEARCH` now defaults on; `=off` is the ablation arm)
+- **What it does.** D-376's part search: a fresh question with two or more "?" is searched whole and also one question
+  at a time (`search_parts`), each search gated on its own at the unchanged threshold (INV-2). A single question
+  and a composed follow-up take exactly the path they took before.
+- **How it was measured.** The almp set (D-369's 48 two-part questions, plus golden dev's 2 multi-question cases),
+  built twice on this laptop's database (`answer_layer_eval.py run`, with and without `--parts`). Then the shipped
+  writer and adapter (sha256-checked) on Kaggle: almpgw (whole, account 5) and almpgp (parts, account 2), 50 prompts
+  each. Both were graded by the production checks (`model_compare_grade.py`, `answer_layer_eval.py grade`).
+- **Measured:**
+
+  | over the 48 two-part questions | whole | whole + each part |
+  |---|---|---|
+  | parts in the evidence (retrieval) | 79 of 96 | 93 of 96 |
+  | verified answers | 45 | 45 (3 swap each way, p 1.0) |
+  | parts covered by a verified answer | 70 of 90 | 83 of 90 |
+  | both parts covered | 27 | 39 (16 gained, 4 lost, exact McNemar p 0.012) |
+  | a part left silent (no coverage limit stated) | 9 | 2 |
+  | golden dev's own multi-question cases verified | 2 of 2 | 2 of 2 |
+  | all 50: verified / claims rendered | 47 / 347 of 362 | 47 / 340 of 355 |
+  | median seconds per answer (2×T4) | 75.8 | 109.5 |
+  | median evidence characters | 19,258 | 62,515 |
+
+  Of the 4 lost, 3 are answers that did not verify in the parts arm and 1 states a coverage limit for one part.
+- **Decision.** On, by the rule D-376 set before the run (on if covered parts rise and verified answers do not fall).
+  The cost is time: about three times the evidence for the writer to read, about 34 s more per multi-part answer at
+  the median.
+  Speed is left to the end (owner); no part is trimmed to buy it back.
+- **Where:** nizam/api/answers.py (the default), nizam/retrieval/query.py (`search_parts`), tests/test_answers_route.py;
+  /mnt/e/nizam-data/finetune/almp (report.json, report-parts.json, grade-m.json, grade-m-parts.json),
+  /mnt/e/nizam-data/finetune/almpgw|almpgp/grade.
+
 ### D-379 · 2026-12-15 · The j3 judgment rules are not shipped: they remove the faults they name and lose more answers elsewhere (j2 74, j3 71 of 82)
 Area: L4 generation (prompt; D-285 j2, D-372 B1) · Status: measured; not shipped (`JUDGMENT_SECTION_VERSION` stays
 "j2"; j3 kept in `prompt.py` for the record)
@@ -1292,7 +1372,7 @@ Area: L4 generation (docs/05 §12.2, docs/13 §9.1; D-367) · Status: built; ser
 
 ### D-376 · 2026-12-15 · A question that asks several things is also searched one question at a time: built behind a switch, measured before it is turned on
 Area: L3 retrieval (docs/04 §7 coverage, §8 gate; D-110, D-369) · Status: built; off (`NIZAM_PART_SEARCH`) until the
-Kaggle measurement decides
+Kaggle measurement decides (decided: on, D-380)
 - **What `almgen` measured (D-369's writer run).** The shipped writer answered the 48 two-part questions through the
   production checks:
   - 45 of 48 were verified. 3 were refused: 2 for a failed short answer or qualification, 1 for a quote not in
@@ -11510,13 +11590,6 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
-- **A judgment's running header inside a sentence (found 15 Dec 2026, D-379).** The Peshawar High Court judgment
-  in W.P. No. 1509-A/2020 (6 Nov 2023) reads "the suggestion Tahir Saleem (SB) Hon'ble Mr. Justice Muhammad ljaz
-  Khan t4 as a fact …". The page's running header and footer were kept in the paragraph at a page break. A faithful
-  quote of the court's sentence then fails T0, because T0 compares with the record as stored. Recommendation:
-  measure how many judgment paragraphs carry a header run ("(SB)", "(DB)", "Hon'ble Mr. Justice" mid-sentence) per
-  court. Then remove them through the parser's page-furniture rule and a re-record (append-only, the old revision
-  retired), never by editing a quote check.
 - **A reference-note marker printed inside the law's words (found 15 Dec 2026, alxgen).** Punjab's Urban Immovable
   Property Tax Act s. 3 (doc 4045, blocks 562745–562746) is extracted as "notification 4 specify". The "4" is the
   marker of the note "4For notification, see Gazette of West Pakistan 1958, Part I, p. 515". The doc has no
