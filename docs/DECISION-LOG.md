@@ -1172,6 +1172,72 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-376 · 2026-12-15 · A question that asks several things is also searched one question at a time: built behind a switch, measured before it is turned on
+Area: L3 retrieval (docs/04 §7 coverage, §8 gate; D-110, D-369) · Status: built; off (`NIZAM_PART_SEARCH`) until the
+Kaggle measurement decides
+- **What `almgen` measured (D-369's writer run).** The shipped writer answered the 48 two-part questions through the
+  production checks:
+  - 45 of 48 were verified. 3 were refused: 2 for a failed short answer or qualification, 1 for a quote not in
+    its item.
+  - Of the 90 parts in the verified answers, 71 cite a gold unit, 14 sit beside a `coverage_limit` claim, and
+    5 are neither.
+  - I read all 19 that cite no gold unit:
+    - 5 are answered from another valid provision (motorbike theft, damiyah, a court calling a witness, the
+      Registration Act, a usufructuary mortgage).
+    - 2 are partly answered.
+    - 1 is dropped silently (selling an expected inheritance).
+    - 11 have no law in the evidence and say so. 8 of these 11 are in unrelated pairs.
+  - The retrieval report confirms it: every uncovered part's gold was missing from the evidence, while the same
+    questions asked alone are answered (they are answerable golden dev cases).
+  - So silent drops are rare (1 of 90), and D-369's per-part verdict is not built. The loss is retrieval: one
+    search serving two matters finds law for the first.
+- **Decision:** `retrieve(question, filters, parts=...)` searches the whole text, as before, and each question on its
+  own (`query.search_parts`).
+  - Each part carries the statements before the first question and its own statements since the question before
+    it, so "Someone stole my motorbike in Peshawar. What punishment can the thief get?" keeps its motorbike.
+    `sub_questions` (the coverage trace) is unchanged.
+  - Every search passes or fails its own calibrated gate at the same τ, never lowered (INV-2).
+  - The evidence is the union of the passing searches': the whole's first, then each part's, each in its own legal
+    order, a unit admitted once. A search that failed its gate adds nothing.
+  - If none passes, the result is one Abstention. Every search's decision (text, mode, features, p, τ, code) is in
+    `gate.parts`, and each search's admitted units in `coverage.searches` (INV-3).
+  - A degraded search makes the result degraded, which the route refuses (D-364).
+  - The route passes parts only for a fresh question. A composed follow-up (D-361) never gets them: its earlier
+    question and facts are context, not questions to answer.
+- **Why measured first:** a dependent part ("What does the court look at?") searched alone could pass on an unrelated
+  provision and add noise, and the evidence can grow up to threefold.
+- **Measurement:** `answer_layer_eval.py` gains `pairs`, the `--parts` arm and set MD (golden dev's own answerable
+  multi-question cases, 2).
+  - The 48 M and 2 MD questions (141 texts) are on Kaggle (`almpq`, then `almprr`).
+  - Next, the paired writer run against the one-search arm. It is turned on only if parts covered rise and
+    verified answers do not fall.
+- **Where:** nizam/retrieval/query.py (`search_parts`), nizam/retrieval/gate.py (`_search`, `_with_parts`),
+  nizam/api/answers.py; tools/kaggle/answer_layer_eval.py, gpu_e2e.py (`write_pairs`); tests/test_retrieve_parts.py,
+  tests/test_answers_route.py; /mnt/e/nizam-data/finetune/{alm,almp}.
+
+### D-375 · 2026-12-15 · The Qanun-e-Shahadat as made (a garbled Gazette scan) is served through its consolidated text
+Area: L1 corpus (D-029, D-240; migration 0101) · Status: applied; audit 59/59
+- **Decision:** doc 8636, the Qanun-e-Shahadat 1984 as made (Gazette of Pakistan Extra., 28 Oct 1984, a drs.molaw
+  scan), is recorded as President's Order X of 1984. It is linked to doc 4166, Pakistan Code's consolidated text of
+  the same Order, and is no longer served.
+  - Page 1, read from a 150 dpi render, prints "ORDER No. 10 OF 1984 / THE QANUN-E-SHAHADAT, 1984" and "This Order
+    may be called the Qanun-e-Shahadat, 1984". The consolidated text prints "PRESIDENT'S ORDER No. X OF 1984".
+  - The catalogue had it as an act with no number, so `record_consolidated_twins.py` (which matches jurisdiction,
+    kind and year) never paired the two texts.
+  - Two append-only assertions (0101, `nizam.catalogue_correction_page_read/1`): kind order, from the short-title
+    clause, and number X, from the heading. The Gazette prints the numeral as 10; the evidence keeps that.
+  - Then `apply_instrument_metadata.py`, `record_consolidated_twins.py --only 8636` (same_title_number_year) and
+    `refresh_serving.py`: 10,745 laws served directly (8,642 current). The as-made text stays released and citable.
+- **Why:** golden dev S6-C14 (the police-custody confession question) was refused because the scan's OCR, served
+  beside the clean text, reads "threac", "tareat", "io", "reascnable", "shali". A quote of the law's true words did
+  not match it. `operative_provision` now serves the Order from 4166 (522 provisions) and Punjab's own copy (4215, 513),
+  and nothing from 8636.
+- **Also read, no change:** the Pakistan Penal Code's s.302(b) prints "punished with death for imprisonment for life"
+  in the Pakistan Code PDF itself (doc 4441, p.106, rendered). The record is faithful to its source, and a writer
+  that copies it is right to.
+- **Where:** tools/evidence/catalogue-corrections-2026-12-15.sql; docs/law-register (regenerated); audit 59/59
+  (.scratch/audit-d375.txt).
+
 ### D-374 · 2026-12-15 · A case named by its number is answered from that judgment alone, even when the law gate passes
 Area: L6 answer route (D-355, D-359; ANSWER-COMPOSITION §2) · Status: standing
 - Decision: on the precedent route, when the question names a case by number (`route_of` gives "case") and the

@@ -108,18 +108,25 @@ def cmd_questions(a) -> int:
 
 
 def cmd_pairs(a) -> int:
+    items = [json.loads(x) for x in open(a.out / "items.jsonl", encoding="utf-8")]
+    return write_pairs(a.out, [(it["question"], it) for it in items])
+
+
+def write_pairs(out: Path, searched) -> int:
+    """the space check, then each searched text's GPU slate and passages -> OUT/rr-kaggle/pairs.jsonl. `searched`:
+    (text, item) pairs, the item giving the text's scope (D-376: a question's parts are searched in its scope)"""
     import nizam.retrieval.rerank as RR
     from nizam.retrieval.candidates import candidates
     from nizam.retrieval.query import parse
     from nizam.storage import unit_search
-    worst = space_check(a.out)
+    worst = space_check(out)
     if worst < 0.99:
         raise SystemExit(f"space check failed: min cosine {worst:.4f} < 0.99")
-    enc = encoder_for(a.out)
+    enc = encoder_for(out)
     chars, depth = RR.RERANK_INPUT["gpu"]
     rows, seen, degraded = [], set(), 0
-    for it in (json.loads(x) for x in open(a.out / "items.jsonl", encoding="utf-8")):
-        r = candidates(parse(it["question"]), _filters(it), 50, encoder=enc, windows=RR.SLATE_WINDOWS["gpu"])
+    for q, it in searched:
+        r = candidates(parse(q), _filters(it), 50, encoder=enc, windows=RR.SLATE_WINDOWS["gpu"])
         if r.degraded or r.trace.get("dense_generation") != 2:
             degraded += 1
             continue
@@ -127,11 +134,11 @@ def cmd_pairs(a) -> int:
         with unit_search.session(r.filters) as s:
             texts = s.unit_passages([(c.unit_id, c.version_id) for c in head], max_chars=chars)
         for c in head:
-            key = (it["question"], texts[c.unit_id])
+            key = (q, texts[c.unit_id])
             if key not in seen:
                 seen.add(key)
-                rows.append(dict(pid=len(rows), q=it["question"], p=texts[c.unit_id]))
-    k = a.out / "rr-kaggle"
+                rows.append(dict(pid=len(rows), q=q, p=texts[c.unit_id]))
+    k = out / "rr-kaggle"
     k.mkdir(exist_ok=True)
     with open(k / "pairs.jsonl", "w", encoding="utf-8") as f:
         for r_ in rows:

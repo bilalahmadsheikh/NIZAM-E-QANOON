@@ -1,6 +1,6 @@
 # Sindh: 2,004 laws
 
-Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 1,697 current, 307 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 1,697 current, 307 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|

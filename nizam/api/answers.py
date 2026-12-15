@@ -558,7 +558,14 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     # D-337 (owner): with no area chosen, answer from the law of every area found, each rule under its own law
     # and jurisdiction, instead of refusing for want of a province; the calibrated threshold is unchanged (INV-2)
     all_areas = not body.territory
-    ctx = (retrieve_fn or retrieve)(question, f, **({"territory_check": False} if all_areas else {}))
+    kw = {"territory_check": False} if all_areas else {}
+    # D-376: a fresh question that asks several things is also searched one question at a time, each search gated
+    # on its own; a composed follow-up never is (its earlier question and facts are context, not questions to answer)
+    if body.follow_up is None and os.environ.get("NIZAM_PART_SEARCH", "off") == "on":
+        from nizam.retrieval.query import search_parts
+        if len(parts := search_parts(question)) >= 2:
+            kw["parts"] = parts
+    ctx = (retrieve_fn or retrieve)(question, f, **kw)
     timing["retrieve"] = lap()
     scope["all_areas"] = all_areas
     down = law_path_down(ctx)

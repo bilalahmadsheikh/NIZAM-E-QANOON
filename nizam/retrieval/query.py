@@ -64,6 +64,24 @@ def sub_questions(text: str) -> list[str]:
     return [f"{context} {sentences[i]}".strip() for i in asked]
 
 
+def search_parts(text: str) -> list[str]:
+    """D-376: the text each question of a several-question text is SEARCHED with, when it asks more than one: the
+    statements before the first question (shared by all), then that question's own statements since the question
+    before it, then the question ('Someone stole my motorbike in Peshawar. What punishment can the thief get?' keeps
+    its motorbike). sub_questions() above is the coverage trace and keeps its own form. One question, or none: []."""
+    sentences = [s.strip() for s in _SENTENCE_END.split(" ".join((text or "").split())) if s.strip()]
+    asked = [i for i, s in enumerate(sentences) if s.endswith(("?", "؟"))]
+    if len(asked) < 2:
+        return []
+    shared = sentences[:asked[0]]
+    out, prev = [], asked[0]
+    for n, i in enumerate(asked):
+        own = sentences[prev + 1:i] if n else []
+        out.append(" ".join(shared + own + [sentences[i]]))
+        prev = i
+    return out
+
+
 def parse(text: str) -> QuerySpec:
     t = " ".join((text or "").split())
     words = re.findall(r"[^\W_]+", t)

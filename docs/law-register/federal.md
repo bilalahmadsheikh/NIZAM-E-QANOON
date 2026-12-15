@@ -1,6 +1,6 @@
 # Federal (incl. Islamabad Capital Territory): 4,026 laws
 
-Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit by hand. 2,876 current, 489 not current, 661 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 2,876 current, 489 not current, 661 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -2320,7 +2320,7 @@ Generated 2026-12-13 by `tools/law_register.py` from the database; do not edit b
 | 2314 | The Finance Ordinance, 1984 | ordinance | XXVIII | 1984 | current |  |  | 227 | en |
 | 2315 | The Judges of the Federal Shariat Court (Assignment of Functions) Order, 1984 | order |  | 1984 | current | 1984-10-01 | 1984-10-01 | 11 | en |
 | 2316 | The Pakistan Nuclear Safety and Radiation Protection Ordinance, 1984 | ordinance |  | 1984 | not_current from 2001-01-22 |  |  | 67 | en |
-| 2317 | The Qanun-e-Shahadat, 1984 | act |  | 1984 | current |  |  | 504 | en |
+| 2317 | The Qanun-e-Shahadat, 1984 | order | X | 1984 | current (as made; served via its consolidated text) |  |  | 504 | en |
 | 2318 | The Referendum Order, 1984 | order | 11 | 1984 | current | 1984-12-01 | 1984-12-01 | 73 | en |
 | 2319 | The Revised Sixth Schedule to the Companies Ordinance, 1984. | notification | XLVII | 1984 | current |  |  | 43 |  |
 | 2320 | International Islamic University Ordinance, 1985 | ordinance | XXX | 1985 | current | 1985-03-31 | 1985-03-31 | 626 | en |

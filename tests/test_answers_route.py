@@ -132,6 +132,26 @@ def test_law_passes_on_the_precedent_route_and_the_gated_judgments_join_it(monke
     assert seen["extra"] == _items()                                      # the precedent gate's judgments, not B1's
 
 
+def test_a_fresh_question_asking_two_things_is_searched_by_part_and_a_follow_up_never(monkeypatch):
+    """D-376: behind NIZAM_PART_SEARCH; the parts are the reader's own questions, never a composed follow-up's"""
+    seen = []
+
+    def retrieve(q, f, **kw):
+        seen.append(kw.get("parts"))
+        return Abstention("INSUFFICIENT_EVIDENCE", "r")
+    two = "What is the punishment for murder? Someone stole my motorbike. What can the thief get?"
+    monkeypatch.setenv("NIZAM_PART_SEARCH", "on")
+    c = _client(retrieve, lambda *a: ((), (), dict(outcome="off")))
+    c.post('/v1/answers', json={"q": two})
+    c.post('/v1/answers', json={"q": "Can he evict me?", "follow_up": {"previous": two}})
+    c.post('/v1/answers', json={"q": "Can he evict me?"})
+    assert seen == [["What is the punishment for murder?", "Someone stole my motorbike. What can the thief get?"],
+                    None, None]
+    monkeypatch.setenv("NIZAM_PART_SEARCH", "off")
+    c.post('/v1/answers', json={"q": "What is the fine for theft? What is the fine for murder?"})   # not cached
+    assert len(seen) == 4 and seen[-1] is None
+
+
 def test_a_case_named_by_number_is_answered_from_that_judgment_alone(monkeypatch):
     """D-374: a law found by a case number's words is not the judgment's law; joined, every claim on the judgment failed
     the applies check (golden precedent dev: 1 of 7 verified, 7 of 7 from the judgment alone)"""

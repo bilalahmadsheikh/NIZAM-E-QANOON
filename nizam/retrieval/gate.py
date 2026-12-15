@@ -30,7 +30,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -282,14 +282,29 @@ def pre_veto(spec: QuerySpec, filters: Filters, today: date | None = None) -> sc
 
 def retrieve(question, filters: Filters, k: int = 50, connect_fn=None, encoder=None, reranker=None,
              today: date | None = None, cal: dict | None = None, assemble: bool = True,
-             territory_check: bool = True):
-    """THE port (docs/04 §11.1): GroundingContext | Abstention, nothing else. A passing context is assembled
+             territory_check: bool = True, parts: list[str] | None = None):
+    """THE port (docs/04 §11.1): GroundingContext | Abstention, nothing else. `parts` (D-376, query.search_parts):
+    each question of a several-question text, searched and gated on its own beside the whole. A passing context is assembled
     (docs/04 §7, nizam.retrieval.assembly) before it is returned; `assemble=False` returns the gate's bare context
     (evaluation of the gate alone). `territory_check=False` (D-337, the app's "all areas" answer): the province veto
     (step 3) is not applied, so a question asked for no place is answered from every place the bundle holds, each
     unit carrying its own law and jurisdiction; the calibrated threshold (step 5) is unchanged (INV-2)."""
-    from nizam.retrieval.rerank import ranked
     spec = question if isinstance(question, QuerySpec) else parse(question)
+    kw = dict(k=k, connect_fn=connect_fn, encoder=encoder, reranker=reranker, today=today, cal=cal,
+              territory_check=territory_check)
+    out = _search(spec, filters, **kw)
+    if not assemble:
+        return out
+    if parts and len(parts) >= 2:
+        return _with_parts(spec, filters, out, parts, kw)
+    if not isinstance(out, GroundingContext):
+        return out
+    return _assembled(out, connect_fn)
+
+
+def _search(spec: QuerySpec, filters: Filters, k, connect_fn, encoder, reranker, today, cal, territory_check):
+    """one text's search and gate, unassembled: GroundingContext | Abstention"""
+    from nizam.retrieval.rerank import ranked
     finding = pre_veto(spec, filters, today)
     if finding:
         cal = cal if cal is not None else calibration()
@@ -300,12 +315,74 @@ def retrieve(question, filters: Filters, k: int = 50, connect_fn=None, encoder=N
             g["refer_to"] = "precedent"          # D-170: the search that answers it (/v1/precedent/search)
         return _abstain(finding.code, g, {"query": spec.text}, variant=variant)
     r = ranked(spec, filters, k, connect_fn=connect_fn, encoder=encoder, reranker=reranker)
-    out = gate(r, cal=cal, connect_fn=connect_fn, territory_check=territory_check)
-    if not assemble or not isinstance(out, GroundingContext):
-        return out
+    return gate(r, cal=cal, connect_fn=connect_fn, territory_check=territory_check)
+
+
+def _assembled(out: GroundingContext, connect_fn):
     from nizam.retrieval.assembly import assemble as _assemble
     full = _assemble(out, connect_fn=connect_fn)
     if full is None:      # no bundle unit is law at as_of any more (the corpus changed between the two reads)
         return _abstain("INSUFFICIENT_EVIDENCE", {**out.gate, "stage": "assembly"}, out.trace,
                         nearest=out.items[:5])
     return full
+
+
+def _part_record(text: str, out) -> dict:
+    """one searched part's decision, for the INV-3 record: its gate (mode, features, p, tau, decision, code)"""
+    g = dict(getattr(out, "gate", None) or {})
+    return dict(text=text, decision=g.get("decision"), code=getattr(out, "code", None), stage=g.get("stage"),
+                mode=g.get("mode"), p=g.get("p"), tau=g.get("tau"), features=g.get("features"),
+                rule=g.get("rule"))
+
+
+def _with_parts(spec: QuerySpec, filters: Filters, whole, parts: list[str], kw: dict):
+    """D-376: a text that asks several questions is searched as a whole (as before) AND each question on its own
+    (query.search_parts). Every search passes or fails its own calibrated gate; the threshold is the same, never
+    lowered (INV-2). The evidence is the union of the passing searches', the whole's first, then each part's, each
+    assembled in its own legal order, a unit admitted once. Nothing from a search that failed its gate is used. If no
+    search passes, the whole's Abstention is returned, every part's decision in its gate record (INV-3). A degraded
+    search (a GPU model down) makes the result degraded: the caller refuses it (D-364)."""
+    searched = [("whole", spec.text, whole)] + [
+        (f"part{n}", t, _search(parse(t), filters, **kw)) for n, t in enumerate(parts, 1)]
+    record = [dict(_part_record(t, o), search=name) for name, t, o in searched]
+    degraded = next((o.degraded for _, _, o in searched if isinstance(o, GroundingContext) and o.degraded), None) \
+        or next((str((o.trace.get("degraded") or {}).get("mode") or o.code) for _, _, o in searched
+                 if isinstance(o, Abstention) and (o.code == "RETRIEVAL_DEGRADED" or (o.trace or {}).get("degraded"))),
+                None)
+    passing = [(name, t, o) for name, t, o in searched if isinstance(o, GroundingContext)]
+    if not passing:
+        trace = {**(whole.trace or {}), "parts": {name: o.trace for name, _, o in searched[1:]}}
+        if degraded and not trace.get("degraded"):
+            trace["degraded"] = {"mode": degraded, "reason": "a part's search"}
+        return replace(whole, gate={**whole.gate, "parts": record}, trace=trace)
+    assembled = []
+    for name, t, o in passing:
+        a = _assembled(o, kw.get("connect_fn"))
+        if isinstance(a, GroundingContext):
+            assembled.append((name, t, a))
+        else:
+            record = [dict(r, decision="abstain", code=a.code, stage="assembly") if r["search"] == name else r
+                      for r in record]
+    if not assembled:
+        return replace(whole, gate={**whole.gate, "parts": record}) if isinstance(whole, Abstention) else \
+            _abstain("INSUFFICIENT_EVIDENCE", {**whole.gate, "stage": "assembly", "parts": record}, whole.trace)
+    lead = assembled[0][2]
+    seen_items, items, seen_ev, evidence, conflicts, from_search = set(), [], set(), [], [], {}
+    for name, _, a in assembled:
+        for i in a.items:
+            if i.unit_id not in seen_items:
+                seen_items.add(i.unit_id)
+                items.append(i)
+        for e in a.evidence:
+            if e.unit_id not in seen_ev:
+                seen_ev.add(e.unit_id)
+                evidence.append(e)
+                from_search.setdefault(name, []).append(e.unit_id)
+        conflicts += [c for c in a.conflicts if c not in conflicts]
+    coverage = dict(lead.coverage or {})
+    coverage["searches"] = [dict(r, units=from_search.get(r["search"], [])) for r in record]
+    coverage["used_chars"] = sum((a.coverage or {}).get("used_chars", 0) for _, _, a in assembled)
+    trace = {**(lead.trace or {}), "parts": {name: o.trace for name, _, o in searched if o is not lead}}
+    return replace(lead, query=spec, items=tuple(items), evidence=tuple(evidence), conflicts=tuple(conflicts),
+                   coverage=coverage, gate={**lead.gate, "parts": record, "lead": assembled[0][0]}, trace=trace,
+                   degraded=degraded or lead.degraded)

@@ -1,6 +1,6 @@
 # The law register
 
-Every law released in the corpus, **10,809 laws**, generated 2026-12-13 by `tools/law_register.py` from the database. Do not edit these files by hand: change the database (through its recorders and migrations) and regenerate.
+Every law released in the corpus, **10,809 laws**, generated 2026-12-15 by `tools/law_register.py` from the database. Do not edit these files by hand: change the database (through its recorders and migrations) and regenerate.
 
 - [laws.csv](laws.csv): every law, every column below (UTF-8 with BOM; opens in Excel with Urdu intact)
 - [Federal (incl. Islamabad Capital Territory)](federal.md)
@@ -24,17 +24,17 @@ Every law released in the corpus, **10,809 laws**, generated 2026-12-13 by `tool
 | Gilgit-Baltistan | 29 | 29 | 0 | 0 | 3,337 | 0 |
 | **All** | **10,809** | **8,671** | **1,472** | **666** | **1,200,068** | **13** |
 
-Currency counts every released law. 63 of them are as-made Gazette texts served through their consolidated twin and carry the twin's currency, so the laws served directly are 10,746.
+Currency counts every released law. 64 of them are as-made Gazette texts served through their consolidated twin and carry the twin's currency, so the laws served directly are 10,745.
 
 ## By kind
 
 | Kind | Laws |
 |---|---:|
-| act | 5,122 |
+| act | 5,121 |
 | ordinance | 2,627 |
 | rules | 1,688 |
 | regulation | 607 |
-| order | 354 |
+| order | 355 |
 | notification | 315 |
 | sro | 91 |
 | constitution | 5 |
