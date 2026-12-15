@@ -1172,6 +1172,65 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-385 · 2026-12-16 · Second live batch: 15 golden dev questions through the stream (median 136 s), search 6–9 s, two at once; the repeat missed the answer cache; sessions stopped
+Area: L6 orchestration, serving (docs/07 SLOs, docs/10 latency; D-336, D-358, D-366, D-383) · Status: measured; nothing changed
+- **Setup.** As D-383 (writer + adapter on account 9, 8B GPU retrieval on account 8, relays), `.scratch/live_measure2.py`;
+  replies and events in /mnt/e/nizam-data/live/measure2-2026-12-16. 15 golden dev questions across the strata, asked
+  one at a time through `/v1/answers/stream`; then five `/v1/search` queries, the first question again, and two at once.
+- **Outcomes.** 12 answers; 2 unanswerable questions abstained in 0.1 s at the scope check (CORPUS_GAP: a person's
+  records, a foreign country's law); 1 (S4-P06) failed as "models down" at the judgment step (the relay, as D-383).
+  S10-X05 ("how much compensation will the Healthcare Commission award me") passed the law gate, as on dev: its short
+  answer says no provision before it sets such an amount and a coverage limit says the same.
+- **Time (the 12 answers, INV-3 `timing_ms`).** End to end median 136 s (67–171 s). Search median 30 s (27–40); judgment
+  search median 43 s (0.1–81: the situation judge's calls, about 10 s each, D-383); writer and checks median 57 s
+  (40–77). First event ("found") at 27–40 s. `/v1/search` 6.2–9.4 s (BM25, the 8B encoder and reranker, no writer).
+  Two answers at once: 148 s and 206 s (wall 206 s), against about 136 s alone: the writer's one slot serialises them.
+- **The answer cache missed.** The first question asked again through `/v1/answers` 26 minutes later took 116 s and was
+  not marked cached. The first reply was cacheable (an answer, not degraded, no precedent outage); the API ran one
+  worker and did not restart (logs/api.log); the corpus counter (`corpus_write_counter`) read 18 and 18 twenty seconds
+  apart afterwards. The cause is not found: open question below.
+- **Sessions stopped** after the batch (owner: "measure ... after that stop them"): both kernels deleted, relays stopped.
+- **Where:** this entry; .scratch/live_measure2.py; the records of 16 Dec in `generation_run`.
+
+### D-384 · 2026-12-16 · T1/5: three checks that refused faithful claims are fixed (golden dev 250 → 254 of 268, every newly passing claim read, none newly refused)
+Area: L4 verification (docs/05 §7; D-193, D-316, D-349, D-373) · Status: built; re-graded
+- **Measured first.** The stored tuned replies of policy/10 (p10-t14-a/b) re-graded with today's checks: 250 of 268
+  (D-373's eight rules, never re-graded on golden dev, had already recovered 3 of the 247). Of the 18 left, read claim by
+  claim against the law as served: 4 refused a faithful claim; the rest refuse a real fault (a quote not in its law,
+  "shall" written as "may", a law named that the evidence lacks, ...) or stand on the stored packet's drift (D-375 stopped
+  serving the garbled Qanun-e-Shahadat scan, 8636, so replies citing it no longer render: a fresh search cites 4166).
+- **(A) A condition another claim states.** CrPC s. 164(3): "A Magistrate shall, before recording any such confession,
+  explain ... and no Magistrate shall record any such confession unless, upon questioning the person making it, he has
+  reason to believe that it was made voluntarily". The explain-duty's claim was refused for the "unless" its neighbour
+  states ("shall not record a confession unless ... made voluntarily", quoting those words). Now a dropped condition is
+  disclosed when another claim of the answer, citing the same item and still standing after every check, carries the
+  condition's word and quotes the words it opens, inside that condition's own clause (`condition_disclosed`). A claim
+  that only says "unless", or quotes the next clause, discloses nothing (S6-P01).
+- **(B) "; nor shall" opens another clause.** QSO Art. 161: "... nor shall the judge ask any question which it would be
+  improper ... under Article 143 or 144; nor shall he dispense with primary evidence of any document, except in the cases
+  hereinbefore excepted": that "except" is the later clause's own (D-373 (c) read ", but" the same way). A quote inside
+  the "nor" clause still keeps it (S6-R07).
+- **(C) A condition restated with "must".** TPA s. 41's proviso ("provided that the transferee, after taking reasonable
+  care ..., has acted in good faith" → "the transferee must have taken reasonable care ... and must have acted in good
+  faith") and the GB Sound Systems Act s. 4(2)(b)'s condition of a permission ("may use ... with the prior permission ...
+  and the use of such sound system is in accord with the conditions" → "may be used ... and the use must be in accord
+  with the conditions") were refused as duties. Only "must", never "shall" or "is required to"; at least two thirds of
+  the words it governs stand in the quote after a condition's opening ("provided that", "if", "where", or "and the ...
+  is" beside a permission the claim itself states), with no modal between. "If the tenant defaults, the landlord may
+  evict" still never licenses "the landlord must evict" (S5-P09, S10-C20).
+- **Result.** Golden dev 254 of 268 (was 250); 5 claims newly pass: the four above and S3-C20 C2 ("both parties must be
+  eighteen years of age or above", Sindh Hindus Marriage Act s. 4: "may be solemnized ... if ... (a) parties ... are of
+  18 years of age or above"), faithful. None newly refused. Re-graded the same way: A1 (`a1run`, both arms) gains S6-P01,
+  S10-C20, S3-C20 and otherwise changes only by D-375's drift; B1, the multi-part runs and the case lookups (D-382)
+  change in nothing.
+- **Versioning (INV-3):** `nizam.t1/5` covers D-373 (which changed T1 without a version) and this entry.
+- **Not changed:** the 10 answerable questions below the law gate (e.g. "punishment for murder", p 0.635 against τ
+  0.663; the statute says qatl-i-amd). The gate scores the reranker's reading of the question, so any lay-word fix needs
+  a GPU dev re-measure; τ does not move (INV-2, D-371).
+- **Where:** nizam/generation/t1.py (`condition_disclosed`, `_conditions_as_must`, `_NEW_CLAUSE`, `apply`),
+  nizam/generation/record.py; tests/test_generation_d384_checks.py (8 tests);
+  /mnt/e/nizam-data/finetune/golddev-cmp/d384-{pre,post}-{a,b}.
+
 ### D-383 · 2026-12-16 · The first live answers timed end to end (D-366): median about 2.5 minutes; where the time goes; two faults found
 Area: L6 orchestration, serving (docs/07 SLOs, docs/10 latency; D-338, D-364, D-366) · Status: measured; nothing changed
 - **Setup.** The live sessions as served (writer: Qwen4 + adapter, one slot, 65,536 tokens, account 9; GPU retrieval:
@@ -11664,6 +11723,9 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
+- **The answer cache missed a repeated question (found 16 Dec 2026, D-385).** A cacheable answer asked again 26 minutes
+  later on the same API process was written afresh (116 s). Not reproduced without the models: the next live session
+  should log the cache key and `corpus_version()` at put and at get, then ask one question twice.
 - **The escalation notice rests on the writer's risk tags (found 16 Dec 2026, D-383).** T4 escalates on the verified
   claims' own `risk_tags` (D-365), and the writer tags `liberty` on half its answers, employment dismissal included, so
   "arrest or detention" shows where nothing of the kind is at stake. Options: derive the topic from the record (the

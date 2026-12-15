@@ -496,11 +496,83 @@ _OPENS_LIST = re.compile(r"\s*(?:_{2,}|[—–:-]|\((?:[a-z]{1,2}|[ivxlc]{1,6}|\
 _QUOTE_IS_EXCEPTION = re.compile(r"^\W*(?:unless|except(?![a-z])|excepting|save(?![a-z])|other\s+than|otherwise\s+than)",
                                  re.I)
 _NEW_CLAUSE = re.compile(r"[,;]?\s*\bbut\s+(?:the|a|an|any|no|such|his|her|its|their|he|she|it|they|every)\b[^,;:]{0,100}?"
-                         r"\b(?:shall|may|must|will|is|are|can)\b", re.I)
+                         r"\b(?:shall|may|must|will|is|are|can)\b"
+                         # D-384 (S6-R07): QSO Art. 161, "... nor shall the judge ask any question which it would be
+                         # improper ... under Article 143 or 144; nor shall he dispense with primary evidence of any
+                         # document, except in the cases hereinbefore excepted": after a semicolon, "nor" and its own
+                         # verb open another clause, and that clause's "except" is its own
+                         r"|;\s*nor\s+(?:shall|may|will|can|is|are|does|do|must)\b", re.I)
 
 
 def _blank(m: re.Match) -> str:
     return " " * len(m.group(0))
+
+
+# D-384 (golden dev S5-P09, S10-C20): a "must" that restates a condition the law sets, not a duty it imposes.
+# TPA s. 41: "the transfer shall not be voidable ...: provided that the transferee, after taking reasonable care to
+# ascertain that the transferor had power to make the transfer, has acted in good faith" -> "the transferee must have
+# taken reasonable care ... and must have acted in good faith". GB Sound Systems Act s. 4(2): "a person may use ...
+# (b) external sound system at a public place ... with the prior permission of the Government ... and the use of such
+# sound system is in accord with the conditions mentioned in such permission" -> "may be used ... and the use must be
+# in accord with the conditions in that permission". Only "must" (never "shall", "is required to"); only when at least
+# two thirds of the words the "must" governs stand in the quoted text after a condition's opening ("provided that",
+# "if", "where", or "and the use ... is" beside a permission the claim itself states), with no modal between, so
+# "if the tenant defaults, the landlord may evict the tenant" never licenses "the landlord must evict the tenant"
+_MUST_CLAUSE = re.compile(r"\bmust\s+([^,;.]+)", re.I)
+_CONDITION_OPENS = re.compile(r"\bprovided\s+(?:also\s+)?that\b|\bif\b|\bwhere\b|\bon\s+condition\s+that\b|"
+                              r"\bso\s+long\s+as\b", re.I)
+_STATE_OPENS = re.compile(r"\band\s+(?:the|such|its|his|her|their)\s+[^,;:]{0,60}?\b(?:is|are|has|have)\b", re.I)
+_MODAL = re.compile(r"\b(?:may|shall|can|must|will|should)\b", re.I)
+
+
+def _conditions_as_must(text: str, quotes: tuple, src: str) -> str:
+    """TEXT with each "must" clause that restates a condition of its quoted law blanked (D-384)"""
+    s = _norm(src)
+
+    def restates(m: re.Match) -> bool:
+        words = _content(m.group(1))
+        if len(words) < 2:
+            return False
+        permits = bool(_PERMISSION.search(text[:m.start()]))
+        for q in quotes:
+            nq = _norm(q or "")
+            i = s.find(nq) if nq else -1
+            if i < 0:
+                continue
+            region = s[max(0, i - _NEAR):i + len(nq)]
+            opens = list(_CONDITION_OPENS.finditer(region)) + (list(_STATE_OPENS.finditer(region)) if permits else [])
+            for o in opens:
+                if o.end() < len(region) - len(nq) - _NEAR // 2:      # an opening well before the quote is another's
+                    continue
+                tail = region[o.end():]
+                cut = _MODAL.search(tail)
+                tail = tail[:cut.start()] if cut else tail
+                if len(words & _content(tail)) * 3 >= len(words) * 2:
+                    return True
+        return False
+
+    return _MUST_CLAUSE.sub(lambda m: " " * len(m.group(0)) if restates(m) else m.group(0), text)
+
+
+def condition_disclosed(marker: str, sources: list[str], others: list[tuple[str, list[str]]]) -> bool:
+    """D-384 (golden dev S6-P01): a condition one claim leaves out is disclosed when another claim of the same answer
+    states it: that claim carries the condition's marker and quotes the words the marker opens, found in the same
+    source after the marker and within its clause. CrPC s. 164(3), "A Magistrate shall, before recording any such
+    confession, explain ... and no Magistrate shall record any such confession unless, upon questioning the person
+    making it, he has reason to believe that it was made voluntarily": the explain-duty's claim need not restate the
+    "unless" its neighbour states word for word ("shall not record a confession unless ... made voluntarily"). Another
+    claim that merely says "unless" without quoting the condition's words discloses nothing"""
+    head = marker.split()[0]
+    for text, quotes in others:
+        if not re.search(r"\b" + re.escape(head) + r"\b", text, re.I):
+            continue
+        for src in sources:
+            s = _norm(src)
+            for m in re.finditer(r"\b" + re.escape(marker) + r"\b", s, re.I):
+                after = re.split(r";|\.(?=\s|$)", s[m.end():m.end() + _NEAR])[0]      # the condition's own clause
+                if any(_norm(q) and _norm(q) in after for q in quotes):
+                    return True
+    return False
 
 
 def dropped_condition(claim: str, quotes: list[str], sources: list[str]) -> str | None:
@@ -667,6 +739,8 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
             return f"T1_QUANTITY: {v}{' ' + q[1] if q[1] else ''} is in no cited text"
     duty = _LIMITATION_DUTY.sub(" ", text) if _LIMITATION_ACT.search(names) else text
     if _OBLIGATION.search(duty) and not _OBLIGATION.search(src):
+        duty = _conditions_as_must(duty, quotes, src)                  # D-384: a condition restated with "must"
+    if _OBLIGATION.search(duty) and not _OBLIGATION.search(src):
         return "T1_MODALITY: the claim states a duty its sources do not"
     permitted = _CEILING_CLAIM.sub(" ", text) if _CEILING_SOURCE.search(src) else text
     permitted = _NO_MAY.sub(" ", permitted)
@@ -765,6 +839,7 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
     # the units the surviving rule claims cite are known before any judgment claim is read
     order = sorted(range(len(claims)), key=lambda i: bool(claims[i].citations) and judged(claims[i]))
     ruled: set = set()
+    withheld: dict = {}                     # D-384: claims refused for a dropped condition, with the condition
     # D-316: the laws the packet holds, by title (the prompt's LAWS list is built from these labels)
     laws_known = {_law_key(i.label or "") for i in packet.items if i.kind == "provision" and i.label} - {""}
     for i in order:
@@ -817,7 +892,18 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
                 why = f"T1_LAWNAME: the claim names {ln!r}, which the evidence does not hold"
         verdicts.append((c.claim_id, "T1", "reject" if why else "pass", why))
         if why:
+            if why.startswith("T1_CONDITION"):
+                withheld[i] = (c, dc, sources)
             claims[i] = replace(c, status="rejected", reason=why, quotes=())
         elif c.block_kind in RULE_BLOCKS:
             ruled |= {it.unit_id for it in items if it.kind == "provision" and it.unit_id}
+    # D-384: a condition left out of one claim and stated, in the law's own words, by another claim that stands is
+    # disclosed in the answer. Read after every claim's own checks, so only a standing claim can disclose it
+    for i, (c, dc, sources) in withheld.items():
+        others = [(o.text, [q.text for q in o.quotes]) for j, o in enumerate(claims)
+                  if j != i and o.status == "rendered" and set(o.citations) & set(c.citations)]
+        if condition_disclosed(dc, sources, others):
+            claims[i] = c
+            verdicts = [(cid, tier, "pass", None) if (cid, tier) == (c.claim_id, "T1") else (cid, tier, v, w)
+                        for cid, tier, v, w in verdicts]
     return replace(rendered, claims=tuple(claims), verdicts=tuple(verdicts))
