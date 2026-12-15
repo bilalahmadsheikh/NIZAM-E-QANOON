@@ -1172,6 +1172,46 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-382 · 2026-12-15 · Four writer runs measured the base model, not the shipped writer: the kernel now refuses an adapter it would not apply; D-374 and D-380 re-measured on the tuned writer and both hold
+Area: evaluation instrument (docs/10; D-344, D-346, D-364 E1) · Status: built; re-measured
+- **The fault.** `gen_smoke_kernel.py` loads config "lora" unapplied (`--lora-init-without-apply`), and a request that
+  names no scale runs at scale 0: the base model. A run turns the adapter on only through config "arms", a model's
+  "lora_scale", or a prompt's own "arms". `alxgen` (D-374), `almgen` (D-376) and `almpgw`/`almpgp` (D-380) set none:
+  they loaded the shipped adapter, recorded its sha256, and every reply was the base model's. Those entries say "the
+  shipped writer"; that was wrong. Every other run with an adapter since D-346 set its scale (82 configs checked:
+  golden dev/test and held-out comparisons, policy/9–10 and T1/3–T1/4 runs, A1, B1, j3, E1). `urdu1` has no adapter on
+  purpose (D-367: Urdu runs on the base). The served API was never affected: `writer_adapter.py` sets the scale on
+  every writer request.
+- **The guard.** `adapter_check` stops a run before the build when config "lora" is set and not every request names its
+  scale. Run over every config on disk, it refuses exactly the four above and passes the other 82.
+- **Re-measured with the adapter on**, at the live server's setting (one slot, prompt cache on, `lora_scale` 1.0;
+  `almpgw2` account 5, `almpgp2` account 2, `alxgen2` account 3; replies differ from the base runs' in 100 of 100
+  multi-part prompts and 31 of 32 alx prompts):
+
+  | D-380, 48 two-part questions (`answer_layer_eval grade`) | base, one search | base, parts | **tuned, one search** | **tuned, parts** |
+  |---|---|---|---|---|
+  | verified | 45 | 45 | 46 | 44 |
+  | both parts covered | 27 | 39 | 29 | **40** |
+  | parts silent | 9 | 2 | 6 | 1 |
+
+  Tuned, paired: both covered 15 gained, 4 lost (McNemar p 0.019); verified 2 gained, 4 lost (p 0.69). **D-380 stands:
+  part search stays on.** The two runs' `model_compare_grade`: 48 / 46 of 50 verified, 37 / 32 clean.
+  D-376's `almgen` figure (45 of 48 verified, base) is, on the tuned writer, `almpgw2`'s 46 of 48.
+
+  | D-374, 14 precedent dev case lookups | base | **tuned** |
+  |---|---|---|
+  | law joined | 1 of 7 | 2 of 7 |
+  | the judgment alone | 7 of 7 | 6 of 7 (P2-C08 refused, `CITATION_DRIFT`) |
+
+  **D-374 stands.** All 32 alx prompts: base 23, tuned 24 verified.
+- **The writer's time at the live setting** (these runs, one at a time; the D-380 figures came from two at once):
+  median 45 s for one search (prefill 22 s of 13,054 tokens; 866 written at 37.3 tokens/s), 61 s with parts (prefill
+  36 s of 22,131 tokens). Part search costs about 16 s of the writer's time, not 34. E1 (golden dev, 268, same
+  setting): 40 s.
+- **Where:** tools/kaggle/gen_smoke_kernel.py (`adapter_check`); tests/test_kernel_adapter_check.py (9);
+  /mnt/e/nizam-data/finetune/almp/{base-d380,tuned-d382}, /mnt/e/nizam-data/finetune/{almpgw2,almpgp2,alxgen2}/grade;
+  embed/out-{almpgw2,almpgp2,alxgen2}.
+
 ### D-381 · 2026-12-15 · Judgment parser /18: the Peshawar stenographer's line and an OCR'd page number are page furniture, not words inside the court's sentence (597 judgments re-read)
 Area: L1 corpus (docs/02 §3 normalise, page furniture; PRECEDENT-MODEL §3; D-128, D-138) · Status: built; applied
 - **The fault (open since D-379).** The Peshawar High Court prints a stenographer's line at the foot of each page:
@@ -1220,7 +1260,7 @@ Area: L1 corpus (docs/02 §3 normalise, page furniture; PRECEDENT-MODEL §3; D-1
   docs/invalidation-review/invalidation-candidates-2026-12-15.csv.
 
 ### D-380 · 2026-12-15 · A question that asks several things is searched one question at a time as well, by default (both parts covered 27 -> 39 of 48; verified 45 = 45)
-Area: L3 retrieval / L6 orchestration (docs/04 §7 coverage, §8 gate; D-369, D-376) · Status: built; served
+Area: L3 retrieval / L6 orchestration (docs/04 §7 coverage, §8 gate; D-369, D-376) · Status: built; served (its runs were the base writer; re-measured on the tuned writer, holds: D-382)
 (`NIZAM_PART_SEARCH` now defaults on; `=off` is the ablation arm)
 - **What it does.** D-376's part search: a fresh question with two or more "?" is searched whole and also one question
   at a time (`search_parts`), each search gated on its own at the unchanged threshold (INV-2). A single question
@@ -1372,7 +1412,7 @@ Area: L4 generation (docs/05 §12.2, docs/13 §9.1; D-367) · Status: built; ser
 
 ### D-376 · 2026-12-15 · A question that asks several things is also searched one question at a time: built behind a switch, measured before it is turned on
 Area: L3 retrieval (docs/04 §7 coverage, §8 gate; D-110, D-369) · Status: built; off (`NIZAM_PART_SEARCH`) until the
-Kaggle measurement decides (decided: on, D-380)
+Kaggle measurement decides (decided: on, D-380; its almgen run was the base writer, D-382)
 - **What `almgen` measured (D-369's writer run).** The shipped writer answered the 48 two-part questions through the
   production checks:
   - 45 of 48 were verified. 3 were refused: 2 for a failed short answer or qualification, 1 for a quote not in
@@ -1437,7 +1477,7 @@ Area: L1 corpus (D-029, D-240; migration 0101) · Status: applied; audit 59/59
   (.scratch/audit-d375.txt).
 
 ### D-374 · 2026-12-15 · A case named by its number is answered from that judgment alone, even when the law gate passes
-Area: L6 answer route (D-355, D-359; ANSWER-COMPOSITION §2) · Status: standing
+Area: L6 answer route (D-355, D-359; ANSWER-COMPOSITION §2) · Status: standing (alxgen was the base writer; re-measured on the tuned writer, holds: D-382)
 - Decision: on the precedent route, when the question names a case by number (`route_of` gives "case") and the
   precedent gate passes it, the packet is that judgment's paragraphs only, even if the law gate also passed. The law
   result is still recorded for replay, as `outcome: passed_not_joined, why: case_lookup`, with its gate (INV-3).

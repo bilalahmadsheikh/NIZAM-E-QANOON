@@ -264,6 +264,24 @@ def load_prompts():
     return [json.loads(x) for x in open(path, encoding="utf-8")]
 
 
+def adapter_check(cfg, prompts):
+    """D-382: config "lora" loads the adapter UNAPPLIED (--lora-init-without-apply), and a request that names no scale
+    runs at scale 0, i.e. the base model. alxgen, almgen, almpgw and almpgp loaded the shipped adapter, recorded its
+    sha256, and answered every prompt with the base. So a run that loads an adapter must say on every request what it
+    applies: config "arms", every model's "lora_scale", or every prompt's own "arms". Anything else stops the run."""
+    if not cfg.get("lora"):
+        return
+    if cfg.get("arms"):
+        return
+    models = cfg.get("models") or []
+    if models and all(m.get("lora_scale") is not None for m in models):
+        return
+    if prompts and all(p.get("arms") for p in prompts):
+        return
+    raise SystemExit("config 'lora' loads the adapter unapplied, and not every request sets its scale (config 'arms', "
+                     "each model's 'lora_scale', or each prompt's 'arms'): the replies would be the base model's (D-382)")
+
+
 def as_messages(msgs, merge_system):
     """the same words for every model: a template with no system role (Mistral v0.1's, SaulLM-7B) gets the system
     text at the head of the first user turn, exactly as written"""
@@ -370,6 +388,7 @@ say("GPUs", res["gpus"])
 # pinned writer, Qwen4-35B-A3B Q4_K_M (D-278; Qwen3.8-27B before 6 Dec)
 _cfg = glob.glob("/kaggle/input/**/config.json", recursive=True)
 CFG = json.load(open(_cfg[0])) if _cfg else {}
+adapter_check(CFG, load_prompts() if CFG.get("lora") else [])   # D-382: before the build, not after it
 stage("build", build)
 res["host_before"] = dict(total_mib=round(_meminfo()["MemTotal"] / 1024),
                           used_mib=round((_meminfo()["MemTotal"] - _meminfo()["MemAvailable"]) / 1024))
