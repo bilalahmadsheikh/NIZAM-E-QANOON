@@ -149,3 +149,46 @@ def test_behind_a_tunnel_the_service_asks_for_its_bearer_token(monkeypatch):
     assert remote._auth({})["Authorization"] == f"Bearer {tok}" == reranker._auth({})["Authorization"]
     monkeypatch.delenv("NIZAM_GPU_TOKEN")
     assert "Authorization" not in remote._auth({})
+
+
+def test_the_second_copy_serves_only_the_lane_that_asks_for_it():
+    """D-388: law ranking stays on the first copy (the card and batch the gate was calibrated on); the judgment search's
+    chooser asks for lane "second"; without a second copy the first serves that lane, so nothing changes"""
+    class Tagged(FakeReranker):
+        def __init__(self, tag, device):
+            super().__init__({})
+            self.tag, self.device, self.calls = tag, device, 0
+
+        def score(self, texts):
+            self.calls += 1
+            return [self.tag] * len(texts)
+
+        def info(self):
+            return super().info() | {"device": self.device}
+
+    first, second = Tagged(1.0, "cuda:1"), Tagged(2.0, "cuda:0")
+    c = TestClient(create_app(reranker=first, second=second))
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"]}).json()[0]["score"] == 1.0
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"], "lane": "second"}).json()[0]["score"] == 2.0
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"], "lane": "first"}).json()[0]["score"] == 1.0
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"], "lane": "third"}).status_code == 422
+    assert c.get("/health").json()["reranker_second"]["device"] == "cuda:0"
+    alone = TestClient(create_app(reranker=Tagged(1.0, "cuda:1")))
+    assert alone.post("/rerank", json={"query": "q", "texts": ["a"], "lane": "second"}).json()[0]["score"] == 1.0
+    assert alone.get("/health").json()["reranker_second"] is None
+
+
+def test_the_client_sends_the_lane_only_when_asked(tmp_path):
+    info = {"model": "Qwen/Qwen3-Reranker-8B", "revision": "r", "kind": "qwen", "max_tokens": 1024,
+            "instruction": "Given a question about Pakistani law, retrieve the statutory provisions that answer it"}
+    (tmp_path / "reranker.json").write_text(json.dumps(info), encoding="utf-8")
+    (tmp_path / "reference.json").write_text(json.dumps({"source": "t", "groups": []}), encoding="utf-8")
+    sent = []
+
+    def post(path, payload):
+        sent.append(payload)
+        return [{"index": i, "score": 0.0} for i in range(len(payload["texts"]))]
+    rr = RemoteReranker(directory=tmp_path, url="http://svc", post=post)
+    rr.score("q", ["a"])
+    rr.score("q", ["a"], lane="second")
+    assert "lane" not in sent[0] and sent[1]["lane"] == "second"

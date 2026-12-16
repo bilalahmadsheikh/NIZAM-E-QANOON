@@ -33,7 +33,8 @@ MAX_REQUEST_BYTES = 200_000
 if len(TOKEN_SHA256) != 64:
     raise RuntimeError("Set NQ_KAGGLE_TUNNEL_TOKEN_SHA256 (the SHA-256 of a 32+ character token).")
 MODEL_DIGEST = hashlib.sha256(f"{MODEL_NAME}:{ALIAS}:{GGUF_REVISION}".encode()).hexdigest()[:16]
-generation_lock = threading.Lock()                 # one slot on the server: one hearing turn at a time
+# D-388: as many requests at once as the server has slots (NQ_SLOTS, set by the launcher); one slot = one at a time
+generation_lock = threading.BoundedSemaphore(max(1, int(os.environ.get("NQ_SLOTS", "1") or 1)))
 
 
 class GenerateRequest(BaseModel):

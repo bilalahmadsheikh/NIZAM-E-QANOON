@@ -1,0 +1,333 @@
+{
+ "answers": [
+  {
+   "case": "S6-C06",
+   "stratum": "citizen",
+   "expected": "answer",
+   "times": {
+    "scope": 1.8,
+    "found": 31.9,
+    "precedent": 73.1,
+    "answer": 146.4
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 30116,
+    "precedent": 41184,
+    "write_and_check": 73279,
+    "total": 144579
+   }
+  },
+  {
+   "case": "S6-C07",
+   "stratum": "citizen",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 24.0,
+    "precedent": 33.7,
+    "answer": 89.6
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 23862,
+    "precedent": 9701,
+    "write_and_check": 55886,
+    "total": 89449
+   }
+  },
+  {
+   "case": "S4-C14",
+   "stratum": "citizen",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 23.2,
+    "precedent": 32.3,
+    "answer": 96.8
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 23115,
+    "precedent": 9057,
+    "write_and_check": 64474,
+    "total": 96646
+   }
+  },
+  {
+   "case": "S10-C12",
+   "stratum": "citizen",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 24.6,
+    "precedent": 24.7,
+    "answer": 70.0
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 24494,
+    "precedent": 122,
+    "write_and_check": 45318,
+    "total": 69934
+   }
+  },
+  {
+   "case": "S4-P06",
+   "stratum": "professional",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 25.0,
+    "precedent": 51.0,
+    "answer": 116.2
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 24923,
+    "precedent": 25969,
+    "write_and_check": 65047,
+    "total": 115939
+   }
+  },
+  {
+   "case": "S8-P01",
+   "stratum": "professional",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 22.6,
+    "precedent": 62.5,
+    "answer": 125.8
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 22470,
+    "precedent": 39875,
+    "write_and_check": 63228,
+    "total": 125573
+   }
+  },
+  {
+   "case": "S2-P04",
+   "stratum": "professional",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 25.2,
+    "precedent": 54.1,
+    "answer": 119.0
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 25084,
+    "precedent": 28869,
+    "write_and_check": 64881,
+    "total": 118834
+   }
+  },
+  {
+   "case": "S9-R05",
+   "stratum": "procedural",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 24.9,
+    "precedent": 25.0,
+    "answer": 61.9
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 24834,
+    "precedent": 86,
+    "write_and_check": 36917,
+    "total": 61837
+   }
+  },
+  {
+   "case": "S5-R02",
+   "stratum": "procedural",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 24.4,
+    "precedent": 49.7,
+    "answer": 93.7
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 24338,
+    "precedent": 25258,
+    "write_and_check": 44005,
+    "total": 93601
+   }
+  },
+  {
+   "case": "S2-U04",
+   "stratum": "urdu",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 26.1,
+    "precedent": 78.4,
+    "answer": 135.8
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 25981,
+    "precedent": 52308,
+    "write_and_check": 57324,
+    "total": 135613
+   }
+  },
+  {
+   "case": "S7-U05",
+   "stratum": "urdu",
+   "expected": "answer",
+   "times": {
+    "scope": 0.1,
+    "found": 26.0,
+    "precedent": 26.1,
+    "answer": 107.4
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 25872,
+    "precedent": 113,
+    "write_and_check": 81284,
+    "total": 107269
+   }
+  },
+  {
+   "case": "S10-X05",
+   "stratum": "unanswerable",
+   "expected": "abstain",
+   "times": {
+    "scope": 0.1,
+    "answer": 0.1
+   },
+   "outcome": "abstained",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 1,
+    "precedent": 0,
+    "total": 1
+   }
+  },
+  {
+   "case": "S8-X04",
+   "stratum": "unanswerable",
+   "expected": "abstain",
+   "times": {
+    "scope": 0.1,
+    "answer": 0.1
+   },
+   "outcome": "abstained",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 0,
+    "precedent": 0,
+    "total": 0
+   }
+  },
+  {
+   "case": "S1-X03",
+   "stratum": "unanswerable",
+   "expected": "abstain",
+   "times": {
+    "scope": 0.1,
+    "answer": 0.1
+   },
+   "outcome": "abstained",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 1,
+    "precedent": 0,
+    "total": 1
+   }
+  },
+  {
+   "case": "S4-C17",
+   "stratum": "citizen",
+   "expected": "conditional",
+   "times": {
+    "scope": 0.1,
+    "found": 29.4,
+    "precedent": 47.7,
+    "answer": 108.1
+   },
+   "outcome": "answer",
+   "error": null,
+   "timing_ms": {
+    "retrieve": 29336,
+    "precedent": 18260,
+    "write_and_check": 60374,
+    "total": 107970
+   }
+  }
+ ],
+ "search": [
+  {
+   "q": "bail in non-bailable offence",
+   "status": 200,
+   "s": 7.3,
+   "n": 10
+  },
+  {
+   "q": "section 302 PPC",
+   "status": 200,
+   "s": 0.0,
+   "n": 10
+  },
+  {
+   "q": "khula",
+   "status": 200,
+   "s": 6.5,
+   "n": 10
+  },
+  {
+   "q": "rent increase Punjab",
+   "status": 200,
+   "s": 6.4,
+   "n": 10
+  },
+  {
+   "q": "Article 199",
+   "status": 200,
+   "s": 7.2,
+   "n": 10
+  }
+ ],
+ "cache": {
+  "case": "S6-C06",
+  "status": 200,
+  "s": 0.0,
+  "outcome": "answer"
+ },
+ "concurrent": {
+  "wall": 136.3,
+  "each": [
+   {
+    "case": "S2-R07",
+    "status": 200,
+    "s": 131.6
+   },
+   {
+    "case": "S5-R07",
+    "status": 200,
+    "s": 136.3
+   }
+  ]
+ }
+}

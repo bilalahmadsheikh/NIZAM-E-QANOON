@@ -201,9 +201,14 @@ class RemoteReranker:
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:      # URLError and timeouts are OSError
             return json.loads(resp.read().decode("utf-8"))
 
-    def score(self, question: str, passages: list[str], instruction: str | None = None) -> list[float]:
+    supports_lane = True
+
+    def score(self, question: str, passages: list[str], instruction: str | None = None,
+              lane: str | None = None) -> list[float]:
         """`instruction`: another task's instruction for a Qwen3 reranker (judgment passages, D-176); None keeps the
-        pinned one the reference check verified"""
+        pinned one the reference check verified. `lane` "second" (D-388) asks our GPU service for its second copy of
+        the same model, on the other card; a service without one serves it on the first, so the scores are the same
+        model's either way"""
         if self.info.kind == "qwen":       # the server is sent the card's user turn; its template adds the rest
             info = replace(self.info, instruction=instruction) if instruction else self.info
             docs = [qwen_document(info, question, p) for p in passages]
@@ -214,7 +219,10 @@ class RemoteReranker:
                 out = self._post("/v1/rerank", {"model": self.served_model, "query": question, "documents": docs})
                 pairs = [(r["index"], float(r["relevance_score"])) for r in out["results"]]
             else:
-                out = self._post("/rerank", {"query": question, "texts": docs, "raw_scores": True, "truncate": True})
+                body = {"query": question, "texts": docs, "raw_scores": True, "truncate": True}
+                if lane:
+                    body["lane"] = lane
+                out = self._post("/rerank", body)
                 pairs = [(r["index"], float(r["score"])) for r in out]
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError(f"unexpected rerank response: {exc}") from exc

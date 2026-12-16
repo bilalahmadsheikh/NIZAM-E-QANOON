@@ -41,6 +41,40 @@ def strong():
     return [cand(1, 6.0), cand(2, 1.0), cand(3, 0.5, "I2")] + [cand(i, -2.0, "I3") for i in range(4, 13)]
 
 
+@pytest.fixture(autouse=True)
+def no_title_reads(monkeypatch):
+    """these units are not in the corpus: the margin's copy test reads no titles (D-388 tests give their own)"""
+    monkeypatch.setattr(G, "bundle_titles", lambda r, connect_fn=None: {})
+
+
+def test_another_copy_of_the_lead_section_is_not_a_rival_for_the_margin(monkeypatch):
+    """D-388: the federal Penal Code's s.302 and the Punjab copy of it are one rule; the margin is taken against the
+    best candidate that is not such a copy, and only in reranked modes. Titles differing in year, label or name are
+    rivals as before"""
+    cs = [cand(1, 6.0, "F"), cand(2, 5.9, "PB"), cand(3, 2.0, "F"), cand(4, 1.0, "X")]
+    titles = {"u1": ("PAKISTAN PENAL CODE", 1860, "302"), "u2": ("Pakistan Penal Code (XLV of 1860)", 1860, "302"),
+              "u3": ("PAKISTAN PENAL CODE", 1860, "304"), "u4": ("Code of Criminal Procedure", 1898, "302")}
+    assert G.features(result(cs), "cpu")["margin"] == pytest.approx(0.1)                 # without titles: as before
+    f = G.features(result(cs), "cpu", titles)
+    assert f["top"] == 6.0 and f["margin"] == pytest.approx(4.0)                        # against s.304, not the copy
+    # every other scored unit a copy: the margin is to the last of them
+    f = G.features(result(cs[:2]), "cpu", titles)
+    assert f["margin"] == pytest.approx(0.1)
+    two = [cand(1, 6.0, "F"), cand(2, 5.9, "PB"), cand(3, 5.8, "PB2")]
+    f = G.features(result(two), "cpu", {**titles, "u3": ("Pakistan Penal Code", 1860, "302")})
+    assert f["margin"] == pytest.approx(0.2)
+    # a different year is another law; another label is another section
+    f = G.features(result(cs[:2]), "cpu", {"u1": titles["u1"], "u2": ("Pakistan Penal Code", 1960, "302")})
+    assert f["margin"] == pytest.approx(0.1)
+    # unreranked reads the served order and is untouched
+    un = result([cand(1, fused=0.05, inst="F"), cand(2, fused=0.03, inst="PB")], degraded="unreranked", rerank=None)
+    assert G.features(un, "unreranked", titles)["margin"] == pytest.approx(0.021)
+    # the gate reads the titles itself and records the feature it decided on (INV-3)
+    monkeypatch.setattr(G, "bundle_titles", lambda r, connect_fn=None: titles)
+    out = G.gate(result(cs), cal=CAL, territory_check=False)
+    assert out.gate["features"]["margin"] == pytest.approx(4.0)
+
+
 def test_abstention_codes_are_the_documents():
     with pytest.raises(ValueError):
         G.Abstention("LOW_CONFIDENCE", "x")

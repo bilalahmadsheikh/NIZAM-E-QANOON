@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import secrets
 import shutil
 import sys
@@ -32,6 +33,9 @@ ALIAS = "qwen4-35b-a3b-q4km"
 # 32,768 a law + judgment prompt could not fit: 3 of the 82 golden-dev B1 prompts are longer. One slot of 65,536 fits
 # the T4 pair (the A1 run held two: 12.3 and 11.8 GB peak of 15 GB); nothing is trimmed to fit (owner rule).
 CTX = 65536
+# D-388: four slots share the one 65,536-token KV pool (-kvu), so the situation judge's calls are answered together and
+# two readers' writers overlap; a single long writer prompt still has the whole pool. NQ_SLOTS=1 is the old server.
+SLOTS = int(os.environ.get("NQ_SLOTS", "4"))
 # D-346: the writer's shipped fine-tune (nizam/generation/writer_adapter.py), read from the account's private dataset
 # <user>/nizam-writer-lora, its sha256 checked before the server starts, loaded unapplied: only the writer's requests turn
 # it on, so the courtroom answers from the base model as before. --no-lora serves the base alone.
@@ -76,7 +80,7 @@ if "@LORA_FILE@":
     print("NQ_STAGE=writer_adapter_checked", flush=True)
 print("NQ_STAGE=starting_qwen4", flush=True)
 cmd = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
-       "-c @CTX@ -np 1 --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
+       "-c @CTX@ -np @SLOTS@ -kvu --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
        "--chat-template-kwargs '{\"enable_thinking\": false}'" + lora_arg)
 llama = subprocess.Popen(cmd, shell=True, stdout=open("/kaggle/working/llama.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
 deadline = time.time() + 25 * 60
@@ -93,7 +97,7 @@ while True:
         raise TimeoutError("llama-server did not become ready within 25 minutes")
     time.sleep(5)
 print("NQ_STAGE=qwen4_ready", flush=True)
-os.environ.update({"NQ_KAGGLE_TUNNEL_TOKEN_SHA256": "@TOKEN_SHA256@", "NQ_KAGGLE_MODEL": "Qwen/Qwen4-35B-A3B",
+os.environ.update({"NQ_KAGGLE_TUNNEL_TOKEN_SHA256": "@TOKEN_SHA256@", "NQ_KAGGLE_MODEL": "Qwen/Qwen4-35B-A3B", "NQ_SLOTS": "@SLOTS@",
                    "NQ_LLAMA_ALIAS": "@ALIAS@", "NQ_GGUF_REVISION": "@REV@"})
 pathlib.Path("/kaggle/working/serve_qwen4.py").write_text(@SERVER@, encoding="utf-8")
 server = subprocess.Popen([sys.executable, "/kaggle/working/serve_qwen4.py"], env=os.environ.copy())
@@ -154,7 +158,7 @@ def job_source(token: str, lora: bool = True) -> str:
     shim = (HERE / "serve_qwen4.py").read_text(encoding="utf-8")
     values = {"@TOKEN_SHA256@": hashlib.sha256(token.encode()).hexdigest(), "@SERVER@": repr(shim),
               "@LLAMA_CPP@": LLAMA_CPP, "@REPO@": REPO, "@REV@": REV, "@FILES@": repr(FILES), "@ALIAS@": ALIAS,
-              "@CTX@": str(CTX), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256}
+              "@CTX@": str(CTX), "@SLOTS@": str(SLOTS), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256}
     out = JOB
     for k, v in values.items():
         out = out.replace(k, v)

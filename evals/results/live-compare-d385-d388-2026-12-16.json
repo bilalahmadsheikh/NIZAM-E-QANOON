@@ -1,0 +1,945 @@
+{
+ "summary": {
+  "cases": 15,
+  "answered_both": 11,
+  "same_outcome": 13,
+  "same_judgments_shown": 8,
+  "same_precedent_outcome": 11,
+  "median_s": {
+   "retrieve": {
+    "before": 30.3,
+    "after": 24.8
+   },
+   "precedent": {
+    "before": 49.6,
+    "after": 18.3
+   },
+   "write_and_check": {
+    "before": 56.9,
+    "after": 60.4
+   },
+   "total": {
+    "before": 136.3,
+    "after": 107.3
+   }
+  }
+ },
+ "rows": [
+  {
+   "case": "S1-X03",
+   "outcome": [
+    "abstained",
+    "abstained"
+   ],
+   "judgments": [
+    null,
+    null
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    1,
+    1
+   ],
+   "precedent": [
+    0,
+    0
+   ],
+   "write_and_check": [
+    null,
+    null
+   ],
+   "total": [
+    1,
+    1
+   ]
+  },
+  {
+   "case": "S10-C12",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": 0,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": null,
+     "candidates": 0,
+     "kept": null,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    28938,
+    24494
+   ],
+   "precedent": [
+    26503,
+    122
+   ],
+   "write_and_check": [
+    44749,
+    45318
+   ],
+   "total": [
+    100190,
+    69934
+   ]
+  },
+  {
+   "case": "S10-X05",
+   "outcome": [
+    "answer",
+    "abstained"
+   ],
+   "judgments": [
+    "none",
+    null
+   ],
+   "same_shown": false,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": 0,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    27116,
+    1
+   ],
+   "precedent": [
+    28209,
+    0
+   ],
+   "write_and_check": [
+    59756,
+    null
+   ],
+   "total": [
+    115081,
+    1
+   ]
+  },
+  {
+   "case": "S2-P04",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "joined",
+    "joined"
+   ],
+   "same_shown": false,
+   "shown": [
+    {
+     "labels": [
+      [
+       "2a96e0e0-c82d-49a4-9d6f-593131bc3167",
+       "related"
+      ],
+      [
+       "93ba4e65-b56f-4b43-90bc-e97393d4a15a",
+       "related"
+      ],
+      [
+       "deb2a258-1a6e-497f-8454-570460c5c6d4",
+       "same_situation"
+      ],
+      [
+       "fede7c85-3618-4d50-94fd-ed70f84f16bf",
+       "related"
+      ],
+      [
+       "fdfc2eb5-95e6-43a5-aedd-e4c6bb04c7db",
+       "same_situation"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 2,
+     "cited": [
+      "deb2a258-1a6e-497f-8454-570460c5c6d4"
+     ]
+    },
+    {
+     "labels": [
+      [
+       "2a96e0e0-c82d-49a4-9d6f-593131bc3167",
+       "related"
+      ],
+      [
+       "93ba4e65-b56f-4b43-90bc-e97393d4a15a",
+       "related"
+      ],
+      [
+       "deb2a258-1a6e-497f-8454-570460c5c6d4",
+       "same_situation"
+      ],
+      [
+       "fede7c85-3618-4d50-94fd-ed70f84f16bf",
+       "related"
+      ],
+      [
+       "fdfc2eb5-95e6-43a5-aedd-e4c6bb04c7db",
+       "related"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 1,
+     "cited": [
+      "deb2a258-1a6e-497f-8454-570460c5c6d4",
+      "deb2a258-1a6e-497f-8454-570460c5c6d4",
+      "deb2a258-1a6e-497f-8454-570460c5c6d4"
+     ]
+    }
+   ],
+   "retrieve": [
+    28217,
+    25084
+   ],
+   "precedent": [
+    57422,
+    28869
+   ],
+   "write_and_check": [
+    66362,
+    64881
+   ],
+   "total": [
+    152001,
+    118834
+   ]
+  },
+  {
+   "case": "S2-U04",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "joined",
+    "joined"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": [
+      [
+       "21a95210-84b9-4cc4-afe3-19f6d20d2610",
+       "same_situation"
+      ],
+      [
+       "0243c503-cc0c-4940-88be-c6488212524a",
+       "same_situation"
+      ],
+      [
+       "3427ea75-0a0a-4d5c-88ea-667d80ac5361",
+       "same_situation"
+      ],
+      [
+       "17ae37c1-9d73-4812-bab6-666132fd30a3",
+       "same_situation"
+      ],
+      [
+       "0c3e99cf-06c9-4077-ae12-67972e0c8e76",
+       "same_situation"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 5,
+     "cited": [
+      "17ae37c1-9d73-4812-bab6-666132fd30a3",
+      "17ae37c1-9d73-4812-bab6-666132fd30a3"
+     ]
+    },
+    {
+     "labels": [
+      [
+       "21a95210-84b9-4cc4-afe3-19f6d20d2610",
+       "same_situation"
+      ],
+      [
+       "0243c503-cc0c-4940-88be-c6488212524a",
+       "same_situation"
+      ],
+      [
+       "3427ea75-0a0a-4d5c-88ea-667d80ac5361",
+       "same_situation"
+      ],
+      [
+       "17ae37c1-9d73-4812-bab6-666132fd30a3",
+       "same_situation"
+      ],
+      [
+       "0c3e99cf-06c9-4077-ae12-67972e0c8e76",
+       "same_situation"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 5,
+     "cited": [
+      "17ae37c1-9d73-4812-bab6-666132fd30a3",
+      "17ae37c1-9d73-4812-bab6-666132fd30a3"
+     ]
+    }
+   ],
+   "retrieve": [
+    28601,
+    25981
+   ],
+   "precedent": [
+    80805,
+    52308
+   ],
+   "write_and_check": [
+    61111,
+    57324
+   ],
+   "total": [
+    170517,
+    135613
+   ]
+  },
+  {
+   "case": "S4-C14",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": [
+      [
+       "3bf01d9e-3763-482c-a2d8-6552fb097f6c",
+       "unrelated"
+      ]
+     ],
+     "candidates": 1,
+     "kept": 0,
+     "cited": []
+    },
+    {
+     "labels": [
+      [
+       "3bf01d9e-3763-482c-a2d8-6552fb097f6c",
+       "unrelated"
+      ]
+     ],
+     "candidates": 1,
+     "kept": 0,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    30331,
+    23115
+   ],
+   "precedent": [
+    35426,
+    9057
+   ],
+   "write_and_check": [
+    57563,
+    64474
+   ],
+   "total": [
+    123320,
+    96646
+   ]
+  },
+  {
+   "case": "S4-C17",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": [
+      [
+       "cd14e3a9-0773-4e7f-a24a-5e139b9e9a25",
+       "related"
+      ],
+      [
+       "75e3ccca-3f91-4ab2-8ca8-a05b8806a4c6",
+       "related"
+      ],
+      [
+       "2a570923-56f1-4c26-9770-6e46379c3600",
+       "related"
+      ]
+     ],
+     "candidates": 3,
+     "kept": 0,
+     "cited": []
+    },
+    {
+     "labels": [
+      [
+       "cd14e3a9-0773-4e7f-a24a-5e139b9e9a25",
+       "related"
+      ],
+      [
+       "75e3ccca-3f91-4ab2-8ca8-a05b8806a4c6",
+       "related"
+      ],
+      [
+       "2a570923-56f1-4c26-9770-6e46379c3600",
+       "related"
+      ]
+     ],
+     "candidates": 3,
+     "kept": 0,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    30542,
+    29336
+   ],
+   "precedent": [
+    49628,
+    18260
+   ],
+   "write_and_check": [
+    56862,
+    60374
+   ],
+   "total": [
+    137032,
+    107970
+   ]
+  },
+  {
+   "case": "S4-P06",
+   "outcome": [
+    "error",
+    "answer"
+   ],
+   "judgments": [
+    null,
+    "joined"
+   ],
+   "same_shown": false,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": [
+      [
+       "1a90f8e1-5409-4b16-aff3-925698b71bdf",
+       "related"
+      ],
+      [
+       "897b9f44-3529-469a-8307-0c288adc7c40",
+       "related"
+      ],
+      [
+       "578f58b8-6fac-4bf5-bfd7-c80ec77dfe46",
+       "related"
+      ],
+      [
+       "bd984acf-e0d0-4dcf-8d1c-59cb9e4554a8",
+       "same_situation"
+      ]
+     ],
+     "candidates": 4,
+     "kept": 1,
+     "cited": [
+      "bd984acf-e0d0-4dcf-8d1c-59cb9e4554a8",
+      "bd984acf-e0d0-4dcf-8d1c-59cb9e4554a8"
+     ]
+    }
+   ],
+   "retrieve": [
+    null,
+    24923
+   ],
+   "precedent": [
+    null,
+    25969
+   ],
+   "write_and_check": [
+    null,
+    65047
+   ],
+   "total": [
+    null,
+    115939
+   ]
+  },
+  {
+   "case": "S5-R02",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": [
+      [
+       "328fe692-3c6c-4aad-a775-d89b19ede8f7",
+       "related"
+      ],
+      [
+       "2498ada9-9796-47df-9f06-0d2ed9a2afed",
+       "related"
+      ],
+      [
+       "844a1210-6e71-4bac-b669-88a552718f5e",
+       "related"
+      ],
+      [
+       "1cde6e3a-4ac5-4ed5-87d3-8363b187450b",
+       "related"
+      ],
+      [
+       "fab39a88-43fc-4e7e-b243-e2d96ec8fcef",
+       "related"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 0,
+     "cited": []
+    },
+    {
+     "labels": [
+      [
+       "328fe692-3c6c-4aad-a775-d89b19ede8f7",
+       "related"
+      ],
+      [
+       "2498ada9-9796-47df-9f06-0d2ed9a2afed",
+       "related"
+      ],
+      [
+       "844a1210-6e71-4bac-b669-88a552718f5e",
+       "related"
+      ],
+      [
+       "1cde6e3a-4ac5-4ed5-87d3-8363b187450b",
+       "related"
+      ],
+      [
+       "fab39a88-43fc-4e7e-b243-e2d96ec8fcef",
+       "related"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 0,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    35755,
+    24338
+   ],
+   "precedent": [
+    55268,
+    25258
+   ],
+   "write_and_check": [
+    44277,
+    44005
+   ],
+   "total": [
+    135300,
+    93601
+   ]
+  },
+  {
+   "case": "S6-C06",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": false,
+   "shown": [
+    {
+     "labels": [
+      [
+       "353b2192-6238-4ed1-9962-1b2001db05fc",
+       "related"
+      ],
+      [
+       "f2584b2d-5dd3-4903-87e3-651b4720560b",
+       "related"
+      ],
+      [
+       "219b30c3-b984-4efb-9b50-75179d6db0b9",
+       "related"
+      ],
+      [
+       "93ba4e65-b56f-4b43-90bc-e97393d4a15a",
+       "related"
+      ]
+     ],
+     "candidates": 4,
+     "kept": 0,
+     "cited": []
+    },
+    {
+     "labels": [
+      [
+       "353b2192-6238-4ed1-9962-1b2001db05fc",
+       "related"
+      ],
+      [
+       "f2584b2d-5dd3-4903-87e3-651b4720560b",
+       "related"
+      ],
+      [
+       "219b30c3-b984-4efb-9b50-75179d6db0b9",
+       "related"
+      ],
+      [
+       "93ba4e65-b56f-4b43-90bc-e97393d4a15a",
+       "unrelated"
+      ]
+     ],
+     "candidates": 4,
+     "kept": 0,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    40328,
+    30116
+   ],
+   "precedent": [
+    60152,
+    41184
+   ],
+   "write_and_check": [
+    47208,
+    73279
+   ],
+   "total": [
+    147688,
+    144579
+   ]
+  },
+  {
+   "case": "S6-C07",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": [
+      [
+       "ad6836b4-5aac-4ecd-9cd7-24a45d6dfa7f",
+       "related"
+      ]
+     ],
+     "candidates": 1,
+     "kept": 0,
+     "cited": []
+    },
+    {
+     "labels": [
+      [
+       "ad6836b4-5aac-4ecd-9cd7-24a45d6dfa7f",
+       "related"
+      ]
+     ],
+     "candidates": 1,
+     "kept": 0,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    30496,
+    23862
+   ],
+   "precedent": [
+    35619,
+    9701
+   ],
+   "write_and_check": [
+    51774,
+    55886
+   ],
+   "total": [
+    117889,
+    89449
+   ]
+  },
+  {
+   "case": "S7-U05",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": 0,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": null,
+     "candidates": 0,
+     "kept": null,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    32732,
+    25872
+   ],
+   "precedent": [
+    27078,
+    113
+   ],
+   "write_and_check": [
+    76487,
+    81284
+   ],
+   "total": [
+    136297,
+    107269
+   ]
+  },
+  {
+   "case": "S8-P01",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "joined",
+    "joined"
+   ],
+   "same_shown": false,
+   "shown": [
+    {
+     "labels": [
+      [
+       "65636da3-fc98-459e-8b22-4cd07977a77a",
+       "related"
+      ],
+      [
+       "966f77dd-b01e-4014-a46b-9375fe384f2f",
+       "related"
+      ],
+      [
+       "0b7916ec-44a1-41e5-a78c-e7ca39637976",
+       "same_situation"
+      ],
+      [
+       "5c420cbd-df10-4e15-acdf-8832693c1a96",
+       "unrelated"
+      ],
+      [
+       "b69378fd-59c5-41e1-bd4b-785e5718a005",
+       "related"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 1,
+     "cited": [
+      "0b7916ec-44a1-41e5-a78c-e7ca39637976",
+      "0b7916ec-44a1-41e5-a78c-e7ca39637976"
+     ]
+    },
+    {
+     "labels": [
+      [
+       "65636da3-fc98-459e-8b22-4cd07977a77a",
+       "related"
+      ],
+      [
+       "966f77dd-b01e-4014-a46b-9375fe384f2f",
+       "related"
+      ],
+      [
+       "0b7916ec-44a1-41e5-a78c-e7ca39637976",
+       "same_situation"
+      ],
+      [
+       "5c420cbd-df10-4e15-acdf-8832693c1a96",
+       "related"
+      ],
+      [
+       "b69378fd-59c5-41e1-bd4b-785e5718a005",
+       "related"
+      ]
+     ],
+     "candidates": 5,
+     "kept": 1,
+     "cited": [
+      "0b7916ec-44a1-41e5-a78c-e7ca39637976",
+      "0b7916ec-44a1-41e5-a78c-e7ca39637976"
+     ]
+    }
+   ],
+   "retrieve": [
+    27614,
+    22470
+   ],
+   "precedent": [
+    69582,
+    39875
+   ],
+   "write_and_check": [
+    61711,
+    63228
+   ],
+   "total": [
+    158907,
+    125573
+   ]
+  },
+  {
+   "case": "S8-X04",
+   "outcome": [
+    "abstained",
+    "abstained"
+   ],
+   "judgments": [
+    null,
+    null
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    1,
+    0
+   ],
+   "precedent": [
+    0,
+    0
+   ],
+   "write_and_check": [
+    null,
+    null
+   ],
+   "total": [
+    1,
+    0
+   ]
+  },
+  {
+   "case": "S9-R05",
+   "outcome": [
+    "answer",
+    "answer"
+   ],
+   "judgments": [
+    "none",
+    "none"
+   ],
+   "same_shown": true,
+   "shown": [
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    },
+    {
+     "labels": null,
+     "candidates": null,
+     "kept": null,
+     "cited": []
+    }
+   ],
+   "retrieve": [
+    26970,
+    24834
+   ],
+   "precedent": [
+    93,
+    86
+   ],
+   "write_and_check": [
+    39568,
+    36917
+   ],
+   "total": [
+    66631,
+    61837
+   ]
+  }
+ ]
+}

@@ -41,6 +41,16 @@ def test_no_escalation_is_none():
 
 
 def test_the_answer_carries_it():
-    out, _ = _verify(_d(tags={(0, 0): ["eviction"]}))
+    out, _ = _verify(_d(tags={(0, 0): ["liberty"]}))
     body = answers.answer_out(out, scope={}, mode={})
-    assert body["escalate"]["about"] == ["eviction"] and body["escalation"] == list(out.escalation)
+    assert body["escalate"]["about"] == ["arrest or detention"] and body["escalation"] == list(out.escalation)
+
+
+def test_a_tag_the_cited_law_does_not_bear_out_does_not_escalate():
+    """D-388: the writer tagged `liberty` on half its answers, a civil servant's dismissal included (D-383); a tag stands
+    only where the cited records speak of it. The test packet cites the bribery section (imprisonment, a term of years):
+    "liberty" and "deadline" are borne out, "eviction" and "custody" are not"""
+    out, _ = _verify(_d(tags={(0, 0): ["eviction", "custody"]}))
+    assert out.escalation == () and answers.escalation_out(out.escalation) is None
+    out, _ = _verify(_d(tags={(0, 0): ["eviction", "liberty"]}))
+    assert answers.escalation_out(out.escalation)["about"] == ["arrest or detention"]

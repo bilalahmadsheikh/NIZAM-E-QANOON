@@ -1,0 +1,108 @@
+{
+ "rule": "D-388 margin over copies",
+ "calibration": "gate-v2-2026-11-20",
+ "mode": "gpu-nf4",
+ "tau": 0.663215,
+ "cases": 305,
+ "with_copies_in_bundle": 6,
+ "margin_changed": 4,
+ "before": {
+  "answered": 270,
+  "right": 259,
+  "wrong": 11,
+  "answered_unanswerable": 23
+ },
+ "after": {
+  "answered": 270,
+  "right": 259,
+  "wrong": 11,
+  "answered_unanswerable": 23
+ },
+ "changed": [],
+ "rows": [
+  {
+   "case": "S10-C11",
+   "expected": "answer",
+   "sufficient": 1,
+   "veto": false,
+   "copies": 1,
+   "lead": "ICT Rights of Persons with Disability Act, 2020 2020 s.9 (fed)",
+   "margin_old": 0.101903,
+   "margin_new": 1.998532,
+   "p_old": 0.9685,
+   "p_new": 0.9904,
+   "answered_old": true,
+   "answered_new": true
+  },
+  {
+   "case": "S10-R06",
+   "expected": "answer",
+   "sufficient": 1,
+   "veto": false,
+   "copies": 1,
+   "lead": "ICT Rights of Persons with Disability Act, 2020 2020 s.17 (fed)",
+   "margin_old": 0.015039,
+   "margin_new": 0.388805,
+   "p_old": 0.9695,
+   "p_new": 0.9758,
+   "answered_old": true,
+   "answered_new": true
+  },
+  {
+   "case": "S10-X05",
+   "expected": "abstain",
+   "sufficient": 0,
+   "veto": true,
+   "copies": 1,
+   "lead": "PAKISTAN PENAL CODE, 1860 1860 s.299 (punjab)",
+   "margin_old": 0.162249,
+   "margin_new": 0.162249,
+   "p_old": 0.4707,
+   "p_new": 0.4707,
+   "answered_old": false,
+   "answered_new": false
+  },
+  {
+   "case": "S8-C18",
+   "expected": "answer",
+   "sufficient": 1,
+   "veto": false,
+   "copies": 1,
+   "lead": "Civil Servants Act, 1973 1973 s.13 (fed)",
+   "margin_old": 0.329584,
+   "margin_new": 0.954244,
+   "p_old": 0.9826,
+   "p_new": 0.9883,
+   "answered_old": true,
+   "answered_new": true
+  },
+  {
+   "case": "S8-P10",
+   "expected": "answer",
+   "sufficient": 1,
+   "veto": false,
+   "copies": 1,
+   "lead": "National Accountability Ordinance, 1999 1999 s.25 (fed)",
+   "margin_old": 0.542856,
+   "margin_new": 1.512769,
+   "p_old": 0.9937,
+   "p_new": 0.9966,
+   "answered_old": true,
+   "answered_new": true
+  },
+  {
+   "case": "S8-R07",
+   "expected": "answer",
+   "sufficient": 1,
+   "veto": false,
+   "copies": 1,
+   "lead": "Service Tribunals Act, 1973 1973 s.5 (fed)",
+   "margin_old": 0.180704,
+   "margin_new": 0.180704,
+   "p_old": 0.9653,
+   "p_new": 0.9653,
+   "answered_old": true,
+   "answered_new": true
+  }
+ ]
+}

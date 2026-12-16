@@ -39,6 +39,9 @@ PRECEDENT_REQUIRED_BLOCKS = ("short_answer", "interpretation")
 ESCALATING_TAGS = {"liberty", "deadline", "custody", "eviction", "family_status", "irreversible_transfer"}
 _ESCALATING_QUESTION = re.compile(
     r"\b(?:arrest\w*|bail|custody|remand|detain\w*|evict\w*|deadline|limitation|time.?barred|violence|threat\w*|"
+    # D-388: a time limit asked as such ("how long do I have", an appeal) and a safety question ("abusive husband")
+    # escalate by their own words, now that the writer's tags must be borne out by the law cited
+    r"how long|time limit|appeal\w*|abus\w*|harass\w*|assault\w*|beat\w*|domestic|kitne din|mudd?at|"
     r"giraftar\w*|zamanat|hirasat|bedakhli)\b|گرفتار|ضمانت|حراست|بے دخلی", re.I)
 
 
@@ -208,7 +211,7 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
     if reasons:
         return AnswerIncomplete("ANSWER_INCOMPLETE_AFTER_VERIFICATION", tuple(reasons), rendered.draft.request_id)
     esc = []
-    tags = {t for b in passed.values() for c in b for t in _risk_tags(rendered, c.claim_id)} & ESCALATING_TAGS
+    tags = {t for b in passed.values() for c in b for t in supported_tags(rendered, packet, c)}
     if tags:
         esc.append(f"the answer touches {', '.join(sorted(tags))}")
     if _ESCALATING_QUESTION.search(packet.question):
@@ -221,6 +224,50 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
         blocks=blocks, citations={h: rendered.citations[h] for h in sorted(cited) if h in rendered.citations},
         missing_facts=rendered.missing_facts, conflicts=tuple(conflicts), escalation=tuple(esc),
         disclaimer=DISCLAIMER, dropped=dropped)
+
+
+# D-388: a writer's escalating tag stands only where the law the claim cites speaks of it. The writer tagged `liberty` on
+# about half its answers, a civil servant's dismissal included (D-383), so "arrest or detention" was shown where nothing
+# of the kind was at stake. The words are read in the records the claim cites (never in the writer's text); the
+# question's own words still escalate on their own (_ESCALATING_QUESTION), so a question about arrest, bail, eviction,
+# custody, a deadline or violence keeps its notice whatever the tags.
+_TAG_EVIDENCE = {
+    "liberty": re.compile(
+        r"\b(?:arrest\w*|detain\w*|detention|imprison\w*|custody|jail\w*|prison\w*|remand\w*|bail\w*|sentence[sd]?|"
+        r"(?:punish\w*|sentence\w*)\s+(?:\w+\s+){0,3}death|transportation for life|confine\w*|incarcerat\w*|warrant\w*|"
+        r"penal servitude|lock-?up|abduct\w*|kidnap\w*)\b", re.I),
+    "deadline": re.compile(
+        r"\b(?:limitation|time.?barred|not later than|expiry|expire[sd]?|prescribed period|period of|forthwith|"
+        r"within\s+(?:[\w-]+\s+){0,4}(?:days?|weeks?|months?|years?|hours?)|"
+        r"(?:days?|weeks?|months?|years?)\s+(?:from|of|after|before|next)|delay\w*|"
+        # a period stated anywhere: the Limitation Act's schedule says "Three years" in a column, with no "within"
+        r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|forty-five|"
+        r"sixty|ninety)\s+(?:clear\s+)?(?:days?|weeks?|months?|years?|hours?))\b", re.I),
+    "custody": re.compile(r"\b(?:custody|guardian\w*|hizanat|minors?|wards?|child\w*)\b", re.I),
+    "eviction": re.compile(r"\b(?:evict\w*|eject\w*|vacat\w*|dispossess\w*|possession|tenan\w*|landlord|premises)\b",
+                           re.I),
+    "family_status": re.compile(
+        r"\b(?:marri\w*|divorc\w*|talaq\w*|khula|dissol\w*|nikah\w*|dower|mehr|maintenance|iddat|wife|wives|husband|"
+        r"spouse|polygam\w*|guardian\w*|legitima\w*|paternity)\b", re.I),
+    "irreversible_transfer": re.compile(
+        r"\b(?:transfer\w*|sale|sell\w*|sold|gift\w*|hiba|mortgag\w*|convey\w*|alienat\w*|lease\w*|exchange|"
+        r"surrender\w*|relinquish\w*|waive\w*|forfeit\w*|confiscat\w*|acqui\w*)\b", re.I),
+}
+
+
+def supported_tags(rendered: RenderedDraft, packet: EvidencePacket, claim) -> set:
+    """the claim's escalating tags that the units it cites speak of (D-388), from the records' own text"""
+    tags = set(_risk_tags(rendered, claim.claim_id)) & ESCALATING_TAGS
+    if not tags:
+        return set()
+    texts = []
+    for h in claim.citations:
+        try:
+            texts.append(packet.item(h).text or "")
+        except (KeyError, AttributeError):
+            continue
+    words = " ".join(texts)
+    return {t for t in tags if _TAG_EVIDENCE[t].search(words)}
 
 
 def _risk_tags(rendered: RenderedDraft, claim_id: str) -> tuple:

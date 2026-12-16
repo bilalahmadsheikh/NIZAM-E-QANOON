@@ -85,7 +85,7 @@ class EncoderBackend:
 class RerankerBackend:
     """Qwen3-Reranker-8B: logit(yes) - logit(no) of the card's prompt, as the D-101 bake-off scored it"""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, device: str | None = None, tokens_per_batch: int | None = None):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         cfg = json.loads((Path(directory) / "reranker.json").read_text(encoding="utf-8"))
@@ -93,8 +93,9 @@ class RerankerBackend:
             raise ValueError(f"this service serves Qwen3 rerankers only, not kind {cfg.get('kind')!r}")
         self.cfg, self.torch = cfg, torch
         self.max_tokens = int(cfg["max_tokens"])
+        self.tokens_per_batch = int(tokens_per_batch or RERANK_TOKENS_PER_BATCH)
         self.tok = AutoTokenizer.from_pretrained(cfg["model"], revision=cfg["revision"], padding_side="left")
-        dev = os.environ.get("NIZAM_GPU_SERVICE_RERANKER_DEVICE", "auto")
+        dev = device or os.environ.get("NIZAM_GPU_SERVICE_RERANKER_DEVICE", "auto")
         # NIZAM_GPU_SERVICE_MAX_MEMORY "0:8GiB,1:15GiB": where "auto" may place layers (two smaller cards; unset on one)
         mm = os.environ.get("NIZAM_GPU_SERVICE_MAX_MEMORY")
         max_memory = {int(k): v for k, v in (x.split(":") for x in mm.split(","))} if mm else None
@@ -120,7 +121,14 @@ class RerankerBackend:
         self.suf = self.tok.encode(QWEN_SUFFIX, add_special_tokens=False)
         yes, no = self.tok.convert_tokens_to_ids("yes"), self.tok.convert_tokens_to_ids("no")
         w = self.model.get_output_embeddings().weight
-        self.w = w[[no, yes]].detach().float()
+        self.w = w[[no, yes]].detach().float()          # a copy: only these two rows of the head are ever read
+        # D-388: the rest of the output head (vocabulary x hidden, fp16, about 1.2 GB) is never used -- score() reads
+        # the last hidden state through self.model.model and these two rows -- so it is released, which is what lets
+        # a second copy share card 0 with the encoder. The scores cannot change: the head is not on their path.
+        if os.environ.get("NIZAM_GPU_SERVICE_KEEP_HEAD", "") != "1":
+            self.model.lm_head = None
+            del w
+            torch.cuda.empty_cache() if torch.cuda.is_available() else None
 
     def _ids(self, text: str) -> list[int]:
         body = self.tok.encode(text, add_special_tokens=False)[: self.max_tokens - len(self.pre) - len(self.suf)]
@@ -137,7 +145,7 @@ class RerankerBackend:
             i = 0
             while i < len(order):
                 j, longest = i, 0
-                while j < len(order) and max(longest, len(ids[order[j]])) * (j - i + 1) <= RERANK_TOKENS_PER_BATCH:
+                while j < len(order) and max(longest, len(ids[order[j]])) * (j - i + 1) <= self.tokens_per_batch:
                     longest = max(longest, len(ids[order[j]]))
                     j += 1
                 j = max(j, i + 1)
@@ -153,8 +161,14 @@ class RerankerBackend:
         return scores
 
     def info(self) -> dict:
-        return {k: self.cfg.get(k) for k in ("model", "revision", "kind", "max_tokens")} | {
-            "precision": self.precision, "device": str(next(self.model.parameters()).device)}
+        dev = next(self.model.parameters()).device
+        out = {k: self.cfg.get(k) for k in ("model", "revision", "kind", "max_tokens")} | {
+            "precision": self.precision, "device": str(dev), "tokens_per_batch": self.tokens_per_batch}
+        if dev.type == "cuda":                          # D-388: what the card holds, so a second copy is sized by data
+            out["card_memory_gib"] = {"allocated": round(self.torch.cuda.memory_allocated(dev) / 2**30, 2),
+                                      "peak": round(self.torch.cuda.max_memory_allocated(dev) / 2**30, 2),
+                                      "total": round(self.torch.cuda.get_device_properties(dev).total_memory / 2**30, 2)}
+        return out
 
 
 try:                                              # request bodies at module level: FastAPI resolves them here
@@ -169,16 +183,37 @@ try:                                              # request bodies at module lev
         texts: list[str]
         raw_scores: bool = True
         truncate: bool = True
+        lane: str | None = None                   # D-388: "second" asks for the second copy when one is loaded
 except ImportError:                               # the service's own host always has them; a bare import still works
     EmbeddingsIn = RerankIn = None
 
 
-def create_app(encoder=None, reranker=None):
-    """the HTTP surface over injected backends (tests inject fakes); either may be None (that endpoint is 503)"""
+def _device(backend) -> str:
+    try:
+        return str((backend.info() or {}).get("device") or "?")
+    except Exception:                             # noqa: BLE001 -- a backend that cannot say shares the default lock
+        return "?"
+
+
+def create_app(encoder=None, reranker=None, second=None):
+    """the HTTP surface over injected backends (tests inject fakes); either may be None (that endpoint is 503).
+
+    D-388: one lock per card, not one for the service. A card runs one batch at a time (the batch is the unit of
+    parallelism), but the two T4s no longer wait for each other: the encoder (card 0) and the reranker (card 1) each
+    have their own. `second` is an optional second copy of the same reranker on another card, used only by requests
+    that ask for lane "second" (the judgment search's paragraph chooser); law ranking always runs on the first copy,
+    so the gate's scores come from the card and batch they were calibrated on. The second copy has its own lock even
+    beside the encoder: an encode (one question, a few hundred tokens) runs between its batches."""
     from fastapi import FastAPI, HTTPException
 
     app = FastAPI(title="nizam GPU inference service")
-    lock = threading.Lock()                       # one GPU job at a time: the batch is the unit of parallelism
+    locks: dict[str, threading.Lock] = {}
+    for b in (encoder, reranker):
+        if b is not None:
+            locks.setdefault(_device(b), threading.Lock())
+    enc_lock = locks.get(_device(encoder)) if encoder is not None else None
+    rr_lock = locks.get(_device(reranker)) if reranker is not None else None
+    second_lock = threading.Lock()
     # D-336: behind a public tunnel the service asks for the bearer token whose SHA-256 is set here (the host keeps
     # only the digest); unset (a private network, the tests) it is open as before. The questions it sees are users'.
     want = os.environ.get("NIZAM_GPU_SERVICE_TOKEN_SHA256", "").strip().lower()
@@ -199,7 +234,8 @@ def create_app(encoder=None, reranker=None):
     @app.get("/health")
     def health():
         return {"status": "ok", "encoder": encoder.info() if encoder else None,
-                "reranker": reranker.info() if reranker else None}
+                "reranker": reranker.info() if reranker else None,
+                "reranker_second": second.info() if second else None}
 
     @app.post("/v1/embeddings")
     def embeddings(body: EmbeddingsIn):
@@ -208,7 +244,7 @@ def create_app(encoder=None, reranker=None):
         texts = [body.input] if isinstance(body.input, str) else body.input
         if not texts or len(texts) > 256:
             raise HTTPException(422, "1 to 256 inputs")
-        with lock:
+        with enc_lock:
             vecs = encoder.embed(texts)
         return {"object": "list", "model": encoder.info()["model"],
                 "data": [{"object": "embedding", "index": i, "embedding": v} for i, v in enumerate(vecs)]}
@@ -219,8 +255,14 @@ def create_app(encoder=None, reranker=None):
             raise HTTPException(503, "no reranker on this service")
         if not body.texts or len(body.texts) > 200:
             raise HTTPException(422, "1 to 200 texts")
-        with lock:
-            s = reranker.score(body.texts)
+        if body.lane not in (None, "first", "second"):
+            raise HTTPException(422, "lane is first or second")
+        if body.lane == "second" and second is not None:
+            with second_lock:
+                s = second.score(body.texts)
+        else:                                     # no second copy: the first serves the lane, as before D-388
+            with rr_lock:
+                s = reranker.score(body.texts)
         return sorted(({"index": i, "score": v} for i, v in enumerate(s)), key=lambda r: -r["score"])
 
     return app
@@ -236,8 +278,21 @@ def main() -> int:
     rr_dir = os.environ.get("NIZAM_GPU_SERVICE_RERANKER_DIR")
     if not (enc_dir or rr_dir):
         raise SystemExit("set NIZAM_GPU_SERVICE_ENCODER_DIR and/or NIZAM_GPU_SERVICE_RERANKER_DIR")
-    app = create_app(EncoderBackend(Path(enc_dir)) if enc_dir else None,
-                     RerankerBackend(Path(rr_dir)) if rr_dir else None)
+    # D-388: NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE=0 loads a second copy of the same bundle on that card (the
+    # judgment search's lane); NIZAM_GPU_SERVICE_SECOND_TOKENS sets its batch (default: the first copy's)
+    second_dev = os.environ.get("NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE", "").strip()
+    encoder = EncoderBackend(Path(enc_dir)) if enc_dir else None
+    first = RerankerBackend(Path(rr_dir)) if rr_dir else None
+    second = None
+    if rr_dir and second_dev:
+        try:            # the card may not hold it: then the first copy serves both lanes, exactly as before D-388
+            second = RerankerBackend(Path(rr_dir), device=second_dev,
+                                     tokens_per_batch=int(os.environ.get("NIZAM_GPU_SERVICE_SECOND_TOKENS") or 0) or None)
+        except Exception as exc:  # noqa: BLE001
+            print(f"NQ_STAGE=second_reranker_not_loaded {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+            import torch
+            torch.cuda.empty_cache()
+    app = create_app(encoder, first, second)
     uvicorn.run(app, host=a.host, port=a.port, workers=1)
     return 0
 

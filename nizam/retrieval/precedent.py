@@ -232,7 +232,11 @@ def choose_paragraphs(conn, question: str, best: dict, qbits: str, reranker, tra
     flat = [(jid, p) for jid, ps in cands.items() for p in ps if texts.get(p)]
     t = time.time()
     try:
-        scores = reranker.score(question, [texts[p][:CHOOSER_CHARS] for _, p in flat], instruction=CHOOSER_TASK)
+        # D-388: on our GPU service the chooser asks for the reranker's second copy (card 0), so it runs while the
+        # law's ranking holds card 1; NIZAM_CHOOSER_LANE=first keeps it on the first copy
+        lane = os.environ.get("NIZAM_CHOOSER_LANE", "second")
+        kw = {"lane": lane} if getattr(reranker, "supports_lane", False) and lane == "second" else {}
+        scores = reranker.score(question, [texts[p][:CHOOSER_CHARS] for _, p in flat], instruction=CHOOSER_TASK, **kw)
     except Exception as exc:                                    # noqa: BLE001 -- the service is down or refused
         trace["paragraph_chooser"] = {"used": False, "reason": f"{type(exc).__name__}: {exc}"[:200]}
         return best

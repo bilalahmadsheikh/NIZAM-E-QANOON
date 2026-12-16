@@ -141,9 +141,24 @@ def _items(cands) -> tuple:
 
 
 # --- features (the rule's F1-F3; evals/gate_features.py computes them with this same function) ---------------------
-def features(r: LexicalResult, mode: str) -> dict:
+def copy_key(title, year, label) -> tuple:
+    """one section in any copy of a law: the title without brackets, years, case or kind words, the year, and the
+    label without spaces or hyphens (the search route's key, nizam/api/search.copy_key, kept here so L3 does not
+    import L6)"""
+    from nizam.storage.citations import _norm_title
+    t = re.sub(r"\([^)]*\)", " ", (title or "").lower())
+    t = re.sub(r"\b(?:1[6-9]|20)\d\d\b", " ", t)
+    return (_norm_title(t), year, re.sub(r"[^0-9a-z]", "", (label or "").lower()))
+
+
+def features(r: LexicalResult, mode: str, titles: dict | None = None) -> dict:
     """top, margin, conc, cited over the bundle. Reranked modes read rerank_score; unreranked reads the fused score of
-    the served order (the rule: the rank-1 unit's fused RRF score)."""
+    the served order (the rule: the rank-1 unit's fused RRF score).
+
+    D-388: given `titles` ({unit id: (short title, year, label)}), the margin of a reranked mode is taken against the
+    best candidate that is not another copy of the lead's section (the federal Penal Code's s.302 and a province's
+    copy of it are one rule, not rivals); when every other scored candidate is such a copy, against the last of them.
+    The calibration and tau are unchanged (INV-2): on golden dev 4 of 305 margins change and no decision does."""
     bundle = r.candidates[:BUNDLE]
     if mode == "unreranked":
         scores = [c.score for c in bundle]
@@ -152,6 +167,12 @@ def features(r: LexicalResult, mode: str) -> dict:
         scored = [c for c in bundle if c.rerank_score is not None]
         scores = sorted((c.rerank_score for c in scored), reverse=True)
         lead = max(scored, key=lambda c: c.rerank_score) if scored else (bundle[0] if bundle else None)
+        if titles and scored and lead.unit_id in titles and len(scores) > 1:
+            key = copy_key(*titles[lead.unit_id])
+            rivals = sorted((c.rerank_score for c in scored if c is not lead
+                             and not (c.unit_id in titles and copy_key(*titles[c.unit_id]) == key)), reverse=True)
+            second = rivals[0] if rivals else scores[-1]
+            scores = [scores[0], second]
     if not bundle or not scores:
         return {"top": None, "margin": None, "conc": None, "cited": 0, "agree": None}
     srt = sorted(scores, reverse=True)
@@ -199,6 +220,16 @@ def probability(feats: dict, m: dict) -> float:
     z = sum(w * ((feats[f] - mu) / sd) for f, w, mu, sd in zip(m["features"], m["coef"], m["mean"], m["scale"]))
     z += m["intercept"]
     return 1.0 / (1.0 + math.exp(-z)) if z >= -700 else 0.0
+
+
+def bundle_titles(r: LexicalResult, connect_fn=None) -> dict:
+    """{unit id: (short title, year, label)} for the bundle's reranked units, read once (the margin's copy test, D-388)"""
+    units = [c.unit_id for c in r.candidates[:BUNDLE] if c.rerank_score is not None]
+    if len(units) < 2:
+        return {}
+    kwargs = {"connect_fn": connect_fn} if connect_fn else {}
+    with unit_search.session(r.filters, **kwargs) as s:
+        return s.unit_titles(units)
 
 
 def territory_veto(r: LexicalResult, connect_fn=None) -> list[str] | None:
@@ -263,7 +294,7 @@ def gate(r: LexicalResult, cal: dict | None = None, connect_fn=None, territory_c
     g["mode"] = mode
     if m is None:
         return _abstain("RETRIEVAL_DEGRADED", {**g, "stage": "calibration"}, r.trace, nearest=nearest)
-    feats = features(r, mode)
+    feats = features(r, mode, bundle_titles(r, connect_fn) if mode != "unreranked" else None)
     g["features"] = feats
     if feats["top"] is None:
         return _abstain("INSUFFICIENT_EVIDENCE", {**g, "stage": "unscored"}, r.trace, nearest=nearest)

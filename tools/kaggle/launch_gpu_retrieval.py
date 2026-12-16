@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import secrets
 import shutil
 import sys
@@ -49,6 +50,9 @@ env = dict(os.environ, PYTHONPATH=str(root), NIZAM_GPU_SERVICE_TOKEN_SHA256="@TO
            # one model per card (D-338): the 4-bit reranker under "auto" landed on card 0 beside the encoder and a
            # 50-passage batch ran card 0 out of memory; each now has a T4 to itself
            NIZAM_GPU_SERVICE_ENCODER_DEVICE="0", NIZAM_GPU_SERVICE_RERANKER_DEVICE="1",
+           # D-388: a second copy of the reranker on card 0 for the judgment search's chooser (lane "second"), so it
+           # runs while the law's ranking holds card 1; each copy releases its unused output head (~1.2 GB) to fit
+           NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE="@SECOND@", NIZAM_GPU_SERVICE_SECOND_TOKENS="@SECOND_TOKENS@",
            PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
 print("NQ_STAGE=loading_models", flush=True)
 server = subprocess.Popen([sys.executable, "-m", "nizam.inference.gpu_service", "--host", "127.0.0.1", "--port", "8090"],
@@ -107,8 +111,11 @@ def job_source(token: str) -> str:
     configs = {"encoder-gpu-nf4": json.loads((BUNDLES / "encoder-gpu-nf4" / "encoder.json").read_text(encoding="utf-8")),
                "reranker-gpu-nf4": json.loads((BUNDLES / "reranker-gpu-nf4" / "reranker.json").read_text(encoding="utf-8"))}
     service = (ROOT / "nizam" / "inference" / "gpu_service.py").read_text(encoding="utf-8")
+    # D-388: NQ_SECOND_RERANKER="" serves without the second copy (the old service); NQ_SECOND_TOKENS its batch
     return (JOB.replace("@SERVICE@", repr(service)).replace("@CONFIGS@", repr(configs))
-               .replace("@TOKEN_SHA256@", hashlib.sha256(token.encode()).hexdigest()))
+               .replace("@TOKEN_SHA256@", hashlib.sha256(token.encode()).hexdigest())
+               .replace("@SECOND@", os.environ.get("NQ_SECOND_RERANKER", "0"))
+               .replace("@SECOND_TOKENS@", os.environ.get("NQ_SECOND_TOKENS", "")))
 
 
 def main() -> None:

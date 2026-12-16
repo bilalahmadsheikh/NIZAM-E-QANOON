@@ -53,7 +53,41 @@ class Edge:
         raise OSError(f"no edge address of {self.host} accepted a connection within {CONNECT_LIMIT_S} s: {last}")
 
 
-def handler_for(edge: Edge, timeout: float):
+RESEND_S = 90.0
+RESEND_PAUSE_S = 3.0
+
+
+def send(edge, timeout: float, resend_s: float, method: str, path: str, body, headers, started: float,
+         sleep=time.sleep):
+    """one request through the edge, sent again if the connection fails or is cut before the whole reply arrived.
+
+    D-388 (D-383: the tunnel lost 2 of 7 live answers to a TLS EOF mid-reply and an edge that refused this network,
+    both answered by the model). A failed connection -- no edge address accepted it, a reset, a TLS EOF -- is sent
+    again, byte for byte, every RESEND_PAUSE_S until `resend_s` has passed since the request arrived. Every endpoint
+    behind the tunnel answers the same request the same way (the encoder, the reranker, the writer at temperature 0),
+    so this is a transport resend, never a repair prompt (docs/05 §7: no second attempt with a changed request). A
+    timeout while connecting (the TLS handshake with the edge, seen live 16 Dec) is resent: nothing was sent yet. A
+    timeout after the request went out is not: it may still be running, and the caller's own limit governs it."""
+    tries = 0
+    while True:
+        tries += 1
+        sent = False
+        try:
+            conn = edge.connection(timeout)
+            sent = True
+            conn.request(method, path, body=body, headers=headers)
+            resp = conn.getresponse()
+            return conn, resp, resp.read()
+        except OSError as exc:
+            if sent and isinstance(exc, (socket.timeout, TimeoutError)):
+                raise
+            if time.time() - started + RESEND_PAUSE_S > resend_s:
+                raise
+            print(f"{method} {path} resend {tries} after {type(exc).__name__}: {exc}", flush=True)
+            sleep(RESEND_PAUSE_S)
+
+
+def handler_for(edge: Edge, timeout: float, resend_s: float = RESEND_S):
     class Relay(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -62,10 +96,7 @@ def handler_for(edge: Edge, timeout: float):
             body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) if self.command in ("POST", "PUT", "PATCH") else None
             headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
             try:
-                conn = edge.connection(timeout)
-                conn.request(self.command, self.path, body=body, headers=headers)
-                resp = conn.getresponse()
-                data = resp.read()
+                conn, resp, data = send(edge, timeout, resend_s, self.command, self.path, body, headers, started)
             except OSError as exc:
                 msg = f'{{"detail": "relay: {type(exc).__name__}: {exc}"}}'.encode()
                 self.send_response(502)
@@ -98,11 +129,13 @@ def main() -> None:
     ap.add_argument("url", help="https://<name>.trycloudflare.com")
     ap.add_argument("--port", type=int, default=8899)
     ap.add_argument("--timeout", type=float, default=900, help="read timeout for one request (a long answer is minutes)")
+    ap.add_argument("--resend-seconds", type=float, default=RESEND_S,
+                    help="how long a failed connection is sent again (0: never, the relay as before D-388)")
     a = ap.parse_args()
     u = urlsplit(a.url)
     if u.scheme != "https" or not u.hostname:
         sys.exit("give the https:// tunnel URL")
-    server = ThreadingHTTPServer(("127.0.0.1", a.port), handler_for(Edge(u.hostname), a.timeout))
+    server = ThreadingHTTPServer(("127.0.0.1", a.port), handler_for(Edge(u.hostname), a.timeout, a.resend_seconds))
     print(f"relay http://127.0.0.1:{a.port} -> https://{u.hostname}", flush=True)
     server.serve_forever()
 

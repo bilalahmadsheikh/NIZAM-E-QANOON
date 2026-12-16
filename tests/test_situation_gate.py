@@ -111,3 +111,37 @@ def test_the_provider_judge_sends_the_calibrated_prompt_and_reads_the_label():
     r = p.reqs[0]
     assert r.messages[0]["content"] == S.SYSTEM and r.json_schema == S.SCHEMA and r.temperature == 0.0
     assert "f1" in r.messages[1]["content"] and r.model_snapshot == "qwen4-35b-a3b-q4km"
+
+
+def test_the_judge_calls_go_together_and_the_labels_keep_the_items_order():
+    """D-388: sent at once (a several-slot writer answers them together); each label still belongs to its own item,
+    and one call finding the model down is said, never read as "not the same situation" (D-364)"""
+    import threading
+    import time
+    from nizam.generation.contracts import ProviderCompletion, ProviderFailure
+
+    class P:
+        def __init__(self, down=None):
+            self.live, self.most, self.down, self.lock = 0, 0, down, threading.Lock()
+        def complete(self, req):
+            with self.lock:
+                self.live += 1
+                self.most = max(self.most, self.live)
+            name = req.messages[1]["content"]
+            time.sleep(0.2 if "j0" in name else 0.05)         # the first answers last
+            with self.lock:
+                self.live -= 1
+            if self.down and self.down in name:
+                return ProviderFailure(code="PROVIDER_UNAVAILABLE", detail="gone")
+            lab = "same_situation" if "j1" in name or "j3" in name else "related"
+            return ProviderCompletion(text='{"label": "%s", "same_law": true, "why": "x"}' % lab, finish="stop",
+                                      model="m")
+        def capabilities(self): return {}
+    items = [_item(f"j{i}", {"u8": "x"}) for i in range(5)]
+    p = P()
+    labels = S.ProviderJudge(p, "m")("q", items, {})
+    assert labels == ["related", "same_situation", "related", "same_situation",
+                      "related"]
+    assert p.most == 5
+    with pytest.raises(S.JudgeUnavailable):
+        S.ProviderJudge(P(down="j2"), "m")("q", items, {})

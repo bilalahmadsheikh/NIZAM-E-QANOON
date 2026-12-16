@@ -1,0 +1,330 @@
+[
+ {
+  "row": "murder",
+  "row_on": false,
+  "question": "What is the punishment for murder in Pakistan?",
+  "scope": "federal",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 2.449722,
+  "margin_before": 1.735975,
+  "margin_copies": 1.735975,
+  "p_before": 0.6276,
+  "p_copies": 0.6276,
+  "before": "declined",
+  "copies": "declined",
+  "served": "Abstention",
+  "lead": [
+   "Pakistan Penal Code (PPC),1860 (Under Review)",
+   1860,
+   "302"
+  ],
+  "top3": [
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "302",
+    2.45
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "53",
+    0.714
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "311",
+    0.413
+   ]
+  ]
+ },
+ {
+  "row": "murder",
+  "row_on": false,
+  "question": "What is the punishment for murder in Pakistan?",
+  "scope": "no area",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 3.370306,
+  "margin_before": 0.906399,
+  "margin_copies": 1.127449,
+  "p_before": 0.665,
+  "p_copies": 0.6958,
+  "before": "answered",
+  "copies": "answered",
+  "served": "GroundingContext",
+  "lead": [
+   "PAKISTAN PENAL CODE, 1860",
+   1860,
+   "302"
+  ],
+  "top3": [
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "302",
+    3.37
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "302",
+    2.464
+   ],
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "299",
+    2.243
+   ]
+  ]
+ },
+ {
+  "row": "murder",
+  "row_on": true,
+  "question": "What is the punishment for murder in Pakistan?",
+  "scope": "federal",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 3.923622,
+  "margin_before": 1.449764,
+  "margin_copies": 1.449764,
+  "p_before": 0.8103,
+  "p_copies": 0.8103,
+  "before": "answered",
+  "copies": "answered",
+  "served": "GroundingContext",
+  "lead": [
+   "Code of Criminal Procedure (CrPC), 1898 (Under Review)",
+   1898,
+   "XVI"
+  ],
+  "top3": [
+   [
+    "Code of Criminal Procedure (CrPC), 1898 (Under Review)",
+    1898,
+    "XVI",
+    3.924
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "302",
+    2.474
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "300",
+    1.75
+   ]
+  ]
+ },
+ {
+  "row": "murder",
+  "row_on": true,
+  "question": "What is the punishment for murder in Pakistan?",
+  "scope": "no area",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 3.411676,
+  "margin_before": 0.038282,
+  "margin_copies": 0.038282,
+  "p_before": 0.54,
+  "p_copies": 0.54,
+  "before": "declined",
+  "copies": "declined",
+  "served": "Abstention",
+  "lead": [
+   "PAKISTAN PENAL CODE, 1860",
+   1860,
+   "300"
+  ],
+  "top3": [
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "300",
+    3.412
+   ],
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "302",
+    3.373
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "302",
+    2.472
+   ]
+  ]
+ },
+ {
+  "row": "blood money",
+  "row_on": false,
+  "question": "Do I have to pay blood money for killing someone by mistake?",
+  "scope": "federal",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 4.286409,
+  "margin_before": 0.127266,
+  "margin_copies": 0.127266,
+  "p_before": 0.7065,
+  "p_copies": 0.7065,
+  "before": "answered",
+  "copies": "answered",
+  "served": "GroundingContext",
+  "lead": [
+   "Pakistan Penal Code (PPC),1860 (Under Review)",
+   1860,
+   "318"
+  ],
+  "top3": [
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "318",
+    4.286
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "322",
+    4.159
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "308",
+    3.992
+   ]
+  ]
+ },
+ {
+  "row": "blood money",
+  "row_on": false,
+  "question": "Do I have to pay blood money for killing someone by mistake?",
+  "scope": "no area",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 5.380124,
+  "margin_before": 0.036832,
+  "margin_copies": 0.036832,
+  "p_before": 0.8385,
+  "p_copies": 0.8385,
+  "before": "answered",
+  "copies": "answered",
+  "served": "GroundingContext",
+  "lead": [
+   "PAKISTAN PENAL CODE, 1860",
+   1860,
+   "319"
+  ],
+  "top3": [
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "319",
+    5.38
+   ],
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "318",
+    5.343
+   ],
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "308",
+    4.714
+   ]
+  ]
+ },
+ {
+  "row": "blood money",
+  "row_on": true,
+  "question": "Do I have to pay blood money for killing someone by mistake?",
+  "scope": "federal",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 4.381702,
+  "margin_before": 0.095293,
+  "margin_copies": 0.095293,
+  "p_before": 0.7171,
+  "p_copies": 0.7171,
+  "before": "answered",
+  "copies": "answered",
+  "served": "GroundingContext",
+  "lead": [
+   "Pakistan Penal Code (PPC),1860 (Under Review)",
+   1860,
+   "316"
+  ],
+  "top3": [
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "316",
+    4.382
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "318",
+    4.286
+   ],
+   [
+    "Pakistan Penal Code (PPC),1860 (Under Review)",
+    1860,
+    "322",
+    4.159
+   ]
+  ]
+ },
+ {
+  "row": "blood money",
+  "row_on": true,
+  "question": "Do I have to pay blood money for killing someone by mistake?",
+  "scope": "no area",
+  "mode": "gpu-nf4",
+  "tau": 0.663215,
+  "top": 5.380124,
+  "margin_before": 0.036832,
+  "margin_copies": 0.036832,
+  "p_before": 0.8385,
+  "p_copies": 0.8385,
+  "before": "answered",
+  "copies": "answered",
+  "served": "GroundingContext",
+  "lead": [
+   "PAKISTAN PENAL CODE, 1860",
+   1860,
+   "319"
+  ],
+  "top3": [
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "319",
+    5.38
+   ],
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "318",
+    5.343
+   ],
+   [
+    "PAKISTAN PENAL CODE, 1860",
+    1860,
+    "308",
+    4.714
+   ]
+  ]
+ }
+]

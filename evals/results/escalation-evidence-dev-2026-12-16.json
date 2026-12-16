@@ -1,0 +1,5147 @@
+{
+ "summary": {
+  "verified_answers": 254,
+  "notice_before": 172,
+  "notice_after": 162,
+  "by_question": 42,
+  "tag_counts_before": {
+   "eviction": 6,
+   "deadline": 78,
+   "family_status": 13,
+   "liberty": 87,
+   "irreversible_transfer": 2,
+   "custody": 2
+  },
+  "tag_counts_after": {
+   "eviction": 6,
+   "deadline": 76,
+   "family_status": 13,
+   "liberty": 77,
+   "irreversible_transfer": 2,
+   "custody": 2
+  }
+ },
+ "changed": [
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-P08",
+   "question": "Who bears the burden of proof?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-R04",
+   "question": "How do I request information from a Punjab government office? Do I have to say why I want it?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E20",
+    "E25"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-P01",
+   "question": "Who may record a confession during investigation?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10",
+    "E19"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C18",
+   "question": "I am a federal civil servant in Islamabad with 22 years' service. Can the government retire me early?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E2",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-P04",
+   "question": "Constitutional bar on children in hazardous employment",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E10",
+    "E17",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C12",
+   "question": "Our business partnership in Peshawar has no fixed term. How can I leave it?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [],
+   "dropped": [
+    "deadline"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E10",
+    "E18",
+    "E3",
+    "E4",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C04",
+   "question": "A mining company has begun work near Quetta. Must it have an environmental approval?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E21",
+    "E25",
+    "E35"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-R06",
+   "question": "I am deaf and have a court hearing in Islamabad. Will I get a sign language interpreter?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E12",
+    "E21",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-P05",
+   "question": "Can a law punish an act that was not an offence when it was done?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C11",
+   "question": "In Quetta, can a court stop my abusive husband from contacting me or coming to my workplace?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E4",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C20",
+   "question": "We are Hindus in Mirpurkhas. What are the conditions for our marriage and must it be registered?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [],
+   "dropped": [
+    "deadline"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E12",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-P11",
+   "question": "Equality before law and the bar on sex discrimination",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10",
+    "E17",
+    "E5"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-C01",
+   "question": "My landlord in Lahore wants me out of the house I rent. On what grounds can he get me evicted?",
+   "writer_tags": [
+    "eviction"
+   ],
+   "supported": [
+    "eviction"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-C05",
+   "question": "Is there a legal limit on how much dowry can be given at a wedding?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E12",
+    "E19",
+    "E2",
+    "E3",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-C08",
+   "question": "My manager at an office in Islamabad keeps harassing me. Where can I complain?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E4",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-C13",
+   "question": "My factory has not paid last month's salary. By when must they pay?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E12",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-C16",
+   "question": "The seller took my advance for a house and now refuses to transfer it. Can a court make him go through with it?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E5",
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-C19",
+   "question": "After our divorce, who gets custody of our children? What does the court look at?",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E5",
+    "E6",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-P02",
+   "question": "Section on recording information in cognizable cases (FIR)",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-P08",
+   "question": "How long does a Presidential Ordinance remain in force?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-P10",
+   "question": "When is an individual resident for income tax?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E17",
+    "E18"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-U03",
+   "question": "پنجاب میں مالک مکان کرایہ دار کو کن وجوہات پر مکان خالی کروا سکتا ہے؟",
+   "writer_tags": [
+    "eviction"
+   ],
+   "supported": [
+    "eviction"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S1-U05",
+   "question": "Kya doosri shadi ke liye pehli biwi ki ijazat zaroori hai?",
+   "writer_tags": [
+    "family_status",
+    "liberty"
+   ],
+   "supported": [
+    "family_status",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E26",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-C02",
+   "question": "A builder in Karachi started a high-rise without any environmental clearance. Is that allowed?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E21",
+    "E25",
+    "E27",
+    "E49",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-C07",
+   "question": "A factory in Korangi is dumping waste into the drain by our homes. Can the environmental agency stop it?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-C11",
+   "question": "My son in Islamabad has a disability. Is he entitled to free education?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E12",
+    "E13",
+    "E15",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-C09",
+   "question": "Is there a job quota for persons with disabilities in Balochistan?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E16",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-C15",
+   "question": "How long do I have to complain about a private clinic in Peshawar, and how?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-C19",
+   "question": "I am renting out my house in Gilgit. Do I have to tell the police about my tenant?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E13",
+    "E14"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-P01",
+   "question": "Prohibition of discharges above the National Environmental Quality Standards",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E18",
+    "E6",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-P06",
+   "question": "Environmental Tribunals under the federal Act",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E21",
+    "E22",
+    "E23",
+    "E24"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-P11",
+   "question": "In whom does the right of pre-emption vest in Gilgit-Baltistan?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-R03",
+   "question": "The KP Health Care Commission suspended my hospital's licence. What can I do?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E26",
+    "E27",
+    "E41",
+    "E42"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S10-R05",
+   "question": "Can a visitor stay overnight at an institution's hostel in Gilgit?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-C01",
+   "question": "Someone stole my motorbike in Peshawar. What punishment can the thief get?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E31",
+    "E33",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-C03",
+   "question": "What is the punishment for throwing acid on someone?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E14",
+    "E15",
+    "E19"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-C08",
+   "question": "My husband does not give me any money for household expenses. What can I do?",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E14",
+    "E17",
+    "E18",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-C10",
+   "question": "Does a nikah have to be registered?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E13",
+    "E16",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-C12",
+   "question": "I was appointed guardian of my nephew's property by the court. Can I sell his house to pay for his schooling?",
+   "writer_tags": [
+    "irreversible_transfer"
+   ],
+   "supported": [
+    "irreversible_transfer"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-C17",
+   "question": "The government is acquiring my land near Sukkur for a road. How is the compensation worked out?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E23"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-P01",
+   "question": "Liability for acts done in furtherance of common intention — PPC",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-P04",
+   "question": "Constitutional protection against double punishment and self-incrimination",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E18",
+    "E2",
+    "E28",
+    "E33",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-P06",
+   "question": "How many witnesses must attest a written financial obligation?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E21",
+    "E25",
+    "E31",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-P08",
+   "question": "Who bears the burden of proof?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-R01",
+   "question": "The civil court decided against me. Can I appeal, even though the decree was ex parte?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E18",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-P11",
+   "question": "Transfer of property while a suit about it is pending",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E14",
+    "E2",
+    "E22",
+    "E24"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-R05",
+   "question": "My neighbour keeps building on my land. Can the court permanently stop him?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E4",
+    "E5",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-U02",
+   "question": "پولیس گرفتاری کے بعد کسی کو مجسٹریٹ کے سامنے پیش کیے بغیر کتنی دیر تک رکھ سکتی ہے؟",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E12",
+    "E17",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S2-U04",
+   "question": "کسی نے میرے خالی پلاٹ پر زبردستی قبضہ کر لیا ہے، کیا یہ جرم ہے؟",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-C02",
+   "question": "I rent a shop in Peshawar and the owner wants me out. What does the law require?",
+   "writer_tags": [
+    "eviction"
+   ],
+   "supported": [
+    "eviction"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-C05",
+   "question": "Can a nikah registrar in Islamabad register the marriage of a 17-year-old?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-C07",
+   "question": "A YouTuber in Lahore made false claims about me. Can I sue him for damages, and do I have to prove a loss?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E12",
+    "E2",
+    "E23",
+    "E34",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-C10",
+   "question": "In Mardan my husband's family beats me. Is domestic violence a crime in KP, and what is the punishment?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-C13",
+   "question": "My son is 10 and we live in Larkana. Does the government have to give him free schooling?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E16",
+    "E2",
+    "E21",
+    "E23",
+    "E25",
+    "E26"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-C17",
+   "question": "Who can file a consumer complaint in KP?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E3",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-P02",
+   "question": "In March 2021, who was empowered to establish anti-rape crisis cells?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-P04",
+   "question": "Inquiry procedure for a workplace harassment complaint in Azad Kashmir",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E5",
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-P12",
+   "question": "Senior citizen card and privileges in Islamabad",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E11",
+    "E14",
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-R04",
+   "question": "How do I request information from a Punjab government office? Do I have to say why I want it?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E20",
+    "E25"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-R06",
+   "question": "I cannot afford a lawyer in Punjab. How do I apply for free legal aid?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-U05",
+   "question": "آزاد کشمیر میں رینٹ کنٹرولر کے فیصلے کے خلاف اپیل کتنے دن میں کی جا سکتی ہے؟",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S3-U03",
+   "question": "کیا سندھ میں بچوں کی تعلیم مفت اور لازمی ہے؟",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E13",
+    "E14",
+    "E17",
+    "E3",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-C06",
+   "question": "I am a federal government employee in Islamabad expecting my first child. How much maternity leave do I get?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E11",
+    "E12",
+    "E13"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-C12",
+   "question": "Can I keep a pistol at home in Lahore without a licence?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E5",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-C15",
+   "question": "The passport office wants to cancel my passport. Do they have to hear me first?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-P01",
+   "question": "Due date for a company's income tax return",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E19",
+    "E20",
+    "E21"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-P04",
+   "question": "Presumptions as to negotiable instruments",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E6",
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-P07",
+   "question": "Reference to ADR before legal proceedings — ICT",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-P10",
+   "question": "Constitutional right to information",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E17",
+    "E18",
+    "E21",
+    "E22"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-R01",
+   "question": "I live with my parents in Swat but married in Peshawar. Where can I file for dissolution of marriage?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-R03",
+   "question": "A shop in Lahore is breaking consumer law. Can I complain to the Consumer Protection Authority rather than sue?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E14",
+    "E15",
+    "E21"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-R06",
+   "question": "What goes into a trademark application?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E16"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S4-U04",
+   "question": "سندھ میں نوکری ختم ہونے کے بعد بقایا تنخواہ کب تک ملنی چاہیے؟",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E17",
+    "E18",
+    "E30",
+    "E39",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-C03",
+   "question": "The Ombudsperson in Peshawar ordered my brothers to hand over my share of the land. Can they challenge the order, and by when?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E12",
+    "E19",
+    "E2",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-C10",
+   "question": "Do I have to pay property tax on my house in Lahore?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-C07",
+   "question": "I mortgaged my house in Karachi for a loan. Now I want to repay it. What must the lender do when I pay?",
+   "writer_tags": [
+    "irreversible_transfer"
+   ],
+   "supported": [
+    "irreversible_transfer"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E18",
+    "E28",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-C20",
+   "question": "The landowner in Bahawalpur threw me off the land I have cultivated as his tenant for years, without going to court. What can I do?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E24",
+    "E26",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-P07",
+   "question": "When may a gift be revoked?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-P03",
+   "question": "Registration after the four-month period because of unavoidable delay",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E4",
+    "E6",
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-P09",
+   "question": "Protection of a transferee from an ostensible owner",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-P12",
+   "question": "Suit for cancellation of a void or voidable instrument",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-R03",
+   "question": "My property case is already in court in Islamabad. Can I still go to the Ombudsman as a woman?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E5",
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-R07",
+   "question": "In what ways does a lease of a shop in Islamabad come to an end?",
+   "writer_tags": [
+    "deadline",
+    "eviction"
+   ],
+   "supported": [
+    "deadline",
+    "eviction"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E17",
+    "E4",
+    "E6",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S5-U01",
+   "question": "Mere bhai Lahore mein abbu ke ghar mein mera hissa nahi de rahe, court ke ilawa kahan shikayat kar sakti hoon?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E26",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-C01",
+   "question": "In a fight in Hyderabad someone hit my brother on the head with a stick. The skin was cut but no bone showed. What offence is that and what is the punishment?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E13",
+    "E14",
+    "E17",
+    "E18",
+    "E19"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-C03",
+   "question": "The court in Quetta ordered diyat for my father's death. How is the amount fixed?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E13",
+    "E14"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-C05",
+   "question": "A man in Karachi says he will hurt my son unless I pay him. What crime is that?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E14",
+    "E18",
+    "E21",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-C07",
+   "question": "Someone forged my signature on a sale deed for my plot in Karachi. What can he be punished with?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-C09",
+   "question": "A man keeps entering our courtyard in Turbat to harass my family. What offence is that?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E11",
+    "E13",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-P01",
+   "question": "Who may record a confession during investigation?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10",
+    "E19"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-P03",
+   "question": "Report on completion of investigation",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E14",
+    "E3",
+    "E34"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-P05",
+   "question": "Magistrate's power to acquit at any stage",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E11",
+    "E14",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-P07",
+   "question": "Suspension of sentence and bail pending appeal",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E11",
+    "E14",
+    "E30",
+    "E31"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-P12",
+   "question": "Punishment for possessing up to 999 grams of bhang in Islamabad",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E13",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-R04",
+   "question": "If the court in Quetta finds my complaint has substance, how is the accused brought to court?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E25",
+    "E26",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-R07",
+   "question": "Can the trial court in Islamabad call a witness that neither side has called?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E17",
+    "E31",
+    "E32"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-U03",
+   "question": "Karachi mein police ne mere bete se aadha kilo bhang pakri hai, kya saza ho sakti hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E20",
+    "E29",
+    "E32"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S6-U05",
+   "question": "Kisi ne Karachi mein mere jaali dastakhat kar ke plot ki registry bana li, uski kya saza hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E13",
+    "E14",
+    "E15",
+    "E16",
+    "E25"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-C07",
+   "question": "The court made me guardian of my son, but his father took him from my house in Karachi. Can the court get him back?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-C09",
+   "question": "At what age does my son in Karachi become an adult in law?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E2",
+    "E27"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-C14",
+   "question": "Our baby was born eight months after our nikah in Karachi and my husband now says the child is not his. What does the law presume?",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E5",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-C17",
+   "question": "We are Christians in Islamabad. Who can lawfully perform our marriage?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-P04",
+   "question": "The husband's imprisonment as a ground of dissolution",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E16",
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-P01",
+   "question": "Age of majority of a minor for whom a court appointed a guardian",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-P06",
+   "question": "Issue of the National Identity Card",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E14",
+    "E15",
+    "E17",
+    "E18",
+    "E23"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-P10",
+   "question": "Relation of the Family Courts Act to the Muslim Family Laws Ordinance",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E11",
+    "E13",
+    "E14",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-R08",
+   "question": "What does the Family Court in Karachi do after both sides finish their evidence?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-R02",
+   "question": "After I file in the Family Court in Islamabad, how soon must my husband be called?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-U02",
+   "question": "میرے بھائیوں نے دھوکے سے مجھے والد کی جائیداد کے حصے سے محروم کر دیا، کیا یہ جرم ہے؟",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E13",
+    "E19",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S7-X02",
+   "question": "Will the Family Court give me custody of my six-year-old son?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E16",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C02",
+   "question": "A factory near our homes in Lahore pours out black smoke every day. Do we have any constitutional right here?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E11",
+    "E14",
+    "E16",
+    "E19",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C05",
+   "question": "Can anyone stop me, a citizen from Gilgit, from moving to Karachi and settling there?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E22",
+    "E23",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C08",
+   "question": "Can the government require me to get a licence before I open a pharmacy in Hyderabad, or is that against my freedom to do business?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E15",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C11",
+   "question": "The government took part of my land in Sialkot for a road and has paid nothing. What does the Constitution say?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C14",
+   "question": "My name has been placed on the Exit Control List. How can I challenge it?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E17",
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C16",
+   "question": "My cousin from abroad stayed on in Peshawar after his visa expired. What can happen to him?",
+   "writer_tags": [
+    "custody",
+    "liberty"
+   ],
+   "supported": [
+    "custody",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E12",
+    "E13",
+    "E14"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C18",
+   "question": "I am a federal civil servant in Islamabad with 22 years' service. Can the government retire me early?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E2",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-C20",
+   "question": "I am a voter and I think the election in my constituency in Sukkur was rigged. Can I challenge it?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E19",
+    "E21",
+    "E23",
+    "E25",
+    "E26",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-P04",
+   "question": "Constitutional bar on children in hazardous employment",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E10",
+    "E17",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-P08",
+   "question": "Composition of Election Tribunals",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E17",
+    "E20",
+    "E25",
+    "E29",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-R02",
+   "question": "How do I get a licence to recruit workers in Karachi for jobs abroad?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E6",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-P10",
+   "question": "Voluntary return of assets before investigation",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E6",
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-U01",
+   "question": "Police ne mujhe Karachi mein giraftar kiya magar wajah nahi batai aur wakeel se milne nahi diya, kya yeh jaiz hai?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E22",
+    "E23",
+    "E33",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-R06",
+   "question": "How long do I have to file a departmental appeal against an order about my federal service?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E20",
+    "E21",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S8-U03",
+   "question": "Mera naam ECL mein daal diya gaya hai, mein isay kaise challenge karoon?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E30",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C02",
+   "question": "I borrowed from a private lender in Peshawar who now demands double back as interest. Is his business legal?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C04",
+   "question": "Is private money lending allowed in Quetta?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C06",
+   "question": "I signed as guarantor for my friend's loan in Karachi. If he doesn't pay, how much can be claimed from me?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E12",
+    "E4",
+    "E5",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C09",
+   "question": "A property dealer in Hyderabad signed a deal for the owner he represented. Can I sue the dealer personally?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E11",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C12",
+   "question": "Our business partnership in Peshawar has no fixed term. How can I leave it?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [],
+   "dropped": [
+    "deadline"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E10",
+    "E18",
+    "E3",
+    "E4",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-C15",
+   "question": "A private lender in Karachi keeps harassing me and my family to pay back with interest. Is that a crime?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-P03",
+   "question": "Definition of bailment",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-P05",
+   "question": "Appeal against an order of a single Member of the Competition Commission",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E16",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-P10",
+   "question": "Liability for breaching the LLP partner requirements",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E11",
+    "E12",
+    "E16",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-R04",
+   "question": "Can the court hearing my insurance case in Karachi send the matter to the Insurance Ombudsman?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E17",
+    "E18"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-R07",
+   "question": "Our partnership in Karachi was for five years, which have now passed. Is the firm dissolved?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E18",
+    "E3",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-a",
+   "request_id": "S9-U01",
+   "question": "Lahore mein ek shakhs logon ko sood par qarz deta hai, kya yeh jurm hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E12",
+    "E13",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-C06",
+   "question": "My cousin's family in Hyderabad wants to marry her off at 16. Is that allowed in Sindh?",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E2",
+    "E4",
+    "E5",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-C03",
+   "question": "Can my husband marry a second wife without my permission?",
+   "writer_tags": [
+    "family_status",
+    "liberty"
+   ],
+   "supported": [
+    "family_status",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E21",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-C12",
+   "question": "I was injured by a machine at the factory where I work. Does my employer have to compensate me?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E12",
+    "E23",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-C15",
+   "question": "I am buying a plot. Is a stamp-paper agreement enough, or does the sale have to be registered?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E18"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-C17",
+   "question": "How long do I have to file a case to force the seller to complete the sale?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-C20",
+   "question": "My landlord in Muzaffarabad wants to evict me. What is the procedure in Azad Kashmir?",
+   "writer_tags": [
+    "eviction"
+   ],
+   "supported": [
+    "eviction"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-P06",
+   "question": "Constitutional writ jurisdiction of the High Court",
+   "writer_tags": [
+    "custody",
+    "liberty"
+   ],
+   "supported": [
+    "custody",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-P09",
+   "question": "Charging section of the Sales Tax Act, 1990",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E21",
+    "E23",
+    "E29"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-P12",
+   "question": "Offence of unauthorised access to an information system — current law",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-R06",
+   "question": "We have an arbitration award. How does it become enforceable as a court judgment?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S1-U04",
+   "question": "چیک باؤنس ہونے پر کیا سزا ہے؟",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C01",
+   "question": "A company has started building a factory next to our village in Sheikhupura. Did it need environmental approval first?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E18",
+    "E21",
+    "E47"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C04",
+   "question": "A mining company has begun work near Quetta. Must it have an environmental approval?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E21",
+    "E25",
+    "E35"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C08",
+   "question": "A company in Islamabad refused me a job because I use a wheelchair. Is that lawful?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E18",
+    "E3",
+    "E5",
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C10",
+   "question": "A school in Multan refused to admit my deaf daughter. Can it?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E13",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C12",
+   "question": "The government office in Islamabad has no ramp and I cannot get in. Is it obliged to fix that?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E17",
+    "E18",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C18",
+   "question": "A teacher in Skardu beats students with a stick. Is that allowed?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E16",
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-C20",
+   "question": "The neighbours in Hunza play loud music through speakers late every night. Is that unlawful?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E3",
+    "E6",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-P02",
+   "question": "Penalty under the federal environmental Act",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-R02",
+   "question": "The Sindh Healthcare Commission fined my clinic. Can I appeal?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-P09",
+   "question": "Licensing of a food business in KP",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E16",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-R06",
+   "question": "I am deaf and have a court hearing in Islamabad. Will I get a sign language interpreter?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E12",
+    "E21",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-R04",
+   "question": "I run a guest house in Hunza. What must I do when a guest checks in?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E2",
+    "E4",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S10-U02",
+   "question": "کیا اسلام آباد میں کوئی کمپنی معذوری کی وجہ سے مجھے نوکری دینے سے انکار کر سکتی ہے؟",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E12",
+    "E15",
+    "E16",
+    "E21"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-C02",
+   "question": "A man in Karachi took my money promising a job abroad and disappeared. Is that a crime?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E16",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-C05",
+   "question": "Police arrested my brother last night. How long can they keep him before taking him to a magistrate?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E13",
+    "E16"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-C09",
+   "question": "My father died before my grandfather. Do we, the grandchildren, get anything from my grandfather's estate?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E12",
+    "E13",
+    "E14"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-C11",
+   "question": "We are a Hindu couple in Islamabad. What are the legal conditions for our marriage?",
+   "writer_tags": [
+    "deadline",
+    "family_status"
+   ],
+   "supported": [
+    "deadline",
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-C14",
+   "question": "I told the shop I needed a pump for a deep well and it can't lift water from that depth. Can I hold the seller responsible?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E11",
+    "E18",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-C18",
+   "question": "Someone in Lahore is posting false things about me on Facebook to ruin my reputation. Is that a crime?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E24",
+    "E25",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-P02",
+   "question": "When may police arrest without a warrant?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E20",
+    "E25",
+    "E27",
+    "E30",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-P05",
+   "question": "Can a law punish an act that was not an offence when it was done?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-P10",
+   "question": "Must a court dismiss a time-barred suit even if limitation is not pleaded?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-P07",
+   "question": "Proving a document required by law to be attested",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E21",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-P12",
+   "question": "Protection of a transferee in possession under a written contract of sale",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E18",
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-R03",
+   "question": "A decree against my land was obtained by fraud. Do I file a new suit?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E11",
+    "E18",
+    "E25",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-R07",
+   "question": "My Hindu husband and I in Islamabad both want a divorce. What is the procedure?",
+   "writer_tags": [
+    "deadline",
+    "family_status"
+   ],
+   "supported": [
+    "deadline",
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-U03",
+   "question": "Shohar ghar ka kharcha nahi deta, biwi kya kar sakti hai?",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E14",
+    "E19",
+    "E2",
+    "E20",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S2-U05",
+   "question": "Koi online meri jhooti baatein phaila kar meri izzat kharab kar raha hai, kya yeh jurm hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E26",
+    "E27",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C03",
+   "question": "My family in Lahore wants to marry my 16-year-old sister to a 25-year-old man. Is this a child marriage, and what can happen to him?",
+   "writer_tags": [
+    "family_status",
+    "liberty"
+   ],
+   "supported": [
+    "family_status",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C06",
+   "question": "What is the punishment in Balochistan for an adult man who marries a child?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E3",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C11",
+   "question": "In Quetta, can a court stop my abusive husband from contacting me or coming to my workplace?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E4",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C14",
+   "question": "Is schooling free and compulsory in Punjab, and up to which class?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E3",
+    "E6",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C18",
+   "question": "Where do I complain in Balochistan about a defective product?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E15",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-C20",
+   "question": "We are Hindus in Mirpurkhas. What are the conditions for our marriage and must it be registered?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [],
+   "dropped": [
+    "deadline"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E12",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-P03",
+   "question": "Forum for a workplace harassment complaint in Punjab",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E18",
+    "E19",
+    "E20",
+    "E29"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-P08",
+   "question": "Commercial dealing in human organs — offence",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E17",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-R03",
+   "question": "The Rent Controller in Abbottabad ordered my eviction. Can I appeal?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-R05",
+   "question": "How do I ask a federal ministry for information?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E2",
+    "E3",
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-U04",
+   "question": "KP mein ghar mein aurat par tashaddud ki saza kya hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S3-R07",
+   "question": "My neighbour sold his land in Sahiwal to an outsider. How do I claim my right of pre-emption?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E14",
+    "E2",
+    "E4",
+    "E5",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-C02",
+   "question": "I was fired from a factory in Karachi. By when must they pay my remaining salary?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E14",
+    "E15",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-C10",
+   "question": "Can workers at our company in Islamabad form a union without the management's permission?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E19",
+    "E20",
+    "E22",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-C14",
+   "question": "I registered a trademark for my bakery. How long is it valid?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E21",
+    "E22"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-C16",
+   "question": "I am Pakistani and want to take British citizenship. Will I lose my Pakistani citizenship?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-C18",
+   "question": "I am a reporter in Islamabad being harassed over my stories. Where can I complain and by when?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-P02",
+   "question": "What must be filed to incorporate a company?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E17",
+    "E26"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-P06",
+   "question": "Jurisdiction of the Wafaqi Mohtasib",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E4",
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-P08",
+   "question": "Grounds for admitting a patient to a psychiatric facility for assessment",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E24"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-R02",
+   "question": "Can I send my information request to a Punjab public body by email?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E15",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-P11",
+   "question": "Equality before law and the bar on sex discrimination",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [],
+   "dropped": [
+    "liberty"
+   ],
+   "by_question": false,
+   "before": true,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10",
+    "E17",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-R07",
+   "question": "My siblings and I co-own a house in Lahore and cannot agree. How long will a partition suit take?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E18",
+    "E19",
+    "E2",
+    "E21",
+    "E3",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S4-R05",
+   "question": "How do I register the copyright in my song?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E12",
+    "E17",
+    "E30",
+    "E34"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-C04",
+   "question": "I bought a house in Karachi and found the seller hid that the foundations are cracked. Did he have a duty to tell me?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E10"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-C02",
+   "question": "My uncle has occupied the plot in Islamabad I inherited from my mother. What can I do as a woman without filing a suit?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E4",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-C13",
+   "question": "I let a friend run a tea stall on my land in Islamabad. Can I take back the permission?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E4",
+    "E5",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-C09",
+   "question": "My landlord in Thatta agreed by word of mouth to lease me his farmland for three years. Is that lease valid?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E24",
+    "E3",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-C19",
+   "question": "Can I sell now the share I expect to inherit from my father's land in Hyderabad?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-P02",
+   "question": "Time limit for presenting a document for registration",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E29",
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-P04",
+   "question": "Office where a document affecting land must be registered",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E10",
+    "E11",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-P08",
+   "question": "Validity of a condition absolutely restraining alienation",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E4",
+    "E5",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-P10",
+   "question": "Default duration and notice for a lease with no written contract",
+   "writer_tags": [
+    "eviction"
+   ],
+   "supported": [
+    "eviction"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-R02",
+   "question": "How do I ask the Board of Revenue in Punjab to revise a revenue officer's order, and within what time?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E27",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-R06",
+   "question": "How do I appeal against an entry made by the Punjab Land Records Authority?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E22"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-R08",
+   "question": "We want to swap our plots in Quetta. How is the exchange completed legally?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S5-U04",
+   "question": "Mein 25 saal se hamsaye ki zameen se guzar kar sadak tak jata hoon, kya ab yeh rasta mera haq hai?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E15",
+    "E16"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-C02",
+   "question": "While hunting near Kohat my friend fired at what he thought was a boar and killed a man. What is he guilty of?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E14",
+    "E15"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-C04",
+   "question": "A man took my 12-year-old daughter from outside her school in Islamabad without our consent. What offence is that?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E14",
+    "E17",
+    "E6",
+    "E7",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-C06",
+   "question": "I gave a dealer in Peshawar money to buy goods for me and he spent it on himself. Is that a crime?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E13",
+    "E7",
+    "E8",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-C08",
+   "question": "My neighbour in Islamabad has threatened to kill me. Is that an offence?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E17",
+    "E20",
+    "E21"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-C10",
+   "question": "A website in Karachi published the name of a rape victim. Is that allowed?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E15",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-C16",
+   "question": "Before he died my uncle told us who stabbed him. Does that count as evidence in Swat?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E22",
+    "E25"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-P02",
+   "question": "Powers of the High Court and Court of Session to grant or reduce bail",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E12",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-P04",
+   "question": "Examination of the complainant in a complaint case",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E14",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-P06",
+   "question": "Court of Session's power to acquit at any stage",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E14",
+    "E17",
+    "E19",
+    "E20"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-P10",
+   "question": "Punishment for rape",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E14",
+    "E15"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-R03",
+   "question": "I filed a private criminal complaint in Islamabad. Can the court look into it before summoning the accused?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E17",
+    "E18",
+    "E23"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-R05",
+   "question": "The man accused in my complaint case in Hyderabad was acquitted. Can I appeal?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-U04",
+   "question": "Islamabad mein hamsaye ne mujhe jaan se marne ki dhamki di hai, kya yeh jurm hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E16",
+    "E19",
+    "E22",
+    "E23"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S6-U01",
+   "question": "Police ne mere bhai ko Mardan mein pakra hai, magistrate kitne din tak police hirasat ki ijazat de sakta hai?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E11",
+    "E15",
+    "E22"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-C04",
+   "question": "If the court dissolves my marriage in Hyderabad, do I lose my dower?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E15"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-C06",
+   "question": "My husband in Peshawar assaulted me. Can the Family Court hearing our case also try him for it?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E11",
+    "E29",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-C12",
+   "question": "My uncles in Larkana want my sister to swear on the Quran never to marry so that the land stays with them. Is that allowed?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E23",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-C15",
+   "question": "We are Sikhs and married in Nankana Sahib. How do we register our marriage?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-C19",
+   "question": "NADRA has blocked my ID card in Quetta saying it was obtained wrongly. Can they do that, and what can I do?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-P03",
+   "question": "Failure to perform marital obligations as a ground of dissolution",
+   "writer_tags": [
+    "family_status"
+   ],
+   "supported": [
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E11",
+    "E12",
+    "E2"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-P05",
+   "question": "Court's power to appoint or declare a guardian",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E13",
+    "E15",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-P07",
+   "question": "Removal of a ward from the court's jurisdiction",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-R06",
+   "question": "The Family Court in Islamabad decreed maintenance but my ex-husband is not paying. How is it enforced?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-P11",
+   "question": "Conditions of a valid Anand Karaj",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E3",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-U01",
+   "question": "Mera shohar paanch saal se laapata hai, kya mein Karachi mein nikah khatam karwa sakti hoon?",
+   "writer_tags": [
+    "deadline",
+    "family_status"
+   ],
+   "supported": [
+    "deadline",
+    "family_status"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S7-U05",
+   "question": "بچے کی پیدائش کے بعد نادرا میں اندراج کب تک کروانا ضروری ہے؟",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E13",
+    "E37"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C04",
+   "question": "Officials barged into my house in Quetta at night without any reason. What does the Constitution say?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E11",
+    "E5",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C01",
+   "question": "Police arrested me in Karachi, would not say why, and refused to let me call a lawyer. Is that lawful?",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E19",
+    "E21",
+    "E22",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C07",
+   "question": "I am a government officer in Peshawar. Can I join a political party?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E14",
+    "E22",
+    "E23"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C10",
+   "question": "My son's school in Islamabad makes him attend religious lessons of a religion that is not ours. Can it?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E17",
+    "E3",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C12",
+   "question": "A park in Karachi refused to let us in because of our caste. Is that allowed?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C15",
+   "question": "A man in Gujrat took my money promising a job abroad and then disappeared. Is that a crime?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E15",
+    "E3",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C17",
+   "question": "I am a Punjab government teacher and the department dismissed me. Where do I appeal and by when?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-C19",
+   "question": "My name is not on the voters' list in Multan. What can I do?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E17",
+    "E18",
+    "E22",
+    "E23",
+    "E27"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-P01",
+   "question": "Constitutional guarantee of life and liberty",
+   "writer_tags": [
+    "deadline",
+    "liberty"
+   ],
+   "supported": [
+    "deadline",
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E5",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-P07",
+   "question": "Whose spending counts as a candidate's election expenses?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E5",
+    "E51",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-P09",
+   "question": "Power to prohibit a person from leaving Pakistan",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E14",
+    "E32",
+    "E9"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-P12",
+   "question": "Punishment for emigrating unlawfully",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E13",
+    "E14",
+    "E16",
+    "E18",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-R03",
+   "question": "I have a job offer abroad through a licensed promoter in Peshawar. What must I do before I leave?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E15",
+    "E16",
+    "E38"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-R07",
+   "question": "What can the Federal Service Tribunal do with my appeal?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E35",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S8-U02",
+   "question": "میرا نام ووٹر لسٹ میں نہیں ہے، میں اپنا نام کیسے شامل کرواؤں؟",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E10",
+    "E17",
+    "E18"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-C01",
+   "question": "A man in Lahore lends money on interest to people in our street. Is that allowed?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-C03",
+   "question": "I agreed to pay interest to a private lender in Karachi. Do I still have to pay the interest?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-C05",
+   "question": "A lender's men in Faisalabad keep threatening me at my door to make me pay. What does the law say?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E14",
+    "E24",
+    "E25",
+    "E3",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-C13",
+   "question": "My business partner in Sukkur died. Is our firm automatically over?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E11",
+    "E12",
+    "E13",
+    "E4"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-C10",
+   "question": "I bought a particular sofa set in Karachi to collect next week, paying later. Whose is it now?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E11",
+    "E12",
+    "E13",
+    "E3",
+    "E8"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-P02",
+   "question": "Definition of agent and principal",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E19",
+    "E25",
+    "E28"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-P04",
+   "question": "Abuse of dominant position",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E2",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-P09",
+   "question": "Minimum number of partners in an LLP",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E6",
+    "E7"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-P11",
+   "question": "Prohibition of private interest-based lending in Islamabad",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-R05",
+   "question": "How long do I have to appeal an order of the Competition Commission's Appellate Bench?",
+   "writer_tags": [
+    "deadline"
+   ],
+   "supported": [
+    "deadline"
+   ],
+   "dropped": [],
+   "by_question": true,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E15",
+    "E5"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-R08",
+   "question": "How do I make sure my life insurance money in Karachi goes to my wife if I die?",
+   "writer_tags": [],
+   "supported": [],
+   "dropped": [],
+   "by_question": false,
+   "before": false,
+   "after": false,
+   "cited": [
+    "E1",
+    "E24",
+    "E3"
+   ]
+  },
+  {
+   "run": "d384-post-b",
+   "request_id": "S9-U04",
+   "question": "Bank ne mere account mein paise hone ke bawajood mera cheque wapas kar diya, kya bank zimmedar hai?",
+   "writer_tags": [
+    "liberty"
+   ],
+   "supported": [
+    "liberty"
+   ],
+   "dropped": [],
+   "by_question": false,
+   "before": true,
+   "after": true,
+   "cited": [
+    "E22",
+    "E23",
+    "E27",
+    "E28",
+    "E29",
+    "E5"
+   ]
+  }
+ ]
+}

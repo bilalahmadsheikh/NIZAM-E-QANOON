@@ -1,7 +1,7 @@
 # Speed: running the searches in parallel, and what the reranker is worth
 
 Measured 16 Dec 2026 on golden **dev** only (the test split is spent, D-347), against the live GPU service: the
-8B encoder and the 8B reranker, NF4, on Kaggle 2×T4 (D-338). Decision record: D-387. Scripts and results:
+8B encoder and the 8B reranker, NF4, on Kaggle 2×T4 (D-338). Decision records: D-387, and D-388 for what was then built (§7–8). Scripts and results:
 `evals/reranker_worth.py`, `evals/reranker_worth_analyse.py`, `evals/precedent_seed_check.py`,
 `evals/results/reranker-worth-dev-2026-12-16.json`, `evals/results/reranker-worth-features-dev-2026-12-16.json.gz`,
 `evals/results/precedent-seed-dev-2026-12-16.json`.
@@ -209,3 +209,48 @@ Removing it is not an option.
   about 40 s when 5 judgments are read.
 - No answer, ranking or gate decision would change.
 - This is an estimate, to be measured live once built.
+
+## 7. Built and measured (D-388, 16 Dec 2026)
+
+Options B and D of §4 were built. Decision record: D-388. Scripts: `evals/parallel_identity.py`,
+`evals/live_compare.py`, `evals/judge_determinism.py`.
+
+**The second reranker copy fits, and changes nothing that is scored.**
+- Card 0 holds the 8B encoder and a second 8B NF4 reranker: peak 12.8 of 14.56 GiB after a full run. The copy's unused
+  output head is released.
+- Law ranking stays on card 1: on 59 dev questions, the same order and scores as D-387 (largest difference 0.000000).
+- The paragraph chooser runs on card 0: the same paragraphs on all 24 precedent questions.
+- Both searches started together: 21.4 s against 47.6 s in turn (median of 12), the same law and judgments in 12 of 12.
+
+**Live, the same 15 dev questions as D-385:**
+
+| Stage | Before (D-385) | After (D-388) | Why |
+|---|---|---|---|
+| Law search | 30.3 s | 24.8 s | less waiting on the GPU service |
+| Judgments | 49.6 s | 18.3 s | discovery (about 23 s) now runs during law search |
+| Writer and checks | 56.9 s | 60.4 s | unchanged (prompt reading and writing) |
+| **End to end (median)** | **136.3 s** | **107.3 s** | 11 questions answered both times |
+| Two readers at once | 148 s and 206 s | 132 s and 136 s | four writer slots |
+| The same question again | 116 s (a miss) | 0.0 s (from the cache) | |
+
+**What the parallel judge slots did and did not do.**
+- With the prompts already in the server's cache, five judge calls together took 5–6 s, against 10–12 s in turn.
+- Cold, each call is mostly prompt reading, which is compute-bound on a T4. Four at once take about as long as four
+  in turn, so live the judge's share barely moved (0.1 s with no judgment to read, about 9 s for one, 25–52 s for
+  five).
+- The slots do help a second reader, whose writer now runs alongside the first.
+- Labels were the same in turn and together. The judge's own run-to-run variation on borderline labels is a separate
+  open question (D-388).
+
+## 8. Where the 107 s goes now, and what could still save time
+
+| Stage | Median now | What takes the time | What could save time without trimming anything | Status |
+|---|---|---|---|---|
+| Law search | 25 s | 8B reranker 21 s; encoder 1 s; database 2 s | (a) a separate lock for the encoder on card 0, so a part's encoding never waits behind a chooser batch (up to about 20 s on several-part questions); (b) split the 50 sections across both cards when the service is idle (about 10 s), only if the scores are proven identical; (c) a faster GPU (production hosting) | open |
+| Judgments | 18 s (0–52) | the situation judge reading each judgment's paragraphs (prefill), about 9 s each when cold | (a) start judging each candidate as soon as discovery and the law are both known, which it already does; (b) a stable shared prompt prefix, so the five calls reuse one cached prefix: a prompt change, measured on dev first; (c) a faster GPU | open |
+| Writer and checks | 60 s | reading a 10-section packet (prefill, 28–61 s in D-383) and writing the answer | (a) a stable leading part of the prompt that the server keeps cached across questions (`--cache-ram`, slot reuse); (b) speculative decoding with a small draft model, giving the same output at greedy decoding (decode share only); (c) a faster GPU | open |
+| Transport | about 1–2 s per call | the Cloudflare quick tunnel | the relay now resends a failed connection; a production host removes the hop | partly done |
+| A repeated question | 0 s | | the answer cache | done |
+
+No figure in this table has been measured unless the table says so. Each option ships only after an identity or
+quality check on golden dev, as D-388's did.

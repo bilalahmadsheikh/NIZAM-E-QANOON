@@ -274,11 +274,45 @@ PRECEDENT_NOTE = {
 }
 
 
-def precedent_for(question: str, law, day, territory: str, judge_fn=None, context_fn=None, gate_fn=None):
+_DISCOVERY_POOL = None
+
+
+def start_discovery(question: str, day, territory: str | None, f):
+    """D-388: the judgment search, started beside the law search. With the law join off (D-173) the law's sections never
+    choose the judgments (D-387: 24 of 24 golden dev questions found the same judgments and paragraphs with and without
+    them), so discovery need not wait for the law; the law's sections are applied afterwards (with_seed) and the
+    situation judge still reads only judgments that cite them, after the law gate passes. Not started when the scope
+    rules decline the question before any search (nothing would use it), nor when judgments are off. Returns a future,
+    or None. NIZAM_PARALLEL_PRECEDENT=off keeps the old order."""
+    global _DISCOVERY_POOL
+    if (os.environ.get("NIZAM_ANSWER_PRECEDENT", "on") == "off"
+            or os.environ.get("NIZAM_PARALLEL_PRECEDENT", "on") == "off"):
+        return None
+    try:
+        from nizam.retrieval import gate as G
+        from nizam.retrieval.query import parse
+        if G.pre_veto(parse(question), f) is not None:
+            return None
+    except Exception:                                   # noqa: BLE001 -- the law search will say what is wrong
+        return None
+    from concurrent.futures import ThreadPoolExecutor
+    from nizam.domain.precedent import context_for
+    from nizam.storage.authority import Subordinate
+    if _DISCOVERY_POOL is None:
+        _DISCOVERY_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="judgment-discovery")
+    forum = Subordinate(territory) if territory else None
+    return _DISCOVERY_POOL.submit(context_for, question, as_of=day, forum=forum, gate=False, seed_units=[],
+                                  seed_kind="none")
+
+
+def precedent_for(question: str, law, day, territory: str, judge_fn=None, context_fn=None, gate_fn=None,
+                  discovery=None):
     """L5 for a passed law context (D-355, ANSWER-LAYER-PLAN B1): judgments join the answer only through the
     precedent context (D-173) seeded by the law's units, the situation gate (D-284: the judgment cites a unit of the
     law context and the base writer labels it same_situation) and, after generation, the applies check (D-282).
-    Returns (packet items, precedent coverage lines, summary for the response and the record)."""
+    `discovery` (D-388): the judgment search start_discovery began beside the law search; the law's units are applied
+    to it here, which is what context_for with the seed returns. Returns (packet items, precedent coverage lines,
+    summary for the response and the record)."""
     if os.environ.get("NIZAM_ANSWER_PRECEDENT", "on") == "off":
         return (), (), dict(outcome="off")
     try:
@@ -292,7 +326,11 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
             raise ModelsDown("judge", "no judge model is configured")
         provider, model = j
         forum = Subordinate(territory) if territory else None
-        ungated = (context_fn or context_for)(question, as_of=day, forum=forum, gate=False, **seed_from(law))
+        if discovery is not None:
+            from nizam.domain.precedent import with_seed
+            ungated = with_seed(discovery.result(), **seed_from(law))
+        else:
+            ungated = (context_fn or context_for)(question, as_of=day, forum=forum, gate=False, **seed_from(law))
         down = precedent_path_down(getattr(ungated, "trace", None))
         if down:
             raise ModelsDown("search", down)
@@ -302,7 +340,7 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
             raise ModelsDown("judge", str(exc)) from exc
         tr = (getattr(prec, "trace", None) or {}).get("situation") or {}
         summary = dict(candidates=tr.get("candidates"), labels=tr.get("labels"), kept=tr.get("kept"),
-                       calibration=tr.get("calibration"))
+                       calibration=tr.get("calibration"), discovery="parallel" if discovery is not None else "after")
         if not isinstance(prec, PrecedentContext):
             cov = coverage_of(prec) if getattr(prec, "coverage", None) else ()
             return (), (), dict(summary, outcome="none", code=getattr(prec, "code", None), coverage=list(cov))
@@ -315,7 +353,7 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
         return (), (), dict(outcome="unavailable", why=type(exc).__name__)
 
 
-def gated_precedent(question: str, law, day, territory: str, context_fn=None):
+def gated_precedent(question: str, law, day, territory: str, context_fn=None, discovery=None):
     """D-359 (B3): the precedent route's judgments: the precedent context WITH its gate (D-174, calibrated on the
     precedent dev stratum; the forum veto first), seeded by the law's units when its gate passed (they mark which
     sections each judgment reads; they never choose the judgments, D-173). A precedent abstention keeps its nearest
@@ -328,7 +366,11 @@ def gated_precedent(question: str, law, day, territory: str, context_fn=None):
         from nizam.domain.precedent.packet import coverage_of, packet_items
         from nizam.storage.authority import Subordinate
         forum = Subordinate(territory) if territory else None
-        prec = (context_fn or context_for)(question, as_of=day, forum=forum, gate=True, **seed_from(law))
+        if discovery is not None:                       # D-388: the same context, its gate decided on the same features
+            from nizam.domain.precedent import with_seed
+            prec = with_seed(discovery.result(), gate=True, **seed_from(law))
+        else:
+            prec = (context_fn or context_for)(question, as_of=day, forum=forum, gate=True, **seed_from(law))
         down = precedent_path_down(getattr(prec, "trace", None))
         if down:
             raise ModelsDown("search", down)
@@ -555,6 +597,13 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     if cached is not None:
         yield "answer", dict(cached, cached=True)
         return
+    # D-388: a repeat that missed (D-385) is explained by the versions its key carried; logged without the question
+    # (the query text never goes to a log, docs/11)
+    import logging
+    logging.getLogger("nizam.answers").warning(
+        "answer cache miss: corpus %s, pipeline %s, %d replies held",
+        dict(key[-2:]).get("corpus") if key else "unreadable", dict(key[-2:]).get("pipeline") if key else "-",
+        len(ANSWERS._d))
     provider = (writer_fn or writer)()
     if provider is None:
         raise HTTPException(503, detail=dict(code="WRITER_UNAVAILABLE",
@@ -579,6 +628,11 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         from nizam.retrieval.query import search_parts
         if len(parts := search_parts(question)) >= 2:
             kw["parts"] = parts
+    # D-388: the judgment search runs beside the law search (it never reads the law's result, D-173, D-387); a test
+    # that injects its own search or judgment step keeps the old order
+    early = (start_discovery(question, day, body.territory, f)
+             if precedent_fn is None and gated_fn is None and retrieve_fn is None else None)
+    dkw = {"discovery": early} if early is not None else {}
     ctx = (retrieve_fn or retrieve)(question, f, **kw)
     timing["retrieve"] = lap()
     scope["all_areas"] = all_areas
@@ -594,11 +648,11 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         yield "found", found_out(ctx)
     if route == "precedent":
         # the judgments are cited only if the precedent gate (D-174) passes them for the question itself
-        extra, prec_cov, prec = (gated_fn or gated_precedent)(question, ctx, day, body.territory)
+        extra, prec_cov, prec = (gated_fn or gated_precedent)(question, ctx, day, body.territory, **dkw)
         prec = dict(prec, route=why)
     elif law_passed:
         # D-355 (B1): the judgments that join the answer, from L5; the law answer stands without them
-        extra, prec_cov, prec = (precedent_fn or precedent_for)(question, ctx, day, body.territory)
+        extra, prec_cov, prec = (precedent_fn or precedent_for)(question, ctx, day, body.territory, **dkw)
     else:
         extra, prec_cov, prec = (), (), dict(outcome="off")
     timing["precedent"] = lap()

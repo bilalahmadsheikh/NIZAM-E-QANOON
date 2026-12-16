@@ -361,6 +361,16 @@ class Session:
                          (list(set(instrument_ids)),))
         return dict(self.cur.fetchall())
 
+    def unit_titles(self, provision_ids: list[str]) -> dict[str, tuple]:
+        """{unit id: (law short title, year, label)} -- the gate's copy test (D-388: another copy of the same section
+        is not a rival for the margin)"""
+        if not provision_ids:
+            return {}
+        self.cur.execute("""SELECT p.id::text, i.short_title, i.year, p.label
+                              FROM provision p JOIN instrument i ON i.id = p.instrument_id
+                             WHERE p.id = ANY(%s::uuid[])""", (list(set(provision_ids)),))
+        return {r[0]: tuple(r[1:]) for r in self.cur.fetchall()}
+
     def units_of(self, provision_ids: list[str]) -> dict[str, Unit]:
         if not provision_ids:
             return {}

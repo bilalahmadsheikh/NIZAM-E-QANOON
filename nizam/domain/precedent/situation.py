@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
@@ -101,15 +102,28 @@ class ProviderJudge:
         self.provider, self.model, self.deadline_s = provider, model, deadline_s
 
     def __call__(self, question: str, items: list, facts: dict) -> list[str | None]:
-        from nizam.generation.contracts import ProviderCompletion, ProviderRequest
-        out = []
-        for it in items:
+        """one label per item, in the items' order. D-388: the calls are sent together (NIZAM_JUDGE_PARALLEL, default
+        5 = every candidate the gate presents); each is the same request as before, answered on its own, so a server
+        with several slots answers them at once and a one-slot server answers them in turn, as it did"""
+        from concurrent.futures import ThreadPoolExecutor
+
+        def one(it):
             req = ProviderRequest(messages=({"role": "system", "content": SYSTEM},
                                             {"role": "user", "content": user_text(
                                                 question, it.court, facts.get(str(it.judgment_id), []), it.text)}),
                                   json_schema=SCHEMA, schema_version="situation/1", model_snapshot=self.model,
                                   max_tokens=400, temperature=0.0, deadline_s=self.deadline_s)
-            r = self.provider.complete(req)
+            return self.provider.complete(req)
+
+        from nizam.generation.contracts import ProviderCompletion, ProviderRequest
+        width = max(1, min(len(items), int(os.environ.get("NIZAM_JUDGE_PARALLEL", "5") or 1)))
+        if width == 1:
+            replies = [one(it) for it in items]
+        else:
+            with ThreadPoolExecutor(max_workers=width, thread_name_prefix="situation-judge") as pool:
+                replies = list(pool.map(one, items))
+        out = []
+        for r in replies:
             if getattr(r, "code", None) == "PROVIDER_UNAVAILABLE":
                 # D-364 (owner, 15 Dec): the model being down is said, never read as "not the same situation" (which
                 # dropped the judgment silently and let the answer go on without it)

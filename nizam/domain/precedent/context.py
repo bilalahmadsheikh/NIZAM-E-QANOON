@@ -29,7 +29,7 @@ ungated context, which is discovery.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from nizam.retrieval.precedent import search
@@ -120,6 +120,43 @@ def seed_from(law) -> dict:
     if nearest:
         return dict(seed_units=[i.unit_id for i in nearest], seed_kind="nearest")
     return dict(seed_units=[], seed_kind="none")
+
+
+def with_seed(ctx, *, seed_units: list[str] | None = None, seed_kind: str = "none", gate: bool = False,
+              repo: JudgmentRead | None = None, cal: dict | None = None):
+    """D-388: what context_for(question, seed_units=..., gate=...) returns, made from an UNSEEDED discovery
+    (context_for(..., gate=False, seed_units=[])) that ran while the law was still being searched. With the law join
+    off (D-173) the seed never chooses judgments (24 of 24 golden dev questions found the same judgments and paragraphs
+    with and without it, D-387); it only marks which of the answer's sections each judgment cites (`interprets`), and
+    the precedent gate reads the judgments alone. So the seed is applied here, after the law gate, with the same
+    lookup context_for makes, and the gate decided on the same features."""
+    seed = list(dict.fromkeys(seed_units or []))
+    if isinstance(ctx, PrecedentAbstention):        # a veto, a coverage gap or nothing found: no seed changes those
+        return replace(ctx, trace=dict(ctx.trace or {}, seed_kind=seed_kind, seed_units=len(seed)))
+    if not isinstance(ctx, PrecedentContext) or ctx.gated or (ctx.seed or {}).get("units") or (ctx.trace or {}).get(
+            "law_join"):
+        raise TypeError("with_seed reads an unseeded, ungated discovery (context_for(..., gate=False, seed_units=[]))")
+    items = ctx.items
+    if seed:
+        own = repo is None
+        repo = repo or JudgmentRead()
+        if own:
+            repo.open()
+        try:
+            notes = repo.version_notes([i.judgment_id for i in items], seed, ctx.as_of)
+        finally:
+            if own:
+                repo.close()
+        items = tuple(replace(i, interprets=dict(notes.get(i.judgment_id) or {})) for i in items)
+    trace = dict(ctx.trace, seed_kind=seed_kind, seed_units=len(seed))
+    if gate:
+        from nizam.domain.precedent import gate as PG
+        d = PG.decide(trace["features"], trace["profile"], cal)
+        trace["gate"] = d
+        if d["decision"] != "pass":
+            return PrecedentAbstention(d["code"], PUBLIC[d["code"]], ctx.coverage, trace,
+                                       nearest=tuple(items[:PG.PRESENTED]))
+    return replace(ctx, items=tuple(items), seed=dict(kind=seed_kind, units=seed), trace=trace, gated=bool(gate))
 
 
 def context_for(question: str, *, as_of: date, forum=None, seed_units: list[str] | None = None,

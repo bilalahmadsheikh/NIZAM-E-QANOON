@@ -1172,6 +1172,105 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-388 · 2026-12-16 · Judgment search runs beside law search on a second reranker copy (median answer 136 → 108 s, nothing shown changed); the judge's calls and two readers' writers share four writer slots; the margin no longer counts a copy of the same section; the escalation notice needs its tag borne out by the cited law; the relay resends a failed connection
+Area: L3 gate, L5 precedent, L4 T4, L6 orchestration, serving (docs/04 §8, docs/05 §7, docs/07 SLOs; D-173, D-176, D-284, D-336, D-337, D-355, D-364, D-365, D-371, D-383, D-385, D-386, D-387) · Status: built, measured, shipped
+- **Owner asked** to fix the open faults, run judgment search at the same time as law search, and say what an answer
+  then takes and where more time can be saved. All measured on golden **dev** (the test split is spent, D-347).
+- **A second reranker copy, one lock per card** (D-387 option B). The GPU service loads the 8B NF4 reranker a second
+  time on card 0 beside the encoder (`NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE`). Its output head, unused once the
+  yes/no weights are kept, is released (`NIZAM_GPU_SERVICE_KEEP_HEAD=1` keeps it). A request names a lane: law ranking
+  stays on the first copy (card 1, same batches), and the paragraph chooser asks for the second
+  (`NIZAM_CHOOSER_LANE`). Without a second copy, "second" is served by the first. Proof on the live service
+  (`evals/parallel_identity.py`):
+  - card 0 peak 12.8 of 14.56 GiB, card 1 8.3 GiB, after the whole run;
+  - law ranking on lane first, 59 dev questions against D-387's: same order in 59 of 59, largest score difference
+    0.000000 (one more timed out at the tunnel);
+  - the chooser on lane second, the 24 precedent questions: the same paragraphs in 24 of 24, median 19.5 s;
+  - both searches at once, 12 questions: 47.6 s in turn against 21.4 s together (median), law and judgments identical
+    in 12 of 12.
+- **Judgment discovery starts with law search** (`start_discovery`, `with_seed`). It begins once the scope vetoes have
+  passed, with no seed (D-173: the seed never chooses judgments; D-387: 24 of 24 identical). The law's units are applied
+  afterwards. They mark `interprets`, and for the precedent route the same gate decides on the same features. The
+  situation judge still runs only after the law gate passes (D-355). A declined question wastes its discovery on card 0.
+  `NIZAM_PARALLEL_PRECEDENT=off` is the old order.
+- **Four writer slots** (`-np 4 -kvu`: one shared 65,536-token pool, so a single long prompt still has all of it). The
+  situation judge's calls are sent together (`NIZAM_JUDGE_PARALLEL`, default 5), and the shim admits as many requests
+  as there are slots. Measured:
+  - **labels:** 3 dev questions, the same calls in turn and together, twice each: identical every time;
+  - **time warm:** 4.7–6.1 s together against 9.7–12 s in turn;
+  - **time cold:** the first call in turn took 18–28 s. Prompt reading (prefill) on the T4s is compute-bound, so in the
+    live batch the judge's share barely moved. Each question's judgment step fell by about the 23–27 s of discovery
+    now hidden behind law search.
+  - **two readers at once:** 132 and 136 s (wall 136 s), against 148 and 206 s on one slot (D-385).
+- **Live, the 15 questions of D-385 again** (`.scratch/live_measure3.py`, `evals/live_compare.py`, writer + adapter on
+  account 3, GPU service on account 8):
+  - all 12 answerable answered; D-385 had one that failed at the tunnel. The 3 unanswerable declined in 0.1 s at
+    scope;
+  - end to end median 136.3 → 107.3 s over the 11 answered both times (all 12: 107.6 s, 62–145). By stage:
+
+    | Stage | D-385 | D-388 |
+    |---|---|---|
+    | search | 30.3 s | 24.8 s |
+    | judgments | 49.6 s | 18.3 s |
+    | writer and checks | 56.9 s | 60.4 s |
+
+  - the repeated question came from the cache in 0.0 s;
+  - judgments: discovery identical in 8 of 8, and the kept set identical in 7 of 8. 3 of 29 labels differ from D-385,
+    all on the related / unrelated / same_situation border. S2-P04 kept one judgment fewer, and its answer cites the
+    same judgment.
+  - **The label differences are the judge's own run-to-run variation, not the slots.** S6-C06's fourth judgment was
+    "unrelated" in today's batch and "related" in four reruns in the same session at the same setting; the controlled
+    test above found no slot effect. Open question below.
+- **The margin over copies** (open question of D-386; `copy_key`, `bundle_titles`). A reranked mode's margin is taken
+  against the best candidate that is not another copy of the lead's section: the title without brackets, years or kind
+  words, the year, and the label (the search route's key). When every other scored candidate is a copy, it is taken
+  against the last of them. **The calibration and τ are unchanged** (INV-2, D-371). The open question proposed a refit,
+  but on dev 6 of 305 bundles hold a copy, 4 margins change and no decision does (270 answered, 259 right, 11 wrong,
+  before and after; `evals/margin_copies.py`). A refit would move τ for nothing.
+  - **Live** (`evals/margin_copies_live.py`): "punishment for murder" with no area. The federal and Punjab s.302 are
+    now one rule: margin 0.906 → 1.127, p 0.665 → 0.696, answered before and after.
+  - **The murder row stays unshipped, for a different reason than D-386 gave.** With the row on and no area, the leads
+    are s.300 (what qatl-i-amd is) and s.302 (its punishment) of the same Penal Code, 3.41 and 3.37. They are not
+    copies, so the rule rightly leaves them as rivals; p stays 0.540. Blood money: no change, as in D-386.
+- **The escalation notice needs evidence** (open question of D-383). T4 keeps a writer's risk tag only if the text of a
+  unit the claim cites bears it out (`supported_tags`, one word pattern per tag: arrest, custody, prison, bail,
+  sentence for liberty; limitation, "within N days", "not later than" for deadline; and so on). The question's own
+  words still escalate. "How long", time limit, appeal, abuse, harassment, assault, domestic and the Roman Urdu "kitne
+  din" were added to them.
+  - **Dev** (254 verified answers, `evals/escalation_check.py`): notices 172 → 162. All 10 removed were read, and none
+    concerned liberty, a deadline or safety: burden of proof, a confession recorder, a civil servant's early
+    retirement, children in hazardous work, leaving a partnership at will, a mining approval, a deaf person's
+    interpreter, retrospective punishment, Hindu marriage registration, equality before law.
+  - The first version of the rule dropped three that should stay (a filing deadline, an ex parte appeal, an abusive
+    husband). The added question words and the wider deadline pattern keep all three.
+- **The relay resends a failed connection** (open question of D-383, `tunnel_relay.py send`). A refused, reset or
+  TLS-cut connection, or a handshake that times out, is sent again unchanged every 3 s for up to 90 s
+  (`--resend-seconds`, 0 = the old relay). A timeout after the request went out is not resent. This is transport, not
+  a repair prompt (docs/05 §7). Live: one embedding call cut mid-reply was resent and answered. One TLS handshake
+  timeout came before the fix covered handshakes, and the search it belonged to fell back to lexical (the proof
+  recorded it as an error).
+- **The cache miss of D-385 did not recur.** The repeat was served from the cache in 0.0 s. Answers write only the
+  INV-3 run tables, which the corpus counter leaves out. The counter read 1987 before and after an hour of retrieval.
+  The API logs each miss with the key's corpus and pipeline versions, never the question (docs/11). The question stays
+  open until a miss is explained or a week of use shows none.
+- **Not done: DMMA s.2's "(viia) lian".** Confirmed in the record: the federal Act's proviso to clause (vii) ends
+  "...not been consummated; 2[(viia) lian;". Clause (viia) and its amendment marker are glued into the proviso. It
+  needs the released-document repair (hold, re-segment with an opener, replay, verifiers, post-replay sequence, chunk
+  and 8B re-embed on the GPU) as its own slice.
+- **Sessions:** account 9 got two pushes by a shell quoting slip (both versions queued). Account 3 started first, so 9's
+  copy was deleted. Both sessions (writer on 3, GPU service on 8) were deleted after the measurements and the relays
+  stopped.
+- **Where:** nizam/inference/gpu_service.py, nizam/inference/reranker.py, nizam/retrieval/precedent.py
+  (`choose_paragraphs` lane), nizam/domain/precedent/context.py (`with_seed`), nizam/domain/precedent/situation.py
+  (`ProviderJudge`), nizam/api/answers.py (`start_discovery`, the miss log), nizam/retrieval/gate.py (`copy_key`,
+  `bundle_titles`, `features`), nizam/storage/unit_search.py (`unit_titles`), nizam/generation/t4.py
+  (`supported_tags`, `_ESCALATING_QUESTION`), ml/courtroom_corpus/kaggle/live_backend/{launch_live_qwen4,serve_qwen4,
+  tunnel_relay}.py, tools/kaggle/launch_gpu_retrieval.py; tests/test_gpu_service.py, test_parallel_precedent.py,
+  test_situation_gate.py, test_gate.py, test_answers_escalation.py, live_backend/test_tunnel_relay.py;
+  evals/parallel_identity.py, margin_copies.py, margin_copies_live.py, escalation_check.py, live_compare.py,
+  judge_determinism.py; evals/results/*-2026-12-16.json (parallel-identity, margin-copies, escalation-evidence,
+  live-batch-d388, live-compare-d385-d388, judge-determinism); docs/SPEED-PARALLEL-AND-RERANKER.md §7.
+
 ### D-387 · 2026-12-16 · The reranker's worth measured on golden dev (it is what lets the gate answer); judgment discovery shown independent of the law result; the searches stay in order until the reranker has a second card
 Area: L3 rerank and gate, L5 precedent, serving (docs/04 §6–7, docs/10; D-101, D-102, D-173, D-176, D-180, D-182, D-338, D-383, D-385) · Status: measured; nothing changed in serving
 - **Owner asked** why judgment and law search cannot run in parallel and what the reranker actually gives.
@@ -11814,25 +11913,31 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
-- **The gate's margin counts copies of one section as rivals (found 16 Dec 2026, D-386).** With no area chosen,
-  "punishment for murder" brings the federal PPC s.302 and Punjab's own copy of it to the top together, and the margin
-  feature falls toward 0. Option: take the margin against the best candidate that is not a copy of the top one (the
-  copy links of D-136). It changes a gate feature, so the calibration is re-fitted on dev and measured before it ships.
+- **Two sections of one law that make one rule split the margin (found 16 Dec 2026, D-388).** With the "murder → qatl
+  amd" row on and no area, the Penal Code's s.300 (what qatl-i-amd is) and s.302 (its punishment) lead together
+  (3.41 / 3.37), and the gate declines (p 0.540). They are not copies (D-388 covers those), and treating a law's
+  definition and its punishment as one candidate would loosen the gate, so nothing is changed. Options: a dev stratum
+  of definition-plus-punishment questions to measure it, or keep the row off.
+- **The situation judge's borderline labels vary between runs (found 16 Dec 2026, D-388).** The same question, with
+  the same judgments found, got 3 of 29 labels different from D-385, all on the related / unrelated / same_situation
+  border, at temperature 0. One kept judgment was lost (S2-P04). Parallel slots are not the cause (identical in turn
+  and together, four runs each). Likely the server's prompt-cache reuse or batch composition. To measure: every dev
+  precedent question judged twice with and without `cache_prompt`, before anything is changed.
+- **Card 0 serves the encoder and the paragraph chooser under one lock (found 16 Dec 2026, D-388).** A law search's
+  part encodings (D-376) can wait up to about 20 s behind a chooser batch. This is the likely source of the 29–40 s
+  searches. Option: a separate lock for the encoder on the same card, measured for memory and for identical vectors.
 - **"(Under Review)" in three federal codes' citations (found 16 Dec 2026, D-386).** The PPC, CrPC and CPC carry the
   portal's short title, e.g. "Pakistan Penal Code (PPC),1860 (Under Review)", and a citation rendered from it shows the
   portal's status label as the law's name. Correct through a catalogue assertion (0101), not by hand.
 - **DMMA s.2's "(viia) lian" sits inside clause (vii)'s proviso (found 16 Dec 2026, D-386)**, not as its own clause.
-- **The answer cache missed a repeated question (found 16 Dec 2026, D-385).** A cacheable answer asked again 26 minutes
-  later on the same API process was written afresh (116 s). Not reproduced without the models: the next live session
-  should log the cache key and `corpus_version()` at put and at get, then ask one question twice.
-- **The escalation notice rests on the writer's risk tags (found 16 Dec 2026, D-383).** T4 escalates on the verified
-  claims' own `risk_tags` (D-365), and the writer tags `liberty` on half its answers, employment dismissal included, so
-  "arrest or detention" shows where nothing of the kind is at stake. Options: derive the topic from the record (the
-  cited provisions' facets and the law's kind) instead of the writer; or keep the tags and check each against its
-  evidence. Measured on golden dev before either ships; the notice is never dropped where a real liberty, deadline or
-  eviction question stands.
-- **Live transport (D-383).** The Cloudflare quick tunnel lost 2 of 7 live answers. A transport-level resend of the same
-  request (not a repair prompt, docs/05 §7) or a steadier tunnel; and a production host (not yet chosen) removes the hop.
+  Confirmed in the record (D-388): the federal Act's proviso ends "...not been consummated; 2[(viia) lian;". Needs the
+  released-document repair as its own slice: hold, re-segment with an opener, replay, verifiers, post-replay sequence,
+  chunk and 8B re-embed.
+- **The answer cache missed a repeated question (found 16 Dec 2026, D-385).** Did not recur (D-388: the repeat came
+  from the cache in 0.0 s). The API logs every miss with the key's corpus and pipeline versions. Closed when a miss is
+  explained or a week of use shows none.
+- **Live transport (D-383).** The relay now resends a failed connection (D-388). The quick tunnel stays one more hop;
+  a production host (not yet chosen) removes it.
 
 - **A reference-note marker printed inside the law's words (found 15 Dec 2026, alxgen).** Punjab's Urban Immovable
   Property Tax Act s. 3 (doc 4045, blocks 562745–562746) is extracted as "notification 4 specify". The "4" is the
