@@ -1,0 +1,367 @@
+{
+ "about": "D-389, golden dev prompts 14-37 of the d384-post-a writer run (adapter on), live writer, account 3, 4 slots: 'warm' = the slot primed with the system part shared with the previous prompt, then the prompt (every primed request first, in a row); 'cold' = the same prompt with cache_prompt false (after)",
+ "summary": {
+  "n": 24,
+  "warm_eq_cold": 0,
+  "cold_eq_stored": 0,
+  "warm_eq_stored": 0,
+  "cached_tokens_median": 2765.0,
+  "prompt_tokens_median": 14656.0,
+  "read_ms_median": {
+   "warm": 19783.8,
+   "cold": 16370.6
+  },
+  "write_ms_median": {
+   "warm": 19849.0,
+   "cold": 20635.4
+  },
+  "seconds_median": {
+   "warm": 41.05,
+   "cold": 39.15
+  }
+ },
+ "prime_s_median": 2.0,
+ "cold_read_faster": 22,
+ "grade": {
+  "warm": {
+   "qwen4-35b-a3b-q4km+writer-lora-assembly6-step198.gguf@25e15a176a4a3a83": {
+    "prompts": 24,
+    "answered": 24,
+    "verified": 24,
+    "clean": 20,
+    "claims_rendered": "152/158",
+    "refusals": {},
+    "seconds_median": 41.0,
+    "output_tokens_median": 750.5
+   }
+  },
+  "cold": {
+   "qwen4-35b-a3b-q4km+writer-lora-assembly6-step198.gguf@25e15a176a4a3a83": {
+    "prompts": 24,
+    "answered": 24,
+    "verified": 23,
+    "clean": 15,
+    "claims_rendered": "144/155",
+    "refusals": {
+     "T0 SUPPORT_INVALID": 1
+    },
+    "seconds_median": 39.1,
+    "output_tokens_median": 788.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "case": "S10-C07",
+   "cached": 2765,
+   "prime_s": 0.0,
+   "read_s": [
+    32.6,
+    22.4
+   ],
+   "total_s": [
+    64.8,
+    48.1
+   ]
+  },
+  {
+   "case": "S10-C09",
+   "cached": 2765,
+   "prime_s": 2.4,
+   "read_s": [
+    22.9,
+    17.4
+   ],
+   "total_s": [
+    45.4,
+    39.3
+   ]
+  },
+  {
+   "case": "S10-C11",
+   "cached": 2765,
+   "prime_s": 1.8,
+   "read_s": [
+    13.2,
+    10.6
+   ],
+   "total_s": [
+    31.2,
+    29.9
+   ]
+  },
+  {
+   "case": "S10-C15",
+   "cached": 2765,
+   "prime_s": 2.4,
+   "read_s": [
+    22.3,
+    16.9
+   ],
+   "total_s": [
+    42.1,
+    36.8
+   ]
+  },
+  {
+   "case": "S10-C19",
+   "cached": 2765,
+   "prime_s": 1.7,
+   "read_s": [
+    24.5,
+    18.4
+   ],
+   "total_s": [
+    48.8,
+    40.6
+   ]
+  },
+  {
+   "case": "S10-P01",
+   "cached": 2765,
+   "prime_s": 2.2,
+   "read_s": [
+    27.0,
+    21.7
+   ],
+   "total_s": [
+    50.3,
+    45.1
+   ]
+  },
+  {
+   "case": "S10-P06",
+   "cached": 2765,
+   "prime_s": 2.3,
+   "read_s": [
+    21.7,
+    19.5
+   ],
+   "total_s": [
+    41.8,
+    44.9
+   ]
+  },
+  {
+   "case": "S10-P11",
+   "cached": 2765,
+   "prime_s": 1.8,
+   "read_s": [
+    16.3,
+    11.6
+   ],
+   "total_s": [
+    35.8,
+    28.8
+   ]
+  },
+  {
+   "case": "S10-R03",
+   "cached": 2765,
+   "prime_s": 2.1,
+   "read_s": [
+    21.0,
+    18.1
+   ],
+   "total_s": [
+    40.5,
+    35.7
+   ]
+  },
+  {
+   "case": "S10-R05",
+   "cached": 2765,
+   "prime_s": 1.7,
+   "read_s": [
+    17.4,
+    17.3
+   ],
+   "total_s": [
+    39.3,
+    39.0
+   ]
+  },
+  {
+   "case": "S10-U01",
+   "cached": 2765,
+   "prime_s": 2.1,
+   "read_s": [
+    15.8,
+    14.6
+   ],
+   "total_s": [
+    36.6,
+    35.9
+   ]
+  },
+  {
+   "case": "S10-U04",
+   "cached": 2765,
+   "prime_s": 1.9,
+   "read_s": [
+    7.3,
+    8.7
+   ],
+   "total_s": [
+    29.7,
+    32.0
+   ]
+  },
+  {
+   "case": "S2-C01",
+   "cached": 2765,
+   "prime_s": 2.1,
+   "read_s": [
+    21.0,
+    15.7
+   ],
+   "total_s": [
+    40.4,
+    59.8
+   ]
+  },
+  {
+   "case": "S2-C03",
+   "cached": 2765,
+   "prime_s": 2.4,
+   "read_s": [
+    13.0,
+    12.4
+   ],
+   "total_s": [
+    24.5,
+    32.6
+   ]
+  },
+  {
+   "case": "S2-C08",
+   "cached": 2765,
+   "prime_s": 2.0,
+   "read_s": [
+    18.6,
+    15.8
+   ],
+   "total_s": [
+    45.1,
+    42.9
+   ]
+  },
+  {
+   "case": "S2-C10",
+   "cached": 2765,
+   "prime_s": 1.7,
+   "read_s": [
+    10.8,
+    11.4
+   ],
+   "total_s": [
+    34.3,
+    34.2
+   ]
+  },
+  {
+   "case": "S2-C12",
+   "cached": 2765,
+   "prime_s": 2.9,
+   "read_s": [
+    10.8,
+    10.1
+   ],
+   "total_s": [
+    36.7,
+    34.6
+   ]
+  },
+  {
+   "case": "S2-C17",
+   "cached": 2765,
+   "prime_s": 1.6,
+   "read_s": [
+    33.6,
+    22.4
+   ],
+   "total_s": [
+    53.8,
+    42.6
+   ]
+  },
+  {
+   "case": "S2-P01",
+   "cached": 2765,
+   "prime_s": 2.3,
+   "read_s": [
+    38.5,
+    25.4
+   ],
+   "total_s": [
+    51.9,
+    39.7
+   ]
+  },
+  {
+   "case": "S2-P04",
+   "cached": 2765,
+   "prime_s": 1.9,
+   "read_s": [
+    27.8,
+    20.6
+   ],
+   "total_s": [
+    49.8,
+    42.9
+   ]
+  },
+  {
+   "case": "S2-P06",
+   "cached": 2765,
+   "prime_s": 1.8,
+   "read_s": [
+    16.6,
+    15.4
+   ],
+   "total_s": [
+    42.0,
+    48.3
+   ]
+  },
+  {
+   "case": "S2-P08",
+   "cached": 2765,
+   "prime_s": 1.7,
+   "read_s": [
+    17.6,
+    14.4
+   ],
+   "total_s": [
+    37.1,
+    35.2
+   ]
+  },
+  {
+   "case": "S2-P11",
+   "cached": 2765,
+   "prime_s": 2.0,
+   "read_s": [
+    23.3,
+    17.2
+   ],
+   "total_s": [
+    41.6,
+    46.7
+   ]
+  },
+  {
+   "case": "S2-R01",
+   "cached": 2765,
+   "prime_s": 2.2,
+   "read_s": [
+    13.9,
+    13.2
+   ],
+   "total_s": [
+    32.0,
+    34.2
+   ]
+  }
+ ]
+}

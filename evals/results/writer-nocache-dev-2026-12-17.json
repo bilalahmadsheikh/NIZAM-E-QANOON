@@ -1,0 +1,497 @@
+{
+ "about": "D-389, golden dev prompts 38-61 of the d384-post-a writer run (adapter on), live writer, account 3: each prompt as served (cache on) and with cache_prompt false, the order alternating; when the uncached copy went first the served copy is an exact repeat (whole prompt from the cache), so the speed comparison uses tokens a second by position",
+ "summary": {
+  "same_text": 24,
+  "n": 24,
+  "tokens_per_s_median": {
+   "cached_first_in_pair": 648.0,
+   "uncached_first_in_pair": 701.5,
+   "uncached_second_in_pair": 876.5,
+   "uncached_in_a_row_d389_cold": 884,
+   "cached_primed_in_a_row_d389_warm": 576
+  },
+  "served_exact_repeat_read_s_median": 0.1
+ },
+ "rows": [
+  {
+   "case": "S2-R05",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    20053,
+    35.5,
+    565
+   ],
+   "nocache_read": [
+    20053,
+    22.7,
+    884
+   ],
+   "total_s": [
+    65.8,
+    47.9
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S2-U02",
+   "first": "nocache",
+   "served_cache_n": 14005,
+   "served_read": [
+    4,
+    0.2,
+    26
+   ],
+   "nocache_read": [
+    14009,
+    19.7,
+    710
+   ],
+   "total_s": [
+    24.1,
+    42.5
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S2-U04",
+   "first": "served",
+   "served_cache_n": 4436,
+   "served_read": [
+    6184,
+    9.4,
+    655
+   ],
+   "nocache_read": [
+    10620,
+    12.0,
+    884
+   ],
+   "total_s": [
+    33.0,
+    35.2
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C02",
+   "first": "nocache",
+   "served_cache_n": 23189,
+   "served_read": [
+    4,
+    0.1,
+    27
+   ],
+   "nocache_read": [
+    23193,
+    28.9,
+    802
+   ],
+   "total_s": [
+    33.5,
+    53.5
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C05",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    9745,
+    12.8,
+    763
+   ],
+   "nocache_read": [
+    9745,
+    10.9,
+    890
+   ],
+   "total_s": [
+    31.1,
+    31.0
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C07",
+   "first": "nocache",
+   "served_cache_n": 17545,
+   "served_read": [
+    4,
+    0.1,
+    31
+   ],
+   "nocache_read": [
+    17549,
+    27.0,
+    649
+   ],
+   "total_s": [
+    24.5,
+    53.3
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C10",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    12080,
+    17.4,
+    693
+   ],
+   "nocache_read": [
+    12080,
+    13.9,
+    866
+   ],
+   "total_s": [
+    65.0,
+    36.5
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C13",
+   "first": "nocache",
+   "served_cache_n": 14214,
+   "served_read": [
+    4,
+    0.1,
+    27
+   ],
+   "nocache_read": [
+    14218,
+    18.2,
+    781
+   ],
+   "total_s": [
+    28.1,
+    47.1
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C17",
+   "first": "served",
+   "served_cache_n": 4526,
+   "served_read": [
+    10896,
+    19.1,
+    570
+   ],
+   "nocache_read": [
+    15422,
+    17.6,
+    874
+   ],
+   "total_s": [
+    42.4,
+    40.0
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-C19",
+   "first": "nocache",
+   "served_cache_n": 13337,
+   "served_read": [
+    4,
+    0.1,
+    27
+   ],
+   "nocache_read": [
+    13341,
+    19.7,
+    677
+   ],
+   "total_s": [
+    21.1,
+    37.8
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-P02",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    9846,
+    15.4,
+    641
+   ],
+   "nocache_read": [
+    9846,
+    11.2,
+    876
+   ],
+   "total_s": [
+    34.0,
+    28.1
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-P04",
+   "first": "nocache",
+   "served_cache_n": 19424,
+   "served_read": [
+    4,
+    0.1,
+    27
+   ],
+   "nocache_read": [
+    19428,
+    23.5,
+    826
+   ],
+   "total_s": [
+    27.9,
+    49.8
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-P12",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    10823,
+    15.8,
+    684
+   ],
+   "nocache_read": [
+    10823,
+    12.3,
+    883
+   ],
+   "total_s": [
+    40.0,
+    38.6
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-R04",
+   "first": "nocache",
+   "served_cache_n": 20191,
+   "served_read": [
+    4,
+    0.1,
+    27
+   ],
+   "nocache_read": [
+    20195,
+    32.1,
+    630
+   ],
+   "total_s": [
+    25.8,
+    61.7
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-R06",
+   "first": "served",
+   "served_cache_n": 4476,
+   "served_read": [
+    8174,
+    12.8,
+    640
+   ],
+   "nocache_read": [
+    12650,
+    14.4,
+    880
+   ],
+   "total_s": [
+    39.3,
+    40.5
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-U03",
+   "first": "nocache",
+   "served_cache_n": 9619,
+   "served_read": [
+    4,
+    0.1,
+    36
+   ],
+   "nocache_read": [
+    9623,
+    11.0,
+    873
+   ],
+   "total_s": [
+    21.6,
+    32.9
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S3-U05",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    17677,
+    24.3,
+    727
+   ],
+   "nocache_read": [
+    17677,
+    20.4,
+    866
+   ],
+   "total_s": [
+    44.8,
+    43.3
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-C06",
+   "first": "nocache",
+   "served_cache_n": 17446,
+   "served_read": [
+    4,
+    0.1,
+    28
+   ],
+   "nocache_read": [
+    17450,
+    28.3,
+    617
+   ],
+   "total_s": [
+    29.3,
+    58.3
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-C12",
+   "first": "served",
+   "served_cache_n": 0,
+   "served_read": [
+    15165,
+    20.7,
+    733
+   ],
+   "nocache_read": [
+    15165,
+    17.4,
+    874
+   ],
+   "total_s": [
+    45.4,
+    40.0
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-C15",
+   "first": "nocache",
+   "served_cache_n": 13166,
+   "served_read": [
+    4,
+    0.1,
+    36
+   ],
+   "nocache_read": [
+    13170,
+    20.0,
+    658
+   ],
+   "total_s": [
+    21.5,
+    42.0
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-C17",
+   "first": "served",
+   "served_cache_n": 4566,
+   "served_read": [
+    18556,
+    32.0,
+    580
+   ],
+   "nocache_read": [
+    23122,
+    27.0,
+    858
+   ],
+   "total_s": [
+    58.3,
+    51.8
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-P01",
+   "first": "nocache",
+   "served_cache_n": 24663,
+   "served_read": [
+    4,
+    0.1,
+    35
+   ],
+   "nocache_read": [
+    24667,
+    30.6,
+    806
+   ],
+   "total_s": [
+    23.3,
+    54.6
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-P04",
+   "first": "served",
+   "served_cache_n": 4406,
+   "served_read": [
+    8376,
+    13.8,
+    607
+   ],
+   "nocache_read": [
+    12782,
+    14.6,
+    877
+   ],
+   "total_s": [
+    34.0,
+    35.6
+   ],
+   "same_text": true
+  },
+  {
+   "case": "S4-P07",
+   "first": "nocache",
+   "served_cache_n": 13928,
+   "served_read": [
+    4,
+    0.1,
+    37
+   ],
+   "nocache_read": [
+    13932,
+    20.1,
+    693
+   ],
+   "total_s": [
+    16.7,
+    36.5
+   ],
+   "same_text": true
+  }
+ ]
+}

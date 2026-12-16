@@ -246,11 +246,52 @@ Options B and D of §4 were built. Decision record: D-388. Scripts: `evals/paral
 
 | Stage | Median now | What takes the time | What could save time without trimming anything | Status |
 |---|---|---|---|---|
-| Law search | 25 s | 8B reranker 21 s; encoder 1 s; database 2 s | (a) a separate lock for the encoder on card 0, so a part's encoding never waits behind a chooser batch (up to about 20 s on several-part questions); (b) split the 50 sections across both cards when the service is idle (about 10 s), only if the scores are proven identical; (c) a faster GPU (production hosting) | open |
+| Law search | 25 s | 8B reranker 21 s; encoder 1 s; database 2 s | (a) the encoder's own stream on card 0, so a part's encoding never waits behind a chooser batch: **done, D-389** (§9); (b) split the 50 sections across both cards when the service is idle: **tested, D-389** (18.3 → 8.8 s, scores up to 0.033 apart), not shipped; (c) a faster GPU (production hosting) | (a) done; (b), (c) open |
 | Judgments | 18 s (0–52) | the situation judge reading each judgment's paragraphs (prefill), about 9 s each when cold | (a) start judging each candidate as soon as discovery and the law are both known, which it already does; (b) a stable shared prompt prefix, so the five calls reuse one cached prefix: a prompt change, measured on dev first; (c) a faster GPU | open |
-| Writer and checks | 60 s | reading a 10-section packet (prefill, 28–61 s in D-383) and writing the answer | (a) a stable leading part of the prompt that the server keeps cached across questions (`--cache-ram`, slot reuse); (b) speculative decoding with a small draft model, giving the same output at greedy decoding (decode share only); (c) a faster GPU | open |
+| Writer and checks | 60 s | reading a 10-section packet (prefill, 28–61 s in D-383) and writing the answer | (a) a cached leading part of the prompt: **measured, no gain on this hybrid model** (D-389, §9); the cache is now off for the writer, reading 2–6 s faster; (b) speculative decoding with a small draft model, giving the same output at greedy decoding (decode share only); (c) a faster GPU | (a) done; (b), (c) open |
 | Transport | about 1–2 s per call | the Cloudflare quick tunnel | the relay now resends a failed connection; a production host removes the hop | partly done |
 | A repeated question | 0 s | | the answer cache | done |
 
 No figure in this table has been measured unless the table says so. Each option ships only after an identity or
 quality check on golden dev, as D-388's did.
+
+## 9. The encoder's stream, the writer's prompt cache, and the split (D-389, 17 Dec 2026)
+
+Decision record: D-389. Scripts: `evals/stream_split.py`, `evals/writer_prime_probe.py`, `evals/writer_cache.py`,
+`evals/writer_nocache.py`. All on golden dev, on the live sessions, stopped afterwards.
+
+**The encoder no longer waits behind the chooser.** The wait was not a lock (the locks were separate since D-388) but
+the card's one default CUDA stream, shared by every model on the card. Each model now has its own stream, the
+encoder's at the highest priority. With card 0 kept busy by chooser batches, an encode took 3.30 s median and up to
+28.06 s on the shared stream, and 1.57 s median and at most 2.50 s on its own, against 1.52 s with the card idle.
+The vectors were identical in every case.
+
+**Why a cached prompt prefix does not save time here.** The writer is a hybrid model: 30 of its 40 layers are Gated
+DeltaNet, which carry a running state rather than one entry per token. The server can roll ordinary attention back
+to any shared prefix, but not that state. It can only reuse an exact repeat, or a checkpoint saved near the end of
+an earlier prompt. Every writer prompt opens with the same ~3,300-token contract, but:
+- sending each request to the slot that last held a writer prompt reused 0 tokens on new questions;
+- first sending the slot only the shared contract made the server lend 2,765 tokens to the next prompt, but cached
+  requests read more slowly (about 580–650 tokens a second against 700–880 uncached), so the primed requests took
+  longer overall.
+
+**What shipped instead:** the writer's requests ask the server not to cache (`cache_prompt: false`). On 24 dev prompts
+sent both ways, the text was the same on all 24, and reading was faster by about 2–6 s per call at the median prompt.
+The judge and the courtroom keep the cache (the judge is open; the courtroom's growing conversations do reuse it).
+
+**The split, tested only.** Scoring the 50 sections half on each reranker copy at once took 8.8 s against 18.3 s on
+59 dev questions. The ten the writer reads were the same, in the same order, every time; no gate decision changed.
+Scores moved by up to 0.033, because the sections are scored in two batches instead of one; the other card alone
+gives identical numbers. In an answer both cards are already busy at the same moment (law on card 1, the chooser on
+card 0), so the split helps only a search alone or a question with no judgments. It is not shipped.
+
+**Other overlaps considered.**
+- *Reading two prompts at once.* Prompt reading on a T4 is already as parallel as the card allows (every token of a
+  prompt is processed together, and the card is compute-bound). Two at once take about as long as one after the
+  other (D-388: five judge calls cold, about the same together as in turn).
+- *Starting the reranker while the encoder is still working.* The reranker needs the fused top 50, and those exist
+  only after both the dense and the word search are done. The encoder takes about 1 s and candidate search about
+  2 s, so overlapping them could save at most about 2 s, against 18 s of ranking.
+- *Fewer sections to rank.* D-180 measured it: 30 sections lost 0.7 NDCG points against 50, and 10 or 20 lost more.
+  50 stays.
+

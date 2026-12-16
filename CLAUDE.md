@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-383) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-389) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -42,7 +42,8 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   judgment (D-374); a several-question text searched one question at a time, on by default (D-376, D-380, D-382: both parts
   covered 29 → 40 of 48 on the tuned writer). No gate threshold moved (D-371). No fallback while a GPU model is down: the reply says the
   models are down (owner, D-364). Stored and offline answers are planned only (D-370). Judgment parser /18 (D-381). Judgment search
-  runs beside law search on a second reranker copy, four writer slots (D-388: median answer 136 → 107 s, nothing shown changed).
+  runs beside law search on a second reranker copy, four writer slots (D-388: median answer 136 → 107 s, nothing shown changed). The
+  encoder has its own GPU stream; the writer's prompt cache is off (hybrid model: no reuse, slower reads; D-389).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
@@ -137,7 +138,7 @@ Layer rule: a layer calls **only** the layer immediately below it, plus the shar
 | `PRECEDENT-MODEL.md` | Judgments, decided 22 Nov 2026 (D-116–D-122). Covers courts as data and dated authority rules read from Arts. 189/201/203/203GG; case and provision treatments; opinions, paragraphs, lineage; judgment → provision links at the decision date; reporter reprints; judgment search tables; coverage and privacy; build order |
 | `ANSWER-COMPOSITION.md` | Proposed (D-172): how the law and judgments make one grounded answer. Seven stages from route to display, the precedent context in L5, the `interpretation` block, per-claim checks (exists, faithful, applies), the join study's figures, external research, build order S1–S7 |
 | `ANSWER-LAYER-PLAN.md` | Proposed (D-353): the answer layer as built against what the field's assistants have; judgments in live answers, Chapter names, full case citations from records, inline sources, follow-ups, speed; no adversarial check (owner) |
-| `SPEED-PARALLEL-AND-RERANKER.md` | Measured 16 Dec (D-387): where an answer's time goes, why law and judgment search run in order (one GPU lock, the same 8B reranker in both), the parallel options and their trade-offs, and the reranker's worth on golden dev (NDCG .675 → .834; 88 → 252 right answers at 95% precision); §7–8 (D-388): judgment search beside law search on a second reranker copy, median answer 136 → 107 s, and what each stage could still save |
+| `SPEED-PARALLEL-AND-RERANKER.md` | Measured 16 Dec (D-387): where an answer's time goes, why law and judgment search run in order (one GPU lock, the same 8B reranker in both), the parallel options and their trade-offs, and the reranker's worth on golden dev (NDCG .675 → .834; 88 → 252 right answers at 95% precision); §7–8 (D-388): judgment search beside law search on a second reranker copy, median answer 136 → 107 s, and what each stage could still save; §9 (D-389): the encoder's stream, the writer's prompt cache off, the split tested |
 | `FINETUNE-PLAN.md` | Proposed (D-208): fine-tuning the writer (planned on Qwen3.8-27B; the writer is Qwen4-35B-A3B since D-278, its training in FINETUNE-QWEN4): targets from measured failures, rejection-sampled data from the corpus, distractor-trimmed packets, bf16 LoRA on the TPU or a rented GPU, 4-bit served and compared, decision points |
 | `FINETUNE-QWEN4.md` | Fine-tuning the writer, Qwen4-35B-A3B, on Colab (D-271 onwards): 4-bit experts, attention + shared-expert LoRA, the measurements, the training set (assembly-6, D-319), the run (finished 11 Dec, D-344: held-out loss 0.0564) and what decides whether it ships |
 | `WRITER-QWEN4-COMPARISON.md` | Qwen3.8-27B against Qwen4-35B-A3B on the same prompts (D-267, D-269): accuracy, speed, memory; the owner then made Qwen4 the writer for everything (D-278) |

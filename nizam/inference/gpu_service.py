@@ -42,6 +42,22 @@ EMBED_BATCH = 8
 RERANK_TOKENS_PER_BATCH = 16_000
 
 
+def own_stream(torch, device, priority: int = 0):
+    """D-389: a CUDA stream of the backend's own on its card (NIZAM_GPU_SERVICE_STREAMS=off, or no CUDA: None, the
+    card's default stream as before). A lower number is a higher priority; out-of-range values map to the nearest."""
+    dev = torch.device(device) if not isinstance(device, torch.device) else device
+    if os.environ.get("NIZAM_GPU_SERVICE_STREAMS", "on") == "off" or dev.type != "cuda" or not torch.cuda.is_available():
+        return None
+    return torch.cuda.Stream(device=dev, priority=priority)
+
+
+def on_stream(torch, stream):
+    """run the block on `stream` (None: the current, default one). Results are read back with .cpu(), which waits
+    for that stream, so nothing is returned before its work is done"""
+    import contextlib
+    return torch.cuda.stream(stream) if stream is not None else contextlib.nullcontext()
+
+
 class EncoderBackend:
     """Qwen3-Embedding-8B (or any last-token embedder) at the bundle's model, revision and precision"""
 
@@ -65,11 +81,16 @@ class EncoderBackend:
             raise ValueError(f"unknown encoder precision {self.precision!r} (fp16 | nf4)")
         self.model = AutoModel.from_pretrained(cfg["model"], device_map={"": int(os.environ.get(
             "NIZAM_GPU_SERVICE_ENCODER_DEVICE", "0"))}, **kwargs).eval()
+        # D-389: the encoder's work goes down its own CUDA stream at the card's highest priority, so a question's
+        # encode is scheduled ahead of a paragraph-chooser batch already queued on the same card (the second reranker
+        # copy, D-388), instead of waiting behind it in the card's one default queue (D-388 live: 92 of 1,004 encodes
+        # over 3 s, up to 15 s). Same model, same inputs, same kernels: the vectors do not change (measured, D-389).
+        self.stream = own_stream(torch, self.model.device, priority=-100)
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
+    def embed(self, texts: list[str], shared_stream: bool = False) -> list[list[float]]:
         torch = self.torch
         out = []
-        with torch.inference_mode():
+        with torch.inference_mode(), on_stream(torch, None if shared_stream else self.stream):
             for i in range(0, len(texts), EMBED_BATCH):
                 t = self.tok(texts[i:i + EMBED_BATCH], truncation=True, max_length=self.max_tokens, padding=True,
                              return_tensors="pt").to(self.model.device)
@@ -129,19 +150,21 @@ class RerankerBackend:
             self.model.lm_head = None
             del w
             torch.cuda.empty_cache() if torch.cuda.is_available() else None
+        # D-389: each copy on its own stream at normal priority, below the encoder's (see EncoderBackend)
+        self.stream = own_stream(torch, next(self.model.model.embed_tokens.parameters()).device)
 
     def _ids(self, text: str) -> list[int]:
         body = self.tok.encode(text, add_special_tokens=False)[: self.max_tokens - len(self.pre) - len(self.suf)]
         return self.pre + body + self.suf
 
-    def score(self, texts: list[str]) -> list[float]:
+    def score(self, texts: list[str], shared_stream: bool = False) -> list[float]:
         torch = self.torch
         ids = [self._ids(t) for t in texts]
         order = sorted(range(len(ids)), key=lambda i: len(ids[i]))
         scores = [0.0] * len(ids)
         pad = self.tok.pad_token_id
         dev = next(self.model.model.embed_tokens.parameters()).device
-        with torch.inference_mode():
+        with torch.inference_mode(), on_stream(torch, None if shared_stream else self.stream):
             i = 0
             while i < len(order):
                 j, longest = i, 0
@@ -177,6 +200,7 @@ try:                                              # request bodies at module lev
     class EmbeddingsIn(BaseModel):
         input: list[str] | str
         model: str | None = None
+        stream: str | None = None                 # D-389: "shared" runs on the card's default stream (the old way)
 
     class RerankIn(BaseModel):
         query: str
@@ -184,6 +208,7 @@ try:                                              # request bodies at module lev
         raw_scores: bool = True
         truncate: bool = True
         lane: str | None = None                   # D-388: "second" asks for the second copy when one is loaded
+        stream: str | None = None                 # D-389: "shared" runs on the card's default stream (the old way)
 except ImportError:                               # the service's own host always has them; a bare import still works
     EmbeddingsIn = RerankIn = None
 
@@ -244,8 +269,11 @@ def create_app(encoder=None, reranker=None, second=None):
         texts = [body.input] if isinstance(body.input, str) else body.input
         if not texts or len(texts) > 256:
             raise HTTPException(422, "1 to 256 inputs")
+        if body.stream not in (None, "own", "shared"):
+            raise HTTPException(422, "stream is own or shared")
+        kw = {"shared_stream": True} if body.stream == "shared" else {}
         with enc_lock:
-            vecs = encoder.embed(texts)
+            vecs = encoder.embed(texts, **kw)
         return {"object": "list", "model": encoder.info()["model"],
                 "data": [{"object": "embedding", "index": i, "embedding": v} for i, v in enumerate(vecs)]}
 
@@ -257,12 +285,15 @@ def create_app(encoder=None, reranker=None, second=None):
             raise HTTPException(422, "1 to 200 texts")
         if body.lane not in (None, "first", "second"):
             raise HTTPException(422, "lane is first or second")
+        if body.stream not in (None, "own", "shared"):
+            raise HTTPException(422, "stream is own or shared")
+        kw = {"shared_stream": True} if body.stream == "shared" else {}
         if body.lane == "second" and second is not None:
             with second_lock:
-                s = second.score(body.texts)
+                s = second.score(body.texts, **kw)
         else:                                     # no second copy: the first serves the lane, as before D-388
             with rr_lock:
-                s = reranker.score(body.texts)
+                s = reranker.score(body.texts, **kw)
         return sorted(({"index": i, "score": v} for i, v in enumerate(s)), key=lambda r: -r["score"])
 
     return app

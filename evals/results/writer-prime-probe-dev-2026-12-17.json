@@ -1,0 +1,57 @@
+{
+ "shared_chars": 13037,
+ "rows": [
+  {
+   "case": "S1-U03",
+   "primer": {
+    "seconds": 7.2,
+    "cache_n": 0,
+    "prompt_n": 3281,
+    "read_s": 3.9,
+    "error": null
+   },
+   "real": {
+    "seconds": 24.9,
+    "cache_n": 2765,
+    "prompt_n": 19009,
+    "read_s": 23.5,
+    "error": null
+   }
+  },
+  {
+   "case": "S1-U05",
+   "primer": {
+    "seconds": 1.8,
+    "cache_n": 2765,
+    "prompt_n": 516,
+    "read_s": 0.9,
+    "error": null
+   },
+   "real": {
+    "seconds": 19.3,
+    "cache_n": 2765,
+    "prompt_n": 9063,
+    "read_s": 18.8,
+    "error": null
+   }
+  },
+  {
+   "case": "S10-C02",
+   "primer": {
+    "seconds": 2.0,
+    "cache_n": 2765,
+    "prompt_n": 516,
+    "read_s": 0.9,
+    "error": null
+   },
+   "real": {
+    "seconds": 37.9,
+    "cache_n": 2765,
+    "prompt_n": 17657,
+    "read_s": 37.2,
+    "error": null
+   }
+  }
+ ],
+ "about": "D-389 probe: a slot primed with the shared system part alone, then the real prompt (3 golden dev prompts, live writer, account 3)"
+}

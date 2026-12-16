@@ -1172,6 +1172,71 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-389 · 2026-12-17 · The encoder gets its own GPU stream (no more waiting behind the chooser: busy-card encodes 28 s worst → 2.5 s, vectors identical); the writer's prompt cache is turned off (the writer is a hybrid model, so a new question reuses nothing, and cached reading is slower; text identical 24 of 24); splitting law ranking across both cards tested only (18.3 → 8.8 s, nothing decided changed)
+Area: serving, L3 GPU service, L4 writer provider (docs/04 §8, docs/05 §4, docs/07 SLOs; D-336, D-346, D-387, D-388) · Status: built, measured, shipped (streams, writer cache off); measured, not shipped (split, priming)
+- **Owner asked** to do the encoder lock and the prompt prefix cache, and only to test the split. All measured on golden
+  **dev** (the test split is spent, D-347), on the live GPU service (account 8) and the live writer (account 3), both
+  stopped after measuring.
+- **D-388's open question was wrong about the cause.** The encoder and the second reranker copy on card 0 already had
+  separate locks. What they shared was PyTorch's one default CUDA stream per card, so an encode's kernels queued
+  behind a chooser batch's. Now each backend gets its own stream: the encoder at the highest priority, each reranker
+  copy its own (`own_stream` in nizam/inference/gpu_service.py). `NIZAM_GPU_SERVICE_STREAMS=off` turns it off, and a
+  request may ask for `"stream": "shared"`, the old behaviour, for A/B measurement.
+  Measured on 20 dev questions (`evals/stream_split.py`, part S):
+
+  | Card 0 | Median encode | Slowest | Largest vector difference from idle |
+  |---|---|---|---|
+  | idle | 1.52 s | 3.48 s | — |
+  | busy with chooser batches, shared stream (as before) | 3.30 s | 28.06 s | 0.0 |
+  | busy with chooser batches, own streams (now) | 1.57 s | 2.50 s | 0.0 |
+
+  This was the source of the 29–40 s law searches on several-part questions (D-383, D-388).
+- **The prompt prefix cache does not help this writer, and turning it off does.** Qwen4-35B-A3B is a hybrid model: 30
+  of its 40 layers are Gated DeltaNet (docs/FINETUNE-QWEN4.md §1). llama.cpp cannot cut a recurrent state back to a
+  shared prefix. It reuses an exact repeat, or a checkpoint it saved near the end of an earlier prompt. So:
+  - **Slot routing alone** (each request to a slot whose last request was of its kind, in the shim): 0 tokens reused on
+    new prompts, as in D-388.
+  - **Priming** (the slot first sent only the system part shared with the last prompt, one token written): the server
+    then lends 2,765 of the contract's ~3,280 tokens to each new prompt (`evals/writer_prime_probe.py`). But on 24 new
+    dev prompts the primed requests read more slowly than the same prompts read uncached: median 19.8 s against 16.4 s
+    (576 against 884 tokens a second; uncached faster on 22 of 24), and a primer costs 2.0 s. Grades: 24 of 24
+    verified primed, 23 of 24 uncached (`evals/writer_cache.py`). Not shipped; the routing and priming were withdrawn
+    from the shim.
+  - **The writer's requests now carry `cache_prompt: false`** (`writer_extra_body` in nizam/api/answers.py; the answer
+    and the Urdu step). On 24 more new dev prompts, each sent as served and uncached with the order alternating
+    (`evals/writer_nocache.py`): **the same text on all 24**; reading at 648 tokens a second cached against 702 (first
+    in a pair) to 877–884 (after another request) uncached. At the median prompt (~14,600 tokens) that is about 2–6 s
+    saved per writer call. Not yet timed end to end on a live batch. A repeated question is the answer cache's (D-336)
+    and is unaffected. `NIZAM_WRITER_CACHE_PROMPT=on` restores the server's default.
+  - **Unchanged:** the situation judge (not measured this way; open), and the courtroom, whose conversations grow turn
+    by turn and do reuse the cache.
+  - Seen in passing: an uncached request still leaves its prompt in the slot, so an identical request after it is read
+    in 0.1 s; and texts differed between the primed and uncached arms in all 24 pairs but were identical served against
+    uncached in all 24. So the writer's text can depend on how a prompt's state was built, not only on the prompt. This
+    bears on the judge's borderline variation (open, D-388).
+- **The split, tested only** (`evals/stream_split.py`, part P; 59 dev questions, one with no candidates to rank). Law
+  ranking's 50 sections scored half on each reranker copy at once, against one batch on card 1 as served:
+
+  | | Served (one card) | Split (both cards) |
+  |---|---|---|
+  | Median time | 18.3 s | 8.8 s |
+  | The ten the writer reads, same order | — | 59 of 59 |
+  | Gate decisions changed | — | 0 |
+  | Largest score difference | — | 0.033 |
+
+  The difference comes from the batch, not the card: the same 50 on the other card score identically (0.0, 10
+  questions), and the two halves in turn on the same card differ by the same 0.032. Not shipped (owner: test only). In
+  a served answer both cards are already busy at once (law ranking on card 1, the paragraph chooser on card 0, D-388),
+  so the split would help a search alone (`/v1/search`) or a question with no judgments to read; and it changes
+  scores by up to 0.033, so it needs the gate's dev measurement before it could ship.
+- **Do we need 50 sections?** Already measured (D-180): 30 cost 0.7 NDCG points [−2.6, +0.9] against 50, and 10 and 20
+  were worse. 50 stays; time is saved elsewhere.
+- Where: nizam/inference/gpu_service.py (`own_stream`, `on_stream`, `stream` field), nizam/api/answers.py
+  (`writer_extra_body`); tests/test_gpu_service.py, tests/test_writer_cache_prompt.py; evals/stream_split.py,
+  writer_prime_probe.py, writer_cache.py, writer_nocache.py; evals/results/stream-split-dev-2026-12-17.json,
+  writer-prime-probe-dev-2026-12-17.json, writer-prime-dev-2026-12-17.json, writer-nocache-dev-2026-12-17.json;
+  docs/SPEED-PARALLEL-AND-RERANKER.md §9.
+
 ### D-388 · 2026-12-16 · Judgment search runs beside law search on a second reranker copy (median answer 136 → 108 s, nothing shown changed); the judge's calls and two readers' writers share four writer slots; the margin no longer counts a copy of the same section; the escalation notice needs its tag borne out by the cited law; the relay resends a failed connection
 Area: L3 gate, L5 precedent, L4 T4, L6 orchestration, serving (docs/04 §8, docs/05 §7, docs/07 SLOs; D-173, D-176, D-284, D-336, D-337, D-355, D-364, D-365, D-371, D-383, D-385, D-386, D-387) · Status: built, measured, shipped
 - **Owner asked** to fix the open faults, run judgment search at the same time as law search, and say what an answer
@@ -11923,9 +11988,12 @@ These were found and deliberately left open. Each will become an entry when it i
   border, at temperature 0. One kept judgment was lost (S2-P04). Parallel slots are not the cause (identical in turn
   and together, four runs each). Likely the server's prompt-cache reuse or batch composition. To measure: every dev
   precedent question judged twice with and without `cache_prompt`, before anything is changed.
-- **Card 0 serves the encoder and the paragraph chooser under one lock (found 16 Dec 2026, D-388).** A law search's
-  part encodings (D-376) can wait up to about 20 s behind a chooser batch. This is the likely source of the 29–40 s
-  searches. Option: a separate lock for the encoder on the same card, measured for memory and for identical vectors.
+- **The situation judge's prompt cache (found 17 Dec 2026, D-389).** The writer reads faster with `cache_prompt` off
+  and writes the same text (D-389). The judge runs on the same server and was not measured: its labels with and
+  without the cache, and its time, on the dev precedent questions, before it changes.
+- **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
+  read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
+  gate's dev calibration rerun on split scores, and only when card 0 is idle.
 - **"(Under Review)" in three federal codes' citations (found 16 Dec 2026, D-386).** The PPC, CrPC and CPC carry the
   portal's short title, e.g. "Pakistan Penal Code (PPC),1860 (Under Review)", and a citation rendered from it shows the
   portal's status label as the law's name. Correct through a catalogue assertion (0101), not by hand.

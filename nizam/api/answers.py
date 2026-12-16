@@ -200,8 +200,21 @@ def writer(base: bool = False):
     from nizam.generation.writer_adapter import adapter_from_env
     return _Writer(url, os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT),
                    api_key=os.environ.get("NIZAM_WRITER_TOKEN") or None, timeout_s=deadline,
-                   extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+                   extra_body=writer_extra_body(),
                    adapter=None if base else adapter_from_env())  # D-346: the shipped fine-tune unless off
+
+
+def writer_extra_body() -> dict:
+    """the writer's fixed request settings: thinking off, and (D-389) the server's prompt cache off. The writer is a
+    hybrid model (30 of 40 layers Gated DeltaNet, docs/FINETUNE-QWEN4.md §1), so a new question's prompt reuses
+    nothing from the last one (llama.cpp cannot cut a recurrent state back to a shared prefix), while a cached request
+    reads its prompt more slowly: on 24 golden dev prompts, 580-650 tokens a second cached against 700-880 uncached,
+    with the same text on all 24. A repeated question is the answer cache's (D-336). NIZAM_WRITER_CACHE_PROMPT=on
+    restores the server's default."""
+    body = {"chat_template_kwargs": {"enable_thinking": False}}
+    if os.environ.get("NIZAM_WRITER_CACHE_PROMPT", "off") != "on":
+        body["cache_prompt"] = False
+    return body
 
 
 def judge():

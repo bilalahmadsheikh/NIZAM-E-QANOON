@@ -192,3 +192,52 @@ def test_the_client_sends_the_lane_only_when_asked(tmp_path):
     rr.score("q", ["a"])
     rr.score("q", ["a"], lane="second")
     assert "lane" not in sent[0] and sent[1]["lane"] == "second"
+
+
+def test_a_request_may_ask_for_the_old_shared_stream_and_nothing_else():
+    """D-389: the encoder and each reranker copy run on their own CUDA streams; "stream": "shared" puts one request on
+    the card's default stream (the measurement's before-arm). Without the field the backends are called as before"""
+    seen = []
+
+    class Enc:
+        def embed(self, texts, **kw):
+            seen.append(("embed", kw))
+            return [[1.0] for _ in texts]
+
+        def info(self):
+            return {"model": "m", "device": "cuda:0"}
+
+    class Rr:
+        def score(self, texts, **kw):
+            seen.append(("score", kw))
+            return [0.0] * len(texts)
+
+        def info(self):
+            return {"device": "cuda:1"}
+    c = TestClient(create_app(encoder=Enc(), reranker=Rr()))
+    assert c.post("/v1/embeddings", json={"input": "q"}).status_code == 200
+    assert c.post("/v1/embeddings", json={"input": "q", "stream": "shared"}).status_code == 200
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"], "stream": "shared"}).status_code == 200
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"], "stream": "own"}).status_code == 200
+    assert seen == [("embed", {}), ("embed", {"shared_stream": True}), ("score", {"shared_stream": True}),
+                    ("score", {})]
+    assert c.post("/v1/embeddings", json={"input": "q", "stream": "x"}).status_code == 422
+    assert c.post("/rerank", json={"query": "q", "texts": ["a"], "stream": "x"}).status_code == 422
+
+
+def test_without_cuda_there_is_no_own_stream(monkeypatch):
+    """D-389: on a host without CUDA (or NIZAM_GPU_SERVICE_STREAMS=off) the backends run as before"""
+    import nizam.inference.gpu_service as S
+
+    class Torch:
+        class cuda:
+            @staticmethod
+            def is_available():
+                return False
+
+        class device:
+            def __init__(self, d):
+                self.type = "cpu"
+    assert S.own_stream(Torch, "cpu") is None
+    monkeypatch.setenv("NIZAM_GPU_SERVICE_STREAMS", "off")
+    assert S.own_stream(Torch, "cpu") is None
