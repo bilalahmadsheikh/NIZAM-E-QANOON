@@ -1172,6 +1172,48 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-387 · 2026-12-16 · The reranker's worth measured on golden dev (it is what lets the gate answer); judgment discovery shown independent of the law result; the searches stay in order until the reranker has a second card
+Area: L3 rerank and gate, L5 precedent, serving (docs/04 §6–7, docs/10; D-101, D-102, D-173, D-176, D-180, D-182, D-338, D-383, D-385) · Status: measured; nothing changed in serving
+- **Owner asked** why judgment and law search cannot run in parallel and what the reranker actually gives.
+  Write-up: `docs/SPEED-PARALLEL-AND-RERANKER.md`.
+- **Reranker, all 305 golden dev questions, live GPU service.** The same 50-section slate in the 8B encoder's order
+  against the served 8B NF4 reranker's order (`evals/reranker_worth.py`).
+  - **Ranking** (276 questions with labelled sections):
+    - NDCG@10 .675 → .834 (+.159, CI +.119 to +.199);
+    - MRR@10 .628 → .801;
+    - recall@10 .848 → .953;
+    - hit@1 .500 → .685;
+    - recall@50 .973 for both (same slate).
+    - Citizen questions .583 → .792.
+  - **Bundle complete:** 218 → 245 of 254 answerable (28 gained, 1 lost).
+  - **Gate** under the D-102 rule:
+    - rank-fusion scores reach no threshold at all;
+    - the encoder's own similarity answers 92 at 95% precision (88 right, 4 wrong);
+    - the reranker answers 265 (252 right, 13 wrong).
+    - Answering every question that reaches the gate: 85% precision without the reranker (41 wrong of 280),
+      95% with it (14 wrong).
+  - **Time:** reranker 21.0 s median (p90 22.7 s), against 2.4 s for everything before it.
+  - Agrees with D-101 (.704 → .832 on 108 questions).
+  - Kept unchanged. The 4B, depth 30 and CPU options stay rejected (D-101, D-180, D-338).
+- **Judgment discovery is independent of the law** (`evals/precedent_seed_check.py`).
+  - 24 dev questions, gate off: the same judgments and paragraphs in the same order with and without the law seed
+    (24 of 24).
+  - Median 23.1 s, of which the paragraph chooser takes 21.0 s. The chooser is the same 8B reranker on the same card.
+  - The law is needed only for `interprets` and the situation gate's condition 1. Found judgments citing the law:
+    0–10, median 2.5.
+- **Why they stay in order for now.** Both searches spend about 21 s on one model behind the GPU service's single lock
+  (`nizam/inference/gpu_service.py:181`), so starting them together saves nothing.
+- **Proposed, not built:**
+  - a second reranker copy on card 0 with per-card locks, discovery started alongside law search (about 21 s saved);
+  - then parallel judge slots on the writer (about 10 s at the median, up to about 40 s);
+  - each behind an identity check on golden dev.
+  - Speculative judging and splitting one rerank across both cards are not recommended.
+- **Sessions:** the GPU session on account 8 was pushed for this run and stopped after it. The writer session was not
+  running.
+- **Where:** docs/SPEED-PARALLEL-AND-RERANKER.md; evals/reranker_worth.py, evals/reranker_worth_analyse.py,
+  evals/precedent_seed_check.py; evals/results/reranker-worth-dev-2026-12-16.json,
+  reranker-worth-features-dev-2026-12-16.json.gz, precedent-seed-dev-2026-12-16.json.
+
 ### D-386 · 2026-12-16 · A decline says what was searched and shows the nearest sections in the law's own words; questions of fact about an event and predictions of a particular matter are declined before search; the murder and blood-money lay rows measured and not shipped
 Area: L3 scope, L6 answers, L7 app (docs/04 §8, docs/13 §5, INV-2; D-102, D-106, D-189, D-336) · Status: built; measured
 - **Owner:** questions just below the gate are not answered with caveats (INV-2: no answer below a passing gate; on golden

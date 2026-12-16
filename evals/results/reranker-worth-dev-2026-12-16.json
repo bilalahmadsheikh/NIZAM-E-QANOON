@@ -1,0 +1,530 @@
+{
+ "cases": 305,
+ "ranking": {
+  "n": 276,
+  "ndcg10": {
+   "unreranked": 0.675,
+   "reranked": 0.8335,
+   "diff": {
+    "n": 276,
+    "mean": 0.1585,
+    "ci95": [
+     0.1193,
+     0.1985
+    ],
+    "worse": 28,
+    "better": 109
+   }
+  },
+  "mrr10": {
+   "unreranked": 0.628,
+   "reranked": 0.8006,
+   "diff": {
+    "n": 276,
+    "mean": 0.1727,
+    "ci95": [
+     0.1278,
+     0.2188
+    ],
+    "worse": 28,
+    "better": 103
+   }
+  },
+  "recall10": {
+   "unreranked": 0.8478,
+   "reranked": 0.9529,
+   "diff": {
+    "n": 276,
+    "mean": 0.1051,
+    "ci95": [
+     0.0688,
+     0.1431
+    ],
+    "worse": 1,
+    "better": 34
+   }
+  },
+  "recall50": {
+   "unreranked": 0.9728,
+   "reranked": 0.9728,
+   "diff": {
+    "n": 276,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "worse": 0,
+    "better": 0
+   }
+  },
+  "hit1": {
+   "unreranked": 0.5,
+   "reranked": 0.6848,
+   "diff": {
+    "n": 276,
+    "mean": 0.1848,
+    "ci95": [
+     0.1232,
+     0.25
+    ],
+    "worse": 20,
+    "better": 71
+   }
+  }
+ },
+ "ndcg_by_stratum": {
+  "citizen": {
+   "n": 123,
+   "unreranked": 0.583,
+   "reranked": 0.7919
+  },
+  "procedural": {
+   "n": 46,
+   "unreranked": 0.5991,
+   "reranked": 0.8315
+  },
+  "professional": {
+   "n": 76,
+   "unreranked": 0.8726,
+   "reranked": 0.9327
+  },
+  "urdu": {
+   "n": 31,
+   "unreranked": 0.6679,
+   "reranked": 0.7581
+  }
+ },
+ "ndcg_wins_losses_ties": [
+  109,
+  28,
+  139
+ ],
+ "sufficiency": {
+  "answerable": 254,
+  "unreranked": 218,
+  "reranked": 245,
+  "gained": [
+   "S1-C06",
+   "S1-C15",
+   "S1-C17",
+   "S1-R06",
+   "S10-R06",
+   "S10-U04",
+   "S2-C02",
+   "S3-C07",
+   "S3-P03",
+   "S4-C12",
+   "S5-C07",
+   "S5-R01",
+   "S5-R06",
+   "S5-R07",
+   "S5-R08",
+   "S6-C04",
+   "S6-C08",
+   "S6-C09",
+   "S6-R07",
+   "S7-U02",
+   "S8-C07",
+   "S8-R03",
+   "S8-R06",
+   "S8-R07",
+   "S9-C03",
+   "S9-C05",
+   "S9-P10",
+   "S9-U04"
+  ],
+  "lost": [
+   "S9-U03"
+  ],
+  "diff": {
+   "n": 254,
+   "mean": 0.1063,
+   "ci95": [
+    0.0669,
+    0.1496
+   ],
+   "worse": 1,
+   "better": 28
+  }
+ },
+ "expected_counts": {
+  "abstain": 29,
+  "answer": 254,
+  "conditional": 22
+ },
+ "gate": {
+  "unreranked": {
+   "rows": 305,
+   "scored": 305,
+   "sufficient": 239,
+   "chosen": "F1",
+   "features": [
+    "top"
+   ],
+   "oof_log_loss": 0.5212,
+   "sets_log_loss": {
+    "F1": 0.5212,
+    "F2": 0.5283,
+    "F3": 0.5241,
+    "F4": 0.5292,
+    "F5": 0.5256
+   },
+   "at_0.95": {
+    "tau": null,
+    "coverage": 0.0
+   },
+   "at_0.9": {
+    "tau": null,
+    "coverage": 0.0
+   },
+   "max_coverage_at_precision": {
+    "0.99": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    },
+    "0.95": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    },
+    "0.9": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    },
+    "0.85": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    }
+   }
+  },
+  "dense": {
+   "rows": 305,
+   "scored": 305,
+   "sufficient": 239,
+   "chosen": "F1",
+   "features": [
+    "top"
+   ],
+   "oof_log_loss": 0.4141,
+   "sets_log_loss": {
+    "F1": 0.4141,
+    "F2": 0.4141,
+    "F3": 0.416,
+    "F4": 0.4142,
+    "F5": 0.4162
+   },
+   "at_0.95": {
+    "tau": 0.917,
+    "answered": 92,
+    "right": 88,
+    "wrong": 4,
+    "precision": 0.9565,
+    "coverage": 0.3682
+   },
+   "at_0.9": {
+    "tau": 0.7624,
+    "answered": 201,
+    "right": 181,
+    "wrong": 20,
+    "precision": 0.9005,
+    "coverage": 0.7573
+   },
+   "max_coverage_at_precision": {
+    "0.99": {
+     "answered": 38,
+     "right": 38,
+     "coverage": 0.159
+    },
+    "0.95": {
+     "answered": 92,
+     "right": 88,
+     "coverage": 0.3682
+    },
+    "0.9": {
+     "answered": 201,
+     "right": 181,
+     "coverage": 0.7573
+    },
+    "0.85": {
+     "answered": 252,
+     "right": 215,
+     "coverage": 0.8996
+    }
+   }
+  },
+  "gpu": {
+   "rows": 305,
+   "scored": 305,
+   "sufficient": 266,
+   "chosen": "F1",
+   "features": [
+    "top"
+   ],
+   "oof_log_loss": 0.2216,
+   "sets_log_loss": {
+    "F1": 0.2216,
+    "F2": 0.2222,
+    "F3": 0.217,
+    "F4": 0.2206,
+    "F5": 0.2176
+   },
+   "at_0.95": {
+    "tau": 0.6731,
+    "answered": 265,
+    "right": 252,
+    "wrong": 13,
+    "precision": 0.9509,
+    "coverage": 0.9474
+   },
+   "at_0.9": {
+    "tau": 0.2345,
+    "answered": 293,
+    "right": 264,
+    "wrong": 29,
+    "precision": 0.901,
+    "coverage": 0.9925
+   },
+   "max_coverage_at_precision": {
+    "0.99": {
+     "answered": 209,
+     "right": 207,
+     "coverage": 0.7782
+    },
+    "0.95": {
+     "answered": 266,
+     "right": 253,
+     "coverage": 0.9511
+    },
+    "0.9": {
+     "answered": 293,
+     "right": 264,
+     "coverage": 0.9925
+    },
+    "0.85": {
+     "answered": 305,
+     "right": 266,
+     "coverage": 1.0
+    }
+   }
+  },
+  "unreranked_reach": {
+   "rows": 280,
+   "scored": 280,
+   "sufficient": 239,
+   "chosen": "F1",
+   "features": [
+    "top"
+   ],
+   "oof_log_loss": 0.414,
+   "sets_log_loss": {
+    "F1": 0.414,
+    "F2": 0.4335,
+    "F3": 0.4341,
+    "F4": 0.4358,
+    "F5": 0.4363
+   },
+   "at_0.95": {
+    "tau": null,
+    "coverage": 0.0
+   },
+   "at_0.9": {
+    "tau": null,
+    "coverage": 0.0
+   },
+   "max_coverage_at_precision": {
+    "0.99": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    },
+    "0.95": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    },
+    "0.9": {
+     "answered": 0,
+     "right": 0,
+     "coverage": 0.0
+    },
+    "0.85": {
+     "answered": 280,
+     "right": 239,
+     "coverage": 1.0
+    }
+   }
+  },
+  "dense_reach": {
+   "rows": 280,
+   "scored": 280,
+   "sufficient": 239,
+   "chosen": "F1",
+   "features": [
+    "top"
+   ],
+   "oof_log_loss": 0.3584,
+   "sets_log_loss": {
+    "F1": 0.3584,
+    "F2": 0.3605,
+    "F3": 0.363,
+    "F4": 0.3606,
+    "F5": 0.3631
+   },
+   "at_0.95": {
+    "tau": 0.9121,
+    "answered": 121,
+    "right": 115,
+    "wrong": 6,
+    "precision": 0.9504,
+    "coverage": 0.4812
+   },
+   "at_0.9": {
+    "tau": 0.7527,
+    "answered": 228,
+    "right": 206,
+    "wrong": 22,
+    "precision": 0.9035,
+    "coverage": 0.8619
+   },
+   "max_coverage_at_precision": {
+    "0.99": {
+     "answered": 33,
+     "right": 33,
+     "coverage": 0.1381
+    },
+    "0.95": {
+     "answered": 122,
+     "right": 116,
+     "coverage": 0.4854
+    },
+    "0.9": {
+     "answered": 228,
+     "right": 206,
+     "coverage": 0.8619
+    },
+    "0.85": {
+     "answered": 280,
+     "right": 239,
+     "coverage": 1.0
+    }
+   }
+  },
+  "gpu_reach": {
+   "rows": 280,
+   "scored": 280,
+   "sufficient": 266,
+   "chosen": "F4",
+   "features": [
+    "top",
+    "margin",
+    "agree"
+   ],
+   "oof_log_loss": 0.1432,
+   "sets_log_loss": {
+    "F1": 0.1595,
+    "F2": 0.1585,
+    "F3": 0.1559,
+    "F4": 0.1432,
+    "F5": 0.1442
+   },
+   "at_0.95": {
+    "tau": 0.4562,
+    "answered": 278,
+    "right": 265,
+    "wrong": 13,
+    "precision": 0.9532,
+    "coverage": 0.9962
+   },
+   "at_0.9": {
+    "tau": 0.009,
+    "answered": 279,
+    "right": 265,
+    "wrong": 14,
+    "precision": 0.9498,
+    "coverage": 0.9962
+   },
+   "max_coverage_at_precision": {
+    "0.99": {
+     "answered": 224,
+     "right": 222,
+     "coverage": 0.8346
+    },
+    "0.95": {
+     "answered": 280,
+     "right": 266,
+     "coverage": 1.0
+    },
+    "0.9": {
+     "answered": 280,
+     "right": 266,
+     "coverage": 1.0
+    },
+    "0.85": {
+     "answered": 280,
+     "right": 266,
+     "coverage": 1.0
+    }
+   }
+  }
+ },
+ "served_gpu_on_these": {
+  "tau": 0.6727,
+  "features": [
+   "top",
+   "margin",
+   "conc",
+   "cited"
+  ],
+  "answered": 267,
+  "right": 258,
+  "wrong": 9,
+  "sufficient_total": 266,
+  "coverage": 0.9699
+ },
+ "served_gpu-nf4_on_these": {
+  "tau": 0.663215,
+  "features": [
+   "top",
+   "margin"
+  ],
+  "answered": 270,
+  "right": 259,
+  "wrong": 11,
+  "sufficient_total": 266,
+  "coverage": 0.9737
+ },
+ "ms": {
+  "candidates": {
+   "n": 305,
+   "median": 2436,
+   "p90": 3676,
+   "mean": 2817
+  },
+  "rerank": {
+   "n": 305,
+   "median": 20967,
+   "p90": 22690,
+   "mean": 21065
+  },
+  "rerank_score": {
+   "n": 305,
+   "median": 20808,
+   "p90": 22338,
+   "mean": 20805
+  },
+  "encode": {
+   "n": 305,
+   "median": 1186,
+   "p90": 2093,
+   "mean": 1411
+  }
+ },
+ "dense_same_bundle": [
+  305,
+  305
+ ]
+}

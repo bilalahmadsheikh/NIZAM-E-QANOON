@@ -1,0 +1,3146 @@
+[
+ {
+  "case": "S1-C01",
+  "stratum": "citizen",
+  "none": {
+   "ms": 68465,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "4fa0ff18-5cbb-4d1c-82f1-2b42f5548d0c",
+     "d3e96e46-886d-40a8-9c54-aac7e4871036"
+    ],
+    [
+     "2a73c278-54a6-47d2-b164-ccd78bba25a4",
+     "a12b0d7b-1aaa-425e-8981-40987b733885"
+    ],
+    [
+     "724620fc-f297-407b-85d2-aebdf7c625d7",
+     "dda40067-7d45-411c-bce7-fb8d603e89ab"
+    ],
+    [
+     "1fd6d35e-efab-455e-afc9-dae434321975",
+     "ebca9098-846b-44fd-86d2-81eb897fcf22"
+    ],
+    [
+     "859af093-536b-4af1-a8aa-862d91750af8",
+     "cdbd4686-54e9-4b55-8d7a-5ddd98956856"
+    ],
+    [
+     "0a468331-e2c8-4534-91c6-f88585edb970",
+     "296e2119-86ca-4057-9619-53ab5bc46925"
+    ],
+    [
+     "9b2c92fb-90a0-4ad9-9d85-7fd95a463c51",
+     "79e18fa8-433e-49fe-9222-6d6a4e6c1d59"
+    ],
+    [
+     "377d145e-23bd-46a4-9c71-69e7ddc780eb",
+     "0437e088-ed35-4e4c-8414-ef1e7c96755d"
+    ],
+    [
+     "09a4dbb8-31a6-43f4-a811-93d7bf7950e7",
+     "04b9ff6e-d129-4e40-9081-878f9eecf722"
+    ],
+    [
+     "048f21e3-499d-413c-ab75-3aacbaf7143c",
+     "98766c1d-c863-478d-8610-46945ba6aa77"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 13,
+    "cases_named": 53,
+    "bm25": 1905,
+    "dense": 7361,
+    "law": 0,
+    "cited": 0,
+    "fusion": 47,
+    "chooser": 57770,
+    "details": 121,
+    "statutes_cited": 355,
+    "hits": 1,
+    "coverage": 686
+   }
+  },
+  "seeded": {
+   "ms": 25970,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "4fa0ff18-5cbb-4d1c-82f1-2b42f5548d0c",
+     "d3e96e46-886d-40a8-9c54-aac7e4871036"
+    ],
+    [
+     "2a73c278-54a6-47d2-b164-ccd78bba25a4",
+     "a12b0d7b-1aaa-425e-8981-40987b733885"
+    ],
+    [
+     "724620fc-f297-407b-85d2-aebdf7c625d7",
+     "dda40067-7d45-411c-bce7-fb8d603e89ab"
+    ],
+    [
+     "1fd6d35e-efab-455e-afc9-dae434321975",
+     "ebca9098-846b-44fd-86d2-81eb897fcf22"
+    ],
+    [
+     "859af093-536b-4af1-a8aa-862d91750af8",
+     "cdbd4686-54e9-4b55-8d7a-5ddd98956856"
+    ],
+    [
+     "0a468331-e2c8-4534-91c6-f88585edb970",
+     "296e2119-86ca-4057-9619-53ab5bc46925"
+    ],
+    [
+     "9b2c92fb-90a0-4ad9-9d85-7fd95a463c51",
+     "79e18fa8-433e-49fe-9222-6d6a4e6c1d59"
+    ],
+    [
+     "377d145e-23bd-46a4-9c71-69e7ddc780eb",
+     "0437e088-ed35-4e4c-8414-ef1e7c96755d"
+    ],
+    [
+     "09a4dbb8-31a6-43f4-a811-93d7bf7950e7",
+     "04b9ff6e-d129-4e40-9081-878f9eecf722"
+    ],
+    [
+     "048f21e3-499d-413c-ab75-3aacbaf7143c",
+     "98766c1d-c863-478d-8610-46945ba6aa77"
+    ]
+   ],
+   "citing_law": 4,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 24,
+    "bm25": 382,
+    "dense": 4193,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20864,
+    "details": 37,
+    "statutes_cited": 235,
+    "hits": 1,
+    "coverage": 36
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C03",
+  "stratum": "citizen",
+  "none": {
+   "ms": 25404,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "b1d24979-00a3-40f6-aee5-5c73a002da56",
+     "64e30fb1-5d2a-43f8-b2c4-f3c2352e9882"
+    ],
+    [
+     "a3d230e0-6128-4a22-9805-dd7f8b2adbb0",
+     "e3555acf-07be-428f-8964-e2f24a0bd211"
+    ],
+    [
+     "28c949aa-4f6a-41df-ab86-c1f12356a974",
+     "13673b7c-d80a-452a-b383-8df8deb5f5e8"
+    ],
+    [
+     "46a642ec-d54e-486f-9bd7-9a7bb28de785",
+     "ec56c69b-8b15-44f8-9b80-b27931966a8f"
+    ],
+    [
+     "eb407f55-c624-4492-bb68-e6c0442efd6e",
+     "ca1b1bee-fb6c-4355-8b87-b0432f41facd"
+    ],
+    [
+     "d4f264ce-5484-464c-8c75-1e681afc8db6",
+     "6af527eb-a893-4d9e-a10a-7d3cf1bf2f04"
+    ],
+    [
+     "dc7ddfff-f019-4252-9dca-4002af2e3861",
+     "43607228-d77d-4953-90b9-b21c99caee17"
+    ],
+    [
+     "aa88dbb2-024a-4ef8-a3a2-1bf703defc39",
+     "2cb176f4-5abc-4d0c-a2c8-02d63c7aadf8"
+    ],
+    [
+     "2422b3f8-ad07-452c-bb77-d3749ea62da6",
+     "8321c83e-ac30-466a-aa1c-1f00b13ce4f3"
+    ],
+    [
+     "1bdb8643-33df-414d-aa08-effe0e300215",
+     "b7f1353e-4c1a-4007-b73b-df8b704ffa75"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 24,
+    "bm25": 978,
+    "dense": 1873,
+    "law": 0,
+    "cited": 0,
+    "fusion": 38,
+    "chooser": 22164,
+    "details": 99,
+    "statutes_cited": 90,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23063,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "b1d24979-00a3-40f6-aee5-5c73a002da56",
+     "64e30fb1-5d2a-43f8-b2c4-f3c2352e9882"
+    ],
+    [
+     "a3d230e0-6128-4a22-9805-dd7f8b2adbb0",
+     "e3555acf-07be-428f-8964-e2f24a0bd211"
+    ],
+    [
+     "28c949aa-4f6a-41df-ab86-c1f12356a974",
+     "13673b7c-d80a-452a-b383-8df8deb5f5e8"
+    ],
+    [
+     "46a642ec-d54e-486f-9bd7-9a7bb28de785",
+     "ec56c69b-8b15-44f8-9b80-b27931966a8f"
+    ],
+    [
+     "eb407f55-c624-4492-bb68-e6c0442efd6e",
+     "ca1b1bee-fb6c-4355-8b87-b0432f41facd"
+    ],
+    [
+     "d4f264ce-5484-464c-8c75-1e681afc8db6",
+     "6af527eb-a893-4d9e-a10a-7d3cf1bf2f04"
+    ],
+    [
+     "dc7ddfff-f019-4252-9dca-4002af2e3861",
+     "43607228-d77d-4953-90b9-b21c99caee17"
+    ],
+    [
+     "aa88dbb2-024a-4ef8-a3a2-1bf703defc39",
+     "2cb176f4-5abc-4d0c-a2c8-02d63c7aadf8"
+    ],
+    [
+     "2422b3f8-ad07-452c-bb77-d3749ea62da6",
+     "8321c83e-ac30-466a-aa1c-1f00b13ce4f3"
+    ],
+    [
+     "1bdb8643-33df-414d-aa08-effe0e300215",
+     "b7f1353e-4c1a-4007-b73b-df8b704ffa75"
+    ]
+   ],
+   "citing_law": 2,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 24,
+    "bm25": 717,
+    "dense": 1078,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21025,
+    "details": 42,
+    "statutes_cited": 49,
+    "hits": 0,
+    "coverage": 33
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C05",
+  "stratum": "citizen",
+  "none": {
+   "ms": 23482,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "5af3cd96-e03a-46d0-a860-f4936907cd64",
+     "1cbe16b9-c26b-43be-aaba-c8f85b94ab10"
+    ],
+    [
+     "4b0cf68a-a6ec-4b38-b87f-a32634fca368",
+     "51bd11a3-c54a-4f64-a2ae-2160205bada6"
+    ],
+    [
+     "8dd10ff0-1b53-425d-9a4e-2a29d36a3da7",
+     "552e5a16-42ad-481f-825c-a3f24e108a25"
+    ],
+    [
+     "106287d4-ee3b-4fc3-86cb-04c441eb97f2",
+     "4c65b88c-8dda-4bf2-a0b4-df6460f0871c"
+    ],
+    [
+     "6a9ce63c-b901-47b6-aaf7-e2419f1d4266",
+     "43376910-31af-439e-ba84-662c90870b67"
+    ],
+    [
+     "de571a63-5851-433e-8d13-b43d6064398f",
+     "a6a4b32c-685e-4ba3-b541-49fdb2c11844"
+    ],
+    [
+     "7c15832e-88d4-40f3-bae5-ad12f22443c1",
+     "99e72b12-f4c8-47ca-a26f-a3069e08a553"
+    ],
+    [
+     "4c8eac6e-3cb0-413f-b9c1-36c0fd0df825",
+     "d70d7bd5-abb2-4d05-bfec-fe6fc11aa29e"
+    ],
+    [
+     "d817270e-f395-47c4-b786-b697db254d32",
+     "c042b990-7a47-4c53-bfad-92ed4c3ce95b"
+    ],
+    [
+     "739a0545-7326-45a5-8938-a7633184f4f7",
+     "50195f4f-a9bd-44fe-a3e0-046833ba2ed8"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 713,
+    "dense": 1874,
+    "law": 0,
+    "cited": 0,
+    "fusion": 31,
+    "chooser": 20558,
+    "details": 69,
+    "statutes_cited": 87,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 21849,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "5af3cd96-e03a-46d0-a860-f4936907cd64",
+     "1cbe16b9-c26b-43be-aaba-c8f85b94ab10"
+    ],
+    [
+     "4b0cf68a-a6ec-4b38-b87f-a32634fca368",
+     "51bd11a3-c54a-4f64-a2ae-2160205bada6"
+    ],
+    [
+     "8dd10ff0-1b53-425d-9a4e-2a29d36a3da7",
+     "552e5a16-42ad-481f-825c-a3f24e108a25"
+    ],
+    [
+     "106287d4-ee3b-4fc3-86cb-04c441eb97f2",
+     "4c65b88c-8dda-4bf2-a0b4-df6460f0871c"
+    ],
+    [
+     "6a9ce63c-b901-47b6-aaf7-e2419f1d4266",
+     "43376910-31af-439e-ba84-662c90870b67"
+    ],
+    [
+     "de571a63-5851-433e-8d13-b43d6064398f",
+     "a6a4b32c-685e-4ba3-b541-49fdb2c11844"
+    ],
+    [
+     "7c15832e-88d4-40f3-bae5-ad12f22443c1",
+     "99e72b12-f4c8-47ca-a26f-a3069e08a553"
+    ],
+    [
+     "4c8eac6e-3cb0-413f-b9c1-36c0fd0df825",
+     "d70d7bd5-abb2-4d05-bfec-fe6fc11aa29e"
+    ],
+    [
+     "d817270e-f395-47c4-b786-b697db254d32",
+     "c042b990-7a47-4c53-bfad-92ed4c3ce95b"
+    ],
+    [
+     "739a0545-7326-45a5-8938-a7633184f4f7",
+     "50195f4f-a9bd-44fe-a3e0-046833ba2ed8"
+    ]
+   ],
+   "citing_law": 2,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 329,
+    "dense": 854,
+    "law": 0,
+    "cited": 0,
+    "fusion": 2,
+    "chooser": 20425,
+    "details": 41,
+    "statutes_cited": 47,
+    "hits": 1,
+    "coverage": 34
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C06",
+  "stratum": "citizen",
+  "none": {
+   "ms": 25559,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "c8c40767-692b-4262-b591-775c963efe8a",
+     "0a1ed109-fa90-4762-884e-edf05ae69a77"
+    ],
+    [
+     "c387e29b-6891-4ffb-ac19-ad46d009d4f4",
+     "e7b924a9-cb35-4b11-8482-f18cff596111"
+    ],
+    [
+     "65791305-dbb5-489d-9271-2b400422ae2a",
+     "b7b58a02-3bdb-49e9-bbde-806ba4770049"
+    ],
+    [
+     "7d81ab96-52a6-4462-a438-4b5432e30189",
+     "c972bb9e-778b-47f1-aeed-583d57532c17"
+    ],
+    [
+     "477b3b56-4296-40c5-9e19-02a3f32b5bb7",
+     "068a2344-ac4a-47d5-9f8e-383a56c24ae3"
+    ],
+    [
+     "727ca2f6-761d-4818-9bc2-569aa86c2077",
+     "be9d2b98-38d3-4853-a8c1-0661b239baf9"
+    ],
+    [
+     "2a44c88f-b311-43cd-a50f-4766f83cf434",
+     "ebfecf8f-5667-48fa-bd3f-ec5a4f429464"
+    ],
+    [
+     "377803b5-21a3-476a-b2e1-d91e670fb46f",
+     "dc6c970e-cc61-4f9b-a27b-7926831671f9"
+    ],
+    [
+     "8ab1dfd1-1593-4ac4-b02e-1a34a0447339",
+     "4879802f-4519-4a5c-8fdd-925388e30ece"
+    ],
+    [
+     "2ffdd885-ef85-4470-b615-c243a5e5d6d3",
+     "bb3a6f0b-7ef2-4903-b113-8b0e7c3bb632"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 596,
+    "dense": 4648,
+    "law": 0,
+    "cited": 0,
+    "fusion": 28,
+    "chooser": 19950,
+    "details": 67,
+    "statutes_cited": 123,
+    "hits": 0,
+    "coverage": 37
+   }
+  },
+  "seeded": {
+   "ms": 23498,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "c8c40767-692b-4262-b591-775c963efe8a",
+     "0a1ed109-fa90-4762-884e-edf05ae69a77"
+    ],
+    [
+     "c387e29b-6891-4ffb-ac19-ad46d009d4f4",
+     "e7b924a9-cb35-4b11-8482-f18cff596111"
+    ],
+    [
+     "65791305-dbb5-489d-9271-2b400422ae2a",
+     "b7b58a02-3bdb-49e9-bbde-806ba4770049"
+    ],
+    [
+     "7d81ab96-52a6-4462-a438-4b5432e30189",
+     "c972bb9e-778b-47f1-aeed-583d57532c17"
+    ],
+    [
+     "477b3b56-4296-40c5-9e19-02a3f32b5bb7",
+     "068a2344-ac4a-47d5-9f8e-383a56c24ae3"
+    ],
+    [
+     "727ca2f6-761d-4818-9bc2-569aa86c2077",
+     "be9d2b98-38d3-4853-a8c1-0661b239baf9"
+    ],
+    [
+     "2a44c88f-b311-43cd-a50f-4766f83cf434",
+     "ebfecf8f-5667-48fa-bd3f-ec5a4f429464"
+    ],
+    [
+     "377803b5-21a3-476a-b2e1-d91e670fb46f",
+     "dc6c970e-cc61-4f9b-a27b-7926831671f9"
+    ],
+    [
+     "8ab1dfd1-1593-4ac4-b02e-1a34a0447339",
+     "4879802f-4519-4a5c-8fdd-925388e30ece"
+    ],
+    [
+     "2ffdd885-ef85-4470-b615-c243a5e5d6d3",
+     "bb3a6f0b-7ef2-4903-b113-8b0e7c3bb632"
+    ]
+   ],
+   "citing_law": 1,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 312,
+    "dense": 1986,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20941,
+    "details": 37,
+    "statutes_cited": 69,
+    "hits": 0,
+    "coverage": 34
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C08",
+  "stratum": "citizen",
+  "none": {
+   "ms": 23201,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "74065680-3829-462e-8627-a6518aaa7153",
+     "650614c4-33b8-46ae-a6b9-dd396c481a21"
+    ],
+    [
+     "017bcb4b-a29e-41f8-abb8-d27270b03732",
+     "ac9e26ce-74b4-4b62-8e54-b4549bbf9f38"
+    ],
+    [
+     "bb8106d2-7e31-4ea9-b43b-08f6baa1b420",
+     "8ecd60ac-2032-4a22-8722-4ad43c23dace"
+    ],
+    [
+     "225fb33f-af96-4d50-a13c-218152b07556",
+     "14b01faa-efa3-43e6-a123-dde9db44c7f5"
+    ],
+    [
+     "9b2c92fb-90a0-4ad9-9d85-7fd95a463c51",
+     "a96041a3-25c2-4b43-9c38-d1be32fa82a1"
+    ],
+    [
+     "e3753a28-d818-42ca-89af-74861adc8611",
+     "02190d06-cc69-4259-a6cb-20bb3ad4d10b"
+    ],
+    [
+     "4fa0ff18-5cbb-4d1c-82f1-2b42f5548d0c",
+     "890c8ece-30a5-48b1-a91e-14ce90b28948"
+    ],
+    [
+     "f55f746f-5718-488e-b7be-46ab2abb807e",
+     "89e24106-e8ab-47ac-bfa5-118770915808"
+    ],
+    [
+     "377d145e-23bd-46a4-9c71-69e7ddc780eb",
+     "eb467557-0c97-4da6-80bd-514197732b4d"
+    ],
+    [
+     "8a31938c-5581-4b64-bb29-68027cb3c150",
+     "08987197-c6c5-4fd2-ba76-98179b0140e2"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 455,
+    "dense": 1827,
+    "law": 0,
+    "cited": 0,
+    "fusion": 18,
+    "chooser": 20598,
+    "details": 64,
+    "statutes_cited": 98,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 22023,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "74065680-3829-462e-8627-a6518aaa7153",
+     "650614c4-33b8-46ae-a6b9-dd396c481a21"
+    ],
+    [
+     "017bcb4b-a29e-41f8-abb8-d27270b03732",
+     "ac9e26ce-74b4-4b62-8e54-b4549bbf9f38"
+    ],
+    [
+     "bb8106d2-7e31-4ea9-b43b-08f6baa1b420",
+     "8ecd60ac-2032-4a22-8722-4ad43c23dace"
+    ],
+    [
+     "225fb33f-af96-4d50-a13c-218152b07556",
+     "14b01faa-efa3-43e6-a123-dde9db44c7f5"
+    ],
+    [
+     "9b2c92fb-90a0-4ad9-9d85-7fd95a463c51",
+     "a96041a3-25c2-4b43-9c38-d1be32fa82a1"
+    ],
+    [
+     "e3753a28-d818-42ca-89af-74861adc8611",
+     "02190d06-cc69-4259-a6cb-20bb3ad4d10b"
+    ],
+    [
+     "4fa0ff18-5cbb-4d1c-82f1-2b42f5548d0c",
+     "890c8ece-30a5-48b1-a91e-14ce90b28948"
+    ],
+    [
+     "f55f746f-5718-488e-b7be-46ab2abb807e",
+     "89e24106-e8ab-47ac-bfa5-118770915808"
+    ],
+    [
+     "377d145e-23bd-46a4-9c71-69e7ddc780eb",
+     "eb467557-0c97-4da6-80bd-514197732b4d"
+    ],
+    [
+     "8a31938c-5581-4b64-bb29-68027cb3c150",
+     "08987197-c6c5-4fd2-ba76-98179b0140e2"
+    ]
+   ],
+   "citing_law": 1,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 315,
+    "dense": 904,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20520,
+    "details": 48,
+    "statutes_cited": 70,
+    "hits": 0,
+    "coverage": 39
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C11",
+  "stratum": "citizen",
+  "none": {
+   "ms": 24447,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "28337e30-5534-435b-801c-5d30c0b38b04",
+     "569906c0-cd5e-4eb1-803d-14567f6b11ed"
+    ],
+    [
+     "e0d8fd81-04ed-4f6a-88ef-98a6a01bea1c",
+     "b6281c37-9755-4a92-9298-842e7255f899"
+    ],
+    [
+     "260cbac9-e0b3-4b22-9da9-79678a6d2700",
+     "58a9bd15-566e-4abe-94b0-d3ea3789f932"
+    ],
+    [
+     "504af57e-420c-4215-9eaf-2a6649949be4",
+     "58873f36-5623-4024-a488-67c1f6ef1da8"
+    ],
+    [
+     "b434f65c-fa5a-4310-bfff-9e1b1b3f96f0",
+     "b3b5f5c9-5c3b-4b5e-b374-7996759c3d24"
+    ],
+    [
+     "e599959d-b789-460a-b8c9-e680ebea69f5",
+     "001c43ec-ded4-42c7-89f4-b8194e281988"
+    ],
+    [
+     "75c5f2d1-8598-46c1-9ab0-3d6f15109296",
+     "71898b95-3aeb-40bc-b6f2-918b9aa83ced"
+    ],
+    [
+     "a4041357-2af5-4b8e-9af5-f966fe76de37",
+     "6cc85f94-1adb-4c94-aa2f-f957edf87fc7"
+    ],
+    [
+     "9284b9fc-7b83-46d8-9619-8d975c35d6d1",
+     "3c4856e3-e7c9-4bc1-b0f6-3042516573c7"
+    ],
+    [
+     "689145e6-69dd-4d1f-8d4c-54e0766b7212",
+     "c9fee9ae-fc06-49e0-8d16-5ea85e161fce"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 509,
+    "dense": 2153,
+    "law": 0,
+    "cited": 0,
+    "fusion": 26,
+    "chooser": 21310,
+    "details": 71,
+    "statutes_cited": 224,
+    "hits": 0,
+    "coverage": 37
+   }
+  },
+  "seeded": {
+   "ms": 22780,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "28337e30-5534-435b-801c-5d30c0b38b04",
+     "569906c0-cd5e-4eb1-803d-14567f6b11ed"
+    ],
+    [
+     "e0d8fd81-04ed-4f6a-88ef-98a6a01bea1c",
+     "b6281c37-9755-4a92-9298-842e7255f899"
+    ],
+    [
+     "260cbac9-e0b3-4b22-9da9-79678a6d2700",
+     "58a9bd15-566e-4abe-94b0-d3ea3789f932"
+    ],
+    [
+     "504af57e-420c-4215-9eaf-2a6649949be4",
+     "58873f36-5623-4024-a488-67c1f6ef1da8"
+    ],
+    [
+     "b434f65c-fa5a-4310-bfff-9e1b1b3f96f0",
+     "b3b5f5c9-5c3b-4b5e-b374-7996759c3d24"
+    ],
+    [
+     "e599959d-b789-460a-b8c9-e680ebea69f5",
+     "001c43ec-ded4-42c7-89f4-b8194e281988"
+    ],
+    [
+     "75c5f2d1-8598-46c1-9ab0-3d6f15109296",
+     "71898b95-3aeb-40bc-b6f2-918b9aa83ced"
+    ],
+    [
+     "a4041357-2af5-4b8e-9af5-f966fe76de37",
+     "6cc85f94-1adb-4c94-aa2f-f957edf87fc7"
+    ],
+    [
+     "9284b9fc-7b83-46d8-9619-8d975c35d6d1",
+     "3c4856e3-e7c9-4bc1-b0f6-3042516573c7"
+    ],
+    [
+     "689145e6-69dd-4d1f-8d4c-54e0766b7212",
+     "c9fee9ae-fc06-49e0-8d16-5ea85e161fce"
+    ]
+   ],
+   "citing_law": 8,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 331,
+    "dense": 847,
+    "law": 0,
+    "cited": 0,
+    "fusion": 4,
+    "chooser": 21242,
+    "details": 40,
+    "statutes_cited": 156,
+    "hits": 0,
+    "coverage": 37
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C12",
+  "stratum": "citizen",
+  "none": {
+   "ms": 24147,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "e75e4520-c479-4c3b-a51a-08f1aea74a69",
+     "41bedcdb-d71d-4acf-b5f0-7979de8d5eec"
+    ],
+    [
+     "4a900d5e-d5c9-420e-8d1c-10d08a1dbe12",
+     "f1e12bd2-b931-486f-b700-726d6708335b"
+    ],
+    [
+     "25f45f56-a1ee-4198-a086-6d502cf9ba96",
+     "1566ef15-b9ce-46ca-844a-d178ece47d00"
+    ],
+    [
+     "9b067fdf-a95d-4113-baa8-d9dbd3c2f34e",
+     "c436b1e2-810d-40c1-bbcc-d0716edd3c18"
+    ],
+    [
+     "9b2c92fb-90a0-4ad9-9d85-7fd95a463c51",
+     "a96041a3-25c2-4b43-9c38-d1be32fa82a1"
+    ],
+    [
+     "182b7437-8de0-4e6c-b2c3-3442a8a6f09e",
+     "93a9501a-6a42-481e-bce4-eb27c7310df2"
+    ],
+    [
+     "377d145e-23bd-46a4-9c71-69e7ddc780eb",
+     "0437e088-ed35-4e4c-8414-ef1e7c96755d"
+    ],
+    [
+     "058c8281-a3a8-47db-8e64-c50e248e09cb",
+     "ed331453-33af-4de8-bb06-a6b214b8b97e"
+    ],
+    [
+     "36c43379-e346-4843-927c-e6fe49d8771d",
+     "c71d7416-2637-4350-8eab-994bb5845b6d"
+    ],
+    [
+     "aa35abaa-cd43-40d8-a775-00e3a4f7750b",
+     "5cfd7d53-7aec-4a0e-be2f-9d5420b6a712"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 542,
+    "dense": 1583,
+    "law": 0,
+    "cited": 0,
+    "fusion": 18,
+    "chooser": 21677,
+    "details": 61,
+    "statutes_cited": 125,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23332,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "e75e4520-c479-4c3b-a51a-08f1aea74a69",
+     "41bedcdb-d71d-4acf-b5f0-7979de8d5eec"
+    ],
+    [
+     "4a900d5e-d5c9-420e-8d1c-10d08a1dbe12",
+     "f1e12bd2-b931-486f-b700-726d6708335b"
+    ],
+    [
+     "25f45f56-a1ee-4198-a086-6d502cf9ba96",
+     "1566ef15-b9ce-46ca-844a-d178ece47d00"
+    ],
+    [
+     "9b067fdf-a95d-4113-baa8-d9dbd3c2f34e",
+     "c436b1e2-810d-40c1-bbcc-d0716edd3c18"
+    ],
+    [
+     "9b2c92fb-90a0-4ad9-9d85-7fd95a463c51",
+     "a96041a3-25c2-4b43-9c38-d1be32fa82a1"
+    ],
+    [
+     "182b7437-8de0-4e6c-b2c3-3442a8a6f09e",
+     "93a9501a-6a42-481e-bce4-eb27c7310df2"
+    ],
+    [
+     "377d145e-23bd-46a4-9c71-69e7ddc780eb",
+     "0437e088-ed35-4e4c-8414-ef1e7c96755d"
+    ],
+    [
+     "058c8281-a3a8-47db-8e64-c50e248e09cb",
+     "ed331453-33af-4de8-bb06-a6b214b8b97e"
+    ],
+    [
+     "36c43379-e346-4843-927c-e6fe49d8771d",
+     "c71d7416-2637-4350-8eab-994bb5845b6d"
+    ],
+    [
+     "aa35abaa-cd43-40d8-a775-00e3a4f7750b",
+     "5cfd7d53-7aec-4a0e-be2f-9d5420b6a712"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 4,
+    "cases_named": 26,
+    "bm25": 355,
+    "dense": 1254,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21456,
+    "details": 40,
+    "statutes_cited": 68,
+    "hits": 0,
+    "coverage": 33
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C13",
+  "stratum": "citizen",
+  "none": {
+   "ms": 23160,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "ae885291-986e-4c5c-bf80-31a71276fc09",
+     "4c0a8ec1-c5d1-4d8c-a03b-29a0e6cd68eb"
+    ],
+    [
+     "cfa71464-7531-4bc3-8f79-aef572134b0a",
+     "4bca0d6b-42e1-44ae-a6f9-e38db7e90bb4"
+    ],
+    [
+     "99f817c7-9437-4d62-bde5-2dffd8028ec8",
+     "65486e7f-5ab2-4eb6-867f-3207d595db3c"
+    ],
+    [
+     "d4fde7fd-efba-4269-a4f8-e487f86cf16d",
+     "52cc321f-4387-42ef-bd26-f095124e5368"
+    ],
+    [
+     "bd62590f-4304-4473-b247-640ad38fbd34",
+     "ccc2cf37-d39e-4ef4-9456-03d057223749"
+    ],
+    [
+     "aee0325d-efd4-420e-ab7c-48af77800f6f",
+     "4aaeea81-8e70-42d2-aa7d-ea96d5eb057d"
+    ],
+    [
+     "542e29d4-22e4-4da8-9229-aa41411e8345",
+     "f7e344fa-54dc-4c28-ac3f-49a9d62ddab3"
+    ],
+    [
+     "3058fedb-79cd-4ee2-8da6-534922d5849c",
+     "a043d403-0a7a-4086-8207-7cee640a4310"
+    ],
+    [
+     "b8e6f981-c815-4003-a8f2-cf7ecbff6fc4",
+     "7ee64d0c-43c9-4050-b1b4-9e796e2fc1c6"
+    ],
+    [
+     "e5d40eea-f77d-46c9-91a6-a00014ac3c1a",
+     "53b1e736-a1b1-474c-aee1-b3c7078dc7ff"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 453,
+    "dense": 1708,
+    "law": 0,
+    "cited": 0,
+    "fusion": 15,
+    "chooser": 20651,
+    "details": 64,
+    "statutes_cited": 128,
+    "hits": 0,
+    "coverage": 33
+   }
+  },
+  "seeded": {
+   "ms": 21077,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "ae885291-986e-4c5c-bf80-31a71276fc09",
+     "4c0a8ec1-c5d1-4d8c-a03b-29a0e6cd68eb"
+    ],
+    [
+     "cfa71464-7531-4bc3-8f79-aef572134b0a",
+     "4bca0d6b-42e1-44ae-a6f9-e38db7e90bb4"
+    ],
+    [
+     "99f817c7-9437-4d62-bde5-2dffd8028ec8",
+     "65486e7f-5ab2-4eb6-867f-3207d595db3c"
+    ],
+    [
+     "d4fde7fd-efba-4269-a4f8-e487f86cf16d",
+     "52cc321f-4387-42ef-bd26-f095124e5368"
+    ],
+    [
+     "bd62590f-4304-4473-b247-640ad38fbd34",
+     "ccc2cf37-d39e-4ef4-9456-03d057223749"
+    ],
+    [
+     "aee0325d-efd4-420e-ab7c-48af77800f6f",
+     "4aaeea81-8e70-42d2-aa7d-ea96d5eb057d"
+    ],
+    [
+     "542e29d4-22e4-4da8-9229-aa41411e8345",
+     "f7e344fa-54dc-4c28-ac3f-49a9d62ddab3"
+    ],
+    [
+     "3058fedb-79cd-4ee2-8da6-534922d5849c",
+     "a043d403-0a7a-4086-8207-7cee640a4310"
+    ],
+    [
+     "b8e6f981-c815-4003-a8f2-cf7ecbff6fc4",
+     "7ee64d0c-43c9-4050-b1b4-9e796e2fc1c6"
+    ],
+    [
+     "e5d40eea-f77d-46c9-91a6-a00014ac3c1a",
+     "53b1e736-a1b1-474c-aee1-b3c7078dc7ff"
+    ]
+   ],
+   "citing_law": 2,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 315,
+    "dense": 1038,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 19479,
+    "details": 35,
+    "statutes_cited": 63,
+    "hits": 0,
+    "coverage": 32
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C15",
+  "stratum": "citizen",
+  "none": {
+   "ms": 23881,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "00cd6a06-18e7-4a40-a867-d30217366210",
+     "2474a7aa-9392-4942-bb23-a46bb1dc9265"
+    ],
+    [
+     "8dbd8be9-9704-4486-98d7-df140a8b0818",
+     "5d54d25e-9dad-4118-aa3e-6a601a248421"
+    ],
+    [
+     "653ef2ec-7229-4d5e-a4e1-cc26e528e6ee",
+     "23556480-cce9-496e-8ec3-73be195560a4"
+    ],
+    [
+     "7bdf3fb6-d3b0-417c-8df7-4857c3a728d3",
+     "ec86f154-a36c-4117-9a6e-fd99d5514a84"
+    ],
+    [
+     "fc966f22-747d-48d2-a719-20ab26b60af4",
+     "327ec4e1-39aa-4e5c-9a90-f7e9443718d4"
+    ],
+    [
+     "7d829d6d-0b1e-408f-9ada-e6afb4d61a20",
+     "6b7a9f72-e212-4b22-8cda-f24b3db3df88"
+    ],
+    [
+     "c14c7c0e-665b-4bec-ade6-487fa8cce8c4",
+     "cb9413aa-c0f3-4caa-b798-4ad050c337d5"
+    ],
+    [
+     "9d83ef98-f065-4115-bcfe-d46fc9229282",
+     "2a8b7ecd-e33c-4ced-a050-053fa50c4d63"
+    ],
+    [
+     "98e8d137-1686-41d3-aece-ded6f13d2c3e",
+     "a96a9ed6-0b26-4a96-a7e4-a880f4d99173"
+    ],
+    [
+     "05d6d114-7b97-4db2-bcde-442814ee21e2",
+     "5799bf01-d1af-4afe-81b5-1f5f17c5fa19"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 583,
+    "dense": 2116,
+    "law": 0,
+    "cited": 0,
+    "fusion": 14,
+    "chooser": 20850,
+    "details": 58,
+    "statutes_cited": 112,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23255,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "00cd6a06-18e7-4a40-a867-d30217366210",
+     "2474a7aa-9392-4942-bb23-a46bb1dc9265"
+    ],
+    [
+     "8dbd8be9-9704-4486-98d7-df140a8b0818",
+     "5d54d25e-9dad-4118-aa3e-6a601a248421"
+    ],
+    [
+     "653ef2ec-7229-4d5e-a4e1-cc26e528e6ee",
+     "23556480-cce9-496e-8ec3-73be195560a4"
+    ],
+    [
+     "7bdf3fb6-d3b0-417c-8df7-4857c3a728d3",
+     "ec86f154-a36c-4117-9a6e-fd99d5514a84"
+    ],
+    [
+     "fc966f22-747d-48d2-a719-20ab26b60af4",
+     "327ec4e1-39aa-4e5c-9a90-f7e9443718d4"
+    ],
+    [
+     "7d829d6d-0b1e-408f-9ada-e6afb4d61a20",
+     "6b7a9f72-e212-4b22-8cda-f24b3db3df88"
+    ],
+    [
+     "c14c7c0e-665b-4bec-ade6-487fa8cce8c4",
+     "cb9413aa-c0f3-4caa-b798-4ad050c337d5"
+    ],
+    [
+     "9d83ef98-f065-4115-bcfe-d46fc9229282",
+     "2a8b7ecd-e33c-4ced-a050-053fa50c4d63"
+    ],
+    [
+     "98e8d137-1686-41d3-aece-ded6f13d2c3e",
+     "a96a9ed6-0b26-4a96-a7e4-a880f4d99173"
+    ],
+    [
+     "05d6d114-7b97-4db2-bcde-442814ee21e2",
+     "5799bf01-d1af-4afe-81b5-1f5f17c5fa19"
+    ]
+   ],
+   "citing_law": 3,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 418,
+    "dense": 861,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21733,
+    "details": 36,
+    "statutes_cited": 51,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C16",
+  "stratum": "citizen",
+  "none": {
+   "ms": 23029,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "1551d220-38b1-445a-8761-35af436f8574",
+     "70e3f7ba-dee5-4b74-b680-b7c2890e0225"
+    ],
+    [
+     "8a6850b1-f2b4-4725-9c7a-c86f79fecc94",
+     "c7df45b8-1af5-4a61-a419-08b02686033e"
+    ],
+    [
+     "247b09a0-f88f-433f-8a3a-303a20a79901",
+     "e53b74a2-9547-4569-9a71-9c67d017de3e"
+    ],
+    [
+     "992dde72-bcc2-4eb3-94a1-70e3a0bf6192",
+     "45a27cb7-dcb1-4db9-9c6b-9f27503e8126"
+    ],
+    [
+     "b5fac509-2409-4583-bff3-162fb81b1da3",
+     "d5017279-37b1-4e46-a6a7-b2d81c133460"
+    ],
+    [
+     "020eb09a-c44b-48bf-a4a8-4fd0bd0311e4",
+     "cca1daa6-b300-4fe3-9b82-3c70ab3d57ea"
+    ],
+    [
+     "76e2ec8d-a4cf-4948-a415-3f2323b967b2",
+     "5de6b667-a7df-4472-999a-af6a14cc601d"
+    ],
+    [
+     "21c8f1e3-333d-47b7-971b-6147152cbf43",
+     "d6f66317-e1fa-4145-bf7d-bd192b1cb3a6"
+    ],
+    [
+     "20dee7ea-1299-4069-b737-6efd142727e8",
+     "d6b86b49-09ef-4246-b0b9-6428acf3ac48"
+    ],
+    [
+     "204c237a-9b22-4ea6-8dd4-56316557d2f8",
+     "c2173325-1435-47b3-8da4-acf83130dbf3"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 590,
+    "dense": 2041,
+    "law": 0,
+    "cited": 0,
+    "fusion": 11,
+    "chooser": 20071,
+    "details": 55,
+    "statutes_cited": 119,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23096,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "1551d220-38b1-445a-8761-35af436f8574",
+     "70e3f7ba-dee5-4b74-b680-b7c2890e0225"
+    ],
+    [
+     "8a6850b1-f2b4-4725-9c7a-c86f79fecc94",
+     "c7df45b8-1af5-4a61-a419-08b02686033e"
+    ],
+    [
+     "247b09a0-f88f-433f-8a3a-303a20a79901",
+     "e53b74a2-9547-4569-9a71-9c67d017de3e"
+    ],
+    [
+     "992dde72-bcc2-4eb3-94a1-70e3a0bf6192",
+     "45a27cb7-dcb1-4db9-9c6b-9f27503e8126"
+    ],
+    [
+     "b5fac509-2409-4583-bff3-162fb81b1da3",
+     "d5017279-37b1-4e46-a6a7-b2d81c133460"
+    ],
+    [
+     "020eb09a-c44b-48bf-a4a8-4fd0bd0311e4",
+     "cca1daa6-b300-4fe3-9b82-3c70ab3d57ea"
+    ],
+    [
+     "76e2ec8d-a4cf-4948-a415-3f2323b967b2",
+     "5de6b667-a7df-4472-999a-af6a14cc601d"
+    ],
+    [
+     "21c8f1e3-333d-47b7-971b-6147152cbf43",
+     "d6f66317-e1fa-4145-bf7d-bd192b1cb3a6"
+    ],
+    [
+     "20dee7ea-1299-4069-b737-6efd142727e8",
+     "d6b86b49-09ef-4246-b0b9-6428acf3ac48"
+    ],
+    [
+     "204c237a-9b22-4ea6-8dd4-56316557d2f8",
+     "c2173325-1435-47b3-8da4-acf83130dbf3"
+    ]
+   ],
+   "citing_law": 1,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 413,
+    "dense": 1129,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21300,
+    "details": 35,
+    "statutes_cited": 74,
+    "hits": 0,
+    "coverage": 34
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C17",
+  "stratum": "citizen",
+  "none": {
+   "ms": 22496,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "a1e55763-63ae-48ea-a989-dd3694bac9ec",
+     "d5ac1286-f871-4645-b309-20af2f5ddbeb"
+    ],
+    [
+     "3bdc2e8a-5a32-4c74-856c-c9c77e3018a1",
+     "ee925925-2924-4aba-912c-4db28121c02a"
+    ],
+    [
+     "f77b0665-78a1-4757-8d82-4bdb65415e6b",
+     "02a8a32f-cbc8-4e66-b1c2-00ff1eafdb4a"
+    ],
+    [
+     "2af6f078-59fc-4bdd-9750-dd2de21b4336",
+     "4ec85a65-01fa-4769-9215-0b2b649c8aea"
+    ],
+    [
+     "fc0b103a-4c9f-4156-810c-33cdcc8a972a",
+     "016e60b5-a9a1-4f48-979e-cfc916d5c8e9"
+    ],
+    [
+     "78caaa73-d475-4a26-b3c2-24deb76d7a37",
+     "e5c7d06d-be57-422b-a4e7-66e2fc0b305d"
+    ],
+    [
+     "0ebcac39-d208-4bcf-8d84-80a4704e11da",
+     "c6cd7c47-eb17-40cf-8ec7-960b680544fa"
+    ],
+    [
+     "2a2cadc5-459b-416e-b1be-0e705f2c059b",
+     "490a008e-8486-417d-acf1-ab533d26c7e7"
+    ],
+    [
+     "b47edf1c-d7ab-4b55-aece-e0038da8f4b0",
+     "1c9877bb-2aad-416f-b9c8-d80248e01b1c"
+    ],
+    [
+     "0afbc6b2-3289-4722-957c-8daa8698fda2",
+     "54742ab8-3d45-4797-9876-08a8ecee15b2"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 508,
+    "dense": 1477,
+    "law": 0,
+    "cited": 0,
+    "fusion": 10,
+    "chooser": 20209,
+    "details": 62,
+    "statutes_cited": 88,
+    "hits": 0,
+    "coverage": 34
+   }
+  },
+  "seeded": {
+   "ms": 22944,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "a1e55763-63ae-48ea-a989-dd3694bac9ec",
+     "d5ac1286-f871-4645-b309-20af2f5ddbeb"
+    ],
+    [
+     "3bdc2e8a-5a32-4c74-856c-c9c77e3018a1",
+     "ee925925-2924-4aba-912c-4db28121c02a"
+    ],
+    [
+     "f77b0665-78a1-4757-8d82-4bdb65415e6b",
+     "02a8a32f-cbc8-4e66-b1c2-00ff1eafdb4a"
+    ],
+    [
+     "2af6f078-59fc-4bdd-9750-dd2de21b4336",
+     "4ec85a65-01fa-4769-9215-0b2b649c8aea"
+    ],
+    [
+     "fc0b103a-4c9f-4156-810c-33cdcc8a972a",
+     "016e60b5-a9a1-4f48-979e-cfc916d5c8e9"
+    ],
+    [
+     "78caaa73-d475-4a26-b3c2-24deb76d7a37",
+     "e5c7d06d-be57-422b-a4e7-66e2fc0b305d"
+    ],
+    [
+     "0ebcac39-d208-4bcf-8d84-80a4704e11da",
+     "c6cd7c47-eb17-40cf-8ec7-960b680544fa"
+    ],
+    [
+     "2a2cadc5-459b-416e-b1be-0e705f2c059b",
+     "490a008e-8486-417d-acf1-ab533d26c7e7"
+    ],
+    [
+     "b47edf1c-d7ab-4b55-aece-e0038da8f4b0",
+     "1c9877bb-2aad-416f-b9c8-d80248e01b1c"
+    ],
+    [
+     "0afbc6b2-3289-4722-957c-8daa8698fda2",
+     "54742ab8-3d45-4797-9876-08a8ecee15b2"
+    ]
+   ],
+   "citing_law": 2,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 4,
+    "cases_named": 26,
+    "bm25": 390,
+    "dense": 2994,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 19332,
+    "details": 37,
+    "statutes_cited": 44,
+    "hits": 0,
+    "coverage": 34
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C19",
+  "stratum": "citizen",
+  "none": {
+   "ms": 24861,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "405eee4e-bd80-4d24-a951-95e740d21a8d",
+     "836e7d99-b712-4013-94a3-b1bbd2f7e763"
+    ],
+    [
+     "fb556ff4-3e19-460e-b774-9c36f735ff5d",
+     "e62d7834-2036-45be-862e-22a028ee2b04"
+    ],
+    [
+     "777b047a-3fd4-48d7-be67-8984f5c0d890",
+     "53ff2479-5a5a-4a30-96fb-48bfa298e593"
+    ],
+    [
+     "fe1820ee-bafd-40da-a92a-f1fdffd112d5",
+     "2476a504-fb17-46b8-aa5e-a3a81fde8667"
+    ],
+    [
+     "3c226818-6134-4f95-971f-9b0faa69df6d",
+     "35151825-5f83-4f85-ad9c-b1b2b3d6363b"
+    ],
+    [
+     "52f6d758-a296-453c-a9b7-05e2f4b39008",
+     "9b374930-1490-496c-bf4f-71da80c6a85d"
+    ],
+    [
+     "ccf8cd35-db5f-4a86-84fb-e1c027559719",
+     "55ed7a2f-fbf4-492f-9c23-476902c58251"
+    ],
+    [
+     "a269b792-a597-4d5d-b8ec-3ac4e6e245cb",
+     "b6e71db2-36f0-47a2-95f0-e6b9e1a6be32"
+    ],
+    [
+     "494b98f1-dfca-4261-a7b1-56a84ab8b5db",
+     "eb864bf9-3d45-4c15-81cc-357cde20fd64"
+    ],
+    [
+     "45fe1d81-2fdf-43fa-b32a-685b37fffff1",
+     "b2006437-0a02-4041-a931-34feffed44cd"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 416,
+    "dense": 1924,
+    "law": 0,
+    "cited": 0,
+    "fusion": 10,
+    "chooser": 22006,
+    "details": 74,
+    "statutes_cited": 282,
+    "hits": 1,
+    "coverage": 36
+   }
+  },
+  "seeded": {
+   "ms": 21934,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "405eee4e-bd80-4d24-a951-95e740d21a8d",
+     "836e7d99-b712-4013-94a3-b1bbd2f7e763"
+    ],
+    [
+     "fb556ff4-3e19-460e-b774-9c36f735ff5d",
+     "e62d7834-2036-45be-862e-22a028ee2b04"
+    ],
+    [
+     "777b047a-3fd4-48d7-be67-8984f5c0d890",
+     "53ff2479-5a5a-4a30-96fb-48bfa298e593"
+    ],
+    [
+     "fe1820ee-bafd-40da-a92a-f1fdffd112d5",
+     "2476a504-fb17-46b8-aa5e-a3a81fde8667"
+    ],
+    [
+     "3c226818-6134-4f95-971f-9b0faa69df6d",
+     "35151825-5f83-4f85-ad9c-b1b2b3d6363b"
+    ],
+    [
+     "52f6d758-a296-453c-a9b7-05e2f4b39008",
+     "9b374930-1490-496c-bf4f-71da80c6a85d"
+    ],
+    [
+     "ccf8cd35-db5f-4a86-84fb-e1c027559719",
+     "55ed7a2f-fbf4-492f-9c23-476902c58251"
+    ],
+    [
+     "a269b792-a597-4d5d-b8ec-3ac4e6e245cb",
+     "b6e71db2-36f0-47a2-95f0-e6b9e1a6be32"
+    ],
+    [
+     "494b98f1-dfca-4261-a7b1-56a84ab8b5db",
+     "eb864bf9-3d45-4c15-81cc-357cde20fd64"
+    ],
+    [
+     "45fe1d81-2fdf-43fa-b32a-685b37fffff1",
+     "b2006437-0a02-4041-a931-34feffed44cd"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 328,
+    "dense": 977,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20197,
+    "details": 48,
+    "statutes_cited": 217,
+    "hits": 1,
+    "coverage": 37
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-C20",
+  "stratum": "citizen",
+  "none": {
+   "ms": 23370,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "faed39cc-3b25-4e1e-aaa2-129993f23ded",
+     "a54cb47c-4c1f-4c9c-8476-40631407c529"
+    ],
+    [
+     "e6dda3e3-33d1-4d2e-870f-922bf9e9348a",
+     "0bfc2145-c3d0-412f-8eeb-73ff324ad55a"
+    ],
+    [
+     "3af6c784-a49f-4ce8-828e-3bcd98eb24ea",
+     "05b031b0-9c16-4719-ae45-4654cde3b0ff"
+    ],
+    [
+     "66a6528f-6b3f-4b57-9d3a-b5796930e685",
+     "9aa2c323-597b-4689-a965-b926cf34da18"
+    ],
+    [
+     "e7239758-7be4-4d09-b4dd-66f9320a252d",
+     "d4859098-8068-4f7d-b7ce-e46df1274c4e"
+    ],
+    [
+     "c98eb26e-70ac-4d63-872c-7c0b0a7afebb",
+     "1da7d6f5-38cf-48cf-89eb-bf50a5fdb610"
+    ],
+    [
+     "96d52aa2-bdbf-4145-b9ec-f9561f85b39e",
+     "fddd50be-3d52-48f1-933c-3f85e7529e0d"
+    ],
+    [
+     "e4bbce7e-34ba-4cf9-b1e2-cddb6c0de929",
+     "56cdc026-c9b0-4874-a4c0-c2af164448ed"
+    ],
+    [
+     "5be522a4-f559-4b59-93ff-5b31ccd0a667",
+     "0b676eb7-6ba0-40e6-82cf-d7aad1c5bda7"
+    ],
+    [
+     "2a73c278-54a6-47d2-b164-ccd78bba25a4",
+     "a12b0d7b-1aaa-425e-8981-40987b733885"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 344,
+    "dense": 2282,
+    "law": 0,
+    "cited": 0,
+    "fusion": 7,
+    "chooser": 20432,
+    "details": 47,
+    "statutes_cited": 108,
+    "hits": 0,
+    "coverage": 44
+   }
+  },
+  "seeded": {
+   "ms": 23098,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "faed39cc-3b25-4e1e-aaa2-129993f23ded",
+     "a54cb47c-4c1f-4c9c-8476-40631407c529"
+    ],
+    [
+     "e6dda3e3-33d1-4d2e-870f-922bf9e9348a",
+     "0bfc2145-c3d0-412f-8eeb-73ff324ad55a"
+    ],
+    [
+     "3af6c784-a49f-4ce8-828e-3bcd98eb24ea",
+     "05b031b0-9c16-4719-ae45-4654cde3b0ff"
+    ],
+    [
+     "66a6528f-6b3f-4b57-9d3a-b5796930e685",
+     "9aa2c323-597b-4689-a965-b926cf34da18"
+    ],
+    [
+     "e7239758-7be4-4d09-b4dd-66f9320a252d",
+     "d4859098-8068-4f7d-b7ce-e46df1274c4e"
+    ],
+    [
+     "c98eb26e-70ac-4d63-872c-7c0b0a7afebb",
+     "1da7d6f5-38cf-48cf-89eb-bf50a5fdb610"
+    ],
+    [
+     "96d52aa2-bdbf-4145-b9ec-f9561f85b39e",
+     "fddd50be-3d52-48f1-933c-3f85e7529e0d"
+    ],
+    [
+     "e4bbce7e-34ba-4cf9-b1e2-cddb6c0de929",
+     "56cdc026-c9b0-4874-a4c0-c2af164448ed"
+    ],
+    [
+     "5be522a4-f559-4b59-93ff-5b31ccd0a667",
+     "0b676eb7-6ba0-40e6-82cf-d7aad1c5bda7"
+    ],
+    [
+     "2a73c278-54a6-47d2-b164-ccd78bba25a4",
+     "a12b0d7b-1aaa-425e-8981-40987b733885"
+    ]
+   ],
+   "citing_law": 1,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 256,
+    "dense": 1180,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21410,
+    "details": 34,
+    "statutes_cited": 54,
+    "hits": 0,
+    "coverage": 44
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-P02",
+  "stratum": "professional",
+  "none": {
+   "ms": 24488,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "ab1a1561-23ed-4a3c-98e2-dff649bd5ff8",
+     "c433c3b2-2bc6-4756-b764-460babda3ec1"
+    ],
+    [
+     "b8ccfa8c-19a3-4813-b82e-be71caaa8a39",
+     "c8ecbf42-5051-4cdb-8e24-12e709828912"
+    ],
+    [
+     "e0507597-44af-4132-942d-0c9c90825245",
+     "90699b24-b34b-4da3-a14b-535d16606856"
+    ],
+    [
+     "3419b5b0-bd19-4f70-a687-8047c0fe9a69",
+     "440e98c3-a4db-43fe-83b4-a2630d1da430"
+    ],
+    [
+     "bc54606a-82aa-4cad-ac27-83c7ad967b66",
+     "bfba2c24-d0e2-4516-b9ce-6416f1b0f04b"
+    ],
+    [
+     "8e8e6c38-5190-4163-832e-e18074fb2b38",
+     "6627159c-8560-411d-83ff-ad2056e46ef9"
+    ],
+    [
+     "a744884f-37dc-4f1f-bbb4-01e1243bcf2f",
+     "e933f887-f396-4fa2-b82e-0b50fcbe343c"
+    ],
+    [
+     "a7c15ebb-aeaf-4098-bfb2-1a7345e2723e",
+     "8e756da9-930e-4cc8-95ab-292f96ce391b"
+    ],
+    [
+     "5ee66adc-7c95-437d-aacb-849dfd7eaafb",
+     "38246c96-822e-4a3d-9c7e-556f07fe3b20"
+    ],
+    [
+     "ae005e48-3bd9-4ccc-8501-ba59bc27629c",
+     "0bac6e96-28a6-4b1e-b24a-d4d59c788f4b"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 439,
+    "dense": 2351,
+    "law": 0,
+    "cited": 0,
+    "fusion": 8,
+    "chooser": 21283,
+    "details": 60,
+    "statutes_cited": 181,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 22234,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "ab1a1561-23ed-4a3c-98e2-dff649bd5ff8",
+     "c433c3b2-2bc6-4756-b764-460babda3ec1"
+    ],
+    [
+     "b8ccfa8c-19a3-4813-b82e-be71caaa8a39",
+     "c8ecbf42-5051-4cdb-8e24-12e709828912"
+    ],
+    [
+     "e0507597-44af-4132-942d-0c9c90825245",
+     "90699b24-b34b-4da3-a14b-535d16606856"
+    ],
+    [
+     "3419b5b0-bd19-4f70-a687-8047c0fe9a69",
+     "440e98c3-a4db-43fe-83b4-a2630d1da430"
+    ],
+    [
+     "bc54606a-82aa-4cad-ac27-83c7ad967b66",
+     "bfba2c24-d0e2-4516-b9ce-6416f1b0f04b"
+    ],
+    [
+     "8e8e6c38-5190-4163-832e-e18074fb2b38",
+     "6627159c-8560-411d-83ff-ad2056e46ef9"
+    ],
+    [
+     "a744884f-37dc-4f1f-bbb4-01e1243bcf2f",
+     "e933f887-f396-4fa2-b82e-0b50fcbe343c"
+    ],
+    [
+     "a7c15ebb-aeaf-4098-bfb2-1a7345e2723e",
+     "8e756da9-930e-4cc8-95ab-292f96ce391b"
+    ],
+    [
+     "5ee66adc-7c95-437d-aacb-849dfd7eaafb",
+     "38246c96-822e-4a3d-9c7e-556f07fe3b20"
+    ],
+    [
+     "ae005e48-3bd9-4ccc-8501-ba59bc27629c",
+     "0bac6e96-28a6-4b1e-b24a-d4d59c788f4b"
+    ]
+   ],
+   "citing_law": 10,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 323,
+    "dense": 1092,
+    "law": 0,
+    "cited": 0,
+    "fusion": 2,
+    "chooser": 20501,
+    "details": 42,
+    "statutes_cited": 118,
+    "hits": 0,
+    "coverage": 37
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-P06",
+  "stratum": "professional",
+  "none": {
+   "ms": 22477,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "f77dc656-ec6d-4dc4-9948-c59591548efa",
+     "a021502c-f37d-4f16-928b-0d392d126ffa"
+    ],
+    [
+     "5974cc38-61da-400d-8981-8f18894485dc",
+     "c5953742-8588-42f3-a939-2d9c94d834db"
+    ],
+    [
+     "1ad53a10-1bcd-4a66-8ec0-9a25a3f91871",
+     "4063825b-e369-40c8-b194-93c519085cc3"
+    ],
+    [
+     "b2c9b7f8-8d85-4d7e-939f-372ffdb45348",
+     "76dcdc3c-eef9-4a3e-8a64-dde107274108"
+    ],
+    [
+     "94b57f81-dc1c-413a-af51-f1c7e1a6811a",
+     "285e4555-a342-4dee-8892-04c7f94c9ff7"
+    ],
+    [
+     "c27cd0bc-cac8-4c3a-8bcc-5fb787cb75e0",
+     "7a97a2ea-3a62-424e-9edc-178c33aa251a"
+    ],
+    [
+     "5b349df9-c453-42ea-809b-52cac6c7aaab",
+     "07c7249b-1baf-4c49-a846-014b4bac2922"
+    ],
+    [
+     "a4e1001b-023d-4c92-ad6c-ba582841a478",
+     "0a1fb364-c2d5-4d23-9f50-7e7ecca9ab60"
+    ],
+    [
+     "00f40204-d925-4d4b-8ded-703c0628426f",
+     "11ef52e8-54ca-45ed-b240-ca9eaf79469f"
+    ],
+    [
+     "cfba3cbc-cd89-4202-9cf1-23ee1b7f2cf7",
+     "b3005b68-71eb-4ab1-8499-9b36e26d7d26"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 396,
+    "dense": 2174,
+    "law": 0,
+    "cited": 0,
+    "fusion": 7,
+    "chooser": 19549,
+    "details": 56,
+    "statutes_cited": 152,
+    "hits": 0,
+    "coverage": 34
+   }
+  },
+  "seeded": {
+   "ms": 21357,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "f77dc656-ec6d-4dc4-9948-c59591548efa",
+     "a021502c-f37d-4f16-928b-0d392d126ffa"
+    ],
+    [
+     "5974cc38-61da-400d-8981-8f18894485dc",
+     "c5953742-8588-42f3-a939-2d9c94d834db"
+    ],
+    [
+     "1ad53a10-1bcd-4a66-8ec0-9a25a3f91871",
+     "4063825b-e369-40c8-b194-93c519085cc3"
+    ],
+    [
+     "b2c9b7f8-8d85-4d7e-939f-372ffdb45348",
+     "76dcdc3c-eef9-4a3e-8a64-dde107274108"
+    ],
+    [
+     "94b57f81-dc1c-413a-af51-f1c7e1a6811a",
+     "285e4555-a342-4dee-8892-04c7f94c9ff7"
+    ],
+    [
+     "c27cd0bc-cac8-4c3a-8bcc-5fb787cb75e0",
+     "7a97a2ea-3a62-424e-9edc-178c33aa251a"
+    ],
+    [
+     "5b349df9-c453-42ea-809b-52cac6c7aaab",
+     "07c7249b-1baf-4c49-a846-014b4bac2922"
+    ],
+    [
+     "a4e1001b-023d-4c92-ad6c-ba582841a478",
+     "0a1fb364-c2d5-4d23-9f50-7e7ecca9ab60"
+    ],
+    [
+     "00f40204-d925-4d4b-8ded-703c0628426f",
+     "11ef52e8-54ca-45ed-b240-ca9eaf79469f"
+    ],
+    [
+     "cfba3cbc-cd89-4202-9cf1-23ee1b7f2cf7",
+     "b3005b68-71eb-4ab1-8499-9b36e26d7d26"
+    ]
+   ],
+   "citing_law": 9,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 317,
+    "dense": 1181,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 19559,
+    "details": 38,
+    "statutes_cited": 104,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-P08",
+  "stratum": "professional",
+  "none": {
+   "ms": 23924,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "28337e30-5534-435b-801c-5d30c0b38b04",
+     "6377ff77-8864-4703-a7af-4f33ddf84732"
+    ],
+    [
+     "1cd7ce09-17db-41e9-8bbf-f850a1fc171e",
+     "9ec09576-12bf-477f-9028-6ba14649d0de"
+    ],
+    [
+     "888847a9-9591-4106-86f1-1f5cd3ae2f4e",
+     "b44d7f6e-96b9-45a8-bdda-ebb9cab61474"
+    ],
+    [
+     "b632e7c1-2756-4620-a373-668c36b3135a",
+     "952a97d2-cd0d-4a75-a556-5709f69975b1"
+    ],
+    [
+     "4c30e849-40c4-44ca-83c3-a8a471ccabb1",
+     "9f0b7c5a-235e-46ec-8ccd-bf63590683ca"
+    ],
+    [
+     "7b9db316-8444-4d68-8bca-6101ea141155",
+     "0d81375b-92a8-41a2-8830-4ae993f37683"
+    ],
+    [
+     "0c5e34f5-00d4-43d3-994d-b3bdb61c5900",
+     "72e90232-548d-40ca-8d27-b0270767fd20"
+    ],
+    [
+     "69a13dc1-b802-467e-bbda-282815320699",
+     "93e3e170-86b5-4924-ad14-62db4226cbd1"
+    ],
+    [
+     "6a43fc76-b9e0-4fc7-a94c-d8fee5efc54e",
+     "f921995d-be19-4081-bde8-b9103baace0e"
+    ],
+    [
+     "cb988f84-8d3d-40ae-96b8-90a9e36abea0",
+     "bf96db50-02eb-4695-8504-69b092294b56"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 372,
+    "dense": 1167,
+    "law": 0,
+    "cited": 0,
+    "fusion": 6,
+    "chooser": 21587,
+    "details": 52,
+    "statutes_cited": 594,
+    "hits": 1,
+    "coverage": 36
+   }
+  },
+  "seeded": {
+   "ms": 25117,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "28337e30-5534-435b-801c-5d30c0b38b04",
+     "6377ff77-8864-4703-a7af-4f33ddf84732"
+    ],
+    [
+     "1cd7ce09-17db-41e9-8bbf-f850a1fc171e",
+     "9ec09576-12bf-477f-9028-6ba14649d0de"
+    ],
+    [
+     "888847a9-9591-4106-86f1-1f5cd3ae2f4e",
+     "b44d7f6e-96b9-45a8-bdda-ebb9cab61474"
+    ],
+    [
+     "b632e7c1-2756-4620-a373-668c36b3135a",
+     "952a97d2-cd0d-4a75-a556-5709f69975b1"
+    ],
+    [
+     "4c30e849-40c4-44ca-83c3-a8a471ccabb1",
+     "9f0b7c5a-235e-46ec-8ccd-bf63590683ca"
+    ],
+    [
+     "7b9db316-8444-4d68-8bca-6101ea141155",
+     "0d81375b-92a8-41a2-8830-4ae993f37683"
+    ],
+    [
+     "0c5e34f5-00d4-43d3-994d-b3bdb61c5900",
+     "72e90232-548d-40ca-8d27-b0270767fd20"
+    ],
+    [
+     "69a13dc1-b802-467e-bbda-282815320699",
+     "93e3e170-86b5-4924-ad14-62db4226cbd1"
+    ],
+    [
+     "6a43fc76-b9e0-4fc7-a94c-d8fee5efc54e",
+     "f921995d-be19-4081-bde8-b9103baace0e"
+    ],
+    [
+     "cb988f84-8d3d-40ae-96b8-90a9e36abea0",
+     "bf96db50-02eb-4695-8504-69b092294b56"
+    ]
+   ],
+   "citing_law": 6,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 296,
+    "dense": 3492,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20720,
+    "details": 38,
+    "statutes_cited": 344,
+    "hits": 1,
+    "coverage": 36
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-P09",
+  "stratum": "professional",
+  "none": {
+   "ms": 24778,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "0a15f2fc-2d72-46a1-9f2b-a8647e3c974d",
+     "18dd4591-484f-4df7-94b8-ca77988929c1"
+    ],
+    [
+     "cea3484a-f51f-4846-9de4-0625df5c5bea",
+     "be045463-1650-40f5-99b0-b7d6f90249e9"
+    ],
+    [
+     "7c4f873f-7010-4285-a7b2-f928f17c5704",
+     "b5739984-526d-4934-9e77-2fb863b4d93b"
+    ],
+    [
+     "87c6b368-2610-4b42-8663-8922c8e2c211",
+     "15253886-3b31-484f-b027-4835be0dc8a2"
+    ],
+    [
+     "cfd77c84-ea6a-48f1-8f33-532ee5a0bee7",
+     "7473eaae-433f-4b8f-897a-62dc9d8340fe"
+    ],
+    [
+     "69553b55-678a-4ca4-ab42-c3bccef310a0",
+     "fce55193-be99-4104-9323-5201a12b4be3"
+    ],
+    [
+     "a36b5ee7-e2a7-4b8b-9808-db06584607d1",
+     "99e49f86-b347-450d-a652-2118d2393c74"
+    ],
+    [
+     "f9cc3cc0-1ca8-4d51-a930-ba037febe87c",
+     "c6f9184c-f6d2-4e77-bd84-b396ec1e2ca8"
+    ],
+    [
+     "7cddd580-73b4-4d05-9b4a-c8c3882695ac",
+     "a56eeed2-7fb3-4615-aa64-477aa85cb7e4"
+    ],
+    [
+     "6b2555d8-d7ad-42b4-a051-d5d8456963b0",
+     "0ab420ef-761d-4cd8-b55f-af9c337e4ec9"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 392,
+    "dense": 1962,
+    "law": 0,
+    "cited": 0,
+    "fusion": 6,
+    "chooser": 22021,
+    "details": 49,
+    "statutes_cited": 201,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23165,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "0a15f2fc-2d72-46a1-9f2b-a8647e3c974d",
+     "18dd4591-484f-4df7-94b8-ca77988929c1"
+    ],
+    [
+     "cea3484a-f51f-4846-9de4-0625df5c5bea",
+     "be045463-1650-40f5-99b0-b7d6f90249e9"
+    ],
+    [
+     "7c4f873f-7010-4285-a7b2-f928f17c5704",
+     "b5739984-526d-4934-9e77-2fb863b4d93b"
+    ],
+    [
+     "87c6b368-2610-4b42-8663-8922c8e2c211",
+     "15253886-3b31-484f-b027-4835be0dc8a2"
+    ],
+    [
+     "cfd77c84-ea6a-48f1-8f33-532ee5a0bee7",
+     "7473eaae-433f-4b8f-897a-62dc9d8340fe"
+    ],
+    [
+     "69553b55-678a-4ca4-ab42-c3bccef310a0",
+     "fce55193-be99-4104-9323-5201a12b4be3"
+    ],
+    [
+     "a36b5ee7-e2a7-4b8b-9808-db06584607d1",
+     "99e49f86-b347-450d-a652-2118d2393c74"
+    ],
+    [
+     "f9cc3cc0-1ca8-4d51-a930-ba037febe87c",
+     "c6f9184c-f6d2-4e77-bd84-b396ec1e2ca8"
+    ],
+    [
+     "7cddd580-73b4-4d05-9b4a-c8c3882695ac",
+     "a56eeed2-7fb3-4615-aa64-477aa85cb7e4"
+    ],
+    [
+     "6b2555d8-d7ad-42b4-a051-d5d8456963b0",
+     "0ab420ef-761d-4cd8-b55f-af9c337e4ec9"
+    ]
+   ],
+   "citing_law": 7,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 341,
+    "dense": 836,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21684,
+    "details": 44,
+    "statutes_cited": 103,
+    "hits": 0,
+    "coverage": 34
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-P10",
+  "stratum": "professional",
+  "none": {
+   "ms": 24338,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "a909ad63-fcef-4e04-9358-b8155c6e6aa5",
+     "8e29da54-4840-4da7-9c07-f488653944ac"
+    ],
+    [
+     "424820b1-0b83-4af2-9b12-074fe01dff69",
+     "13706c8b-3760-4386-ba5f-a59c7bf4f24f"
+    ],
+    [
+     "bf48e2b6-8c1e-4f57-a07f-3df8a0b85a06",
+     "0dd3d29a-3797-409e-b341-6db2fca48c4f"
+    ],
+    [
+     "d33a3362-f18a-490d-b67e-0bbc83b7831d",
+     "4d8cd96d-ce1c-40ec-bbaf-0ee243f8c095"
+    ],
+    [
+     "196ca8f8-353a-4218-8fc8-7bcd9d88c2ab",
+     "f17c7b85-475e-42aa-939c-828ea718cd62"
+    ],
+    [
+     "9525d6f7-a214-40c7-90ec-c513d693d17c",
+     "7a889d4f-d8c1-42e1-a415-a0a139f4b470"
+    ],
+    [
+     "bdd42e81-83c6-4b5d-9f26-b6d0b8c87717",
+     "6eeb7be7-bc67-4feb-b93f-0b8fa52935ab"
+    ],
+    [
+     "5a75f1cb-0882-4f55-828f-c2b18f913a9a",
+     "be0b4938-1273-4ca9-b00f-a0fde9afcfc7"
+    ],
+    [
+     "8e8a7498-0880-4cfa-882a-630dcd08d1ea",
+     "6e05dc13-eba6-432d-9035-a17f64936682"
+    ],
+    [
+     "6b9bf542-7fa3-4f1c-91dd-516a35874155",
+     "dc9746c5-b27f-4102-8bf0-58f4c2f82aa7"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 349,
+    "dense": 1893,
+    "law": 0,
+    "cited": 0,
+    "fusion": 6,
+    "chooser": 21528,
+    "details": 55,
+    "statutes_cited": 353,
+    "hits": 0,
+    "coverage": 36
+   }
+  },
+  "seeded": {
+   "ms": 24729,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "a909ad63-fcef-4e04-9358-b8155c6e6aa5",
+     "8e29da54-4840-4da7-9c07-f488653944ac"
+    ],
+    [
+     "424820b1-0b83-4af2-9b12-074fe01dff69",
+     "13706c8b-3760-4386-ba5f-a59c7bf4f24f"
+    ],
+    [
+     "bf48e2b6-8c1e-4f57-a07f-3df8a0b85a06",
+     "0dd3d29a-3797-409e-b341-6db2fca48c4f"
+    ],
+    [
+     "d33a3362-f18a-490d-b67e-0bbc83b7831d",
+     "4d8cd96d-ce1c-40ec-bbaf-0ee243f8c095"
+    ],
+    [
+     "196ca8f8-353a-4218-8fc8-7bcd9d88c2ab",
+     "f17c7b85-475e-42aa-939c-828ea718cd62"
+    ],
+    [
+     "9525d6f7-a214-40c7-90ec-c513d693d17c",
+     "7a889d4f-d8c1-42e1-a415-a0a139f4b470"
+    ],
+    [
+     "bdd42e81-83c6-4b5d-9f26-b6d0b8c87717",
+     "6eeb7be7-bc67-4feb-b93f-0b8fa52935ab"
+    ],
+    [
+     "5a75f1cb-0882-4f55-828f-c2b18f913a9a",
+     "be0b4938-1273-4ca9-b00f-a0fde9afcfc7"
+    ],
+    [
+     "8e8a7498-0880-4cfa-882a-630dcd08d1ea",
+     "6e05dc13-eba6-432d-9035-a17f64936682"
+    ],
+    [
+     "6b9bf542-7fa3-4f1c-91dd-516a35874155",
+     "dc9746c5-b27f-4102-8bf0-58f4c2f82aa7"
+    ]
+   ],
+   "citing_law": 2,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 304,
+    "dense": 1597,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 22348,
+    "details": 40,
+    "statutes_cited": 256,
+    "hits": 0,
+    "coverage": 32
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-P12",
+  "stratum": "professional",
+  "none": {
+   "ms": 22359,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "2eab8b4f-a1b6-4e60-aef4-824d8125e7ce",
+     "dd189fb2-7f4b-4dd4-80c1-34417619a14e"
+    ],
+    [
+     "3b88fa14-0aab-454c-ba19-e57b80e4297a",
+     "e0ab700f-1930-4b29-82ba-6e40f67abf1b"
+    ],
+    [
+     "0662d7b6-6266-4c81-9561-6fb4cdad4199",
+     "315aec50-b026-4255-8ed8-94ec23fe8a5f"
+    ],
+    [
+     "077bfe88-72ea-403d-9e89-b5ef5b5a2492",
+     "b4da7fac-0ae1-4085-ab43-557f5c007a34"
+    ],
+    [
+     "38395232-9075-4426-b852-8e34938ffc85",
+     "b74a8d81-7a25-4e03-ac99-2405e325f124"
+    ],
+    [
+     "75cce4fb-34fa-4679-b131-49e716ef55f0",
+     "141bb6ad-c943-4724-9362-a8d40a46db17"
+    ],
+    [
+     "e6d3a119-a0f5-4a79-b6ea-31c7f76e8a5b",
+     "981f723b-38ad-4338-bd12-31c2869079c1"
+    ],
+    [
+     "1df4f9c2-e207-4a6f-afb2-b7e52fb8f25d",
+     "36343684-1b40-4563-a4a7-3de7f97c7a76"
+    ],
+    [
+     "c465cdc9-226e-4c9a-af05-4c970b189d54",
+     "a4fbe93e-6552-4e0c-a4d6-711973ea6e12"
+    ],
+    [
+     "d3866ed3-04e5-4d8e-ac87-f9495378bd7b",
+     "5dc46a67-58ff-4b3b-8e13-ecd7e6ce724d"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 345,
+    "dense": 1474,
+    "law": 0,
+    "cited": 0,
+    "fusion": 6,
+    "chooser": 20175,
+    "details": 53,
+    "statutes_cited": 155,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 21800,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "2eab8b4f-a1b6-4e60-aef4-824d8125e7ce",
+     "dd189fb2-7f4b-4dd4-80c1-34417619a14e"
+    ],
+    [
+     "3b88fa14-0aab-454c-ba19-e57b80e4297a",
+     "e0ab700f-1930-4b29-82ba-6e40f67abf1b"
+    ],
+    [
+     "0662d7b6-6266-4c81-9561-6fb4cdad4199",
+     "315aec50-b026-4255-8ed8-94ec23fe8a5f"
+    ],
+    [
+     "077bfe88-72ea-403d-9e89-b5ef5b5a2492",
+     "b4da7fac-0ae1-4085-ab43-557f5c007a34"
+    ],
+    [
+     "38395232-9075-4426-b852-8e34938ffc85",
+     "b74a8d81-7a25-4e03-ac99-2405e325f124"
+    ],
+    [
+     "75cce4fb-34fa-4679-b131-49e716ef55f0",
+     "141bb6ad-c943-4724-9362-a8d40a46db17"
+    ],
+    [
+     "e6d3a119-a0f5-4a79-b6ea-31c7f76e8a5b",
+     "981f723b-38ad-4338-bd12-31c2869079c1"
+    ],
+    [
+     "1df4f9c2-e207-4a6f-afb2-b7e52fb8f25d",
+     "36343684-1b40-4563-a4a7-3de7f97c7a76"
+    ],
+    [
+     "c465cdc9-226e-4c9a-af05-4c970b189d54",
+     "a4fbe93e-6552-4e0c-a4d6-711973ea6e12"
+    ],
+    [
+     "d3866ed3-04e5-4d8e-ac87-f9495378bd7b",
+     "5dc46a67-58ff-4b3b-8e13-ecd7e6ce724d"
+    ]
+   ],
+   "citing_law": 5,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 326,
+    "dense": 1170,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20028,
+    "details": 36,
+    "statutes_cited": 86,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-R03",
+  "stratum": "procedural",
+  "none": {
+   "ms": 25583,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "bca2352e-6fd4-45b0-a98e-bbd482d2823c",
+     "8b9df6e4-18db-40d4-b197-53421de439a8"
+    ],
+    [
+     "9a5f6201-855e-4ce8-9209-d5c65cf9dddd",
+     "5a51f42e-c6ad-46c9-94e5-f19f25fc0239"
+    ],
+    [
+     "a3d230e0-6128-4a22-9805-dd7f8b2adbb0",
+     "64c66a3d-3f98-4459-9ee9-7b833198a481"
+    ],
+    [
+     "a499b265-d593-44f2-8a71-87817bd293fc",
+     "eb637d67-fda8-42d3-88ff-70053c053015"
+    ],
+    [
+     "516846cd-2111-40fb-ac93-18f076af2936",
+     "d7d90ba0-8287-4542-8f3b-d28fad9bf12c"
+    ],
+    [
+     "4b0cf68a-a6ec-4b38-b87f-a32634fca368",
+     "8d01d168-4d6f-4919-b8a8-5cf98a9ba5d0"
+    ],
+    [
+     "99946da5-b381-4959-87b1-b93a37d9ef60",
+     "99c80365-40fa-47fd-8106-8c4da5bf2583"
+    ],
+    [
+     "86a11b02-eb26-4e88-97dc-d6b5fd490bad",
+     "396638ed-30a0-45da-b2b0-9ca62dea6583"
+    ],
+    [
+     "b21f2959-2aac-4e97-af5c-458f0869fc2e",
+     "8d0c619e-e071-4e80-8c5a-059d5884561e"
+    ],
+    [
+     "cb5e75cf-3b9f-4a67-bd59-08bbbc2c3acb",
+     "40949540-1c8c-48b5-bf12-ea70a4e6855a"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 349,
+    "dense": 2521,
+    "law": 0,
+    "cited": 0,
+    "fusion": 5,
+    "chooser": 22436,
+    "details": 58,
+    "statutes_cited": 73,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23910,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "bca2352e-6fd4-45b0-a98e-bbd482d2823c",
+     "8b9df6e4-18db-40d4-b197-53421de439a8"
+    ],
+    [
+     "9a5f6201-855e-4ce8-9209-d5c65cf9dddd",
+     "5a51f42e-c6ad-46c9-94e5-f19f25fc0239"
+    ],
+    [
+     "a3d230e0-6128-4a22-9805-dd7f8b2adbb0",
+     "64c66a3d-3f98-4459-9ee9-7b833198a481"
+    ],
+    [
+     "a499b265-d593-44f2-8a71-87817bd293fc",
+     "eb637d67-fda8-42d3-88ff-70053c053015"
+    ],
+    [
+     "516846cd-2111-40fb-ac93-18f076af2936",
+     "d7d90ba0-8287-4542-8f3b-d28fad9bf12c"
+    ],
+    [
+     "4b0cf68a-a6ec-4b38-b87f-a32634fca368",
+     "8d01d168-4d6f-4919-b8a8-5cf98a9ba5d0"
+    ],
+    [
+     "99946da5-b381-4959-87b1-b93a37d9ef60",
+     "99c80365-40fa-47fd-8106-8c4da5bf2583"
+    ],
+    [
+     "86a11b02-eb26-4e88-97dc-d6b5fd490bad",
+     "396638ed-30a0-45da-b2b0-9ca62dea6583"
+    ],
+    [
+     "b21f2959-2aac-4e97-af5c-458f0869fc2e",
+     "8d0c619e-e071-4e80-8c5a-059d5884561e"
+    ],
+    [
+     "cb5e75cf-3b9f-4a67-bd59-08bbbc2c3acb",
+     "40949540-1c8c-48b5-bf12-ea70a4e6855a"
+    ]
+   ],
+   "citing_law": 4,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 313,
+    "dense": 768,
+    "law": 0,
+    "cited": 0,
+    "fusion": 2,
+    "chooser": 22580,
+    "details": 49,
+    "statutes_cited": 47,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-R04",
+  "stratum": "procedural",
+  "none": {
+   "ms": 24393,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "9ea393e6-f0b8-4e5c-aa49-7216f1b1f093",
+     "334bd567-8730-4f27-bfe6-1ee2c3ff27c8"
+    ],
+    [
+     "3a345dca-76f0-4c43-a592-f478e2947702",
+     "5e8597de-5671-4437-bebb-5bda83c857cf"
+    ],
+    [
+     "a3d230e0-6128-4a22-9805-dd7f8b2adbb0",
+     "9f3d0bcf-302e-41ca-af5a-73e39b5a56b7"
+    ],
+    [
+     "86a17531-47d3-43da-b6fd-164b972bf7ba",
+     "503d96af-815b-4b7c-ac0b-584d1080f231"
+    ],
+    [
+     "d4f264ce-5484-464c-8c75-1e681afc8db6",
+     "4846fe95-40ef-4c61-97e6-f50ac759c560"
+    ],
+    [
+     "21713ef2-f293-4d3f-8a96-77c6757aa484",
+     "53a77a87-0aa7-4184-b56d-54f9d9e9c517"
+    ],
+    [
+     "99946da5-b381-4959-87b1-b93a37d9ef60",
+     "443f9593-a10d-496b-a934-2dc9e3c4e37d"
+    ],
+    [
+     "cb92892c-15e7-4033-9132-5b4d9e035625",
+     "659b59ba-ffdd-44ef-b44f-564590343698"
+    ],
+    [
+     "b21f2959-2aac-4e97-af5c-458f0869fc2e",
+     "8d0c619e-e071-4e80-8c5a-059d5884561e"
+    ],
+    [
+     "4a0bf809-a6ef-4b95-8d7c-9c7854cbe5a6",
+     "3060bdd7-2eb1-454d-8df0-517defce086a"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 343,
+    "dense": 2020,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 21756,
+    "details": 56,
+    "statutes_cited": 75,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 22974,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "9ea393e6-f0b8-4e5c-aa49-7216f1b1f093",
+     "334bd567-8730-4f27-bfe6-1ee2c3ff27c8"
+    ],
+    [
+     "3a345dca-76f0-4c43-a592-f478e2947702",
+     "5e8597de-5671-4437-bebb-5bda83c857cf"
+    ],
+    [
+     "a3d230e0-6128-4a22-9805-dd7f8b2adbb0",
+     "9f3d0bcf-302e-41ca-af5a-73e39b5a56b7"
+    ],
+    [
+     "86a17531-47d3-43da-b6fd-164b972bf7ba",
+     "503d96af-815b-4b7c-ac0b-584d1080f231"
+    ],
+    [
+     "d4f264ce-5484-464c-8c75-1e681afc8db6",
+     "4846fe95-40ef-4c61-97e6-f50ac759c560"
+    ],
+    [
+     "21713ef2-f293-4d3f-8a96-77c6757aa484",
+     "53a77a87-0aa7-4184-b56d-54f9d9e9c517"
+    ],
+    [
+     "99946da5-b381-4959-87b1-b93a37d9ef60",
+     "443f9593-a10d-496b-a934-2dc9e3c4e37d"
+    ],
+    [
+     "cb92892c-15e7-4033-9132-5b4d9e035625",
+     "659b59ba-ffdd-44ef-b44f-564590343698"
+    ],
+    [
+     "b21f2959-2aac-4e97-af5c-458f0869fc2e",
+     "8d0c619e-e071-4e80-8c5a-059d5884561e"
+    ],
+    [
+     "4a0bf809-a6ef-4b95-8d7c-9c7854cbe5a6",
+     "3060bdd7-2eb1-454d-8df0-517defce086a"
+    ]
+   ],
+   "citing_law": 7,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 24,
+    "bm25": 307,
+    "dense": 805,
+    "law": 0,
+    "cited": 0,
+    "fusion": 2,
+    "chooser": 21614,
+    "details": 51,
+    "statutes_cited": 47,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-R06",
+  "stratum": "procedural",
+  "none": {
+   "ms": 23433,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "51d3115a-82ac-4dc8-80ca-bd8a022d2a05",
+     "c839efe7-859c-4d38-a813-750b2acec4a4"
+    ],
+    [
+     "17c2421f-4246-4c30-9b98-3d192ed8a8ee",
+     "fdd7c835-a4eb-4881-adfa-5ccac9b9e0ab"
+    ],
+    [
+     "7ab22653-a043-48b7-823c-f0ecb13343ae",
+     "3a6c7fd2-70f6-44f8-9e7c-3d53bc03c2d5"
+    ],
+    [
+     "40733f78-fa67-4a20-9548-e49a77b1ad86",
+     "e2491ba6-fe2c-4b11-891a-c6b09ea4ce5d"
+    ],
+    [
+     "8c8439f7-18e0-4a3e-b64a-3984cbc436de",
+     "bb9e2fe1-30fc-4c32-87cd-21bba55a8980"
+    ],
+    [
+     "3f0dd4cf-5135-4612-af6a-3ad151eab46d",
+     "bc4940f3-6db5-4792-a517-4e3e450e3403"
+    ],
+    [
+     "681feb8c-8433-49ff-88da-f1217af0651e",
+     "463847d1-32e2-471e-87eb-212660e88fb0"
+    ],
+    [
+     "34f3a169-31a9-45c1-b1d8-de644d4810e0",
+     "f07dd3bd-983e-4fda-8744-2ea6900d9661"
+    ],
+    [
+     "7e5a3d3a-2fda-404c-a6bd-e647b18902f1",
+     "e7fbbb9b-2d8c-4b61-b74d-bdefc673668a"
+    ],
+    [
+     "56ba89f3-c13e-4a6b-8c08-48b3ac5fd146",
+     "0c2ade5a-a993-4a10-98d6-ff22a2c039e6"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 369,
+    "dense": 1223,
+    "law": 0,
+    "cited": 0,
+    "fusion": 6,
+    "chooser": 21506,
+    "details": 50,
+    "statutes_cited": 139,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "seeded": {
+   "ms": 23101,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "51d3115a-82ac-4dc8-80ca-bd8a022d2a05",
+     "c839efe7-859c-4d38-a813-750b2acec4a4"
+    ],
+    [
+     "17c2421f-4246-4c30-9b98-3d192ed8a8ee",
+     "fdd7c835-a4eb-4881-adfa-5ccac9b9e0ab"
+    ],
+    [
+     "7ab22653-a043-48b7-823c-f0ecb13343ae",
+     "3a6c7fd2-70f6-44f8-9e7c-3d53bc03c2d5"
+    ],
+    [
+     "40733f78-fa67-4a20-9548-e49a77b1ad86",
+     "e2491ba6-fe2c-4b11-891a-c6b09ea4ce5d"
+    ],
+    [
+     "8c8439f7-18e0-4a3e-b64a-3984cbc436de",
+     "bb9e2fe1-30fc-4c32-87cd-21bba55a8980"
+    ],
+    [
+     "3f0dd4cf-5135-4612-af6a-3ad151eab46d",
+     "bc4940f3-6db5-4792-a517-4e3e450e3403"
+    ],
+    [
+     "681feb8c-8433-49ff-88da-f1217af0651e",
+     "463847d1-32e2-471e-87eb-212660e88fb0"
+    ],
+    [
+     "34f3a169-31a9-45c1-b1d8-de644d4810e0",
+     "f07dd3bd-983e-4fda-8744-2ea6900d9661"
+    ],
+    [
+     "7e5a3d3a-2fda-404c-a6bd-e647b18902f1",
+     "e7fbbb9b-2d8c-4b61-b74d-bdefc673668a"
+    ],
+    [
+     "56ba89f3-c13e-4a6b-8c08-48b3ac5fd146",
+     "0c2ade5a-a993-4a10-98d6-ff22a2c039e6"
+    ]
+   ],
+   "citing_law": 2,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 334,
+    "dense": 1112,
+    "law": 0,
+    "cited": 0,
+    "fusion": 2,
+    "chooser": 21404,
+    "details": 38,
+    "statutes_cited": 61,
+    "hits": 0,
+    "coverage": 35
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-U02",
+  "stratum": "urdu",
+  "none": {
+   "ms": 24350,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "79b561bb-ff8f-41e7-aab2-75f1a2692786",
+     "fa4dec0a-c66f-488f-ab4b-3d7ac3721bb6"
+    ],
+    [
+     "02c385e7-4076-4486-8b2e-d88e5fcd1f98",
+     "bf0c77fc-c8bd-46f3-9e3f-7634a401c6d2"
+    ],
+    [
+     "eb6d8472-62b9-4f99-92be-5c7c643f524f",
+     "4197dc2a-765f-4f19-a117-484ad901e87a"
+    ],
+    [
+     "06191fab-8957-4d54-ad95-23655de2d212",
+     "d4b3a92b-eae8-4d5c-8994-ea7ff28c319e"
+    ],
+    [
+     "e7631372-da90-4177-9813-afa41326d7d4",
+     "b0623922-9c16-45d3-b007-07f1be75e904"
+    ],
+    [
+     "f7ea9c29-3d07-4873-8ec2-b75064566b56",
+     "38216ca8-a034-46f0-89d2-901695728215"
+    ],
+    [
+     "c168e376-f8b5-45aa-b037-df097aa116d0",
+     "b79f16ba-4048-40a0-ae37-255d2d9c30e2"
+    ],
+    [
+     "72d21386-70a5-4581-aa39-10caffe1a486",
+     "a251be39-03fa-4006-95ff-796e580f8090"
+    ],
+    [
+     "bc20c801-c79f-4272-ab6f-0893d463bc9a",
+     "01909706-bd2c-4adf-964a-f6eedf5cd5d9"
+    ],
+    [
+     "56e9e8b0-b1d0-4a79-88af-e16809fb5f50",
+     "b9f844e8-8df8-413c-ae80-5057515ce5b4"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 25,
+    "bm25": 651,
+    "dense": 2705,
+    "law": 0,
+    "cited": 0,
+    "fusion": 7,
+    "chooser": 20592,
+    "details": 57,
+    "statutes_cited": 198,
+    "hits": 0,
+    "coverage": 36
+   }
+  },
+  "seeded": {
+   "ms": 22869,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "79b561bb-ff8f-41e7-aab2-75f1a2692786",
+     "fa4dec0a-c66f-488f-ab4b-3d7ac3721bb6"
+    ],
+    [
+     "02c385e7-4076-4486-8b2e-d88e5fcd1f98",
+     "bf0c77fc-c8bd-46f3-9e3f-7634a401c6d2"
+    ],
+    [
+     "eb6d8472-62b9-4f99-92be-5c7c643f524f",
+     "4197dc2a-765f-4f19-a117-484ad901e87a"
+    ],
+    [
+     "06191fab-8957-4d54-ad95-23655de2d212",
+     "d4b3a92b-eae8-4d5c-8994-ea7ff28c319e"
+    ],
+    [
+     "e7631372-da90-4177-9813-afa41326d7d4",
+     "b0623922-9c16-45d3-b007-07f1be75e904"
+    ],
+    [
+     "f7ea9c29-3d07-4873-8ec2-b75064566b56",
+     "38216ca8-a034-46f0-89d2-901695728215"
+    ],
+    [
+     "c168e376-f8b5-45aa-b037-df097aa116d0",
+     "b79f16ba-4048-40a0-ae37-255d2d9c30e2"
+    ],
+    [
+     "72d21386-70a5-4581-aa39-10caffe1a486",
+     "a251be39-03fa-4006-95ff-796e580f8090"
+    ],
+    [
+     "bc20c801-c79f-4272-ab6f-0893d463bc9a",
+     "01909706-bd2c-4adf-964a-f6eedf5cd5d9"
+    ],
+    [
+     "56e9e8b0-b1d0-4a79-88af-e16809fb5f50",
+     "b9f844e8-8df8-413c-ae80-5057515ce5b4"
+    ]
+   ],
+   "citing_law": 3,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 26,
+    "bm25": 568,
+    "dense": 1471,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 20521,
+    "details": 37,
+    "statutes_cited": 116,
+    "hits": 0,
+    "coverage": 36
+   }
+  },
+  "same": true
+ },
+ {
+  "case": "S1-U03",
+  "stratum": "urdu",
+  "none": {
+   "ms": 31153,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "a2fc4657-bf9f-4811-9704-97d6889a0809",
+     "6778b16d-dfab-429d-9435-bc58a74aafd1"
+    ],
+    [
+     "e5f5b67c-0ad3-443a-b7e1-ed3eb383d43d",
+     "c8c69b23-f016-4e95-a507-c4e6897e331a"
+    ],
+    [
+     "bb1ca64a-a9f9-4882-8980-09213517a929",
+     "a1c8362f-fbd8-4f27-bf9c-c138e77d5e08"
+    ],
+    [
+     "2a73c278-54a6-47d2-b164-ccd78bba25a4",
+     "a12b0d7b-1aaa-425e-8981-40987b733885"
+    ],
+    [
+     "9628e4b8-9b01-4df0-9e59-4e3e53b87e12",
+     "a65e8ea0-5906-4bb8-b53b-24ca089c9bdf"
+    ],
+    [
+     "042aee1c-e339-4f84-8eb7-3cb487f8fd6d",
+     "cc1bd25c-4c9a-4f08-aeef-2c4c5aeb34d6"
+    ],
+    [
+     "4f65e755-dc25-477d-a3a1-82c89342c6c4",
+     "cecb39e0-c3c5-4ca7-ab82-61ab665c1b40"
+    ],
+    [
+     "39aaf06c-607e-4380-a6e5-6acddd084692",
+     "9a1f56be-43c5-4ea6-b52e-c63a4c07670e"
+    ],
+    [
+     "56a4eda3-7572-4a1d-b893-3ca884859eda",
+     "b4689ac7-c092-4394-b3e0-f694a5a6150d"
+    ],
+    [
+     "014904ea-919f-4ec1-9c3a-ba56b97553a2",
+     "fc5b67b4-298a-497c-8b7a-cc40eb9dfffa"
+    ]
+   ],
+   "citing_law": 0,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 4,
+    "cases_named": 0,
+    "bm25": 410,
+    "dense": 3218,
+    "law": 0,
+    "cited": 0,
+    "fusion": 7,
+    "chooser": 27236,
+    "details": 43,
+    "statutes_cited": 126,
+    "hits": 0,
+    "coverage": 36
+   }
+  },
+  "seeded": {
+   "ms": 30482,
+   "kind": "PrecedentContext",
+   "code": null,
+   "hits": [
+    [
+     "a2fc4657-bf9f-4811-9704-97d6889a0809",
+     "6778b16d-dfab-429d-9435-bc58a74aafd1"
+    ],
+    [
+     "e5f5b67c-0ad3-443a-b7e1-ed3eb383d43d",
+     "c8c69b23-f016-4e95-a507-c4e6897e331a"
+    ],
+    [
+     "bb1ca64a-a9f9-4882-8980-09213517a929",
+     "a1c8362f-fbd8-4f27-bf9c-c138e77d5e08"
+    ],
+    [
+     "2a73c278-54a6-47d2-b164-ccd78bba25a4",
+     "a12b0d7b-1aaa-425e-8981-40987b733885"
+    ],
+    [
+     "9628e4b8-9b01-4df0-9e59-4e3e53b87e12",
+     "a65e8ea0-5906-4bb8-b53b-24ca089c9bdf"
+    ],
+    [
+     "042aee1c-e339-4f84-8eb7-3cb487f8fd6d",
+     "cc1bd25c-4c9a-4f08-aeef-2c4c5aeb34d6"
+    ],
+    [
+     "4f65e755-dc25-477d-a3a1-82c89342c6c4",
+     "cecb39e0-c3c5-4ca7-ab82-61ab665c1b40"
+    ],
+    [
+     "39aaf06c-607e-4380-a6e5-6acddd084692",
+     "9a1f56be-43c5-4ea6-b52e-c63a4c07670e"
+    ],
+    [
+     "56a4eda3-7572-4a1d-b893-3ca884859eda",
+     "b4689ac7-c092-4394-b3e0-f694a5a6150d"
+    ],
+    [
+     "014904ea-919f-4ec1-9c3a-ba56b97553a2",
+     "fc5b67b4-298a-497c-8b7a-cc40eb9dfffa"
+    ]
+   ],
+   "citing_law": 3,
+   "stage_ms": {
+    "citations": 1,
+    "courts_named": 3,
+    "cases_named": 0,
+    "bm25": 343,
+    "dense": 2000,
+    "law": 0,
+    "cited": 0,
+    "fusion": 3,
+    "chooser": 27886,
+    "details": 40,
+    "statutes_cited": 69,
+    "hits": 0,
+    "coverage": 40
+   }
+  },
+  "same": true
+ }
+]
