@@ -205,14 +205,14 @@ def writer(base: bool = False):
 
 
 def writer_extra_body() -> dict:
-    """the writer's fixed request settings: thinking off, and (D-389) the server's prompt cache off. The writer is a
-    hybrid model (30 of 40 layers Gated DeltaNet, docs/FINETUNE-QWEN4.md §1), so a new question's prompt reuses
-    nothing from the last one (llama.cpp cannot cut a recurrent state back to a shared prefix), while a cached request
-    reads its prompt more slowly: on 24 golden dev prompts, 580-650 tokens a second cached against 700-880 uncached,
-    with the same text on all 24. A repeated question is the answer cache's (D-336). NIZAM_WRITER_CACHE_PROMPT=on
-    restores the server's default."""
+    """the writer's fixed request settings: thinking off; the server's prompt cache as the server has it. D-389 turned
+    the cache off (the writer is a hybrid model, 30 of 40 layers Gated DeltaNet, docs/FINETUNE-QWEN4.md §1, so a new
+    question's prompt reuses nothing) on an offline estimate of 2-6 s a call; D-390 timed it live on D-388's golden dev
+    batch and found nothing (the writer's step, paired over 11 questions, +0.06 s median), and the judge's fresh reads
+    were level too (32 dev questions), while the cache returns an exact repeat at once. So the default is back.
+    NIZAM_WRITER_CACHE_PROMPT=off sends "cache_prompt": false."""
     body = {"chat_template_kwargs": {"enable_thinking": False}}
-    if os.environ.get("NIZAM_WRITER_CACHE_PROMPT", "off") != "on":
+    if os.environ.get("NIZAM_WRITER_CACHE_PROMPT", "on") == "off":
         body["cache_prompt"] = False
     return body
 

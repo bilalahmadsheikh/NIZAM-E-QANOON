@@ -1172,8 +1172,64 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-390 · 2026-12-17 · The writer's prompt cache goes back to the server's default (timed live, D-389's cache-off saved nothing: the writer's step +0.06 s paired median); the judge keeps its cache (fresh reads level, 32 dev questions; labels differ no more than two uncached runs do); live batch on D-388's questions: nothing faster, one answer refused because an encoder call stalled in the tunnel, one failed the quote check after the judge's label flipped
+Area: serving, L4 writer provider, L5 situation judge (docs/05 §4, docs/07 SLOs; D-364, D-388, D-389) · Status: measured; D-389's writer setting withdrawn; judge unchanged
+- **Owner asked** to measure the judge without the cache and to time a live batch. Golden **dev** only (the test split
+  is spent, D-347). Writer on account 3, GPU service on account 6 (account 8 is at its weekly GPU quota), both deleted
+  after measuring. The first attempt did not run: the connect step's output went through `tail`, which waited on the
+  relays and the API it starts and never returned, and both sessions reached their 6-hour limit (`.scratch/live390.sh`
+  now writes it to a file).
+- **The judge** (`evals/judge_cache.py`). For each question the law searched and the judgments found once, then the
+  situation gate run as served (cache on) and with `cache_prompt: false`, the order alternating; 16 questions, then
+  16 more with five short warm-up requests before each pair and a third, uncached run after it. None is a live-batch
+  question.
+
+  | | Pass 1 (cache on / off) | Pass 2 (cache on / off) |
+  |---|---|---|
+  | Fresh read, the gate's prompt tokens per second of gate time (median) | 236 / 227 | 297 / 316 |
+  | Labels compared / different | 50 / 1 | 56 / 2 |
+  | Questions whose kept judgments changed | 1 of 16 | 1 of 16 |
+  | An exact repeat, gate time (median) | 3.0 s / 17.2 s | 5.4 s / 16.1 s |
+
+  Fresh reads are level, the per-call reading rate pointed opposite ways in the two passes, and two uncached runs of
+  the same prompts differ in 1 of 56 labels, as often as cache on against off. So the cache is not the cause of the
+  judge's border variation (D-388), and the judge keeps it.
+- **A prompt read again reads faster, with nothing reused.** An uncached second or third read of the same prompts ran
+  at ~505–510 tokens a second against ~300 the first time (cache_n 0). The warm-up did not change the first read, so
+  it is not the card waking. The writer showed the same (D-389: 702 first, 877 after). A new question is never a
+  second read, so nothing is gained from it in serving. Unexplained; open.
+- **The live batch** (`.scratch/live_measure3.py`, D-388's 15 dev questions, five searches, a repeat, two at once; the
+  served settings: D-389's encoder stream, the writer's cache off). Against D-388 (`evals/live_compare.py`), paired on
+  the 11 answered both times:
+
+  | Stage | D-388 median | Now | Paired median difference |
+  |---|---|---|---|
+  | Law search | 24.9 s | 23.8 s | −1.5 s |
+  | Judgments | 25.3 s | 24.9 s | 0.0 s |
+  | Writer and checks | 63.2 s | 65.3 s | +0.06 s |
+  | Whole answer | 108.0 s | 100.5 s | +0.7 s |
+
+  Two at once 136 → 130 s; searches 6–7 s (D-388 6.4–7.3); the repeat from the answer cache in 0.0 s; the three
+  unanswerable questions declined, as before. **D-389's estimate of 2–6 s per writer call does not show live.**
+  Its text was identical (24 of 24), and so is its time, while the cache returns an exact repeat at once. So
+  `writer_extra_body` sends nothing by default again; `NIZAM_WRITER_CACHE_PROMPT=off` still turns it off.
+- **Two of the 15 did not answer:**
+  - **S6-C07: "the models are down".** One encoder request took over 30 s through the tunnel (every other one 0.6–3.3 s),
+    the API's 30 s limit ran out, and the answer was refused, as D-364 requires; the relay got Kaggle's reply after the
+    API had gone (a broken pipe in its log). Open: one slow request refuses a whole answer.
+  - **S2-U04: the quote check refused the answer** (`SUPPORT_INVALID`, "C7: the quoted words are not in E25", a
+    judgment paragraph). The law search was identical (p 0.9405 both times); the judge labelled one of five judgments
+    related this time, against same situation in D-388, so the writer read four judgments, not five, and misquoted
+    one. T0 did its job: no misquote reached the reader. The cause is the judge's border variation (open).
+  - Judgments shown: same in 12 of 15 (the two above, and S6-C06's fourth judgment: related now, unrelated before;
+    none kept either time).
+- Where: nizam/api/answers.py (`writer_extra_body`); tests/test_writer_cache_prompt.py; evals/judge_cache.py;
+  evals/results/judge-cache-dev-2026-12-17.json, judge-cache-warm-dev-2026-12-17.json, live-batch-d390-2026-12-17.json,
+  live-compare-d388-d390-2026-12-17.json; docs/SPEED-PARALLEL-AND-RERANKER.md §10. Supersedes D-389's writer
+  cache setting (the rest of D-389 stands).
+
 ### D-389 · 2026-12-17 · The encoder gets its own GPU stream (no more waiting behind the chooser: busy-card encodes 28 s worst → 2.5 s, vectors identical); the writer's prompt cache is turned off (the writer is a hybrid model, so a new question reuses nothing, and cached reading is slower; text identical 24 of 24); splitting law ranking across both cards tested only (18.3 → 8.8 s, nothing decided changed)
-Area: serving, L3 GPU service, L4 writer provider (docs/04 §8, docs/05 §4, docs/07 SLOs; D-336, D-346, D-387, D-388) · Status: built, measured, shipped (streams, writer cache off); measured, not shipped (split, priming)
+Area: serving, L3 GPU service, L4 writer provider (docs/04 §8, docs/05 §4, docs/07 SLOs; D-336, D-346, D-387, D-388) · Status: built, measured, shipped (streams, writer cache off: superseded by D-390); measured, not shipped (split, priming)
 - **Owner asked** to do the encoder lock and the prompt prefix cache, and only to test the split. All measured on golden
   **dev** (the test split is spent, D-347), on the live GPU service (account 8) and the live writer (account 3), both
   stopped after measuring.
@@ -11985,12 +12041,18 @@ These were found and deliberately left open. Each will become an entry when it i
   of definition-plus-punishment questions to measure it, or keep the row off.
 - **The situation judge's borderline labels vary between runs (found 16 Dec 2026, D-388).** The same question, with
   the same judgments found, got 3 of 29 labels different from D-385, all on the related / unrelated / same_situation
-  border, at temperature 0. One kept judgment was lost (S2-P04). Parallel slots are not the cause (identical in turn
-  and together, four runs each). Likely the server's prompt-cache reuse or batch composition. To measure: every dev
-  precedent question judged twice with and without `cache_prompt`, before anything is changed.
-- **The situation judge's prompt cache (found 17 Dec 2026, D-389).** The writer reads faster with `cache_prompt` off
-  and writes the same text (D-389). The judge runs on the same server and was not measured: its labels with and
-  without the cache, and its time, on the dev precedent questions, before it changes.
+  border, at temperature 0. One kept judgment was lost (S2-P04); in D-390 another (S2-U04) changed which judgments the
+  writer read, and its answer then failed the quote check. Not the parallel slots (D-388) and not the prompt cache
+  (D-390: two uncached runs differ as often as cached against uncached). Likely batch composition. Options: a
+  label that holds only when two reads agree, measured on dev for time and for the gate's calibration first.
+- **One slow encoder request refuses a whole answer (found 17 Dec 2026, D-390).** One request in about a hundred took
+  over 30 s through the Cloudflare tunnel; the API's 30 s limit ran out and the reply said the models are down
+  (D-364). An embedding request has no side effects, so sending it once more after a timeout would not double
+  anything, but the relay sends again only before a request has gone out (D-388). Options: one resend of an
+  embedding request, or a longer limit; measured on a live batch before either.
+- **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** ~505 against ~300 tokens a
+  second for the judge, 877 against 702 for the writer, cache_n 0, not a warm-up effect. Serving never reads a
+  prompt twice, so nothing depends on it; it matters only for how cache tests are designed (compare first reads).
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.

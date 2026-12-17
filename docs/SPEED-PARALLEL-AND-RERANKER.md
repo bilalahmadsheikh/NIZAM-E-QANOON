@@ -246,9 +246,9 @@ Options B and D of §4 were built. Decision record: D-388. Scripts: `evals/paral
 
 | Stage | Median now | What takes the time | What could save time without trimming anything | Status |
 |---|---|---|---|---|
-| Law search | 25 s | 8B reranker 21 s; encoder 1 s; database 2 s | (a) the encoder's own stream on card 0, so a part's encoding never waits behind a chooser batch: **done, D-389** (§9); (b) split the 50 sections across both cards when the service is idle: **tested, D-389** (18.3 → 8.8 s, scores up to 0.033 apart), not shipped; (c) a faster GPU (production hosting) | (a) done; (b), (c) open |
+| Law search | 25 s | 8B reranker 21 s; encoder 1 s; database 2 s | (a) the encoder's own stream on card 0, so a part's encoding never waits behind a chooser batch: **done, D-389** (§9); (b) split the 50 sections across both cards when the service is idle: **tested, D-389** (18.3 → 8.8 s, scores up to 0.033 apart), not shipped; (c) a faster GPU (production hosting) | (a) closed, no gain; (b), (c) open |
 | Judgments | 18 s (0–52) | the situation judge reading each judgment's paragraphs (prefill), about 9 s each when cold | (a) start judging each candidate as soon as discovery and the law are both known, which it already does; (b) a stable shared prompt prefix, so the five calls reuse one cached prefix: a prompt change, measured on dev first; (c) a faster GPU | open |
-| Writer and checks | 60 s | reading a 10-section packet (prefill, 28–61 s in D-383) and writing the answer | (a) a cached leading part of the prompt: **measured, no gain on this hybrid model** (D-389, §9); the cache is now off for the writer, reading 2–6 s faster; (b) speculative decoding with a small draft model, giving the same output at greedy decoding (decode share only); (c) a faster GPU | (a) done; (b), (c) open |
+| Writer and checks | 60 s | reading a 10-section packet (prefill, 28–61 s in D-383) and writing the answer | (a) a cached leading part of the prompt: **measured, no gain on this hybrid model** (D-389, §9); turning the cache off was estimated 2–6 s faster but timed live it saved nothing, so the default is back (D-390, §10); (b) speculative decoding with a small draft model, giving the same output at greedy decoding (decode share only); (c) a faster GPU | (a) closed, no gain; (b), (c) open |
 | Transport | about 1–2 s per call | the Cloudflare quick tunnel | the relay now resends a failed connection; a production host removes the hop | partly done |
 | A repeated question | 0 s | | the answer cache | done |
 
@@ -277,6 +277,7 @@ an earlier prompt. Every writer prompt opens with the same ~3,300-token contract
 
 **What shipped instead:** the writer's requests ask the server not to cache (`cache_prompt: false`). On 24 dev prompts
 sent both ways, the text was the same on all 24, and reading was faster by about 2–6 s per call at the median prompt.
+*Withdrawn in D-390: timed live, it saved nothing (§10).*
 The judge and the courtroom keep the cache (the judge is open; the courtroom's growing conversations do reuse it).
 
 **The split, tested only.** Scoring the 50 sections half on each reranker copy at once took 8.8 s against 18.3 s on
@@ -294,4 +295,36 @@ card 0), so the split helps only a search alone or a question with no judgments.
   2 s, so overlapping them could save at most about 2 s, against 18 s of ranking.
 - *Fewer sections to rank.* D-180 measured it: 30 sections lost 0.7 NDCG points against 50, and 10 or 20 lost more.
   50 stays.
+
+## 10. The judge's cache and a live batch (D-390, 17 Dec 2026)
+
+Decision record: D-390. Scripts: `evals/judge_cache.py`, `.scratch/live_measure3.py`, `evals/live_compare.py`.
+Golden dev only, live sessions stopped afterwards.
+
+**The judge keeps its cache.** On 32 dev questions (two passes; in the second, a warm-up before each pair and a third
+uncached run), the situation gate read new prompts at the same speed with the cache on and off (236 / 227 and
+297 / 316 prompt tokens per second of gate time). Labels differed in 3 of 106 reads, while two uncached runs of the
+same prompts differed in 1 of 56, so the cache is not what moves the judge's borderline labels. An exact repeat comes
+back in 3–5 s with the cache against about 16 s without.
+
+**A live batch on D-388's 15 questions,** with the encoder's own stream (D-389) and the writer's cache off. Paired on
+the 11 answered both times:
+
+| Stage | D-388 | Now | Paired median difference |
+|---|---|---|---|
+| Law search | 24.9 s | 23.8 s | −1.5 s |
+| Judgments | 25.3 s | 24.9 s | 0.0 s |
+| Writer and checks | 63.2 s | 65.3 s | +0.06 s |
+| Whole answer | 108.0 s | 100.5 s | +0.7 s |
+
+So the writer's cache-off gained nothing live (the offline 2–6 s came from comparing reads in different positions:
+any prompt read a second time reads faster, with nothing reused), and the writer's default is back. The encoder's
+stream matters when an encode lands during the chooser's batches, as several-part questions' searches do (D-383); a
+single question encodes before the chooser starts, so the law search here barely moved. Two answers did not come: one encoder request stalled over 30 s in the tunnel,
+and the answer said the models are down (D-364); one answer failed the quote check after the judge read one
+judgment differently and the writer misquoted another. Both are open in the decision log.
+
+**What is left to save time, after this.** The writer's step (about 65 s: reading a 10-section packet, then writing)
+is the largest. What could still cut it: speculative decoding (the same output at greedy decoding, the writing share
+only) and a faster GPU. Law search (24 s, 21 s of it the reranker) and judgments (25 s) already run side by side.
 
