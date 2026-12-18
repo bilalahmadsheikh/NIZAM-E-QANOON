@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
@@ -183,23 +184,65 @@ def _labels(question, cands, facts, judge, judge_model, memo, trace) -> list:
     return [known.get(k, read_now.get(k)) for k in keys]
 
 
-def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: dict | None = None, memo=None):
+def uncalibrated(cal: dict, judge_model: str | None) -> str | None:
+    """why the gate may not pass anything with this judge (INV-2), or None"""
+    c = (cal.get("profiles") or {}).get("gpu") or {}
+    if not c:
+        return "no situation calibration"
+    if c.get("prompt_sha256") != prompt_sha256():
+        return "the judge prompt differs from the calibrated one"
+    if judge_model is None or judge_model != c.get("judge_alias"):
+        return f"the judge {judge_model!r} is not the calibrated {c.get('judge_alias')!r}"
+    return None
+
+
+def _facts_for(items, repo=None) -> dict:
+    from nizam.storage.judgment_read import JudgmentRead
+    own = repo is None
+    repo = repo or JudgmentRead()
+    if own:
+        repo.open()
+    try:
+        with repo.transaction() as conn:
+            return judge_facts(conn, [str(i.judgment_id) for i in items])
+    finally:
+        if own:
+            repo.close()
+
+
+def early_labels(ctx, judge, judge_model: str | None, memo=None, repo=None, cal: dict | None = None) -> dict:
+    """D-392: the judge's reading of the first PRESENTED judgments of an UNSEEDED discovery (start_discovery, D-388),
+    begun while the law is still being searched. The judge reads the question and the judgment only, never the law
+    (user_text), so a label read now is the label the gate would read later for the same input; only which judgments
+    are candidates (they cite the answer's law, `interprets`) waits for the law. Each read goes through the memo like
+    the gate's own (D-391). Returns {"labels": {label_key: label}, "read": n, "seconds": s, "trace": {...}}; nothing
+    is read when the gate could not pass anything (uncalibrated, INV-2) or nothing was found."""
+    t0 = time.monotonic()
+    cal = cal if cal is not None else calibration()
+    if (not isinstance(ctx, PrecedentContext) or ctx.gated or not ctx.items
+            or uncalibrated(cal, judge_model) is not None):
+        return dict(labels={}, read=0, seconds=0.0, trace={})
+    head = list(ctx.items[:PRESENTED])
+    facts = _facts_for(head, repo)
+    trace: dict = {}
+    labels = _labels(ctx.question, head, facts, judge, judge_model, memo, trace)
+    keys = [label_key(ctx.question, i, facts, judge_model) for i in head]
+    return dict(labels=dict(zip(keys, labels)), read=len(head), seconds=round(time.monotonic() - t0, 3), trace=trace)
+
+
+def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: dict | None = None, memo=None,
+                   early=None):
     """PrecedentContext (gated, only the judgments that passed) | PrecedentAbstention. `ctx` is an UNGATED context
     from context_for(..., gate=False) with the law context's units as its seed; anything else is refused. `memo`
-    (D-391): a LabelMemo, so the same judge input keeps the label it was first read with."""
+    (D-391): a LabelMemo, so the same judge input keeps the label it was first read with. `early` (D-392): a future
+    of early_labels on the discovery `ctx` was seeded from; a candidate it read takes that label, and any it did not
+    (or could not) read is read here, first, while the early reads finish."""
     if isinstance(ctx, PrecedentAbstention):
         return ctx
     if not isinstance(ctx, PrecedentContext) or ctx.gated:
         raise TypeError("the situation gate reads an ungated PrecedentContext (context_for(..., gate=False))")
     cal = cal if cal is not None else calibration()
-    c = (cal.get("profiles") or {}).get("gpu") or {}
-    why = None
-    if not c:
-        why = "no situation calibration"
-    elif c.get("prompt_sha256") != prompt_sha256():
-        why = "the judge prompt differs from the calibrated one"
-    elif judge_model is None or judge_model != c.get("judge_alias"):
-        why = f"the judge {judge_model!r} is not the calibrated {c.get('judge_alias')!r}"
+    why = uncalibrated(cal, judge_model)
     trace = dict(ctx.trace, situation=dict(calibration=cal.get("version"), why=why))
     if why:
         return PrecedentAbstention("PRECEDENT_GATE_UNCALIBRATED", PUBLIC["PRECEDENT_GATE_UNCALIBRATED"],
@@ -208,18 +251,11 @@ def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: d
     if not cands:
         trace["situation"].update(candidates=0)
         return PrecedentAbstention("NO_PRECEDENT_FOUND", PUBLIC["NO_PRECEDENT_FOUND"], ctx.coverage, trace)
-    from nizam.storage.judgment_read import JudgmentRead
-    own = repo is None
-    repo = repo or JudgmentRead()
-    if own:
-        repo.open()
-    try:
-        with repo.transaction() as conn:
-            facts = judge_facts(conn, [str(i.judgment_id) for i in cands])
-    finally:
-        if own:
-            repo.close()
-    labels = _labels(ctx.question, cands, facts, judge, judge_model, memo, trace["situation"])   # (2) the writer's reading
+    facts = _facts_for(cands, repo)
+    if early is None:
+        labels = _labels(ctx.question, cands, facts, judge, judge_model, memo, trace["situation"])  # (2) the reading
+    else:
+        labels = _with_early(ctx, cands, facts, judge, judge_model, memo, trace["situation"], early)
     kept = [i for i, lab in zip(cands, labels) if lab == "same_situation"]
     trace["situation"].update(candidates=len(cands), labels=[[str(i.judgment_id), lab] for i, lab in zip(cands, labels)],
                               kept=len(kept))
@@ -227,3 +263,45 @@ def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: d
         return PrecedentAbstention("INSUFFICIENT_PRECEDENT", PUBLIC["INSUFFICIENT_PRECEDENT"], ctx.coverage, trace,
                                    nearest=tuple(cands))
     return replace(ctx, items=tuple(kept), gated=True, trace=trace)
+
+
+def _with_early(ctx, cands, facts, judge, judge_model, memo, trace, early) -> list:
+    """the gate's labels when early reads were begun (D-392): candidates outside the early reads are read now, then the
+    early reads are awaited; a candidate whose early label is missing (the early step failed, or its input differs)
+    is read here too. A judge that is down is down either way (D-364)."""
+    keys = [label_key(ctx.question, i, facts, judge_model) for i in cands]
+    head = {(str(i.judgment_id), i.text) for i in ctx.items[:PRESENTED]}
+    later = [n for n, i in enumerate(cands) if (str(i.judgment_id), i.text) not in head]
+    out: list = [None] * len(cands)
+    own_trace: dict = {}
+    if later:
+        for n, lab in zip(later, _labels(ctx.question, [cands[n] for n in later], facts, judge, judge_model, memo,
+                                         own_trace)):
+            out[n] = lab
+    t = time.monotonic()
+    try:
+        # only awaited when some candidate is among the early reads: a judge that went down on reads the gate does
+        # not use is not this answer's failure
+        got = early.result() if len(later) < len(cands) else dict(labels={}, read=None, seconds=None, trace={})
+        why = None
+    except JudgeUnavailable:
+        raise
+    except Exception as exc:                            # noqa: BLE001 -- the early step broke: read here instead
+        got, why = dict(labels={}, read=0, seconds=None, trace={}), type(exc).__name__
+    waited = round(time.monotonic() - t, 3)
+    taken = [n for n in range(len(cands)) if n not in later and keys[n] in got["labels"]]
+    for n in taken:
+        out[n] = got["labels"][keys[n]]
+    missed = [n for n in range(len(cands)) if n not in later and n not in taken]
+    if missed:
+        for n, lab in zip(missed, _labels(ctx.question, [cands[n] for n in missed], facts, judge, judge_model, memo,
+                                          own_trace)):
+            out[n] = lab
+    trace.update(early=dict(read=got.get("read"), seconds=got.get("seconds"), waited=waited, taken=len(taken),
+                            read_after=len(later) + len(missed), unused=(got.get("read") or 0) - len(taken),
+                            failed=why))
+    mt = got.get("trace") or {}
+    trace.update(memo=own_trace.get("memo") or mt.get("memo") or "off",
+                 remembered=sorted((set(mt.get("remembered") or []) | set(own_trace.get("remembered") or []))
+                                   & {str(i.judgment_id) for i in cands}))
+    return out

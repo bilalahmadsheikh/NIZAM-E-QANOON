@@ -375,3 +375,78 @@ Nothing here trims what the writer or judge reads (owner rule).
 relay's read timed out after the API's 600 s limit (every other writer call that pass took 30–53 s). It answered in
 pass a. The relay resends only before a request has gone out (D-388), and the writer is never sent a second attempt
 (docs/05 §7), so the reply said the models are down. Open in the decision log.
+
+## 12. The writer's batch sizes and an early judge, measured together (D-392, 18 Dec 2026)
+
+The owner asked to test §11's first proposal (a larger llama.cpp batch on the writer server) and the early judge
+together, then give the full time and the time per component. One writer session (account 3) and one GPU-service
+session (account 6), both deleted after measuring. Golden **dev** only.
+
+**Batch sizes, measured inside the writer session before it opened** (`NQ_BATCH=auto`; six real writer prompts from
+D-391 pass a, 11,720–24,513 tokens, read one at a time, prompt cache off, LoRA on, temperature 0; the server
+restarted for each configuration; run in the order A B C D A so drift shows;
+`evals/results/writer-batch-bench-d392-2026-12-18.json`):
+
+| Run | `-b` / `-ub` | Reading the six prompts | Writing | Same text as run 1 | GPU memory (card 0 / 1) |
+|---|---|---|---|---|---|
+| 1 | default | 297 s (383 tokens/s) | 36.3 tokens/s | — | 11.7 / 11.2 GB |
+| 2 | 2048 / 1024 | 288 s (396) | 36.1 | 1 of 6 | 12.0 / 11.5 GB |
+| 3 | 2048 / 2048 | 220 s (518) | 36.5 | 0 of 6 | 12.6 / 12.1 GB |
+| 4 | 4096 / 4096 | 177 s (643) | 36.5 | 0 of 6 | 13.9 / 13.4 GB |
+| 5 | default again | 179 s (636) | 36.7 | 6 of 6 | 11.7 / 11.2 GB |
+
+- The default run at the end was as fast as the largest batch (179 s against 177 s). The rise from run 1 to run 4 was
+  the session getting faster, not the batch size. The same server settings read the same prompts 1.66 times faster
+  about 40 minutes later, with the server restarted four times in between. So D-390's "a second read is faster" is
+  not in llama-server's own memory; it is the machine, and it is larger than any batch effect here.
+- Every non-default batch changed the writer's text (0–1 of 6 identical), while the default reproduced its own text
+  6 of 6. Writing speed does not move with batch size (36–37 tokens/s in every run).
+- `auto` therefore served the default, as built: it chooses a non-default batch only when the text is identical.
+  **Rejected:** no measured gain, a different answer text, and up to 2.3 GB more memory on each card.
+- None of the five runs matched the text recorded live in pass a: the live server ran four slots at once, and that
+  changes the arithmetic's grouping. The comparison that counts is within the benchmark.
+
+**The early judge, live.** The judge started reading the first five discovered judgments as soon as judgment search
+ended, while law search ran, without waiting for the law (`start_early_judge`, `early_labels`). D-391 pass a's 15
+questions were run again, with the label memory off so every label was a fresh read; the trace is in each INV-3
+record (`retrieval.precedent.early`).
+
+| | Pass a (D-391, no early judge) | Pass c (early judge) |
+|---|---|---|
+| Judgments step after law search, paired over the 8 with candidates | — | median +1.0 s, mean +9 s |
+| Early reads used by the gate | — | 25 of 50 (11 questions) |
+| Judgments the gate still read itself | — | 16 |
+
+- Only half the early reads were of judgments that turned out to be candidates, because a candidate must cite the
+  law found, and the law is not known when the early reads begin. The wasted reads took the writer server's slots,
+  and the gate's own reads queued behind them. S4-C14's step went from 9 s to 71 s this way.
+- S4-C17's early reads took 121 s, and three judge requests were cut off at their deadline. Then the writer's request
+  got an HTTP 500 from the writer server after 20.6 s, and the reply said the models are down (D-364). The cause of
+  the 500 is not in the logs kept (open). It answered in pass a.
+- **Rejected as the default.** The early judge stays built and tested, and is off unless `NIZAM_EARLY_JUDGE=on`.
+
+**Full time now** (serving as in D-391: default batch, no early judge, labels remembered):
+
+| Component | Time for a new question | Notes |
+|---|---|---|
+| Law search | ~30 s (24–41 s) | ~21 s of it the 8B reranker; the encoder ~1 s |
+| Judgment search | runs beside law search (~23 s) | D-388; costs no extra time |
+| Situation judge, after law search | ~18–26 s median when there are candidates; 0 s when there are none | ~0.2 s for an input it has read before (D-391) |
+| Writer reads the prompt | ~26–33 s (median ~14–19k tokens, 530–600 tokens/s) | varies 1.6 times within a session (above) |
+| Writer writes | ~21 s (median 756 tokens, ~33–38 tokens/s) | |
+| Checks, Urdu check, tunnel | ~2–5 s | |
+| **Whole answer** | **~110 s median** (68–180 s) | law-only answers ~70–80 s; with judgments ~115–145 s |
+| Exact repeat | 0 s | from the answer cache (D-336) |
+| Search alone | 6–7 s | |
+
+Pass c's own medians, for the record (10 answered in both passes; `evals/results/live-compare-d391a-d392-2026-12-18.json`):
+law search 30.8 → 29.4 s, judgments 18.5 → 31.0 s, writer and checks 66.0 → 54.4 s, whole answer 110.2 → 117.9 s.
+The writer's drop is the faster second reading again: the benchmark had just read these prompts five times. Two
+answers at once took 176 s (pass a 140 s), and the repeated question was answered from the cache in 0.0 s. Of the 15:
+11 answered, 3 unanswerable questions declined, S2-U04 failed the quote check (C7, after the judge read one more
+judgment as related; the label memory was off), and S4-C17 was refused as above.
+
+**What next for time.** Speculative decoding for the writer's ~21 s of writing (§11's second proposal; the pinned
+build's support with a schema grammar and a LoRA to be verified first). The reranker's 21 s waits for hardware.
+Reading the prompt (~30 s) has no setting left to try on this server; it shortens only with a faster GPU, or if the
+machine-side speed-up above can be explained and kept.

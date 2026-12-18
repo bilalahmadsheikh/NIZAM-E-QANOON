@@ -318,8 +318,41 @@ def start_discovery(question: str, day, territory: str | None, f):
                                   seed_kind="none")
 
 
+def label_memo():
+    """D-391: a judgment's label, once read for this exact input, is the label every later ask gets (the judge's border
+    labels vary run to run, D-390); NIZAM_JUDGE_MEMO=off reads every label fresh (measurement only)"""
+    from nizam.domain.precedent.situation import LabelMemo
+    return None if os.environ.get("NIZAM_JUDGE_MEMO", "on") == "off" else LabelMemo()
+
+
+_EARLY_POOL = None
+
+
+def start_early_judge(discovery, judge_fn=None):
+    """D-392: the situation judge begins reading the first judgments the moment the judgment search ends, while the
+    law search may still be running: the judge reads the question and the judgment, never the law, and runs on the
+    writer's server, which is idle until the law is found. Which judgments are candidates (they cite the answer's law)
+    is still decided after the law gate, in situation_gate. Returns a future of early_labels, or None (no discovery,
+    no judge, or not turned on). Off unless NIZAM_EARLY_JUDGE=on: measured live (D-392) it saved nothing (precedent
+    step +1.0 s paired median, mean +9 s): half its reads were of judgments that did not cite the law found, and they
+    took writer slots the gate's own reads then queued behind."""
+    global _EARLY_POOL
+    if discovery is None or os.environ.get("NIZAM_EARLY_JUDGE", "off") != "on":
+        return None
+    j = (judge_fn or judge)()
+    if j is None:
+        return None
+    provider, model = j
+    from concurrent.futures import ThreadPoolExecutor
+    from nizam.domain.precedent.situation import ProviderJudge, early_labels
+    if _EARLY_POOL is None:
+        _EARLY_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="early-judge")
+    memo = label_memo()
+    return _EARLY_POOL.submit(lambda: early_labels(discovery.result(), ProviderJudge(provider, model), model, memo))
+
+
 def precedent_for(question: str, law, day, territory: str, judge_fn=None, context_fn=None, gate_fn=None,
-                  discovery=None):
+                  discovery=None, early_judge=None):
     """L5 for a passed law context (D-355, ANSWER-LAYER-PLAN B1): judgments join the answer only through the
     precedent context (D-173) seeded by the law's units, the situation gate (D-284: the judgment cites a unit of the
     law context and the base writer labels it same_situation) and, after generation, the applies check (D-282).
@@ -347,18 +380,17 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
         down = precedent_path_down(getattr(ungated, "trace", None))
         if down:
             raise ModelsDown("search", down)
-        # D-391: a judgment's label, once read for this exact input, is the label every later ask gets (the judge's
-        # border labels vary run to run, D-390); NIZAM_JUDGE_MEMO=off reads every label fresh (measurement only)
-        from nizam.domain.precedent.situation import LabelMemo
-        memo = None if os.environ.get("NIZAM_JUDGE_MEMO", "on") == "off" else LabelMemo()
+        memo = label_memo()                             # D-391
+        ekw = {"early": early_judge} if early_judge is not None and discovery is not None else {}   # D-392
         try:
-            prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model, memo=memo)
+            prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model, memo=memo,
+                                               **ekw)
         except JudgeUnavailable as exc:
             raise ModelsDown("judge", str(exc)) from exc
         tr = (getattr(prec, "trace", None) or {}).get("situation") or {}
         summary = dict(candidates=tr.get("candidates"), labels=tr.get("labels"), kept=tr.get("kept"),
                        calibration=tr.get("calibration"), discovery="parallel" if discovery is not None else "after",
-                       memo=tr.get("memo"), remembered=tr.get("remembered"))
+                       memo=tr.get("memo"), remembered=tr.get("remembered"), early=tr.get("early"))
         if not isinstance(prec, PrecedentContext):
             cov = coverage_of(prec) if getattr(prec, "coverage", None) else ()
             return (), (), dict(summary, outcome="none", code=getattr(prec, "code", None), coverage=list(cov))
@@ -651,6 +683,8 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     early = (start_discovery(question, day, body.territory, f)
              if precedent_fn is None and gated_fn is None and retrieve_fn is None else None)
     dkw = {"discovery": early} if early is not None else {}
+    early_judge = start_early_judge(early)               # D-392: the judge reads while the law is searched
+    jkw = {"early_judge": early_judge} if early_judge is not None else {}
     ctx = (retrieve_fn or retrieve)(question, f, **kw)
     timing["retrieve"] = lap()
     scope["all_areas"] = all_areas
@@ -670,7 +704,7 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         prec = dict(prec, route=why)
     elif law_passed:
         # D-355 (B1): the judgments that join the answer, from L5; the law answer stands without them
-        extra, prec_cov, prec = (precedent_fn or precedent_for)(question, ctx, day, body.territory, **dkw)
+        extra, prec_cov, prec = (precedent_fn or precedent_for)(question, ctx, day, body.territory, **dkw, **jkw)
     else:
         extra, prec_cov, prec = (), (), dict(outcome="off")
     timing["precedent"] = lap()

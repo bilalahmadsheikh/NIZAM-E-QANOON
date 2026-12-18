@@ -1172,6 +1172,53 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-392 · 2026-12-18 · The writer's batch sizes and an early judge, both measured and neither adopted: a larger batch read no faster than the default read again (177 s against 179 s for six prompts) and changed the text; the early judge saved nothing (+1.0 s paired median) and is off by default; the full time stays ~110 s per new answer
+Area: L4 writer serving (Kaggle llama.cpp), L5 situation gate, L6 answers (docs/05 §7, docs/07 SLOs; D-333, D-364, D-388, D-390, D-391) · Status: measured live; batch size rejected, early judge built and off by default
+- **Owner asked** to test the writer server's batch size and an early judge together, then report the full time and
+  the time per component. Golden **dev** only (D-347). Writer on account 3, GPU service on account 6 (copies on 9 and
+  7, deleted when the first started), both deleted after measuring.
+- **Batch sizes, benchmarked inside the writer session before it opened** (launcher `NQ_BATCH`, `NQ_BENCH_PROMPTS`,
+  `NQ_BENCH_CONFIGS`). Six real writer prompts from D-391 pass a were read one at a time, with the prompt cache off,
+  the LoRA on and temperature 0. The server restarted for each configuration, run in the order default, 2048/1024,
+  2048/2048, 4096/4096, default. Reading the six prompts took 297, 288, 220, 177 and 179 s. The final default run
+  equalled the largest batch, so the rise was the session speeding up, not the batch size. Every non-default batch
+  changed the text (0–1 of 6 identical), while the default reproduced its own 6 of 6. Writing stayed at 36–37
+  tokens/s in every run. Memory was up to +2.3 GB per card. `auto` served the default, as designed (a non-default
+  batch only with identical text). **Rejected.** The benchmark stays in the launcher, unused unless
+  `NQ_BENCH_PROMPTS` is given, and `NQ_BATCH` defaults to llama.cpp's own.
+- **The early judge** (`early_labels`, `situation_gate(..., early=)`, `start_early_judge`). When judgment search ends,
+  the judge reads the first five discovered judgments while law search runs. The gate takes those labels for
+  candidates among them and reads the rest itself. Labels and gate decisions are unchanged by construction (10
+  tests). Live, D-391 pass a's 15 questions again, with the label memory off: only 25 of 50 early reads were
+  candidates (a candidate must cite the law found, which is not known yet). The wasted reads held writer slots the
+  gate's own reads queued behind. The judgments step changed by +1.0 s paired median (mean +9 s; S4-C14 9 → 71 s).
+  **Off by default**: `NIZAM_EARLY_JUDGE=on` turns it on for measurement. It is not removed, because a faster
+  writer server or a candidate list known earlier would change the sums.
+- **Full time per answer, unchanged from D-391** (docs/SPEED-PARALLEL-AND-RERANKER.md §12):
+  - median ~110 s for a new question (68–180 s);
+  - law search ~30 s (21 s of it the reranker); judgment search beside it;
+  - judge ~18–26 s when there are candidates, ~0.2 s for an input already read;
+  - writer reading ~26–33 s, writing ~21 s, checks and tunnel ~2–5 s;
+  - an exact repeat 0 s; a search 6–7 s.
+- **Pass c** (10 answered in both passes):
+  - whole answer 110.2 → 117.9 s median, judgments 18.5 → 31.0 s;
+  - writer 66.0 → 54.4 s: the faster second reading, since the benchmark had just read the same prompts;
+  - two at once 176 s; the repeat 0.0 s;
+  - 11 answered and 3 unanswerable declined; S2-U04 failed the quote check (C7) after a border label flipped with
+    the memory off; S4-C17 refused (below).
+- **S4-C17: the writer server returned HTTP 500 after 20.6 s.** This came right after the early judge's reads ran
+  121 s and three judge requests were cut off at their deadline. The reply said the models are down (D-364); no
+  retry (docs/05 §7). The 500's cause is not in the logs kept. It answered in pass a. Open.
+- **A prompt read again reads faster: new evidence.** The same server settings read the same six prompts 1.66× faster
+  about 40 minutes later, with llama-server restarted four times in between. So the effect is not llama-server's
+  cache; it is the machine (open question updated).
+- Where: ml/courtroom_corpus/kaggle/live_backend/launch_live_qwen4.py (`NQ_BATCH`, `NQ_BENCH_*`, `check_batch`, the
+  in-session benchmark); nizam/domain/precedent/situation.py (`early_labels`, `_with_early`, `uncalibrated`);
+  nizam/api/answers.py (`start_early_judge`, off by default); tests/test_early_judge.py;
+  evals/results/writer-batch-bench-d392-2026-12-18.json, live-batch-d392-2026-12-18.json,
+  live-compare-d391a-d392-2026-12-18.json; docs/SPEED-PARALLEL-AND-RERANKER.md §12. Settles D-391's open question on
+  batch sizes.
+
 ### D-391 · 2026-12-18 · The situation judge's labels are remembered (the first read of an exact input is kept; same judgments shown in all 11 questions answered twice, the judge's step 26.1 → 0.2 s on a repeat); an encoder or reranker request that stalls or fails is sent once more; live, one writer reply lost in the tunnel (open)
 Area: L5 situation gate, L2 storage (migration 0158), L3 GPU clients, L6 answer cache (docs/05 §7, docs/07 SLOs, docs/11; D-284, D-336, D-364, D-388, D-390) · Status: built, tested, measured live, shipped
 - **Owner asked** to fix the encoder timeout and the judge's label wobble (both open from D-390), and what next to cut
@@ -12111,15 +12158,19 @@ These were found and deliberately left open. Each will become an entry when it i
   it is the owner's call. Options: after a shorter wait, ask the writer server whether any slot is still working
   (llama-server's slots endpoint, if the pinned build serves it) and resend the identical request only when none is;
   or stream the reply and treat a silent stream as lost. Either measured live first.
-- **The writer server's batch sizes (proposed 18 Dec 2026, D-391).** It runs on llama.cpp's default batch and
-  micro-batch; reading the prompt is ~61% of the writer's time (~33 s for 19k tokens). Measure larger `-b`/`-ub` for
-  tokens/s, memory on the T4 pair, and identical text on golden dev; the judge reads on the same server.
+- **The writer server returned HTTP 500 on one answer (found 18 Dec 2026, D-392).** S4-C17, 20.6 s into the writer's
+  request, right after the early judge's reads ran 121 s and three judge requests were cut off at their deadline. The
+  reply said the models are down. The proxy passes llama-server's error code on, and the kept logs do not carry its
+  message. Next session: keep llama-server's own log, and see whether a 500 recurs with the early judge off.
 - **Speculative decoding for the writer (proposed 18 Dec 2026, D-391).** n-gram / prompt-lookup drafts, since answers
   quote the packet; identical output at greedy decoding, writing share only (~21 s). Verify the pinned llama.cpp
   build supports it with a JSON-schema grammar and a LoRA before measuring.
 - **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** ~505 against ~300 tokens a
   second for the judge, 877 against 702 for the writer, cache_n 0, not a warm-up effect. Serving never reads a
   prompt twice, so nothing depends on it; it matters only for how cache tests are designed (compare first reads).
+  D-392: it survives llama-server restarts (the same six prompts read 1.66× faster ~40 minutes later, the server
+  restarted four times between), so it is the machine, not the server; if it can be explained and kept, the
+  writer's reading (~30 s) would shorten.
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.

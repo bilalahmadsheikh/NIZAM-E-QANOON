@@ -39,6 +39,12 @@ SLOTS = int(os.environ.get("NQ_SLOTS", "4"))
 # D-346: the writer's shipped fine-tune (nizam/generation/writer_adapter.py), read from the account's private dataset
 # <user>/nizam-writer-lora, its sha256 checked before the server starts, loaded unapplied: only the writer's requests turn
 # it on, so the courtroom answers from the base model as before. --no-lora serves the base alone.
+# D-392: the writer's batch sizes. NQ_BATCH: "default" (llama.cpp's own), "B/UB" (-b B -ub UB), or "auto" (the fastest
+# configuration of the in-session benchmark whose text is identical to the first's). NQ_BENCH_PROMPTS: a JSON file of
+# writer prompts (.scratch/export_bench392.py) to measure NQ_BENCH_CONFIGS on, in order, before the server opens.
+SERVE_BATCH = os.environ.get("NQ_BATCH", "default")
+BENCH_PROMPTS = os.environ.get("NQ_BENCH_PROMPTS", "")
+BENCH_CONFIGS = os.environ.get("NQ_BENCH_CONFIGS", "default,2048/1024,2048/2048,4096/4096,default")
 LORA_DATASET = "nizam-writer-lora"
 LORA_FILE = "writer-lora-assembly6-step198.gguf"
 LORA_SHA256 = "25e15a176a4a3a836480c2bd4682694fa11b776027e1f07bc8cb7b2dc61647f2"
@@ -78,24 +84,120 @@ if "@LORA_FILE@":
         raise RuntimeError("the writer's adapter has sha256 " + h.hexdigest() + ", not the shipped one")
     lora_arg = " --lora " + found[0] + " --lora-init-without-apply"
     print("NQ_STAGE=writer_adapter_checked", flush=True)
-print("NQ_STAGE=starting_qwen4", flush=True)
-cmd = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
-       "-c @CTX@ -np @SLOTS@ -kvu --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
-       "--chat-template-kwargs '{\"enable_thinking\": false}'" + lora_arg)
-llama = subprocess.Popen(cmd, shell=True, stdout=open("/kaggle/working/llama.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
-deadline = time.time() + 25 * 60
-while True:
-    if llama.poll() is not None:
-        print(open("/kaggle/working/llama.log").read()[-3000:], flush=True)
-        raise RuntimeError("llama-server exited before becoming ready")
+BASE_CMD = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
+            "-c @CTX@ -np @SLOTS@ -kvu --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
+            "--chat-template-kwargs '{\"enable_thinking\": false}'" + lora_arg)
+def batch_flags(cfg):
+    """'default' (llama.cpp's own batch sizes) or 'B/UB' (-b B -ub UB)"""
+    if cfg == "default":
+        return ""
+    b, ub = cfg.split("/")
+    return " -b " + str(int(b)) + " -ub " + str(int(ub))
+def start_llama(cfg, log="/kaggle/working/llama.log"):
+    proc = subprocess.Popen(BASE_CMD + batch_flags(cfg), shell=True, stdout=open(log, "a"), stderr=subprocess.STDOUT,
+                            start_new_session=True)
+    deadline = time.time() + 25 * 60
+    while True:
+        if proc.poll() is not None:
+            print(open(log).read()[-3000:], flush=True)
+            return None
+        try:
+            if urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=5).status == 200:
+                return proc
+        except Exception:
+            pass
+        if time.time() > deadline:
+            raise TimeoutError("llama-server did not become ready within 25 minutes")
+        time.sleep(5)
+def stop_llama(proc):
+    import signal
     try:
-        if urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=5).status == 200:
-            break
+        os.killpg(proc.pid, signal.SIGTERM)
     except Exception:
         pass
-    if time.time() > deadline:
-        raise TimeoutError("llama-server did not become ready within 25 minutes")
+    try:
+        proc.wait(timeout=120)
+    except Exception:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
     time.sleep(5)
+def gpu_used():
+    try:
+        return [int(x) for x in sh("nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits").split()]
+    except Exception:
+        return []
+serve_cfg = "@SERVE_BATCH@"
+BENCH = "@BENCH@"
+if BENCH:
+    # D-392: the writer's batch sizes measured on this session's own GPUs, before it serves: the same six golden-dev
+    # writer prompts (D-391's INV-3 record, sent exactly as the writer sent them) under each configuration in turn,
+    # llama.cpp's own timings, the text compared with the first configuration's, the peak memory per card
+    import base64, hashlib, json, zlib
+    prompts = json.loads(zlib.decompress(base64.b64decode(BENCH)).decode("utf-8"))
+    results = {}
+    print("NQ_STAGE=bench", flush=True)
+    for n, cfg in enumerate("@BENCH_CONFIGS@".split(",")):
+        proc = start_llama(cfg, "/kaggle/working/llama-bench.log")
+        if proc is None:
+            print("NQ_BENCH=" + json.dumps({"run": n, "cfg": cfg, "started": False}), flush=True)
+            continue
+        flags = sh("grep -E 'n_batch|n_ubatch' /kaggle/working/llama-bench.log | tail -2 || true").strip().replace("\n", " | ")
+        lora = json.load(urllib.request.urlopen("http://127.0.0.1:8080/lora-adapters", timeout=30))
+        lid = [a["id"] for a in lora if str(a.get("path", "")).endswith("@LORA_FILE@")]
+        peak = gpu_used()
+        stop_poll = threading.Event()
+        def poll_mem():
+            global peak
+            while not stop_poll.wait(1):
+                peak = [max(a, b) for a, b in zip(peak, gpu_used())] or peak
+        threading.Thread(target=poll_mem, daemon=True).start()
+        for p in prompts:
+            body = {"model": "@ALIAS@", "messages": p["messages"], "max_tokens": 2000, "temperature": 0.0,
+                    "response_format": {"type": "json_schema", "json_schema": {"name": "draft", "schema": p["schema"], "strict": True}},
+                    "chat_template_kwargs": {"enable_thinking": False}, "cache_prompt": False}
+            if lid:
+                body["lora"] = [{"id": lid[0], "scale": 1.0}]
+            t = time.time()
+            req = urllib.request.Request("http://127.0.0.1:8080/v1/chat/completions", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"})
+            try:
+                d = json.load(urllib.request.urlopen(req, timeout=1200))
+            except Exception as exc:
+                print("NQ_BENCH=" + json.dumps({"run": n, "cfg": cfg, "prompt": p["run"][:8], "error": repr(exc)[:200]}), flush=True)
+                continue
+            text = d["choices"][0]["message"].get("content") or ""
+            tm = d.get("timings") or {}
+            row = {"run": n, "cfg": cfg, "prompt": p["run"][:8], "wall_s": round(time.time() - t, 2),
+                   "prompt_n": tm.get("prompt_n"), "prompt_ms": tm.get("prompt_ms"), "prompt_tps": tm.get("prompt_per_second"),
+                   "gen_n": tm.get("predicted_n"), "gen_ms": tm.get("predicted_ms"), "gen_tps": tm.get("predicted_per_second"),
+                   "sha": hashlib.sha256(text.encode()).hexdigest()[:16], "recorded_same": text == p["recorded"],
+                   "finish": d["choices"][0].get("finish_reason")}
+            results.setdefault(str(n) + ":" + cfg, []).append(row)
+            print("NQ_BENCH=" + json.dumps(row), flush=True)
+        stop_poll.set()
+        print("NQ_BENCH=" + json.dumps({"run": n, "cfg": cfg, "flags": flags, "peak_mib": peak}), flush=True)
+        stop_llama(proc)
+    if serve_cfg == "auto":
+        # the fastest configuration whose six texts are the first configuration's, byte for byte; else the first
+        # (results are keyed "run:cfg": a configuration measured twice, first and last, shows the session's drift)
+        first = "0:" + "@BENCH_CONFIGS@".split(",")[0]
+        ref = [r["sha"] for r in results.get(first, [])]
+        def speed(key):
+            rows = results.get(key, [])
+            return sum(r["prompt_ms"] + r["gen_ms"] for r in rows) if len(rows) == len(prompts) else float("inf")
+        same = [k for k in results if len(ref) == len(prompts) and [r["sha"] for r in results[k]] == ref]
+        serve_cfg = (min(same, key=speed) if same else first).split(":", 1)[1]
+    print("NQ_BENCH_CHOSEN=" + serve_cfg, flush=True)
+elif serve_cfg == "auto":
+    serve_cfg = "default"
+print("NQ_STAGE=starting_qwen4", flush=True)
+llama = start_llama(serve_cfg)
+if llama is None and BENCH:                  # the port may still be held by the benchmark's last server: once more
+    time.sleep(30)
+    llama = start_llama(serve_cfg)
+if llama is None:
+    raise RuntimeError("llama-server exited before becoming ready")
+print("NQ_SERVING_BATCH=" + serve_cfg, flush=True)
 print("NQ_STAGE=qwen4_ready", flush=True)
 os.environ.update({"NQ_KAGGLE_TUNNEL_TOKEN_SHA256": "@TOKEN_SHA256@", "NQ_KAGGLE_MODEL": "Qwen/Qwen4-35B-A3B", "NQ_SLOTS": "@SLOTS@",
                    "NQ_LLAMA_ALIAS": "@ALIAS@", "NQ_GGUF_REVISION": "@REV@"})
@@ -153,12 +255,40 @@ except Exception:
 '''
 
 
+def check_batch(cfg: str) -> str:
+    """'default', 'auto' or 'B/UB' with UB <= B, both powers of two from 64 to 8192; anything else is refused"""
+    cfg = cfg.strip()
+    if cfg in ("default", "auto"):
+        return cfg
+    try:
+        b, ub = (int(x) for x in cfg.split("/"))
+    except ValueError:
+        raise ValueError(f"batch configuration {cfg!r} is not 'default', 'auto' or 'B/UB'") from None
+    ok = lambda v: 64 <= v <= 8192 and v & (v - 1) == 0
+    if not (ok(b) and ok(ub) and ub <= b):
+        raise ValueError(f"batch configuration {cfg!r}: B and UB are powers of two, 64-8192, UB <= B")
+    return f"{b}/{ub}"
+
+
+def bench_blob(path: str) -> str:
+    """the benchmark prompts, compressed into the job (the kernel is private; they are golden-dev law prompts)"""
+    if not path:
+        return ""
+    import base64
+    import zlib
+    raw = Path(path).read_bytes()
+    json.loads(raw)
+    return base64.b64encode(zlib.compress(raw, 9)).decode()
+
+
 def job_source(token: str, lora: bool = True) -> str:
     """The kernel script: carries the shim's source and the token's digest, never the token."""
     shim = (HERE / "serve_qwen4.py").read_text(encoding="utf-8")
     values = {"@TOKEN_SHA256@": hashlib.sha256(token.encode()).hexdigest(), "@SERVER@": repr(shim),
               "@LLAMA_CPP@": LLAMA_CPP, "@REPO@": REPO, "@REV@": REV, "@FILES@": repr(FILES), "@ALIAS@": ALIAS,
-              "@CTX@": str(CTX), "@SLOTS@": str(SLOTS), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256}
+              "@CTX@": str(CTX), "@SLOTS@": str(SLOTS), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256,
+              "@SERVE_BATCH@": check_batch(SERVE_BATCH), "@BENCH@": bench_blob(BENCH_PROMPTS),
+              "@BENCH_CONFIGS@": ",".join(check_batch(c) for c in BENCH_CONFIGS.split(","))}
     out = JOB
     for k, v in values.items():
         out = out.replace(k, v)
