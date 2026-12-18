@@ -1172,6 +1172,82 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-394 · 2026-12-19 · Dropping a failing judgment claim measured offline (74 → 78 of 82 dev replies; not shipped, the owner's call); the writer's speed techniques measured on Kaggle: none is faster without changing the text, the warm-up is not the page cache, and MTP is not in the model
+Area: L4 generation (T0, docs/05 §T0), writer serving on Kaggle llama.cpp (docs/05 §7; D-333, D-390, D-392, D-393) · Status: measured; judgment drop not shipped (owner); every speed technique rejected
+- **Owner asked** for three things: measure the judgment drop offline, run the warm-up test, and test writer-speed
+  techniques for speed without loss of quality. Golden **dev** only (D-347). The writer resend (open below) was not
+  touched.
+- **Judgment drop, offline** (`evals/judgment_drop.py`, no GPU). The rule applies only when every T0 error
+  (forbidden content and support errors) sits in a judgment claim, meaning a claim in an `interpretation` block
+  whose support is all judgment paragraphs. Those claims are dropped, empty blocks with them, and the rest is
+  re-graded through the production checks (T0, renderer, T1, T4).
+  - Dev replies from D-378/D-384's B1 run (82 distinct): **74 → 78 verified**. The four recovered are S1-U05 (a
+    misquote of E28), S2-P05, S4-P10 and S6-C03 (a year written in a judgment claim). Every dropped claim was wrong.
+  - Live replies with judgments in their packet (26 distinct, from the INV-3 record): **23 → 25**. Both recovered
+    replies are S2-U04 (D-390, D-393: E31's words credited to E25).
+  - The five other refusals had errors outside judgment claims (a law misquote, a qualification citing a judgment,
+    an incomplete answer). They still refuse.
+  - Dropping only the failing claim left S2-P05 with a kept claim that depended on the dropped one. Variant
+    `--whole-judgment` drops every claim about the same judgment. It recovers the same six with nothing left hanging
+    and is the recommended form.
+  - Not shipped: it changes docs/05 §T0 (the whole completion is rejected), which is the owner's call. Results are
+    in `evals/results/judgment-drop{,-whole}-d394-2026-12-18.json`; tests in tests/test_judgment_drop.py.
+- **Writer benchmark, one Kaggle session** (account 3; copies on 9 and 5 deleted when it started; deleted after).
+  - Setup: launcher `NQ_BENCH_ONLY=1`, the session ends by itself. 12 writer prompts from D-391 pass a (11.7–24.5k
+    tokens), sent exactly as recorded, the LoRA on, temperature 0, the prompt cache off, one at a time. The
+    server was restarted for each configuration.
+  - Measured: llama.cpp's own timings, the SM clock, power and temperature once a second (nvidia-smi), and the text
+    against run 1. Every reply was graded with the production checks (`evals/writer_speed_grade.py`,
+    `evals/results/writer-speed-d394-2026-12-18.json`).
+
+  | Run | Configuration | Reading 12 prompts | Reading speed | Writing speed | Same text as run 1 | Verified |
+  |---|---|---|---|---|---|---|
+  | 0 | page cache emptied first, pass 1 | 511 s | 420 tok/s | 36.7 tok/s | 12/12 | 11 |
+  | 0 | same server, the same prompts again | 238 s | 901 | 38.0 | 12/12 | 11 |
+  | 1 | restarted (reference) | 505 s | 425 | 36.7 | — | 11 |
+  | 2 | page cache emptied, `--load-mode none` (no mmap) | 482 s | 445 | 36.8 | 12/12 | 11 |
+  | 3 | per-layer embeddings on the GPUs | 484 s | 443 | 36.8 | 12/12 | 11 |
+  | 4 | n-gram drafts, `ngram-mod` (661 of 5,840 accepted) | 466 s | 460 | 36.0 | 2/12 | 11 |
+  | 5 | `ngram-simple` (2,730 of 15,556) | 465 s | 462 | 36.5 | 1/12 | 12 |
+  | 6 | `ngram-map-k` (1,262 of 7,424) | 437 s | 491 | 36.0 | 0/12 | 10 (one T0 refusal) |
+  | 7 | MTP draft heads | did not start: "model doesn't contain MTP layers" | | | | |
+  | 8 | restarted, as run 1 | 393 s | 545 | 36.9 | 12/12 | 11 |
+
+  - **Warm-up is not the page cache, mmap or the embeddings on the CPU.**
+    - Emptying the page cache (run 0) read as fast as a warm restart (run 1).
+    - No mmap (run 2) and the embeddings on the GPUs (run 3) were within the session's drift.
+    - Each prompt's first-read speed repeated across the restart: 32299c0d 241/240 tok/s, 84540428 333/339.
+    - The same prompts read again on the same server ran **2.1× faster** (a flat ~900 tok/s) with identical text
+      and `cache_n` 0. A restart lost this (run 1).
+    - The SM clock was the same in both passes (~1,500–1,530 MHz). Power was higher on the second read (64 W
+      against 51–58 W), so the GPUs wait on something during a first read.
+    - Serving never reads the same prompt twice (an exact repeat comes from the answer cache, D-336), so nothing
+      live gains from this.
+    - Separately, the whole session sped up slowly and survived restarts: run 8 read 22% faster than run 1. This
+      is D-392's 1.66×; it remains unexplained.
+  - **Speculative decoding: rejected.**
+    - Writing was no faster under any of the three n-gram drafts (36.0–36.5 against 36.7 tok/s). Too few drafts
+      are accepted (9–18%), and on a mixture-of-experts model checking a draft reads extra expert weights.
+    - The text changed in 10–12 of 12 replies (batched checking changes the arithmetic). Quality moved both ways
+      (10–12 verified against 11).
+    - The reading differences in runs 4–6 are the session drift (run 8 had no drafts and read faster still).
+  - **`--load-mode none`, the embeddings on the GPUs: rejected.** No gain beyond the drift; the embeddings on the
+    GPUs cost +0.3 GB per card.
+  - **MTP: not available.** Qwen4-35B-A3B's GGUF has no MTP layers.
+  - Not measured: page residency (`fincore` is not in Kaggle's image).
+  - Writing (36–38 tok/s) did not change under any setting.
+  - Building llama.cpp took 39 minutes of the session's start; this does not affect answer time.
+- **What remains for the writer's reading.** The build disables llama.cpp's CUDA VMM memory pool
+  (`GGML_CUDA_NO_VMM`, because Kaggle's image has no linkable driver library). The legacy pool calls cudaMalloc
+  whenever an operation needs a larger scratch buffer than it holds. On an MoE model those sizes follow which
+  experts each prompt's tokens pick. That would fit a first read whose speed depends on the content, is fast when
+  repeated and is slow again after a restart, but it is not shown. Next test: build with VMM on (the toolkit's
+  driver stub to link against, the real driver at run time), the same 12 prompts, the text compared byte for byte.
+- Where: evals/judgment_drop.py, tests/test_judgment_drop.py, evals/writer_speed_grade.py, evals/results/
+  (judgment-drop*, writer-speed-d394); ml/courtroom_corpus/kaggle/live_backend/launch_live_qwen4.py (`TECH`,
+  `cold:` and `*N` configurations, clock sampler, `bench_out.jsonl`, `NQ_BENCH_ONLY`); tools/kaggle/nq_live.sh
+  (`output`); docs/SPEED-PARALLEL-AND-RERANKER.md §13.
+
 ### D-393 · 2026-12-18 · D-392's failures checked: S2-U04's quote came from another judgment (the check was right); S4-C17's HTTP 500 is now recorded with the server's own words; the reranker's CPU test made to hold under the owner's rule
 Area: L4 provider adapter, Kaggle writer proxy, tests (docs/05 §5, §7; D-338, D-364, D-392) · Status: built, tested
 - **Owner asked** to check and fix the failures.
@@ -12196,15 +12272,15 @@ These were found and deliberately left open. Each will become an entry when it i
   whole completion. The option: when every T0 error is confined to judgment claims, drop those claims (and judgments
   left uncited) and check the rest as usual; the law answer stands and the judgments line says one was withheld.
   Measure first on the recorded completions (offline, no GPU). The owner's call, since it changes docs/05.
-- **Speculative decoding for the writer (proposed 18 Dec 2026, D-391).** n-gram / prompt-lookup drafts, since answers
-  quote the packet; identical output at greedy decoding, writing share only (~21 s). Verify the pinned llama.cpp
-  build supports it with a JSON-schema grammar and a LoRA before measuring.
-- **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** ~505 against ~300 tokens a
-  second for the judge, 877 against 702 for the writer, cache_n 0, not a warm-up effect. Serving never reads a
-  prompt twice, so nothing depends on it; it matters only for how cache tests are designed (compare first reads).
-  D-392: it survives llama-server restarts (the same six prompts read 1.66× faster ~40 minutes later, the server
-  restarted four times between), so it is the machine, not the server; if it can be explained and kept, the
-  writer's reading (~30 s) would shorten.
+  D-394, measured: dev replies 74 → 78 of 82, live S2-U04 recovered twice, every dropped claim wrong; the
+  `--whole-judgment` form (all claims about that judgment) recommended. Waiting on the owner.
+- **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** D-394 separates two
+  effects:
+  - On the same server, the same prompt read again is 2.1× faster, with identical text, and a restart loses it.
+    The page cache, mmap, the embeddings' placement and the GPU clocks are ruled out.
+  - Over the session, reading speeds up by about 22% in two hours, and this survives restarts.
+  Candidate for the first: llama.cpp's legacy CUDA memory pool (the build has VMM off). Test: build with VMM on.
+  Serving never reads the same prompt twice, so neither effect helps live until it is explained.
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.

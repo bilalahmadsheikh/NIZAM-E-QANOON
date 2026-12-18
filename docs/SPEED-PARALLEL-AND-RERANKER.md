@@ -450,3 +450,44 @@ judgment as related; the label memory was off), and S4-C17 was refused as above.
 build's support with a schema grammar and a LoRA to be verified first). The reranker's 21 s waits for hardware.
 Reading the prompt (~30 s) has no setting left to try on this server; it shortens only with a faster GPU, or if the
 machine-side speed-up above can be explained and kept.
+
+## 13. The warm-up test and the writer's speed techniques (D-394, 19 Dec 2026)
+
+One Kaggle session, the writer alone. Twelve writer prompts from D-391 pass a (11.7–24.5k tokens) were sent exactly
+as recorded, one at a time, with the LoRA on, temperature 0 and the prompt cache off. The server restarted for each
+configuration. Speed comes from llama.cpp's own timings; quality is the text compared byte for byte with run 1,
+and every reply graded with the production checks (`evals/writer_speed_grade.py`,
+`evals/results/writer-speed-d394-2026-12-18.json`).
+
+| Configuration | Reading 12 prompts | Writing speed | Same text | Verified |
+|---|---|---|---|---|
+| Page cache emptied, first read | 511 s (420 tok/s) | 36.7 tok/s | 12/12 | 11 of 12 |
+| Same server, same prompts again | 238 s (901 tok/s) | 38.0 | 12/12 | 11 |
+| Restarted (reference) | 505 s (425 tok/s) | 36.7 | — | 11 |
+| No mmap (`--load-mode none`), page cache emptied | 482 s | 36.8 | 12/12 | 11 |
+| Per-layer embeddings on the GPUs | 484 s | 36.8 | 12/12 | 11 |
+| n-gram drafts: ngram-mod / ngram-simple / ngram-map-k | 466 / 465 / 437 s | 36.0 / 36.5 / 36.0 | 2 / 1 / 0 of 12 | 11 / 12 / 10 |
+| MTP draft heads | did not start: the model has no MTP layers | | | |
+| Restarted again, at the end | 393 s (545 tok/s) | 36.9 | 12/12 | 11 |
+
+**What this shows.**
+- **The warm-up is not the page cache, mmap or where the embeddings sit.** Emptying the page cache made no
+  difference, and neither did no-mmap or the embeddings on the GPUs.
+- **A first read's speed follows the prompt.** Each prompt kept its own speed across a restart: one read at 241
+  and 240 tok/s, another at 333 and 339.
+- **The same prompt read again on the same server is 2.1× faster.** It reads at a flat ~900 tok/s with nothing
+  reused (`cache_n` 0) and the same clocks, and a restart loses it. The GPUs draw more power on the fast pass
+  (64 W against 51–58 W), so on a first read they are waiting on something.
+- **The whole session also speeds up slowly, and that survives restarts** (the last run read 22% faster than
+  the first).
+- **Neither effect helps a new question yet.** Serving never reads the same prompt twice.
+
+**Speculative decoding does not help this model here.** Only 9–18% of drafted tokens are accepted, and on a
+mixture-of-experts model checking a draft reads extra expert weights. Writing stayed at ~36 tok/s and the text
+changed. MTP needs layers this GGUF does not have. All rejected; writing stays at 36–38 tok/s under every setting.
+
+**Next test.** The build turns off llama.cpp's CUDA VMM memory pool (`GGML_CUDA_NO_VMM`, because Kaggle's image has
+no linkable driver library). The legacy pool calls cudaMalloc whenever an operation needs a larger buffer than it
+holds. On an MoE model those sizes follow the experts each prompt picks, which fits everything above. Build with
+VMM on (the toolkit's driver stub to link against) and read the same 12 prompts. If first reads reach ~900 tok/s,
+the writer's ~30 s of reading would roughly halve.

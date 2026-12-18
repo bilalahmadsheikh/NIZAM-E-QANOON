@@ -87,14 +87,52 @@ if "@LORA_FILE@":
 BASE_CMD = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
             "-c @CTX@ -np @SLOTS@ -kvu --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
             "--chat-template-kwargs '{\"enable_thinking\": false}'" + lora_arg)
+# D-394: the writer-speed techniques measured in the session's benchmark, by name; each is only flags on the same
+# model, the same LoRA, the same context and slots. "ple-gpu" keeps the per-layer token embeddings on the GPUs
+TECH = {"default": "", "lm-none": " --load-mode none", "lm-mlock": " --load-mode mmap+mlock", "ple-gpu": "",
+        "ngram-mod": " --spec-type ngram-mod --spec-ngram-mod-n-match 24 --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64",
+        "ngram-simple": " --spec-type ngram-simple --spec-draft-n-max 64",
+        "ngram-map-k": " --spec-type ngram-map-k --spec-draft-n-max 64",
+        "mtp": " --spec-type draft-mtp"}
+def parse_cfg(cfg):
+    """[cold:]NAME[*PASSES]: NAME a TECH key or 'B/UB'; cold: the model's files evicted from the page cache first"""
+    cold = cfg.startswith("cold:")
+    name = cfg[5:] if cold else cfg
+    passes = 1
+    if "*" in name:
+        name, n = name.split("*")
+        passes = int(n)
+    return cold, name, passes
 def batch_flags(cfg):
-    """'default' (llama.cpp's own batch sizes) or 'B/UB' (-b B -ub UB)"""
-    if cfg == "default":
-        return ""
-    b, ub = cfg.split("/")
+    """the flags a configuration adds: a TECH name, or 'B/UB' (-b B -ub UB)"""
+    name = parse_cfg(cfg)[1]
+    if name in TECH:
+        return TECH[name]
+    b, ub = name.split("/")
     return " -b " + str(int(b)) + " -ub " + str(int(ub))
+def evict(paths_):
+    """drop the model files' pages from the page cache (posix_fadvise DONTNEED; no privilege needed), so the next
+    server starts as cold as a fresh session"""
+    for f in paths_:
+        fd = os.open(f, os.O_RDONLY)
+        try:
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+        finally:
+            os.close(fd)
+def resident():
+    """the share of the model files in the page cache (fincore), or None"""
+    try:
+        out = sh("fincore -b -n -o RES,SIZE " + " ".join(paths))
+        res = sum(int(l.split()[0]) for l in out.split("\n") if l.strip())
+        size = sum(int(l.split()[1]) for l in out.split("\n") if l.strip())
+        return round(res / size, 3) if size else None
+    except Exception:
+        return None
 def start_llama(cfg, log="/kaggle/working/llama.log"):
-    proc = subprocess.Popen(BASE_CMD + batch_flags(cfg), shell=True, stdout=open(log, "a"), stderr=subprocess.STDOUT,
+    cmd = BASE_CMD + batch_flags(cfg)
+    if parse_cfg(cfg)[1] == "ple-gpu":
+        cmd = cmd.replace(" -ot per_layer_token_embd=CPU", "")
+    proc = subprocess.Popen(cmd, shell=True, stdout=open(log, "a"), stderr=subprocess.STDOUT,
                             start_new_session=True)
     deadline = time.time() + 25 * 60
     while True:
@@ -132,16 +170,56 @@ if BENCH:
     # D-392: the writer's batch sizes measured on this session's own GPUs, before it serves: the same six golden-dev
     # writer prompts (D-391's INV-3 record, sent exactly as the writer sent them) under each configuration in turn,
     # llama.cpp's own timings, the text compared with the first configuration's, the peak memory per card
-    import base64, hashlib, json, zlib
+    import base64, hashlib, json, statistics, zlib
     prompts = json.loads(zlib.decompress(base64.b64decode(BENCH)).decode("utf-8"))
     results = {}
     print("NQ_STAGE=bench", flush=True)
+    # D-394: the GPUs' clocks, power, temperature and throttle reasons, one sample a second for the whole benchmark
+    clock_log = open("/kaggle/working/gpu_clocks.csv", "w")
+    clocks = subprocess.Popen("nvidia-smi --query-gpu=timestamp,index,clocks.sm,clocks.mem,power.draw,temperature.gpu,"
+                              "pstate,clocks_event_reasons.active --format=csv,noheader,nounits -lms 1000",
+                              shell=True, stdout=clock_log, stderr=subprocess.STDOUT)
+    import datetime
+    def clock_summary(t0_, t1_):
+        """median SM clock, power and max temperature per GPU between two moments (nvidia-smi's own local timestamps)"""
+        try:
+            rows_ = [l.split(", ") for l in open("/kaggle/working/gpu_clocks.csv").read().splitlines() if l.count(", ") >= 7]
+        except Exception:
+            return None
+        a_, b_ = datetime.datetime.fromtimestamp(t0_), datetime.datetime.fromtimestamp(t1_)
+        per = {}
+        for r in rows_:
+            try:
+                at = datetime.datetime.strptime(r[0].strip(), "%Y/%m/%d %H:%M:%S.%f")
+            except ValueError:
+                continue
+            if a_ <= at <= b_:
+                g = per.setdefault(r[1], {"sm": [], "temp": [], "power": [], "reasons": set()})
+                try:
+                    g["sm"].append(float(r[2])); g["temp"].append(float(r[5])); g["power"].append(float(r[4]))
+                except ValueError:
+                    pass
+                g["reasons"].add(r[7].strip())
+        return {k: {"sm_median": statistics.median(v["sm"]) if v["sm"] else None, "temp_max": max(v["temp"]) if v["temp"] else None,
+                    "power_median": statistics.median(v["power"]) if v["power"] else None, "reasons": sorted(v["reasons"])[:4]}
+                for k, v in per.items()}
+    out_file = open("/kaggle/working/bench_out.jsonl", "w", encoding="utf-8")
     for n, cfg in enumerate("@BENCH_CONFIGS@".split(",")):
+        cold, name, passes = parse_cfg(cfg)
+        if cold:
+            evict(paths)
+        res_before = resident()
+        t_load = time.time()
         proc = start_llama(cfg, "/kaggle/working/llama-bench.log")
+        load_s = round(time.time() - t_load, 1)
         if proc is None:
             print("NQ_BENCH=" + json.dumps({"run": n, "cfg": cfg, "started": False}), flush=True)
             continue
         flags = sh("grep -E 'n_batch|n_ubatch' /kaggle/working/llama-bench.log | tail -2 || true").strip().replace("\n", " | ")
+        notes = sh("grep -iE 'buffer size|spec|draft|mtp|nextn|recurrent|not supported|warn|error' /kaggle/working/llama-bench.log "
+                   "| tail -25 || true").strip().split("\n")
+        print("NQ_BENCH_LOG=" + json.dumps({"run": n, "cfg": cfg, "lines": [l[:240] for l in notes]}), flush=True)
+        sh(": > /kaggle/working/llama-bench.log")
         lora = json.load(urllib.request.urlopen("http://127.0.0.1:8080/lora-adapters", timeout=30))
         lid = [a["id"] for a in lora if str(a.get("path", "")).endswith("@LORA_FILE@")]
         peak = gpu_used()
@@ -151,7 +229,7 @@ if BENCH:
             while not stop_poll.wait(1):
                 peak = [max(a, b) for a, b in zip(peak, gpu_used())] or peak
         threading.Thread(target=poll_mem, daemon=True).start()
-        for p in prompts:
+        for p_pass, p in [(k, q) for k in range(passes) for q in prompts]:
             body = {"model": "@ALIAS@", "messages": p["messages"], "max_tokens": 2000, "temperature": 0.0,
                     "response_format": {"type": "json_schema", "json_schema": {"name": "draft", "schema": p["schema"], "strict": True}},
                     "chat_template_kwargs": {"enable_thinking": False}, "cache_prompt": False}
@@ -167,16 +245,26 @@ if BENCH:
                 continue
             text = d["choices"][0]["message"].get("content") or ""
             tm = d.get("timings") or {}
-            row = {"run": n, "cfg": cfg, "prompt": p["run"][:8], "wall_s": round(time.time() - t, 2),
+            row = {"run": n, "cfg": cfg, "pass": p_pass, "prompt": p["run"][:8], "wall_s": round(time.time() - t, 2),
                    "prompt_n": tm.get("prompt_n"), "prompt_ms": tm.get("prompt_ms"), "prompt_tps": tm.get("prompt_per_second"),
                    "gen_n": tm.get("predicted_n"), "gen_ms": tm.get("predicted_ms"), "gen_tps": tm.get("predicted_per_second"),
+                   "draft_n": tm.get("draft_n"), "draft_accepted": tm.get("draft_n_accepted"),
                    "sha": hashlib.sha256(text.encode()).hexdigest()[:16], "recorded_same": text == p["recorded"],
-                   "finish": d["choices"][0].get("finish_reason")}
-            results.setdefault(str(n) + ":" + cfg, []).append(row)
+                   "finish": d["choices"][0].get("finish_reason"), "clocks": clock_summary(t, time.time())}
+            if p_pass == 0:
+                results.setdefault(str(n) + ":" + cfg, []).append(row)
             print("NQ_BENCH=" + json.dumps(row), flush=True)
+            out_file.write(json.dumps(dict(row, run_id=p["run"], text=text, timings=tm), ensure_ascii=False) + "\n")
+            out_file.flush()
         stop_poll.set()
-        print("NQ_BENCH=" + json.dumps({"run": n, "cfg": cfg, "flags": flags, "peak_mib": peak}), flush=True)
+        print("NQ_BENCH=" + json.dumps({"run": n, "cfg": cfg, "flags": flags, "peak_mib": peak, "load_s": load_s,
+                                         "resident_before": res_before, "resident_after": resident()}), flush=True)
         stop_llama(proc)
+    clocks.terminate()
+    out_file.close()
+    if "@BENCH_ONLY@":
+        print("NQ_STAGE=bench_done", flush=True)
+        sys.exit(0)
     if serve_cfg == "auto":
         # the fastest configuration whose six texts are the first configuration's, byte for byte; else the first
         # (results are keyed "run:cfg": a configuration measured twice, first and last, shows the session's drift)
@@ -255,6 +343,30 @@ except Exception:
 '''
 
 
+TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp")   # JOB's TECH
+BENCH_ONLY = os.environ.get("NQ_BENCH_ONLY", "") == "1"
+
+
+def check_cfg(cfg: str) -> str:
+    """a benchmark configuration: [cold:]NAME[*PASSES], NAME a technique (TECH_NAMES) or a batch 'B/UB'"""
+    cfg = cfg.strip()
+    cold = cfg.startswith("cold:")
+    name = cfg[5:] if cold else cfg
+    passes = ""
+    if "*" in name:
+        name, n = name.split("*", 1)
+        if not n.isdigit() or not 1 <= int(n) <= 4:
+            raise ValueError(f"configuration {cfg!r}: passes are 1-4")
+        passes = "*" + n
+    if name in TECH_NAMES:
+        body = name
+    else:
+        body = check_batch(name)
+        if body == "auto":
+            raise ValueError("auto is a serving choice, not a benchmark configuration")
+    return ("cold:" if cold else "") + body + passes
+
+
 def check_batch(cfg: str) -> str:
     """'default', 'auto' or 'B/UB' with UB <= B, both powers of two from 64 to 8192; anything else is refused"""
     cfg = cfg.strip()
@@ -288,7 +400,8 @@ def job_source(token: str, lora: bool = True) -> str:
               "@LLAMA_CPP@": LLAMA_CPP, "@REPO@": REPO, "@REV@": REV, "@FILES@": repr(FILES), "@ALIAS@": ALIAS,
               "@CTX@": str(CTX), "@SLOTS@": str(SLOTS), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256,
               "@SERVE_BATCH@": check_batch(SERVE_BATCH), "@BENCH@": bench_blob(BENCH_PROMPTS),
-              "@BENCH_CONFIGS@": ",".join(check_batch(c) for c in BENCH_CONFIGS.split(","))}
+              "@BENCH_CONFIGS@": ",".join(check_cfg(c) for c in BENCH_CONFIGS.split(",")),
+              "@BENCH_ONLY@": "1" if BENCH_ONLY and BENCH_PROMPTS else ""}
     out = JOB
     for k, v in values.items():
         out = out.replace(k, v)

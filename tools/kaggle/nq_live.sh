@@ -19,6 +19,8 @@ case "$1" in
   stages) timeout 60 $KAGGLE_CLI kernels logs -f $K 2>/dev/null | grep -oE "NQ_(STAGE|LIVE_TUNNEL)=[^ \"]*" ;;
   raw) timeout 60 $KAGGLE_CLI kernels logs -f $K 2>&1 | tail -c ${2:-2000} ;;
   delete) $KAGGLE_CLI kernels delete $K -y ;;
+  # D-394: a bench-only session (NQ_BENCH_ONLY=1) ends by itself; its files (bench_out.jsonl, gpu_clocks.csv, the log)
+  output) $KAGGLE_CLI kernels output $K -p $2 --force ;;
   # the GPU retrieval service (D-338): the 8B encoder + reranker, its own kernel and token file
   gpupush) python3 /mnt/e/Nizam_e_Qanoon/tools/kaggle/launch_gpu_retrieval.py --kernel $KAGGLE_USERNAME/nq-gpu-retrieval              --connection-file /mnt/c/Users/bilaa/.nq/gpu_retrieval-acc$A.json --timeout-seconds ${NQ_TIMEOUT:-21600} --launch ;;
   gpustatus) $KAGGLE_CLI kernels status $KAGGLE_USERNAME/nq-gpu-retrieval ;;

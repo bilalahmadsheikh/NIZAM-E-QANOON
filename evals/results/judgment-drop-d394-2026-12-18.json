@@ -1,0 +1,1747 @@
+{
+ "summary": {
+  "b1:recovered": 4,
+  "b1:refused_before": 8,
+  "b1:replies": 82,
+  "b1:rule_applies": 4,
+  "b1:verified_before": 74,
+  "live:recovered": 2,
+  "live:refused_before": 3,
+  "live:replies": 26,
+  "live:rule_applies": 2,
+  "live:verified_before": 23
+ },
+ "rows": [
+  {
+   "source": "b1",
+   "request_id": "S1-C03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-C01",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-C19",
+   "before": "T0 SUPPORT_INVALID",
+   "before_reason": "C8: a qualification claim cites a judgment (provisions only)",
+   "verified_before": false,
+   "errors": [
+    "SUPPORT_INVALID: C8: a qualification claim cites a judgment (provisions only)"
+   ],
+   "judgment_claims": [
+    "C5",
+    "C6",
+    "C7"
+   ],
+   "confined": false,
+   "rule": "does not apply (an error outside judgment claims, or none at T0)"
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-P02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-P06",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-P08",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-P09",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-R04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-R06",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-U03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-U04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S1-U05",
+   "before": "T0 SUPPORT_INVALID",
+   "before_reason": "C7: the quoted words are not in E28",
+   "verified_before": false,
+   "errors": [
+    "SUPPORT_INVALID: C7: the quoted words are not in E28"
+   ],
+   "judgment_claims": [
+    "C7",
+    "C8"
+   ],
+   "confined": true,
+   "rule": "applies",
+   "dropped": [
+    "C7"
+   ],
+   "after": "VERIFIED",
+   "after_reason": "",
+   "verified_after": true,
+   "claims_after": 7,
+   "rendered_after": 7,
+   "judgment_claims_left": [
+    "C8"
+   ],
+   "dropped_text": [
+    "In a case where a man contracted a second marriage during the subsistence of his existing marriage without the first wife's permission or the Arbitration Council's permission, the court dealt with the consequences."
+   ],
+   "draft_after": {
+    "blocks": [
+     {
+      "block_id": "B1",
+      "kind": "short_answer",
+      "claims": [
+       {
+        "claim_id": "C1",
+        "support": [
+         {
+          "handle": "E4",
+          "role": "primary"
+         }
+        ],
+        "text": "Under the Muslim Family Laws Ordinance, a man contracting a second marriage during the subsistence of an existing marriage needs the previous permission in writing of the Arbitration Council, not the first wife's permission itself.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "family_status"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B2",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C2",
+        "support": [
+         {
+          "handle": "E4",
+          "role": "primary",
+          "quote": "No man, during the subsistence of an existing marriage, shall, except with the previous permission in writing of the Arbitration Council, contract another marriage"
+         }
+        ],
+        "text": "A man shall not contract another marriage during the subsistence of an existing marriage except with the previous permission in writing of the Arbitration Council.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "family_status"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B3",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C3",
+        "support": [
+         {
+          "handle": "E4",
+          "role": "primary",
+          "quote": "shall state reasons for the proposed marriage, and whether the consent of the existing wife or wives has been obtained thereto"
+         }
+        ],
+        "text": "The application for permission shall state reasons for the proposed marriage and whether the consent of the existing wife or wives has been obtained.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "family_status"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B4",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C4",
+        "support": [
+         {
+          "handle": "E4",
+          "role": "primary",
+          "quote": "the Arbitration Council so constituted may, if satisfied that the proposed marriage is necessary and just, grant, subject to such conditions, if any, as may be deemed fit, the permission applied for"
+         }
+        ],
+        "text": "The Arbitration Council may grant permission if it is satisfied that the proposed marriage is necessary and just, subject to such conditions as it deems fit.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "family_status"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B5",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C5",
+        "support": [
+         {
+          "handle": "E4",
+          "role": "primary",
+          "quote": "pay immediately the entire amount of the dower, whether prompt or deferred, due to the existing wife or wives"
+         }
+        ],
+        "text": "A man who contracts another marriage without the Arbitration Council's permission shall pay immediately the entire dower, whether prompt or deferred, due to the existing wife or wives.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "family_status",
+         "liability"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B6",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C6",
+        "support": [
+         {
+          "handle": "E4",
+          "role": "primary",
+          "quote": "on conviction upon complaint be punishable with simple imprisonment which may extend to one year, or with fine which may extend to five thousand rupees, or with both"
+         }
+        ],
+        "text": "A man who contracts another marriage without the Arbitration Council's permission may, on conviction upon complaint, be punished with simple imprisonment up to one year, or with fine up to five thousand rupees, or with both.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B8",
+      "kind": "interpretation",
+      "claims": [
+       {
+        "claim_id": "C8",
+        "support": [
+         {
+          "handle": "E29",
+          "role": "primary",
+          "quote": "the entire amount of dower fixed at the time of marriage whether prompt or deferred is immediately payable on account of second marriage"
+         }
+        ],
+        "text": "The court held that the entire dower, whether prompt or deferred, becomes immediately payable when a man contracts a second marriage without the Arbitration Council's permission.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "family_status",
+         "liability"
+        ]
+       }
+      ]
+     }
+    ],
+    "missing_facts": []
+   }
+  },
+  {
+   "source": "b1",
+   "request_id": "S10-C01",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S10-C08",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S10-C15",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-C03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-C08",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-C09",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-C17",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P01",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P05",
+   "before": "T0 FORBIDDEN_CONTENT",
+   "before_reason": "C5: date: 'in 2019'",
+   "verified_before": false,
+   "errors": [
+    "FORBIDDEN_CONTENT: date: 'in 2019'"
+   ],
+   "judgment_claims": [
+    "C5",
+    "C6",
+    "C7"
+   ],
+   "confined": true,
+   "rule": "applies",
+   "dropped": [
+    "C5"
+   ],
+   "after": "VERIFIED",
+   "after_reason": "",
+   "verified_after": true,
+   "claims_after": 6,
+   "rendered_after": 6,
+   "judgment_claims_left": [
+    "C6",
+    "C7"
+   ],
+   "dropped_text": [
+    "In one case, a person was charged for distributing a proscribed book in 2019, but the law making that act an offence was only amended in 2021."
+   ],
+   "draft_after": {
+    "blocks": [
+     {
+      "block_id": "B1",
+      "kind": "short_answer",
+      "claims": [
+       {
+        "claim_id": "C1",
+        "support": [
+         {
+          "handle": "E1",
+          "role": "primary"
+         }
+        ],
+        "text": "No, the Constitution does not allow a law to punish a person for an act that was not punishable by law at the time it was done.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B2",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C2",
+        "support": [
+         {
+          "handle": "E1",
+          "role": "primary",
+          "quote": "No law shall authorize the punishment of a person"
+         },
+         {
+          "handle": "E1",
+          "role": "primary",
+          "quote": "for an act or omission that was not punishable by law at the time of the act or omission"
+         }
+        ],
+        "text": "The Constitution provides that no law shall authorize the punishment of a person for an act or omission that was not punishable by law at the time it was done.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B3",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C3",
+        "support": [
+         {
+          "handle": "E1",
+          "role": "primary",
+          "quote": "for an offence by a penalty greater than, or of a kind different from, the penalty prescribed by law for that offence at the time the offence was committed"
+         }
+        ],
+        "text": "The Constitution also provides that no law shall authorize punishment by a penalty greater than, or of a different kind from, the penalty prescribed at the time the offence was committed.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B4",
+      "kind": "qualification",
+      "claims": [
+       {
+        "claim_id": "C4",
+        "support": [
+         {
+          "handle": "E1",
+          "role": "qualification",
+          "quote": "Nothing in clause (1) or in Article 270 shall apply to any law making acts of abrogation or subversion of a Constitution in force in Pakistan at any time since the twenty-third day of March, one thousand nine hundred and fifty-six, an offence"
+         }
+        ],
+        "text": "This protection does not apply to any law making acts of abrogation or subversion of a Constitution in force in Pakistan at any time since a specified date an offence.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B5",
+      "kind": "interpretation",
+      "claims": [
+       {
+        "claim_id": "C6",
+        "support": [
+         {
+          "handle": "E34",
+          "role": "primary",
+          "quote": "since in the year 2019 the distribution/dissemination of a proscribed book was not an offence, the petitioner could not have been charged for it"
+         }
+        ],
+        "text": "The court held that because the act was not an offence at the time it was done, the person could not have been charged for it.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B6",
+      "kind": "interpretation",
+      "claims": [
+       {
+        "claim_id": "C7",
+        "support": [
+         {
+          "handle": "E40",
+          "role": "primary",
+          "quote": "ex post facto legislation can neither create new offences nor provide for more punishment for an offence then the one which was available for it when committed"
+         }
+        ],
+        "text": "A court observed that a law made after the act can neither create new offences nor provide for more punishment than was available when the act was committed.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     }
+    ],
+    "missing_facts": []
+   }
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P07",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P10",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P11",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-P12",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-R03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-U02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-U03",
+   "before": "T0 SUPPORT_INVALID",
+   "before_reason": "C4: a quote of fewer than 3 words; C4: a rule claim must first quote the words it rests on; C7: a qualification claim cites a judgment (provisions only); C8: a qualification claim cites a judgment (provisions only)",
+   "verified_before": false,
+   "errors": [
+    "SUPPORT_INVALID: C4: a quote of fewer than 3 words",
+    "SUPPORT_INVALID: C4: a rule claim must first quote the words it rests on",
+    "SUPPORT_INVALID: C7: a qualification claim cites a judgment (provisions only)",
+    "SUPPORT_INVALID: C8: a qualification claim cites a judgment (provisions only)"
+   ],
+   "judgment_claims": [
+    "C5",
+    "C6"
+   ],
+   "confined": false,
+   "rule": "does not apply (an error outside judgment claims, or none at T0)"
+  },
+  {
+   "source": "b1",
+   "request_id": "S2-U04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S3-C02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S3-C17",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S3-R03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S3-R04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S3-R07",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S3-U03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S4-C15",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S4-P04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S4-P10",
+   "before": "T0 FORBIDDEN_CONTENT",
+   "before_reason": "C7: date: 'year 2010'",
+   "verified_before": false,
+   "errors": [
+    "FORBIDDEN_CONTENT: date: 'year 2010'"
+   ],
+   "judgment_claims": [
+    "C7"
+   ],
+   "confined": true,
+   "rule": "applies",
+   "dropped": [
+    "C7"
+   ],
+   "after": "VERIFIED",
+   "after_reason": "",
+   "verified_after": true,
+   "claims_after": 6,
+   "rendered_after": 6,
+   "judgment_claims_left": [],
+   "dropped_text": [
+    "In a judgment, the court observed that the right of access to information has been acknowledged as a fundamental right since the year 2010 by inserting a provision into the Constitution."
+   ],
+   "draft_after": {
+    "blocks": [
+     {
+      "block_id": "B1",
+      "kind": "short_answer",
+      "claims": [
+       {
+        "claim_id": "C1",
+        "support": [
+         {
+          "handle": "E10",
+          "role": "primary"
+         }
+        ],
+        "text": "Every citizen has the right to have access to information in all matters of public importance, subject to regulation and reasonable restrictions imposed by law.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "authority"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B2",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C2",
+        "support": [
+         {
+          "handle": "E10",
+          "role": "primary",
+          "quote": "Every citizen shall have the right to have access to information in all matters of public importance subject to regulation and reasonable restrictions imposed by law"
+         }
+        ],
+        "text": "The Constitution gives every citizen the right to access information in all matters of public importance, subject to regulation and reasonable restrictions imposed by law.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "authority"
+        ]
+       },
+       {
+        "claim_id": "C3",
+        "support": [
+         {
+          "handle": "E18",
+          "role": "primary",
+          "quote": "Subject to the provisions of this Act, no applicant shall be denied access to information or record held by a public body"
+         }
+        ],
+        "text": "Under the Right of Access to Information Act, no applicant shall be denied access to information or record held by a public body, subject to the provisions of that Act.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "authority"
+        ]
+       },
+       {
+        "claim_id": "C4",
+        "support": [
+         {
+          "handle": "E17",
+          "role": "definition",
+          "quote": "\"applicant\" means a citizen of Pakistan, as defined in law, who lodges a request or any person who is acting for or on behalf of such a person"
+         }
+        ],
+        "text": "An applicant under the Right of Access to Information Act is a citizen of Pakistan who lodges a request, or a person acting for or on behalf of such a citizen.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       },
+       {
+        "claim_id": "C5",
+        "support": [
+         {
+          "handle": "E17",
+          "role": "definition",
+          "quote": "\"information\" means information based on record"
+         }
+        ],
+        "text": "Under the Right of Access to Information Act, information means information based on record.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       },
+       {
+        "claim_id": "C6",
+        "support": [
+         {
+          "handle": "E21",
+          "role": "primary",
+          "quote": "In no case shall an applicant be required to provide reasons for his request"
+         }
+        ],
+        "text": "Under the Right of Access to Information Act, an applicant shall not be required to provide reasons for a request.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       }
+      ]
+     }
+    ],
+    "missing_facts": []
+   }
+  },
+  {
+   "source": "b1",
+   "request_id": "S4-R07",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S5-C03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S5-C17",
+   "before": "ANSWER_INCOMPLETE_AFTER_VERIFICATION",
+   "before_reason": "no verified short_answer claim",
+   "verified_before": false,
+   "errors": [],
+   "judgment_claims": [],
+   "confined": false,
+   "rule": "does not apply (an error outside judgment claims, or none at T0)"
+  },
+  {
+   "source": "b1",
+   "request_id": "S5-P09",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S5-P12",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S5-R03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-C03",
+   "before": "T0 FORBIDDEN_CONTENT",
+   "before_reason": "C6: date: 'in 2020'",
+   "verified_before": false,
+   "errors": [
+    "FORBIDDEN_CONTENT: date: 'in 2020'"
+   ],
+   "judgment_claims": [
+    "C6"
+   ],
+   "confined": true,
+   "rule": "applies",
+   "dropped": [
+    "C6"
+   ],
+   "after": "VERIFIED",
+   "after_reason": "",
+   "verified_after": true,
+   "claims_after": 6,
+   "rendered_after": 6,
+   "judgment_claims_left": [],
+   "dropped_text": [
+    "In a case where the offence was committed in 2020, the court held that the diyat rate is determined by the notification in force on the date of the final judgment, not the date of the offence."
+   ],
+   "draft_after": {
+    "blocks": [
+     {
+      "block_id": "B1",
+      "kind": "short_answer",
+      "claims": [
+       {
+        "claim_id": "C1",
+        "support": [
+         {
+          "handle": "E12",
+          "role": "primary"
+         }
+        ],
+        "text": "The court fixes the diyat amount at no less than the value of thirty thousand six hundred and thirty grams of silver, keeping in view the convict's and the heirs' financial position.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liability"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B2",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C2",
+        "support": [
+         {
+          "handle": "E12",
+          "role": "primary",
+          "quote": "the Federal Government shall, by notification in the official Gazette, declare the value of silver, on the first day of July each year"
+         }
+        ],
+        "text": "The Federal Government declares the rupee value of silver each year by notification, and that value applies during a financial year.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liability"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B3",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C3",
+        "support": [
+         {
+          "handle": "E13",
+          "role": "primary",
+          "quote": "The diyat shall be disbursed among the heirs of the victim according to their respective shares in inheritance"
+         }
+        ],
+        "text": "The diyat is disbursed among the heirs of the victim according to their respective shares in inheritance.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liability"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B4",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C4",
+        "support": [
+         {
+          "handle": "E14",
+          "role": "primary",
+          "quote": "The diyat may be made payable in lump sum or in instalments spread over a period of 2[five years] from the date of the final judgement"
+         }
+        ],
+        "text": "The diyat may be paid in a lump sum or in instalments spread over up to five years from the date of the final judgement.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liability"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B5",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C5",
+        "support": [
+         {
+          "handle": "E14",
+          "role": "primary",
+          "quote": "the convict may be kept in jail and dealt with in the same manner as if sentenced to simple imprisonment until the diyat is paid full"
+         }
+        ],
+        "text": "If the convict fails to pay diyat within the specified period, the convict may be kept in jail as if sentenced to simple imprisonment until the diyat is paid in full.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B7",
+      "kind": "coverage_limit",
+      "claims": [
+       {
+        "claim_id": "C7",
+        "support": [
+         {
+          "handle": "E16",
+          "role": "primary",
+          "quote": "The Government may, in consultation with the Council of Islamic Ideology, by notification in the official Gazette, make such rules as it may consider necessary"
+         }
+        ],
+        "text": "The Government may make rules for carrying out the purposes of the chapter, but those rules are not before you.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       }
+      ]
+     }
+    ],
+    "missing_facts": [
+     {
+      "fact_id": "F1",
+      "question": "Was the father's death caused intentionally or by accident?",
+      "turns_on": [
+       "E8",
+       "E11"
+      ]
+     },
+     {
+      "fact_id": "F2",
+      "question": "Has the court passed a final judgment yet?",
+      "turns_on": [
+       "E12",
+       "E14"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-C04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-C05",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-C14",
+   "before": "T0 SUPPORT_INVALID",
+   "before_reason": "C3: the quoted words are not in E3; C3: a rule claim must first quote the words it rests on; C5: the quoted words are not in E1; C5: a rule claim must first quote the words it rests on",
+   "verified_before": false,
+   "errors": [
+    "SUPPORT_INVALID: C3: the quoted words are not in E3",
+    "SUPPORT_INVALID: C3: a rule claim must first quote the words it rests on",
+    "SUPPORT_INVALID: C5: the quoted words are not in E1",
+    "SUPPORT_INVALID: C5: a rule claim must first quote the words it rests on"
+   ],
+   "judgment_claims": [
+    "C7"
+   ],
+   "confined": false,
+   "rule": "does not apply (an error outside judgment claims, or none at T0)"
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-P02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-P05",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-P07",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-P10",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-R03",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-R05",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S6-U04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S7-C05",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S7-C17",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S7-P05",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S7-P06",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C01",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C10",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C05",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C11",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C14",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C18",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C19",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-C20",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-P01",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-P08",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-P09",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-P12",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-P10",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-U01",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S8-U02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S9-C12",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S9-C06",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S9-P02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S9-P04",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "b1",
+   "request_id": "S9-P12",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "4493d113-85cf-4718-94e1-ff3dd89f3723",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "ec031209-8b9f-48b6-a81a-c237414d11ef",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "d9d74e32-4b72-463e-9875-63669faad626",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "736deebd-7e74-4190-aeec-8c9a84697384",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "f84f76f4-202f-477e-a51d-06635ef2ab22",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "8df3a262-2d8c-4e5c-8a48-ce9cf16e9654",
+   "before": "ANSWER_INCOMPLETE_AFTER_VERIFICATION",
+   "before_reason": "no verified short_answer claim",
+   "verified_before": false,
+   "errors": [],
+   "judgment_claims": [
+    "C7",
+    "C8"
+   ],
+   "confined": false,
+   "rule": "does not apply (an error outside judgment claims, or none at T0)"
+  },
+  {
+   "source": "live",
+   "request_id": "06bb6c0f-f405-48ca-909a-5be74491caa3",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "4356d861-d330-47d5-ba4f-e70863daefdf",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "e10d159e-c229-402e-b293-23e72bc77bd1",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "a60716e0-31b1-48e0-bd8a-cc3e2c426f3b",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "b9e2ecb8-8021-4c70-9155-74d01612318e",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "334b527b-2689-4475-aa1d-1773fe1da1f9",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "f13f83c1-b03c-460e-9605-5b762be28ac8",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "889e13c9-4a52-4309-a983-b69c9717efe3",
+   "before": "T0 SUPPORT_INVALID",
+   "before_reason": "C7: the quoted words are not in E25",
+   "verified_before": false,
+   "errors": [
+    "SUPPORT_INVALID: C7: the quoted words are not in E25"
+   ],
+   "judgment_claims": [
+    "C7",
+    "C8"
+   ],
+   "confined": true,
+   "rule": "applies",
+   "dropped": [
+    "C7"
+   ],
+   "after": "VERIFIED",
+   "after_reason": "",
+   "verified_after": true,
+   "claims_after": 7,
+   "rendered_after": 7,
+   "judgment_claims_left": [
+    "C8"
+   ],
+   "dropped_text": [
+    "In a case where a tenant alleged forcible dispossession, the court observed that anyone who illegally dispossesses is liable for prosecution under the Illegal Dispossession Act."
+   ],
+   "draft_after": {
+    "blocks": [
+     {
+      "block_id": "B1",
+      "kind": "short_answer",
+      "claims": [
+       {
+        "claim_id": "C1",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary"
+         }
+        ],
+        "text": "Yes, forcibly taking possession of a plot from its owner or occupier without lawful authority is an offence under the Illegal Dispossession Act.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B2",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C2",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary",
+          "quote": "No one shall enter into or upon any property to dispossess, grab, control or occupy it without having any lawful authority to do so with the intention to dispossess, grab, control or occupy the property from owners or occupier of such property"
+         }
+        ],
+        "text": "No one may enter property to dispossess, grab, control or occupy it without lawful authority, with the intention to do so from the owner or occupier.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       },
+       {
+        "claim_id": "C3",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary",
+          "quote": "shall, without prejudice to any punishment to which he may be liable under any other law for the time being in force, be punishable with imprisonment which may extend to ten years and with fine"
+         }
+        ],
+        "text": "A person who contravenes this prohibition may be imprisoned for up to ten years and fined, and the victim shall also be compensated.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       },
+       {
+        "claim_id": "C4",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary",
+          "quote": "Whoever forcibly and wrongfully dispossesses any owner or occupier of any property and his act does not fall within sub-section (l), shall be punished with imprisonment which may extend to three years or with fine or with both"
+         }
+        ],
+        "text": "A person who forcibly and wrongfully dispossesses an owner or occupier, where the act does not fall within the first sub-section, may be imprisoned up to three years, or fined, or both.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       },
+       {
+        "claim_id": "C5",
+        "support": [
+         {
+          "handle": "E2",
+          "role": "definition",
+          "quote": "means the person who is in lawful possession of a property"
+         }
+        ],
+        "text": "An occupier is defined as the person who is in lawful possession of a property.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       },
+       {
+        "claim_id": "C6",
+        "support": [
+         {
+          "handle": "E2",
+          "role": "definition",
+          "quote": "means the person who actually owns the property at the time of his dispossession, otherwise than through a process of law"
+         }
+        ],
+        "text": "An owner is defined as the person who actually owns the property at the time of dispossession, otherwise than through a process of law.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       }
+      ]
+     },
+     {
+      "block_id": "B4",
+      "kind": "interpretation",
+      "claims": [
+       {
+        "claim_id": "C8",
+        "support": [
+         {
+          "handle": "E28",
+          "role": "primary",
+          "quote": "the complainant must establish either illegal possession by means of unauthorized entry into or upon disputed property"
+         }
+        ],
+        "text": "In a case where accused broke locks and occupied a plot, the court held that the complainant must prove either illegal possession by unauthorized entry or forcible and wrongful dispossession.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     }
+    ],
+    "missing_facts": [
+     {
+      "fact_id": "F1",
+      "question": "Was the person who took possession of the plot the owner or a lawful occupier of that property?",
+      "turns_on": [
+       "E2",
+       "E3"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "live",
+   "request_id": "58733c46-0794-4505-a0a4-4e1cead4b22e",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "076323af-7615-4679-9711-79dfcabfab02",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "8203204c-6c56-4713-9117-93589e143eb5",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "4be10471-862e-4047-a3d6-c63b0897b101",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "b62388ff-aab0-4120-8802-7d26147090e2",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "0f02d230-9ba3-472a-97a9-20a4547e887f",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "15b829f0-0cb4-4d99-8a50-57af25f65253",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "7b425f54-a876-44aa-9f88-89940a83ce9e",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "a91c0b79-6b6c-482d-90d1-258ba983a2f0",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "cffeea3c-2a6a-4bd6-b9c4-b80d450890e6",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "ef57e708-ed3a-4c49-9acf-32f0337e7a19",
+   "before": "VERIFIED",
+   "before_reason": "",
+   "verified_before": true
+  },
+  {
+   "source": "live",
+   "request_id": "ffe854b8-78dc-413a-8afe-1d9a7e28a847",
+   "before": "T0 SUPPORT_INVALID",
+   "before_reason": "C7: the quoted words are not in E25",
+   "verified_before": false,
+   "errors": [
+    "SUPPORT_INVALID: C7: the quoted words are not in E25"
+   ],
+   "judgment_claims": [
+    "C7",
+    "C8"
+   ],
+   "confined": true,
+   "rule": "applies",
+   "dropped": [
+    "C7"
+   ],
+   "after": "VERIFIED",
+   "after_reason": "",
+   "verified_after": true,
+   "claims_after": 7,
+   "rendered_after": 7,
+   "judgment_claims_left": [
+    "C8"
+   ],
+   "dropped_text": [
+    "In a case where a tenant alleged forcible dispossession, the court observed that anyone who illegally dispossesses is liable for prosecution under the Illegal Dispossession Act."
+   ],
+   "draft_after": {
+    "blocks": [
+     {
+      "block_id": "B1",
+      "kind": "short_answer",
+      "claims": [
+       {
+        "claim_id": "C1",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary"
+         }
+        ],
+        "text": "Yes, forcibly taking possession of a plot from its owner or occupier without lawful authority is an offence under the Illegal Dispossession Act.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     },
+     {
+      "block_id": "B2",
+      "kind": "rule",
+      "claims": [
+       {
+        "claim_id": "C2",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary",
+          "quote": "No one shall enter into or upon any property to dispossess, grab, control or occupy it without having any lawful authority to do so with the intention to dispossess, grab, control or occupy the property from owners or occupier of such property"
+         }
+        ],
+        "text": "No one may enter property to dispossess, grab, control or occupy it without lawful authority, with the intention to do so from the owner or occupier.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       },
+       {
+        "claim_id": "C3",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary",
+          "quote": "shall, without prejudice to any punishment to which he may be liable under any other law for the time being in force, be punishable with imprisonment which may extend to ten years and with fine"
+         }
+        ],
+        "text": "A person who contravenes this prohibition may be imprisoned for up to ten years and fined, and the victim shall also be compensated.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       },
+       {
+        "claim_id": "C4",
+        "support": [
+         {
+          "handle": "E3",
+          "role": "primary",
+          "quote": "Whoever forcibly and wrongfully dispossesses any owner or occupier of any property and his act does not fall within sub-section (l), shall be punished with imprisonment which may extend to three years or with fine or with both"
+         }
+        ],
+        "text": "A person who forcibly and wrongfully dispossesses an owner or occupier, where the act does not fall within the first sub-section, may be imprisoned up to three years, or fined, or both.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       },
+       {
+        "claim_id": "C5",
+        "support": [
+         {
+          "handle": "E2",
+          "role": "definition",
+          "quote": "means the person who is in lawful possession of a property"
+         }
+        ],
+        "text": "An occupier is defined as the person who is in lawful possession of a property.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       },
+       {
+        "claim_id": "C6",
+        "support": [
+         {
+          "handle": "E2",
+          "role": "definition",
+          "quote": "means the person who actually owns the property at the time of his dispossession, otherwise than through a process of law"
+         }
+        ],
+        "text": "An owner is defined as the person who actually owns the property at the time of dispossession, otherwise than through a process of law.",
+        "epistemic": "source_stated",
+        "risk_tags": []
+       }
+      ]
+     },
+     {
+      "block_id": "B4",
+      "kind": "interpretation",
+      "claims": [
+       {
+        "claim_id": "C8",
+        "support": [
+         {
+          "handle": "E28",
+          "role": "primary",
+          "quote": "the complainant must establish either illegal possession by means of unauthorized entry into or upon disputed property"
+         }
+        ],
+        "text": "In a case where accused broke locks and occupied a plot, the court held that the complainant must prove either illegal possession by unauthorized entry or forcible and wrongful dispossession.",
+        "epistemic": "source_stated",
+        "risk_tags": [
+         "liberty"
+        ]
+       }
+      ]
+     }
+    ],
+    "missing_facts": [
+     {
+      "fact_id": "F1",
+      "question": "Was the person who took possession of the plot the owner or a lawful occupier of that property?",
+      "turns_on": [
+       "E2",
+       "E3"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
