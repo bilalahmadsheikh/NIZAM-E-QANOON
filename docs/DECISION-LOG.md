@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-393 · 2026-12-18 · D-392's failures checked: S2-U04's quote came from another judgment (the check was right); S4-C17's HTTP 500 is now recorded with the server's own words; the reranker's CPU test made to hold under the owner's rule
+Area: L4 provider adapter, Kaggle writer proxy, tests (docs/05 §5, §7; D-338, D-364, D-392) · Status: built, tested
+- **Owner asked** to check and fix the failures.
+- **S2-U04 (refused, C7: "the quoted words are not in E25").** The writer's claim quoted "anyone and everyone who
+  commits such an offence was made liable for punishment" and cited E25 (Supreme Court, Criminal Appeal 04-K). The
+  words are in E31 (Supreme Court, Civil Petition 41), a different case. The claim also joined E24's facts (the
+  tenant's complaint in 04-K) to E31's holding, so it mixed two cases. The quote check was right, and nothing in it
+  changes. It is the same refusal as 17 Dec (D-390): both times the judge kept four of the five judgments. T0 refuses
+  the whole completion (docs/05 §T0), so the law part of the answer was lost with it. Whether a judgment claim that
+  fails T0 may be dropped while the rest stands is a change to docs/05's rule and the owner's call (open below).
+- **S4-C17 (HTTP 500 from the writer server).** The cause cannot be recovered, because llama-server's log went with
+  the deleted session. The prompt was 19,560 tokens against a 65,536-token pool, so running out of space is unlikely
+  but not ruled out. Two changes make the next one explicable:
+  - the adapter keeps the server's own message in the failure's detail, and so in the INV-3 record
+    (`server_said`: llama-server's `error.message` or the proxy's `detail`, whitespace collapsed, at most 200
+    characters; the reader is still told only that the models are down, D-364);
+  - the Kaggle proxy (serve_qwen4.py) prints `NQ_LLAMA_ERROR=` to the session's output on every failed writer
+    request, including one it did not expect. The line carries the status, llama-server's reply and at most 20 lines
+    of llama-server's log that name an error (lines carrying only slot or prompt text are not printed).
+  - The early judge that preceded it is off (D-392).
+- **`test_the_gpu_failing_falls_back_to_the_cpu_marked` failed under `NIZAM_CPU_MODELS=off`** and had been
+  deselected since D-391. It assumed the CPU models' default. It now sets `NIZAM_CPU_MODELS=on` itself (the case
+  where the owner asks for them). A new test checks that with the switch off, a GPU failure loads no laptop model and
+  is marked unreranked. The code was already right (D-338).
+- Where: nizam/generation/providers/openai_compat.py (`server_said`); ml/courtroom_corpus/kaggle/live_backend/
+  serve_qwen4.py (`report_failure`), test_serve_qwen4.py; tests/test_generation_g2_provider.py, test_rerank.py.
+  270 tests pass with NIZAM_CPU_MODELS=off, none deselected.
+
 ### D-392 · 2026-12-18 · The writer's batch sizes and an early judge, both measured and neither adopted: a larger batch read no faster than the default read again (177 s against 179 s for six prompts) and changed the text; the early judge saved nothing (+1.0 s paired median) and is off by default; the full time stays ~110 s per new answer
 Area: L4 writer serving (Kaggle llama.cpp), L5 situation gate, L6 answers (docs/05 §7, docs/07 SLOs; D-333, D-364, D-388, D-390, D-391) · Status: measured live; batch size rejected, early judge built and off by default
 - **Owner asked** to test the writer server's batch size and an early judge together, then report the full time and
@@ -12161,7 +12189,13 @@ These were found and deliberately left open. Each will become an entry when it i
 - **The writer server returned HTTP 500 on one answer (found 18 Dec 2026, D-392).** S4-C17, 20.6 s into the writer's
   request, right after the early judge's reads ran 121 s and three judge requests were cut off at their deadline. The
   reply said the models are down. The proxy passes llama-server's error code on, and the kept logs do not carry its
-  message. Next session: keep llama-server's own log, and see whether a 500 recurs with the early judge off.
+  message. Next session: keep llama-server's own log, and see whether a 500 recurs with the early judge off. D-393:
+  the next one is recorded with the server's own words (INV-3 detail, `NQ_LLAMA_ERROR` in the session's output).
+- **A judgment claim that fails T0 refuses the whole answer (found 18 Dec 2026, D-393).** S2-U04 twice: the writer
+  credited one Supreme Court judgment's words to another, and the law part was lost with it. docs/05 §T0 rejects the
+  whole completion. The option: when every T0 error is confined to judgment claims, drop those claims (and judgments
+  left uncited) and check the rest as usual; the law answer stands and the judgments line says one was withheld.
+  Measure first on the recorded completions (offline, no GPU). The owner's call, since it changes docs/05.
 - **Speculative decoding for the writer (proposed 18 Dec 2026, D-391).** n-gram / prompt-lookup drafts, since answers
   quote the packet; identical output at greedy decoding, writing share only (~21 s). Verify the pinned llama.cpp
   build supports it with a JSON-schema grammar and a LoRA before measuring.

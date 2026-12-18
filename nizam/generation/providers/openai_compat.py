@@ -49,6 +49,25 @@ def inline_refs(schema: dict) -> dict:
     return walk(schema)
 
 
+SERVER_SAID_CHARS = 200
+
+
+def server_said(r: httpx.Response) -> str:
+    """the server's own error message, short, for the failure's detail and so the INV-3 record (D-393): a 500 recorded
+    as only "HTTP 500" could not be explained once the session was gone. llama-server answers {"error": {"message"}},
+    the Kaggle proxy (serve_qwen4.py) {"detail"}; anything else is its first characters. Whitespace collapsed, capped;
+    nothing is shown to the reader, who is told only that the models are down (D-364)."""
+    try:
+        d = r.json()
+        msg = (d.get("error") or {}).get("message") if isinstance(d.get("error"), dict) else d.get("error")
+        msg = msg or d.get("detail")
+        msg = msg if isinstance(msg, str) else (str(msg) if msg else "")
+    except (ValueError, AttributeError):
+        msg = r.text if isinstance(r.text, str) else ""
+    msg = " ".join(msg.split())[:SERVER_SAID_CHARS]
+    return f" ({msg})" if msg else ""
+
+
 class OpenAICompatProvider:
     # request fields that would hand the model a tool or change what it answers to: never accepted as extra settings
     FORBIDDEN_EXTRA = frozenset({"tools", "tool_choice", "functions", "function_call", "messages", "model",
@@ -134,9 +153,10 @@ class OpenAICompatProvider:
         except httpx.HTTPError as e:
             return ProviderFailure("PROVIDER_UNAVAILABLE", f"transport: {type(e).__name__}")
         if r.status_code >= 500 or r.status_code == 429:
-            return ProviderFailure("PROVIDER_UNAVAILABLE", f"HTTP {r.status_code}")
+            return ProviderFailure("PROVIDER_UNAVAILABLE", f"HTTP {r.status_code}{server_said(r)}")
         if r.status_code >= 400:
-            return ProviderFailure("PROVIDER_UNAVAILABLE", f"HTTP {r.status_code}: the request was refused")
+            return ProviderFailure("PROVIDER_UNAVAILABLE",
+                                   f"HTTP {r.status_code}: the request was refused{server_said(r)}")
         try:
             d = r.json()
             choice = d["choices"][0]

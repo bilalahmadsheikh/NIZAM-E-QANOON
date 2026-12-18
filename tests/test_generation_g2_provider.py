@@ -168,3 +168,26 @@ def test_the_shipped_adapter_is_the_default_and_off_means_base():
     assert adapter_from_env(f"x.gguf@{SHA.upper()}") == {"file": "x.gguf", "sha256": SHA, "scale": 1.0}
     with pytest.raises(ValueError):
         adapter_from_env("x.gguf")
+
+
+@pytest.mark.parametrize("body,said", [
+    ({"error": {"code": 500, "message": "failed to find a free slot\n in the cache", "type": "server_error"}},
+     "(failed to find a free slot in the cache)"),                        # llama-server's own shape
+    ({"detail": "llama-server unavailable: timed out"}, "(llama-server unavailable: timed out)"),   # the Kaggle proxy
+    ({"error": "x" * 500}, "(" + "x" * 200 + ")"),                        # capped
+    ({}, ""),
+])
+def test_a_server_error_keeps_the_servers_own_words_short(body, said):
+    """D-393: an HTTP 500 recorded as only "HTTP 500" could not be explained once the session was gone"""
+    t = httpx.MockTransport(lambda request: httpx.Response(200, json={"object": "list", "data": [{"id": MODEL}]})
+                            if request.url.path == "/v1/models" else httpx.Response(500, json=body))
+    out = propose(_req(), OpenAICompatProvider("http://gpu-host:8000", MODEL, transport=t))
+    assert isinstance(out, GenerationFailure) and out.code == "PROVIDER_UNAVAILABLE"
+    assert out.detail.endswith("HTTP 500" + (" " + said if said else "")), out.detail
+
+
+def test_a_server_error_that_is_not_json_keeps_its_first_words():
+    t = httpx.MockTransport(lambda request: httpx.Response(200, json={"object": "list", "data": [{"id": MODEL}]})
+                            if request.url.path == "/v1/models" else httpx.Response(502, text="Bad   Gateway"))
+    out = propose(_req(), OpenAICompatProvider("http://gpu-host:8000", MODEL, transport=t))
+    assert out.detail.endswith("HTTP 502 (Bad Gateway)"), out.detail

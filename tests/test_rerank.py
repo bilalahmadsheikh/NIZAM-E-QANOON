@@ -111,8 +111,11 @@ def test_profile_off_is_marked_unreranked(monkeypatch):
     assert R.rerank(_result()).degraded == "unreranked"
 
 
-def test_the_gpu_failing_falls_back_to_the_cpu_marked(monkeypatch):
+def test_the_gpu_failing_falls_back_to_the_cpu_marked_only_when_cpu_models_are_asked_for(monkeypatch):
+    """the CPU reranker is used only when the owner asks (NIZAM_CPU_MODELS on, D-338); the test sets it itself, so it
+    holds whatever the shell running the suite exports"""
     monkeypatch.setenv("NIZAM_RERANK_PROFILE", "gpu")
+    monkeypatch.setenv("NIZAM_CPU_MODELS", "on")
 
     def load(device):
         if device == "gpu":
@@ -122,6 +125,23 @@ def test_the_gpu_failing_falls_back_to_the_cpu_marked(monkeypatch):
     r = R.rerank(_result())
     assert [c.unit_id for c in r.candidates] == ["u5", "u4", "u3", "u2", "u1"]
     assert r.degraded == "rerank_cpu" and "connection refused" in r.trace["degraded_stages"][0]["reason"]
+
+
+def test_the_gpu_failing_never_loads_the_cpu_reranker_when_cpu_models_are_off(monkeypatch):
+    """the owner's rule (D-338): with NIZAM_CPU_MODELS=off a GPU failure is marked unreranked, and no laptop model is
+    loaded in its place"""
+    monkeypatch.setenv("NIZAM_RERANK_PROFILE", "gpu")
+    monkeypatch.setenv("NIZAM_CPU_MODELS", "off")
+    loaded = []
+
+    def load(device):
+        loaded.append(device)
+        if device == "gpu":
+            raise R.RerankUnavailable("gpu reranker: OSError: connection refused")
+        return Fixed({f"u{i}": float(i) for i in range(1, 6)})
+    monkeypatch.setattr(R, "_load", load)
+    r = R.rerank(_result())
+    assert loaded == ["gpu"] and r.degraded == "unreranked"
 
 
 def test_a_service_failing_mid_request_is_unreranked_not_an_error():

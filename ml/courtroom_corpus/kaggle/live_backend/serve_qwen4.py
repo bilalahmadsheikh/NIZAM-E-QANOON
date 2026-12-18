@@ -135,15 +135,40 @@ def lora_adapters() -> list:
         raise HTTPException(503, f"llama-server unavailable: {exc}")
 
 
+LLAMA_LOG = os.environ.get("NQ_LLAMA_LOG", "/kaggle/working/llama.log")
+_LOG_WORDS = ("error", "fail", "abort", "cuda", "out of memory", "assert", "exceed", "no free", "kv cache")
+
+
+def report_failure(code: int, said: str) -> None:
+    """D-393: a failed writer request leaves its reason in the session's own log (the kernel output, kept after the
+    session is deleted): the status, llama-server's reply, and the llama-server log lines around the failure that name
+    an error (never its prompt or slot text: only lines carrying one of _LOG_WORDS, at most 20)."""
+    lines = []
+    try:
+        with open(LLAMA_LOG, encoding="utf-8", errors="replace") as f:
+            tail = f.readlines()[-400:]
+        lines = [ln.strip()[:300] for ln in tail if any(w in ln.lower() for w in _LOG_WORDS)][-20:]
+    except OSError:
+        pass
+    print("NQ_LLAMA_ERROR=" + json.dumps({"status": code, "said": " ".join(said.split())[:500], "log": lines}),
+          flush=True)
+
+
 @app.post("/v1/chat/completions", dependencies=[Depends(require_token)])
 def chat_completions(body: dict[str, Any] = Body(...)) -> dict:
     with generation_lock:                          # a sync route: FastAPI runs it in its thread pool
         try:
             return llama("/v1/chat/completions", body)
         except urllib.error.HTTPError as exc:
-            raise HTTPException(exc.code, exc.read()[:500].decode("utf-8", "replace"))
+            said = exc.read()[:500].decode("utf-8", "replace")
+            report_failure(exc.code, said)
+            raise HTTPException(exc.code, said)
         except (urllib.error.URLError, OSError) as exc:
+            report_failure(503, f"llama-server unavailable: {exc}")
             raise HTTPException(503, f"llama-server unavailable: {exc}")
+        except Exception as exc:                   # anything else was an unexplained 500 (D-392's S4-C17)
+            report_failure(500, f"{type(exc).__name__}: {exc}")
+            raise HTTPException(500, f"proxy: {type(exc).__name__}")
 
 
 if __name__ == "__main__":
