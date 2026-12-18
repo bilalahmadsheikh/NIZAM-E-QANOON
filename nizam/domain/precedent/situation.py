@@ -61,6 +61,24 @@ def user_text(question: str, court: str, facts: list[str], paragraph: str) -> st
             f"Opening paragraphs:\n{joined}\n\nMatched paragraph:\n{paragraph}")
 
 
+def label_key(question: str, item, facts: dict, judge_model: str) -> str:
+    """D-391: the digest of exactly what the judge reads for one judgment (prompt, judge, user text): the key a kept
+    label is stored under. The same input always gets the label its first reading gave"""
+    text = user_text(question, item.court, facts.get(str(item.judgment_id), []), item.text)
+    return hashlib.sha256(json.dumps([prompt_sha256(), judge_model, text], ensure_ascii=False)
+                          .encode("utf-8")).hexdigest()
+
+
+class LabelMemo:
+    """D-391: the judge's labels, kept once read (migration 0158). A border judgment's label varies from run to run
+    (D-388, D-390), so without this the same question could show other judgments another time. Pass none for an
+    anonymous request (it writes nothing, docs/11) or to measure fresh reads (NIZAM_JUDGE_MEMO=off in the API)."""
+
+    def __init__(self, recall=None, keep=None):
+        from nizam.storage import situation_label as S
+        self.recall, self.keep = recall or S.recall, keep or S.keep
+
+
 def judge_facts(conn, judgment_ids: list[str]) -> dict:
     """{judgment id: [its first FACTS_PARAS released body paragraphs, as SHOWN]}: the judge's input, as measured"""
     from nizam.storage.judgment_read import JudgmentRead
@@ -138,9 +156,37 @@ class ProviderJudge:
         return out
 
 
-def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: dict | None = None):
+def _labels(question, cands, facts, judge, judge_model, memo, trace) -> list:
+    """the judge's label per candidate. With a memo (D-391), labels already read for the same input are reused and only
+    the rest are read; each new read is kept, and the stored label is used (an earlier read of the same input wins).
+    A memo that cannot be read or written leaves the judge's own reads (the label is the judge's either way)."""
+    if memo is None:
+        trace.update(memo="off")
+        return judge(question, cands, facts)
+    keys = [label_key(question, i, facts, judge_model) for i in cands]
+    try:
+        known = memo.recall(keys)
+    except Exception as exc:                            # noqa: BLE001 -- the table missing or the database busy
+        trace.update(memo=f"unavailable: {type(exc).__name__}")
+        return judge(question, cands, facts)
+    todo = [n for n, k in enumerate(keys) if k not in known]
+    fresh = judge(question, [cands[n] for n in todo], facts) if todo else []
+    rows = [(keys[n], str(cands[n].judgment_id), lab) for n, lab in zip(todo, fresh) if lab in LABELS]
+    try:
+        known.update(memo.keep(rows, prompt_sha256(), judge_model))
+        trace.update(memo="on")
+    except Exception as exc:                            # noqa: BLE001
+        trace.update(memo=f"unkept: {type(exc).__name__}")
+        known.update({k: lab for k, _, lab in rows})
+    read_now = {keys[n]: lab for n, lab in zip(todo, fresh)}
+    trace.update(remembered=[str(cands[n].judgment_id) for n in range(len(cands)) if n not in todo])
+    return [known.get(k, read_now.get(k)) for k in keys]
+
+
+def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: dict | None = None, memo=None):
     """PrecedentContext (gated, only the judgments that passed) | PrecedentAbstention. `ctx` is an UNGATED context
-    from context_for(..., gate=False) with the law context's units as its seed; anything else is refused."""
+    from context_for(..., gate=False) with the law context's units as its seed; anything else is refused. `memo`
+    (D-391): a LabelMemo, so the same judge input keeps the label it was first read with."""
     if isinstance(ctx, PrecedentAbstention):
         return ctx
     if not isinstance(ctx, PrecedentContext) or ctx.gated:
@@ -173,7 +219,7 @@ def situation_gate(ctx, judge, judge_model: str | None = None, repo=None, cal: d
     finally:
         if own:
             repo.close()
-    labels = judge(ctx.question, cands, facts)                     # (2) the writer's reading of the situation
+    labels = _labels(ctx.question, cands, facts, judge, judge_model, memo, trace["situation"])   # (2) the writer's reading
     kept = [i for i, lab in zip(cands, labels) if lab == "same_situation"]
     trace["situation"].update(candidates=len(cands), labels=[[str(i.judgment_id), lab] for i, lab in zip(cands, labels)],
                               kept=len(kept))

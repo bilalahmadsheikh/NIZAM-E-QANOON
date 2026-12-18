@@ -6,14 +6,14 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-390) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-391) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
   statute citations linked at the decision date (329,628 of 437,377 resolved), appeal chains, treatments, withheld names
   (D-116–D-166). Scans (874 AJK, 151 GB) wait for OCR by owner rule; everything not held is in `docs/PENDING-REGISTER.md`
   and `docs/SOURCES-NOT-HELD-2026-11-26.md`. `./nz audit`: 59 criteria, all pass.
-- **L2 storage — done.** PostgreSQL 17, migrations 0000–0157, chunks as offsets, BM25 (pg_search), two dense spaces
+- **L2 storage — done.** PostgreSQL 17, migrations 0000–0158, chunks as offsets, BM25 (pg_search), two dense spaces
   (bge-m3 `bit(1024)`, Qwen3-Embedding-8B `bit(4096)`), link tables, the INV-3 generation record (0151–0152).
 - **L3 retrieval — closed for the statute book** (`docs/RETRIEVAL-STATE-2026-11-21.md`): `retrieve() ->
   GroundingContext | Abstention`, citation fast path, fusion, rerank, calibrated gate, assembly; precedent search with a
@@ -44,7 +44,8 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   models are down (owner, D-364). Stored and offline answers are planned only (D-370). Judgment parser /18 (D-381). Judgment search
   runs beside law search on a second reranker copy, four writer slots (D-388: median answer 136 → 107 s, nothing shown changed). The
   encoder has its own GPU stream (D-389); the writer's prompt cache, turned off in D-389, saved nothing live and is back at the
-  server's default; the judge keeps it (D-390).
+  server's default; the judge keeps it (D-390). The judge's labels are remembered per exact input, so a question shows the same judgments every time,
+  and an encoder or reranker request that stalls is sent once more (D-391).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
@@ -224,7 +225,7 @@ apps/mobile/   the Flutter app
 simulation/    Nomosphere: the courtroom service, case packets, evaluation, its Flutter app; unity/: the 3D courtroom
 ml/            the courtroom's Kaggle live backend (serve_qwen4.py, launch_live_qwen4.py, tunnel_relay.py)
 openapi/       the API contract the app's Dart client is generated from
-infra/         compose file, Postgres image, migrations (0000–0157), scripts (snapshot, export, restore)
+infra/         compose file, Postgres image, migrations (0000–0158), scripts (snapshot, export, restore)
 tools/         audit SQL, recorders, repair kits, finetune/, kaggle/ (nq_live.sh, nq_connect.sh, the training notebook)
 tests/         pure-function and database tests; the segmenter's regressions live here
 evals/golden/  golden sets 1–10 and the precedent sets (build_set*.py, draft JSONL, blank review sheets)

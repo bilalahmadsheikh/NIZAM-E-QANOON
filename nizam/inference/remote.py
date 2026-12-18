@@ -20,8 +20,10 @@ Both are what nizam.retrieval treats as "dense unavailable" (docs/04 §9.2) -- n
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -32,6 +34,30 @@ def _auth(headers: dict) -> dict:
     """D-336: the GPU host's bearer token, when one is set (NIZAM_GPU_TOKEN); never logged"""
     tok = os.environ.get("NIZAM_GPU_TOKEN", "").strip()
     return {**headers, "Authorization": f"Bearer {tok}"} if tok else headers
+
+log = logging.getLogger(__name__)
+
+
+def send_twice(send, what: str):
+    """D-391: one resend of a request that changes nothing on the server (an embedding, a rerank) when the first did
+    not come back: a timeout, a dropped or refused connection, or a 5xx from the service or the tunnel. Live (D-390),
+    one encoder request in about a hundred stalled more than 30 s in the tunnel while every other took 0.6-3.3 s, and
+    that one refused a whole answer as "models down". A 4xx (bad request, wrong token) is not resent: it would fail
+    the same way. If the resend also fails, the error is raised (an OSError, read as the models being down, D-364)."""
+    try:
+        return send()
+    except urllib.error.HTTPError as exc:
+        if exc.code < 500:
+            raise
+        first = exc
+    except OSError as exc:
+        first = exc
+    log.warning("%s: resending once after %s: %s", what, type(first).__name__, first)
+    try:
+        return send()
+    except OSError as exc:
+        raise OSError(f"{what} failed twice: {exc} (first: {first})") from exc
+
 
 _LOCK = threading.Lock()
 _ENC = None
@@ -70,10 +96,12 @@ class RemoteEncoder:
                                  f"(cosine {cos:.4f} < {REFERENCE_COSINE}): another model, commit, pooling or prefix")
 
     def _http_post(self, payload: dict) -> dict:
-        req = urllib.request.Request(self.url + "/v1/embeddings", data=json.dumps(payload).encode("utf-8"),
-                                     headers=_auth({"Content-Type": "application/json"}), method="POST")
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:      # URLError and timeouts are OSError
-            return json.loads(resp.read().decode("utf-8"))
+        def send():
+            req = urllib.request.Request(self.url + "/v1/embeddings", data=json.dumps(payload).encode("utf-8"),
+                                         headers=_auth({"Content-Type": "application/json"}), method="POST")
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # URLError and timeouts are OSError
+                return json.loads(resp.read().decode("utf-8"))
+        return send_twice(send, "the GPU encoder")                           # D-391
 
     def embed(self, question: str):
         """the question's unit-length float vector (dims,), in the model's query form"""

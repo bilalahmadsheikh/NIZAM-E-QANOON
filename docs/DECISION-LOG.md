@@ -1172,6 +1172,71 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-391 · 2026-12-18 · The situation judge's labels are remembered (the first read of an exact input is kept; same judgments shown in all 11 questions answered twice, the judge's step 26.1 → 0.2 s on a repeat); an encoder or reranker request that stalls or fails is sent once more; live, one writer reply lost in the tunnel (open)
+Area: L5 situation gate, L2 storage (migration 0158), L3 GPU clients, L6 answer cache (docs/05 §7, docs/07 SLOs, docs/11; D-284, D-336, D-364, D-388, D-390) · Status: built, tested, measured live, shipped
+- **Owner asked** to fix the encoder timeout and the judge's label wobble (both open from D-390), and what next to cut
+  time per component. Golden **dev** only (the test split is spent, D-347). Writer on account 3, GPU service on
+  account 6 (copies on 9 and 7, deleted when the first started; account 8 is at its weekly GPU quota), both deleted
+  after measuring.
+- **The judge's labels are remembered** (`infra/postgres/migrations/0158_situation_label.sql`,
+  `nizam/storage/situation_label.py`, `LabelMemo` in nizam/domain/precedent/situation.py). D-388 and D-390 showed the
+  border labels vary run to run whatever the slots or cache, and nothing measured makes one read stable. So the
+  label is read once per exact input and kept: the key is sha256 of [the judge prompt's sha256, the judge model, the
+  exact text the judge reads (question, facts, judgment, paragraph)]. Anything changed in what the judge reads, or
+  a new prompt or model, is a new key and a fresh read. The first read wins under a race (`INSERT ... ON CONFLICT DO
+  NOTHING`, then read back). The table is append-only (the INV-3 trigger), RLS forced, and stores no user words, only
+  the key, the judgment id and the label; deletion goes through the erasure path like the INV-3 record. If the table
+  cannot be read or written, the judge's fresh reads are used and the trace says so (`memo`: off / unavailable /
+  unkept). `NIZAM_JUDGE_MEMO=off` turns it off for measurement. The labels kept are the first reads, not better ones:
+  this buys stability (one question, one set of judgments), not accuracy.
+- **Rejected: a label that holds only when two reads agree** (D-390's option). With a border item read same_situation
+  with probability p, two agreeing reads keep it with p², so it only moves border items towards "not kept" and still
+  varies run to run; it doubles the judge's time and changes the gate's calibration.
+- **One resend of an encoder or reranker request** (`send_twice` in nizam/inference/remote.py; `RemoteEncoder` and
+  `RemoteReranker`). A timeout, a dropped or refused connection, or a 5xx from the service or the relay is sent once
+  more, byte for byte: an embedding or a ranking changes nothing on the server, so a second send doubles nothing. A
+  4xx is not resent (the same request would be refused again). A second failure raises, and the reply says the models
+  are down (D-364); no CPU model, no fallback (D-338). The writer is untouched (docs/05 §7: no second attempt).
+- **The answer cache emptied on every new label, found live and fixed.** The cache keys on a corpus write counter
+  that counts row writes in every table but the request's own (D-336, `RUN_TABLES`); `situation_label` was not on
+  that list, so pass a's repeat took 69.3 s instead of 0. It is now (nizam/storage/db.py), and the test that guards
+  the list reads situation_label.py too (tests/test_answers_api.py).
+- **Live, two passes over D-388's 15 questions, the API restarted between them** (so pass b's answers are not from the
+  answer cache). Paired on the 11 answered both times (`evals/live_compare.py`):
+
+  | Stage | Pass a (labels read) | Pass b (labels remembered) | Paired median difference |
+  |---|---|---|---|
+  | Law search | 31.1 s | 29.6 s | −1.7 s |
+  | Judgments, after law search | 26.1 s | 0.2 s | −25.9 s |
+  | Writer and checks | 65.5 s | 46.7 s | −14.4 s |
+  | Whole answer | 113.8 s | 77.6 s | −37.7 s |
+
+  - Judgments shown: the same in all 11, every label recalled. Pass a against D-390 differed in 3 labels in 3
+    questions (S2-P04, S2-U04, S4-P06, all related → same_situation), the border variation this ends.
+  - The writer's −14 s is not the memo: pass b read the prompts pass a had, and a second read is faster (D-390,
+    open). A new question saves nothing from the memo; a repeated one saves the judge's whole step.
+  - Pass a against D-390 (10 answered both): law search +6.8 s paired, the same in pass b; nothing on that path
+    changed but the resend wrapper (no cost when the first send succeeds; 0 resends logged), so it is the session's
+    GPU. Two at once: 140 s in pass a (D-390 130 s), 93 s in pass b.
+  - S2-U04, refused in D-390, answered in both passes. The three unanswerable questions declined both times. Searches
+    6.4–8.7 s.
+  - **No encoder or reranker request stalled** in either pass (0 resends logged), so the resend is shown by its tests,
+    not yet live.
+- **One answer did not come: S6-C07 in pass b,** a new failure. Its writer request went into the tunnel and no reply
+  came back: the relay's read timed out after the API's 600 s limit (writer calls that pass took 30–53 s; the relay's
+  broken pipe is in logs/tunnel_relay_8899.log). It answered in pass a. Open.
+- **What next to cut time, per component** (docs/SPEED-PARALLEL-AND-RERANKER.md §11): the writer reads a median 19,177
+  tokens in ~33 s and writes 756 in ~21 s (27 INV-3 records). First, a larger llama.cpp batch and micro-batch on the
+  writer server, which reads both the writer's and the judge's prompts; second, speculative decoding from the prompt
+  (n-gram lookup), the same output at greedy decoding, its support in the pinned build to be verified. Law search's
+  21 s reranker waits for hardware; nothing trims what the models read (owner).
+- Where: infra/postgres/migrations/0158_situation_label.sql; nizam/storage/situation_label.py, db.py (`RUN_TABLES`);
+  nizam/domain/precedent/situation.py (`label_key`, `LabelMemo`, `_labels`); nizam/api/answers.py (`precedent_for`);
+  nizam/inference/remote.py (`send_twice`), reranker.py; tests/test_situation_label_memo.py, test_gpu_resend.py,
+  test_answers_api.py; evals/results/live-batch-d391a-2026-12-18.json, live-batch-d391b-2026-12-18.json,
+  live-compare-d391-ab-2026-12-18.json, live-compare-d390-d391a-2026-12-18.json;
+  docs/SPEED-PARALLEL-AND-RERANKER.md §8, §11. Settles D-390's two open questions.
+
 ### D-390 · 2026-12-17 · The writer's prompt cache goes back to the server's default (timed live, D-389's cache-off saved nothing: the writer's step +0.06 s paired median); the judge keeps its cache (fresh reads level, 32 dev questions; labels differ no more than two uncached runs do); live batch on D-388's questions: nothing faster, one answer refused because an encoder call stalled in the tunnel, one failed the quote check after the judge's label flipped
 Area: serving, L4 writer provider, L5 situation judge (docs/05 §4, docs/07 SLOs; D-364, D-388, D-389) · Status: measured; D-389's writer setting withdrawn; judge unchanged
 - **Owner asked** to measure the judge without the cache and to time a live batch. Golden **dev** only (the test split
@@ -12039,17 +12104,19 @@ These were found and deliberately left open. Each will become an entry when it i
   (3.41 / 3.37), and the gate declines (p 0.540). They are not copies (D-388 covers those), and treating a law's
   definition and its punishment as one candidate would loosen the gate, so nothing is changed. Options: a dev stratum
   of definition-plus-punishment questions to measure it, or keep the row off.
-- **The situation judge's borderline labels vary between runs (found 16 Dec 2026, D-388).** The same question, with
-  the same judgments found, got 3 of 29 labels different from D-385, all on the related / unrelated / same_situation
-  border, at temperature 0. One kept judgment was lost (S2-P04); in D-390 another (S2-U04) changed which judgments the
-  writer read, and its answer then failed the quote check. Not the parallel slots (D-388) and not the prompt cache
-  (D-390: two uncached runs differ as often as cached against uncached). Likely batch composition. Options: a
-  label that holds only when two reads agree, measured on dev for time and for the gate's calibration first.
-- **One slow encoder request refuses a whole answer (found 17 Dec 2026, D-390).** One request in about a hundred took
-  over 30 s through the Cloudflare tunnel; the API's 30 s limit ran out and the reply said the models are down
-  (D-364). An embedding request has no side effects, so sending it once more after a timeout would not double
-  anything, but the relay sends again only before a request has gone out (D-388). Options: one resend of an
-  embedding request, or a longer limit; measured on a live batch before either.
+- **A writer reply lost in the tunnel refuses a whole answer (found 18 Dec 2026, D-391).** One writer request in about
+  30 went out and no reply came back; the API waited its full 600 s and the reply said the models are down (D-364).
+  The relay resends only before a request has gone out (D-388), and the writer gets no second attempt (docs/05 §7).
+  The same request at temperature 0 gives the same reply, so a resend would be a transport resend, not a repair, but
+  it is the owner's call. Options: after a shorter wait, ask the writer server whether any slot is still working
+  (llama-server's slots endpoint, if the pinned build serves it) and resend the identical request only when none is;
+  or stream the reply and treat a silent stream as lost. Either measured live first.
+- **The writer server's batch sizes (proposed 18 Dec 2026, D-391).** It runs on llama.cpp's default batch and
+  micro-batch; reading the prompt is ~61% of the writer's time (~33 s for 19k tokens). Measure larger `-b`/`-ub` for
+  tokens/s, memory on the T4 pair, and identical text on golden dev; the judge reads on the same server.
+- **Speculative decoding for the writer (proposed 18 Dec 2026, D-391).** n-gram / prompt-lookup drafts, since answers
+  quote the packet; identical output at greedy decoding, writing share only (~21 s). Verify the pinned llama.cpp
+  build supports it with a JSON-schema grammar and a LoRA before measuring.
 - **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** ~505 against ~300 tokens a
   second for the judge, 877 against 702 for the writer, cache_n 0, not a warm-up effect. Serving never reads a
   prompt twice, so nothing depends on it; it matters only for how cache tests are designed (compare first reads).

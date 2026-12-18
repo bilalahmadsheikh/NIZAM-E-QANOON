@@ -347,13 +347,18 @@ def precedent_for(question: str, law, day, territory: str, judge_fn=None, contex
         down = precedent_path_down(getattr(ungated, "trace", None))
         if down:
             raise ModelsDown("search", down)
+        # D-391: a judgment's label, once read for this exact input, is the label every later ask gets (the judge's
+        # border labels vary run to run, D-390); NIZAM_JUDGE_MEMO=off reads every label fresh (measurement only)
+        from nizam.domain.precedent.situation import LabelMemo
+        memo = None if os.environ.get("NIZAM_JUDGE_MEMO", "on") == "off" else LabelMemo()
         try:
-            prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model)
+            prec = (gate_fn or situation_gate)(ungated, ProviderJudge(provider, model), judge_model=model, memo=memo)
         except JudgeUnavailable as exc:
             raise ModelsDown("judge", str(exc)) from exc
         tr = (getattr(prec, "trace", None) or {}).get("situation") or {}
         summary = dict(candidates=tr.get("candidates"), labels=tr.get("labels"), kept=tr.get("kept"),
-                       calibration=tr.get("calibration"), discovery="parallel" if discovery is not None else "after")
+                       calibration=tr.get("calibration"), discovery="parallel" if discovery is not None else "after",
+                       memo=tr.get("memo"), remembered=tr.get("remembered"))
         if not isinstance(prec, PrecedentContext):
             cov = coverage_of(prec) if getattr(prec, "coverage", None) else ()
             return (), (), dict(summary, outcome="none", code=getattr(prec, "code", None), coverage=list(cov))

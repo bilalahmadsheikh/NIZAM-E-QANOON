@@ -196,10 +196,14 @@ class RemoteReranker:
             return json.loads(resp.read().decode("utf-8") or "null")
 
     def _http_post(self, path: str, payload: dict):
-        req = urllib.request.Request(self.url + path, data=json.dumps(payload).encode("utf-8"),
-                                     headers=_auth({"Content-Type": "application/json"}), method="POST")
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:      # URLError and timeouts are OSError
-            return json.loads(resp.read().decode("utf-8"))
+        from nizam.inference.remote import send_twice
+
+        def send():
+            req = urllib.request.Request(self.url + path, data=json.dumps(payload).encode("utf-8"),
+                                         headers=_auth({"Content-Type": "application/json"}), method="POST")
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # URLError and timeouts are OSError
+                return json.loads(resp.read().decode("utf-8"))
+        return send_twice(send, "the GPU reranker")                          # D-391: a rerank changes nothing either
 
     supports_lane = True
 

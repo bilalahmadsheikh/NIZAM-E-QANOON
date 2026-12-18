@@ -247,9 +247,9 @@ Options B and D of §4 were built. Decision record: D-388. Scripts: `evals/paral
 | Stage | Median now | What takes the time | What could save time without trimming anything | Status |
 |---|---|---|---|---|
 | Law search | 25 s | 8B reranker 21 s; encoder 1 s; database 2 s | (a) the encoder's own stream on card 0, so a part's encoding never waits behind a chooser batch: **done, D-389** (§9); (b) split the 50 sections across both cards when the service is idle: **tested, D-389** (18.3 → 8.8 s, scores up to 0.033 apart), not shipped; (c) a faster GPU (production hosting) | (a) closed, no gain; (b), (c) open |
-| Judgments | 18 s (0–52) | the situation judge reading each judgment's paragraphs (prefill), about 9 s each when cold | (a) start judging each candidate as soon as discovery and the law are both known, which it already does; (b) a stable shared prompt prefix, so the five calls reuse one cached prefix: a prompt change, measured on dev first; (c) a faster GPU | open |
+| Judgments | 18 s (0–52) | the situation judge reading each judgment's paragraphs (prefill), about 9 s each when cold | (a) start judging each candidate as soon as discovery and the law are both known, which it already does; (b) a stable shared prompt prefix, so the five calls reuse one cached prefix: a prompt change, measured on dev first; (c) a faster GPU; (d) remembered labels, so an input read once is never read again: **done, D-391** (§11: 26 s → 0.2 s on a repeated question, none on a new one) | (d) done; (a)–(c) open |
 | Writer and checks | 60 s | reading a 10-section packet (prefill, 28–61 s in D-383) and writing the answer | (a) a cached leading part of the prompt: **measured, no gain on this hybrid model** (D-389, §9); turning the cache off was estimated 2–6 s faster but timed live it saved nothing, so the default is back (D-390, §10); (b) speculative decoding with a small draft model, giving the same output at greedy decoding (decode share only); (c) a faster GPU | (a) closed, no gain; (b), (c) open |
-| Transport | about 1–2 s per call | the Cloudflare quick tunnel | the relay now resends a failed connection; a production host removes the hop | partly done |
+| Transport | about 1–2 s per call | the Cloudflare quick tunnel | the relay now resends a failed connection; an encoder or reranker request that stalls after it went out is sent once more (D-391); a production host removes the hop | partly done |
 | A repeated question | 0 s | | the answer cache | done |
 
 No figure in this table has been measured unless the table says so. Each option ships only after an identity or
@@ -328,3 +328,50 @@ judgment differently and the writer misquoted another. Both are open in the deci
 is the largest. What could still cut it: speculative decoding (the same output at greedy decoding, the writing share
 only) and a faster GPU. Law search (24 s, 21 s of it the reranker) and judgments (25 s) already run side by side.
 
+
+## 11. Labels remembered, one resend, and where the time goes per component (D-391, 18 Dec 2026)
+
+Decision record: D-391. Scripts: `.scratch/run391.sh` (two passes, the API restarted between them), `evals/live_compare.py`.
+Golden dev only, D-388's 15 questions; writer on account 3, GPU service on account 6, both deleted after measuring.
+
+**What changed.** The situation judge's labels are remembered (migration 0158, `situation_label`): the first read of
+an exact input (the judge's prompt, its model, and the question, facts, judgment and paragraph as the judge reads
+them) is kept and every later read of that input is the kept label. An encoder or reranker request that times out, is
+cut or gets a 5xx is sent once more, the same bytes; a second failure is "the models are down" (D-364).
+
+**Two passes, the second after an API restart** (so nothing came from the answer cache). Paired on the 11 answered both
+times:
+
+| Stage | Pass a (labels read) | Pass b (labels remembered) | Paired median difference |
+|---|---|---|---|
+| Law search | 31.1 s | 29.6 s | −1.7 s |
+| Judgments, after law search | 26.1 s | 0.2 s | −25.9 s |
+| Writer and checks | 65.5 s | 46.7 s | −14.4 s |
+| Whole answer | 113.8 s | 77.6 s | −37.7 s |
+
+Judgments shown were the same in all 11 (and in every question that found any). The judge's 26 s is saved only when
+the exact input was read before; a new question is read fresh, as before. The writer's 14 s is **not** the memo: pass
+b sent the writer the same prompts pass a had, and a prompt read a second time reads faster with nothing reused (D-390,
+open). Against D-390, pass a's law search was slower (+6.8 s paired, the same in both passes); nothing on that path
+changed except the resend wrapper, which adds nothing when the first send succeeds, and no resend was logged, so this
+is the session's GPU (open until the next session shows it again or not).
+
+**Where an answer's time goes, per component, and what could cut each** (writer split from 27 INV-3 records'
+provider usage; the rest from the passes above):
+
+| Component | Time | What could cut it | Status |
+|---|---|---|---|
+| Writer reads the prompt | ~33 s (median 19,177 tokens, ~530 tokens/s) | A larger llama.cpp batch and micro-batch (`-b`/`-ub`; the writer runs on llama.cpp's defaults). Prompt reading of a mixture-of-experts model is often batch-bound; measure tokens/s, memory on the T4 pair, and identical text on dev | proposed, first |
+| Writer writes | ~21 s (median 756 tokens, ~38 tokens/s) | Speculative decoding from the prompt itself (n-gram / prompt lookup): answers quote the packet, so drafts should often be accepted; output identical at greedy decoding. Whether the pinned llama.cpp build offers it with a schema grammar and a LoRA must be verified | proposed, second |
+| Writer's tunnel and checks | ~2 s tunnel, ~0.05 s checks | A production host removes the tunnel | hosting |
+| Law search | ~24–31 s, 21 s of it the 8B reranker | Already length-sorted and token-budgeted; the split across cards (D-389) helps only a search alone; 50 sections stay (D-180). Otherwise a faster GPU | hardware |
+| Judgments | ~9–50 s of judge after the searches (median 26 s) | Remembered labels (done) on repeats; a larger batch speeds the judge's reading too, since it is the same server | done / with the first |
+| Encoder | ~1 s | nothing to gain | — |
+
+The order: the writer's batch size first (one server setting, it also speeds the judge), then speculative decoding.
+Nothing here trims what the writer or judge reads (owner rule).
+
+**One answer did not come.** S6-C07 in pass b: the writer's request went into the tunnel and no reply came back; the
+relay's read timed out after the API's 600 s limit (every other writer call that pass took 30–53 s). It answered in
+pass a. The relay resends only before a request has gone out (D-388), and the writer is never sent a second attempt
+(docs/05 §7), so the reply said the models are down. Open in the decision log.

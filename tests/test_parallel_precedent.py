@@ -86,7 +86,7 @@ def test_precedent_for_uses_the_discovery_it_is_given():
     fut.set_result(_discovered())
     got = {}
 
-    def gate_fn(ungated, judge, judge_model=None):
+    def gate_fn(ungated, judge, judge_model=None, **kw):
         got["ctx"] = ungated
         return PrecedentAbstention("NO_PRECEDENT_FOUND", "x", [])
 

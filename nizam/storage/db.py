@@ -68,7 +68,8 @@ def connect(autocommit: bool = False):
 # What a request itself writes (the INV-3 generation record, 0151; the job queue and stored summaries, 0153-0156):
 # never part of the corpus, so recording an answer does not count as the law changing.
 RUN_TABLES = ("prompt_artifact", "generation_run", "provider_completion", "answer_claim", "answer_claim_evidence",
-              "verification_result", "job", "judgment_summary")
+              "verification_result", "job", "judgment_summary",
+              "situation_label")   # D-391: the judge's remembered labels are written by answers, not the corpus
 
 
 def corpus_write_counter(connect_fn=connect) -> int:

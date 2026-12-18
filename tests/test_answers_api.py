@@ -196,13 +196,14 @@ def test_the_key_carries_the_corpus_and_pipeline_versions():
 
 
 def test_what_a_request_writes_is_not_counted_as_the_corpus_changing():
-    """every table the request path inserts into (the INV-3 record, the job queue, stored summaries) is excluded from
-    the corpus write counter, or recording an answer would empty the cache"""
+    """every table the request path inserts into (the INV-3 record, the job queue, stored summaries, the judge's
+    remembered labels) is excluded from the corpus write counter, or recording an answer would empty the cache
+    (D-391: a new label row did, live, until situation_label joined RUN_TABLES)"""
     import re
     from pathlib import Path
     from nizam.storage.db import RUN_TABLES
     root = Path(answers.__file__).resolve().parents[1] / "storage"
     written = set()
-    for f in ("generation_record.py", "summary_store.py"):
+    for f in ("generation_record.py", "summary_store.py", "situation_label.py"):
         written |= set(re.findall(r"(?:INSERT INTO|UPDATE)\s+([a-z_]+)", (root / f).read_text(encoding="utf-8")))
     assert written and written <= set(RUN_TABLES), written - set(RUN_TABLES)

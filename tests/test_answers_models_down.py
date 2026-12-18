@@ -76,7 +76,7 @@ def test_a_judge_whose_server_is_down_raises_never_reads_as_a_label():
 
 
 def test_precedent_for_says_the_judge_is_down():
-    def gate_fn(ctx, judge, judge_model=None):
+    def gate_fn(ctx, judge, judge_model=None, **kw):
         raise JudgeUnavailable("timeout")
     with pytest.raises(answers.ModelsDown) as e:
         answers.precedent_for("q", LAW, DAY, "", judge_fn=lambda: (object(), "m"),

@@ -118,7 +118,7 @@ def test_precedent_for_judges_with_the_base_writer_and_keeps_only_gated_items():
         asked["kw"] = kw
         return _ctx([_item(), _item(judgment_id="j2", paragraph_id="p2", interprets={})])
 
-    def gate_fn(ctx, judge, judge_model=None):
+    def gate_fn(ctx, judge, judge_model=None, **kw):
         asked["model"] = judge_model
         asked["adapter"] = judge.provider.adapter
         return PrecedentContext(**{**ctx.__dict__, "items": ctx.items[:1], "gated": True,
@@ -148,7 +148,7 @@ def test_a_precedent_abstention_is_not_an_answer_abstention():
                                                                                               "kept": 0}})
     items, cov, summary = answers.precedent_for(
         "q", law, DAY, "", judge_fn=lambda: (object(), "qwen4-35b-a3b-q4km"),
-        context_fn=lambda q, **kw: _ctx([_item()]), gate_fn=lambda ctx, judge, judge_model=None: abst)
+        context_fn=lambda q, **kw: _ctx([_item()]), gate_fn=lambda ctx, judge, judge_model=None, **kw: abst)
     assert items == () and summary["outcome"] == "none" and summary["code"] == "INSUFFICIENT_PRECEDENT"
 
 
