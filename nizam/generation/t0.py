@@ -388,3 +388,72 @@ def texts(draft: dict, packet: EvidencePacket):
             yield c["claim_id"], c["text"], judged
     for f in draft.get("missing_facts", []):
         yield f["fact_id"], f["question"], False
+
+
+# D-395 (owner, 19 Dec 2026): a judgment claim that fails T0 is withheld and the rest of the reply goes on, when every
+# T0 error of the reply sits in judgment claims. Measured first (D-394): golden dev 74 -> 78 of 82 replies verified,
+# every withheld claim wrong. Anything else - a law claim's error, a block's, a missing-fact question's, a repeated id, a
+# schema error - still rejects the whole completion. Every claim about a judgment a failing claim cites is withheld with
+# it, so no kept claim leans on a withheld one ("the act", "the person": D-394's S2-P05).
+_CLAIM_ERR = re.compile(r"^(?P<cid>[A-Za-z]+\d+): ")
+
+
+def judgment_claims(draft: dict, packet: EvidencePacket) -> set:
+    """the claim ids of judgment claims: claims in an interpretation block whose every support item is a judgment
+    paragraph"""
+    out = set()
+    for b in draft["blocks"]:
+        if b["kind"] != "interpretation":
+            continue
+        for c in b["claims"]:
+            sup = c.get("support") or []
+            try:
+                if sup and all(packet.item(s["handle"]).kind == "judgment_paragraph" for s in sup):
+                    out.add(c["claim_id"])
+            except (KeyError, ValueError):
+                pass
+    return out
+
+
+def all_errors(draft: dict, packet: EvidencePacket) -> list:
+    """every T0 error of a parsed, schema-valid reply as (claim or fact id, or None; code; message): each forbidden hit,
+    then each support error. The first decides the whole-reply failure exactly as before D-395."""
+    errs = []
+    for where, text, judged in texts(draft, packet):
+        why = forbidden(text, about_a_judgment=judged)
+        if why:
+            errs.append((where, "FORBIDDEN_CONTENT", f"{where}: {why}"))
+    for e in support_errors(draft, packet):
+        m = _CLAIM_ERR.match(e)
+        errs.append((m.group("cid") if m else None, "SUPPORT_INVALID", e))
+    return errs
+
+
+def withhold(draft: dict, packet: EvidencePacket, errs: list):
+    """(the reply without its failing judgment claims, ((claim id, judgment ids, reason), ...)) when every error is a
+    judgment claim's and something is left; None otherwise (the whole reply is rejected, as docs/05 §T0 had it)"""
+    jc = judgment_claims(draft, packet)
+    if not errs or not all(cid is not None and cid in jc for cid, _, _ in errs):
+        return None
+    claims = {c["claim_id"]: c for b in draft["blocks"] for c in b["claims"]}
+
+    def judgments(cid):
+        return tuple(sorted({str(packet.item(s["handle"]).judgment_id) for s in claims[cid]["support"]}))
+
+    failing = {cid for cid, _, _ in errs}
+    bad = {j for cid in failing for j in judgments(cid)}
+    why = {}
+    for cid, _, msg in errs:
+        why.setdefault(cid, []).append(msg)
+    out = []
+    for cid in claims:
+        if cid in failing:
+            out.append((cid, judgments(cid), "; ".join(why[cid])[:300]))
+        elif cid in jc and set(judgments(cid)) & bad:
+            out.append((cid, judgments(cid), "about the same judgment as a withheld claim"))
+    ids = {w[0] for w in out}
+    blocks = [dict(b, claims=[c for c in b["claims"] if c["claim_id"] not in ids]) for b in draft["blocks"]]
+    kept = dict(draft, blocks=[b for b in blocks if b["claims"]])
+    if not kept["blocks"]:
+        return None
+    return kept, tuple(out)

@@ -65,6 +65,8 @@ class VerifiedAnswer:
     disclaimer: str
     dropped: tuple                   # (claim id, reason): optional claims removed by verification
     urdu: object = None              # D-367: urdu.UrduResult when the reader asked for Urdu; each text checked by parity()
+    # D-395: judgment claims withheld at T0 (the draft's: claim id, judgment ids, reason); the rest of the answer stands
+    withheld: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -223,7 +225,7 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
         scope=dict(as_of=packet.as_of.isoformat(), territory=packet.territory, jurisdictions=list(packet.jurisdictions)),
         blocks=blocks, citations={h: rendered.citations[h] for h in sorted(cited) if h in rendered.citations},
         missing_facts=rendered.missing_facts, conflicts=tuple(conflicts), escalation=tuple(esc),
-        disclaimer=DISCLAIMER, dropped=dropped)
+        disclaimer=DISCLAIMER, dropped=dropped, withheld=tuple(getattr(rendered.draft, "withheld", ()) or ()))
 
 
 # D-388: a writer's escalating tag stands only where the law the claim cites speaks of it. The writer tagged `liberty` on

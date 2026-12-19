@@ -568,6 +568,24 @@ def urdu_out(u) -> dict:
                 note=URDU_NOTE + (" " + URDU_WITHHELD_NOTE if withheld else ""))
 
 
+# D-395: when the writer's words about a judgment failed the checks, those words are withheld and the rest of the answer
+# stands. The reader is told, so a missing judgment is never read as "no court has said anything".
+WITHHELD_JUDGMENT_NOTE = ("What the writer said about {n} of the judgments found did not pass the checks, so it is not "
+                          "shown. The rest of the answer passed them.")
+
+
+def withheld_out(withheld, citations: dict) -> dict | None:
+    """{judgments, claims, note} for judgment claims withheld at T0, or None when none was. `judgments` counts the
+    withheld judgments the answer no longer cites at all; a judgment still cited by a verified claim keeps its card."""
+    if not withheld:
+        return None
+    cited = {str(c.judgment_id) for c in citations.values() if getattr(c, "judgment_id", None) is not None}
+    gone = sorted({j for _, js, _ in withheld for j in js} - cited)
+    n = len(gone) or 1
+    return dict(judgments=len(gone), claims=len(withheld),
+                note=WITHHELD_JUDGMENT_NOTE.format(n="one" if n == 1 else str(n)))
+
+
 def answer_out(out, scope: dict, mode: dict) -> dict:
     from nizam.generation.contracts import GenerationFailure
     from nizam.generation.t4 import AnswerIncomplete, VerifiedAnswer
@@ -591,6 +609,7 @@ def answer_out(out, scope: dict, mode: dict) -> dict:
                     # D-350 this listed each conflict's dict keys, never its units)
                     conflicts=[dict(prevails=c.prevails, over=c.over, kind=c.kind, said_by=c.said_by, text=c.text,
                                     by_writer=c.by_writer, words=c.words) for c in out.conflicts],
+                    **({} if not out.withheld else dict(withheld=withheld_out(out.withheld, out.citations))),
                     escalation=list(out.escalation),
                     escalate=escalation_out(out.escalation),
                     disclaimer=out.disclaimer)

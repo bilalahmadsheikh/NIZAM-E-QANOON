@@ -189,8 +189,20 @@ def test_binding_is_the_records_word_when_a_claim_speaks_of_a_judgment():
     d = _reply()
     d["blocks"][2]["claims"][0]["text"] = "This binding decision says the offence is complete on acceptance."
     out = _run(d)
-    assert isinstance(out, GenerationFailure) and out.code == "FORBIDDEN_CONTENT"
-    assert "authority_word" in out.detail
+    # D-395: the writer's "binding" still never reaches the reader; its judgment claim is withheld, the law stands
+    assert isinstance(out, Draft)
+    assert [(w[0], w[1]) for w in out.withheld] == [("C3", ("j1",))] and "authority_word" in out.withheld[0][2]
+    assert "binding" not in " ".join(c.text for b in out.blocks for c in b.claims)
+    assert [b.kind for b in out.blocks] == ["short_answer", "conditional_application"]
+
+
+def test_binding_in_a_law_claim_still_refuses_the_whole_reply():
+    d = _reply()
+    d["blocks"][2]["claims"][0]["text"] = "This binding decision says the offence is complete on acceptance."
+    d["blocks"][1]["claims"][0]["text"] = "Section 161 allows imprisonment for up to three years."
+    out = _run(d)
+    assert isinstance(out, GenerationFailure) and out.code == "FORBIDDEN_CONTENT"      # the law claim's citation
+    assert out.detail.startswith("C2")             # the first error, as before D-395
 
 
 # ------------------------------------------------------------------------------------------------ provider outcomes

@@ -1,7 +1,8 @@
 """D-394 (owner, 18 Dec 2026): measure, offline, what dropping a failing judgment claim would recover.
 
 Today T0 refuses a whole reply when any claim fails it (docs/05 §T0), so one misquoted judgment loses the law answer
-beside it (S2-U04, D-393). The rule measured here, NOT served:
+beside it (S2-U04, D-393). The rule measured here (served since D-395 as t0.withhold, with every claim about the same
+judgment; this script now grades through that served path):
 
   * a *judgment claim* is a claim in an `interpretation` block whose every support item is a judgment paragraph;
   * when EVERY T0 error of the reply is scoped to judgment claims (a support error "Cn: ..." or forbidden content in
@@ -21,66 +22,14 @@ import argparse
 import collections
 import hashlib
 import json
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from nizam.generation import t0  # noqa: E402
 from nizam.generation.packet import from_record  # noqa: E402
 from tools.finetune.grading import grade  # noqa: E402
-
-_CLAIM_ERR = re.compile(r"^(?P<cid>[A-Za-z]+\d+): ")
-
-
-def judgment_claims(d: dict, packet) -> set[str]:
-    out = set()
-    for b in d.get("blocks", []):
-        if b.get("kind") != "interpretation":
-            continue
-        for c in b.get("claims", []):
-            sup = c.get("support") or []
-            try:
-                if sup and all(packet.item(s["handle"]).kind == "judgment_paragraph" for s in sup):
-                    out.add(c["claim_id"])
-            except (KeyError, ValueError):
-                pass
-    return out
-
-
-def t0_errors(d: dict, packet) -> list[tuple[str | None, str, str]]:
-    """every T0 error of the reply as (claim id or None, kind, message): all forbidden-content hits, then the support
-    errors (T0 itself stops at the first forbidden hit; here every one is collected to judge confinement)"""
-    errs = []
-    for where, text, judged in t0.texts(d, packet):
-        why = t0.forbidden(text, about_a_judgment=judged)
-        if why:
-            errs.append((where, "FORBIDDEN_CONTENT", why))
-    for e in t0.support_errors(d, packet):
-        m = _CLAIM_ERR.match(e)
-        errs.append((m.group("cid") if m else None, "SUPPORT_INVALID", e))
-    return errs
-
-
-def same_judgment(d: dict, packet, ids: set[str], jc: set[str]) -> set[str]:
-    """the failing claims and every judgment claim that cites one of the judgments they cite"""
-    def judgments(c):
-        return {packet.item(s["handle"]).judgment_id for s in c.get("support") or []} - {None}
-    claims = [c for b in d["blocks"] for c in b["claims"]]
-    bad = set().union(*(judgments(c) for c in claims if c["claim_id"] in ids)) if ids else set()
-    return ids | {c["claim_id"] for c in claims if c["claim_id"] in jc and judgments(c) & bad}
-
-
-def drop(d: dict, ids: set[str]) -> dict:
-    blocks = []
-    for b in d["blocks"]:
-        claims = [c for c in b["claims"] if c["claim_id"] not in ids]
-        if claims:
-            blocks.append(dict(b, claims=claims))
-    return dict(d, blocks=blocks)
-
 
 def replies(b1: Path | None):
     """(source, request_id, packet record, text, finish, task)"""
@@ -103,12 +52,11 @@ def replies(b1: Path | None):
 
 
 def main() -> int:
+    """D-395: the rule is served (t0.withhold, through propose). Every reply is graded by the production path once;
+    "before" is the strict rule it replaced (verified with nothing withheld), "after" is what is served now."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--b1", type=Path, default=Path("/mnt/e/nizam-data/finetune/b1run/grade-d378-d384"))
-    ap.add_argument("--out", type=Path, default=ROOT / "evals/results/judgment-drop-d394-2026-12-18.json")
-    ap.add_argument("--whole-judgment", action="store_true",
-                    help="drop every judgment claim citing a judgment a failing claim cites, so no kept claim leans on "
-                         "a dropped one ('the act', 'the person')")
+    ap.add_argument("--out", type=Path, default=ROOT / "evals/results/judgment-drop-d395-served-2026-12-19.json")
     a = ap.parse_args()
     from nizam.generation.render import DatabaseReader
     reader = DatabaseReader()
@@ -122,53 +70,20 @@ def main() -> int:
         packet = from_record(rec)
         if not any(i.kind == "judgment_paragraph" for i in packet.items):
             continue
+        g = grade(packet, rid, text, finish, reader, task=task)
+        strict = g.verified and not g.withheld
         tally[src, "replies"] += 1
-        g0 = grade(packet, rid, text, finish, reader, task=task)
-        row = dict(source=src, request_id=rid, before=g0.outcome, before_reason=g0.reason[:300], verified_before=g0.verified)
-        if g0.verified:
-            tally[src, "verified_before"] += 1
-            rows.append(row)
-            continue
-        tally[src, "refused_before"] += 1
-        try:
-            d = t0.parse(text)
-        except t0.T0Error:
-            row.update(rule="not parsed")
-            rows.append(row)
-            continue
-        errs = t0_errors(d, packet)
-        jc = judgment_claims(d, packet)
-        confined = bool(errs) and all(cid is not None and cid in jc for cid, _, _ in errs)
-        row.update(errors=[f"{k}: {m}" for _, k, m in errs][:8], judgment_claims=sorted(jc), confined=confined)
-        if not confined:
-            row.update(rule="does not apply (an error outside judgment claims, or none at T0)")
-            rows.append(row)
-            continue
-        ids = {cid for cid, _, _ in errs}
-        if a.whole_judgment:
-            ids = same_judgment(d, packet, ids, jc)
-        d2 = drop(d, ids)
-        tally[src, "rule_applies"] += 1
-        if not d2["blocks"]:
-            row.update(rule="applies; nothing left", dropped=sorted(ids))
-            rows.append(row)
-            continue
-        g1 = grade(packet, rid, json.dumps(d2, ensure_ascii=False), finish, reader, task=task)
-        tally[src, "recovered"] += int(g1.verified)
-        left_j = [c["claim_id"] for b in d2["blocks"] if b["kind"] == "interpretation" for c in b["claims"]]
-        row.update(rule="applies", dropped=sorted(ids), after=g1.outcome, after_reason=g1.reason[:300],
-                   verified_after=g1.verified, claims_after=g1.claims, rendered_after=g1.rendered,
-                   judgment_claims_left=left_j,
-                   dropped_text=[c["text"] for b in d["blocks"] for c in b["claims"] if c["claim_id"] in ids],
-                   draft_after=d2)
-        rows.append(row)
+        tally[src, "verified_strict"] += int(strict)
+        tally[src, "verified_served"] += int(g.verified)
+        tally[src, "withheld_replies"] += int(bool(g.withheld))
+        if g.withheld or not g.verified:
+            rows.append(dict(source=src, request_id=rid, served=g.outcome, reason=g.reason[:300],
+                             withheld=[list(w) for w in g.withheld]))
     summary = {f"{s}:{k}": v for (s, k), v in sorted(tally.items())}
     a.out.write_text(json.dumps(dict(summary=summary, rows=rows), ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, indent=1))
     for r in rows:
-        if r.get("rule", "").startswith("applies"):
-            print(r["source"], r["request_id"][:8], r["before"], "->", r.get("after"), r.get("dropped"),
-                  "| left judgment claims:", r.get("judgment_claims_left"))
+        print(r["source"], r["request_id"][:8], r["served"], [w[0] for w in r["withheld"]])
     print("->", a.out)
     return 0
 

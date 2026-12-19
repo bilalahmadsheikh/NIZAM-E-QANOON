@@ -1172,6 +1172,57 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-395 · 2026-12-19 · A judgment claim that fails T0 is withheld and the rest of the answer stands (owner): served, recorded, told to the reader, never training data
+Area: L4 generation T0 (docs/05 §T0, §7), L6 answers, L7 answer view, fine-tune selection (D-282, D-336, D-393, D-394) · Status: built, tested; served from the next API start
+- **Owner decided** (19 Dec), after D-394's measurement and a plain account of the trade, to ship the form that
+  withholds every claim about the same judgment.
+- **The rule** (`t0.withhold`, called from `propose`; t0 is now `nizam.t0/3`):
+  - It applies only when every T0 error of an answer is a judgment claim's. A judgment claim is a claim in an
+    `interpretation` block whose every support item is a judgment paragraph. Errors here mean all forbidden-content
+    hits and all support errors, not only the first.
+  - Those claims are withheld, with every judgment claim about a judgment they cite, and blocks left empty go too.
+  - What is left must cross T0 untouched. Otherwise, or when nothing is left, the whole reply fails as before, with
+    the same first error and detail.
+  - A law claim's error still rejects the whole reply, and so does an error in a block, a missing-fact question, a
+    repeated id or the schema. So does a claim citing a judgment and a provision together.
+  - A judgment summary is never cut down: its claims are all about one judgment.
+  - Render, T1, T4 and the gate then run on what is left, unchanged. There is no second writer call and no repair.
+- **Recorded (INV-3).** The run's pipeline keeps `withheld`: each claim, its judgments and the reason. Replay
+  re-derives it and reports a difference. `Draft.withheld` and `VerifiedAnswer.withheld` carry it.
+- **Told to the reader.** The answer carries `withheld` {judgments, claims, note}: "What the writer said about one of
+  the judgments found did not pass the checks, so it is not shown. The rest of the answer passed them."
+  - The app shows it as a plain line beside the judgment search's note, not as an error, so a missing judgment is
+    never read as "no court has said anything".
+  - A judgment no longer cited loses its card, because cards follow verified citations (D-356). One still cited by a
+    verified claim keeps it.
+- **Never training data.** `Grade.clean` is false for a reply with anything withheld: the training target is the raw
+  reply, and the wrong claim is in it (the same reason as D-211's rejected claims).
+- **Measured through the served path** (`evals/judgment_drop.py`, now grading through `propose`;
+  `evals/results/judgment-drop-d395-served-2026-12-19.json`):
+  - golden dev B1 replies: strict 74 → served **78 of 82**;
+  - live replies with judgments: 23 → **25 of 26**.
+  These are D-394's six exactly (S1-U05, S2-P05, S4-P10, S6-C03 and S2-U04 twice). The other refusals are
+  unchanged.
+- **Tests.** tests/test_judgment_drop.py (10):
+  - a misquote is withheld;
+  - the same judgment's other claim goes with it, another judgment's stays;
+  - errors elsewhere refuse with the old detail;
+  - nothing left refuses;
+  - a summary is never cut;
+  - a mixed-support claim is not a judgment claim;
+  - the reader's note;
+  - not clean training data;
+  - the INV-3 record and replay agree.
+  test_generation_g0's "binding" case now checks that the word is withheld, not shown, and a new case checks a law
+  claim's citation still refuses the whole reply. 660 tests pass with NIZAM_CPU_MODELS=off (5 database tests skip,
+  as before, for want of the GPU models).
+- docs/05 §T0's table row records the exception.
+- The answer cache keys on the generation code (D-336), so no answer cached under the old rule is served.
+- Where: nizam/generation/t0.py (`judgment_claims`, `all_errors`, `withhold`), draft.py, contracts.py (`Draft.withheld`),
+  t4.py (`VerifiedAnswer.withheld`), generate.py (`withheld_record`), record.py (t0/3, replay); nizam/api/answers.py
+  (`withheld_out`, `WITHHELD_JUDGMENT_NOTE`); apps/mobile/lib/presentation/answer_view.dart; tools/finetune/grading.py
+  (`Grade.withheld`, `clean`); evals/judgment_drop.py; tests/test_judgment_drop.py, test_generation_g0.py.
+
 ### D-394 · 2026-12-19 · Dropping a failing judgment claim measured offline (74 → 78 of 82 dev replies; not shipped, the owner's call); the writer's speed techniques measured on Kaggle: none is faster without changing the text, the warm-up is not the page cache, and MTP is not in the model
 Area: L4 generation (T0, docs/05 §T0), writer serving on Kaggle llama.cpp (docs/05 §7; D-333, D-390, D-392, D-393) · Status: measured; judgment drop not shipped (owner); every speed technique rejected
 - **Owner asked** for three things: measure the judgment drop offline, run the warm-up test, and test writer-speed
@@ -12267,13 +12318,6 @@ These were found and deliberately left open. Each will become an entry when it i
   reply said the models are down. The proxy passes llama-server's error code on, and the kept logs do not carry its
   message. Next session: keep llama-server's own log, and see whether a 500 recurs with the early judge off. D-393:
   the next one is recorded with the server's own words (INV-3 detail, `NQ_LLAMA_ERROR` in the session's output).
-- **A judgment claim that fails T0 refuses the whole answer (found 18 Dec 2026, D-393).** S2-U04 twice: the writer
-  credited one Supreme Court judgment's words to another, and the law part was lost with it. docs/05 §T0 rejects the
-  whole completion. The option: when every T0 error is confined to judgment claims, drop those claims (and judgments
-  left uncited) and check the rest as usual; the law answer stands and the judgments line says one was withheld.
-  Measure first on the recorded completions (offline, no GPU). The owner's call, since it changes docs/05.
-  D-394, measured: dev replies 74 → 78 of 82, live S2-U04 recovered twice, every dropped claim wrong; the
-  `--whole-judgment` form (all claims about that judgment) recommended. Waiting on the owner.
 - **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** D-394 separates two
   effects:
   - On the same server, the same prompt read again is 2.1× faster, with identical text, and a restart loses it.

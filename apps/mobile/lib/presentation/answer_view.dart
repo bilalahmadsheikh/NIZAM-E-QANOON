@@ -364,6 +364,12 @@ class AnswerBody extends StatelessWidget {
       ],
       if (onPickTerritory != null && a['scope'] is Map && (a['scope'] as Map)['all_areas'] == true)
         ..._areas(context, 'Where do you live? Ask again for your area:'),
+      // D-395: words about a judgment that failed the checks were withheld; said so, so the gap is never read as
+      // "no court has said anything"
+      if (a['withheld'] is Map && (a['withheld'] as Map)['note'] != null) ...[
+        const SizedBox(height: 10),
+        Text('${(a['withheld'] as Map)['note']}', style: small),
+      ],
       // D-355 (B1): what the judgment search found; "none" is information about the library, never an error
       if (precedent != null && precedent['outcome'] != 'joined' && precedent['note'] != null) ...[
         const SizedBox(height: 10),

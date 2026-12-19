@@ -29,9 +29,11 @@ from nizam.generation.prompt import POLICY_VERSION, compile_prompt
 from nizam.generation.providers.fake import ReplayProvider, request_key
 from nizam.generation.render import RenderedDraft, render
 
-PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/2", render="nizam.render/2",
+PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/3", render="nizam.render/2",
                 t1="nizam.t1/5")   # t1/2 D-349: eight false rejections fixed, none added. t0/2, render/2 D-350: a
 # short quote beside a full one, quotes found past the record's joined and split words, a cut question dropped.
+# t0/3 D-395: judgment claims that are a reply's only T0 errors are withheld (with every claim about that judgment) and
+# the rest goes on; the record's pipeline keeps them as "withheld".
 # t1/3 D-351: a law's own title is not the claim's negation; a number read past an amendment marker
 # t1/4 D-352: a definitions section's opening and a "No." of a citation are no negation; a footnote number is no
 # quantity; the reader's own measure (any unit, Urdu and Roman Urdu too) beside the law's of that unit
@@ -172,6 +174,9 @@ def replay(request_id: str, reader=None, connect_fn=None, nli=None, t2_calibrati
         for tier in ("t0", "render", "t1"):
             if ran.get(tier) and ran[tier] != PIPELINE[tier]:
                 mism.append((f"{tier}_version", ran[tier], PIPELINE[tier]))
+        from nizam.generation.generate import withheld_record
+        if withheld_record(outcome) != (ran.get("withheld") or []):      # D-395
+            mism.append(("withheld", ran.get("withheld") or [], withheld_record(outcome)))
         if ran.get("t2"):
             from nizam.generation import t2 as _t2
             if nli is None:

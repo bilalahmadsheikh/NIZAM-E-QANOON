@@ -46,6 +46,7 @@ class Grade:
     terms_seen: int = 0              # ... of those seen in the quotes
     judged_rendered: int = 0         # D-286/D-292: rendered claims citing a judgment paragraph
     conventions: tuple = ()          # D-235: drafting conventions broken (conventions.py): a ceiling stated as fixed, ...
+    withheld: tuple = ()             # D-395: judgment claims T0 withheld (claim id, judgment ids, reason); never clean
 
     @property
     def term_retention(self) -> float:
@@ -58,9 +59,9 @@ class Grade:
         still verify, but the training target is the raw reply: a rejected claim in it would be taught. And the
         answer names the community a cited personal law is limited to, and reads the drafting conventions right
         (D-235: no ceiling stated as a fixed term, no floor dropped, no inclusive definition called exhaustive, no
-        fiction stated as fact)"""
+        fiction stated as fact). D-395: nor a reply T0 withheld a judgment claim from: the wrong claim is in its text"""
         return self.verified and not self.rejected and self.cites_rule and not self.scope_missing \
-            and not self.conventions
+            and not self.conventions and not self.withheld
 
     @property
     def score(self) -> tuple:
@@ -113,6 +114,7 @@ def grade(packet, request_id: str, text: str, finish: str, reader, nli=None, t2_
     answer = task == "legal_answer"
     broken = tuple(conventions.violations(out, packet)) if answer else ()
     return Grade(ok, "VERIFIED" if ok else final.code, "" if ok else "; ".join(final.reasons)[:300],
+                 withheld=tuple(out.withheld),
                  claims=len(rendered.claims), rendered=sum(c.status == "rendered" for c in rendered.claims),
                  judged_rendered=sum(c.status == "rendered" and any(packet.item(h).kind == "judgment_paragraph"
                                                                     for h in c.citations) for c in rendered.claims),

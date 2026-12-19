@@ -50,13 +50,19 @@ def propose(req: GenerationRequest, provider: LLMProvider, model_snapshot: str |
             first = e.errors()[0]
             raise t0.T0Error("SCHEMA_INVALID", f"{'.'.join(str(x) for x in first['loc'])}: {first['msg']}") from None
         d = parsed.model_dump()
-        for where, text, judged in t0.texts(d, p):
-            why = t0.forbidden(text, about_a_judgment=judged)
-            if why:
-                raise t0.T0Error("FORBIDDEN_CONTENT", f"{where}: {why}")
-        errs = t0.support_errors(d, p)
+        errs = t0.all_errors(d, p)
+        withheld = ()
         if errs:
-            raise t0.T0Error("SUPPORT_INVALID", "; ".join(errs[:5]))
+            # D-395 (owner): failing judgment claims are withheld when they are the reply's only T0 errors (an answer
+            # only; a judgment summary is all judgment claims). What is left must cross T0 untouched, or the whole
+            # reply fails as before, with the same first error
+            kept = t0.withhold(d, p, errs) if req.task == "legal_answer" else None
+            if kept is None or t0.all_errors(kept[0], p):
+                forb = [m for _, code, m in errs if code == "FORBIDDEN_CONTENT"]
+                if forb:
+                    raise t0.T0Error("FORBIDDEN_CONTENT", forb[0])
+                raise t0.T0Error("SUPPORT_INVALID", "; ".join(m for _, _, m in errs[:5]))
+            d, withheld = kept
     except t0.T0Error as e:
         return fail(e.code, e.detail, out)
     blocks = tuple(
@@ -73,4 +79,4 @@ def propose(req: GenerationRequest, provider: LLMProvider, model_snapshot: str |
     facts = tuple(MissingFact(fact_id=f["fact_id"], question=f["question"], turns_on=tuple(f["turns_on"]))
                   for f in d.get("missing_facts", ()))
     return Draft(request_id=req.request_id, blocks=blocks, missing_facts=facts, packet_digest=p.digest(),
-                 prompt_sha256=prompt.sha256, completion=out)
+                 prompt_sha256=prompt.sha256, completion=out, withheld=withheld)

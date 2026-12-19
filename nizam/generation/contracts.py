@@ -243,6 +243,8 @@ class Draft:
     packet_digest: str
     prompt_sha256: str
     completion: ProviderCompletion
+    # D-395: judgment claims withheld at T0, each (claim id, judgment ids, reason); empty when none was
+    withheld: tuple = ()
 
 
 @dataclass(frozen=True)

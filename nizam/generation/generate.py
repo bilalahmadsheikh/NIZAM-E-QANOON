@@ -26,6 +26,11 @@ def t2_enabled() -> bool:
 SUMMARY_MAX_TOKENS = 8000
 
 
+def withheld_record(draft: Draft) -> list:
+    """D-395: a draft's withheld judgment claims as the INV-3 record keeps them"""
+    return [dict(claim=c, judgments=list(j), reason=r) for c, j, r in draft.withheld]
+
+
 def generate(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
              t2_calibration: dict | None = None, record: bool = True, connect_fn=None, t2_check: bool | None = None,
              urdu_provider: LLMProvider | None = None):
@@ -85,6 +90,9 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
                         timing_ms=timing_ms)
         if explained is not None:
             pipeline["urdu"] = explained.record()
+        if isinstance(draft, Draft) and draft.withheld:
+            # D-395: the judgment claims T0 withheld, so a replay can show exactly what the reader was not shown
+            pipeline["withheld"] = withheld_record(draft)
         if summary:                                     # the summary's own schema and policy ran (D-289), not the answer's
             from nizam.generation.prompt import SUMMARY_POLICY_VERSION
             pipeline.update(schema=req.schema_version, policy=SUMMARY_POLICY_VERSION)

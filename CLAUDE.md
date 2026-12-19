@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-394) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-395) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -46,7 +46,9 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   encoder has its own GPU stream (D-389); the writer's prompt cache, turned off in D-389, saved nothing live and is back at the
   server's default; the judge keeps it (D-390). The judge's labels are remembered per exact input, so a question shows the same judgments every time,
   and an encoder or reranker request that stalls is sent once more (D-391). A larger writer batch and an early judge were measured and not adopted: no gain, and a
-  larger batch changed the text; an answer still takes ~110 s median (D-392).
+  larger batch changed the text; an answer still takes ~110 s median (D-392). Speculative decoding, no-mmap and the embeddings on the
+  GPUs were measured and rejected; the model has no MTP layers (D-394). A judgment claim that fails T0 is withheld and the law answer
+  stands, the reader told and the record kept (owner, D-395: dev 74 → 78 of 82).
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
