@@ -67,6 +67,39 @@ sh("git clone -q https://github.com/ggml-org/llama.cpp /kaggle/tmp/llama.cpp && 
 sh("cd /kaggle/tmp/llama.cpp && cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DGGML_CUDA_NO_VMM=ON "
    "-DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_LIBRARY_PATH=/usr/local/cuda/lib64/stubs > /dev/null "
    "&& cmake --build build -j 4 --target llama-server > /dev/null")
+# D-396: a second build with llama.cpp's CUDA VMM memory pool, only when the benchmark asks for "vmm". The legacy pool
+# (GGML_CUDA_NO_VMM) cudaMallocs whenever a step needs a larger scratch buffer than it holds; VMM grows one reserved
+# range instead. VMM links the driver library. The image's CUDA toolkit has none CMake can find (D-396's first session:
+# "CUDA::cuda_driver ... target was not found"), so the driver's own libcuda, which the GPUs run on, is found on the
+# machine and named to CMake; a stub only when no real one is found
+import json
+VMM_OK = False
+if any(c.split(":")[-1].split("*")[0] == "vmm" for c in "@BENCH_CONFIGS@".split(",") if c):
+    try:
+        found = sh("ldconfig -p 2>/dev/null | grep -oE '/[^ ]*libcuda\\.so(\\.1)?$' || true").split()
+        found += sh("find / \\( -path /proc -o -path /sys -o -path /kaggle \\) -prune -o -name 'libcuda.so*' -print "
+                    "2>/dev/null | head -30 || true").split()
+        found = list(dict.fromkeys(found))
+        # the driver the GPUs run on first (D-396's session found it under /usr/local/nvidia beside Julia's copies)
+        real = sorted((f for f in found if "stub" not in f), key=lambda f: not f.startswith("/usr/local/nvidia/"))
+        lib = (real or found or [""])[0]
+        print("NQ_VMM_LIBCUDA=" + json.dumps({"found": found, "using": lib}), flush=True)
+        if not lib:
+            raise RuntimeError("no libcuda on this machine")
+        sh("cd /kaggle/tmp/llama.cpp && cmake -B build-vmm -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DGGML_CUDA_NO_VMM=OFF "
+           "-DCUDA_cuda_driver_LIBRARY=" + lib + " -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release "
+           "-DCMAKE_LIBRARY_PATH=/usr/local/cuda/lib64/stubs > /tmp/vmm-cmake.log 2>&1 "
+           "|| (tail -40 /tmp/vmm-cmake.log; exit 1)")
+        sh("cd /kaggle/tmp/llama.cpp && cmake --build build-vmm -j 4 --target llama-server > /tmp/vmm-build.log 2>&1 "
+           "|| (tail -40 /tmp/vmm-build.log; exit 1)")
+        for b in ("build", "build-vmm"):
+            # which pool each binary has: ggml's own device line ("VMM: yes/no") and the linked driver library
+            print("NQ_VMM_CHECK=" + json.dumps({"build": b, "devices": sh(
+                "/kaggle/tmp/llama.cpp/" + b + "/bin/llama-server --list-devices 2>&1 | grep -iE 'vmm|device' | head -6 || true"),
+                "libcuda": sh("ldd /kaggle/tmp/llama.cpp/" + b + "/bin/*.so 2>/dev/null | grep -i 'libcuda\\.' | sort -u || true")}), flush=True)
+        VMM_OK = True
+    except Exception as exc:
+        print("NQ_VMM_BUILD_FAILED=" + repr(exc)[:300], flush=True)
 print("NQ_STAGE=fetching_qwen4", flush=True)
 from huggingface_hub import hf_hub_download
 paths = [hf_hub_download("@REPO@", f, revision="@REV@", local_dir="/kaggle/tmp/model") for f in @FILES@]
@@ -93,7 +126,7 @@ TECH = {"default": "", "lm-none": " --load-mode none", "lm-mlock": " --load-mode
         "ngram-mod": " --spec-type ngram-mod --spec-ngram-mod-n-match 24 --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64",
         "ngram-simple": " --spec-type ngram-simple --spec-draft-n-max 64",
         "ngram-map-k": " --spec-type ngram-map-k --spec-draft-n-max 64",
-        "mtp": " --spec-type draft-mtp"}
+        "mtp": " --spec-type draft-mtp", "vmm": ""}
 def parse_cfg(cfg):
     """[cold:]NAME[*PASSES]: NAME a TECH key or 'B/UB'; cold: the model's files evicted from the page cache first"""
     cold = cfg.startswith("cold:")
@@ -132,6 +165,10 @@ def start_llama(cfg, log="/kaggle/working/llama.log"):
     cmd = BASE_CMD + batch_flags(cfg)
     if parse_cfg(cfg)[1] == "ple-gpu":
         cmd = cmd.replace(" -ot per_layer_token_embd=CPU", "")
+    if parse_cfg(cfg)[1] == "vmm":
+        if not VMM_OK:
+            return None
+        cmd = cmd.replace("/llama.cpp/build/bin/", "/llama.cpp/build-vmm/bin/")
     proc = subprocess.Popen(cmd, shell=True, stdout=open(log, "a"), stderr=subprocess.STDOUT,
                             start_new_session=True)
     deadline = time.time() + 25 * 60
@@ -343,7 +380,7 @@ except Exception:
 '''
 
 
-TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp")   # JOB's TECH
+TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp", "vmm")   # JOB's TECH
 BENCH_ONLY = os.environ.get("NQ_BENCH_ONLY", "") == "1"
 
 

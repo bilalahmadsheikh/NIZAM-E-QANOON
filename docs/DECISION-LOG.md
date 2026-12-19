@@ -1172,6 +1172,43 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-396 · 2026-12-19 · llama.cpp's CUDA VMM memory pool measured for the writer: no faster on a first read, the text identical; not adopted, and the second-read effect is not the memory pool
+Area: writer serving on Kaggle llama.cpp (docs/05 §7; D-333, D-390, D-394) · Status: measured; rejected
+- **Owner asked** (19 Dec) to make the writer faster without affecting quality. D-394 left one candidate: the build
+  turns VMM off (`GGML_CUDA_NO_VMM`), and the legacy pool allocates whenever a step needs a larger buffer than it
+  holds, which on an MoE model follows the experts each prompt picks. Golden **dev** prompts only (D-347).
+- **The test.** One Kaggle session, the writer alone, the twelve D-394 prompts as recorded (LoRA on, temperature 0,
+  prompt cache off). A second llama-server build with VMM on, beside the serving build. Configurations: the serving
+  build once, the VMM build twice on one server, the VMM build again after a restart.
+  - The first session failed at CMake: "CUDA::cuda_driver ... target was not found". The toolkit in the image has no
+    driver library CMake can find. The launcher now finds libcuda on the machine and names it to CMake
+    (`-DCUDA_cuda_driver_LIBRARY`), preferring the driver under /usr/local/nvidia.
+  - The second session linked a copy of libcuda found first on the machine (610.57, from a Julia package). At run time the VMM
+    server loaded the machine's driver (/usr/local/nvidia/lib64/libcuda.so.1, 580.178). The serving build links no libcuda, so
+    the two builds do differ in the pool. ggml's own "VMM: yes" line was not kept in the logs.
+- **Result** (`evals/writer_speed_grade.py`, `evals/results/writer-speed-d396-2026-12-19.json`):
+
+  | Configuration | Reading 12 prompts | Writing | Same text as the serving build | Verified |
+  |---|---|---|---|---|
+  | Serving build (VMM off) | 518 s (414 tok/s) | 36.0 tok/s | — | 11 of 12 |
+  | VMM on, first read | 521 s (411 tok/s) | 35.9 | 12/12 | 11 |
+  | VMM on, same server, read again | 240 s (892 tok/s) | 37.2 | 12/12 | 11 |
+  | VMM on, after a restart | 511 s (420 tok/s) | 35.9 | 12/12 | 11 |
+
+  - Each prompt read at the same speed in both builds (e.g. 235 / 233 / 238 tok/s on the slowest prompt).
+  - Quality is untouched: the text is byte-identical, and the grade is the same (11 verified, 87 of 92 claims shown,
+    one incomplete answer refused).
+- **Decision: not adopted.** The serving build stays as it is (VMM off). The VMM build costs ~40 more minutes per
+  session and saves nothing.
+- **What it settles.** The 2.1× faster second read happens with VMM on too, so it is not the legacy memory pool.
+  With D-394, the page cache, mmap, the embeddings' placement, the clocks and the CUDA pool are all ruled out. The
+  open question below is updated. Today's serving-build first reads were 481, 485 and 518 s across two sessions, so
+  differences under ~8% between sessions are noise.
+- The launcher keeps the VMM build as a benchmark configuration (`vmm`, built only when asked for). Serving never
+  builds it.
+- Where: ml/courtroom_corpus/kaggle/live_backend/launch_live_qwen4.py (the `vmm` build and configuration);
+  docs/SPEED-PARALLEL-AND-RERANKER.md §14; evals/results/writer-speed-d396-2026-12-19.json.
+
 ### D-395 · 2026-12-19 · A judgment claim that fails T0 is withheld and the rest of the answer stands (owner): served, recorded, told to the reader, never training data
 Area: L4 generation T0 (docs/05 §T0, §7), L6 answers, L7 answer view, fine-tune selection (D-282, D-336, D-393, D-394) · Status: built, tested; served from the next API start
 - **Owner decided** (19 Dec), after D-394's measurement and a plain account of the trade, to ship the form that
@@ -12324,7 +12361,10 @@ These were found and deliberately left open. Each will become an entry when it i
     The page cache, mmap, the embeddings' placement and the GPU clocks are ruled out.
   - Over the session, reading speeds up by about 22% in two hours, and this survives restarts.
   Candidate for the first: llama.cpp's legacy CUDA memory pool (the build has VMM off). Test: build with VMM on.
-  Serving never reads the same prompt twice, so neither effect helps live until it is explained.
+  D-396 ran it: the VMM build reads first and second times at the same speeds as the serving build, so the pool is
+  ruled out too. What is left untested: the CUDA graphs llama.cpp captures per batch shape, and the GPUs' own
+  state (memory clocks under load were not sampled). Serving never reads the same prompt twice, so neither effect
+  helps live until it is explained.
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.

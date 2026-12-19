@@ -491,3 +491,28 @@ no linkable driver library). The legacy pool calls cudaMalloc whenever an operat
 holds. On an MoE model those sizes follow the experts each prompt picks, which fits everything above. Build with
 VMM on (the toolkit's driver stub to link against) and read the same 12 prompts. If first reads reach ~900 tok/s,
 the writer's ~30 s of reading would roughly halve.
+
+## 14. The CUDA VMM memory pool (D-396, 19 Dec 2026)
+
+§13's next test, run in one Kaggle session with the same twelve prompts, LoRA on, temperature 0 and the prompt cache
+off. A second llama-server was built with VMM on, linked against the driver's libcuda found on the machine (the
+first session failed at CMake for want of one). `evals/results/writer-speed-d396-2026-12-19.json`.
+
+| Configuration | Reading 12 prompts | Writing speed | Same text | Verified |
+|---|---|---|---|---|
+| Serving build (VMM off) | 518 s (414 tok/s) | 36.0 tok/s | reference | 11 of 12 |
+| VMM on, first read | 521 s (411 tok/s) | 35.9 | 12/12 | 11 |
+| VMM on, same server, read again | 240 s (892 tok/s) | 37.2 | 12/12 | 11 |
+| VMM on, after a restart | 511 s (420 tok/s) | 35.9 | 12/12 | 11 |
+
+**VMM changes nothing.** First reads are as slow, every prompt at its own speed in both builds. The second read is
+still ~2.1× faster, so the effect is not the memory pool. The text is identical and the grade unchanged. Not
+adopted; serving keeps its build.
+
+**Where the writer stands.** Reading ~30 s and writing ~36 tok/s per answer. Every setting measured so far is
+either no faster or changes the text: batch sizes (D-392), speculative decoding, MTP, no-mmap, embeddings on the GPUs
+(D-394) and VMM. What is left would change the serving setup or the model, not a flag:
+- a third GPU session for the writer (more slots, not faster answers);
+- a smaller writer quantisation (changes the text: needs a full dev re-grade);
+- a different GPU than the two T4s.
+
