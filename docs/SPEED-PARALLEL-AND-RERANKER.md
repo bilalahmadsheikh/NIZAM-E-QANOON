@@ -516,3 +516,23 @@ either no faster or changes the text: batch sizes (D-392), speculative decoding,
 - a smaller writer quantisation (changes the text: needs a full dev re-grade);
 - a different GPU than the two T4s.
 
+## 15. The per-layer token embeddings read into RAM at start (D-397, 20 Dec 2026)
+
+§14 left the second-read effect unexplained. The pinned llama.cpp's `--lazy-mode auto` (the default) leaves any
+tensor over 4 GiB on disk, mapped, and reads it row by row the first time a row is used. The writer's per-layer
+token embeddings (~11.6 GB, kept in host RAM) are such a tensor. So a token's first read in a server's life waited
+on the disk, and a restart that reloads the GPU weights pushed those rows out of the page cache. That is both the
+2.1× faster second read and the ~22% drift over a session. `--load-mode none` alone (§13) still left the table lazy.
+
+Same twelve prompts, LoRA on, temperature 0, prompt cache off. `evals/results/writer-speed-d397-2026-12-20.json`.
+
+| Configuration | Reading 12 prompts | Median reading speed | Writing speed | Same text | Verified |
+|---|---|---|---|---|---|
+| Serving flags as they were | 497 s | 461 tok/s | 36.8 tok/s | reference | 11 of 12 |
+| `--lazy-mode off --load-mode none`, first read | 248 s | 872 tok/s | 37.7 | 12/12 | 11 |
+| The same, read again | 250 s | 862 tok/s | 37.5 | 12/12 | 11 |
+
+**Adopted.** Reading is ~1.9× faster from the first request, the text byte-identical and the grade unchanged. A
+reply's reading drops from ~41 s to ~21 s, and the 12 replies take 545 s against 802 s. The server starts ~40 s
+slower, once per session, and holds the table in host RAM (14 of 32 GB in use after start). The situation judge
+runs on the same server and reads faster too. A live answer's total is to be re-measured; D-392's median was ~110 s.

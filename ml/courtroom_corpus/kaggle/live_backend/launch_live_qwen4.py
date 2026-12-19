@@ -119,6 +119,7 @@ if "@LORA_FILE@":
     print("NQ_STAGE=writer_adapter_checked", flush=True)
 BASE_CMD = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
             "-c @CTX@ -np @SLOTS@ -kvu --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
+            "--lazy-mode off --load-mode none "
             "--chat-template-kwargs '{\"enable_thinking\": false}'" + lora_arg)
 # D-394: the writer-speed techniques measured in the session's benchmark, by name; each is only flags on the same
 # model, the same LoRA, the same context and slots. "ple-gpu" keeps the per-layer token embeddings on the GPUs
@@ -126,7 +127,13 @@ TECH = {"default": "", "lm-none": " --load-mode none", "lm-mlock": " --load-mode
         "ngram-mod": " --spec-type ngram-mod --spec-ngram-mod-n-match 24 --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64",
         "ngram-simple": " --spec-type ngram-simple --spec-draft-n-max 64",
         "ngram-map-k": " --spec-type ngram-map-k --spec-draft-n-max 64",
-        "mtp": " --spec-type draft-mtp", "vmm": ""}
+        "mtp": " --spec-type draft-mtp", "vmm": "",
+        # D-397: the per-layer token embeddings (11.6 GB, kept in host RAM) are read from disk row by row on demand
+        # under llama.cpp's default --lazy-mode auto (any such tensor over 4 GiB), so a token's first read in a
+        # server's life waited on the disk. Serving now reads the whole table into RAM at start (BASE_CMD:
+        # --lazy-mode off --load-mode none; first reads 461 -> 872 tok/s median, text byte-identical);
+        # "lazyoff" is that serving setting by its benchmark name, "lazy-auto" the old default, for re-measuring
+        "lazyoff": "", "lazy-auto": ""}
 def parse_cfg(cfg):
     """[cold:]NAME[*PASSES]: NAME a TECH key or 'B/UB'; cold: the model's files evicted from the page cache first"""
     cold = cfg.startswith("cold:")
@@ -165,6 +172,8 @@ def start_llama(cfg, log="/kaggle/working/llama.log"):
     cmd = BASE_CMD + batch_flags(cfg)
     if parse_cfg(cfg)[1] == "ple-gpu":
         cmd = cmd.replace(" -ot per_layer_token_embd=CPU", "")
+    if parse_cfg(cfg)[1] == "lazy-auto":
+        cmd = cmd.replace(" --lazy-mode off --load-mode none", "")
     if parse_cfg(cfg)[1] == "vmm":
         if not VMM_OK:
             return None
@@ -256,6 +265,10 @@ if BENCH:
         notes = sh("grep -iE 'buffer size|spec|draft|mtp|nextn|recurrent|not supported|warn|error' /kaggle/working/llama-bench.log "
                    "| tail -25 || true").strip().split("\n")
         print("NQ_BENCH_LOG=" + json.dumps({"run": n, "cfg": cfg, "lines": [l[:240] for l in notes]}), flush=True)
+        # D-397: the server's start log kept whole (tensor placement, lazy reads), and the host's memory once started
+        sh("cp /kaggle/working/llama-bench.log /kaggle/working/llama-start-" + str(n) + ".log || true")
+        print("NQ_BENCH_MEM=" + json.dumps({"run": n, "cfg": cfg, "free_m": sh("free -m | sed -n 2p || true").strip(),
+                                            "lazy": sh("grep -iE 'lazy|prefetch|load.mode|buffer size' /kaggle/working/llama-bench.log | head -20 || true")}), flush=True)
         sh(": > /kaggle/working/llama-bench.log")
         lora = json.load(urllib.request.urlopen("http://127.0.0.1:8080/lora-adapters", timeout=30))
         lid = [a["id"] for a in lora if str(a.get("path", "")).endswith("@LORA_FILE@")]
@@ -380,7 +393,7 @@ except Exception:
 '''
 
 
-TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp", "vmm")   # JOB's TECH
+TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp", "vmm", "lazyoff", "lazy-auto")   # JOB's TECH
 BENCH_ONLY = os.environ.get("NQ_BENCH_ONLY", "") == "1"
 
 

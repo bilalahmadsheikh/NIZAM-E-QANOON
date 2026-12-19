@@ -1172,6 +1172,47 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-397 · 2026-12-20 · The writer's server reads its per-layer token embeddings into RAM at start: first reads 1.9× faster, the text byte-identical; adopted
+Area: writer serving on Kaggle llama.cpp (docs/05 §7; D-333, D-390, D-394, D-396) · Status: measured; adopted
+- **Owner asked** (19 Dec) for a way to make the writer faster without affecting quality, after D-396 ruled out the
+  memory pool. Golden **dev** prompts only (D-347).
+- **The cause, found in the pinned llama.cpp source** (8b8de44: common/arg.cpp, src/llama-model-loader.cpp,
+  src/llama-model.cpp). `--lazy-mode` defaults to `auto`, which leaves any tensor over 4 GiB on disk, mapped, and reads
+  it row by row when a row is first asked for. The writer's per-layer token embeddings (~11.6 GB, kept in host RAM by
+  `-ot per_layer_token_embd=CPU`, D-267) are such a tensor. So every token a server reads for the first time in its
+  life waits on the disk, and a restart that reloads the 21 GB of GPU weights pushes those rows out of the page cache.
+  - This explains D-390/D-394's open question in full. A prompt read again on the same server is ~2.1× faster
+    because its tokens' rows are already in memory; a restart loses it; and reading speeds up ~22% over a session
+    as common tokens' rows collect in the page cache.
+  - It explains why D-394's two tests changed nothing. `--load-mode none` alone still leaves the lazy tensor mapped.
+    The "ple-gpu" configuration added only ~300 MB to the GPUs, so the table never moved.
+- **The test.** One Kaggle session, the writer alone, the twelve D-394 prompts as recorded (LoRA on, temperature 0,
+  prompt cache off). The serving flags once, then `--lazy-mode off --load-mode none` read twice on one server
+  (`evals/writer_speed_grade.py`, `evals/results/writer-speed-d397-2026-12-20.json`):
+
+  | Configuration | Reading 12 prompts | Median reading speed (slowest prompt) | Writing | Same text | Verified |
+  |---|---|---|---|---|---|
+  | Serving flags as they were | 497 s | 461 tok/s (253) | 36.8 tok/s | reference | 11 of 12 |
+  | Lazy mode off, first read | 248 s | 872 tok/s (850) | 37.7 | 12/12 | 11 |
+  | Lazy mode off, read again | 250 s | 862 tok/s (841) | 37.5 | 12/12 | 11 |
+
+  - Every prompt reads at ~850–900 tok/s from the server's first request. A second read is no faster, so the
+    second-read effect is gone.
+  - Quality is untouched: each prompt's text is byte-identical to the old flags', and the grade is the same
+    (11 verified, 7 clean, 87 of 92 claims shown, one incomplete answer refused). The weights and the arithmetic
+    are the same; only where the table's rows wait before use changed.
+  - The 12 replies took 545 s against 802 s (−32%). Per reply, reading went from ~41 s to ~21 s.
+  - Cost: the server takes ~40 s longer to start (125 s against 85 s), once per session. Host RAM in use after
+    the start rose from 2.5 GB to 14.0 GB of 32 GB, leaving 18 GB available.
+- **Decision: adopted.** The live launcher's server command carries `--lazy-mode off --load-mode none`. The
+  situation judge runs on the same server, so its reads gain too. A live answer's time is not yet re-measured;
+  D-392's median was ~110 s, of which the writer's and the judge's reading were the largest single parts.
+  The benchmark configurations keep `lazyoff` (now the serving setting) and `lazy-auto` (the old default) by name.
+  The measurement kernels under tools/kaggle/ (smoke, probe, e2e) keep their own flags; they measure text, not
+  speed.
+- Where: ml/courtroom_corpus/kaggle/live_backend/launch_live_qwen4.py (`BASE_CMD`, `TECH`);
+  docs/SPEED-PARALLEL-AND-RERANKER.md §15; evals/results/writer-speed-d397-2026-12-20.json.
+
 ### D-396 · 2026-12-19 · llama.cpp's CUDA VMM memory pool measured for the writer: no faster on a first read, the text identical; not adopted, and the second-read effect is not the memory pool
 Area: writer serving on Kaggle llama.cpp (docs/05 §7; D-333, D-390, D-394) · Status: measured; rejected
 - **Owner asked** (19 Dec) to make the writer faster without affecting quality. D-394 left one candidate: the build
@@ -12355,16 +12396,6 @@ These were found and deliberately left open. Each will become an entry when it i
   reply said the models are down. The proxy passes llama-server's error code on, and the kept logs do not carry its
   message. Next session: keep llama-server's own log, and see whether a 500 recurs with the early judge off. D-393:
   the next one is recorded with the server's own words (INV-3 detail, `NQ_LLAMA_ERROR` in the session's output).
-- **A prompt read again reads faster with nothing reused (found 17 Dec 2026, D-390).** D-394 separates two
-  effects:
-  - On the same server, the same prompt read again is 2.1× faster, with identical text, and a restart loses it.
-    The page cache, mmap, the embeddings' placement and the GPU clocks are ruled out.
-  - Over the session, reading speeds up by about 22% in two hours, and this survives restarts.
-  Candidate for the first: llama.cpp's legacy CUDA memory pool (the build has VMM off). Test: build with VMM on.
-  D-396 ran it: the VMM build reads first and second times at the same speeds as the serving build, so the pool is
-  ruled out too. What is left untested: the CUDA graphs llama.cpp captures per batch shape, and the GPUs' own
-  state (memory clocks under load were not sampled). Serving never reads the same prompt twice, so neither effect
-  helps live until it is explained.
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.
