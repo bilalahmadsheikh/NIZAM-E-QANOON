@@ -172,3 +172,45 @@ def test_found_keeps_a_repealed_laws_standing_for_the_reader():
     """C4 at the first sight of the law: a not-current law is shown as the records say, never as plain law"""
     out = answers.found_out(_ctx([_ev("161", status="repealed", currency="not_current")]))
     assert out["items"][0]["status"] == "repealed" and out["items"][0]["currency"] == "not_current"
+
+
+def test_a_streamed_writer_tells_its_progress_by_counts_and_records_and_the_answer_is_unchanged(monkeypatch):
+    """D-399: with the writer streaming, the reader is told how far the prompt has been read and, as it writes, how
+    many points and words and which of the found sections it cites (by the packet's own unit ids). No event before the
+    answer carries the writer's words, and the answer is the one the unstreamed writer gives."""
+    from test_writer_stream import MODEL, _server
+    from nizam.generation.providers.openai_compat import OpenAICompatProvider
+    _wire(monkeypatch)
+    text = json.dumps(_d())
+
+    def gen(req, provider, retrieval, on_stream=None):
+        return generate(req, provider, retrieval, reader=FakeReader(), record=False, on_stream=on_stream)
+
+    def run(stream):
+        monkeypatch.setenv("NIZAM_WRITER_STREAM", "on" if stream else "off")
+        answers.ANSWERS._d.clear()
+        prov = OpenAICompatProvider("http://gpu-host:8000", MODEL, transport=_server(text, []))
+        c = _client(lambda q, f, **kw: _ctx([_ev("161")]), lambda: prov, generate_fn=gen)
+        return _events(c.post('/v1/answers/stream', json={"q": "punishment for bribery", "territory": "punjab"}).text)
+
+    plain, streamed = run(False), run(True)
+    names = [e for e, _ in streamed]
+    assert names[:3] == ["scope", "found", "writing"] and names[-1] == "answer"
+    assert "reading" in names and "drafting" in names and [e for e, _ in plain] == ["scope", "found", "writing", "answer"]
+    assert names.index("reading") < names.index("drafting")
+    drafts = [p for e, p in streamed if e == "drafting"]
+    units = {i.unit_id for i in __import__("test_generation_g0")._packet().items if i.unit_id}
+    for p in drafts:
+        assert set(p) == {"points", "words", "sections", "current"} and set(p["sections"]) <= units
+    assert drafts[-1]["points"] >= 1 and drafts[-1]["sections"]
+    words = {w.strip('.,;:"').lower() for c in _d()["blocks"] for cl in c["claims"] for w in cl["text"].split()}
+    for e, p in streamed[:-1]:                         # nothing before the answer holds a word the writer wrote
+        if e in ("reading", "drafting"):
+            assert not any(isinstance(v, str) and v.lower() in words for v in p.values())
+    a, b = plain[-1][1], streamed[-1][1]
+    assert a["outcome"] == b["outcome"] == "answer" and a["blocks"] == b["blocks"] and a["citations"] == b["citations"]
+    w = b["trail"]["timing_ms"]["writer"]
+    assert set(w) == {"reading", "drafting", "after", "first_progress"} and all(v is not None for v in w.values())
+    assert "writer" not in a["trail"]["timing_ms"]
+    assert b["trail"]["timing_ms"]["total"] == sum(v for k, v in b["trail"]["timing_ms"].items()
+                                                   if k not in ("total", "writer"))

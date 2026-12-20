@@ -536,3 +536,19 @@ Same twelve prompts, LoRA on, temperature 0, prompt cache off. `evals/results/wr
 reply's reading drops from ~41 s to ~21 s, and the 12 replies take 545 s against 802 s. The server starts ~40 s
 slower, once per session, and holds the table in host RAM (14 of 32 GB in use after start). The situation judge
 runs on the same server and reads faster too. A live answer's total is to be re-measured; D-392's median was ~110 s.
+
+## 16. The writer streams for progress (D-399, 21 Dec 2026)
+
+The writer's reply now streams through the proxy, the relay and the provider, and the app shows how far the writer
+has read, the points and words drafted and the sections it is citing. It never shows the text, which is checked once
+whole (D-358). Golden dev, 15 questions, unstreamed against streamed (`evals/results/writer-stream-d399-2026-12-21.json`):
+
+| | Unstreamed | Streamed |
+|---|---|---|
+| Writer's text, same prompt | reference | byte-identical, 12 of 12 |
+| Writer's call, median | 42.2 s | 42.8 s |
+| Server reading / writing, median | 21.2 / 19.3 s | 21.1 / 19.3 s |
+| Outside the server (proxy, relay, parsing) | 2.6 s | 3.1 s |
+| First thing the reader sees from the writer | the answer | a reading count ~3 s after the writer is asked |
+
+Streaming costs about half a second and gains no speed; it is on so that the reader sees the writer working.

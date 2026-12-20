@@ -89,7 +89,7 @@ def test_law_abstains_and_the_precedent_gate_passes_an_answer_from_judgments_alo
     c = _client(lambda q, f, **kw: _abst(), gated, generate_fn=gen)
     r = c.post('/v1/answers/stream', json={"q": "Judgments on section 161 of the Pakistan Penal Code"})
     events = [frame.split("\n")[0][7:] for frame in r.text.strip().split("\n\n")]
-    assert events == ["scope", "precedent", "answer"]                    # no law was found, so no found event
+    assert events == ["scope", "precedent", "writing", "answer"]         # no law was found, so no found event
     p = seen["packet"]
     assert all(i.kind == "judgment_paragraph" for i in p.items) and p.precedent_coverage
     assert seen["retrieval"]["law"]["outcome"] == "abstained"            # INV-3: both gates' decisions recorded

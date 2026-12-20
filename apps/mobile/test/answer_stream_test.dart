@@ -98,6 +98,46 @@ void main() {
         'Writing the answer from 2 judgments');
   });
 
+  test('while the writer streams: how far it has read, then its points and words (D-399)', () {
+    final found = {'items': [{'unit_id': 'a'}, {'unit_id': 'b'}]};
+    final w = {'sections': 2, 'judgments': 0, 'language': 'en'};
+    expect(thinkingSteps(found, {'outcome': 'none'}, w, reading: {'percent': 45}).last.label,
+        'Reading 2 sections (45%)');
+    final d = thinkingSteps(found, {'outcome': 'none'}, w,
+        reading: {'percent': 100}, drafting: {'points': 3, 'words': 410, 'sections': ['a'], 'current': 'a'},
+        marks: {'found': 10, 'precedent': 20, 'writing': 20, 'drafting': 41});
+    expect(d.map((s) => s.label), [
+      '2 sections passed the check', 'No judgment applies them to a situation like this', 'Read 2 sections',
+      'Writing the answer: point 3 · 410 words'
+    ]);
+    expect(d[2].secs, 21);                            // the writer's reading, from the writing event to its first word
+    final u = thinkingSteps(found, {'outcome': 'none'}, {...w, 'language': 'ur'},
+        drafting: {'points': 4, 'words': 300}, explaining: true);
+    expect(u.map((s) => s.label).skip(3), ['Wrote and checked 4 points', 'Explaining it in Urdu']);
+  });
+
+  test('the sections the writer cites are marked, and one past the first five is shown too (D-399)', () {
+    final found = {'items': [for (var i = 1; i <= 7; i++) {'unit_id': 'u$i'}]};
+    final drafting = {'sections': ['u2', 'u7'], 'current': 'u7'};
+    expect(shownFound(found, null).map((i) => i['unit_id']), ['u1', 'u2', 'u3', 'u4', 'u5']);
+    expect(shownFound(found, drafting).map((i) => i['unit_id']), ['u1', 'u2', 'u3', 'u4', 'u5', 'u7']);
+    expect([for (final u in ['u1', 'u2', 'u7']) citingOf(drafting, u)], [null, 'cited', 'now']);
+    expect(citingOf(null, 'u2'), isNull);
+  });
+
+  testWidgets('a section being cited says so in words, not by colour alone (D-399)', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: Column(children: [
+      FoundRow(const {'unit_id': 'u1', 'citation': 'PPC s. 161', 'heading': 'Gratification'}, citing: 'now'),
+      FoundRow(const {'unit_id': 'u2', 'citation': 'PPC s. 162', 'heading': 'Taking gratification'}, citing: 'cited'),
+      FoundRow(const {'unit_id': 'u3', 'citation': 'PPC s. 163', 'heading': 'Other'}),
+    ]))));
+    expect(find.text('Citing now'), findsOneWidget);
+    expect(find.text('Cited'), findsOneWidget);
+    expect(find.text('PPC s. 163: Other'), findsOneWidget);
+  });
+
   testWidgets('the loader shows the finished steps with their times and holds still under reduced motion',
       (tester) async {
     final steps = thinkingSteps({'items': [{'unit_id': 'a'}]}, {'outcome': 'none'}, {'sections': 1, 'judgments': 0},

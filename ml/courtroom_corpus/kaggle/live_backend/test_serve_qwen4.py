@@ -59,3 +59,117 @@ def test_a_good_reply_reports_nothing(serve, monkeypatch, capsys):
     monkeypatch.setattr(serve, "llama", lambda path, body=None, timeout=900: {"choices": []})
     assert serve.chat_completions({"messages": []}) == {"choices": []}
     assert _lines(capsys) == []
+
+
+class FakeStream:
+    def __init__(self, pieces, cut=None):
+        self.pieces, self.cut, self.closed = list(pieces), cut, False
+
+    def read1(self, n):
+        if self.pieces:
+            return self.pieces.pop(0)
+        if self.cut:
+            raise self.cut
+        return b""
+
+    def close(self):
+        self.closed = True
+
+
+def _client(serve):
+    from fastapi.testclient import TestClient
+    return TestClient(serve.app), {"Authorization": "Bearer " + "t" * 32}
+
+
+def test_a_streamed_request_is_passed_on_as_it_comes_and_frees_its_slot(serve, monkeypatch):
+    """D-399: the writer's streamed request reaches llama-server unchanged; its events come back verbatim and the
+    slot is free again when the stream ends"""
+    sent, fake = [], FakeStream([b"data: {\"a\": 1}\n\n", b"data: [DONE]\n\n"])
+
+    def urlopen(req, timeout=None):
+        sent.append(json.loads(req.data))
+        return fake
+    monkeypatch.setattr(serve.urllib.request, "urlopen", urlopen)
+    c, auth = _client(serve)
+    body = {"model": "m", "messages": [], "stream": True, "stream_options": {"include_usage": True}}
+    r = c.post("/v1/chat/completions", json=body, headers=auth)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
+    assert r.content == b"data: {\"a\": 1}\n\ndata: [DONE]\n\n" and sent == [body] and fake.closed
+    assert serve.generation_lock.acquire(blocking=False)
+    serve.generation_lock.release()
+
+
+def test_a_refused_stream_is_the_same_error_and_frees_its_slot(serve, monkeypatch, capsys):
+    def urlopen(req, timeout=None):
+        raise urllib.error.HTTPError("u", 400, "bad", {}, io.BytesIO(b'{"error": {"message": "context too long"}}'))
+    monkeypatch.setattr(serve.urllib.request, "urlopen", urlopen)
+    c, auth = _client(serve)
+    r = c.post("/v1/chat/completions", json={"stream": True}, headers=auth)
+    assert r.status_code == 400 and "context too long" in r.text
+    assert _lines(capsys)[0]["status"] == 400
+    assert serve.generation_lock.acquire(blocking=False)
+    serve.generation_lock.release()
+
+
+def test_a_stream_cut_by_the_server_is_logged_and_frees_its_slot(serve, monkeypatch, capsys):
+    monkeypatch.setattr(serve.urllib.request, "urlopen",
+                        lambda req, timeout=None: FakeStream([b"data: 1\n\n"], cut=ConnectionResetError("gone")))
+    c, auth = _client(serve)
+    r = c.post("/v1/chat/completions", json={"stream": True}, headers=auth)
+    assert r.content == b"data: 1\n\n"
+    assert "stream cut" in _lines(capsys)[0]["said"]
+    assert serve.generation_lock.acquire(blocking=False)
+    serve.generation_lock.release()
+
+
+# --- D-401: the courtroom adapter, turned on by name for courtroom requests only ---
+@pytest.fixture()
+def court(monkeypatch, tmp_path):
+    monkeypatch.setenv("NQ_KAGGLE_TUNNEL_TOKEN_SHA256", hashlib.sha256(b"t" * 32).hexdigest())
+    monkeypatch.setenv("NQ_COURT_LORA_FILE", "court-lora-1.gguf")
+    monkeypatch.setenv("NQ_COURT_LORA_SHA256", "ab" * 32)
+    sys.modules.pop("serve_qwen4", None)
+    return importlib.import_module("serve_qwen4")
+
+
+def _fake_llama(sent, held=({"id": 0, "path": "/kaggle/input/w/writer-lora.gguf"},
+                            {"id": 1, "path": "/kaggle/input/c/court-lora-1.gguf"})):
+    def llama(path, body=None, timeout=900):
+        if path == "/lora-adapters":
+            return list(held)
+        sent.append(body)
+        return {"choices": [{"message": {"content": '{"speaker": "judge", "text": "Counsel, which provision?"}'}}], "usage": {}}
+    return llama
+
+
+def _gen(serve, **extra):
+    from fastapi.testclient import TestClient
+    body = dict(system="s", payload={"generation": {"num_predict": 50}}, schema={"type": "object"}, **extra)
+    return TestClient(serve.app).post("/v1/generate", json=body, headers={"Authorization": "Bearer " + "t" * 32})
+
+
+def test_a_courtroom_request_naming_the_court_adapter_turns_on_exactly_that_one(court, monkeypatch):
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama(sent))
+    r = _gen(court, adapter="court")
+    assert r.status_code == 200 and sent[0]["lora"] == [{"id": 1, "scale": 1.0}]
+    assert r.json()["digest"].endswith("+court:" + "ab" * 8)
+
+
+def test_without_the_adapter_field_nothing_changes(court, monkeypatch):
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama(sent))
+    r = _gen(court)
+    assert r.status_code == 200 and "lora" not in sent[0] and "+court" not in r.json()["digest"]
+
+
+def test_the_court_adapter_is_refused_never_replaced_by_the_base_when_not_held(court, monkeypatch):
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama(sent, held=({"id": 0, "path": "/x/writer-lora.gguf"},)))
+    assert _gen(court, adapter="court").status_code == 409 and sent == []
+
+
+def test_a_session_without_the_court_adapter_refuses_it(serve, monkeypatch):
+    sent = []
+    monkeypatch.setattr(serve, "llama", _fake_llama(sent))
+    assert _gen(serve, adapter="court").status_code == 409 and sent == []

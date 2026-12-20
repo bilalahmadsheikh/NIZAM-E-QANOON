@@ -194,8 +194,8 @@ def writer(base: bool = False):
     deadline = float(os.environ.get("NIZAM_WRITER_DEADLINE_S", "600"))
 
     class _Writer(OpenAICompatProvider):
-        def complete(self, req):
-            return super().complete(replace(req, deadline_s=max(req.deadline_s, deadline)))
+        def complete(self, req, on_stream=None):   # D-399: the stream callback passes through
+            return super().complete(replace(req, deadline_s=max(req.deadline_s, deadline)), on_stream=on_stream)
 
     from nizam.generation.writer_adapter import adapter_from_env
     return _Writer(url, os.environ.get("NIZAM_WRITER_MODEL", WRITER_MODEL_DEFAULT),
@@ -783,12 +783,21 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     yield "writing", dict(sections=len({i.unit_id for i in packet.items if i.kind == "provision" and i.unit_id}),
                           judgments=len({i.judgment_id for i in packet.items if i.judgment_id}),
                           language=body.language)
-    result = (generate_fn or generate)(req, provider, retrieval=retrieval, **more)
+    gen = generate_fn or generate
+    detail = None
+    if writer_streams() and accepts_stream(gen):
+        # D-399: the writer streams; its progress is told as counts and the cited sections' records (progress.py),
+        # never its words; the answer event is still the checked outcome, once the whole reply has passed
+        result, detail = yield from streamed_generation(gen, req, provider, retrieval, more, packet)
+    else:
+        result = gen(req, provider, retrieval=retrieval, **more)
     if isinstance(result, GenerationFailure) and result.code == "PROVIDER_UNAVAILABLE":
         raise ModelsDown("writer", result.detail)       # D-364: the writer being down is not a failed check
     timing["write_and_check"] = lap()
     out = answer_out(result, scope, mode)
     trail["timing_ms"] = dict(timing, total=sum(timing.values()))
+    if detail:
+        trail["timing_ms"]["writer"] = detail             # D-399: within write_and_check, not added to the total
     out["trail"] = trail
     if out["outcome"] == "answer":
         out["route"] = route
@@ -798,6 +807,81 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     if key is not None and out["outcome"] == "answer" and cacheable(out) and not mode.get("precedent"):
         ANSWERS.put(key, out)
     yield "answer", out
+
+
+def writer_streams() -> bool:
+    """D-399: the writer's reply is streamed for progress; on by default since the live pass (12 of 12 writer texts
+    byte-identical to unstreamed, 15 of 15 shown answers the same). NIZAM_WRITER_STREAM=off asks for it whole"""
+    return os.environ.get("NIZAM_WRITER_STREAM", "on") != "off"
+
+
+def accepts_stream(fn) -> bool:
+    import inspect
+    try:
+        return "on_stream" in inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+STREAM_EVERY_S = 0.5      # the least time between two progress events that differ only in a count
+
+
+def streamed_generation(gen, req, provider, retrieval, more, packet):
+    """D-399: generate() on a worker thread with the writer streaming; yields ("reading", {processed, total}) while
+    the prompt is read and ("drafting", {points, words, sections, current}) as it writes, and returns (the outcome,
+    the writer's times in ms: reading from the writing event to the first text, drafting to the last text, after
+    that the checks and the record). A section is sent only as the packet's own record (progress.drafted)."""
+    import queue
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from nizam.generation.progress import drafted
+    q: "queue.Queue" = queue.Queue()
+    t0 = time.perf_counter()
+    marks = {}
+
+    def on_stream(kind, value):
+        q.put((kind, value, time.perf_counter()))
+
+    last = dict(reading=None, drafting=None, at=0.0)
+    with ThreadPoolExecutor(1, thread_name_prefix="writer") as pool:
+        fut = pool.submit(gen, req, provider, retrieval=retrieval, on_stream=on_stream, **more)
+        while True:
+            try:
+                kind, value, at = q.get(timeout=0.2)
+            except queue.Empty:
+                if fut.done() and q.empty():
+                    break
+                continue
+            now = time.perf_counter()
+            if kind == "reading":
+                marks.setdefault("first_progress", at)
+                total = (value or {}).get("total") or 0
+                pct = int(100 * ((value or {}).get("processed") or 0) / total) if total else 0
+                ev = dict(processed=(value or {}).get("processed"), total=total, percent=pct)
+                if last["reading"] is None or pct - last["reading"]["percent"] >= 5 or now - last["at"] >= 1.0:
+                    last.update(reading=ev, at=now)
+                    yield "reading", ev
+            elif kind == "text":
+                marks.setdefault("first_text", at)
+                marks["last_text"] = at
+                ev = drafted(value, packet)
+                prev = last["drafting"]
+                changed = prev is None or any(ev[k] != prev[k] for k in ("points", "sections", "current"))
+                if changed or (ev["words"] != prev["words"] and now - last["at"] >= STREAM_EVERY_S):
+                    last.update(drafting=ev, at=now)
+                    yield "drafting", ev
+            elif kind == "urdu":
+                marks["urdu"] = at
+                yield "explaining", dict(language="ur")
+        result = fut.result()
+    end = time.perf_counter()
+    ms = lambda a, b: round((b - a) * 1000) if a is not None and b is not None else None  # noqa: E731
+    first, lastt = marks.get("first_text"), marks.get("last_text")
+    detail = dict(reading=ms(t0, first), drafting=ms(first, lastt), after=ms(lastt, end),
+                  first_progress=ms(t0, marks.get("first_progress")))
+    if "urdu" in marks:
+        detail["urdu"] = ms(marks["urdu"], end)
+    return result, detail
 
 
 _OMIT_WHY = {"unit cap": "more sections than an answer holds", "budget": "too long to fit with the rest",

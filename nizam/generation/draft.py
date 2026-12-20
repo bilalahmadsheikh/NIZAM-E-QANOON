@@ -18,18 +18,21 @@ _PROVIDER_CODES = {"PROVIDER_REFUSAL": "PROVIDER_REFUSAL", "TRUNCATED": "TRUNCAT
 
 
 def propose(req: GenerationRequest, provider: LLMProvider, model_snapshot: str | None = None,
-            max_tokens: int = 2000, temperature: float = 0.0) -> Draft | GenerationFailure:
-    """temperature: 0 for answers (docs/05 §5: low variance); above 0 only to sample training candidates (D-207)"""
+            max_tokens: int = 2000, temperature: float = 0.0, on_stream=None) -> Draft | GenerationFailure:
+    """temperature: 0 for answers (docs/05 §5: low variance); above 0 only to sample training candidates (D-207).
+    on_stream (D-399): the provider streams the same request and reports its progress to it; the reply is checked
+    exactly as an unstreamed one, only once it is whole"""
     prompt = compile_prompt(req)
 
     def fail(code, detail, completion=None):
         return GenerationFailure(code=code, detail=detail, request_id=req.request_id, prompt_sha256=prompt.sha256,
                                  completion=completion)
 
-    out = provider.complete(ProviderRequest(
+    preq = ProviderRequest(
         messages=prompt.messages, json_schema=prompt.json_schema, schema_version=prompt.schema_version,
         model_snapshot=model_snapshot, max_tokens=max_tokens, temperature=temperature,
-        prefix_cache_key=f"{prompt.policy_version}|{prompt.schema_version}"))
+        prefix_cache_key=f"{prompt.policy_version}|{prompt.schema_version}")
+    out = provider.complete(preq) if on_stream is None else provider.complete(preq, on_stream=on_stream)
     if isinstance(out, ProviderFailure):
         return fail(_PROVIDER_CODES.get(out.code, "PROVIDER_UNAVAILABLE"), f"{out.code}: {out.detail}")
     if not isinstance(out, ProviderCompletion):

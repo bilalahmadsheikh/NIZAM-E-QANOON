@@ -35,6 +35,7 @@ import json
 import math
 import os
 import random
+import shutil
 import re
 import sys
 import time
@@ -53,6 +54,38 @@ import qwen4_probe_worker as W  # noqa: E402
 REPO, REV = "Qwen/Qwen4-35B-A3B", "849378c"
 LORA_TARGETS = W.LORA_TARGETS.replace(r"language_model\.", "")      # the text-only model names layers model.layers.N
 SMALL_NGRAM_BASE = 4099                                              # --small-ngram: the cut's small random table
+
+
+T_START = time.time()        # --deadline-minutes counts from the process start (model loading included)
+
+
+def fit_steps(done: int, total: int, steady: list[float], elapsed: float, deadline_s: float, reserve_s: float) -> int:
+    """The steps that fit before the deadline (D-401, the courtroom adapter's 1 h 45 min A100 budget): the median of
+    the steady steps (every session's first step is left out: kernels compile there; kept across resumes in the
+    checkpoint), the reserve kept for saving and the held-out loss. Never fewer than the steps already done; never
+    more than the pass has."""
+    if not steady:
+        return total
+    est = sorted(steady)[len(steady) // 2]
+    fit = done + int(max(0.0, deadline_s - elapsed - reserve_s) // est)
+    return max(done, min(total, fit))
+
+
+def budget_used(sessions: list[dict], now: float, t_start: float) -> float:
+    """Seconds of the time box spent over every session of this run (D-401): each earlier session from its process
+    start to its last recorded step, this one from its start to now. A disconnected session counts up to its last
+    record, so a resume spends what is left of the budget, not a new one."""
+    earlier = sum(max(0.0, x["last"] - x["start"]) for x in sessions if x["start"] != t_start)
+    return earlier + max(0.0, now - t_start)
+
+
+def write_json(path: str, obj) -> None:
+    """Write through a temporary file, flushed to disk, then renamed: a disconnect leaves the old file or the new one"""
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(obj, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(path + ".tmp", path)
 
 
 def say(*a):
@@ -325,10 +358,21 @@ def save_checkpoint(out: str, model, opt, state: dict, keep: int):
     path = f"{out}/ckpt/step-{state['opt_step']:06d}.pt"
     rng = dict(torch=torch.get_rng_state(), python=random.getstate(),
                cuda=torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None)
-    torch.save(dict(lora=get_peft_model_state_dict(model), opt=opt.state_dict(), state=state, rng=rng), path + ".tmp")
+    with open(path + ".tmp", "wb") as f:                     # flushed to disk before the rename (D-401)
+        torch.save(dict(lora=get_peft_model_state_dict(model), opt=opt.state_dict(), state=state, rng=rng), f)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(path + ".tmp", path)
     for old in checkpoints(out)[:-keep]:
         os.remove(old)
+    # D-401: a usable adapter beside every checkpoint, so the run's work survives even if no later session comes
+    tmp = f"{out}/adapter-latest.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    model.save_pretrained(tmp)
+    json.dump(dict(opt_step=state["opt_step"], total_steps=state["total_steps"], next_example=state["next_example"]),
+              open(f"{tmp}/step.json", "w"))
+    shutil.rmtree(f"{out}/adapter-latest", ignore_errors=True)
+    os.replace(tmp, f"{out}/adapter-latest")
     return path
 
 
@@ -375,14 +419,33 @@ def train(a):
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, betas=(0.9, 0.999), weight_decay=0.0)
     state = dict(next_example=0, opt_step=0, total_steps=total_steps, examples=len(rows), data=a.data_key)
-    ck = checkpoints(a.out)
-    if ck and not a.fresh:
-        state = load_checkpoint(ck[-1], model, opt)
-        if state.get("data") != a.data_key or state["examples"] != len(rows):
-            raise SystemExit(f"{ck[-1]} was made from other data ({state.get('data')}, {state['examples']} examples): "
+    ck = [] if a.fresh else checkpoints(a.out)
+    for path in reversed(ck):                                # D-401: newest first; one cut short falls back a step
+        try:
+            loaded = load_checkpoint(path, model, opt)
+        except Exception as e:                               # noqa: BLE001 - a truncated or unsynced file
+            say(f"checkpoint {path} unreadable ({type(e).__name__}: {e}); trying the one before")
+            continue
+        if loaded.get("data") != a.data_key or loaded["examples"] != len(rows):
+            raise SystemExit(f"{path} was made from other data ({loaded.get('data')}, {loaded['examples']} examples): "
                              f"use another --out, or --fresh")
-        say(f"resumed from {ck[-1]}: optimizer step {state['opt_step']} of {total_steps}, "
+        state = loaded
+        total_steps = state["total_steps"]                   # D-401: a schedule cut by the deadline stays cut
+        say(f"resumed from {path}: optimizer step {state['opt_step']} of {total_steps}, "
             f"example {state['next_example']} of {len(rows)}")
+        break
+    else:
+        if ck:
+            raise SystemExit(f"no checkpoint in {a.out}/ckpt could be read: start again with --fresh, or another --out")
+    # D-401: the time box is kept across sessions in OUT/budget.json, so a resume spends only what is left
+    budget_path = f"{a.out}/budget.json"
+    sessions = [] if a.fresh or not os.path.exists(budget_path) else json.load(open(budget_path))["sessions"]
+    sessions.append(dict(start=T_START, last=time.time()))
+    if a.deadline_minutes:
+        write_json(budget_path, dict(deadline_minutes=a.deadline_minutes, sessions=sessions))
+        say(f"time box: {budget_used(sessions, time.time(), T_START) / 60:.1f} of {a.deadline_minutes} min used "
+            f"over {len(sessions)} session(s)")
+    steady = list(state.get("steady_seconds", []))
     log = open(f"{a.out}/train_log.jsonl", "a", encoding="utf-8")
     model.train()
     last_save = time.time()
@@ -405,7 +468,24 @@ def train(a):
         say("preflight (the longest example, no step):", info["preflight"])
     i = state["next_example"]
     first = True
-    while i < len(rows):
+    session_steps = 0
+
+    def cut(total_steps: int) -> int:                        # the schedule shrinks to the steps the budget holds
+        if not a.deadline_minutes:
+            return total_steps
+        sessions[-1]["last"] = time.time()
+        write_json(budget_path, dict(deadline_minutes=a.deadline_minutes, sessions=sessions))
+        fit = fit_steps(state["opt_step"], total_steps, steady, budget_used(sessions, time.time(), T_START),
+                        a.deadline_minutes * 60, a.deadline_reserve_minutes * 60)
+        if fit < total_steps:
+            say(f"deadline: {fit} of {total_steps} steps fit ({a.deadline_minutes} min over every session, "
+                f"{a.deadline_reserve_minutes} kept for saving and the held-out loss)")
+            state.update(total_steps=fit, deadline_cut=True)
+        return min(total_steps, fit)
+
+    total_steps = cut(total_steps)                           # a resume past the budget saves and evaluates at once
+    while i < len(rows) and state["opt_step"] < total_steps:
+        t_step = time.time()
         step_rows = rows[i: i + a.accum]
         for g in opt.param_groups:
             g["lr"] = lr_at(state["opt_step"], total_steps, a.lr, a.warmup)
@@ -443,14 +523,18 @@ def train(a):
             # a step's buffers on the L4 (30 random sizes): emptied every optimizer step, so host memory stays one
             # step's worth beside the n-gram table
             torch._C._host_emptyCache()
-        state.update(next_example=i, opt_step=state["opt_step"] + 1, last_loss=acc)
+        session_steps += 1
+        if session_steps > 1:                                # each session's first step compiles: left out
+            steady.append(time.time() - t_step)
+        state.update(next_example=i, opt_step=state["opt_step"] + 1, last_loss=acc, steady_seconds=steady[-64:])
+        total_steps = cut(total_steps)
         say(f"step {state['opt_step']}/{total_steps}  examples {i}/{len(rows)}  loss {acc:.4f}  "
             f"lr {opt.param_groups[0]['lr']:.2e}")
         if a.stop_after_steps and state["opt_step"] >= a.stop_after_steps:
             save_checkpoint(a.out, model, opt, state, a.keep)
             say("stopped after", state["opt_step"], "steps (--stop-after-steps)")
             return dict(info, state=state, stopped=True)
-        if time.time() - last_save >= a.ckpt_minutes * 60 or i >= len(rows):
+        if time.time() - last_save >= a.ckpt_minutes * 60 or i >= len(rows) or state["opt_step"] >= total_steps:
             say("checkpoint", save_checkpoint(a.out, model, opt, state, a.keep))
             last_save = time.time()
     model.save_pretrained(f"{a.out}/adapter")
@@ -492,6 +576,8 @@ def args(argv=None):
     ap.add_argument("--ckpt-minutes", type=float, default=30)
     ap.add_argument("--keep", type=int, default=2)
     ap.add_argument("--max-examples", type=int, default=0, help="tests: the first N examples only")
+    ap.add_argument("--deadline-minutes", type=float, default=0, help="D-401: stop where the budget ends (from start)")
+    ap.add_argument("--deadline-reserve-minutes", type=float, default=10, help="kept for the adapter and held-out loss")
     ap.add_argument("--pick-tokens", help="benchmarks: e.g. 16384,29273: the real example nearest each length")
     ap.add_argument("--pick-repeat", type=int, default=3, help="benchmarks: each picked example this many times")
     ap.add_argument("--stop-after-steps", type=int, default=0, help="tests: checkpoint and stop after N steps")

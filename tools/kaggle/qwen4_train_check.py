@@ -6,6 +6,7 @@ several shard files with an index).
             of the same checkpoint: identical logits (float32, dense experts)
   compile   loss and every LoRA gradient of one training example under --compile none, residual and layer: equal to
             float32 rounding
+  disconnect (D-401) a checkpoint cut short falls back to the one before; adapter-latest; the time box over sessions
   resume    4 optimizer steps in one run, against 2 steps, a checkpoint, a fresh model and 2 more: the same losses and
             the same final adapter, exactly
   shards    a shard-order trap: the n-gram parts are joined in numeric order (shard_2 before shard_11)
@@ -17,6 +18,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 
 import torch
 
@@ -149,6 +151,43 @@ def resume_check(d: str, tmp: str) -> dict:
                 checkpoints_kept=len(T.checkpoints(two)))
 
 
+def disconnect_check(d: str, tmp: str) -> dict:
+    """D-401: what a Colab disconnect leaves behind, and the resume that follows.
+
+    cut      the newest checkpoint is cut short (never reached Drive whole): the resume falls back to the one before
+             and ends with exactly the adapter of a run that never stopped
+    latest   a usable adapter is written beside every checkpoint (adapter-latest, with its step)
+    budget   the time box counts every session: a session that resumes after the budget is spent trains no further,
+             saves the adapter and evaluates at once, and the cut schedule stays cut"""
+    from safetensors.torch import load_file
+    ref = f"{tmp}/d-ref"
+    T.train(A(ref, d, model=fresh_model(d), rows=rows(8), fresh=True))
+    cut = f"{tmp}/d-cut"
+    T.train(A(cut, d, model=fresh_model(d), rows=rows(8), fresh=True, stop_after_steps=2))
+    latest = json.load(open(f"{cut}/adapter-latest/step.json"))
+    newest = T.checkpoints(cut)[-1]
+    with open(newest, "r+b") as f:                           # a write cut short by the disconnect
+        f.truncate(os.path.getsize(newest) // 3)
+    T.train(A(cut, d, model=fresh_model(d), rows=rows(8)))
+    a1, a2 = load_file(f"{ref}/adapter/adapter_model.safetensors"), load_file(f"{cut}/adapter/adapter_model.safetensors")
+
+    spent = f"{tmp}/d-spent"
+    T.T_START = time.time()
+    T.train(A(spent, d, model=fresh_model(d), rows=rows(8), fresh=True, stop_after_steps=3, deadline_minutes=60,
+              deadline_reserve_minutes=1))
+    b = json.load(open(f"{spent}/budget.json"))
+    b["sessions"][0]["start"] -= 3600                        # that session ran an hour: the budget is spent
+    json.dump(b, open(f"{spent}/budget.json", "w"))
+    T.T_START = time.time()                                  # a new session (a new process on Colab)
+    T.train(A(spent, d, model=fresh_model(d), rows=rows(8), deadline_minutes=60, deadline_reserve_minutes=1))
+    s = json.load(open(f"{spent}/summary.json"))["state"]
+    return dict(fell_back=os.path.basename(newest), adapter_equal=set(a1) == set(a2) and
+                all(torch.equal(a1[k], a2[k]) for k in a1), latest_step=latest["opt_step"],
+                spent_steps=s["opt_step"], spent_cut=bool(s.get("deadline_cut")), spent_total=s["total_steps"],
+                sessions=len(json.load(open(f"{spent}/budget.json"))["sessions"]),
+                spent_adapter=os.path.exists(f"{spent}/adapter/adapter_model.safetensors"))
+
+
 if __name__ == "__main__":
     tmp = tempfile.mkdtemp()
     try:
@@ -157,13 +196,18 @@ if __name__ == "__main__":
         r = dict(load=load_check(d))
         r["compile"] = compile_check(d, tmp)
         r["resume"] = resume_check(d, tmp)
+        r["disconnect"] = disconnect_check(d, tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     ok = (r["load"]["parts"] == 16 and r["load"]["table_equal"] and r["load"]["logits_rel"] < 1e-5
           and r["load"]["top1_equal"]
           and all(r["compile"][m]["same_params"] and r["compile"][m]["loss_diff"] < 1e-5 and r["compile"][m]["max_rel"] < 1e-4
                   for m in ("residual", "layer"))
-          and r["resume"]["losses_equal"] and r["resume"]["adapter_equal"] and r["resume"]["steps"] == 4)
+          and r["resume"]["losses_equal"] and r["resume"]["adapter_equal"] and r["resume"]["steps"] == 4
+          and r["disconnect"]["adapter_equal"] and r["disconnect"]["latest_step"] == 2
+          and r["disconnect"]["spent_steps"] == 3 and r["disconnect"]["spent_cut"]
+          and r["disconnect"]["spent_total"] == 3 and r["disconnect"]["sessions"] == 2
+          and r["disconnect"]["spent_adapter"])
     r["ok"] = ok
     print(json.dumps(r, default=str))
     sys.exit(0 if ok else 1)

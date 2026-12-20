@@ -15,7 +15,9 @@ class ThinkingStep {
 /// the seconds it took (`marks`: seconds from the question to each event). Nothing here reads the writer's text: the
 /// answer is shown only after the checks pass it.
 List<ThinkingStep> thinkingSteps(Map<String, dynamic>? found, Map<String, dynamic>? precedent,
-    Map<String, dynamic>? writing, {Map<String, int> marks = const {}}) {
+    Map<String, dynamic>? writing,
+    {Map<String, dynamic>? reading, Map<String, dynamic>? drafting, bool explaining = false,
+    Map<String, int> marks = const {}}) {
   final steps = <ThinkingStep>[];
   var last = 0;
   int? took(String event) {
@@ -49,7 +51,28 @@ List<ThinkingStep> thinkingSteps(Map<String, dynamic>? found, Map<String, dynami
       if (j > 0) j == 1 ? '1 judgment' : '$j judgments',
     ].join(' and ');
     final urdu = writing['language'] == 'ur' ? ', then in Urdu' : '';
-    steps.add(ThinkingStep(from.isEmpty ? 'Writing the answer$urdu' : 'Writing the answer from $from$urdu'));
+    if (drafting == null && reading != null) {
+      // D-399: the writer reads its sources before it writes a word; how far, from the server's own count
+      final pct = (reading['percent'] as num?)?.toInt() ?? 0;
+      steps.add(ThinkingStep(from.isEmpty ? 'Reading the sources ($pct%)' : 'Reading $from ($pct%)'));
+    } else if (drafting != null) {
+      steps.add(ThinkingStep(from.isEmpty ? 'Read the sources' : 'Read $from', done: true, secs: took('drafting')));
+      final points = (drafting['points'] as num?)?.toInt() ?? 0;
+      final words = (drafting['words'] as num?)?.toInt() ?? 0;
+      final count = [
+        if (points > 0) points == 1 ? 'point 1' : 'point $points',
+        if (words > 0) words == 1 ? '1 word' : '$words words',
+      ].join(' · ');
+      if (explaining) {
+        steps.add(ThinkingStep(points == 1 ? 'Wrote and checked 1 point' : 'Wrote and checked $points points',
+            done: true, secs: took('explaining')));
+        steps.add(const ThinkingStep('Explaining it in Urdu'));
+      } else {
+        steps.add(ThinkingStep(count.isEmpty ? 'Writing the answer' : 'Writing the answer: $count'));
+      }
+    } else {
+      steps.add(ThinkingStep(from.isEmpty ? 'Writing the answer$urdu' : 'Writing the answer from $from$urdu'));
+    }
   } else if (found != null) {
     steps.add(const ThinkingStep('Searching the judgments that apply them'));
   } else {

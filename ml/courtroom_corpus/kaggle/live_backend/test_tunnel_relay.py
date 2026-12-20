@@ -79,3 +79,53 @@ def test_the_window_ends_the_resends_and_zero_is_the_old_relay():
     with pytest.raises(ConnectionResetError):
         R.send(edge, 10, 90, "GET", "/health", None, {}, time.time() - 89, sleep=lambda s: None)
     assert len(edge.sent) == 1
+
+
+class StreamResp:
+    """an event stream that arrives in pieces, optionally cut after them"""
+    status = 200
+
+    def __init__(self, pieces, cut=None):
+        self.pieces, self.cut = list(pieces), cut
+
+    def getheader(self, name, default=None):
+        return "text/event-stream; charset=utf-8" if name.lower() == "content-type" else default
+
+    def read(self):
+        raise AssertionError("an event stream is never read whole")
+
+    def read1(self, n):
+        if self.pieces:
+            return self.pieces.pop(0)
+        if self.cut:
+            raise self.cut
+        return b""
+
+
+class Out(list):
+    def write(self, b):
+        self.append(b)
+
+    def flush(self):
+        self.append("flush")
+
+
+def test_an_event_stream_is_passed_on_piece_by_piece_and_closed():
+    """D-399: each piece goes to the reader as its own chunk, flushed, then the closing chunk"""
+    class Sends(Conn):
+        def getresponse(self):
+            return StreamResp([b"data: 1\n\n"])
+    edge = Edge([])
+    edge.connection = lambda timeout: Sends(None, edge.sent)
+    _c, resp, data = R.send(edge, 10, 90, "POST", "/v1/chat/completions", b"{}", {}, time.time())
+    assert data is None and R.is_stream(resp) and not R.is_stream(Resp())
+    out = Out()
+    assert R.pass_stream(StreamResp([b"data: 1\n\n", b"data: [DONE]\n\n"]), out) == 23
+    assert out == [b"9\r\ndata: 1\n\n\r\n", "flush", b"E\r\ndata: [DONE]\n\n\r\n", "flush", b"0\r\n\r\n", "flush"]
+
+
+def test_a_cut_stream_never_sends_the_closing_chunk():
+    out = Out()
+    with pytest.raises(ssl.SSLEOFError):
+        R.pass_stream(StreamResp([b"data: 1\n\n"], cut=ssl.SSLEOFError("EOF")), out)
+    assert b"0\r\n\r\n" not in out and out[0] == b"9\r\ndata: 1\n\n\r\n"

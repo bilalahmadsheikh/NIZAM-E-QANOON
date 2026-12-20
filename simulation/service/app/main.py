@@ -47,6 +47,15 @@ def _load_generation(settings: Settings, prompt_version: str) -> dict[str, Any]:
     }
 
 
+def court_adapter_for(active: LLMClient, body: SessionRequest) -> dict[str, str]:
+    """D-401: {"adapter": "court"} for a case-diary bench turn on the Kaggle model when NQ_COURT_ADAPTER=on; else {}.
+    The frozen study (no case memory), State counsel, the checks, the verdict and every other call stay on the base."""
+    on = os.getenv("NQ_COURT_ADAPTER", "off").lower() == "on"
+    if on and isinstance(active, KaggleTunnelClient) and body.prompt_version == "judge_v1" and body.case_memory is not None:
+        return {"adapter": "court"}
+    return {}
+
+
 def _prompt_payload(
     packet: CasePacket,
     body: SessionRequest,
@@ -285,7 +294,7 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         try:
             schema = (engine.state_schema or StateReplyData) if body.prompt_version == "state_v1" else AgentReplyData
             monitor.record("appellate.generation.started", round=body.round, provider=active.provider, mode=active.mode, schema=schema.__name__)
-            result = await active.generate(system, payload, schema)
+            result = await active.generate(system, payload, schema, **court_adapter_for(active, body))
             monitor.record("appellate.generation.completed", round=body.round, provider=active.provider, model=result.model, model_digest=result.digest)
             if body.prompt_version == "state_v1":
                 data = schema.model_validate(result.data)

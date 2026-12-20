@@ -33,14 +33,15 @@ def withheld_record(draft: Draft) -> list:
 
 def generate(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
              t2_calibration: dict | None = None, record: bool = True, connect_fn=None, t2_check: bool | None = None,
-             urdu_provider: LLMProvider | None = None):
+             urdu_provider: LLMProvider | None = None, on_stream=None):
     return generate_recorded(req, provider, retrieval, reader, nli, t2_calibration, record, connect_fn, t2_check,
-                             urdu_provider)[0]
+                             urdu_provider, on_stream=on_stream)[0]
 
 
 def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: dict, reader=None, nli=None,
                       t2_calibration: dict | None = None, record: bool = True, connect_fn=None,
-                      t2_check: bool | None = None, urdu_provider: LLMProvider | None = None) -> tuple:
+                      t2_check: bool | None = None, urdu_provider: LLMProvider | None = None,
+                      on_stream=None) -> tuple:
     """generate(), returning (outcome, the INV-3 run id or None when not recorded): a stored artefact names its run
     (judgment_summary.run_id, D-293). `urdu_provider` writes a language=ur answer's Urdu (D-367: the base model); the
     writer itself when not given."""
@@ -52,7 +53,10 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
     use_t2 = t2_enabled() if t2_check is None else t2_check
     summary = req.task == "judgment_summary"
     t0 = time.perf_counter()
-    draft = propose(req, provider, **({"max_tokens": SUMMARY_MAX_TOKENS} if summary else {}))
+    # D-399: on_stream sees the writer's progress (reading, the text so far) and, for an Urdu answer, ("urdu", None)
+    # before that step; it is for progress only, and the reply is checked once whole, exactly as without it
+    draft = propose(req, provider, **({"max_tokens": SUMMARY_MAX_TOKENS} if summary else {}),
+                    **({"on_stream": on_stream} if on_stream is not None else {}))
     t1_ = time.perf_counter()
     rendered = None
     out = draft
@@ -72,6 +76,8 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
     # is the writer being down (D-364): no answer is shown in a language the reader did not ask for in its place.
     explained = None
     if req.language == "ur" and req.task == "legal_answer" and isinstance(out, t4.VerifiedAnswer):
+        if on_stream is not None:
+            on_stream("urdu", None)
         explained = _urdu.explain(out, urdu_provider or provider, req.reading_level)
         timing_ms["urdu"] = explained.ms
         if explained.failure == "PROVIDER_UNAVAILABLE":

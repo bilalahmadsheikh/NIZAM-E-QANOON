@@ -307,13 +307,18 @@ class KaggleTunnelClient(LLMClient):
         except (httpx.HTTPError, ValueError) as exc:
             return False, None, f"Kaggle live session is unavailable: {type(exc).__name__}: {exc}"
 
-    async def generate(self, system: str, payload: dict[str, Any], schema: type[BaseModel]) -> LLMResult:
+    async def generate(self, system: str, payload: dict[str, Any], schema: type[BaseModel], adapter: str | None = None) -> LLMResult:
+        """adapter: "court" turns on the courtroom adapter for this request (D-401); the session refuses it (409) when it
+        does not hold it, which fails the turn rather than answering from the base model under the adapter's name"""
+        body = {"system": system, "payload": payload, "schema": schema.model_json_schema()}
+        if adapter:
+            body["adapter"] = adapter
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 response = await client.post(
                     f"{self.base_url}/v1/generate",
                     headers=self._headers,
-                    json={"system": system, "payload": payload, "schema": schema.model_json_schema()},
+                    json=body,
                 )
                 response.raise_for_status()
             body = response.json()

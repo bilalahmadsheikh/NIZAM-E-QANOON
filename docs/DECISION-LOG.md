@@ -1172,6 +1172,117 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-401 · 2026-12-20 · The courtroom adapter: the lawyer's hearing set may train (owner); its set built for the live bench turn, its 1 h 45 min / 2 h 25 min Colab run made disconnect-proof, its serving built and off until it wins
+Area: fine-tuning, L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8–8g; D-144, D-315, D-344) · Status: built; training waits for the owner's A100 session
+- **Owner ruling (20 Dec):** the hearing set (`nomosphere_finetune_data.zip`) came from a lawyer who explicitly allowed
+  fine-tuning. It is not Supreme Court website text, so D-144 does not hold it; D-315's hold is lifted. The set and
+  the adapter stay private, as its README asks ("research use inside this project").
+- **Owner's budget:** 1 h 45 min on an A100 80 GB, or 2 h 25 min on an A100 40 GB. The 40 GB is chosen:
+  - the court set's longest example is ~6.8k characters, and the 40 GB holds ~25k tokens beside the weights (D-310);
+  - its speed per step is about the same (D-310/D-311);
+  - it gives ~110 training minutes against ~65.
+  The L4 cannot run the model: its weights do not fit beside working memory without expert block-swap, which is not
+  built.
+- **The set** (`tools/finetune/court/`, `court-2`):
+  - **Format:** every bench turn is the live diary judge turn, using `_prompt_payload`, the schema instruction,
+    `AgentReplyData` and the live `case_memory` (only what the transcript shows; arguments and concessions left
+    empty, never invented), in the 24-turn window. It is checked by the courtroom's own `normalize_reply`.
+  - **Authority markers:** in the live id style. Words that name no authority are never markers. The audit found
+    `[YOUR-CASE]`, `[ORDER-AND]` and Urdu دفعہ ("time") marked, which the live validator would refuse in a hearing.
+  - **Asides:** labelled by the base model and left out. The label only selects; no model text is trained.
+  - **Punctuation:** the base model restores punctuation and capitals only; a reply is kept only if every word is
+    the transcript's, in order. The first grading read the Urdu marks ، ۔ ؟ as letters and accepted only 1,456;
+    fixed (an Urdu mark after English becomes the English mark) and re-graded from the saved replies: 3,515 of 3,823
+    punctuated, 308 kept as spoken.
+  - **Final set (`court-2`):** train 2,697 (1,427 hearing bench, 84 judgment, 1,186 counsel; 80 asides of 2,148
+    bench turns dropped across the splits), held-out 68, test 989; 11.74 M characters; every bench reply passes
+    the live validator.
+  - **Criminal-appeal turns:** 104 built from High Court criminal appeals, every word the court's. The reply is the
+    court's answer to the appellant's contention. Its statutes come from resolved `judgment_statute_reference` rows.
+    Every fact in it must be in the record. Never the Supreme Court or the FCC.
+  - **Order:** bench turns first (the lawyer's set primary, judgment turns spread among them), counsel turns last.
+  - **Held-out:** 40 hearing bench, 20 counsel and 10 judgment turns. **Test:** the 3 eval hearings and 10 judgments.
+- **The run** (`tools/kaggle/qwen4_train.py`, `tools/kaggle/colab/qwen4_court_train.ipynb`):
+  - **Settings:** r16 and lr 1e-4 as the writer's (D-344), with accum 8.
+  - **Checkpoints:** every 10 min, the last 3 kept, each flushed then renamed, with a usable `adapter-latest` beside
+    each.
+  - **Resume:** falls back past a checkpoint cut short.
+  - **The time box** counts every session (`budget.json`). A cut schedule stays cut, and a session that starts after
+    the budget is spent saves and evaluates at once.
+  - **Checked on CPU** with a tiny Qwen4 (`qwen4_train_check.py` disconnect): the resume after a cut-short checkpoint
+    ends with exactly the uninterrupted adapter.
+- **Serving** (built, off):
+  - `serve_qwen4` `/v1/generate` takes `"adapter": "court"` and refuses (409) when the session does not hold it.
+  - The launcher loads `NQ_COURT_LORA=FILE@SHA256` unapplied beside the writer's.
+  - The courtroom asks for it only on case-diary bench turns, and only with `NQ_COURT_ADAPTER=on`.
+- **Ships only if it wins:** against the base on the courtroom harness, the held-out hearings and judgment turns, and
+  the lawyer's blind rating. Then `NQ_COURT_ADAPTER=on`.
+- **Recorded in:** FINETUNE-HEARINGS-PLAN §8–8g; `tests/test_court_prep.py`, `tests/test_train_deadline.py`,
+  `test_launch_court_lora.py`, `test_serve_qwen4.py`, `simulation/service/tests/test_court_adapter.py`.
+
+### D-400 · 2026-12-20 · Writer experts on the CPU (llama.cpp --n-cpu-moe) measured: slower at every depth and the text changes; not adopted, the layout stays
+Area: L4 serving (docs/SPEED-PARALLEL-AND-RERANKER.md; D-394, D-396, D-397) · Status: measured, rejected
+- **Why measured:** to see whether moving some layers' experts to host memory frees enough of the 2×T4 to keep the
+  writer and the GPU retrieval models in one session.
+- **How:** one Kaggle 2×T4 session (account 5). The same 12 golden-dev prompts as D-397, first reads, graded as live.
+  `evals/results/writer-speed-d400-2026-12-20.json`.
+
+| Experts on CPU | Read tok/s | Write tok/s | Text as default | Verified | Host RAM used |
+|---|---|---|---|---|---|
+| none (default) | 873 | 37.7 | 12/12 | 11 | 14.5 GB |
+| 4 layers | 605 | 31.7 | 1/12 | 10 | 16.3 GB |
+| 8 | 544 | 22.6 | 1/12 | 12 | 18.1 GB |
+| 16 | 464 | 15.5 | 0/12 | 12 | 21.5 GB |
+| 24 | 405 | 13.2 | 0/11 (one reply missing) | 10 | 25.1 GB |
+
+- **Decision:** not adopted.
+  - Reading falls 31–54% and writing 16–65%.
+  - The text changes, so the grade moves with it rather than with the method.
+  - The writer and the retrieval models stay in separate sessions, as since D-388/D-389.
+- The server-start logs do not print GPU buffer sizes, so the GPU memory freed is not recorded. The speed cost alone
+  decides.
+- **The session was deleted after measuring.**
+
+### D-399 · 2026-12-21 · The writer's reply is streamed for progress only: the app shows how far it has read, the points and words drafted and the sections it is citing, never its text; on by default
+Area: L4 provider, L6 API and L7 client (docs/07 §B2, docs/13 waiting states; D-358, D-395, D-398) · Status: built; measured live; on
+- **The owner's open question** (20 Dec, D-398): text as it is written. Option (b) was recommended, so it is the one
+  built (owner delegation): the writer streams, and the reader sees counts and records, no text. (c), each claim shown
+  once its own checks pass, stays open; (d), raw text, is not built (D-358).
+- **Built:**
+  - The provider asks llama-server for a streamed reply and joins it. The reply is checked once it is whole, exactly
+    as an unstreamed one (T0–T4); nothing is checked or shown from a part. A stream cut by the transport before its
+    end is resent once, identical and unstreamed, only within 90 s of the request (D-388's transport resend, not a
+    repair); later, it is the models-down reply as before.
+  - The Kaggle proxy and the relay pass an event stream on piece by piece (chunked); every other reply is read whole
+    as before.
+  - `nizam/generation/progress.py` reads the text so far and returns counts only: points (claims begun), words, and
+    the sections cited, each resolved through the packet's handles. So only a unit the gate passed and the reader
+    can already see is named (INV-1); a handle the packet did not issue names nothing.
+  - `/v1/answers/stream` adds `reading` (the server's own prompt count, in percent), `drafting` (points, words,
+    sections, the one being cited now) and `explaining` (the Urdu step): reading every 5% or 1 s, drafting when a
+    point or section is added, or every 0.5 s while only the word count moves.
+  - The app: "Reading 3 sections and 1 judgment (64%)", then "Read … 12s" ticked and "Writing the answer: point 3 ·
+    96 words". The found sections the writer is citing are marked as it goes, the current one as "citing now". A
+    marked section may still not be cited by the answer that is shown; the shown answer is the checked one.
+- **Measured live** (golden dev, 15 questions: 12 answers, 3 abstentions; pass A unstreamed, pass B streamed, two
+  sessions on 20–21 Dec; `evals/results/writer-stream-d399-2026-12-21.json`):
+  - **The text:** the same prompt in 12 of 12, and the writer's text byte-identical in 12 of 12. What is shown is the
+    same in 15 of 15, and every outcome is equal. No stream was cut, so nothing was resent.
+  - **The cost:** the writer's call took a median 42.2 s unstreamed and 42.8 s streamed. The server's own reading
+    (21.2 / 21.1 s) and writing (19.3 / 19.3 s) are the same; the ~0.5 s is outside it (2.6 → 3.1 s: the proxy, the
+    relay and the parsing).
+  - **What the reader sees** (B, median): the writer asked at 27.0 s, the first reading count at 30.3 s, the first
+    drafting count at 54.1 s, the answer at 71.8 s; ~11 reading and ~30 drafting events per answer.
+  - Retrieval took 20.7 s in A and 26.7 s in B. Streaming does not touch it, so this is the two sessions differing;
+    answer times are not compared across them.
+- **The first streamed pass failed** (20 Dec): every answer said the models are down (503, no fallback, D-364). The
+  writer adapter's wrapper (`_Writer.complete`) did not pass the stream on. It does now, and is tested.
+- **Default on.** `NIZAM_WRITER_STREAM=off` asks for the reply whole.
+- **Where:** `nizam/generation/progress.py`, `providers/openai_compat.py`, `draft.py`, `generate.py`;
+  `nizam/api/answers.py` (`streamed_generation`, `writer_streams`); `serve_qwen4.py`, `tunnel_relay.py`
+  (`pass_stream`); `apps/mobile/lib/presentation/thinking.dart`, `chat.dart`. Tests: `tests/test_writer_stream.py`,
+  `tests/test_answers_stream.py`, `test_serve_qwen4.py`, `test_tunnel_relay.py`, `test/answer_stream_test.dart`.
+
 ### D-398 · 2026-12-20 · While an answer is made, the app shows each finished step with its time and the step at work beside a moving mark; the stream says when the writer is asked
 Area: L6 API and L7 client (docs/07 §B2, docs/13 waiting states, docs/12 motion; D-358) · Status: built
 - **Owner asked** (20 Dec) for text to appear as it is generated, token by token, as other assistants do, so the
@@ -12431,6 +12542,7 @@ These were found and deliberately left open. Each will become an entry when it i
   - (d) raw text as written, marked unchecked until the checks finish.
   (b)–(d) need the writer's reply streamed through the Kaggle proxy, the relay and the provider, measured live for
   byte-identical text. Recommended: (b) first, then (c) if the owner accepts a rare take-back.
+  **D-399 built (b)**, measured byte-identical (12 of 12), on by default. Open: (c).
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.

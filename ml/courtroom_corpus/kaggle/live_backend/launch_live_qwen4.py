@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import sys
@@ -48,6 +49,21 @@ BENCH_CONFIGS = os.environ.get("NQ_BENCH_CONFIGS", "default,2048/1024,2048/2048,
 LORA_DATASET = "nizam-writer-lora"
 LORA_FILE = "writer-lora-assembly6-step198.gguf"
 LORA_SHA256 = "25e15a176a4a3a836480c2bd4682694fa11b776027e1f07bc8cb7b2dc61647f2"
+# D-401: the courtroom adapter, beside the writer's on the same model (one copy serves both). NQ_COURT_LORA=FILE@SHA256
+# attaches <user>/nizam-court-lora, checks the file's sha256 before the server starts and loads it unapplied; only a
+# courtroom request naming it ("adapter": "court") turns it on. Unset: the session is exactly as before.
+COURT_LORA_DATASET = "nizam-court-lora"
+
+
+def court_lora(value: str | None = None) -> tuple[str, str]:
+    """(file, sha256) of the courtroom adapter, or ("", "") when none is asked for"""
+    v = (os.environ.get("NQ_COURT_LORA", "") if value is None else value).strip()
+    if not v:
+        return "", ""
+    file, sep, sha = v.rpartition("@")
+    if not sep or not re.fullmatch(r"[A-Za-z0-9._-]+\.gguf", file) or not re.fullmatch(r"[0-9a-f]{64}", sha.lower()):
+        raise SystemExit("NQ_COURT_LORA must be FILE.gguf@SHA256 (D-401)")
+    return file, sha.lower()
 
 JOB = r'''
 import os, pathlib, re, subprocess, sys, threading, time, traceback, urllib.request
@@ -117,6 +133,19 @@ if "@LORA_FILE@":
         raise RuntimeError("the writer's adapter has sha256 " + h.hexdigest() + ", not the shipped one")
     lora_arg = " --lora " + found[0] + " --lora-init-without-apply"
     print("NQ_STAGE=writer_adapter_checked", flush=True)
+if "@COURT_LORA_FILE@":
+    import glob, hashlib
+    found = sorted(glob.glob("/kaggle/input/**/@COURT_LORA_FILE@", recursive=True))
+    if not found:
+        raise RuntimeError("the courtroom adapter @COURT_LORA_FILE@ is not in the attached dataset")
+    h = hashlib.sha256()
+    with open(found[0], "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    if h.hexdigest() != "@COURT_LORA_SHA256@":
+        raise RuntimeError("the courtroom adapter has sha256 " + h.hexdigest() + ", not the pinned one")
+    lora_arg = lora_arg.replace(" --lora-init-without-apply", "") + " --lora " + found[0] + " --lora-init-without-apply"
+    print("NQ_STAGE=court_adapter_checked", flush=True)
 BASE_CMD = ("exec /kaggle/tmp/llama.cpp/build/bin/llama-server -m " + paths[0] + " --alias @ALIAS@ -ngl 999 --split-mode layer "
             "-c @CTX@ -np @SLOTS@ -kvu --host 127.0.0.1 --port 8080 --jinja -ot per_layer_token_embd=CPU "
             "--lazy-mode off --load-mode none "
@@ -133,7 +162,11 @@ TECH = {"default": "", "lm-none": " --load-mode none", "lm-mlock": " --load-mode
         # server's life waited on the disk. Serving now reads the whole table into RAM at start (BASE_CMD:
         # --lazy-mode off --load-mode none; first reads 461 -> 872 tok/s median, text byte-identical);
         # "lazyoff" is that serving setting by its benchmark name, "lazy-auto" the old default, for re-measuring
-        "lazyoff": "", "lazy-auto": ""}
+        "lazyoff": "", "lazy-auto": "",
+        # D-400: the experts of the first N layers kept in host RAM (llama.cpp --n-cpu-moe), to learn how much GPU
+        # memory that frees and what it costs in reading and writing speed, for a smaller serving GPU
+        "ncmoe4": " --n-cpu-moe 4", "ncmoe8": " --n-cpu-moe 8", "ncmoe16": " --n-cpu-moe 16",
+        "ncmoe24": " --n-cpu-moe 24"}
 def parse_cfg(cfg):
     """[cold:]NAME[*PASSES]: NAME a TECH key or 'B/UB'; cold: the model's files evicted from the page cache first"""
     cold = cfg.startswith("cold:")
@@ -268,7 +301,8 @@ if BENCH:
         # D-397: the server's start log kept whole (tensor placement, lazy reads), and the host's memory once started
         sh("cp /kaggle/working/llama-bench.log /kaggle/working/llama-start-" + str(n) + ".log || true")
         print("NQ_BENCH_MEM=" + json.dumps({"run": n, "cfg": cfg, "free_m": sh("free -m | sed -n 2p || true").strip(),
-                                            "lazy": sh("grep -iE 'lazy|prefetch|load.mode|buffer size' /kaggle/working/llama-bench.log | head -20 || true")}), flush=True)
+                                            "lazy": sh("grep -iE 'lazy|prefetch|load.mode|buffer size|n_layer|n_expert|offload' "
+                 "/kaggle/working/llama-bench.log | head -30 || true")}), flush=True)
         sh(": > /kaggle/working/llama-bench.log")
         lora = json.load(urllib.request.urlopen("http://127.0.0.1:8080/lora-adapters", timeout=30))
         lid = [a["id"] for a in lora if str(a.get("path", "")).endswith("@LORA_FILE@")]
@@ -338,7 +372,8 @@ if llama is None:
 print("NQ_SERVING_BATCH=" + serve_cfg, flush=True)
 print("NQ_STAGE=qwen4_ready", flush=True)
 os.environ.update({"NQ_KAGGLE_TUNNEL_TOKEN_SHA256": "@TOKEN_SHA256@", "NQ_KAGGLE_MODEL": "Qwen/Qwen4-35B-A3B", "NQ_SLOTS": "@SLOTS@",
-                   "NQ_LLAMA_ALIAS": "@ALIAS@", "NQ_GGUF_REVISION": "@REV@"})
+                   "NQ_LLAMA_ALIAS": "@ALIAS@", "NQ_GGUF_REVISION": "@REV@",
+                   "NQ_COURT_LORA_FILE": "@COURT_LORA_FILE@", "NQ_COURT_LORA_SHA256": "@COURT_LORA_SHA256@"})
 pathlib.Path("/kaggle/working/serve_qwen4.py").write_text(@SERVER@, encoding="utf-8")
 server = subprocess.Popen([sys.executable, "/kaggle/working/serve_qwen4.py"], env=os.environ.copy())
 try:
@@ -393,7 +428,8 @@ except Exception:
 '''
 
 
-TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp", "vmm", "lazyoff", "lazy-auto")   # JOB's TECH
+TECH_NAMES = ("default", "lm-none", "lm-mlock", "ple-gpu", "ngram-mod", "ngram-simple", "ngram-map-k", "mtp", "vmm", "lazyoff", "lazy-auto",
+              "ncmoe4", "ncmoe8", "ncmoe16", "ncmoe24")   # JOB's TECH
 BENCH_ONLY = os.environ.get("NQ_BENCH_ONLY", "") == "1"
 
 
@@ -449,6 +485,7 @@ def job_source(token: str, lora: bool = True) -> str:
     values = {"@TOKEN_SHA256@": hashlib.sha256(token.encode()).hexdigest(), "@SERVER@": repr(shim),
               "@LLAMA_CPP@": LLAMA_CPP, "@REPO@": REPO, "@REV@": REV, "@FILES@": repr(FILES), "@ALIAS@": ALIAS,
               "@CTX@": str(CTX), "@SLOTS@": str(SLOTS), "@LORA_FILE@": LORA_FILE if lora else "", "@LORA_SHA256@": LORA_SHA256,
+              "@COURT_LORA_FILE@": court_lora()[0], "@COURT_LORA_SHA256@": court_lora()[1],
               "@SERVE_BATCH@": check_batch(SERVE_BATCH), "@BENCH@": bench_blob(BENCH_PROMPTS),
               "@BENCH_CONFIGS@": ",".join(check_cfg(c) for c in BENCH_CONFIGS.split(",")),
               "@BENCH_ONLY@": "1" if BENCH_ONLY and BENCH_PROMPTS else ""}
@@ -492,7 +529,8 @@ def main() -> None:
     (build / "kernel-metadata.json").write_text(json.dumps({
         "id": args.kernel, "title": args.kernel.rsplit("/", 1)[-1], "code_file": "run_job.py",
         "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
-        "enable_internet": True, "dataset_sources": [] if args.no_lora else [f"{user}/{LORA_DATASET}"],
+        "enable_internet": True, "dataset_sources": ([] if args.no_lora else [f"{user}/{LORA_DATASET}"])
+                                                    + ([f"{user}/{COURT_LORA_DATASET}"] if court_lora()[0] else []),
         "competition_sources": [], "kernel_sources": [],
         "model_sources": [],
     }, indent=2), encoding="utf-8")

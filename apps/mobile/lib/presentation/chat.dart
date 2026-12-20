@@ -16,6 +16,9 @@ class ChatExchange {
   Map<String, dynamic>? found;       // D-358: the sections that passed the gate, from the records, before the writer
   Map<String, dynamic>? precedent;   // what the judgment search found, before the answer is written
   Map<String, dynamic>? writing;     // D-398: the writer has been asked, and from how many records (counts only)
+  Map<String, dynamic>? reading;     // D-399: how much of the writer's prompt has been read (processed, total, percent)
+  Map<String, dynamic>? drafting;    // D-399: points and words written so far, and the found sections it cites (ids)
+  bool explaining = false;           // D-399: the checked answer is being explained in Urdu
   final Map<String, int> marks = {}; // seconds from the question to each step's event, for the waiting steps
   Map<String, dynamic>? answer;      // the checked outcome: answer | abstained | incomplete | failed
   String? error;
@@ -130,8 +133,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     try {
       await for (final e in repo.answerStream(q, day, territory: ex.territory, readingLevel: level,
           language: ref.read(answerLanguageProvider), followUp: ex.followUp)) {
-        if (e.event == 'found' || e.event == 'precedent' || e.event == 'writing') {
-          ex.marks[e.event] = DateTime.now().difference(ex.asked).inSeconds;
+        if (const {'found', 'precedent', 'writing', 'drafting', 'explaining'}.contains(e.event)) {
+          ex.marks.putIfAbsent(e.event, () => DateTime.now().difference(ex.asked).inSeconds);
         }
         switch (e.event) {
           case 'found':
@@ -140,6 +143,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ex.precedent = e.data;
           case 'writing':
             ex.writing = e.data;
+          case 'reading':
+            ex.reading = e.data;
+          case 'drafting':
+            ex.drafting = e.data;
+          case 'explaining':
+            ex.explaining = true;
           case 'answer':
             ex.answer = e.data;
           case 'error':
@@ -288,7 +297,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: Text('Scope: ${answerTerritories[ex.territory] ?? ex.territory}', style: theme.textTheme.bodySmall),
             ),
           if (ex.pending)
-            ThinkingIndicator(thinkingSteps(ex.found, ex.precedent, ex.writing, marks: ex.marks), secs,
+            ThinkingIndicator(
+                thinkingSteps(ex.found, ex.precedent, ex.writing,
+                    reading: ex.reading, drafting: ex.drafting, explaining: ex.explaining, marks: ex.marks),
+                secs,
                 writing: ex.writing != null),
           if (ex.error != null) Notice(ex.error!, icon: Icons.cloud_off_outlined),
           if (ex.previous != null || ex.facts.isNotEmpty)
@@ -332,7 +344,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             const SizedBox(height: 10),
             Text(ex.pending ? 'Found and checked so far (not yet an answer):' : 'Sections found (not an answer):',
                 style: const TextStyle(fontWeight: FontWeight.w700)),
-            for (final h in foundItems(ex.found).take(5)) FoundRow(h),
+            // D-399: while the writer writes, the sections it is citing are marked (records only, never its words);
+            // a cited section past the first five is shown too
+            for (final h in shownFound(ex.found, ex.pending ? ex.drafting : null))
+              FoundRow(h, citing: ex.pending ? citingOf(ex.drafting, h['unit_id']) : null),
           ],
         ]),
       ),
@@ -380,6 +395,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
 }
 
+/// the found sections shown: the first five, and any section the writer has cited beyond them (D-399)
+List<Map<String, dynamic>> shownFound(Map<String, dynamic>? found, Map<String, dynamic>? drafting) {
+  final all = foundItems(found);
+  final cited = {for (final s in (drafting?['sections'] as List?) ?? const []) '$s'};
+  return [for (var i = 0; i < all.length; i++) if (i < 5 || cited.contains('${all[i]['unit_id']}')) all[i]];
+}
+
+/// how the writer stands to one found section while it writes: 'now' (its latest citation), 'cited', or null
+String? citingOf(Map<String, dynamic>? drafting, Object? unitId) {
+  if (drafting == null || unitId == null) return null;
+  if ('${drafting['current']}' == '$unitId') return 'now';
+  return ((drafting['sections'] as List?) ?? const []).map((s) => '$s').contains('$unitId') ? 'cited' : null;
+}
+
 /// the found event's items, or none
 List<Map<String, dynamic>> foundItems(Map<String, dynamic>? found) =>
     [for (final i in (found?['items'] as List?) ?? const []) if (i is Map<String, dynamic>) i];
@@ -388,23 +417,43 @@ List<Map<String, dynamic>> foundItems(Map<String, dynamic>? found) =>
 /// law's standing when that is anything but in force and current
 class FoundRow extends StatelessWidget {
   final Map<String, dynamic> item;
-  const FoundRow(this.item, {super.key});
+  final String? citing;              // D-399: 'now' | 'cited' while the writer writes, else null
+  const FoundRow(this.item, {super.key, this.citing});
   @override
   Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.bodySmall;
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
     final divisions = [for (final d in (item['divisions'] as List?) ?? const []) '$d'];
     final status = lawStatusLine(item);
     final heading = item['heading'];
+    final accent = theme.colorScheme.secondary;
+    final row = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (citing != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Row(children: [
+            Icon(citing == 'now' ? Icons.edit_note : Icons.check, size: 14, color: accent),
+            const SizedBox(width: 4),
+            Text(citing == 'now' ? 'Citing now' : 'Cited',
+                style: small?.copyWith(color: accent, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      Text(heading == null ? '${item['citation']}' : '${item['citation']}: $heading',
+          style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+      if (divisions.isNotEmpty) Text(divisions.join(' › '), style: small),
+      if (status != null && !status.startsWith('In force')) Text(status, style: small),
+    ]);
     return InkWell(
       onTap: () => context.push('/provision/${item['unit_id']}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(heading == null ? '${item['citation']}' : '${item['citation']}: $heading',
-              style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w600)),
-          if (divisions.isNotEmpty) Text(divisions.join(' › '), style: small),
-          if (status != null && !status.startsWith('In force')) Text(status, style: small),
-        ]),
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+        margin: const EdgeInsets.symmetric(vertical: 2),
+        padding: EdgeInsets.fromLTRB(citing == null ? 0 : 10, 6, 0, 6),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: citing == null ? Colors.transparent : accent,
+              width: citing == 'now' ? 3 : 2)),
+        ),
+        child: row,
       ),
     );
   }

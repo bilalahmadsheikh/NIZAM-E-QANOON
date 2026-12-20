@@ -18,10 +18,11 @@ import secrets
 import threading
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, Literal
 
 import uvicorn
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 LLAMA_URL = os.environ.get("NQ_LLAMA_URL", "http://127.0.0.1:8080").rstrip("/")
@@ -35,12 +36,33 @@ if len(TOKEN_SHA256) != 64:
 MODEL_DIGEST = hashlib.sha256(f"{MODEL_NAME}:{ALIAS}:{GGUF_REVISION}".encode()).hexdigest()[:16]
 # D-388: as many requests at once as the server has slots (NQ_SLOTS, set by the launcher); one slot = one at a time
 generation_lock = threading.BoundedSemaphore(max(1, int(os.environ.get("NQ_SLOTS", "1") or 1)))
+# D-401: the courtroom adapter, loaded unapplied beside the writer's (one copy of the model serves both). A courtroom
+# request turns it on by name ("adapter": "court"); every other request is unchanged. Set by the launcher only when the
+# session holds the adapter, its sha256 checked before the server started.
+COURT_LORA_FILE = os.environ.get("NQ_COURT_LORA_FILE", "")
+COURT_LORA_SHA256 = os.environ.get("NQ_COURT_LORA_SHA256", "")
 
 
 class GenerateRequest(BaseModel):
     system: str = Field(min_length=1, max_length=30_000)
     payload: dict[str, Any]
     schema_: dict[str, Any] = Field(alias="schema")
+    adapter: Literal["court"] | None = None
+
+
+def adapter_id(name: str) -> int:
+    """the llama-server id of a named adapter, read from its own list; refused (never the base instead) when absent,
+    so a comparison or a hearing can never be told it used the adapter when it did not"""
+    if name != "court" or not COURT_LORA_FILE:
+        raise HTTPException(409, f"the {name} adapter is not loaded in this session")
+    try:
+        held = llama("/lora-adapters", timeout=30)
+    except (urllib.error.URLError, OSError) as exc:
+        raise HTTPException(503, f"llama-server unavailable: {exc}")
+    ids = [a.get("id") for a in held if str(a.get("path", "")).replace("\\", "/").rsplit("/", 1)[-1] == COURT_LORA_FILE]
+    if len(ids) != 1 or not isinstance(ids[0], int):
+        raise HTTPException(409, f"the court adapter {COURT_LORA_FILE} is not held by llama-server")
+    return ids[0]
 
 
 def require_token(request: Request) -> None:
@@ -101,6 +123,10 @@ def generate(body: GenerateRequest) -> dict[str, str]:
         "response_format": {"type": "json_schema", "json_schema": {"name": "reply", "schema": body.schema_}},
         "chat_template_kwargs": {"enable_thinking": False},
     }
+    digest = f"kaggle:{MODEL_DIGEST}"
+    if body.adapter:
+        request["lora"] = [{"id": adapter_id(body.adapter), "scale": 1.0}]
+        digest += f"+court:{COURT_LORA_SHA256[:16]}"
     with generation_lock:
         try:
             reply = llama("/v1/chat/completions", request)
@@ -111,7 +137,7 @@ def generate(body: GenerateRequest) -> dict[str, str]:
     usage = reply.get("usage", {})
     print(f"NQ_PROMPT_TOKENS={usage.get('prompt_tokens')} NQ_COMPLETION_TOKENS={usage.get('completion_tokens')}", flush=True)
     content = (reply["choices"][0]["message"].get("content") or "").strip()
-    return {"content": content, "model": MODEL_NAME, "digest": f"kaggle:{MODEL_DIGEST}"}
+    return {"content": content, "model": MODEL_NAME, "digest": digest}
 
 
 # The writer's own path (D-333): nizam.generation.providers.openai_compat talks to the same llama-server through the
@@ -154,8 +180,48 @@ def report_failure(code: int, said: str) -> None:
           flush=True)
 
 
+def llama_stream(body: dict) -> StreamingResponse:
+    """D-399: a streamed request's server-sent events, passed on as llama-server sends them. The slot is held until the
+    stream ends or the reader goes away; a refusal before the stream opens is the same error a plain request gets"""
+    generation_lock.acquire()
+    try:
+        req = urllib.request.Request(LLAMA_URL + "/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        response = urllib.request.urlopen(req, timeout=900)
+    except urllib.error.HTTPError as exc:
+        generation_lock.release()
+        said = exc.read()[:500].decode("utf-8", "replace")
+        report_failure(exc.code, said)
+        raise HTTPException(exc.code, said)
+    except (urllib.error.URLError, OSError) as exc:
+        generation_lock.release()
+        report_failure(503, f"llama-server unavailable: {exc}")
+        raise HTTPException(503, f"llama-server unavailable: {exc}")
+    except BaseException:
+        generation_lock.release()
+        raise
+
+    def chunks():
+        try:
+            while True:
+                piece = response.read1(65536)
+                if not piece:
+                    break
+                yield piece
+        except OSError as exc:                     # the server went away mid-stream: said in the log, the stream cut
+            report_failure(503, f"llama-server stream cut: {exc}")
+        finally:
+            response.close()
+            generation_lock.release()
+
+    return StreamingResponse(chunks(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @app.post("/v1/chat/completions", dependencies=[Depends(require_token)])
-def chat_completions(body: dict[str, Any] = Body(...)) -> dict:
+def chat_completions(body: dict[str, Any] = Body(...)):
+    if body.get("stream") is True:
+        return llama_stream(body)
     with generation_lock:                          # a sync route: FastAPI runs it in its thread pool
         try:
             return llama("/v1/chat/completions", body)

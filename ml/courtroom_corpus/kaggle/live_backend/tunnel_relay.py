@@ -8,6 +8,11 @@ hung, 104.16.231.132 answered in 0.1 s). The relay connects to each IPv4 address
 uses the first that answers (remembering it), with TLS and SNI for the real name, so the clients (the courtroom
 service, the writer adapter) see one fast local address. Requests, headers (the bearer token included) and bodies
 pass through unchanged; nothing is stored or logged but the method, path, status and time.
+
+D-399: a reply that is an event stream (Content-Type text/event-stream: the writer's streamed answer) is passed on
+chunk by chunk as it arrives, not read whole first. Once part of it has gone on it cannot be resent, so a cut stream
+ends the reader's reply unfinished (no closing chunk) and the reader decides (the writer's adapter resends it, not
+streamed, within the same window). Every other reply is read whole and resent as before.
 """
 from __future__ import annotations
 
@@ -77,6 +82,8 @@ def send(edge, timeout: float, resend_s: float, method: str, path: str, body, he
             sent = True
             conn.request(method, path, body=body, headers=headers)
             resp = conn.getresponse()
+            if is_stream(resp):
+                return conn, resp, None                # D-399: passed on as it arrives, by the handler
             return conn, resp, resp.read()
         except OSError as exc:
             if sent and isinstance(exc, (socket.timeout, TimeoutError)):
@@ -85,6 +92,27 @@ def send(edge, timeout: float, resend_s: float, method: str, path: str, body, he
                 raise
             print(f"{method} {path} resend {tries} after {type(exc).__name__}: {exc}", flush=True)
             sleep(RESEND_PAUSE_S)
+
+
+def is_stream(resp) -> bool:
+    get = getattr(resp, "getheader", None)
+    return get is not None and (get("Content-Type") or "").split(";")[0].strip().lower() == "text/event-stream"
+
+
+def pass_stream(resp, out, read=65536) -> int:
+    """D-399: an event stream's bytes to the reader as chunked transfer, each piece as it arrives; returns the bytes
+    passed. A cut upstream raises before the closing chunk, so the reader sees an unfinished reply, never a whole one"""
+    n = 0
+    while True:
+        piece = resp.read1(read)
+        if not piece:
+            break
+        out.write(f"{len(piece):X}\r\n".encode() + piece + b"\r\n")
+        out.flush()
+        n += len(piece)
+    out.write(b"0\r\n\r\n")
+    out.flush()
+    return n
 
 
 def handler_for(edge: Edge, timeout: float, resend_s: float = RESEND_S):
@@ -110,6 +138,21 @@ def handler_for(edge: Edge, timeout: float, resend_s: float = RESEND_S):
             for k, v in resp.getheaders():
                 if k.lower() not in HOP:
                     self.send_header(k, v)
+            if data is None:                           # D-399: an event stream, passed on as it arrives
+                self.send_header("Transfer-Encoding", "chunked")
+                self.end_headers()
+                try:
+                    n = pass_stream(resp, self.wfile)
+                except OSError as exc:
+                    self.close_connection = True
+                    print(f"{self.command} {self.path} -> {resp.status} stream cut after "
+                          f"{time.time() - started:.1f}s ({type(exc).__name__})", flush=True)
+                    conn.close()
+                    return
+                conn.close()
+                print(f"{self.command} {self.path} -> {resp.status} streamed {n} bytes in "
+                      f"{time.time() - started:.1f}s via {edge.good}", flush=True)
+                return
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)

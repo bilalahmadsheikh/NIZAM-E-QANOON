@@ -17,12 +17,22 @@ What it does, and what it refuses (docs/05 §5):
     --lora-init-without-apply, D-346). The adapter is PINNED like the model: the server must list exactly that file
     (GET /lora-adapters, checked with the model), every request turns it on by its id at the given scale, and the
     model this provider reports (and so the INV-3 record) is `<model>+<file>@<sha256[:16]>`. A request without the
-    adapter is the base model: the same server answers the courtroom unchanged.
+    adapter is the base model: the same server answers the courtroom unchanged;
+  * D-399: given `on_stream`, the same request is streamed (`stream`, the final chunk's usage and timings, and the
+    server's prompt-reading progress). The reply is the concatenated deltas, the same text the plain request returns,
+    and is returned only when the stream has ended with its finish reason. `on_stream` sees ("reading", {processed,
+    total}) while the prompt is read and ("text", the text so far) as it is written: for progress only, never shown
+    (nothing is shown before the checks, D-358). A stream cut by the transport before it ended is sent once more,
+    identical and not streamed, only within RESEND_S of the request (D-388's transport resend, which the relay can no
+    longer make once it has passed part of a stream on); a timeout, a server error or a cut after RESEND_S is
+    PROVIDER_UNAVAILABLE as before.
 Plain HTTP (httpx); no vendor SDK is imported (.importlinter provider-port).
 """
 from __future__ import annotations
 
 import copy
+import json
+import time
 
 import httpx
 
@@ -50,6 +60,9 @@ def inline_refs(schema: dict) -> dict:
 
 
 SERVER_SAID_CHARS = 200
+# D-388/D-399: a transport cut is resent only this long after the request began (the relay's RESEND_S), after a pause
+RESEND_S = 90.0
+RESEND_PAUSE_S = 3.0
 
 
 def server_said(r: httpx.Response) -> str:
@@ -128,7 +141,7 @@ class OpenAICompatProvider:
         self._served = True
         return None
 
-    def complete(self, req: ProviderRequest) -> ProviderCompletion | ProviderFailure:
+    def complete(self, req: ProviderRequest, on_stream=None) -> ProviderCompletion | ProviderFailure:
         if req.model_snapshot and req.model_snapshot not in (self.model, self.snapshot):
             return ProviderFailure("MODEL_NOT_PINNED", f"asked for {req.model_snapshot!r}, pinned {self.snapshot!r}")
         bad = self._check_served()
@@ -146,6 +159,11 @@ class OpenAICompatProvider:
         }
         if self.adapter is not None:
             body["lora"] = [{"id": self._adapter_id, "scale": self.adapter["scale"]}]
+        if on_stream is not None:
+            return self._streamed(body, req, on_stream)
+        return self._plain(body, req)
+
+    def _plain(self, body: dict, req: ProviderRequest, extra_usage: dict | None = None):
         try:
             r = self._client.post("/v1/chat/completions", json=body, timeout=req.deadline_s)
         except httpx.TimeoutException:
@@ -177,9 +195,102 @@ class OpenAICompatProvider:
             finish = str(reason)
         if msg.get("tool_calls"):
             return ProviderFailure("PROVIDER_UNAVAILABLE", "the model attempted a tool call; it has no tools")
+        usage = _usage(d)
+        if extra_usage:
+            usage["stream"] = extra_usage
         return ProviderCompletion(text=msg.get("content") or "", finish=finish,
                                   model=self.snapshot if self.adapter is not None else (served or self.model),
-                                  usage=_usage(d))
+                                  usage=usage)
+
+    def _streamed(self, body: dict, req: ProviderRequest, on_stream):
+        """D-399: the request streamed; see the module's note. Returns what _plain would, with usage["stream"]: the ms
+        to the first reading report, to the first text, and to the stream's end, and the number of text chunks"""
+        started = time.perf_counter()
+        ms = lambda: round((time.perf_counter() - started) * 1000)  # noqa: E731
+        sbody = dict(body, stream=True, stream_options={"include_usage": True}, return_progress=True)
+        parts, finish_raw, served, usage, timings = [], None, None, {}, None
+        info = dict(first_progress_ms=None, first_text_ms=None, end_ms=None, text_chunks=0)
+        ended = False
+        try:
+            with self._client.stream("POST", "/v1/chat/completions", json=sbody, timeout=req.deadline_s) as r:
+                if r.status_code >= 400:
+                    r.read()
+                    if r.status_code >= 500 or r.status_code == 429:
+                        return ProviderFailure("PROVIDER_UNAVAILABLE", f"HTTP {r.status_code}{server_said(r)}")
+                    return ProviderFailure("PROVIDER_UNAVAILABLE",
+                                           f"HTTP {r.status_code}: the request was refused{server_said(r)}")
+                for line in r.iter_lines():
+                    if time.perf_counter() - started > req.deadline_s:
+                        return ProviderFailure("TIMEOUT", f"no reply in {req.deadline_s} s")
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        ended = True
+                        break
+                    try:
+                        d = json.loads(data)
+                    except ValueError:
+                        return ProviderFailure("PROVIDER_UNAVAILABLE", "the stream is not chat completion chunks")
+                    if not isinstance(d, dict):
+                        return ProviderFailure("PROVIDER_UNAVAILABLE", "the stream is not chat completion chunks")
+                    if d.get("error"):
+                        e = d["error"]
+                        said = e.get("message") if isinstance(e, dict) else str(e)
+                        return ProviderFailure("PROVIDER_UNAVAILABLE",
+                                               f"the server stopped the stream ({' '.join(str(said).split())[:200]})")
+                    served = d.get("model") or served
+                    if isinstance(d.get("usage"), dict):
+                        usage = dict(d["usage"])
+                    if isinstance(d.get("timings"), dict):
+                        timings = d["timings"]
+                    pp = d.get("prompt_progress")
+                    if isinstance(pp, dict) and not parts:
+                        if info["first_progress_ms"] is None:
+                            info["first_progress_ms"] = ms()
+                        on_stream("reading", {k: pp.get(k) for k in ("processed", "total", "cache", "time_ms")})
+                    for ch in d.get("choices") or []:
+                        delta = ch.get("delta") or {}
+                        if delta.get("tool_calls"):
+                            return ProviderFailure("PROVIDER_UNAVAILABLE",
+                                                   "the model attempted a tool call; it has no tools")
+                        if delta.get("refusal"):
+                            finish_raw = "content_filter"
+                        piece = delta.get("content")
+                        if piece:
+                            if info["first_text_ms"] is None:
+                                info["first_text_ms"] = ms()
+                            parts.append(piece)
+                            info["text_chunks"] += 1
+                            on_stream("text", "".join(parts))
+                        if ch.get("finish_reason"):
+                            finish_raw = ch["finish_reason"]
+        except httpx.TimeoutException:
+            return ProviderFailure("TIMEOUT", f"no reply in {req.deadline_s} s")
+        except httpx.HTTPError as e:
+            cut = type(e).__name__
+            if (time.perf_counter() - started) + RESEND_PAUSE_S > RESEND_S:
+                return ProviderFailure("PROVIDER_UNAVAILABLE", f"transport: {cut} (stream cut)")
+            time.sleep(RESEND_PAUSE_S)
+            info.update(end_ms=ms(), resent_after=cut)  # D-388: the identical request once more, not streamed
+            return self._plain(body, req, extra_usage=info)
+        if not ended and finish_raw is None:
+            return ProviderFailure("PROVIDER_UNAVAILABLE", "transport: the stream ended without a finish reason")
+        info["end_ms"] = ms()
+        if served and served != self.model:
+            return ProviderFailure("MODEL_NOT_PINNED", f"replied as {served!r}, pinned {self.model!r}")
+        if finish_raw == "content_filter":
+            finish = "refusal"
+        elif finish_raw == "length":
+            finish = "length"
+        elif finish_raw in ("stop", "eos", None):
+            finish = "stop"
+        else:
+            finish = str(finish_raw)
+        u = _usage(dict(usage=usage, timings=timings))
+        u["stream"] = info
+        return ProviderCompletion(text="".join(parts), finish=finish,
+                                  model=self.snapshot if self.adapter is not None else (served or self.model), usage=u)
 
     def capabilities(self) -> dict:
         return dict(schema="json_schema_2020_12 (inlined)", snapshot=self.snapshot, retention="self-hosted",
