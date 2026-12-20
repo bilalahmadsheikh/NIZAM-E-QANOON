@@ -777,6 +777,12 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     from nizam.generation.generate import generate
     # D-367: a reader's Urdu is written by the base model (no adapter); a test's writer stands in for both
     more = {} if body.language != "ur" else dict(urdu_provider=provider if writer_fn else writer(base=True))
+    # D-398: the writer is being asked, and from how many records; counts from the packet only, never its text.
+    # The writer's own time is the whole wait from here (the checks take ~60 ms), and nothing it writes is sent
+    # before they pass it (D-358)
+    yield "writing", dict(sections=len({i.unit_id for i in packet.items if i.kind == "provision" and i.unit_id}),
+                          judgments=len({i.judgment_id for i in packet.items if i.judgment_id}),
+                          language=body.language)
     result = (generate_fn or generate)(req, provider, retrieval=retrieval, **more)
     if isinstance(result, GenerationFailure) and result.code == "PROVIDER_UNAVAILABLE":
         raise ModelsDown("writer", result.detail)       # D-364: the writer being down is not a failed check

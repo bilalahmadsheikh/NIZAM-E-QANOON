@@ -83,7 +83,7 @@ def test_the_steps_arrive_in_order_and_found_is_the_records_only(monkeypatch):
     r = c.post('/v1/answers/stream', json={"q": "punishment for bribery", "territory": "punjab"})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     ev = _events(r.text)
-    assert [e for e, _ in ev] == ["scope", "found", "precedent", "answer"]
+    assert [e for e, _ in ev] == ["scope", "found", "precedent", "writing", "answer"]
     found = ev[1][1]
     assert [i["unit_id"] for i in found["items"]] == ["165A", "161"]          # governing units, bundle order
     assert found["items"][1]["divisions"] == ["Chapter IX (Of Offences by or relating to Public Servants)"]
@@ -91,7 +91,20 @@ def test_the_steps_arrive_in_order_and_found_is_the_records_only(monkeypatch):
     assert set(found["items"][0]) == {"unit_id", "citation", "heading", "divisions", "law", "jurisdiction",
                                       "status", "currency", "currency_reason", "snippet"}       # no writer field
     assert ev[2][1]["outcome"] == "none" and ev[2][1]["coverage"] == ["Lahore High Court, 2010-2026"]
-    assert ev[3][1]["outcome"] == "answer" and ev[3][1]["blocks"]
+    assert ev[4][1]["outcome"] == "answer" and ev[4][1]["blocks"]
+
+
+def test_the_writing_event_carries_counts_and_never_text(monkeypatch):
+    """D-398: the app's loader says the writer is at work and from how many records; the event holds counts and the
+    language only, so nothing the writer has written, or will write, can reach the reader before the checks"""
+    _wire(monkeypatch)
+    c = _client(lambda q, f, **kw: _ctx([_ev("161"), _ev("165A", rank=2)]),
+                lambda: ScriptedProvider(json.dumps(_d())), generate_fn=_gen)
+    ev = _events(c.post('/v1/answers/stream', json={"q": "punishment for bribery", "territory": "punjab"}).text)
+    writing = dict(ev)["writing"]
+    assert set(writing) == {"sections", "judgments", "language"}
+    assert all(isinstance(writing[k], int) for k in ("sections", "judgments")) and writing["sections"] >= 1
+    assert writing["judgments"] == 1 and writing["language"] == "en"      # the test packet holds one judgment
 
 
 def test_the_stream_and_the_json_route_give_the_same_answer(monkeypatch):
@@ -110,7 +123,7 @@ def test_a_reply_that_fails_the_checks_streams_no_text(monkeypatch):
     c = _client(lambda q, f, **kw: _ctx([_ev("161")]), lambda: ScriptedProvider("not json", "not json"),
                 generate_fn=_gen)
     ev = _events(c.post('/v1/answers/stream', json={"q": "punishment for bribery"}).text)
-    assert [e for e, _ in ev] == ["scope", "found", "answer"]
+    assert [e for e, _ in ev] == ["scope", "found", "writing", "answer"]
     assert ev[-1][1]["outcome"] == "failed" and "blocks" not in ev[-1][1]
 
 
@@ -136,7 +149,7 @@ def test_a_fault_after_the_stream_opens_is_an_error_event_with_no_text(monkeypat
 
     c = _client(lambda q, f, **kw: _ctx([_ev("161")]), lambda: ScriptedProvider("{}"), generate_fn=broken)
     ev = _events(c.post('/v1/answers/stream', json={"q": "punishment for bribery"}).text)
-    assert [e for e, _ in ev] == ["scope", "found", "error"]
+    assert [e for e, _ in ev] == ["scope", "found", "writing", "error"]
     assert ev[-1][1]["code"] == "ANSWER_FAILED" and "the writer went away" not in json.dumps(ev[-1][1])
 
 

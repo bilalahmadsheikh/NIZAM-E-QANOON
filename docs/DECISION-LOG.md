@@ -1172,6 +1172,30 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-398 · 2026-12-20 · While an answer is made, the app shows each finished step with its time and the step at work beside a moving mark; the stream says when the writer is asked
+Area: L6 API and L7 client (docs/07 §B2, docs/13 waiting states, docs/12 motion; D-358) · Status: built
+- **Owner asked** (20 Dec) for text to appear as it is generated, token by token, as other assistants do, so the
+  reader knows something is happening, and for a "thinking" loader while the models read.
+- **What the wait is.** The checks after the writer take ~60 ms (INV-3 record, median over 96 runs, 15–18 Dec); the
+  whole "writing and checking" wait is the writer's own call. Until now the reader saw one line and a seconds count
+  through it. When the judgment search was not shown (no `precedent` event), the line still said "Searching the
+  judgments" while the writer worked.
+- **Decision (built):**
+  - The stream sends a `writing` event when the writer is asked: how many sections and judgments it writes from,
+    and the answer's language. Counts only, never text; the `answer` event is still the checked outcome (D-358).
+  - The app's waiting card lists each finished step, ticked, with the seconds it took: "3 sections passed the
+    check 31s", "No judgment applies them to a situation like this 9s". Beside them is the step at work, with three
+    brass marks rising in turn, a softly pulsing label ("Writing the answer from 3 sections and 1 judgment…") and the
+    seconds since the question. While writing it adds "Every sentence is checked against the law before it is
+    shown." Reduced motion stills the marks and the label. The card is a live region for screen readers.
+- **Not done: the answer's text as it is written.** The writer's reply is structured claims with record identifiers,
+  checked claim by claim (T0–T4, D-395) before any is shown (D-358, C2). Text streamed as written would show claims the
+  checks then withhold or refuse. It would also need streaming through the Kaggle proxy, the relay and the provider,
+  none of which stream today. Left open for the owner (Open questions).
+- Where: nizam/api/answers.py (`answer_events`: the `writing` event); tests/test_answers_stream.py (9);
+  apps/mobile/lib/presentation/thinking.dart (`thinkingSteps`, `ThinkingIndicator`), chat.dart (the marks, the card);
+  test/answer_stream_test.dart.
+
 ### D-397 · 2026-12-20 · The writer's server reads its per-layer token embeddings into RAM at start: first reads 1.9× faster, the text byte-identical; adopted
 Area: writer serving on Kaggle llama.cpp (docs/05 §7; D-333, D-390, D-394, D-396) · Status: measured; adopted
 - **Owner asked** (19 Dec) for a way to make the writer faster without affecting quality, after D-396 ruled out the
@@ -12396,6 +12420,17 @@ These were found and deliberately left open. Each will become an entry when it i
   reply said the models are down. The proxy passes llama-server's error code on, and the kept logs do not carry its
   message. Next session: keep llama-server's own log, and see whether a 500 recurs with the early judge off. D-393:
   the next one is recorded with the server's own words (INV-3 detail, `NQ_LLAMA_ERROR` in the session's output).
+- **Showing the answer as it is written (asked 20 Dec 2026, D-398).** The owner asked for token-by-token text, as
+  other assistants show. Every claim is checked before it is shown (D-358), and a claim can be withheld (D-395) or the
+  whole reply refused (incomplete, failed), so raw text as written would show what the checks then take back.
+  Options:
+  - (a) keep the step loader only (D-398);
+  - (b) the writer streams, and the app shows a live count only ("4 points drafted"), no text;
+  - (c) each claim shown as soon as it is complete and passes its own checks, the answer-level checks still able
+    to refuse at the end (then the claims shown are taken back and the reader told);
+  - (d) raw text as written, marked unchecked until the checks finish.
+  (b)–(d) need the writer's reply streamed through the Kaggle proxy, the relay and the provider, measured live for
+  byte-identical text. Recommended: (b) first, then (c) if the owner accepts a rare take-back.
 - **The split of law ranking across both cards (tested 17 Dec 2026, D-389).** 18.3 → 8.8 s on a search alone, the ten
   read and every decision unchanged on 59 dev questions, scores up to 0.033 apart (batch composition). To ship: the
   gate's dev calibration rerun on split scores, and only when card 0 is idle.

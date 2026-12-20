@@ -6,6 +6,7 @@ import '../data/area_store.dart';
 import '../design/components.dart';
 import '../state/library_state.dart';
 import 'answer_view.dart';
+import 'thinking.dart';
 import 'trail_sheet.dart';
 
 /// One question and what came back for it.
@@ -14,6 +15,8 @@ class ChatExchange {
   final String territory;
   Map<String, dynamic>? found;       // D-358: the sections that passed the gate, from the records, before the writer
   Map<String, dynamic>? precedent;   // what the judgment search found, before the answer is written
+  Map<String, dynamic>? writing;     // D-398: the writer has been asked, and from how many records (counts only)
+  final Map<String, int> marks = {}; // seconds from the question to each step's event, for the waiting steps
   Map<String, dynamic>? answer;      // the checked outcome: answer | abstained | incomplete | failed
   String? error;
   final DateTime asked = DateTime.now();
@@ -127,11 +130,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     try {
       await for (final e in repo.answerStream(q, day, territory: ex.territory, readingLevel: level,
           language: ref.read(answerLanguageProvider), followUp: ex.followUp)) {
+        if (e.event == 'found' || e.event == 'precedent' || e.event == 'writing') {
+          ex.marks[e.event] = DateTime.now().difference(ex.asked).inSeconds;
+        }
         switch (e.event) {
           case 'found':
             ex.found = e.data;
           case 'precedent':
             ex.precedent = e.data;
+          case 'writing':
+            ex.writing = e.data;
           case 'answer':
             ex.answer = e.data;
           case 'error':
@@ -279,13 +287,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text('Scope: ${answerTerritories[ex.territory] ?? ex.territory}', style: theme.textTheme.bodySmall),
             ),
-          if (ex.pending) ...[
-            Row(children: [
-              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-              const SizedBox(width: 10),
-              Expanded(child: Text(progressLine(ex.found, ex.precedent, secs))),
-            ]),
-          ],
+          if (ex.pending)
+            ThinkingIndicator(thinkingSteps(ex.found, ex.precedent, ex.writing, marks: ex.marks), secs,
+                writing: ex.writing != null),
           if (ex.error != null) Notice(ex.error!, icon: Icons.cloud_off_outlined),
           if (ex.previous != null || ex.facts.isNotEmpty)
             Padding(
@@ -379,21 +383,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 /// the found event's items, or none
 List<Map<String, dynamic>> foundItems(Map<String, dynamic>? found) =>
     [for (final i in (found?['items'] as List?) ?? const []) if (i is Map<String, dynamic>) i];
-
-/// what the reader is told while waiting, step by step (D-358)
-String progressLine(Map<String, dynamic>? found, Map<String, dynamic>? precedent, int secs) {
-  if (found == null) return 'Searching the law…';
-  final n = foundItems(found).length;
-  final law = n == 1 ? '1 section passed the check' : '$n sections passed the check';
-  if (precedent == null) return '$law. Searching the judgments that apply them… ${secs}s';
-  final j = (precedent['judgments'] as num?)?.toInt() ?? 0;
-  final judged = switch ('${precedent['outcome']}') {
-    'joined' => j == 1 ? '1 judgment joins them' : '$j judgments join them',
-    'none' => 'no judgment applies them to a situation like this',
-    _ => 'the judgment search did not complete',
-  };
-  return '$law; $judged. Writing the answer, then checking every sentence… ${secs}s';
-}
 
 /// one section that passed the gate, as the records give it: citation and heading, its Parts and Chapters, and its
 /// law's standing when that is anything but in force and current

@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:nizam_app/data/library_repository.dart';
 import 'package:nizam_app/data/sse.dart';
 import 'package:nizam_app/presentation/chat.dart';
+import 'package:nizam_app/presentation/thinking.dart';
 
 /// D-358 (C2): the answer's steps over one stream. The found event is records only; nothing written arrives before
 /// the checked answer; a broken stream is a failure, never a partial answer.
@@ -78,13 +79,40 @@ void main() {
     expect(unavailableMessage({'code': 'ANSWER_FAILED', 'message': 'Could not complete.'}), 'Could not complete.');
   });
 
-  test('the waiting line says what has been found at each step', () {
-    expect(progressLine(null, null, 3), 'Searching the law…');
+  test('the waiting steps say what each step found and what is at work now (D-358, D-398)', () {
+    expect(thinkingSteps(null, null, null).map((s) => s.label), ['Searching the law']);
     final found = {'items': [{'unit_id': 'a'}, {'unit_id': 'b'}]};
-    expect(progressLine(found, null, 5), startsWith('2 sections passed the check. Searching the judgments'));
-    expect(progressLine(found, {'outcome': 'joined', 'judgments': 1}, 9),
-        startsWith('2 sections passed the check; 1 judgment joins them. Writing the answer'));
-    expect(progressLine(found, {'outcome': 'unavailable'}, 9), contains('the judgment search did not complete'));
+    final one = thinkingSteps(found, null, null, marks: {'found': 31});
+    expect(one.map((s) => s.label), ['2 sections passed the check', 'Searching the judgments that apply them']);
+    expect(one.first.done && one.first.secs == 31 && !one.last.done, isTrue);
+    final writing = thinkingSteps(found, {'outcome': 'joined', 'judgments': 1},
+        {'sections': 2, 'judgments': 1, 'language': 'en'}, marks: {'found': 31, 'precedent': 40, 'writing': 40});
+    expect(writing.map((s) => s.label),
+        ['2 sections passed the check', '1 judgment applies them', 'Writing the answer from 2 sections and 1 judgment']);
+    expect(writing[1].secs, 9);                       // each finished step's own time, not the time since the question
+    expect(thinkingSteps(found, {'outcome': 'unavailable'}, null)[1].label, 'The judgment search did not complete');
+    expect(thinkingSteps(found, {'outcome': 'none'}, {'sections': 1, 'judgments': 0, 'language': 'ur'}).last.label,
+        'Writing the answer from 1 section, then in Urdu');
+    // an answer from the judgments alone (D-359): no law step, the writer still says what it writes from
+    expect(thinkingSteps(null, {'outcome': 'joined', 'judgments': 2}, {'sections': 0, 'judgments': 2}).last.label,
+        'Writing the answer from 2 judgments');
+  });
+
+  testWidgets('the loader shows the finished steps with their times and holds still under reduced motion',
+      (tester) async {
+    final steps = thinkingSteps({'items': [{'unit_id': 'a'}]}, {'outcome': 'none'}, {'sections': 1, 'judgments': 0},
+        marks: {'found': 12, 'precedent': 20, 'writing': 20});
+    await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: Scaffold(body: ThinkingIndicator(steps, 47, writing: true)))));
+    expect(find.text('1 section passed the check'), findsOneWidget);
+    expect(find.text('12s'), findsOneWidget);
+    expect(find.text('8s'), findsOneWidget);
+    expect(find.text('Writing the answer from 1 section…'), findsOneWidget);
+    expect(find.text('47s'), findsOneWidget);
+    expect(find.text('Every sentence is checked against the law before it is shown.'), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);     // reduced motion: nothing moves
   });
 
   testWidgets('a found section shows its Parts and Chapters and a law that is not current says so', (tester) async {
