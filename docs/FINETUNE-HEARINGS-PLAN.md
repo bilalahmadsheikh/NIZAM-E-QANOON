@@ -486,9 +486,10 @@ authorities.
   `tools/kaggle/colab/qwen4_court_train.ipynb`.
 - **Tests:** `tests/test_court_prep.py` with the time box tests, 47 pass.
 
-### 8h. The first run (20–21 Dec, D-402)
+### 8h. The first run (21 Dec, D-402)
 
-**Where:** a Colab A100-SXM4 40 GB with 83.5 GiB RAM, from 23:35 to 01:49 PKT. The Drive folder is `nizam-court-ft`,
+**Where:** a Colab A100-SXM4 40 GB with 83.5 GiB RAM, from 04:35 to 06:49 PKT on 21 Dec (23:35–01:49 UTC; D-402 has
+these UTC times labelled PKT, corrected in D-403). The Drive folder is `nizam-court-ft`,
 because `nizam-ft` on that account holds the writer's runs. There was no disconnect.
 
 | Stage | Measured |
@@ -538,3 +539,50 @@ Not reached:
 1. GGUF conversion of `court-1/adapter`.
 2. The `nizam-court-lora` dataset.
 3. §5's comparison.
+
+### 8i. The second phase, batched, on Modal (21 Dec, D-403)
+
+**Where:** Modal, an A100 80 GB with 4 CPUs and 64 GiB (≈ $3.39 an hour), 09:23–10:43 PKT on 21 Dec, from
+`court-1`'s adapter over the 2,273 turns §8h did not reach. `tools/modal/court_train_modal.py --what train`;
+progress with `tools/modal/court_status.sh court-2p 10`.
+
+**Batching.** `--batch-tokens 16384 --batch-max 8`: examples of like length share a pass (sorted within runs of 64,
+so the priority order holds), each row's loss taken alone. Before it was used, two GPU tests in one warm lab
+container (`tools/modal/court_lab.py`):
+
+| Test | Result |
+|---|---|
+| Gradient from one row into the other row, and into its own padding | exactly 0.0, five configurations |
+| Step of 8: single vs single padded vs batched (cos to single) | 0.851 / 0.885 like lengths; 0.898 / 0.864 mixed |
+| The same, mean loss | 2.7549 / 2.7574 / 2.7577; 2.4680 / 2.4697 / 2.4635 |
+
+The model in bf16 is chaotic (compiled against eager on one input: cos 0.913, 46% of tokens re-routed), so batched
+is held to the spread of equally valid single passes, not to a rerun.
+
+| Stage | Measured |
+|---|---|
+| Model load | 406 s |
+| Preflight (heaviest batch: 4 examples, 16,020 tokens) | 302 s; peak 35.96 GiB |
+| Steps | 285 of 8 examples, 9.8–14.6 s each; **1.56 s an example** (median), against 16.4 s in §8h |
+| Time box | 77 of 150 minutes used |
+| Trained | all 2,273: judge 1,087, counsel 1,186 |
+| Cost | ≈ $4.68 (Modal's meter for the month, every test included: $9.90) |
+
+**Held-out loss (68):**
+
+| Task | Base | Phase 1 | Phase 2 |
+|---|---|---|---|
+| judge, English / Urdu / mixed | 3.399 / 3.819 / 4.390 | 2.397 / 2.670 / 2.935 | 2.397 / 2.595 / 2.804 |
+| judge, from judgments | 2.133 | 1.769 | 1.661 |
+| counsel, English / mixed / Urdu | 3.774 / 3.627 / 3.734 | 2.900 / 2.980 / 3.170 | 2.695 / 2.981 / 2.916 |
+| **mean** | **3.457** | **2.542** | **2.445** |
+
+The adapter (`court-2p`, sha256 `bae1e675…f9f37`) is the candidate; `court-1` is the fallback. It stays private.
+
+**Before serving:**
+
+1. GGUF conversion of `court-2p/adapter`, its sha256 recorded.
+2. The private `nizam-court-lora` dataset on the live accounts; `NQ_COURT_LORA=FILE@SHA nq_live.sh push`, and a
+   check that writer requests leave it at scale 0.
+3. §5's comparison against the base (courtroom harness, held-out hearings, the lawyer's blind rating); only then
+   `NQ_COURT_ADAPTER=on`.

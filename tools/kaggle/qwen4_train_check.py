@@ -10,6 +10,8 @@ several shard files with an index).
   resume    4 optimizer steps in one run, against 2 steps, a checkpoint, a fresh model and 2 more: the same losses and
             the same final adapter, exactly
   shards    a shard-order trap: the n-gram parts are joined in numeric order (shard_2 before shard_11)
+  batch     (D-403) one step's examples padded into passes of 3 and of 6 against one at a time: the same step loss
+            and the same summed LoRA gradients; the passes as planned under a token cap
 
 Run with a Python that has torch, transformers==5.26.0, peft and accelerate: prints one JSON line, exit 1 on a mismatch.
 """
@@ -188,6 +190,32 @@ def disconnect_check(d: str, tmp: str) -> dict:
                 spent_adapter=os.path.exists(f"{spent}/adapter/adapter_model.safetensors"))
 
 
+
+def batch_check(d: str, tmp: str) -> dict:
+    """D-403: padded passes give one step's loss and gradients as one example at a time does (float32, dense experts).
+    Six examples of six lengths and six prompt lengths, one optimizer step of all six; sort_chunk 6 keeps them in the
+    one step, so only the passes differ."""
+    out = {}
+    for name, kw in (("one", {}), ("three", dict(batch_tokens=10**6, batch_max=3, sort_chunk=6)),
+                     ("six", dict(batch_tokens=10**6, batch_max=6, sort_chunk=6))):
+        g = f"{tmp}/b-{name}.pt"
+        T.train(A(f"{tmp}/b-{name}", d, model=fresh_model(d), rows=rows(6), accum=6, stop_after_steps=1, fresh=True,
+                  step_grads_out=g, **kw))
+        out[name] = torch.load(g)
+    ref = out["one"]
+    rep = {}
+    for name in ("three", "six"):
+        gr = out[name]["grads"]
+        rep[name] = dict(loss_diff=abs(out[name]["loss"] - ref["loss"]), same_params=set(gr) == set(ref["grads"]),
+                         max_rel=max(float((gr[k] - ref["grads"][k]).norm() / (ref["grads"][k].norm() + 1e-12))
+                                     for k in ref["grads"]))
+    rs = rows(6)                                             # lengths 48..53 under a cap of 150 padded tokens:
+    rep["plan"] = [[len(r["ids"]) for r in m] for m in T.micro_batches(rs, 150, 8)]   # 3 x 50, 2 x 52, then 53 alone
+    rep["plan_ok"] = rep["plan"] == [[48, 49, 50], [51, 52], [53]] and \
+        [[len(r["ids"]) for r in m] for m in T.micro_batches(rs, 10**6, 4)] == [[48, 49, 50, 51], [52, 53]]
+    rep["lora_grads"] = len(ref["grads"])
+    return rep
+
 if __name__ == "__main__":
     tmp = tempfile.mkdtemp()
     try:
@@ -197,6 +225,7 @@ if __name__ == "__main__":
         r["compile"] = compile_check(d, tmp)
         r["resume"] = resume_check(d, tmp)
         r["disconnect"] = disconnect_check(d, tmp)
+        r["batch"] = batch_check(d, tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     ok = (r["load"]["parts"] == 16 and r["load"]["table_equal"] and r["load"]["logits_rel"] < 1e-5
@@ -207,7 +236,10 @@ if __name__ == "__main__":
           and r["disconnect"]["adapter_equal"] and r["disconnect"]["latest_step"] == 2
           and r["disconnect"]["spent_steps"] == 3 and r["disconnect"]["spent_cut"]
           and r["disconnect"]["spent_total"] == 3 and r["disconnect"]["sessions"] == 2
-          and r["disconnect"]["spent_adapter"])
+          and r["disconnect"]["spent_adapter"]
+          and all(r["batch"][m]["same_params"] and r["batch"][m]["loss_diff"] < 1e-5 and r["batch"][m]["max_rel"] < 1e-4
+                  for m in ("three", "six"))
+          and r["batch"]["plan_ok"])
     r["ok"] = ok
     print(json.dumps(r, default=str))
     sys.exit(0 if ok else 1)

@@ -1,0 +1,23 @@
+{
+ "decision": "D-403",
+ "date": "2026-12-21",
+ "run": "court-2p (from court-1; bundle court-2, data key 4d2de62038437132|sorted64)",
+ "hardware": "Modal A100 80 GB, 4 CPU, 64 GiB",
+ "batch": {"batch_tokens": 16384, "batch_max": 8, "sort_chunk": 64},
+ "steps": 285,
+ "accum": 8,
+ "examples_trained": 2273,
+ "examples_by_role": {"judge": 1087, "counsel": 1186},
+ "seconds_per_example_median": 1.56,
+ "load_seconds": 406.1,
+ "minutes_used": 77,
+ "cost_usd_approx": 4.68,
+ "heldout": {
+  "n": 68,
+  "base": {"mean": 3.457, "court_judge_en": 3.399, "court_judge_ur": 3.819, "court_judge_mixed": 4.39, "court_judge_judgment_en": 2.133, "court_counsel_en": 3.774, "court_counsel_mixed": 3.627, "court_counsel_ur": 3.734},
+  "phase1": {"mean": 2.542, "court_judge_en": 2.397, "court_judge_ur": 2.67, "court_judge_mixed": 2.935, "court_judge_judgment_en": 1.769, "court_counsel_en": 2.9, "court_counsel_mixed": 2.98, "court_counsel_ur": 3.17},
+  "phase2": {"mean": 2.445, "court_judge_en": 2.397, "court_judge_ur": 2.595, "court_judge_mixed": 2.804, "court_judge_judgment_en": 1.661, "court_counsel_en": 2.695, "court_counsel_mixed": 2.981, "court_counsel_ur": 2.916}
+ },
+ "adapter_sha256": "bae1e67576cd09d0e6374a4efaa1f5a80883643026016f56d25809db8fbf9f37",
+ "adapter": "owner's disk and private Modal Volume nizam-court (not in git; private)"
+}

@@ -357,6 +357,57 @@ def reply_loss(model, ids: torch.Tensor, n_prompt: int, device) -> torch.Tensor:
     return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), x[:, n_prompt:].reshape(-1))
 
 
+PAD_ID = 0
+
+
+def batch_reply_loss(model, rs: list, device) -> torch.Tensor:
+    """D-403: several examples in one pass, each padded on the right to the longest; one loss an example, the mean over
+    its own answer tokens, as reply_loss. The model is causal (attention, DeltaNet, the convolution and the n-gram
+    lookup read only earlier positions), so padding after an example never reaches it, and padding is in no loss.
+    Logits are kept from the earliest answer position of the batch to the end; each example reads its own span."""
+    n = max(len(r["ids"]) for r in rs)
+    x = torch.full((len(rs), n), PAD_ID, dtype=torch.long)
+    for b, r in enumerate(rs):
+        x[b, :len(r["ids"])] = r["ids"].long()
+    x = x.to(device)
+    start = min(r["n_prompt"] for r in rs) - 1               # the first position whose logits any example needs
+    out = model(input_ids=x, logits_to_keep=n - start, use_cache=False)
+    losses = []
+    for b, r in enumerate(rs):
+        p, m = r["n_prompt"], len(r["ids"])
+        logits = out.logits[b, p - 1 - start: m - 1 - start, :].float()
+        losses.append(F.cross_entropy(logits, x[b, p:m]))
+    return torch.stack(losses)
+
+
+def sort_chunks(rows: list, chunk: int) -> list:
+    """D-403: within each run of CHUNK examples (the set's priority order kept between runs), shortest first, so that
+    the examples of one step are of like length and pad little"""
+    out = []
+    for s in range(0, len(rows), chunk):
+        out += sorted(rows[s:s + chunk], key=lambda r: len(r["ids"]))
+    return out
+
+
+def micro_batches(step_rows: list, batch_tokens: int, batch_max: int) -> list[list]:
+    """D-403: a step's examples, in order, cut into passes of at most BATCH_MAX examples and BATCH_TOKENS padded tokens
+    (examples x the longest); an example longer than BATCH_TOKENS goes alone"""
+    groups, cur = [], []
+    for r in step_rows:
+        longest = max([len(r["ids"])] + [len(c["ids"]) for c in cur])
+        if cur and (len(cur) >= batch_max or (len(cur) + 1) * longest > batch_tokens):
+            groups.append(cur)
+            cur = []
+        cur.append(r)
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def padded_tokens(group: list) -> int:
+    return len(group) * max(len(r["ids"]) for r in group)
+
+
 # ------------------------------------------------------------------------------------------------------- schedule
 def lr_at(step: int, total: int, base: float, warmup: float) -> float:
     w = max(1, math.ceil(warmup * total))
@@ -428,6 +479,10 @@ def train(a):
         rows = [min(rows, key=lambda r: abs(len(r["ids"]) - n)) for n in want for _ in range(a.pick_repeat)]
     if a.max_examples:
         rows = rows[:a.max_examples]
+    data_key = a.data_key
+    if a.batch_tokens:                                       # D-403: like lengths together, so a pass pads little
+        rows = sort_chunks(rows, a.sort_chunk)
+        data_key = f"{a.data_key}|sorted{a.sort_chunk}"
     total_steps = math.ceil(len(rows) / a.accum)
     model, info = (a.model, {}) if getattr(a, "model", None) is not None else \
         load_model(a.src, a.layers, device, nf4=a.nf4, small_ngram=a.small_ngram, shard_dir=a.shard_dir, dtype=a.torch_dtype,
@@ -439,7 +494,7 @@ def train(a):
         say("initialised from", a.init_adapter)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, betas=(0.9, 0.999), weight_decay=0.0)
-    state = dict(next_example=0, opt_step=0, total_steps=total_steps, examples=len(rows), data=a.data_key)
+    state = dict(next_example=0, opt_step=0, total_steps=total_steps, examples=len(rows), data=data_key)
     ck = [] if a.fresh else checkpoints(a.out)
     for path in reversed(ck):                                # D-401: newest first; one cut short falls back a step
         try:
@@ -447,7 +502,7 @@ def train(a):
         except Exception as e:                               # noqa: BLE001 - a truncated or unsynced file
             say(f"checkpoint {path} unreadable ({type(e).__name__}: {e}); trying the one before")
             continue
-        if loaded.get("data") != a.data_key or loaded["examples"] != len(rows):
+        if loaded.get("data") != data_key or loaded["examples"] != len(rows):
             raise SystemExit(f"{path} was made from other data ({loaded.get('data')}, {loaded['examples']} examples): "
                              f"use another --out, or --fresh")
         state = loaded
@@ -474,14 +529,22 @@ def train(a):
     if a.preflight and state["next_example"] < len(rows):
         # D-314: the longest example's forward and backward once, before any step (no optimizer step; gradients
         # dropped): memory too tight for it fails here, in the first minutes, not hours later where the example falls
-        r = max(rows, key=lambda x: len(x["ids"]))
+        if a.batch_tokens:                                   # D-403: the heaviest pass the plan makes
+            g = max((m for s in range(state["next_example"], len(rows), a.accum)
+                     for m in micro_batches(rows[s:s + a.accum], a.batch_tokens, a.batch_max)), key=padded_tokens)
+        else:
+            g = [max(rows, key=lambda x: len(x["ids"]))]
+        r = g[0]
         W.CKPT.update(used=0, gpu_bytes=0, host_bytes=0)
         if torch.cuda.is_available():
             torch.cuda.reset_peak_memory_stats()
         t = time.time()
-        reply_loss(model, r["ids"], r["n_prompt"], device).backward()
+        if a.batch_tokens:
+            batch_reply_loss(model, g, device).sum().backward()
+        else:
+            reply_loss(model, r["ids"], r["n_prompt"], device).backward()
         opt.zero_grad(set_to_none=True)
-        info["preflight"] = dict(qid=r["qid"], tokens=len(r["ids"]), seconds=round(time.time() - t, 1),
+        info["preflight"] = dict(qid=r["qid"], examples=len(g), tokens=padded_tokens(g), seconds=round(time.time() - t, 1),
                                  peak_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2)
                                  if torch.cuda.is_available() else None,
                                  ckpt_gpu_gib=round(W.CKPT["gpu_bytes"] / 2**30, 2),
@@ -511,7 +574,33 @@ def train(a):
         for g in opt.param_groups:
             g["lr"] = lr_at(state["opt_step"], total_steps, a.lr, a.warmup)
         acc = 0.0
-        for r in step_rows:
+        if a.batch_tokens:                                   # D-403: the step's examples in a few padded passes
+            for g in micro_batches(step_rows, a.batch_tokens, a.batch_max):
+                W.CKPT.update(used=0, gpu_bytes=0, host_bytes=0)
+                if torch.cuda.is_available():
+                    torch.cuda.reset_peak_memory_stats()
+                    torch.cuda.synchronize()
+                t = time.time()
+                losses = batch_reply_loss(model, g, device)
+                (losses.sum() / len(step_rows)).backward()
+                if torch.cuda.is_available():
+                    torch.cuda.synchronize()
+                sec = time.time() - t
+                acc += float(losses.detach().sum()) / len(step_rows)
+                for r, loss in zip(g, losses.detach().tolist()):
+                    log.write(json.dumps(dict(
+                        example=i, qid=r["qid"], task=r["task"], tokens=len(r["ids"]),
+                        answer=len(r["ids"]) - r["n_prompt"], loss=round(loss, 5), seconds=round(sec / len(g), 2),
+                        batch=len(g), batch_tokens=padded_tokens(g), batch_seconds=round(sec, 2),
+                        opt_step=state["opt_step"], lr=opt.param_groups[0]["lr"],
+                        peak_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2)
+                        if torch.cuda.is_available() else None,
+                        ckpt_gpu_gib=round(W.CKPT["gpu_bytes"] / 2**30, 3),
+                        ckpt_host_gib=round(W.CKPT["host_bytes"] / 2**30, 3), host_rss_gib=host_rss_gib()
+                    )) + "\n")
+                    i += 1
+                log.flush()
+        for r in ([] if a.batch_tokens else step_rows):
             W.CKPT.update(used=0, gpu_bytes=0, host_bytes=0)
             if torch.cuda.is_available():
                 torch.cuda.reset_peak_memory_stats()
@@ -536,6 +625,9 @@ def train(a):
             )) + "\n")
             log.flush()
             i += 1
+        if a.step_grads_out and state["opt_step"] == 0:      # D-403 tests: the first step's gradients, unclipped
+            torch.save(dict(loss=acc, grads={n: p.grad.detach().float().cpu() for n, p in model.named_parameters()
+                                             if p.grad is not None}), a.step_grads_out)
         torch.nn.utils.clip_grad_norm_(params, a.clip)
         opt.step()
         opt.zero_grad(set_to_none=True)
@@ -605,6 +697,11 @@ def args(argv=None):
     ap.add_argument("--grads-out", help="tests: the first example's loss and LoRA gradients")
     ap.add_argument("--fresh", action="store_true", help="ignore existing checkpoints in --out")
     ap.add_argument("--no-eval", action="store_true")
+    ap.add_argument("--batch-tokens", type=int, default=0,
+                    help="D-403: examples of like length in one pass, up to this many padded tokens (0: one at a time)")
+    ap.add_argument("--batch-max", type=int, default=8, help="D-403: at most this many examples in one pass")
+    ap.add_argument("--sort-chunk", type=int, default=64, help="D-403: examples sorted by length within each run of N")
+    ap.add_argument("--step-grads-out", help="tests: the first optimizer step's gradients before clipping")
     ap.add_argument("--init-adapter", help="D-402: start from this finished adapter (PEFT folder), fresh optimizer")
     ap.add_argument("--no-preflight", dest="preflight", action="store_false",
                     help="skip the longest example's trial forward/backward at the start (D-314)")

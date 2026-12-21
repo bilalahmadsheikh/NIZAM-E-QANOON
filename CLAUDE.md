@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-402) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-403) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -54,7 +54,9 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   lawyer's hearing set (owner: may train, stays private) plus 84 High Court criminal-appeal turns, built as the live
   bench turn (`tools/finetune/court/`, `court-2`: 2,697 train). First run on a Colab A100 40 GB, 21 Dec (D-402):
   424 judge turns in 53 steps (16.4 s an example, mostly a fixed cost per example, so the rest did not fit);
-  held-out loss 3.46 → 2.54 against the base, every task lower; a second phase can start from it (`--init-adapter`).
+  held-out loss 3.46 → 2.54 against the base, every task lower. Second phase on Modal, batched (D-403: batching
+  proved equivalent, no gradient crosses rows): the other 2,273 judge and counsel turns in 77 min, 1.56 s an example,
+  ~$4.68; held-out 2.54 → 2.45, no task worse (`court-2p`, private; `tools/modal/`).
   Serving built and off (`NQ_COURT_ADAPTER`) until it beats the base in the courtroom comparison.
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.

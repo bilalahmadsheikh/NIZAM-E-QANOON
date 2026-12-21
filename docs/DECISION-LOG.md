@@ -1172,6 +1172,65 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-403 · 2026-12-21 · The courtroom adapter's second phase on Modal, batched: all 2,273 judge and counsel turns in 285 steps (1 h 17 min, ~$4.68); held-out loss 2.542 → 2.445, no task worse; batching proved equivalent; D-402's times were UTC
+Area: fine-tuning, L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8i; D-401, D-402) · Status: trained; serving waits for the GGUF conversion and the comparison
+- **Batching** (`qwen4_train.py`): `--batch-tokens N` (0 = off, the old path) packs examples of like length into one
+  pass, at most `--batch-max` (8) and N padded tokens; the set is sorted by length within runs of `--sort-chunk` (64)
+  so a step still draws from the priority order, and `data_key` gains `|sorted64` so a resume cannot mix orders. Rows
+  are right-padded (`PAD_ID` 0) and each row's reply loss is taken alone (`batch_reply_loss`), then averaged as
+  before over the optimizer step. The preflight runs the heaviest micro-batch. Nothing in the input or the reply is
+  trimmed. The CPU check (`qwen4_train_check.py`, `batch_check`) passes.
+- **Why it was trusted, and the check that misled.** The first equivalence test held a batched gradient to identical
+  reruns (cos 0.9999) and failed (0.69 for a row beside a longer one). Diagnosed on the GPU: Qwen4-35B-A3B in bf16 is
+  chaotic under any change of arithmetic. Compiled against eager on the *same* input gives gradient cos 0.913 with
+  46% of tokens routed to other experts; padding by 64 gives 0.920, a duplicate row 0.901, the torch DeltaNet path
+  0.892. So one example's gradient has no single right value, and reruns were the wrong floor. Two tests settled it:
+  - **Exact leak test** (`tools/modal/lab_tests/leak.py`): the gradient of one row's loss into the other row's
+    embeddings, and into its own padding, is **exactly 0.0** in all five configurations (as trained, eager, torch
+    DeltaNet, torch checkpoint, dense QSA). No row reads another, and nothing reads ahead.
+  - **Step test** (`lab_tests/step.py`, 8 examples): one at a time against one at a time padded by 32 against
+    batched. Like lengths: cos(single, padded) 0.851, cos(single, batched) 0.885; mixed lengths 0.898 and 0.864. Mean
+    loss 2.7549 / 2.7574 / 2.7577 and 2.4680 / 2.4697 / 2.4635; gradient norms within 3%. Batched sits inside the
+    spread of equally valid single-example computations. Nothing to fix.
+- **Modal** (owner: under $30 with counsel; nothing left running): A100 80 GB at $2.69/h, 4 CPUs and 64 GiB
+  (≈ $3.39/h in all). Every function has `scaledown_window` 2 s and one container; the trainer has a 150-minute time
+  box (10 kept) and Modal a hard timeout 25 minutes beyond it. Tests ran in one warm lab container on the A100 40 GB
+  (`tools/modal/court_lab.py`, `modal deploy`; the model loaded once, code sent per call, 10 min idle then gone),
+  since a reload costs ~$0.40 and an idle minute ~$0.05. A launcher must be detached (`setsid nohup … & disown`) and
+  live 20–40 s, or Modal cancels the job when its shell exits. Progress: `tools/modal/court_status.sh [run] [minutes]`
+  (stage, last log line and its age, per-role loss, speed, ETA in PKT, cost so far and at the end).
+- **The run** (app `nizam-court-train`, 21 Dec 09:23–10:43 PKT): from `court-1`'s adapter (`--init-adapter`), the
+  2,273 turns D-402 did not reach (judge 1,087, counsel 1,186), `--batch-tokens 16384 --batch-max 8 --accum 8`.
+  Load 406 s; preflight 4 examples, 16,020 tokens, 302 s, peak 35.96 GiB. 285 of 285 steps, 9.8–14.6 s a step,
+  **median 1.56 s an example against 16.4 s unbatched** (D-402); peak 40.2 GiB. Time box: 77 of 150 minutes used.
+  Train loss over the first and last 50 of each role: judge 2.55 → 2.07, counsel 2.91 → 3.09 (counsel's turns are
+  harder to predict, not worse learned: their held-out loss fell). Cost of the run ≈ $4.68; Modal's meter for the
+  month, every benchmark and test included, $9.90.
+- **Held-out loss** (the same 68 examples as D-402):
+
+  | Task | Base | Phase 1 | Phase 2 |
+  |---|---|---|---|
+  | judge, English | 3.399 | 2.397 | 2.397 |
+  | judge, Urdu | 3.819 | 2.670 | 2.595 |
+  | judge, mixed | 4.390 | 2.935 | 2.804 |
+  | judge, from judgments | 2.133 | 1.769 | 1.661 |
+  | counsel, English | 3.774 | 2.900 | 2.695 |
+  | counsel, mixed | 3.627 | 2.980 | 2.981 |
+  | counsel, Urdu | 3.734 | 3.170 | 2.916 |
+  | **mean** | **3.457** | **2.542** | **2.445** |
+
+  Five tasks fall, two hold level (counsel mixed +0.001); none rises further. As in D-402 a loss cannot separate the bench's conduct from the
+  transcripts' manner; §5's comparison still decides serving.
+- **The adapter** (`court-2p`, LoRA r16, 500 tensors, 19.17M parameters): `adapter_model.safetensors`, 76,747,704
+  bytes, sha256 `bae1e67576cd09d0e6374a4efaa1f5a80883643026016f56d25809db8fbf9f37`, kept on the owner's disk
+  (`E:\nizam-data\finetune\court\run-court-2p`) and the private Modal Volume `nizam-court` with checkpoints 186, 241
+  and 285. Private (D-401): never in git or a public dataset. It supersedes `court-1` as the candidate; `court-1`
+  stays the fallback.
+- **Correction to D-402:** its run times, "23:35–01:49 PKT", are UTC; the run was 04:35–06:49 PKT on 21 Dec.
+- **Recorded in:** FINETUNE-HEARINGS-PLAN §8h–8i; `tools/kaggle/qwen4_train.py`, `qwen4_train_check.py`;
+  `tools/modal/` (`court_train_modal.py`, `court_lab.py`, `lab_tests/`, `court_status.py`, `court_status.sh`);
+  `evals/results/court-adapter-heldout-d403-2026-12-21.json`.
+
 ### D-402 · 2026-12-21 · The courtroom adapter's first run: 424 judge turns in 53 steps on an A100 40 GB; held-out loss 3.46 → 2.54 against the base on every task; the speed was a fixed ~15 s an example, not tokens; a second phase may start from this adapter
 Area: fine-tuning, L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8h; D-401) · Status: trained; serving waits for the GGUF conversion and the comparison
 - **The run** (Colab A100-SXM4 40 GB, 83.5 GiB RAM; 20–21 Dec, 23:35–01:49 PKT; bundle `court-2`, every file's sha256
