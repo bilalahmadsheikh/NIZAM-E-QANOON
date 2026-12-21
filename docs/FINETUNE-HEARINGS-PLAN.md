@@ -586,3 +586,28 @@ The adapter (`court-2p`, sha256 `bae1e675…f9f37`) is the candidate; `court-1` 
    check that writer requests leave it at scale 0.
 3. §5's comparison against the base (courtroom harness, held-out hearings, the lawyer's blind rating); only then
    `NQ_COURT_ADAPTER=on`.
+
+### 8j. The comparison: the adapter stays off (21 Dec, D-404)
+
+`court-2p` was served on Kaggle (account 6) and compared with the base on 113 bench turns: the 48 held-out and 65 from
+the unused test split. Each turn was sent as `/v1/generate`'s exact request with the adapter's scale stated, and scored
+by the live bench turn's own checks (`tools/finetune/court/court_compare.py`).
+
+| | Base | Court |
+|---|---|---|
+| Would fail the live turn | 20 | **40** |
+| Invalid reply | 8 (judgment turns out of tokens) | **39** (repetition loops) |
+| Bare citation / unknown authority | 11 / 2 | 1 / 0 |
+| Repeats the student | 0 | 6 |
+| Median characters / seconds | 1,251 / 10.9 | 99 / 4.4 |
+
+Judgment turns improved (fails 10 → 2); hearing turns got worse (Urdu 5 → 22, mixed 1 → 10). The loops and the short
+fragments are the hearing transcripts' own speech, which the held-out loss rewarded. §5's rule fails, so
+`NQ_COURT_ADAPTER` stays off. The route itself works: a case-diary turn with it on carried `+court`.
+
+**Found on the way:** llama-server gives a request that names no adapter every adapter at 1.0. Since D-346 the
+courtroom in a writer session ran with the writer's adapter on. `serve_qwen4.py` now names every held adapter on every
+request, at 0 unless asked for.
+
+**Next:** a set whose targets are bench speech fit to serve: the judgment turns as they are, the hearing turns with
+disfluent and looping targets left out or cleaned.

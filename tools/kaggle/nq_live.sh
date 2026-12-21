@@ -12,7 +12,8 @@ A=${KG_ACCOUNT:-9}
 CONN=/mnt/c/Users/bilaa/.nq/kaggle_tunnel_connection$([ "$A" = 9 ] || echo "-acc$A").json
 cd /mnt/e/Nizam_e_Qanoon/ml/courtroom_corpus/kaggle/live_backend
 case "$1" in
-  push) python3 launch_live_qwen4.py --kernel $K --connection-file $CONN --timeout-seconds ${NQ_TIMEOUT:-21600} --launch ;;
+  # NQ_NO_LORA=1: an account without nizam-writer-lora serves the base writer (the courtroom adapter may still be held)
+  push) python3 launch_live_qwen4.py --kernel $K --connection-file $CONN --timeout-seconds ${NQ_TIMEOUT:-21600} ${NQ_NO_LORA:+--no-lora} --launch ;;
   status) $KAGGLE_CLI kernels status $K ;;
   log) $KAGGLE_CLI kernels logs $K 2>/dev/null | grep -oE "NQ_[A-Z_]+=[^ \"\\]*" | tail -${2:-5} ;;
   url) timeout 60 $KAGGLE_CLI kernels logs -f $K 2>/dev/null | grep -oE "NQ_LIVE_TUNNEL=https://[a-z0-9.-]+" | tail -1 | cut -d= -f2 ;;

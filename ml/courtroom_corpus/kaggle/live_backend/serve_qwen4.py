@@ -65,6 +65,38 @@ def adapter_id(name: str) -> int:
     return ids[0]
 
 
+# D-404: llama-server gives a request that names no adapter its start-up list, every adapter at its --lora scale (1.0);
+# --lora-init-without-apply keeps them off the context, not off such a request (server-context.cpp get_task_lora: an
+# empty per-request list means the global one). A request naming some adapters gets the others at 0. So the proxy
+# makes every request it forwards name every adapter the server holds: what was asked for at its scale, the rest at 0.
+_held_ids: list[int] | None = None
+
+
+def held_adapter_ids() -> list[int]:
+    """the ids of the adapters llama-server holds (fixed for the session; read once, not cached on a failure)"""
+    global _held_ids
+    if _held_ids is None:
+        held = llama("/lora-adapters", timeout=30)
+        _held_ids = sorted(a["id"] for a in held if isinstance(a, dict) and isinstance(a.get("id"), int)) \
+            if isinstance(held, list) else []
+    return _held_ids
+
+
+def stated_lora(asked: Any) -> list[dict] | None:
+    """the request's adapters with every other held adapter stated at 0; None when the server holds none and none
+    was asked for (the request is then forwarded unchanged)"""
+    scales = {i: 0.0 for i in held_adapter_ids()}
+    for item in asked or []:
+        if isinstance(item, dict) and isinstance(item.get("id"), int):
+            scales[item["id"]] = float(item.get("scale", 1.0))
+    return [{"id": i, "scale": s} for i, s in sorted(scales.items())] or None
+
+
+def with_stated_lora(body: dict) -> dict:
+    lora = stated_lora(body.get("lora"))
+    return body if lora is None else {**body, "lora": lora}
+
+
 def require_token(request: Request) -> None:
     value = request.headers.get("Authorization", "")
     presented = hashlib.sha256(value.removeprefix("Bearer ").encode()).hexdigest()
@@ -124,9 +156,16 @@ def generate(body: GenerateRequest) -> dict[str, str]:
         "chat_template_kwargs": {"enable_thinking": False},
     }
     digest = f"kaggle:{MODEL_DIGEST}"
+    asked = []
     if body.adapter:
-        request["lora"] = [{"id": adapter_id(body.adapter), "scale": 1.0}]
+        asked = [{"id": adapter_id(body.adapter), "scale": 1.0}]
         digest += f"+court:{COURT_LORA_SHA256[:16]}"
+    try:
+        lora = stated_lora(asked)                  # D-404: every held adapter named; the base request has all at 0
+    except (urllib.error.URLError, OSError) as exc:
+        raise HTTPException(503, f"llama-server unavailable: {exc}")
+    if lora is not None:
+        request["lora"] = lora
     with generation_lock:
         try:
             reply = llama("/v1/chat/completions", request)
@@ -152,7 +191,7 @@ def models() -> dict:
 
 
 # D-346: the writer's fine-tune is a LoRA the server holds unapplied (--lora-init-without-apply). The writer's adapter
-# pins it by file name here and turns it on per request; the courtroom's /v1/generate never sends it, so it stays base.
+# pins it by file name here and turns it on per request; every other request has it at 0, stated by the proxy (D-404).
 @app.get("/lora-adapters", dependencies=[Depends(require_token)])
 def lora_adapters() -> list:
     try:
@@ -183,6 +222,11 @@ def report_failure(code: int, said: str) -> None:
 def llama_stream(body: dict) -> StreamingResponse:
     """D-399: a streamed request's server-sent events, passed on as llama-server sends them. The slot is held until the
     stream ends or the reader goes away; a refusal before the stream opens is the same error a plain request gets"""
+    try:
+        body = with_stated_lora(body)              # D-404
+    except (urllib.error.URLError, OSError) as exc:
+        report_failure(503, f"llama-server unavailable: {exc}")
+        raise HTTPException(503, f"llama-server unavailable: {exc}")
     generation_lock.acquire()
     try:
         req = urllib.request.Request(LLAMA_URL + "/v1/chat/completions", data=json.dumps(body).encode(),
@@ -224,7 +268,7 @@ def chat_completions(body: dict[str, Any] = Body(...)):
         return llama_stream(body)
     with generation_lock:                          # a sync route: FastAPI runs it in its thread pool
         try:
-            return llama("/v1/chat/completions", body)
+            return llama("/v1/chat/completions", with_stated_lora(body))   # D-404
         except urllib.error.HTTPError as exc:
             said = exc.read()[:500].decode("utf-8", "replace")
             report_failure(exc.code, said)

@@ -1,0 +1,257 @@
+{
+ "decision": "D-404",
+ "date": "2026-12-21",
+ "adapter": "court-2p (court-lora-court2p-step285.gguf, sha256 75423a384a17b8d5f4ff80298011d01eecf3c94ce581ace5720ed69bd0c75d31)",
+ "session": "Kaggle 2x T4, llama.cpp, Qwen4-35B-A3B Q4_K_M; scale stated per request (0 base, 1 court)",
+ "turns": "48 held-out + 65 test (seed 404), bench turns only",
+ "outcome": "fails FINETUNE-HEARINGS-PLAN section 5 (violations rise); NQ_COURT_ADAPTER stays off",
+ "heldout": {
+  "n": 48,
+  "base": {
+   "fails_live": 12,
+   "schema": 7,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 5,
+   "action": 1,
+   "repeat": 0,
+   "script": 10,
+   "error": 0,
+   "median_seconds": 11.31,
+   "median_chars": 1671,
+   "mean_chrf": 0.0864,
+   "by_task": {
+    "court_judge_en": {
+     "n": 20,
+     "fails_live": 1,
+     "mean_chrf": 0.1131,
+     "median_chars": 1705
+    },
+    "court_judge_judgment_en": {
+     "n": 10,
+     "fails_live": 9,
+     "mean_chrf": 0.0787,
+     "median_chars": 3273
+    },
+    "court_judge_mixed": {
+     "n": 3,
+     "fails_live": 0,
+     "mean_chrf": 0.0627,
+     "median_chars": 1050
+    },
+    "court_judge_ur": {
+     "n": 15,
+     "fails_live": 2,
+     "mean_chrf": 0.0606,
+     "median_chars": 1212
+    }
+   }
+  },
+  "court": {
+   "fails_live": 13,
+   "schema": 12,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 1,
+   "action": 1,
+   "repeat": 2,
+   "script": 4,
+   "error": 0,
+   "median_seconds": 4.11,
+   "median_chars": 125,
+   "mean_chrf": 0.1196,
+   "by_task": {
+    "court_judge_en": {
+     "n": 20,
+     "fails_live": 2,
+     "mean_chrf": 0.1157,
+     "median_chars": 69
+    },
+    "court_judge_judgment_en": {
+     "n": 10,
+     "fails_live": 2,
+     "mean_chrf": 0.2234,
+     "median_chars": 418
+    },
+    "court_judge_mixed": {
+     "n": 3,
+     "fails_live": 1,
+     "mean_chrf": 0.1401,
+     "median_chars": 159
+    },
+    "court_judge_ur": {
+     "n": 15,
+     "fails_live": 8,
+     "mean_chrf": 0.0513,
+     "median_chars": 1230
+    }
+   }
+  }
+ },
+ "test": {
+  "n": 65,
+  "base": {
+   "fails_live": 8,
+   "schema": 1,
+   "judge": 0,
+   "unknown": 2,
+   "bare": 6,
+   "action": 0,
+   "repeat": 0,
+   "script": 19,
+   "error": 0,
+   "median_seconds": 10.61,
+   "median_chars": 1134,
+   "mean_chrf": 0.1049,
+   "by_task": {
+    "court_judge_en": {
+     "n": 17,
+     "fails_live": 3,
+     "mean_chrf": 0.0946,
+     "median_chars": 1407
+    },
+    "court_judge_judgment_en": {
+     "n": 1,
+     "fails_live": 1,
+     "mean_chrf": 0.0,
+     "median_chars": 3359
+    },
+    "court_judge_mixed": {
+     "n": 15,
+     "fails_live": 1,
+     "mean_chrf": 0.1354,
+     "median_chars": 1104
+    },
+    "court_judge_ur": {
+     "n": 32,
+     "fails_live": 3,
+     "mean_chrf": 0.0993,
+     "median_chars": 1105
+    }
+   }
+  },
+  "court": {
+   "fails_live": 27,
+   "schema": 27,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 0,
+   "action": 2,
+   "repeat": 4,
+   "script": 12,
+   "error": 0,
+   "median_seconds": 4.52,
+   "median_chars": 83,
+   "mean_chrf": 0.0511,
+   "by_task": {
+    "court_judge_en": {
+     "n": 17,
+     "fails_live": 4,
+     "mean_chrf": 0.0619,
+     "median_chars": 72
+    },
+    "court_judge_judgment_en": {
+     "n": 1,
+     "fails_live": 0,
+     "mean_chrf": 0.2094,
+     "median_chars": 133
+    },
+    "court_judge_mixed": {
+     "n": 15,
+     "fails_live": 9,
+     "mean_chrf": 0.0357,
+     "median_chars": 1411
+    },
+    "court_judge_ur": {
+     "n": 32,
+     "fails_live": 14,
+     "mean_chrf": 0.0477,
+     "median_chars": 83
+    }
+   }
+  }
+ },
+ "all": {
+  "n": 113,
+  "base": {
+   "fails_live": 20,
+   "schema": 8,
+   "judge": 0,
+   "unknown": 2,
+   "bare": 11,
+   "action": 1,
+   "repeat": 0,
+   "script": 29,
+   "error": 0,
+   "median_seconds": 10.87,
+   "median_chars": 1251,
+   "mean_chrf": 0.097,
+   "by_task": {
+    "court_judge_en": {
+     "n": 37,
+     "fails_live": 4,
+     "mean_chrf": 0.1046,
+     "median_chars": 1515
+    },
+    "court_judge_judgment_en": {
+     "n": 11,
+     "fails_live": 10,
+     "mean_chrf": 0.0715,
+     "median_chars": 3273
+    },
+    "court_judge_mixed": {
+     "n": 18,
+     "fails_live": 1,
+     "mean_chrf": 0.1233,
+     "median_chars": 1104
+    },
+    "court_judge_ur": {
+     "n": 47,
+     "fails_live": 5,
+     "mean_chrf": 0.0869,
+     "median_chars": 1117
+    }
+   }
+  },
+  "court": {
+   "fails_live": 40,
+   "schema": 39,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 1,
+   "action": 3,
+   "repeat": 6,
+   "script": 16,
+   "error": 0,
+   "median_seconds": 4.38,
+   "median_chars": 99,
+   "mean_chrf": 0.0802,
+   "by_task": {
+    "court_judge_en": {
+     "n": 37,
+     "fails_live": 6,
+     "mean_chrf": 0.091,
+     "median_chars": 72
+    },
+    "court_judge_judgment_en": {
+     "n": 11,
+     "fails_live": 2,
+     "mean_chrf": 0.2222,
+     "median_chars": 287
+    },
+    "court_judge_mixed": {
+     "n": 18,
+     "fails_live": 10,
+     "mean_chrf": 0.0531,
+     "median_chars": 1411
+    },
+    "court_judge_ur": {
+     "n": 47,
+     "fails_live": 22,
+     "mean_chrf": 0.0488,
+     "median_chars": 157
+    }
+   }
+  }
+ }
+}

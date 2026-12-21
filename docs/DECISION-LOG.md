@@ -1172,6 +1172,47 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-404 · 2026-12-21 · The courtroom adapter fails its comparison and stays off: 39 of 113 bench replies loop and break the live turn; and every Kaggle request that named no adapter had all of them on, fixed in the proxy
+Area: L5 courtroom, serving (docs/FINETUNE-HEARINGS-PLAN.md §5, §8j; D-346, D-401, D-403) · Status: adapter not served; proxy fix standing
+- **Serving:** `court-2p` converted (`court-lora-court2p-step285.gguf`, 50,167,200 bytes, sha256
+  `75423a384a17b8d5f4ff80298011d01eecf3c94ce581ace5720ed69bd0c75d31`; every tensor equal to the PEFT adapter within f16
+  rounding, ≤ 3×10⁻⁴, the merged `attn_qkv_gate` included). Private dataset `nizam-court-lora` on accounts 3, 9 and 6.
+  The live session (account 6, `NQ_NO_LORA=1`, a new `nq_live.sh` switch for an account without the writer's
+  adapter) checked its sha256 and held it.
+- **Found: a request naming no adapter gets every adapter at 1.0.** llama-server keeps `--lora-init-without-apply`
+  adapters off the context only; a request with no `lora` list is given the start-up list, every adapter at its
+  `--lora` scale (`server-context.cpp` `get_task_lora`); a request naming some gets the rest at 0. Measured on the
+  session: no `lora` gave exactly the text of scale 1, not of scale 0. So since D-346 every courtroom call in a writer
+  session (judge, counsel, checks, summaries) and every writer request at `NIZAM_WRITER_LORA=off` ran with the writer's
+  adapter on. The comparisons of D-345–D-352 set scales explicitly and stand. **Fix:** `serve_qwen4.py` names every
+  adapter the server holds on every request it forwards (`/v1/generate`, `/v1/chat/completions`, streamed), at the
+  asked scale or 0; a session holding none forwards unchanged. `test_serve_qwen4.py`: 21 pass (6 new or changed).
+  It reaches Kaggle with the next push.
+- **The comparison** (`tools/finetune/court/court_compare.py`): 113 bench turns, the 48 held-out and 65 drawn once
+  from the unused test split by task (seed 404), each sent as `/v1/generate`'s exact request with the scale stated
+  (0 base, 1 court; checked byte-identical to `/v1/generate` on one turn), and scored by the live bench turn's checks:
+
+  | | Base | Court |
+  |---|---|---|
+  | would fail the live turn (invalid reply, unknown authority, bare citation) | 20 | **40** |
+  | invalid reply | 8 (all judgment turns out of tokens) | **39** (all repetition loops) |
+  | bare citation / unknown authority | 11 / 2 | 1 / 0 |
+  | repeats the student | 0 | 6 |
+  | not in the hearing judge's script | 29 | 16 |
+  | median characters / seconds | 1,251 / 10.9 | 99 / 4.4 |
+
+  By task, judgment turns improve (fails 10 → 2, chrF to the real reply .07 → .22); hearing turns get worse (Urdu
+  5 → 22 fails, mixed 1 → 10). The loops are the hearing transcripts' own speech ("no, no, no, …", "I mean, I don't
+  know. I mean, …"), and the valid replies are mostly short spoken fragments. The held-out loss fell (D-403) because
+  the adapter fits that speech. The §5 rule (no violation count rises) fails; `NQ_COURT_ADAPTER` stays off and the
+  lawyer's blind rating is not needed for this adapter. One case-diary turn with it on went through the courtroom
+  end to end (the judge's digest `+court`, State counsel's not).
+- **Next (owner):** a set whose targets are bench speech fit to serve. Its judgment turns are the part that worked;
+  hearing turns need their disfluent and looping targets left out or cleaned before training.
+- **Recorded in:** FINETUNE-HEARINGS-PLAN §8j; `ml/courtroom_corpus/kaggle/live_backend/serve_qwen4.py`,
+  `test_serve_qwen4.py`; `tools/kaggle/nq_live.sh` (`NQ_NO_LORA`); `tools/finetune/court/court_compare.py`;
+  `evals/results/court-adapter-compare-d404-2026-12-21.json`. The replies stay private on E:.
+
 ### D-403 · 2026-12-21 · The courtroom adapter's second phase on Modal, batched: all 2,273 judge and counsel turns in 285 steps (1 h 17 min, ~$4.68); held-out loss 2.542 → 2.445, no task worse; batching proved equivalent; D-402's times were UTC
 Area: fine-tuning, L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8i; D-401, D-402) · Status: trained; serving waits for the GGUF conversion and the comparison
 - **Batching** (`qwen4_train.py`): `--batch-tokens N` (0 = off, the old path) packs examples of like length into one

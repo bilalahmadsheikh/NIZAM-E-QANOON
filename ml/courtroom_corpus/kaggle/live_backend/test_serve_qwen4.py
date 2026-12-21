@@ -85,6 +85,7 @@ def test_a_streamed_request_is_passed_on_as_it_comes_and_frees_its_slot(serve, m
     """D-399: the writer's streamed request reaches llama-server unchanged; its events come back verbatim and the
     slot is free again when the stream ends"""
     sent, fake = [], FakeStream([b"data: {\"a\": 1}\n\n", b"data: [DONE]\n\n"])
+    monkeypatch.setattr(serve, "held_adapter_ids", lambda: [])          # a session holding no adapter
 
     def urlopen(req, timeout=None):
         sent.append(json.loads(req.data))
@@ -102,6 +103,7 @@ def test_a_streamed_request_is_passed_on_as_it_comes_and_frees_its_slot(serve, m
 def test_a_refused_stream_is_the_same_error_and_frees_its_slot(serve, monkeypatch, capsys):
     def urlopen(req, timeout=None):
         raise urllib.error.HTTPError("u", 400, "bad", {}, io.BytesIO(b'{"error": {"message": "context too long"}}'))
+    monkeypatch.setattr(serve, "held_adapter_ids", lambda: [])
     monkeypatch.setattr(serve.urllib.request, "urlopen", urlopen)
     c, auth = _client(serve)
     r = c.post("/v1/chat/completions", json={"stream": True}, headers=auth)
@@ -112,6 +114,7 @@ def test_a_refused_stream_is_the_same_error_and_frees_its_slot(serve, monkeypatc
 
 
 def test_a_stream_cut_by_the_server_is_logged_and_frees_its_slot(serve, monkeypatch, capsys):
+    monkeypatch.setattr(serve, "held_adapter_ids", lambda: [])
     monkeypatch.setattr(serve.urllib.request, "urlopen",
                         lambda req, timeout=None: FakeStream([b"data: 1\n\n"], cut=ConnectionResetError("gone")))
     c, auth = _client(serve)
@@ -152,15 +155,61 @@ def test_a_courtroom_request_naming_the_court_adapter_turns_on_exactly_that_one(
     sent = []
     monkeypatch.setattr(court, "llama", _fake_llama(sent))
     r = _gen(court, adapter="court")
-    assert r.status_code == 200 and sent[0]["lora"] == [{"id": 1, "scale": 1.0}]
+    assert r.status_code == 200 and sent[0]["lora"] == [{"id": 0, "scale": 0.0}, {"id": 1, "scale": 1.0}]
     assert r.json()["digest"].endswith("+court:" + "ab" * 8)
 
 
-def test_without_the_adapter_field_nothing_changes(court, monkeypatch):
+def test_without_the_adapter_field_every_held_adapter_is_stated_off(court, monkeypatch):
+    """D-404: llama-server gives a request naming no adapter its start-up list (every adapter at 1.0), so the base
+    request must name them all at 0"""
     sent = []
     monkeypatch.setattr(court, "llama", _fake_llama(sent))
     r = _gen(court)
-    assert r.status_code == 200 and "lora" not in sent[0] and "+court" not in r.json()["digest"]
+    assert r.status_code == 200 and sent[0]["lora"] == [{"id": 0, "scale": 0.0}, {"id": 1, "scale": 0.0}]
+    assert "+court" not in r.json()["digest"]
+
+
+def test_the_court_request_states_the_writer_adapter_off(court, monkeypatch):
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama(sent))
+    assert _gen(court, adapter="court").status_code == 200
+    assert sent[0]["lora"] == [{"id": 0, "scale": 0.0}, {"id": 1, "scale": 1.0}]
+
+
+def test_a_writer_request_naming_no_adapter_gets_none(court, monkeypatch):
+    """the writer at NIZAM_WRITER_LORA=off is the base model, not every adapter at 1.0 (D-404)"""
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama(sent))
+    court.chat_completions({"model": "m", "messages": []})
+    assert sent[0]["lora"] == [{"id": 0, "scale": 0.0}, {"id": 1, "scale": 0.0}]
+
+
+def test_a_writer_request_naming_its_adapter_has_the_court_adapter_stated_off(court, monkeypatch):
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama(sent))
+    court.chat_completions({"model": "m", "messages": [], "lora": [{"id": 0, "scale": 1.0}]})
+    assert sent[0]["lora"] == [{"id": 0, "scale": 1.0}, {"id": 1, "scale": 0.0}]
+
+
+def test_a_streamed_writer_request_states_every_adapter(court, monkeypatch):
+    sent = []
+    monkeypatch.setattr(court, "llama", _fake_llama([]))
+
+    def urlopen(req, timeout=None):
+        sent.append(json.loads(req.data))
+        return FakeStream([b"data: [DONE]\n\n"])
+    monkeypatch.setattr(court.urllib.request, "urlopen", urlopen)
+    c, auth = _client(court)
+    c.post("/v1/chat/completions", json={"stream": True, "lora": [{"id": 0, "scale": 1.0}]}, headers=auth)
+    assert sent[0]["lora"] == [{"id": 0, "scale": 1.0}, {"id": 1, "scale": 0.0}]
+
+
+def test_a_session_holding_no_adapter_forwards_the_request_unchanged(serve, monkeypatch):
+    sent = []
+    monkeypatch.setattr(serve, "llama", _fake_llama(sent, held=()))
+    assert _gen(serve).status_code == 200 and "lora" not in sent[0]
+    serve.chat_completions({"model": "m", "messages": []})
+    assert "lora" not in sent[1]
 
 
 def test_the_court_adapter_is_refused_never_replaced_by_the_base_when_not_held(court, monkeypatch):
