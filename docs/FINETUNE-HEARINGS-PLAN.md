@@ -611,3 +611,27 @@ request, at 0 unless asked for.
 
 **Next:** a set whose targets are bench speech fit to serve: the judgment turns as they are, the hearing turns with
 disfluent and looping targets left out or cleaned.
+
+### 8k. Serving settings tried, and the pause (22 Dec, D-405)
+
+Before any retrain, `court-2p` was tried as served with four settings on one Kaggle session: 113 bench turns (the 48
+held-out and 65 new test turns, seed 405), the scale stated per request, DRY (llama.cpp's repetition sampler,
+multiplier 0.8) sent only with the adapter.
+
+| | Base | Scale 1 + DRY | Scale 0.5 | Scale 0.5 + DRY |
+|---|---|---|---|---|
+| Would fail the live turn | 20 | **3** | 45 | 6 |
+| Invalid (looped or cut off) | 8 | 1 | 42 | 1 |
+| Repeats the student | 0 | 4 | 1 | 1 |
+| No closing question where asked | 0 | 2 | 1 | 3 |
+| Median characters | 1,257 | 69 | 442 | 99 |
+
+DRY ends the loops. It does not make the adapter a judge: its valid replies are transcript fragments, counsel's voice
+and garbled Urdu, and two of §5's counts rise. The adapter stays off.
+
+These turns are transcript turns, not the live courtroom's: 102 of 113 have an empty record and none asks for the
+"Counsel," opening. **So the next measure is the courtroom as served:** whole hearings through the simulation (case
+diaries with records, registered arguments, concessions, State counsel, every stage; English, Urdu and mixed; an
+invented authority and a contradicted concession among the traps). The base is measured on it and fixed by prompt and
+check. Fine-tuning is paused, not closed: a later round, if failures remain, trains on replies that pass the checks
+and the lawyer approves, never on raw transcripts.

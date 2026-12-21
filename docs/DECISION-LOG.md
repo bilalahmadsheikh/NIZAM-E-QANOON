@@ -1172,6 +1172,47 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-405 · 2026-12-22 · No serving setting rescues the courtroom adapter: DRY ends the loops but the replies stay transcript fragments; the adapter stays off, courtroom fine-tuning is paused (not closed), and the next step is a benchmark of live case-diary hearings
+Area: L5 courtroom, fine-tuning (docs/FINETUNE-HEARINGS-PLAN.md §5, §8k; D-401, D-403, D-404) · Status: adapter not served; fine-tuning paused; benchmark next
+- **Asked first (owner, 21 Dec):** whether `court-2p` can be served as it is before any retrain. Four arms on one
+  Kaggle session (account 6), 113 bench turns: the 48 held-out and 65 new test turns (seed 405, none of D-404's sample),
+  each sent as `/v1/generate`'s exact request with the scale stated (`court_compare.py --arms`). DRY is llama.cpp's
+  repetition sampler (multiplier 0.8, base 1.75, allowed length 2, last 64 tokens), which runs before the greedy pick
+  and so acts at temperature 0; it was sent only with the adapter, so the base arm is the courtroom as live.
+
+  | | Base | Scale 1 + DRY | Scale 0.5 | Scale 0.5 + DRY |
+  |---|---|---|---|---|
+  | would fail the live turn | 20 | **3** | 45 | 6 |
+  | invalid reply (looped or cut off) | 8 | 1 | 42 | 1 |
+  | bare citation / unknown authority | 12 / 0 | 2 / 0 | 3 / 0 | 4 / 1 |
+  | repeats the student | 0 | **4** | 1 | 1 |
+  | no closing question where asked | 0 | **2** | 1 | 3 |
+  | median characters / seconds | 1,257 / 11.0 | 69 / 2.9 | 442 / 5.2 | 99 / 2.1 |
+
+  The base's 8 are judgment turns cut off by the token limit, its 12 bare citations written-out section numbers.
+- **Why it still fails.** DRY ends the loops; a lighter adapter without it loops more. But scale 1 + DRY raises two of
+  §5's counts (repeats of the student, the closing question), and read by hand (14 random turns, not blind) the base
+  is the better judge in each: the adapter's valid replies are speech-to-text fragments ("We will hear him, but we
+  will not hear him in the absence of the"), counsel's voice in the bench's seat, and garbled Urdu. No serving
+  setting removes what the hearing targets taught, and the cleaning proposed in D-404 (repeated words, fillers)
+  would not either: the fragments are in most hearing targets. **`NQ_COURT_ADAPTER` stays off.**
+- **The measure was not the live courtroom** (found on review by Codex, checked): the 113 prompts are converted
+  transcript turns; 102 have an empty record, none asks for the "Counsel," opening, 3 ask for a closing question.
+  So D-404 and D-405 show the adapter on transcript-shaped turns, and the base's 20 failures may not occur live.
+  §5.2 names the courtroom's own harness, which neither comparison ran.
+- **Decided (owner):** courtroom fine-tuning is paused, not closed; no Modal spend. Next, a benchmark of whole hearings
+  through the simulation as served (case diaries with records, registered arguments, concessions, State counsel,
+  every stage; English, Urdu and mixed; traps: an invented authority, a concession contradicted). The base is measured
+  on it and its failures fixed by prompt and check. Another fine-tune only for failures that remain, from replies that
+  pass the checks and the lawyer approves, never raw transcripts (the writer's rejection-sampled set worked, D-346).
+- **Fixed:** `court_compare.py` counted a reply ending in the Urdu ؟ as missing its closing question (one base reply
+  in D-405 and one in D-404; D-404's committed counts are left as recorded). **Found, open:** `simulation/verify.py`
+  fails: it asserts the original study's frozen state (3 State arguments where the packet has had 5 since D-266, the
+  prompt hashes D-323 onwards changed on purpose, the Ollama runs). It is superseded by the benchmark, not patched.
+- **Recorded in:** FINETUNE-HEARINGS-PLAN §8k; `tools/finetune/court/court_compare.py` (`--arms`, `--sample-seed`,
+  `--exclude-from`, `--pair`, `cut`); `evals/results/court-adapter-dry-d405-2026-12-22.json` (counts only). The
+  replies stay private on E:.
+
 ### D-404 · 2026-12-21 · The courtroom adapter fails its comparison and stays off: 39 of 113 bench replies loop and break the live turn; and every Kaggle request that named no adapter had all of them on, fixed in the proxy
 Area: L5 courtroom, serving (docs/FINETUNE-HEARINGS-PLAN.md §5, §8j; D-346, D-401, D-403) · Status: adapter not served; proxy fix standing
 - **Serving:** `court-2p` converted (`court-lora-court2p-step285.gguf`, 50,167,200 bytes, sha256

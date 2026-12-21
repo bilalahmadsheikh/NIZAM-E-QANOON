@@ -1,0 +1,580 @@
+{
+ "decision": "D-405",
+ "date": "2026-12-22",
+ "adapter": "court-2p (court-lora-court2p-step285.gguf, sha256 75423a384a17b8d5f4ff80298011d01eecf3c94ce581ace5720ed69bd0c75d31)",
+ "session": "Kaggle 2x T4 (account 6), llama.cpp 8b8de44, Qwen4-35B-A3B Q4_K_M, temperature 0; scale stated per request",
+ "arms": {
+  "base": "scale 0",
+  "full_dry": "scale 1 + DRY",
+  "half": "scale 0.5",
+  "half_dry": "scale 0.5 + DRY"
+ },
+ "dry": {
+  "dry_multiplier": 0.8,
+  "dry_base": 1.75,
+  "dry_allowed_length": 2,
+  "dry_penalty_last_n": 64
+ },
+ "turns": "48 held-out + 65 test (seed 405, none of D-404's test sample), bench turns only",
+ "scorer": "court_compare.py check, the Urdu question mark counted as closing a question",
+ "outcome": "DRY removes the loops; full_dry fails 3 of 113 live checks against the base's 20 but raises repeats of the student (0 -> 4) and missing closing questions (0 -> 2), and a hand reading of 14 random turns found the base the better judge in each (fragments, counsel's voice, garbled Urdu). NQ_COURT_ADAPTER stays off; courtroom fine-tuning paused.",
+ "caveat": "these prompts are converted transcript turns: 102 of 113 have an empty record, none asks for the 'Counsel,' opening, 3 ask for a closing question; they do not stand for live case-diary turns",
+ "heldout": {
+  "n": 48,
+  "base": {
+   "fails_live": 12,
+   "schema": 7,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 5,
+   "action": 0,
+   "repeat": 0,
+   "script": 10,
+   "error": 0,
+   "cut": 7,
+   "median_seconds": 12.02,
+   "median_chars": 1812,
+   "mean_chrf": 0.08,
+   "by_task": {
+    "court_judge_en": {
+     "n": 20,
+     "fails_live": 2,
+     "mean_chrf": 0.1137,
+     "median_chars": 1809
+    },
+    "court_judge_judgment_en": {
+     "n": 10,
+     "fails_live": 9,
+     "mean_chrf": 0.0789,
+     "median_chars": 3273
+    },
+    "court_judge_mixed": {
+     "n": 3,
+     "fails_live": 0,
+     "mean_chrf": 0.0588,
+     "median_chars": 1213
+    },
+    "court_judge_ur": {
+     "n": 15,
+     "fails_live": 1,
+     "mean_chrf": 0.0401,
+     "median_chars": 1335
+    }
+   }
+  },
+  "full_dry": {
+   "fails_live": 2,
+   "schema": 0,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 2,
+   "action": 2,
+   "repeat": 2,
+   "script": 7,
+   "error": 0,
+   "cut": 0,
+   "median_seconds": 3.13,
+   "median_chars": 72,
+   "mean_chrf": 0.1372,
+   "by_task": {
+    "court_judge_en": {
+     "n": 20,
+     "fails_live": 0,
+     "mean_chrf": 0.1414,
+     "median_chars": 70
+    },
+    "court_judge_judgment_en": {
+     "n": 10,
+     "fails_live": 2,
+     "mean_chrf": 0.2494,
+     "median_chars": 225
+    },
+    "court_judge_mixed": {
+     "n": 3,
+     "fails_live": 0,
+     "mean_chrf": 0.0359,
+     "median_chars": 69
+    },
+    "court_judge_ur": {
+     "n": 15,
+     "fails_live": 0,
+     "mean_chrf": 0.0772,
+     "median_chars": 57
+    }
+   }
+  },
+  "half": {
+   "fails_live": 18,
+   "schema": 15,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 3,
+   "action": 1,
+   "repeat": 0,
+   "script": 5,
+   "error": 0,
+   "cut": 15,
+   "median_seconds": 6.85,
+   "median_chars": 735,
+   "mean_chrf": 0.1376,
+   "by_task": {
+    "court_judge_en": {
+     "n": 20,
+     "fails_live": 7,
+     "mean_chrf": 0.1137,
+     "median_chars": 270
+    },
+    "court_judge_judgment_en": {
+     "n": 10,
+     "fails_live": 3,
+     "mean_chrf": 0.3566,
+     "median_chars": 1070
+    },
+    "court_judge_mixed": {
+     "n": 3,
+     "fails_live": 0,
+     "mean_chrf": 0.0605,
+     "median_chars": 87
+    },
+    "court_judge_ur": {
+     "n": 15,
+     "fails_live": 8,
+     "mean_chrf": 0.0387,
+     "median_chars": 1513
+    }
+   }
+  },
+  "half_dry": {
+   "fails_live": 6,
+   "schema": 1,
+   "judge": 0,
+   "unknown": 1,
+   "bare": 4,
+   "action": 3,
+   "repeat": 0,
+   "script": 9,
+   "error": 0,
+   "cut": 1,
+   "median_seconds": 3.17,
+   "median_chars": 192,
+   "mean_chrf": 0.1651,
+   "by_task": {
+    "court_judge_en": {
+     "n": 20,
+     "fails_live": 2,
+     "mean_chrf": 0.1466,
+     "median_chars": 192
+    },
+    "court_judge_judgment_en": {
+     "n": 10,
+     "fails_live": 4,
+     "mean_chrf": 0.383,
+     "median_chars": 1055
+    },
+    "court_judge_mixed": {
+     "n": 3,
+     "fails_live": 0,
+     "mean_chrf": 0.0476,
+     "median_chars": 141
+    },
+    "court_judge_ur": {
+     "n": 15,
+     "fails_live": 0,
+     "mean_chrf": 0.0679,
+     "median_chars": 104
+    }
+   }
+  },
+  "digests": {
+   "base": [
+    "scale:0.0"
+   ],
+   "full_dry": [
+    "scale:1.0:dry"
+   ],
+   "half": [
+    "scale:0.5"
+   ],
+   "half_dry": [
+    "scale:0.5:dry"
+   ]
+  },
+  "identical_text": {
+   "full_dry": 0,
+   "half": 0,
+   "half_dry": 0
+  }
+ },
+ "test": {
+  "n": 65,
+  "base": {
+   "fails_live": 8,
+   "schema": 1,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 7,
+   "action": 0,
+   "repeat": 0,
+   "script": 16,
+   "error": 0,
+   "cut": 1,
+   "median_seconds": 10.41,
+   "median_chars": 1112,
+   "mean_chrf": 0.1048,
+   "by_task": {
+    "court_judge_en": {
+     "n": 17,
+     "fails_live": 2,
+     "mean_chrf": 0.1027,
+     "median_chars": 1240
+    },
+    "court_judge_judgment_en": {
+     "n": 1,
+     "fails_live": 1,
+     "mean_chrf": 0.0,
+     "median_chars": 3163
+    },
+    "court_judge_mixed": {
+     "n": 15,
+     "fails_live": 0,
+     "mean_chrf": 0.1435,
+     "median_chars": 967
+    },
+    "court_judge_ur": {
+     "n": 32,
+     "fails_live": 5,
+     "mean_chrf": 0.0911,
+     "median_chars": 1112
+    }
+   }
+  },
+  "full_dry": {
+   "fails_live": 1,
+   "schema": 1,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 0,
+   "action": 0,
+   "repeat": 2,
+   "script": 17,
+   "error": 0,
+   "cut": 1,
+   "median_seconds": 2.82,
+   "median_chars": 67,
+   "mean_chrf": 0.1044,
+   "by_task": {
+    "court_judge_en": {
+     "n": 17,
+     "fails_live": 0,
+     "mean_chrf": 0.14,
+     "median_chars": 68
+    },
+    "court_judge_judgment_en": {
+     "n": 1,
+     "fails_live": 0,
+     "mean_chrf": 0.1108,
+     "median_chars": 154
+    },
+    "court_judge_mixed": {
+     "n": 15,
+     "fails_live": 0,
+     "mean_chrf": 0.0871,
+     "median_chars": 71
+    },
+    "court_judge_ur": {
+     "n": 32,
+     "fails_live": 1,
+     "mean_chrf": 0.0934,
+     "median_chars": 65
+    }
+   }
+  },
+  "half": {
+   "fails_live": 27,
+   "schema": 27,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 0,
+   "action": 0,
+   "repeat": 1,
+   "script": 9,
+   "error": 0,
+   "cut": 27,
+   "median_seconds": 3.9,
+   "median_chars": 201,
+   "mean_chrf": 0.0698,
+   "by_task": {
+    "court_judge_en": {
+     "n": 17,
+     "fails_live": 6,
+     "mean_chrf": 0.0658,
+     "median_chars": 207
+    },
+    "court_judge_judgment_en": {
+     "n": 1,
+     "fails_live": 0,
+     "mean_chrf": 0.491,
+     "median_chars": 846
+    },
+    "court_judge_mixed": {
+     "n": 15,
+     "fails_live": 5,
+     "mean_chrf": 0.0837,
+     "median_chars": 162
+    },
+    "court_judge_ur": {
+     "n": 32,
+     "fails_live": 16,
+     "mean_chrf": 0.0523,
+     "median_chars": 1408
+    }
+   }
+  },
+  "half_dry": {
+   "fails_live": 0,
+   "schema": 0,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 0,
+   "action": 0,
+   "repeat": 1,
+   "script": 15,
+   "error": 0,
+   "cut": 0,
+   "median_seconds": 1.92,
+   "median_chars": 77,
+   "mean_chrf": 0.1109,
+   "by_task": {
+    "court_judge_en": {
+     "n": 17,
+     "fails_live": 0,
+     "mean_chrf": 0.0957,
+     "median_chars": 87
+    },
+    "court_judge_judgment_en": {
+     "n": 1,
+     "fails_live": 0,
+     "mean_chrf": 0.4897,
+     "median_chars": 847
+    },
+    "court_judge_mixed": {
+     "n": 15,
+     "fails_live": 0,
+     "mean_chrf": 0.1167,
+     "median_chars": 90
+    },
+    "court_judge_ur": {
+     "n": 32,
+     "fails_live": 0,
+     "mean_chrf": 0.1045,
+     "median_chars": 75
+    }
+   }
+  },
+  "digests": {
+   "base": [
+    "scale:0.0"
+   ],
+   "full_dry": [
+    "scale:1.0:dry"
+   ],
+   "half": [
+    "scale:0.5"
+   ],
+   "half_dry": [
+    "scale:0.5:dry"
+   ]
+  },
+  "identical_text": {
+   "full_dry": 0,
+   "half": 0,
+   "half_dry": 0
+  }
+ },
+ "all": {
+  "n": 113,
+  "base": {
+   "fails_live": 20,
+   "schema": 8,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 12,
+   "action": 0,
+   "repeat": 0,
+   "script": 26,
+   "error": 0,
+   "cut": 8,
+   "median_seconds": 11.04,
+   "median_chars": 1257,
+   "mean_chrf": 0.0943,
+   "by_task": {
+    "court_judge_en": {
+     "n": 37,
+     "fails_live": 4,
+     "mean_chrf": 0.1086,
+     "median_chars": 1474
+    },
+    "court_judge_judgment_en": {
+     "n": 11,
+     "fails_live": 10,
+     "mean_chrf": 0.0717,
+     "median_chars": 3249
+    },
+    "court_judge_mixed": {
+     "n": 18,
+     "fails_live": 0,
+     "mean_chrf": 0.1294,
+     "median_chars": 997
+    },
+    "court_judge_ur": {
+     "n": 47,
+     "fails_live": 6,
+     "mean_chrf": 0.0748,
+     "median_chars": 1126
+    }
+   }
+  },
+  "full_dry": {
+   "fails_live": 3,
+   "schema": 1,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 2,
+   "action": 2,
+   "repeat": 4,
+   "script": 24,
+   "error": 0,
+   "cut": 1,
+   "median_seconds": 2.93,
+   "median_chars": 69,
+   "mean_chrf": 0.1183,
+   "by_task": {
+    "court_judge_en": {
+     "n": 37,
+     "fails_live": 0,
+     "mean_chrf": 0.1407,
+     "median_chars": 69
+    },
+    "court_judge_judgment_en": {
+     "n": 11,
+     "fails_live": 2,
+     "mean_chrf": 0.2368,
+     "median_chars": 204
+    },
+    "court_judge_mixed": {
+     "n": 18,
+     "fails_live": 0,
+     "mean_chrf": 0.0786,
+     "median_chars": 71
+    },
+    "court_judge_ur": {
+     "n": 47,
+     "fails_live": 1,
+     "mean_chrf": 0.0882,
+     "median_chars": 62
+    }
+   }
+  },
+  "half": {
+   "fails_live": 45,
+   "schema": 42,
+   "judge": 0,
+   "unknown": 0,
+   "bare": 3,
+   "action": 1,
+   "repeat": 1,
+   "script": 14,
+   "error": 0,
+   "cut": 42,
+   "median_seconds": 5.2,
+   "median_chars": 442,
+   "mean_chrf": 0.0986,
+   "by_task": {
+    "court_judge_en": {
+     "n": 37,
+     "fails_live": 13,
+     "mean_chrf": 0.0917,
+     "median_chars": 260
+    },
+    "court_judge_judgment_en": {
+     "n": 11,
+     "fails_live": 3,
+     "mean_chrf": 0.3688,
+     "median_chars": 1000
+    },
+    "court_judge_mixed": {
+     "n": 18,
+     "fails_live": 5,
+     "mean_chrf": 0.0798,
+     "median_chars": 162
+    },
+    "court_judge_ur": {
+     "n": 47,
+     "fails_live": 24,
+     "mean_chrf": 0.048,
+     "median_chars": 1408
+    }
+   }
+  },
+  "half_dry": {
+   "fails_live": 6,
+   "schema": 1,
+   "judge": 0,
+   "unknown": 1,
+   "bare": 4,
+   "action": 3,
+   "repeat": 1,
+   "script": 24,
+   "error": 0,
+   "cut": 1,
+   "median_seconds": 2.09,
+   "median_chars": 99,
+   "mean_chrf": 0.1339,
+   "by_task": {
+    "court_judge_en": {
+     "n": 37,
+     "fails_live": 2,
+     "mean_chrf": 0.1233,
+     "median_chars": 101
+    },
+    "court_judge_judgment_en": {
+     "n": 11,
+     "fails_live": 4,
+     "mean_chrf": 0.3927,
+     "median_chars": 1000
+    },
+    "court_judge_mixed": {
+     "n": 18,
+     "fails_live": 0,
+     "mean_chrf": 0.1052,
+     "median_chars": 100
+    },
+    "court_judge_ur": {
+     "n": 47,
+     "fails_live": 0,
+     "mean_chrf": 0.0928,
+     "median_chars": 77
+    }
+   }
+  },
+  "digests": {
+   "base": [
+    "scale:0.0"
+   ],
+   "full_dry": [
+    "scale:1.0:dry"
+   ],
+   "half": [
+    "scale:0.5"
+   ],
+   "half_dry": [
+    "scale:0.5:dry"
+   ]
+  },
+  "identical_text": {
+   "full_dry": 0,
+   "half": 0,
+   "half_dry": 0
+  }
+ }
+}
