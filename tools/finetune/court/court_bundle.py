@@ -1,8 +1,9 @@
 """court_bundle.py DATA_DIR OUT_DIR : the courtroom adapter's one upload and notebook (FINETUNE-HEARINGS-PLAN §8, D-401).
 
 The writer's proven bundle and notebook (tools/kaggle/colab_bundle.py), pointed at the courtroom data and its budget:
-  bundle   MyDrive/nizam-ft/nizam-court-bundle.zip   (data/train.jsonl, data/heldout.jsonl, the training code)
-  run      MyDrive/nizam-ft/court-1                   (checkpoints, logs, the adapter)
+  bundle   MyDrive/nizam-court-ft/nizam-court-bundle.zip   (data/train.jsonl, data/heldout.jsonl, the training code)
+  run      MyDrive/nizam-court-ft/court-1                   (checkpoints, logs, the adapter)
+  (its own folder: the Colab account's Drive already has a nizam-ft folder from the writer's runs, owner 21 Dec)
   train    --accum 8 --deadline-minutes 100 --deadline-reserve-minutes 10   (1 h 45 min on the 80 GB, 2 h 25 min on the 40 GB)
   resume   checkpoints every 10 min (last 3), adapter-latest beside each, the time box kept over sessions
 The writer's notebook (tools/kaggle/colab/qwen4_train.ipynb) is never touched.
@@ -21,12 +22,15 @@ sys.path.insert(0, str(ROOT / "tools" / "kaggle"))
 import colab_bundle as CB  # noqa: E402
 
 BUNDLE = "nizam-court-bundle.zip"
+FOLDER = "nizam-court-ft"
 RUN = "court-1"
 # D-401: the owner's budget is 1 h 45 min on an A100 80 GB or 2 h 25 min on an A100 40 GB (the same speed per step,
 # D-310/D-311); ~5 min is kept for Colab's start, so the box from the trainer's start is 100 or 140 minutes
 TRAIN_FLAGS = "--accum 8 --deadline-minutes {100 if GPU_GIB > 70 else 140} --deadline-reserve-minutes 10"
 SWAPS = [
     ("nizam-train-bundle.zip", BUNDLE),
+    # owner, 21 Dec: the Colab account's Drive already has nizam-ft (the writer's runs), so the court run has its own
+    ("MyDrive/nizam-ft", f"MyDrive/{FOLDER}"),
     ("f'{DRIVE}/run-1'", f"f'{{DRIVE}}/{RUN}'"),
     # D-401: checkpoints every 10 min, the last 3 kept (a disconnect loses at most ~10 of the ~65 training minutes)
     ("--ckpt-gpu-gib 24 '", "--ckpt-gpu-gib {24 if GPU_GIB > 70 else 6} '"),

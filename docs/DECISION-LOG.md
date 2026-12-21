@@ -1172,6 +1172,49 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-402 · 2026-12-21 · The courtroom adapter's first run: 424 judge turns in 53 steps on an A100 40 GB; held-out loss 3.46 → 2.54 against the base on every task; the speed was a fixed ~15 s an example, not tokens; a second phase may start from this adapter
+Area: fine-tuning, L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8h; D-401) · Status: trained; serving waits for the GGUF conversion and the comparison
+- **The run** (Colab A100-SXM4 40 GB, 83.5 GiB RAM; 20–21 Dec, 23:35–01:49 PKT; bundle `court-2`, every file's sha256
+  checked): model loaded in 381 s (20.8 GiB on the GPU, host peak 47 GiB); the preflight on the longest example
+  (5,529 tokens) peaked at 26.1 GiB; 53 optimizer steps of 8, each 128.7–134.6 s; the time box (140 min, 10 kept)
+  cut the schedule from 338 steps to 54 after step 2 and to 53 later. **424 examples trained, all judge turns**:
+  the set's priority order put them first (English, Urdu, mixed, and the judgment turns among them). Checkpoints went
+  to Drive every ~11 min, the last 3 kept; no disconnect. Drive folder `nizam-court-ft` (owner: `nizam-ft` already
+  holds the writer's runs on that account).
+- **Held-out loss** (68 dev examples; the base measured on the same A100 with the LoRA at its zero start, which is
+  exactly the base):
+
+  | Task | Base | Tuned | Change |
+  |---|---|---|---|
+  | judge, English | 3.399 | 2.397 | −1.003 |
+  | judge, Urdu | 3.819 | 2.670 | −1.148 |
+  | judge, mixed | 4.390 | 2.935 | −1.455 |
+  | judge, from judgments | 2.133 | 1.769 | −0.364 |
+  | counsel, English (not trained) | 3.774 | 2.900 | −0.874 |
+  | counsel, mixed (not trained) | 3.627 | 2.980 | −0.647 |
+  | counsel, Urdu (not trained) | 3.734 | 3.170 | −0.564 |
+  | **mean** | **3.457** | **2.542** | **−0.915** |
+
+  Every task falls, the trained judge turns most. Part of the fall is the transcripts' way of speaking and the reply
+  envelope, which a loss cannot separate from the bench's conduct; the comparison of D-401 (courtroom harness,
+  held-out hearings, the lawyer's blind rating) still decides whether it is served.
+- **The estimate was wrong by about ten times.** D-401 expected the whole set in ~65 training minutes, scaling the
+  writer's speed by tokens. Measured: 16.4 s an example at ~1,160 tokens, against the writer's 29.4 s at ~15,800
+  (D-344): about **15.4 s fixed per example plus ~0.9 ms a token**. The fixed part is the model's pass through its
+  expert layers, whatever the length. So 1,087 judge turns and 1,186 counsel turns were not reached; at this speed
+  they need ~5 and ~5.4 A100 hours.
+- **A second phase may start from this adapter** (`qwen4_train.py --init-adapter DIR`): its LoRA weights, a fresh
+  optimizer and its own schedule over examples it has not seen; a checkpoint in `--out` still wins. It refuses an
+  adapter of another rank or for other layers. The first-phase adapter is the fallback and the one a second phase
+  must beat.
+- **Free compute checked (21 Dec):** the run needs a bf16 CUDA GPU of ≥ 32 GB and ~55 GB of host RAM. Modal's
+  Starter plan lists $30 of credit a month and an A100 40 GB at $0.000608/s (≈ 6–10 A100 hours a month with RAM and
+  CPU); Kaggle and Colab free (T4), a Google Cloud trial (no GPUs on trial accounts) and Hugging Face ZeroGPU do not
+  fit; Lightning AI's page could not be read. Not adopted: the owner decides.
+- **Recorded in:** FINETUNE-HEARINGS-PLAN §8h; `tools/kaggle/qwen4_train.py` (`init_adapter`),
+  `tools/finetune/court/court_bundle.py` (the folder), `tests/test_train_init_adapter.py`;
+  `evals/results/court-adapter-heldout-d402-2026-12-21.json`.
+
 ### D-401 · 2026-12-20 · The courtroom adapter: the lawyer's hearing set may train (owner); its set built for the live bench turn, its 1 h 45 min / 2 h 25 min Colab run made disconnect-proof, its serving built and off until it wins
 Area: fine-tuning, L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8–8g; D-144, D-315, D-344) · Status: built; training waits for the owner's A100 session
 - **Owner ruling (20 Dec):** the hearing set (`nomosphere_finetune_data.zip`) came from a lawyer who explicitly allowed

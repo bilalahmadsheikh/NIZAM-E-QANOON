@@ -485,3 +485,56 @@ authorities.
   live validator (none dropped). Bundle `bundle-court-2/nizam-court-bundle.zip` (2.5 MB), notebook
   `tools/kaggle/colab/qwen4_court_train.ipynb`.
 - **Tests:** `tests/test_court_prep.py` with the time box tests, 47 pass.
+
+### 8h. The first run (20–21 Dec, D-402)
+
+**Where:** a Colab A100-SXM4 40 GB with 83.5 GiB RAM, from 23:35 to 01:49 PKT. The Drive folder is `nizam-court-ft`,
+because `nizam-ft` on that account holds the writer's runs. There was no disconnect.
+
+| Stage | Measured |
+|---|---|
+| Model load | 381 s; 20.8 GiB on the GPU, host peak 47 GiB |
+| Preflight (longest example, 5,529 tokens) | 334 s with compiling; peak 26.1 GiB |
+| Steps | 53 of 8 examples, 128.7–134.6 s each (16.4 s an example) |
+| Time box | 338 steps cut to 54 after step 2, then 53 |
+| Trained | **424 examples, all judge turns** (the first 424 in priority order) |
+| Held-out (68) | 5 min |
+
+**Held-out loss, base against tuned.** The base was measured on the same A100, with the LoRA at its zero start:
+
+| Task | Base | Tuned |
+|---|---|---|
+| judge, English | 3.399 | 2.397 |
+| judge, Urdu | 3.819 | 2.670 |
+| judge, mixed | 4.390 | 2.935 |
+| judge, from judgments | 2.133 | 1.769 |
+| counsel, English / mixed / Urdu (not trained) | 3.774 / 3.627 / 3.734 | 2.900 / 2.980 / 3.170 |
+| **mean** | **3.457** | **2.542** |
+
+A loss cannot separate the bench's conduct from the transcripts' way of speaking and the reply envelope. §5's
+comparison still decides.
+
+**Why §8d's estimate was wrong.** The estimate scaled the writer's speed by tokens. The measured cost is about
+**15.4 s fixed per example plus ~0.9 ms a token**: 16.4 s at ~1,160 tokens here, against 29.4 s at ~15,800 for the
+writer. The fixed part is the pass through the expert layers, whatever the length. Short examples barely help.
+
+Not reached:
+
+| Turns | At this speed |
+|---|---|
+| 1,087 judge | ~5 h |
+| 1,186 counsel | ~5.4 h |
+
+**Next (owner).**
+
+- **A second phase from this adapter.** `qwen4_train.py --init-adapter court-1/adapter` takes the adapter's weights
+  with a fresh optimizer and schedule, over the judge turns not yet seen. It is tested in
+  `tests/test_train_init_adapter.py`.
+- **Batching examples of like length.** About 3× is expected and is to be measured before it is relied on.
+- **A machine.** Modal's free Starter credit fits this run (D-402); Kaggle and Colab free do not.
+
+**Before serving:**
+
+1. GGUF conversion of `court-1/adapter`.
+2. The `nizam-court-lora` dataset.
+3. §5's comparison.

@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-401) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-402) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -52,8 +52,10 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
 - **L5 services:** precedent context, situation and precedent gates, judgment summaries; the document factory (D-320–
   D-322); Nomosphere, the courtroom simulation (D-323–D-332, `simulation/`, `unity/`). Its own adapter (D-401): the
   lawyer's hearing set (owner: may train, stays private) plus 84 High Court criminal-appeal turns, built as the live
-  bench turn (`tools/finetune/court/`, `court-2`: 2,697 train); a disconnect-proof 2 h 25 min run on a Colab A100
-  40 GB, not yet run; serving built and off (`NQ_COURT_ADAPTER`) until it beats the base.
+  bench turn (`tools/finetune/court/`, `court-2`: 2,697 train). First run on a Colab A100 40 GB, 21 Dec (D-402):
+  424 judge turns in 53 steps (16.4 s an example, mostly a fixed cost per example, so the rest did not fit);
+  held-out loss 3.46 → 2.54 against the base, every task lower; a second phase can start from it (`--init-adapter`).
+  Serving built and off (`NQ_COURT_ADAPTER`) until it beats the base in the courtroom comparison.
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.
 - **L7 app (Flutter, `apps/mobile`):** Discover (Ask Nizam chat, Nomosphere intro, Constitution, documents), Library,

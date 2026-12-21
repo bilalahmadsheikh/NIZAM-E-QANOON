@@ -331,6 +331,24 @@ def prepare(model, a):
                        lora_tensors=len(trainable), compile=a.compile, experts=a.experts)
 
 
+def init_adapter(model, path: str, rank: int, alpha: int) -> dict:
+    """D-402: a second phase starts from a finished adapter (a PEFT folder): its LoRA weights, with a fresh optimizer
+    and its own schedule over new examples. A checkpoint in --out still wins (it was trained from these weights)."""
+    from peft import set_peft_model_state_dict
+    from safetensors.torch import load_file
+    cfg = json.load(open(f"{path}/adapter_config.json"))
+    if (cfg.get("r"), cfg.get("lora_alpha")) != (rank, alpha):
+        raise SystemExit(f"{path} is r {cfg.get('r')} alpha {cfg.get('lora_alpha')}, this run r {rank} alpha {alpha}")
+    sd = load_file(f"{path}/adapter_model.safetensors")
+    res = set_peft_model_state_dict(model, sd)
+    missing = [k for k in getattr(res, "missing_keys", []) if "lora_" in k]
+    unexpected = list(getattr(res, "unexpected_keys", []))
+    if missing or unexpected:
+        raise SystemExit(f"{path} does not fit this model: {len(missing)} LoRA weights missing, "
+                         f"{len(unexpected)} unexpected (e.g. {(missing + unexpected)[:3]})")
+    return dict(init_adapter=path, tensors=len(sd))
+
+
 def reply_loss(model, ids: torch.Tensor, n_prompt: int, device) -> torch.Tensor:
     x = ids.to(device, torch.long).unsqueeze(0)
     keep = x.shape[1] - n_prompt + 1                        # the last prompt position predicts the first answer token
@@ -416,6 +434,9 @@ def train(a):
                    keep_shards=a.keep_shards)
     model, pinfo = prepare(model, a)
     info.update(pinfo)
+    if a.init_adapter:                                       # D-402: phase 2 from phase 1's adapter
+        info.update(init_adapter(model, a.init_adapter, a.rank, a.alpha))
+        say("initialised from", a.init_adapter)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=a.lr, betas=(0.9, 0.999), weight_decay=0.0)
     state = dict(next_example=0, opt_step=0, total_steps=total_steps, examples=len(rows), data=a.data_key)
@@ -584,6 +605,7 @@ def args(argv=None):
     ap.add_argument("--grads-out", help="tests: the first example's loss and LoRA gradients")
     ap.add_argument("--fresh", action="store_true", help="ignore existing checkpoints in --out")
     ap.add_argument("--no-eval", action="store_true")
+    ap.add_argument("--init-adapter", help="D-402: start from this finished adapter (PEFT folder), fresh optimizer")
     ap.add_argument("--no-preflight", dest="preflight", action="store_false",
                     help="skip the longest example's trial forward/backward at the start (D-314)")
     a = ap.parse_args(argv)

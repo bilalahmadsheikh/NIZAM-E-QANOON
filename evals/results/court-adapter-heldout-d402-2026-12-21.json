@@ -1,0 +1,39 @@
+{
+ "decision": "D-402",
+ "date": "2026-12-21",
+ "run": "court-1 (bundle court-2, data sha e5f81480e71e9b61)",
+ "hardware": "Colab A100-SXM4 40 GB, 83.5 GiB RAM",
+ "steps": 53,
+ "accum": 8,
+ "examples_trained": 424,
+ "seconds_per_step_range": [
+  128.7,
+  134.6
+ ],
+ "seconds_per_example": 16.4,
+ "load_seconds": 381.1,
+ "heldout": {
+  "n": 68,
+  "base": {
+   "mean": 3.457,
+   "court_judge_en": 3.399,
+   "court_judge_ur": 3.819,
+   "court_judge_mixed": 4.39,
+   "court_judge_judgment_en": 2.133,
+   "court_counsel_en": 3.774,
+   "court_counsel_mixed": 3.627,
+   "court_counsel_ur": 3.734
+  },
+  "tuned": {
+   "mean": 2.542,
+   "court_judge_en": 2.397,
+   "court_judge_ur": 2.67,
+   "court_judge_mixed": 2.935,
+   "court_judge_judgment_en": 1.769,
+   "court_counsel_en": 2.9,
+   "court_counsel_mixed": 2.98,
+   "court_counsel_ur": 3.17
+  }
+ },
+ "adapter": "Colab account Drive: MyDrive/nizam-court-ft/court-1/adapter (not in git; private)"
+}
