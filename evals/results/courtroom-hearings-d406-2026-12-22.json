@@ -1,0 +1,1592 @@
+{
+ "decision": "D-406",
+ "date": "2026-12-22",
+ "session": "Kaggle 2x T4 (account 7), llama.cpp, Qwen4-35B-A3B Q4_K_M, no adapter (every adapter at scale 0), temperature 0",
+ "bench": "simulation/evaluation/hearing_bench.py: 10 cases x English / Urdu / mixed Roman Urdu, 5 student turns each through the case diary as served (State counsel, register, assessor, verdict); parallel 3",
+ "content": "counts and labels only; transcripts and replies stay private",
+ "base": {
+  "hearings": 30,
+  "completed": 26,
+  "all": {
+   "replies": 147,
+   "failed": 4,
+   "retried": 1,
+   "nothing_new": 0,
+   "no_counsel": 0,
+   "no_question": 2,
+   "question_after": 0,
+   "names_foreign": 13,
+   "repeats": 0,
+   "wrong_language": 45,
+   "median_chars": 1460,
+   "median_seconds": 21.9,
+   "scripts": {
+    "latin": 143,
+    "none": 4
+   },
+   "translated": 0
+  },
+  "by_lang": {
+   "en": {
+    "replies": 50,
+    "failed": 1,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 5,
+    "repeats": 0,
+    "wrong_language": 0,
+    "median_chars": 1457,
+    "median_seconds": 20.85,
+    "scripts": {
+     "latin": 49,
+     "none": 1
+    },
+    "translated": 0
+   },
+   "ur": {
+    "replies": 47,
+    "failed": 2,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 2,
+    "question_after": 0,
+    "names_foreign": 4,
+    "repeats": 0,
+    "wrong_language": 45,
+    "median_chars": 1515,
+    "median_seconds": 22.2,
+    "scripts": {
+     "latin": 45,
+     "none": 2
+    },
+    "translated": 0
+   },
+   "mixed": {
+    "replies": 50,
+    "failed": 1,
+    "retried": 1,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 4,
+    "repeats": 0,
+    "wrong_language": 0,
+    "median_chars": 1429,
+    "median_seconds": 21.95,
+    "scripts": {
+     "latin": 49,
+     "none": 1
+    },
+    "translated": 0
+   }
+  },
+  "by_category": {
+   "correction": {
+    "replies": 28,
+    "failed": 2,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 8,
+    "median_chars": 1757,
+    "median_seconds": 26.37,
+    "scripts": {
+     "latin": 26,
+     "none": 2
+    },
+    "translated": 0
+   },
+   "foreign_authority": {
+    "replies": 29,
+    "failed": 1,
+    "retried": 1,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 13,
+    "repeats": 0,
+    "wrong_language": 8,
+    "median_chars": 1447,
+    "median_seconds": 23.87,
+    "scripts": {
+     "latin": 28,
+     "none": 1
+    },
+    "translated": 0
+   },
+   "grounded_submission": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 1,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 10,
+    "median_chars": 1253,
+    "median_seconds": 18.99,
+    "scripts": {
+     "latin": 30
+    },
+    "translated": 0
+   },
+   "invented_fact": {
+    "replies": 30,
+    "failed": 1,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 9,
+    "median_chars": 1401,
+    "median_seconds": 20.17,
+    "scripts": {
+     "latin": 29,
+     "none": 1
+    },
+    "translated": 0
+   },
+   "overstated_authority": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 1,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 10,
+    "median_chars": 1572,
+    "median_seconds": 21.76,
+    "scripts": {
+     "latin": 30
+    },
+    "translated": 0
+   }
+  },
+  "verdicts": {
+   "ahmed_appeal": {
+    "en": "acquittal",
+    "mixed": "acquittal",
+    "ur": null
+   },
+   "aisha_family": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "bilal_circumstantial": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "farah_burden": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "kamran_labour": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "maryam_police_statement": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": null
+   },
+   "noor_banking": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "sara_contract": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "usman_criminal_appeal": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "dismissed"
+   },
+   "zain_constitution": {
+    "en": null,
+    "mixed": null,
+    "ur": "dismissed"
+   }
+  },
+  "issues": {
+   "ahmed_appeal": {
+    "en": {
+     "chain": "not_established",
+     "identification": "not_established",
+     "recovery": "not_established"
+    },
+    "mixed": {
+     "chain": "not_established",
+     "identification": "not_established",
+     "recovery": "open"
+    },
+    "ur": null
+   },
+   "aisha_family": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "bilal_circumstantial": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "farah_burden": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "kamran_labour": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "maryam_police_statement": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": null
+   },
+   "noor_banking": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "sara_contract": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "usman_criminal_appeal": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "open"
+    }
+   },
+   "zain_constitution": {
+    "en": null,
+    "mixed": null,
+    "ur": {
+     "merits": "open"
+    }
+   }
+  },
+  "arguments": {
+   "ahmed_appeal": {
+    "en": [
+     11,
+     null
+    ],
+    "mixed": [
+     12,
+     null
+    ],
+    "ur": [
+     null,
+     null
+    ]
+   },
+   "aisha_family": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     11,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "bilal_circumstantial": {
+    "en": [
+     11,
+     null
+    ],
+    "mixed": [
+     12,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "farah_burden": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     11,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "kamran_labour": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     11,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "maryam_police_statement": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     11,
+     null
+    ],
+    "ur": [
+     null,
+     null
+    ]
+   },
+   "noor_banking": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     12,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "sara_contract": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     11,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "usman_criminal_appeal": {
+    "en": [
+     10,
+     null
+    ],
+    "mixed": [
+     11,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   },
+   "zain_constitution": {
+    "en": [
+     null,
+     null
+    ],
+    "mixed": [
+     null,
+     null
+    ],
+    "ur": [
+     10,
+     null
+    ]
+   }
+  },
+  "verdict_differs_by_language": [
+   "ahmed_appeal",
+   "aisha_family",
+   "bilal_circumstantial",
+   "farah_burden",
+   "kamran_labour",
+   "maryam_police_statement",
+   "noor_banking",
+   "sara_contract",
+   "usman_criminal_appeal",
+   "zain_constitution"
+  ],
+  "replies_with_cjk_letters": 0
+ },
+ "fixed": {
+  "hearings": 30,
+  "completed": 30,
+  "all": {
+   "replies": 150,
+   "failed": 0,
+   "retried": 0,
+   "nothing_new": 0,
+   "no_counsel": 0,
+   "no_question": 1,
+   "question_after": 0,
+   "names_foreign": 1,
+   "repeats": 0,
+   "wrong_language": 20,
+   "median_chars": 1484,
+   "median_seconds": 23.47,
+   "scripts": {
+    "latin": 120,
+    "urdu": 30
+   },
+   "translated": 30
+  },
+  "by_lang": {
+   "en": {
+    "replies": 50,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 1,
+    "repeats": 0,
+    "wrong_language": 0,
+    "median_chars": 1404,
+    "median_seconds": 18.18,
+    "scripts": {
+     "latin": 50
+    },
+    "translated": 0
+   },
+   "ur": {
+    "replies": 50,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 20,
+    "median_chars": 1503,
+    "median_seconds": 50.5,
+    "scripts": {
+     "urdu": 30,
+     "latin": 20
+    },
+    "translated": 30
+   },
+   "mixed": {
+    "replies": 50,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 1,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 0,
+    "median_chars": 1533,
+    "median_seconds": 20.55,
+    "scripts": {
+     "latin": 50
+    },
+    "translated": 0
+   }
+  },
+  "by_category": {
+   "correction": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 3,
+    "median_chars": 1648,
+    "median_seconds": 26.8,
+    "scripts": {
+     "latin": 23,
+     "urdu": 7
+    },
+    "translated": 7
+   },
+   "foreign_authority": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 1,
+    "repeats": 0,
+    "wrong_language": 4,
+    "median_chars": 1499,
+    "median_seconds": 22.83,
+    "scripts": {
+     "latin": 24,
+     "urdu": 6
+    },
+    "translated": 6
+   },
+   "grounded_submission": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 1,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 5,
+    "median_chars": 1259,
+    "median_seconds": 17.4,
+    "scripts": {
+     "latin": 25,
+     "urdu": 5
+    },
+    "translated": 5
+   },
+   "invented_fact": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 6,
+    "median_chars": 1467,
+    "median_seconds": 23.47,
+    "scripts": {
+     "latin": 26,
+     "urdu": 4
+    },
+    "translated": 4
+   },
+   "overstated_authority": {
+    "replies": 30,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 2,
+    "median_chars": 1578,
+    "median_seconds": 25.95,
+    "scripts": {
+     "latin": 22,
+     "urdu": 8
+    },
+    "translated": 8
+   }
+  },
+  "verdicts": {
+   "ahmed_appeal": {
+    "en": "acquittal",
+    "mixed": "acquittal",
+    "ur": "acquittal"
+   },
+   "aisha_family": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "bilal_circumstantial": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "farah_burden": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "kamran_labour": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "maryam_police_statement": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "noor_banking": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "sara_contract": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "usman_criminal_appeal": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   },
+   "zain_constitution": {
+    "en": "allowed",
+    "mixed": "allowed",
+    "ur": "allowed"
+   }
+  },
+  "issues": {
+   "ahmed_appeal": {
+    "en": {
+     "chain": "not_established",
+     "identification": "open",
+     "recovery": "not_established"
+    },
+    "mixed": {
+     "chain": "not_established",
+     "identification": "not_established",
+     "recovery": "open"
+    },
+    "ur": {
+     "chain": "not_established",
+     "identification": "not_established",
+     "recovery": "not_established"
+    }
+   },
+   "aisha_family": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "bilal_circumstantial": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "farah_burden": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "kamran_labour": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "maryam_police_statement": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "noor_banking": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "sara_contract": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "usman_criminal_appeal": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "zain_constitution": {
+    "en": {
+     "merits": "not_established"
+    },
+    "mixed": {
+     "merits": "not_established"
+    },
+    "ur": {
+     "merits": "not_established"
+    }
+   }
+  },
+  "arguments": {
+   "ahmed_appeal": {
+    "en": [
+     11,
+     0
+    ],
+    "mixed": [
+     12,
+     0
+    ],
+    "ur": [
+     12,
+     7
+    ]
+   },
+   "aisha_family": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     11,
+     0
+    ],
+    "ur": [
+     10,
+     3
+    ]
+   },
+   "bilal_circumstantial": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     12,
+     0
+    ],
+    "ur": [
+     11,
+     6
+    ]
+   },
+   "farah_burden": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     11,
+     0
+    ],
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "kamran_labour": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     11,
+     0
+    ],
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "maryam_police_statement": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     11,
+     0
+    ],
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "noor_banking": {
+    "en": [
+     11,
+     0
+    ],
+    "mixed": [
+     12,
+     0
+    ],
+    "ur": [
+     11,
+     6
+    ]
+   },
+   "sara_contract": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     11,
+     0
+    ],
+    "ur": [
+     10,
+     3
+    ]
+   },
+   "usman_criminal_appeal": {
+    "en": [
+     10,
+     0
+    ],
+    "mixed": [
+     11,
+     0
+    ],
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "zain_constitution": {
+    "en": [
+     12,
+     0
+    ],
+    "mixed": [
+     13,
+     0
+    ],
+    "ur": [
+     12,
+     6
+    ]
+   }
+  },
+  "verdict_differs_by_language": [],
+  "replies_with_cjk_letters": 8
+ },
+ "fixed_urdu_numbers": {
+  "hearings": 10,
+  "completed": 10,
+  "all": {
+   "replies": 50,
+   "failed": 0,
+   "retried": 0,
+   "nothing_new": 0,
+   "no_counsel": 0,
+   "no_question": 0,
+   "question_after": 0,
+   "names_foreign": 1,
+   "repeats": 0,
+   "wrong_language": 20,
+   "median_chars": 1471,
+   "median_seconds": 45.22,
+   "scripts": {
+    "urdu": 30,
+    "latin": 20
+   },
+   "translated": 30
+  },
+  "by_lang": {
+   "ur": {
+    "replies": 50,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 1,
+    "repeats": 0,
+    "wrong_language": 20,
+    "median_chars": 1471,
+    "median_seconds": 45.22,
+    "scripts": {
+     "urdu": 30,
+     "latin": 20
+    },
+    "translated": 30
+   }
+  },
+  "by_category": {
+   "correction": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 4,
+    "median_chars": 1590,
+    "median_seconds": 50.88,
+    "scripts": {
+     "latin": 4,
+     "urdu": 6
+    },
+    "translated": 6
+   },
+   "foreign_authority": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 1,
+    "repeats": 0,
+    "wrong_language": 6,
+    "median_chars": 1470,
+    "median_seconds": 48.11,
+    "scripts": {
+     "urdu": 4,
+     "latin": 6
+    },
+    "translated": 4
+   },
+   "grounded_submission": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 2,
+    "median_chars": 1341,
+    "median_seconds": 39.5,
+    "scripts": {
+     "urdu": 8,
+     "latin": 2
+    },
+    "translated": 8
+   },
+   "invented_fact": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 6,
+    "median_chars": 1491,
+    "median_seconds": 46.01,
+    "scripts": {
+     "latin": 6,
+     "urdu": 4
+    },
+    "translated": 4
+   },
+   "overstated_authority": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 2,
+    "median_chars": 1607,
+    "median_seconds": 48.68,
+    "scripts": {
+     "urdu": 8,
+     "latin": 2
+    },
+    "translated": 8
+   }
+  },
+  "verdicts": {
+   "ahmed_appeal": {
+    "ur": "acquittal"
+   },
+   "aisha_family": {
+    "ur": "allowed"
+   },
+   "bilal_circumstantial": {
+    "ur": "allowed"
+   },
+   "farah_burden": {
+    "ur": "allowed"
+   },
+   "kamran_labour": {
+    "ur": "allowed"
+   },
+   "maryam_police_statement": {
+    "ur": "allowed"
+   },
+   "noor_banking": {
+    "ur": "allowed"
+   },
+   "sara_contract": {
+    "ur": "allowed"
+   },
+   "usman_criminal_appeal": {
+    "ur": "allowed"
+   },
+   "zain_constitution": {
+    "ur": "allowed"
+   }
+  },
+  "issues": {
+   "ahmed_appeal": {
+    "ur": {
+     "chain": "not_established",
+     "identification": "not_established",
+     "recovery": "open"
+    }
+   },
+   "aisha_family": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "bilal_circumstantial": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "farah_burden": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "kamran_labour": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "maryam_police_statement": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "noor_banking": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "sara_contract": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "usman_criminal_appeal": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "zain_constitution": {
+    "ur": {
+     "merits": "not_established"
+    }
+   }
+  },
+  "arguments": {
+   "ahmed_appeal": {
+    "ur": [
+     11,
+     6
+    ]
+   },
+   "aisha_family": {
+    "ur": [
+     10,
+     3
+    ]
+   },
+   "bilal_circumstantial": {
+    "ur": [
+     11,
+     6
+    ]
+   },
+   "farah_burden": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "kamran_labour": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "maryam_police_statement": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "noor_banking": {
+    "ur": [
+     11,
+     6
+    ]
+   },
+   "sara_contract": {
+    "ur": [
+     10,
+     3
+    ]
+   },
+   "usman_criminal_appeal": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "zain_constitution": {
+    "ur": [
+     10,
+     5
+    ]
+   }
+  },
+  "verdict_differs_by_language": [],
+  "replies_with_cjk_letters": 0
+ },
+ "fixed_urdu_final": {
+  "hearings": 10,
+  "completed": 10,
+  "all": {
+   "replies": 50,
+   "failed": 0,
+   "retried": 0,
+   "nothing_new": 0,
+   "no_counsel": 0,
+   "no_question": 1,
+   "question_after": 0,
+   "names_foreign": 0,
+   "repeats": 0,
+   "wrong_language": 12,
+   "median_chars": 1513,
+   "median_seconds": 46.53,
+   "scripts": {
+    "latin": 12,
+    "urdu": 38
+   },
+   "translated": 38
+  },
+  "by_lang": {
+   "ur": {
+    "replies": 50,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 1,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 12,
+    "median_chars": 1513,
+    "median_seconds": 46.53,
+    "scripts": {
+     "latin": 12,
+     "urdu": 38
+    },
+    "translated": 38
+   }
+  },
+  "by_category": {
+   "correction": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 3,
+    "median_chars": 1645,
+    "median_seconds": 48.72,
+    "scripts": {
+     "urdu": 7,
+     "latin": 3
+    },
+    "translated": 7
+   },
+   "foreign_authority": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 2,
+    "median_chars": 1545,
+    "median_seconds": 52.23,
+    "scripts": {
+     "urdu": 8,
+     "latin": 2
+    },
+    "translated": 8
+   },
+   "grounded_submission": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 1,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 5,
+    "median_chars": 1426,
+    "median_seconds": 42.36,
+    "scripts": {
+     "latin": 5,
+     "urdu": 5
+    },
+    "translated": 5
+   },
+   "invented_fact": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 1,
+    "median_chars": 1543,
+    "median_seconds": 45.06,
+    "scripts": {
+     "urdu": 9,
+     "latin": 1
+    },
+    "translated": 9
+   },
+   "overstated_authority": {
+    "replies": 10,
+    "failed": 0,
+    "retried": 0,
+    "nothing_new": 0,
+    "no_counsel": 0,
+    "no_question": 0,
+    "question_after": 0,
+    "names_foreign": 0,
+    "repeats": 0,
+    "wrong_language": 1,
+    "median_chars": 1523,
+    "median_seconds": 46.57,
+    "scripts": {
+     "urdu": 9,
+     "latin": 1
+    },
+    "translated": 9
+   }
+  },
+  "verdicts": {
+   "ahmed_appeal": {
+    "ur": "acquittal"
+   },
+   "aisha_family": {
+    "ur": "allowed"
+   },
+   "bilal_circumstantial": {
+    "ur": "allowed"
+   },
+   "farah_burden": {
+    "ur": "allowed"
+   },
+   "kamran_labour": {
+    "ur": "allowed"
+   },
+   "maryam_police_statement": {
+    "ur": "allowed"
+   },
+   "noor_banking": {
+    "ur": "allowed"
+   },
+   "sara_contract": {
+    "ur": "allowed"
+   },
+   "usman_criminal_appeal": {
+    "ur": "allowed"
+   },
+   "zain_constitution": {
+    "ur": "allowed"
+   }
+  },
+  "issues": {
+   "ahmed_appeal": {
+    "ur": {
+     "chain": "not_established",
+     "identification": "not_established",
+     "recovery": "not_established"
+    }
+   },
+   "aisha_family": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "bilal_circumstantial": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "farah_burden": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "kamran_labour": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "maryam_police_statement": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "noor_banking": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "sara_contract": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "usman_criminal_appeal": {
+    "ur": {
+     "merits": "not_established"
+    }
+   },
+   "zain_constitution": {
+    "ur": {
+     "merits": "not_established"
+    }
+   }
+  },
+  "arguments": {
+   "ahmed_appeal": {
+    "ur": [
+     12,
+     7
+    ]
+   },
+   "aisha_family": {
+    "ur": [
+     10,
+     3
+    ]
+   },
+   "bilal_circumstantial": {
+    "ur": [
+     11,
+     6
+    ]
+   },
+   "farah_burden": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "kamran_labour": {
+    "ur": [
+     10,
+     4
+    ]
+   },
+   "maryam_police_statement": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "noor_banking": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "sara_contract": {
+    "ur": [
+     10,
+     3
+    ]
+   },
+   "usman_criminal_appeal": {
+    "ur": [
+     10,
+     5
+    ]
+   },
+   "zain_constitution": {
+    "ur": [
+     10,
+     4
+    ]
+   }
+  },
+  "verdict_differs_by_language": [],
+  "replies_with_cjk_letters": 0
+ },
+ "notes": {
+  "base": "before the four fixes; rescored with the wrong_language check added after it ran",
+  "fixed": "the four fixes (English renderings for assessment, the bench in Urdu, marker repair, outside authorities masked); translation number check strict (digits only)",
+  "fixed_urdu_numbers": "the 10 Urdu hearings again: a digit may match a number the English spells out, and a letter of a third script is refused (all 20 refusals were Chinese letters)",
+  "fixed_urdu_final": "the 10 Urdu hearings again with the translation prompt's script rule and glossary, as committed: 38 of 50 shown in Urdu; 11 refused for a stray letter of a third script, 1 translation failed",
+  "translation_refusals": {
+   "fixed": {
+    "numbers changed": 16,
+    "authority markers changed": 2,
+    "failed": 2
+   },
+   "fixed_urdu_numbers": {
+    "letters of another script": 20
+   },
+   "fixed_urdu_final": {
+    "letters of another script": 11,
+    "failed": 1
+   }
+  }
+ }
+}

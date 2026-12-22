@@ -24,6 +24,7 @@ from .case_rag import CaseRag
 from .counsel import CounselContext, arespond
 from .law_library import NOT_IN_CORPUS, LawLibraryRag, LawLibraryUnavailable, quote_statute
 from .translate import nllb_translator
+from .bilingual import translate_reply
 from .cases import CaseBuildError, CaseEngine, CaseForm, CaseLibrary, CaseNotFound, load_catalogue
 from .diary import DiaryStore, create_diary_router
 from .drafting import DraftRequest, UnreadableFile, draft_case
@@ -56,6 +57,16 @@ def court_adapter_for(active: LLMClient, body: SessionRequest) -> dict[str, str]
     return {}
 
 
+def masked_memory(packet: CasePacket, memory: dict[str, Any]) -> dict[str, Any]:
+    """The case memory as the bench reads it: argument claims and concession quotes are counsel's own words, so an
+    outside authority in them is masked as in the transcript (D-406)."""
+    masked = dict(memory)
+    for key, field in (("arguments", "claim"), ("concessions", "quote")):
+        if key in memory:
+            masked[key] = [{**item, field: packet.mask_outside_authorities(item[field])[0]} if field in item else item for item in memory[key]]
+    return masked
+
+
 def _prompt_payload(
     packet: CasePacket,
     body: SessionRequest,
@@ -68,11 +79,17 @@ def _prompt_payload(
     actor = "State counsel" if is_state_counsel else "the appellate judge"
     model_transcript: list[dict[str, str]] = []
     unsupported_authority_claim_present = False
+    diary = body.case_memory is not None
     for turn in body.transcript:
         text = turn.text
         if turn.speaker == "student":
             text, found = packet.sanitize_student_text(text)
             unsupported_authority_claim_present |= found
+        if diary and turn.speaker != "state_counsel":
+            # D-406: a case-diary bench never reads an outside statute's name or number (student turns, and a judge
+            # recap that quotes them); State counsel speaks packet text only. The frozen study is unchanged.
+            text, found = packet.mask_outside_authorities(text)
+            unsupported_authority_claim_present |= found and turn.speaker == "student"
         model_transcript.append({"speaker": turn.speaker, "text": text})
     latest_student = next((turn["text"] for turn in reversed(model_transcript) if turn["speaker"] == "student"), "")
     payload = {
@@ -103,7 +120,7 @@ def _prompt_payload(
         ),
     }
     if body.case_memory is not None:
-        payload["case_memory"] = body.case_memory
+        payload["case_memory"] = masked_memory(packet, body.case_memory)
         payload["mandatory_action"] += (" Use case_memory: engage with arguments still marked unanswered and never contradict a "
                                         "recorded concession; refer to arguments by their claim, not by id.")
         if "issues" in body.case_memory:
@@ -249,7 +266,8 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         """The register, assessor and verdict writer for one case packet (the built-in appeal or a user-built case). A case
         holding a real client's facts never reaches a cloud model: its calls go to a guard that refuses them."""
         case_client: LLMClient = LocalOnlyGuard(client) if real_case and client.provider != "ollama" else client
-        register = ArgumentRegister(case_packet, case_client, monitor, (settings.prompt_dir / "register_v1.txt").read_text(encoding="utf-8"))
+        register = ArgumentRegister(case_packet, case_client, monitor, (settings.prompt_dir / "register_v1.txt").read_text(encoding="utf-8"),
+                                    (settings.prompt_dir / "render_english_v1.txt").read_text(encoding="utf-8"))
         assessor = IssueAssessor(case_packet, case_client, monitor, register, (settings.prompt_dir / "issues_v1.txt").read_text(encoding="utf-8"),
                                  rules.material_issues if rules else None)
         writer = VerdictWriter(case_packet, case_client, monitor, rules, (settings.prompt_dir / "verdict_v1.txt").read_text(encoding="utf-8"))
@@ -304,7 +322,10 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
                 data = AgentReplyData.model_validate(result.data)
                 # Case-diary turns (they carry case_memory) accept a bare "section 161" that resolves to one packet
                 # statute; the frozen study keeps its strict marker-only validation.
-                raw = packet.mark_statute_sections(data.text) if body.case_memory is not None else data.text
+                raw = data.text
+                if body.case_memory is not None:
+                    raw, repairs = packet.repair_markers(packet.mark_statute_sections(raw))
+                    if repairs: monitor.record("appellate.reply.markers_repaired", round=body.round, repairs=repairs)
                 text, authority_ids = packet.normalize_reply(raw)
                 monitor.record("appellate.reply.normalized", round=body.round, response_characters=len(text), authority_ids=authority_ids)
             reply = AgentReply(
@@ -390,7 +411,14 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         return {"query": q, "sources": [source.__dict__ for source in sources],
                 "generation_policy": "Retrieved text is research-only. A human reviewer must add it to the case packet before courtroom counsel may cite it."}
 
-    diaries = DiaryStore(settings.trial_runtime_dir / "diaries", generate_reply, monitor, library.engine)
+    translate_prompt = (settings.prompt_dir / "translate_urdu_v1.txt").read_text(encoding="utf-8")
+
+    async def translate_bench_reply(diary_record, english: str) -> str | None:
+        """D-406: an Urdu-speaking counsel hears the bench in Urdu; the case's own client (a real case's local guard) translates."""
+        engine = library.engine(diary_record.case_id)
+        return await translate_reply(engine.client or application.state.llm_client, translate_prompt, english, monitor, diary_record.diary_id)
+
+    diaries = DiaryStore(settings.trial_runtime_dir / "diaries", generate_reply, monitor, library.engine, translate_bench_reply)
     application.include_router(create_diary_router(diaries))
 
     # ---- user-built practice cases (cases.py, drafting.py) ----------------------------------------------------------------

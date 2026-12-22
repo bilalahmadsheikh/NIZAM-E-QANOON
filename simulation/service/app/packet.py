@@ -29,6 +29,27 @@ def is_case_law(authority_id: str, authority: dict) -> bool:
 
 RECORD_TAG = re.compile(r"^\s*-\s*\[(record\.[a-z0-9_]+)\]\s*(.+?)\s*$")
 
+# ---- case-diary repairs and masks (D-406) --------------------------------------------------------------------------
+# Western digits for Urdu (Extended Arabic-Indic) and Arabic-Indic digits, so "دفعہ ۷۳" and "section 73" compare.
+WESTERN_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+# The case memory's own ids (arguments A-n / S-n, concessions C-n, bench questions Q-n): the judge reads them in
+# case_memory and was told to refer to arguments by claim; written as a bracketed citation they are not authorities.
+MEMORY_MARKER = re.compile(r"\s*\[(?:A|S|C|Q)-\d+\]")
+OUTSIDE_AUTHORITY = "[CLAIMED AUTHORITY NOT IN PACKET]"
+# A section or Article reference, with an optional "of the <statute>" tail ("Section 73 of the Contract Act").
+_STATUTE_WORD = r"(?:Act|Ordinance|Order|Code|Rules|Regulations|Laws?|Constitution)"
+SECTION_REFERENCE = re.compile(
+    rf"\b(?:sections?|ss?\.|articles?|arts?\.)\s*(\d+)[A-Za-z]?(?:\(\w+\))*"
+    rf"(?:\s+of\s+(?:the\s+)?(?:[A-Za-z][\w'-]*\s+){{0,4}}{_STATUTE_WORD}(?:,?\s*\d{{4}})?)?", re.I)
+# A statute named by title: capitalised words ending in a statute word ("the Contract Act", "Banking Ordinance 1979").
+# "Order" is left out here: "the trial court's Order" is not an authority, and the packet's Orders resolve by alias.
+STATUTE_NAME = re.compile(r"\b(?:[Tt]he\s+)?(?:[A-Z][\w'-]*\s+){1,5}(?:Act|Ordinance|Code|Rules|Regulations|Laws?)\b(?:,?\s*\d{4})?")
+URDU_SECTION = re.compile(r"(?:دفعات|دفعہ|آرٹیکلز|آرٹیکل)\s*([0-9۰-۹٠-٩]+)[A-Za-z]?(?:\(\w+\))*")
+# An Urdu statute title: one or two words before ایکٹ (Act), آرڈیننس (Ordinance) or لاء (law), never a particle.
+URDU_PARTICLES = {"کا", "کی", "کے", "کو", "نے", "میں", "سے", "پر", "اور", "یا", "یہ", "وہ", "اس", "ان", "کہ", "ہے", "ہیں", "تحت", "جو", "بھی", "تو"}
+URDU_STATUTE_NAME = re.compile(r"((?:[\u0600-\u06FF]+\s+){1,2})(?:ایکٹ|آرڈیننس|لاء)(?![\u0600-\u06FF])")
+URDU_SENTENCE = re.compile(r"[^۔؟.?!]*[۔؟.?!]+|[^۔؟.?!]+")  # covers every character, so the pieces rejoin exactly
+
 
 @dataclass(frozen=True)
 class CasePacket:
@@ -220,12 +241,7 @@ class CasePacket:
         """Case-diary only (the frozen study keeps strict validation): rewrite a bare "section 161 CrPC" / "Article 122
         QSO" as its packet marker when the number belongs to exactly one statute authority; anything else is left for
         normalize_reply to reject as before."""
-        owners: dict[str, set[str]] = {}
-        for authority_id, authority in self.authorities.items():
-            if is_case_law(authority_id, authority):
-                continue  # case-law ids carry years, not section numbers
-            for number in re.findall(r"\d+", authority_id):
-                owners.setdefault(number, set()).add(authority_id)
+        owners = self.statute_owners()
         statute = r"(?:\s+(?:of\s+the\s+)?(?:CrPC|Cr\.\s?P\.\s?C\.?|PPC|P\.\s?P\.\s?C\.?|QSO|Qanun-e-Shahadat(?:\s+Order)?|Code\s+of\s+Criminal\s+Procedure|Pakistan\s+Penal\s+Code))?"
         pattern = rf"\b(?:sections?|ss?\.|articles?|arts?\.)\s*(\d+)[A-Za-z]?(?:\(\w+\))*(?:\s*(?:,|and|-|to)\s*\d+(?:\(\w+\))*)*{statute}"
 
@@ -234,6 +250,105 @@ class CasePacket:
             return f"[{next(iter(candidates))}]" if len(candidates) == 1 else match.group(0)
 
         return re.sub(pattern, replace, text, flags=re.I)
+
+    def statute_owners(self) -> dict[str, set[str]]:
+        """Section / Article number -> the packet statute authorities whose id carries it."""
+        owners: dict[str, set[str]] = {}
+        for authority_id, authority in self.authorities.items():
+            if is_case_law(authority_id, authority):
+                continue  # case-law ids carry years, not section numbers
+            for number in re.findall(r"\d+", authority_id):
+                owners.setdefault(number, set()).add(authority_id)
+        return owners
+
+    def repair_markers(self, text: str) -> tuple[str, list[str]]:
+        """Case-diary only (D-406): two slips that refused whole bench turns in the hearing benchmark, repaired only where
+        the repair is certain; anything else is left for normalize_reply to reject as before.
+        - a case-memory id written as a citation ("[A-2]", "[C-1]") is dropped: it names the diary's own record, not an
+          authority, and the judge's prose already refers to the argument by its claim;
+        - an id with a doubled prefix ("[CONST-CONST-10A]") becomes the packet id it collapses to, when that id exists.
+        Returns the text and the repairs made (for the monitor)."""
+        repairs: list[str] = []
+
+        def memory(match: re.Match[str]) -> str:
+            marker = match.group(0).strip()
+            if marker[1:-1] in self.authorities:
+                return match.group(0)
+            repairs.append(marker)
+            return ""
+
+        def doubled(match: re.Match[str]) -> str:
+            identifier = match.group(1)
+            if identifier in self.authorities:
+                return match.group(0)
+            parts = identifier.split("-")
+            collapsed = "-".join(part for index, part in enumerate(parts) if index == 0 or part != parts[index - 1])
+            if collapsed != identifier and collapsed in self.authorities:
+                repairs.append(f"[{identifier}] -> [{collapsed}]")
+                return f"[{collapsed}]"
+            return match.group(0)
+
+        text = MEMORY_MARKER.sub(memory, text)
+        if repairs:
+            text = re.sub(r"\(\s*\)", "", text)  # "(see [A-2])" leaves "(see )"; a bare "()" goes
+        text = re.sub(r"\[([A-Z][A-Z0-9-]+)\]", doubled, text)
+        return text, repairs
+
+    def mask_outside_authorities(self, text: str) -> tuple[str, bool]:
+        """Case-diary only (D-406): before the bench reads counsel's text, hide every statute reference that does not
+        resolve to this packet, so the judge cannot repeat or cite it (it named the outside authority in 13 of 29
+        benchmark turns, although judge_v1 forbids it). sanitize_student_text already does this for PLD / SCMR reports.
+        Kept: [ID] markers; a section / Article number that belongs to exactly one packet statute; a title whose words
+        all occur in one packet authority's title, citation or aliases. Urdu: "دفعہ / آرٹیکل N" by number, and a
+        one- or two-word title before ایکٹ / آرڈیننس / لاء unless its sentence cites a packet number.
+        Returns the masked text and whether anything was masked."""
+        owners = self.statute_owners()
+        vocabularies = [set(re.findall(r"[a-z0-9]+", " ".join([entry["title"], entry["citation"], *entry.get("aliases", [])]).casefold()))
+                        for entry in self.authorities.values()]
+        found = False
+
+        def resolves(number: str) -> bool:
+            return len(owners.get(number.translate(WESTERN_DIGITS), ())) == 1
+
+        def section(match: re.Match[str]) -> str:
+            nonlocal found
+            if resolves(match.group(1)):
+                return match.group(0)
+            found = True
+            return OUTSIDE_AUTHORITY
+
+        def title(match: re.Match[str]) -> str:
+            nonlocal found
+            words = set(re.findall(r"[a-z0-9]+", re.sub(r"^the\s+", "", match.group(0), flags=re.I).casefold()))
+            if any(words <= vocabulary for vocabulary in vocabularies):
+                return match.group(0)
+            found = True
+            return OUTSIDE_AUTHORITY
+
+        def urdu_titles(sentence: str) -> str:
+            nonlocal found
+            if any(resolves(number) for number in URDU_SECTION.findall(sentence)):
+                return sentence  # "کنٹریکٹ ایکٹ کی دفعہ 73" with 73 a packet section: the title is the packet's
+
+            def replace(match: re.Match[str]) -> str:
+                nonlocal found
+                words = match.group(1).split()
+                particles = []
+                while words and words[0] in URDU_PARTICLES:
+                    particles.append(words.pop(0))
+                if not words:
+                    return match.group(0)  # "اس ایکٹ" (this Act) refers back; it names nothing new
+                found = True
+                return " ".join([*particles, OUTSIDE_AUTHORITY])
+
+            return URDU_STATUTE_NAME.sub(replace, sentence)
+
+        pieces = re.split(r"(\[[^\]]*\])", text)  # markers (and an earlier mask) are never touched
+        for index in range(0, len(pieces), 2):
+            piece = URDU_SECTION.sub(section, "".join(urdu_titles(part) for part in URDU_SENTENCE.findall(pieces[index])))
+            piece = SECTION_REFERENCE.sub(section, piece)
+            pieces[index] = STATUTE_NAME.sub(title, piece)
+        return "".join(pieces), found
 
     def validate_reply(self, text: str, authority_ids: list[str]) -> None:
         normalized, derived_ids = self.normalize_reply(text)

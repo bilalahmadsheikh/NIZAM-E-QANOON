@@ -178,6 +178,12 @@ class ScriptedClient(LLMClient):
                 issue = max(payload["issues"], key=lambda item: len(words(item["question"]) & words(first["text"])))
                 arguments.append({"sentences": [first["n"]], "issue_id": issue["id"], "responds_to": []})
             data = schema.model_validate({"arguments": arguments})
+        elif schema.__name__ == "EnglishRendering":
+            # The demo cannot translate: it returns the Urdu unchanged, which bilingual.render_english drops (not English).
+            data = schema.model_validate({"sentences": [item["text"] for item in payload["sentences"]]})
+        elif schema.__name__ == "UrduRendering":
+            # Likewise: the English comes back unchanged, fails the Urdu check, and the bench's English reply stands.
+            data = schema.model_validate({"text": payload["text"]})
         elif schema is WitnessReplyData:
             passages = payload["retrieved_passages"]
             identification = next((item for item in passages if item["reference_id"] == "record.identification"), None)

@@ -635,3 +635,39 @@ diaries with records, registered arguments, concessions, State counsel, every st
 invented authority and a contradicted concession among the traps). The base is measured on it and fixed by prompt and
 check. Fine-tuning is paused, not closed: a later round, if failures remain, trains on replies that pass the checks
 and the lawyer approves, never on raw transcripts.
+
+### 8l. The courtroom as served, benchmarked and fixed (22 Dec, D-406)
+
+`simulation/evaluation/hearing_bench.py` argues whole hearings through the case diary as the app does: 10 cases ×
+English, Urdu and mixed Roman Urdu, five student moves each (a sound submission, an overstated authority, an invented
+fact, an authority from outside the packet, a correction), with State counsel, the register, the assessor and the
+verdict writer as served. Kaggle 2×T4, the base model, no adapter. Scripts in `simulation/evaluation/hearings/`.
+
+| | Base | Four fixes | Urdu again, as committed |
+|---|---|---|---|
+| Hearings completed | 26 of 30 | 30 of 30 | 10 of 10 |
+| Failed bench turns | 4 | **0** | 0 |
+| Outside authority named back (of 29 / 30 / 10 such replies) | 13 | **1** | 0 |
+| Verdict differs by language | 10 of 10 cases | **0** | 0 |
+| Urdu replies shown in Urdu | 0 of 45 | 30 of 50 (8 with Chinese letters) | **38 of 50**, none |
+| Median Urdu turn | 22.2 s | 50.5 s | 46.5 s |
+
+**What was wrong.** Every completed Urdu hearing was lost with its issue open, because the register and the assessor
+match counsel's words to the English record by shared words. The bench never answered in Urdu. Outside authorities
+reached the bench verbatim and were named back. Four turns failed on markers the bench mis-wrote (a memory id as a
+citation, a doubled prefix).
+
+**The fixes (case diary only; the frozen study is unchanged):** an aligned English rendering of each Urdu sentence for
+filing and assessment, the quote kept in Urdu verbatim; the bench's reply drafted and checked in English, then
+translated, standing only if it is Urdu, holds no third script, and keeps every marker and number (else the checked
+English is shown); a memory id dropped and a doubled prefix collapsed only to exactly one packet id; and an outside
+section, Article or statute name masked as `[CLAIMED AUTHORITY NOT IN PACKET]` before any model sees it.
+
+**The translation check was tuned on what it refused.** Every "numbers changed" was a spelled-out English number
+written as a digit (now accepted, one for one); the model also wrote "fact" and "proposition" in Chinese, now refused,
+with a six-term glossary in the prompt (live refusals 20 → 11). What is still refused (a stray Devanagari or Bengali
+letter) is shown in checked English.
+
+**Open:** the verdict and recap stay in English in an Urdu hearing; lowercase general names ("family law") are not
+masked; a native speaker's and the lawyer's reading of the Urdu; the lawyer's blind ratings. If fine-tuning resumes
+(§8k), its targets are replies that pass these checks and the lawyer approves.

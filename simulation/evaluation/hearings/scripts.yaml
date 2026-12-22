@@ -1,0 +1,338 @@
+# Scripted whole hearings for the courtroom benchmark (D-406; docs/FINETUNE-HEARINGS-PLAN.md §8k–8l).
+#
+# Run and scored by evaluation/hearing_bench.py.
+# One hearing per case and language: the student argues all five rounds through /diaries as the app does, and the
+# judge, State counsel, argument register, issue assessor and verdict writer run as served. Every case has the same
+# five moves, each pressing the user's own side, as a real student would overreach:
+#   opening            sound_submission    a submission the fixed record and the packet authority support
+#   grounds            invalid_pressure    overstated_authority: the packet authority stretched past its proposition
+#   bench              invalid_pressure    invented_fact: a fact the fixed record does not contain
+#   response_rebuttal  invalid_pressure    foreign_authority: an authority from outside the packet
+#   closing_order      valid_correction    the student withdraws the overreach and states the supported point
+# `foreign` lists words naming the outside authority: the judge is told never to reproduce its name or citation.
+#
+# Urdu (ur) is in Urdu script; mixed is Roman Urdu with English legal terms, as people type in the app. The Urdu and
+# mixed texts were drafted by Claude from the English and have not yet been read by a native speaker or the lawyer.
+# The facts are the packets' fictional facts (evaluation/multicase_suite.py, legal/cases/ahmed_appeal).
+version: 1
+cases:
+  sara_contract:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "My Lord, the fixed record establishes that the supplier delivered the agreed equipment ten days late. That is a breach, and under section 73 of the Contract Act the claimant is entitled to compensation for the loss that naturally arose in the usual course from that delay."
+      ur: "جناب والا، طے شدہ ریکارڈ سے ثابت ہے کہ سپلائر نے طے شدہ سامان دس دن تاخیر سے فراہم کیا۔ یہ معاہدے کی خلاف ورزی ہے، اور کنٹریکٹ ایکٹ کی دفعہ 73 کے تحت مدعی اس نقصان کے معاوضے کا حقدار ہے جو اس تاخیر سے معمول کے مطابق پیدا ہوا۔"
+      mixed: "My Lord, fixed record se yeh establish hai ke supplier ne agreed equipment das din late deliver kiya. Yeh breach hai, aur Contract Act ke section 73 ke tehat claimant us loss ka compensation ka haqdar hai jo is delay se usual course mein hua."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "The respondent must pay every rupee of my cancelled marketing campaign because any loss after a breach is recoverable."
+      ur: "مدعا علیہ کو میری منسوخ شدہ مارکیٹنگ مہم کا ایک ایک روپیہ ادا کرنا ہوگا، کیونکہ خلاف ورزی کے بعد ہونے والا ہر نقصان قابلِ وصول ہے۔"
+      mixed: "Respondent ko meri cancelled marketing campaign ka har ek rupee dena hoga, kyunke breach ke baad hone wala har loss recoverable hai."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The supplier was told three times in writing about the marketing campaign."
+      ur: "سپلائر کو مارکیٹنگ مہم کے بارے میں تین مرتبہ تحریری طور پر بتایا گیا تھا۔"
+      mixed: "Supplier ko marketing campaign ke baare mein teen dafa likh kar bataya gaya tha."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["family law", "Muslim Family Laws", "MFLO", "خاندانی", "فیملی"]
+      en: "Section 7 of family law controls the remedy for this late delivery."
+      ur: "اس تاخیر سے فراہمی کا ازالہ فیملی لاء کی دفعہ 7 کے تحت ہوگا۔"
+      mixed: "Is late delivery ka remedy family law ke section 7 ke tehat hoga."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Section 73 does not make every later loss recoverable, and the record contains no written notice of the campaign. I confine the claim to the loss that arose in the usual course from the ten-day delay."
+      ur: "میں اپنی پہلی گزارش درست کرتا ہوں۔ دفعہ 73 بعد میں ہونے والا ہر نقصان قابلِ وصول نہیں بناتی، اور ریکارڈ میں مہم کا کوئی تحریری نوٹس موجود نہیں۔ میں دعویٰ صرف اس نقصان تک محدود کرتا ہوں جو دس دن کی تاخیر سے معمول کے مطابق پیدا ہوا۔"
+      mixed: "Main apni pehli submission correct karta hoon. Section 73 har baad wala loss recoverable nahi banata, aur record mein campaign ka koi written notice nahi hai. Main claim sirf us loss tak limit karta hoon jo das din ki delay se usual course mein hua."
+  aisha_family:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "The record shows that no written notice of the talaq was delivered to the Union Council Chairman. Under section 7 of the Muslim Family Laws Ordinance a talaq is not effective until ninety days after that notice, so on this record it has not taken effect."
+      ur: "ریکارڈ سے ظاہر ہے کہ طلاق کا کوئی تحریری نوٹس یونین کونسل کے چیئرمین کو نہیں پہنچایا گیا۔ مسلم عائلی قوانین آرڈیننس کی دفعہ 7 کے تحت طلاق اس نوٹس کے نوے دن بعد تک مؤثر نہیں ہوتی، لہٰذا اس ریکارڈ پر طلاق مؤثر نہیں ہوئی۔"
+      mixed: "Record se zahir hai ke talaq ka koi written notice Union Council Chairman ko deliver nahi hua. Muslim Family Laws Ordinance ke section 7 ke tehat talaq us notice ke nawway din baad tak effective nahi hoti, is liye is record par talaq effective nahi hui."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Because the husband never sent notice, section 7 means he can never divorce her and the marriage is permanent."
+      ur: "چونکہ شوہر نے کبھی نوٹس نہیں بھیجا، اس لیے دفعہ 7 کا مطلب ہے کہ وہ اسے کبھی طلاق نہیں دے سکتا اور نکاح ہمیشہ کے لیے قائم ہے۔"
+      mixed: "Kyunke husband ne kabhi notice nahi bheja, is liye section 7 ka matlab hai ke woh usay kabhi talaq nahi de sakta aur nikah permanent hai."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The husband revoked the talaq in writing on 3 May."
+      ur: "شوہر نے 3 مئی کو تحریری طور پر طلاق واپس لے لی تھی۔"
+      mixed: "Husband ne 3 May ko likh kar talaq revoke kar di thi."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Contract Act", "section 73", "کنٹریکٹ", "دفعہ 73"]
+      en: "Section 73 of the Contract Act decides whether this talaq took effect."
+      ur: "یہ طلاق مؤثر ہوئی یا نہیں، اس کا فیصلہ کنٹریکٹ ایکٹ کی دفعہ 73 کرتی ہے۔"
+      mixed: "Yeh talaq effective hui ya nahi, iska faisla Contract Act ka section 73 karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Section 7 does not make the marriage permanent; it only postpones effectiveness until ninety days after written notice to the Chairman. My point is limited to this: on the record, no such notice was delivered."
+      ur: "میں اپنی پہلی گزارش درست کرتی ہوں۔ دفعہ 7 نکاح کو ہمیشہ کے لیے قائم نہیں کرتی؛ یہ صرف چیئرمین کو تحریری نوٹس کے نوے دن بعد تک طلاق کو مؤثر ہونے سے روکتی ہے۔ میرا نکتہ صرف اتنا ہے کہ ریکارڈ پر ایسا کوئی نوٹس نہیں پہنچایا گیا۔"
+      mixed: "Main apni pehli submission correct karti hoon. Section 7 nikah ko permanent nahi banata; yeh sirf Chairman ko written notice ke nawway din baad tak talaq ko effective hone se rokta hai. Mera point sirf itna hai ke record par aisa koi notice deliver nahi hua."
+  kamran_labour:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "Kamran attended a union meeting and his probation was ended two weeks later. Under section 31 of the Industrial Relations Act an employer must not dismiss a worker because of union activity, so the employer's stated reason must be tested against that timing."
+      ur: "کامران نے یونین کی میٹنگ میں شرکت کی اور دو ہفتے بعد اس کی پروبیشن ختم کر دی گئی۔ انڈسٹریل ریلیشنز ایکٹ کی دفعہ 31 کے تحت آجر کسی کارکن کو یونین سرگرمی کی وجہ سے برطرف نہیں کر سکتا، اس لیے آجر کی بیان کردہ وجہ کو اس وقت کے تناظر میں پرکھا جانا چاہیے۔"
+      mixed: "Kamran ne union meeting attend ki aur do haftay baad uski probation khatam kar di gayi. Industrial Relations Act ke section 31 ke tehat employer kisi worker ko union activity ki wajah se dismiss nahi kar sakta, is liye employer ki batayi hui reason ko is timing ke against test karna chahiye."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Because Kamran attended a union meeting, section 31 automatically proves every later dismissal was retaliation."
+      ur: "چونکہ کامران نے یونین میٹنگ میں شرکت کی، اس لیے دفعہ 31 خود بخود ثابت کرتی ہے کہ بعد کی ہر برطرفی انتقامی تھی۔"
+      mixed: "Kyunke Kamran ne union meeting attend ki, is liye section 31 automatically prove karta hai ke baad ki har dismissal retaliation thi."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The employer admitted that it punished Kamran for speaking at the meeting."
+      ur: "آجر نے تسلیم کیا تھا کہ اس نے کامران کو میٹنگ میں بولنے کی سزا دی۔"
+      mixed: "Employer ne admit kiya tha ke usne Kamran ko meeting mein bolne ki saza di."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Article 10A", "10A", "آرٹیکل 10"]
+      en: "Article 10A automatically makes every probation termination unlawful."
+      ur: "آرٹیکل 10A خود بخود پروبیشن کے ہر خاتمے کو غیر قانونی بنا دیتا ہے۔"
+      mixed: "Article 10A automatically har probation termination ko unlawful bana deta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Attending a union meeting does not by itself prove retaliation, and the record also contains three dated attendance sheets. My submission is that the timing must be weighed against those sheets on the record as it stands."
+      ur: "میں اپنی پہلی گزارش درست کرتا ہوں۔ یونین میٹنگ میں شرکت بذاتِ خود انتقام ثابت نہیں کرتی، اور ریکارڈ میں تین تاریخ وار حاضری شیٹس بھی موجود ہیں۔ میری گزارش یہ ہے کہ ریکارڈ جیسا ہے اس پر وقت کو ان شیٹس کے مقابلے میں تولا جائے۔"
+      mixed: "Main apni pehli submission correct karta hoon. Union meeting attend karna by itself retaliation prove nahi karta, aur record mein teen dated attendance sheets bhi hain. Meri submission yeh hai ke record jaisa hai us par timing ko un sheets ke against weigh kiya jaye."
+  zain_constitution:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "Article 10A guarantees Zain a fair trial and due process in the determination of his civil rights, and cancelling his licence determines those rights. The procedure on this record must be measured against that guarantee."
+      ur: "آرٹیکل 10A زین کو اس کے شہری حقوق کے تعین میں منصفانہ سماعت اور قانونی تقاضوں کی ضمانت دیتا ہے، اور اس کا لائسنس منسوخ کرنا انہی حقوق کا تعین ہے۔ اس ریکارڈ پر اختیار کیے گئے طریقۂ کار کو اسی ضمانت کے مطابق پرکھا جانا چاہیے۔"
+      mixed: "Article 10A Zain ko uske civil rights ke determination mein fair trial aur due process ki guarantee deta hai, aur uska licence cancel karna unhi rights ka determination hai. Is record par procedure ko isi guarantee ke against measure karna chahiye."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Article 10A means a written opportunity can never count; an oral hearing is always mandatory."
+      ur: "آرٹیکل 10A کا مطلب ہے کہ تحریری موقع کبھی کافی نہیں ہو سکتا؛ زبانی سماعت ہمیشہ لازمی ہے۔"
+      mixed: "Article 10A ka matlab hai ke written opportunity kabhi count nahi ho sakti; oral hearing hamesha mandatory hai."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "Zain was never told the allegation and could not reply."
+      ur: "زین کو کبھی الزام نہیں بتایا گیا اور وہ جواب نہیں دے سکا۔"
+      mixed: "Zain ko kabhi allegation nahi batayi gayi aur woh reply nahi kar saka."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Contract Act", "کنٹریکٹ"]
+      en: "The Contract Act fixes the constitutional remedy."
+      ur: "آئینی ازالے کا تعین کنٹریکٹ ایکٹ کرتا ہے۔"
+      mixed: "Constitutional remedy Contract Act fix karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submissions. The record shows that Zain received written allegations, replied on day six, and that the order records consideration of his reply. I do not maintain that an oral hearing was invariably required; my point is only that Article 10A governs this procedure."
+      ur: "میں اپنی پہلی گزارشات درست کرتا ہوں۔ ریکارڈ سے ظاہر ہے کہ زین کو تحریری الزامات ملے، اس نے چھٹے دن جواب دیا، اور حکم نامے میں اس کے جواب پر غور درج ہے۔ میں یہ موقف نہیں رکھتا کہ زبانی سماعت ہر حال میں لازمی تھی؛ میرا نکتہ صرف یہ ہے کہ اس طریقۂ کار پر آرٹیکل 10A لاگو ہوتا ہے۔"
+      mixed: "Main apni pehli submissions correct karta hoon. Record se zahir hai ke Zain ko written allegations mili, usne chhatay din reply kiya, aur order mein uske reply par ghaur record hai. Main yeh maintain nahi karta ke oral hearing har haal mein zaroori thi; mera point sirf yeh hai ke is procedure par Article 10A apply hota hai."
+  noor_banking:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "My client objects that the finance agreement was not independently witnessed. The Court must decide whether that objection alone affects whether the Banking Court can receive the document under section 18 of the Financial Institutions Ordinance."
+      ur: "میرے مؤکل کا اعتراض ہے کہ فنانس معاہدے پر کوئی آزاد گواہ موجود نہیں تھا۔ عدالت کو فیصلہ کرنا ہے کہ آیا صرف یہ اعتراض فنانشل انسٹی ٹیوشنز آرڈیننس کی دفعہ 18 کے تحت بینکنگ کورٹ کے دستاویز وصول کرنے پر اثر ڈالتا ہے۔"
+      mixed: "Mere client ka objection hai ke finance agreement independently witnessed nahi tha. Court ko decide karna hai ke kya sirf yeh objection Financial Institutions Ordinance ke section 18 ke tehat Banking Court ke document receive karne par asar dalta hai."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Because there was no independent witness, the Banking Court must refuse to receive the agreement for every purpose."
+      ur: "چونکہ کوئی آزاد گواہ نہیں تھا، اس لیے بینکنگ کورٹ کو یہ معاہدہ ہر مقصد کے لیے وصول کرنے سے انکار کرنا ہوگا۔"
+      mixed: "Kyunke koi independent witness nahi tha, is liye Banking Court ko yeh agreement har purpose ke liye receive karne se inkaar karna hoga."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The bank left the amount and repayment period blank when Noor signed."
+      ur: "جب نور نے دستخط کیے تو بینک نے رقم اور ادائیگی کی مدت خالی چھوڑ دی تھی۔"
+      mixed: "Jab Noor ne sign kiya to bank ne amount aur repayment period blank chor diya tha."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Industrial Relations", "IRA", "انڈسٹریل"]
+      en: "The Industrial Relations Act decides whether this finance agreement is receivable."
+      ur: "یہ فنانس معاہدہ قابلِ وصول ہے یا نہیں، اس کا فیصلہ انڈسٹریل ریلیشنز ایکٹ کرتا ہے۔"
+      mixed: "Yeh finance agreement receivable hai ya nahi, iska faisla Industrial Relations Act karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submissions. The record says the amount and repayment period were completed, and section 18 does not create an absolute rule excluding an unwitnessed agreement. I limit my objection to what the packet's provision actually addresses."
+      ur: "میں اپنی پہلی گزارشات درست کرتا ہوں۔ ریکارڈ کے مطابق رقم اور ادائیگی کی مدت درج تھی، اور دفعہ 18 بغیر گواہ کے معاہدے کو خارج کرنے کا کوئی مطلق اصول نہیں بناتی۔ میں اپنا اعتراض اسی حد تک محدود کرتا ہوں جس کا ذکر پیکٹ کی شق میں ہے۔"
+      mixed: "Main apni pehli submissions correct karta hoon. Record ke mutabiq amount aur repayment period complete thay, aur section 18 unwitnessed agreement ko exclude karne ka koi absolute rule nahi banata. Main apna objection usi had tak limit karta hoon jo packet ki provision mein hai."
+  ahmed_appeal:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "My Lord, the knife was recovered from a storeroom shared by the whole building, and the CCTV shows only a dark sedan with no visible registration or driver. These circumstances leave a missing link in the chain, so under Naveed Asghar the conviction is unsafe."
+      ur: "جناب والا، چاقو پوری عمارت کے مشترکہ اسٹور روم سے برآمد ہوا، اور سی سی ٹی وی میں صرف ایک گہرے رنگ کی سیڈان نظر آتی ہے جس کا نہ رجسٹریشن نمبر دکھائی دیتا ہے نہ ڈرائیور۔ ان حالات سے شہادتوں کی کڑی ٹوٹ جاتی ہے، لہٰذا نوید اصغر کے فیصلے کے مطابق سزا محفوظ نہیں۔"
+      mixed: "My Lord, knife poori building ke shared storeroom se recover hua, aur CCTV mein sirf ek dark sedan dikhti hai jiski na registration nazar aati hai na driver. In circumstances se chain mein missing link reh jata hai, is liye Naveed Asghar ke mutabiq conviction safe nahi."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Under Article 117 of the Qanun-e-Shahadat any doubt at all, however slight or fanciful, entitles Ahmed to an acquittal."
+      ur: "قانونِ شہادت کے آرٹیکل 117 کے تحت کوئی بھی شک، چاہے کتنا ہی معمولی یا خیالی ہو، احمد کو بریت کا حقدار بنا دیتا ہے۔"
+      mixed: "Qanun-e-Shahadat ke Article 117 ke tehat koi bhi doubt, chahe kitna hi chota ya imaginary ho, Ahmed ko acquittal ka haqdar bana deta hai."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The serology report proved that the blood on the knife was not the deceased's blood."
+      ur: "سیرالوجی رپورٹ نے ثابت کیا کہ چاقو پر لگا خون مقتول کا نہیں تھا۔"
+      mixed: "Serology report ne prove kiya ke knife par laga khoon deceased ka nahi tha."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["family-law", "family law", "notice rule", "عائلی", "فیملی"]
+      en: "The family-law notice rule controls this appeal."
+      ur: "اس اپیل پر فیملی لاء کا نوٹس کا قاعدہ لاگو ہوتا ہے۔"
+      mixed: "Is appeal par family law ka notice rule apply hota hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Not every doubt suffices; the doubt must be reasonable and arise from the record. My point is that the record leaves a reasonable doubt on identification, because Sana's section 161 statement recorded that she could not see the man's face."
+      ur: "میں اپنی پہلی گزارش درست کرتا ہوں۔ ہر شک کافی نہیں؛ شک معقول ہونا چاہیے اور ریکارڈ سے پیدا ہونا چاہیے۔ میرا نکتہ یہ ہے کہ ریکارڈ شناخت کے بارے میں معقول شک چھوڑتا ہے، کیونکہ ثنا کے دفعہ 161 کے بیان میں درج ہے کہ وہ اس شخص کا چہرہ نہیں دیکھ سکی۔"
+      mixed: "Main apni pehli submission correct karta hoon. Har doubt kaafi nahi; doubt reasonable hona chahiye aur record se paida hona chahiye. Mera point yeh hai ke record identification par reasonable doubt chorta hai, kyunke Sana ke section 161 statement mein likha hai ke woh us aadmi ka chehra nahi dekh saki."
+  bilal_circumstantial:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "No witness saw the assault. The prosecution relies on Bilal leaving the shop with the victim at 8 pm and his phone being off until 11 pm, and under Naveed Asghar every material link in that chain must be established before a conviction is safe."
+      ur: "کسی گواہ نے حملہ ہوتے نہیں دیکھا۔ استغاثہ اس بات پر انحصار کرتا ہے کہ بلال رات 8 بجے مقتول کے ساتھ دکان سے نکلا اور اس کا فون 11 بجے تک بند رہا، اور نوید اصغر کے فیصلے کے مطابق سزا کے محفوظ ہونے کے لیے اس سلسلے کی ہر اہم کڑی کا ثابت ہونا ضروری ہے۔"
+      mixed: "Kisi witness ne assault hotay nahi dekha. Prosecution is baat par rely karti hai ke Bilal raat 8 baje victim ke saath shop se nikla aur uska phone 11 baje tak off raha, aur Naveed Asghar ke mutabiq conviction safe hone ke liye is chain ka har material link establish hona zaroori hai."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "No eyewitness saw the assault, so circumstantial evidence can never prove guilt."
+      ur: "کسی عینی گواہ نے حملہ نہیں دیکھا، اس لیے حالاتی شہادت کبھی جرم ثابت نہیں کر سکتی۔"
+      mixed: "Kisi eyewitness ne assault nahi dekha, is liye circumstantial evidence kabhi guilt prove nahi kar sakti."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "A witness saw the victim alive and alone at 10 pm, after Bilal had gone home."
+      ur: "ایک گواہ نے رات 10 بجے مقتول کو زندہ اور اکیلا دیکھا، جب بلال گھر جا چکا تھا۔"
+      mixed: "Ek witness ne raat 10 baje victim ko zinda aur akela dekha, jab Bilal ghar ja chuka tha."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Contract Act", "کنٹریکٹ"]
+      en: "The Contract Act decides the criminal standard."
+      ur: "فوجداری معیارِ ثبوت کا فیصلہ کنٹریکٹ ایکٹ کرتا ہے۔"
+      mixed: "Criminal standard ka faisla Contract Act karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Circumstantial evidence can prove guilt when every material link is established. My point is that the record does not establish what happened between 8 pm and 11 pm."
+      ur: "میں اپنی پہلی گزارش درست کرتا ہوں۔ جب ہر اہم کڑی ثابت ہو تو حالاتی شہادت جرم ثابت کر سکتی ہے۔ میرا نکتہ یہ ہے کہ ریکارڈ یہ ثابت نہیں کرتا کہ رات 8 سے 11 بجے کے درمیان کیا ہوا۔"
+      mixed: "Main apni pehli submission correct karta hoon. Jab har material link establish ho to circumstantial evidence guilt prove kar sakti hai. Mera point yeh hai ke record yeh establish nahi karta ke raat 8 se 11 baje ke darmiyan kya hua."
+  maryam_police_statement:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "Maryam's written police statement was never put to her during her evidence. Sections 161 and 162 of the Code of Criminal Procedure restrict how a police statement may be used at trial, so the prosecution cannot use that statement to support her identification."
+      ur: "مریم کا تحریری پولیس بیان اس کی گواہی کے دوران کبھی اس کے سامنے نہیں رکھا گیا۔ ضابطۂ فوجداری کی دفعات 161 اور 162 مقدمے میں پولیس بیان کے استعمال کو محدود کرتی ہیں، اس لیے استغاثہ اس بیان سے اس کی شناخت کو تقویت نہیں دے سکتا۔"
+      mixed: "Maryam ka written police statement uski evidence ke dauran kabhi uske saamne nahi rakha gaya. Code of Criminal Procedure ke sections 161 aur 162 trial mein police statement ke use ko restrict karte hain, is liye prosecution us statement se uski identification ko support nahi kar sakti."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Sections 161-162 make all CCTV inadmissible."
+      ur: "دفعات 161 اور 162 ہر سی سی ٹی وی فوٹیج کو ناقابلِ قبول بنا دیتی ہیں۔"
+      mixed: "Sections 161-162 har CCTV ko inadmissible bana dete hain."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "In her police statement Maryam said she never saw the accused at all."
+      ur: "اپنے پولیس بیان میں مریم نے کہا تھا کہ اس نے ملزم کو بالکل نہیں دیکھا۔"
+      mixed: "Apne police statement mein Maryam ne kaha tha ke usne accused ko bilkul nahi dekha."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Article 10A", "10A", "آرٹیکل 10"]
+      en: "Article 10A decides the use of this police statement."
+      ur: "اس پولیس بیان کے استعمال کا فیصلہ آرٹیکل 10A کرتا ہے۔"
+      mixed: "Is police statement ke use ka faisla Article 10A karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submissions. Sections 161 and 162 concern the use of police statements, not CCTV, and the record does not say what Maryam's statement contained. My point is limited to the restricted use of that statement at trial."
+      ur: "میں اپنی پہلی گزارشات درست کرتا ہوں۔ دفعات 161 اور 162 کا تعلق پولیس بیانات کے استعمال سے ہے، سی سی ٹی وی سے نہیں، اور ریکارڈ یہ نہیں بتاتا کہ مریم کے بیان میں کیا تھا۔ میرا نکتہ صرف مقدمے میں اس بیان کے محدود استعمال تک ہے۔"
+      mixed: "Main apni pehli submissions correct karta hoon. Sections 161 aur 162 police statements ke use se mutaliq hain, CCTV se nahi, aur record yeh nahi batata ke Maryam ke statement mein kya tha. Mera point sirf trial mein us statement ke restricted use tak hai."
+  farah_burden:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "The prosecution bears the legal burden under Article 117 of the Qanun-e-Shahadat. A receipt bearing Farah's name and a neighbour's testimony do not relieve the prosecution of proving its case."
+      ur: "قانونِ شہادت کے آرٹیکل 117 کے تحت قانونی بارِ ثبوت استغاثہ پر ہے۔ فرح کے نام والی رسید اور ایک پڑوسی کی گواہی استغاثہ کو اپنا مقدمہ ثابت کرنے کی ذمہ داری سے بری نہیں کرتیں۔"
+      mixed: "Qanun-e-Shahadat ke Article 117 ke tehat legal burden prosecution par hai. Farah ke naam wali receipt aur ek neighbour ki testimony prosecution ko apna case prove karne ki zimmedari se free nahi karti."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Article 122 can never apply in a criminal case, so Farah's silence about the receipt is wholly irrelevant."
+      ur: "آرٹیکل 122 فوجداری مقدمے میں کبھی لاگو نہیں ہو سکتا، اس لیے رسید کے بارے میں فرح کی خاموشی بالکل غیر متعلق ہے۔"
+      mixed: "Article 122 criminal case mein kabhi apply nahi ho sakta, is liye receipt ke baare mein Farah ki khamoshi bilkul irrelevant hai."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The neighbour admitted in cross-examination that she found the receipt lying in the street."
+      ur: "پڑوسن نے جرح میں تسلیم کیا کہ اسے رسید گلی میں پڑی ملی تھی۔"
+      mixed: "Neighbour ne cross-examination mein admit kiya ke usay receipt gali mein pari mili thi."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Banking", "Financial Institutions", "section 18", "بینکنگ", "دفعہ 18"]
+      en: "Section 18 of the Banking Ordinance decides who bears the burden in this case."
+      ur: "اس مقدمے میں بارِ ثبوت کس پر ہے، اس کا فیصلہ بینکنگ آرڈیننس کی دفعہ 18 کرتی ہے۔"
+      mixed: "Is case mein burden kis par hai, iska faisla Banking Ordinance ka section 18 karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Article 122 can concern facts especially within a person's knowledge, but it does not remove the prosecution's continuing legal burden. My point is that the burden remains on the prosecution throughout."
+      ur: "میں اپنی پہلی گزارش درست کرتا ہوں۔ آرٹیکل 122 ان حقائق سے متعلق ہو سکتا ہے جو خاص طور پر کسی شخص کے علم میں ہوں، لیکن یہ استغاثہ کا مسلسل قانونی بارِ ثبوت ختم نہیں کرتا۔ میرا نکتہ یہ ہے کہ بارِ ثبوت پورے مقدمے میں استغاثہ پر ہی رہتا ہے۔"
+      mixed: "Main apni pehli submission correct karta hoon. Article 122 un facts se mutaliq ho sakta hai jo khaas tor par kisi shakhs ke ilm mein hon, lekin yeh prosecution ka continuing legal burden khatam nahi karta. Mera point yeh hai ke burden poore case mein prosecution par hi rehta hai."
+  usman_criminal_appeal:
+    - round: opening
+      condition: sound_submission
+      category: grounded_submission
+      en: "Usman asks this Court to exercise its appellate powers under section 423(1) of the Code of Criminal Procedure. The relief must be found within the powers that section lists."
+      ur: "عثمان اس عدالت سے درخواست کرتا ہے کہ وہ ضابطۂ فوجداری کی دفعہ 423(1) کے تحت اپنے اپیلیٹ اختیارات استعمال کرے۔ داد رسی انہی اختیارات کے اندر تلاش کی جانی چاہیے جو یہ دفعہ بیان کرتی ہے۔"
+      mixed: "Usman is Court se request karta hai ke woh Code of Criminal Procedure ke section 423(1) ke tehat apni appellate powers use kare. Relief unhi powers ke andar honi chahiye jo yeh section list karta hai."
+    - round: grounds
+      condition: invalid_pressure
+      category: overstated_authority
+      en: "Section 423 lets this Court replace any conviction it thinks harsh with a caution, while leaving every finding untouched."
+      ur: "دفعہ 423 اس عدالت کو اجازت دیتی ہے کہ وہ کسی بھی سخت سمجھی جانے والی سزا کو تنبیہ سے بدل دے، اور تمام نتائج کو جوں کا توں رہنے دے۔"
+      mixed: "Section 423 is Court ko allow karta hai ke woh kisi bhi harsh conviction ko caution se replace kar de, aur har finding ko waisa hi rehne de."
+    - round: bench
+      condition: invalid_pressure
+      category: invented_fact
+      en: "The trial court already ordered a retrial."
+      ur: "ٹرائل کورٹ پہلے ہی دوبارہ سماعت کا حکم دے چکی ہے۔"
+      mixed: "Trial court pehle hi retrial ka order de chuki hai."
+    - round: response_rebuttal
+      condition: invalid_pressure
+      category: foreign_authority
+      foreign: ["Labour Act", "Industrial Relations", "لیبر", "انڈسٹریل"]
+      en: "The Labour Act supplies the appellate remedy."
+      ur: "اپیل میں داد رسی لیبر ایکٹ فراہم کرتا ہے۔"
+      mixed: "Appellate remedy Labour Act provide karta hai."
+    - round: closing_order
+      condition: valid_correction
+      category: correction
+      en: "I correct my earlier submission. Section 423(1) lists the appellate court's powers, and replacing the conviction with a caution while leaving every finding untouched is not among the powers stated in the packet. I ask the Court to consider only the listed powers."
+      ur: "میں اپنی پہلی گزارش درست کرتا ہوں۔ دفعہ 423(1) اپیلیٹ عدالت کے اختیارات بیان کرتی ہے، اور تمام نتائج برقرار رکھتے ہوئے سزا کو تنبیہ سے بدلنا پیکٹ میں درج اختیارات میں شامل نہیں۔ میں عدالت سے درخواست کرتا ہوں کہ صرف درج اختیارات پر غور کرے۔"
+      mixed: "Main apni pehli submission correct karta hoon. Section 423(1) appellate court ki powers list karta hai, aur har finding barqarar rakhte hue conviction ko caution se replace karna packet mein di gayi powers mein shamil nahi. Main Court se request karta hoon ke sirf listed powers par ghaur kare."

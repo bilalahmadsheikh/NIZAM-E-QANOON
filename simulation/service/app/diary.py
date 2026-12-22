@@ -18,6 +18,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from .bilingual import is_urdu
 from .cases import CaseEngine, CaseNotFound
 from .models import AgentReply, DiarySessionRequest, RoundId, Side, Speaker, TranscriptTurn
 from .monitoring import ExecutionMonitor
@@ -33,6 +34,8 @@ ROUND_LABELS = {"opening": "opening submissions", "grounds": "grounds of appeal"
 MODEL_WINDOW = 24
 
 Reply = Callable[[DiarySessionRequest, CaseEngine], Awaitable[AgentReply]]
+# (diary, checked English reply) -> the reply in Urdu, or None when the translation fails its checks (bilingual.py)
+Translate = Callable[["CaseDiary", str], Awaitable[str | None]]
 
 REPEAT_SHARE = 0.5  # this much of a reply copied from earlier bench replies counts as repeating itself
 REPEAT_NOTE = ("Your previous draft repeated an earlier bench reply. Answer only what counsel's latest submission actually says; "
@@ -62,6 +65,7 @@ class DiaryTurn(BaseModel):
     at: str
     citations: list[str] = []
     speaker_name: str | None = None
+    english: str | None = None  # a judge reply shown in Urdu: the checked English it was translated from (D-406)
 
 
 class CounselAssignment(BaseModel):
@@ -160,7 +164,7 @@ def _shorten(text: str, limit: int) -> str:
 def recap(diary: CaseDiary, previous: Hearing) -> str:
     """Deterministic recap from the stored record only (no model call, so nothing can be invented)."""
     last_submission = next((turn.text for turn in reversed(diary.turns) if turn.speaker == "student"), None)
-    last_judge = next((turn.text for turn in reversed(diary.turns) if turn.speaker == "judge" and turn.kind == "reply"), None)
+    last_judge = next((turn.english or turn.text for turn in reversed(diary.turns) if turn.speaker == "judge" and turn.kind == "reply"), None)
     opened = (previous.closed_at or previous.opened_at)[:10]
     parts = [f"Hearing {len(diary.hearings)}. When the Court last rose on {opened}, the appeal was at the stage of {ROUND_LABELS[diary.round]}."]
     if last_submission: parts.append(f"Learned counsel had submitted: “{_shorten(last_submission, 220)}”")
@@ -187,10 +191,12 @@ def recap(diary: CaseDiary, previous: Hearing) -> str:
 
 
 class DiaryStore:
-    def __init__(self, directory: Path, reply: Reply, monitor: ExecutionMonitor, engines: Callable[[str], CaseEngine]) -> None:
-        """engines(case_id) gives the case's packet, register, assessor and verdict writer (raises CaseNotFound)."""
+    def __init__(self, directory: Path, reply: Reply, monitor: ExecutionMonitor, engines: Callable[[str], CaseEngine],
+                 translate: Translate | None = None) -> None:
+        """engines(case_id) gives the case's packet, register, assessor and verdict writer (raises CaseNotFound);
+        translate puts a checked English bench reply into Urdu when counsel wrote in Urdu (None: the bench answers in English)."""
         self.directory = directory; self.directory.mkdir(parents=True, exist_ok=True)
-        self.reply = reply; self.monitor = monitor; self.engines = engines
+        self.reply = reply; self.monitor = monitor; self.engines = engines; self.translate = translate
         self.locks: dict[str, asyncio.Lock] = {}; self.pending: dict[str, asyncio.Task] = {}
 
     def _path(self, diary_id: str) -> Path:
@@ -245,12 +251,13 @@ class DiaryStore:
         return removed
 
     def _turn(self, diary: CaseDiary, speaker: Speaker, kind: str, text: str, citations: list[str] | None = None,
-              speaker_name: str | None = None) -> DiaryTurn:
+              speaker_name: str | None = None, english: str | None = None) -> DiaryTurn:
         return DiaryTurn(speaker=speaker, kind=kind, text=text, round=diary.round, hearing=diary.hearings[-1].number, at=_now(),
-                         citations=citations or [], speaker_name=speaker_name)
+                         citations=citations or [], speaker_name=speaker_name, english=english)
 
     async def _ask(self, diary: CaseDiary, prompt_version: str) -> DiaryTurn:
-        window = [TranscriptTurn(speaker=turn.speaker, text=turn.text) for turn in diary.turns[-MODEL_WINDOW:]]
+        # The bench drafts in English, so it reads its own earlier Urdu replies in the English they were checked in.
+        window = [TranscriptTurn(speaker=turn.speaker, text=turn.english or turn.text) for turn in diary.turns[-MODEL_WINDOW:]]
         memory = {**case_memory(diary), **issue_memory(diary)}
 
         async def ask(transcript: list[TranscriptTurn], case: dict) -> tuple[AgentReply, str]:
@@ -260,7 +267,7 @@ class DiaryStore:
 
         reply, text = await ask(window, memory)
         citations = [citation.id for citation in reply.citations]
-        earlier = [turn.text for turn in diary.turns if turn.speaker == "judge" and turn.kind == "reply"]
+        earlier = [turn.english or turn.text for turn in diary.turns if turn.speaker == "judge" and turn.kind == "reply"]
         # Judge only: State counsel speaks reviewed packet arguments, which are fixed text.
         if reply.speaker == "judge" and _repeats(text, earlier):
             self.monitor.record("diary.reply.repeated", diary_id=diary.diary_id, attempt=1)
@@ -272,6 +279,10 @@ class DiaryStore:
             if _repeats(text, earlier):
                 self.monitor.record("diary.reply.repeated", diary_id=diary.diary_id, attempt=2)
                 text, citations = NOTHING_NEW, []
+        latest = next((turn.text for turn in reversed(diary.turns) if turn.speaker == "student"), "")
+        if reply.speaker == "judge" and self.translate is not None and is_urdu(latest) and not is_urdu(text):
+            urdu = await self.translate(diary, text)  # None: the translation failed its checks and the English stands
+            if urdu: return self._turn(diary, reply.speaker, "reply", urdu, citations, english=text)
         return self._turn(diary, reply.speaker, "reply", text, citations)
 
     # ---- register indexing ------------------------------------------------------------------------------------------

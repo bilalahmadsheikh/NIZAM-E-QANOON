@@ -12,6 +12,8 @@ How a supported argument is assessed:
    the State's proof (appellant) / prove the issue despite its limits (State)? Small local models proved unreliable at
    open-ended "what is the status" judgements (they kept every issue open) but answer a focused question well.
 Unsupported submissions never reach the model; a failed or invalid answer changes nothing.
+An Urdu argument is compared and assessed through its checked English rendering (ArgumentEntry.english, D-406); the
+English record has no Urdu words to share, so before D-406 every Urdu submission read as unsupported.
 
 Bench notes: each judge reply's question (or explicit direction to counsel, "Counsel, identify ...") is recorded, filed
 under an issue, and marked answered only by a later argument on that issue.
@@ -111,7 +113,7 @@ class IssueAssessor:
 
     # ---- bench notes -------------------------------------------------------------------------------------------------
     def record_question(self, diary: "CaseDiary", turn_index: int) -> BenchQuestion | None:
-        turn = diary.turns[turn_index]; text = pending_direction(turn.text)
+        turn = diary.turns[turn_index]; text = pending_direction(turn.english or turn.text)  # an Urdu reply's checked English (D-406)
         if not text: return None
         if any(" ".join(question.text.split()).casefold() == " ".join(text.split()).casefold() for question in diary.bench_questions):
             return None  # the bench repeating itself is not a new question
@@ -132,13 +134,13 @@ class IssueAssessor:
     # ---- issue record ------------------------------------------------------------------------------------------------
     def support(self, entry: ArgumentEntry) -> tuple[list[str], list[str]]:
         """(record refs, authorities) that an argument verifiably relies on for its own issue."""
-        issue = self.packet.issues[entry.issue_id]; stems = _stems(entry.quote)
+        issue = self.packet.issues[entry.issue_id]; stems = _stems(entry.english or entry.quote)
         refs = [reference for reference in issue["record_refs"] if len(stems & _stems(self.record.get(reference, ""))) >= MIN_RECORD_OVERLAP]
         return refs, list(entry.authority_ids)
 
     def raised_limit(self, entry: ArgumentEntry) -> str | None:
         """The issue's reviewed evidentiary limit that the argument raises, if any (best vocabulary match)."""
-        stems = _stems(entry.quote)
+        stems = _stems(entry.english or entry.quote)
         scored = [(len(stems & _stems(limit)), limit) for limit in self.packet.issues[entry.issue_id].get("evidentiary_limits", [])]
         best = max(scored, default=(0, None))
         return best[1] if best[0] >= MIN_LIMIT_OVERLAP else None
@@ -178,7 +180,8 @@ class IssueAssessor:
             "issue": {"id": issue_id, "question": packet_issue["question"], "must_establish": burden.get("must_establish"),
                       "failure_consequence": burden.get("failure_consequence"), "evidentiary_limits": packet_issue.get("evidentiary_limits", [])},
             "standing_burden": self.packet.burden_map["standing_burden"]["rule"],
-            "arguments": [{"id": entry.id, "side": entry.side, "quote": entry.quote, "authority_ids": supported[entry.id][1],
+            "arguments": [{"id": entry.id, "side": entry.side, "quote": entry.quote, **({"english_rendering": entry.english} if entry.english else {}),
+                           "authority_ids": supported[entry.id][1],
                            "record": {reference: self.record[reference] for reference in supported[entry.id][0]}} for entry in candidates],
             "concessions_on_issue": [{"side": item.side, "quote": item.quote} for item in diary.concessions if item.issue_id == issue_id],
             "question": question,

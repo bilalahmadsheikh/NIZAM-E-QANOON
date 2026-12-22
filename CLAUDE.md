@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-405) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-406) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -61,7 +61,10 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   repetition loops learnt from the hearing transcripts' speech; `NQ_COURT_ADAPTER` stays off. D-404 also found every
   request naming no adapter got all of them at 1.0 (the courtroom ran on the writer's since D-346); the proxy now names each.
   DRY ends the loops but not the fragments (D-405: 3 live failures against 20, yet the base is the better judge read by
-  hand); courtroom fine-tuning is paused, and a benchmark of whole case-diary hearings as served comes first.
+  hand); courtroom fine-tuning is paused. Whole case-diary hearings benchmarked as served (D-406, 30 hearings, three
+  languages): Urdu hearings were always lost; four fixes (English renderings for assessment, the bench answering in
+  checked Urdu, narrow marker repair, outside authorities masked) take failed turns 4 → 0, outside authorities named
+  13 → 1, verdicts differing by language 10 → 0 cases, Urdu replies in Urdu 0 → 38 of 50.
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.
 - **L7 app (Flutter, `apps/mobile`):** Discover (Ask Nizam chat, Nomosphere intro, Constitution, documents), Library,

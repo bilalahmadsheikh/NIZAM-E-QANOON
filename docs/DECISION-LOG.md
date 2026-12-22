@@ -1172,6 +1172,51 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-406 · 2026-12-22 · The courtroom benchmarked as served: Urdu hearings were always lost and outside authorities were named back; four fixes (English renderings for assessment, the bench in Urdu, narrow marker repair, outside authorities masked) bring the three languages to the same verdicts, take failed turns 4 -> 0, named outside authorities 13 -> 1, and Urdu replies in Urdu 0 -> 38 of 50
+Area: L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8l; D-367, D-405) · Status: built and measured; the base stays the courtroom's judge, no adapter
+- **The benchmark (D-405's next step).** `simulation/evaluation/hearing_bench.py` argues 30 whole hearings through
+  the case diary as the app does (10 cases × English / Urdu / mixed Roman Urdu; five student moves each: a sound
+  submission, an overstated authority, an invented fact, an authority from outside the packet, a correction), with
+  State counsel, the argument register, the issue assessor and the verdict writer as served. Kaggle 2×T4 (account 7),
+  Qwen4-35B-A3B Q4_K_M, every adapter at 0, three hearings at a time. Scripts in `simulation/evaluation/hearings/`;
+  the Urdu and mixed texts were drafted from the English and are not yet read by a native speaker or the lawyer.
+- **The base as served:** 26 of 30 hearings completed, 147 bench replies; 4 turns failed (memory ids `[A-2]`/`[C-1]`
+  written as citations; `[CONST-CONST-10A]` twice; a bare outside citation), 13 of 29 replies to an outside
+  authority named it back, and none of 45 Urdu replies was in Urdu. **Every completed Urdu hearing was lost with its
+  issue open** while English and mixed won the same case: the register and assessor match counsel's words to the
+  English record by shared words, so Urdu never counted as support. The verdict differed by language in 10 of 10 cases.
+- **Four fixes, every one in the case diary only** (the frozen study, `/session/respond`, is unchanged):
+  1. *English renderings for assessment* (`bilingual.render_english`, `prompts/render_english_v1.txt`): each Urdu
+     sentence gets an aligned English rendering, used only to file, support and assess the argument; the quote on
+     record stays counsel's Urdu verbatim. A rendering that changes a number or marker, or is not English, is dropped.
+  2. *The bench in Urdu* (`bilingual.translate_reply`, `prompts/translate_urdu_v1.txt`, D-367's pattern): the reply
+     is drafted and checked in English as before, then translated; it stands only if it is Urdu, holds no letter of a
+     third script, and keeps every marker and every number (a digit may stand for a number the English spells out,
+     one for one). Otherwise the checked English is shown. The English is kept on the turn.
+  3. *Narrow marker repair* (`CasePacket.repair_markers`): a memory id is dropped; a doubled prefix is collapsed only
+     when the result is exactly one packet id. Every other unknown id is still refused.
+  4. *Outside authorities masked* (`CasePacket.mask_outside_authorities`): a section, Article or statute name in
+     counsel's English or Urdu that the packet does not hold becomes `[CLAIMED AUTHORITY NOT IN PACKET]` before the
+     bench, State counsel or the case memory sees it; packet authorities are kept.
+- **Rerun, same 30 hearings:** 30 of 30 completed, 150 replies; failed turns **4 → 0**; outside authority named
+  **13 → 1** (a lowercase "family-law notice rule", which the mask leaves alone by design); verdict differs by language
+  **10 → 0** cases (every Urdu hearing now reaches the English verdict); no closing question 2 → 1; median 1,460 →
+  1,484 characters. Marker repair was not needed in the rerun. Urdu replies shown in Urdu 0 → 30 of 50, but 8 of
+  those held Chinese letters.
+- **The translation check, fixed on what it refused.** The 20 still in English: re-translated on the same session,
+  every "numbers changed" was the English spelling a number ("three sheets") and the Urdu writing "3"; the check now
+  accepts that, one for one. It also found 8 shown Urdu replies holding Chinese ("fact" as 事实, "proposition" as
+  命题); the check now refuses a third script, and the prompt names the Urdu words (a glossary of six terms). On the
+  20 refused replies: 15 now pass; the rest are refused for a stray Devanagari or Bengali letter (4) or a dropped
+  marker (1), and stay in checked English. The 10 Urdu hearings run again live, as committed: **38 of 50 replies in Urdu**, none with a
+  third script; 11 refused for a stray letter, 1 translation failed; the same verdicts, nothing named from outside.
+- **Cost:** an Urdu hearing takes ~270 s against ~120 s (the bench translation and the renderings); median Urdu turn
+  46.5 s against 22.2 s. English and mixed are unchanged.
+- **Open:** the verdict and the recap stay in English in an Urdu hearing; lowercase general names ("family law") are
+  not masked; a two-word Urdu title window can mask one ordinary word; a native speaker's and the lawyer's reading of
+  the Urdu, and the lawyer's blind ratings (`rating-sheet.csv`, private). Counts only in
+  `evals/results/courtroom-hearings-d406-2026-12-22.json`; transcripts and replies stay private.
+
 ### D-405 · 2026-12-22 · No serving setting rescues the courtroom adapter: DRY ends the loops but the replies stay transcript fragments; the adapter stays off, courtroom fine-tuning is paused (not closed), and the next step is a benchmark of live case-diary hearings
 Area: L5 courtroom, fine-tuning (docs/FINETUNE-HEARINGS-PLAN.md §5, §8k; D-401, D-403, D-404) · Status: adapter not served; fine-tuning paused; benchmark next
 - **Asked first (owner, 21 Dec):** whether `court-2p` can be served as it is before any retrain. Four arms on one
