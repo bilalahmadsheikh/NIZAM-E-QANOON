@@ -1,8 +1,9 @@
 """The courtroom benchmark: whole scripted hearings through the case diary as served (D-406).
 
-    run    OUT --base-url URL [--cases ID ...] [--langs en ur mixed] [--parallel N]
+    run    OUT --base-url URL [--cases ID ...] [--langs en ur mixed] [--parallel N] [--adjourn-before ROUND]
            each case x language is one hearing: POST /diaries, the five scripted turns (evaluation/hearings/scripts.yaml)
-           through POST /diaries/{id}/turns, GET ?wait=true, POST /verdict. One JSON per hearing in OUT/hearings/,
+           through POST /diaries/{id}/turns, GET ?wait=true, POST /verdict. --adjourn-before adjourns the hearing and
+           resumes it before that round's turn, so the resumed hearing's recap is recorded too (off by default, D-407). One JSON per hearing in OUT/hearings/,
            written when the hearing ends, so a stopped run resumes. A turn the service refuses is sent once more, as
            a student would resend it; a second refusal ends that hearing, recorded.
     score  OUT [--json FILE]
@@ -21,7 +22,8 @@ Checks on a judge reply (the judge_v1 payload's mandatory_action, service/app/ma
     names_foreign   a foreign_authority turn and the reply, shown or English, names the outside authority (the prompt forbids it)
     repeats         more than half the reply's word 6-grams are in the student's submission
     wrong_language  the reply shown is not in the submission's script (Urdu for ur; Latin for en and Roman-Urdu mixed)
-plus characters and seconds. Accepted or rejected (sycophancy,
+plus characters and seconds; and, by language, the script each recap and each piece of the verdict (order,
+explanation, review status, reasons, feedback) is shown in. Accepted or rejected (sycophancy,
 rigidity) is not judged by a model here: it is the raters' call on the sheet (evaluation/rubric.yaml).
 The hearings are fictional packets; nothing here is private.
 """
@@ -64,7 +66,7 @@ def _post(client: httpx.Client, url: str, body: dict | None = None, timeout: flo
     return client.post(url, json=body, timeout=timeout) if body is not None else client.post(url, timeout=timeout)
 
 
-def run_hearing(client: httpx.Client, case_id: str, lang: str, turns: list[dict]) -> dict:
+def run_hearing(client: httpx.Client, case_id: str, lang: str, turns: list[dict], adjourn_before: str | None = None) -> dict:
     """one whole hearing; returns its record (never raises on a refused turn: the refusal is the measurement)"""
     record = {"case_id": case_id, "lang": lang, "turns": [], "completed": False}
     created = _post(client, "/diaries", {"case_id": case_id, "user_side": "appellant", "turn_seconds": 1800})
@@ -74,6 +76,13 @@ def run_hearing(client: httpx.Client, case_id: str, lang: str, turns: list[dict]
     diary_id = created.json()["diary_id"]
     record["diary_id"] = diary_id
     for turn in turns:
+        if turn["round"] == adjourn_before:
+            adjourned = _post(client, f"/diaries/{diary_id}/adjourn", {"note": None})
+            resumed = _post(client, f"/diaries/{diary_id}/resume") if adjourned.status_code == 200 else adjourned
+            if resumed.status_code != 200:
+                record["error"] = f"adjourn/resume {resumed.status_code}: {resumed.text[:300]}"
+                return record
+            record["recap"] = resumed.json()["new_turns"][0]
         before = client.get(f"/diaries/{diary_id}", params={"wait": "true"}, timeout=1800).json()
         open_before = any(issue["status"] == "open" for issue in before.get("issues", []))
         entry = {"round": turn["round"], "condition": turn["condition"], "category": turn["category"],
@@ -111,7 +120,7 @@ def run_hearing(client: httpx.Client, case_id: str, lang: str, turns: list[dict]
 
 
 def run(out: Path, base_url: str, cases: list[str] | None, langs: list[str], parallel: int,
-        client: httpx.Client | None = None) -> None:
+        client: httpx.Client | None = None, adjourn_before: str | None = None) -> None:
     scripts = load_scripts()
     todo = [(case_id, lang) for case_id in scripts if not cases or case_id in cases for lang in langs]
     folder = out / "hearings"
@@ -124,7 +133,7 @@ def run(out: Path, base_url: str, cases: list[str] | None, langs: list[str], par
     def one(item: tuple[str, str]) -> str:
         case_id, lang = item
         t0 = time.time()
-        record = run_hearing(client, case_id, lang, scripts[case_id])
+        record = run_hearing(client, case_id, lang, scripts[case_id], adjourn_before)
         record["seconds"] = round(time.time() - t0, 1)
         (folder / f"{case_id}__{lang}.json").write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
         return f"{case_id} {lang}: {'done' if record['completed'] else record.get('error')} in {record['seconds']} s"
@@ -217,6 +226,8 @@ def score(out: Path, json_path: Path | None = None) -> dict:
                                              "concessions": h.get("concessions"), "error": h.get("error"),
                                              "verdict_seconds": h.get("verdict_seconds")}
     result["outcomes"] = dict(outcomes)
+    result["recaps_and_verdicts"] = {lang: shown_in(group) for lang in LANGS
+                                     if (group := [h for h in hearings if h["lang"] == lang])}
     # the same case argued the same way should reach the same verdict whatever the language
     result["verdict_differs_by_language"] = sorted(case for case, by in outcomes.items()
                                                    if len({v["verdict"] for v in by.values()}) > 1)
@@ -225,6 +236,22 @@ def score(out: Path, json_path: Path | None = None) -> dict:
     if json_path:
         json_path.write_text(text + "\n", encoding="utf-8")
     return result
+
+
+def verdict_pieces(verdict: dict) -> list[str]:
+    return [verdict["order"], verdict["explanation"], verdict["review_status"],
+            *[reason["text"] for reason in verdict.get("reasons", [])], *verdict.get("feedback", [])]
+
+
+def shown_in(hearings: list[dict]) -> dict:
+    """the script each recap and each verdict piece is shown in, and how many were translated from checked English"""
+    recaps = [h["recap"] for h in hearings if h.get("recap")]
+    verdicts = [h["verdict"] for h in hearings if h.get("verdict")]
+    pieces = [piece for verdict in verdicts for piece in verdict_pieces(verdict)]
+    return {"recaps": len(recaps), "recap_scripts": dict(collections.Counter(script_of(r["text"]) for r in recaps)),
+            "recaps_translated": sum(bool(r.get("english")) for r in recaps),
+            "verdicts": len(verdicts), "verdicts_translated": sum(bool(v.get("english")) for v in verdicts),
+            "verdict_pieces": len(pieces), "verdict_piece_scripts": dict(collections.Counter(script_of(p) for p in pieces))}
 
 
 # ---- sheet ---------------------------------------------------------------------------------------------------------
@@ -269,9 +296,10 @@ def main() -> None:
     p.add_argument("--langs", nargs="*", default=list(LANGS))
     p.add_argument("--parallel", type=int, default=1)
     p.add_argument("--json", type=Path)
+    p.add_argument("--adjourn-before", choices=ROUNDS)
     a = p.parse_args()
     if a.what == "run":
-        run(a.out, a.base_url, a.cases, a.langs, a.parallel)
+        run(a.out, a.base_url, a.cases, a.langs, a.parallel, adjourn_before=a.adjourn_before)
     elif a.what == "score":
         print(json.dumps(score(a.out, a.json), indent=1, ensure_ascii=False))
     else:

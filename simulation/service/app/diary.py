@@ -24,7 +24,7 @@ from .models import AgentReply, DiarySessionRequest, RoundId, Side, Speaker, Tra
 from .monitoring import ExecutionMonitor
 from .issues import BenchQuestion, IssueState, issue_memory, pending_direction
 from .register import ArgumentEntry, Concession, case_memory
-from .verdict import Verdict
+from .verdict import Verdict, VerdictEnglish
 
 ROUNDS: list[RoundId] = ["opening", "grounds", "bench", "response_rebuttal", "closing_order"]
 ROUND_LABELS = {"opening": "opening submissions", "grounds": "grounds of appeal", "bench": "questions from the bench",
@@ -65,7 +65,7 @@ class DiaryTurn(BaseModel):
     at: str
     citations: list[str] = []
     speaker_name: str | None = None
-    english: str | None = None  # a judge reply shown in Urdu: the checked English it was translated from (D-406)
+    english: str | None = None  # a judge reply or recap shown in Urdu: the checked English it was translated from (D-406, D-407)
 
 
 class CounselAssignment(BaseModel):
@@ -194,7 +194,8 @@ class DiaryStore:
     def __init__(self, directory: Path, reply: Reply, monitor: ExecutionMonitor, engines: Callable[[str], CaseEngine],
                  translate: Translate | None = None) -> None:
         """engines(case_id) gives the case's packet, register, assessor and verdict writer (raises CaseNotFound);
-        translate puts a checked English bench reply into Urdu when counsel wrote in Urdu (None: the bench answers in English)."""
+        translate puts the bench's checked English (a reply, the recap, the verdict's pieces) into Urdu when counsel last
+        wrote in Urdu (None: the bench speaks English)."""
         self.directory = directory; self.directory.mkdir(parents=True, exist_ok=True)
         self.reply = reply; self.monitor = monitor; self.engines = engines; self.translate = translate
         self.locks: dict[str, asyncio.Lock] = {}; self.pending: dict[str, asyncio.Task] = {}
@@ -255,6 +256,26 @@ class DiaryStore:
         return DiaryTurn(speaker=speaker, kind=kind, text=text, round=diary.round, hearing=diary.hearings[-1].number, at=_now(),
                          citations=citations or [], speaker_name=speaker_name, english=english)
 
+    @staticmethod
+    def _counsel_in_urdu(diary: CaseDiary) -> bool:
+        """The bench answers in the language counsel last used (D-406, D-407)."""
+        return is_urdu(next((turn.text for turn in reversed(diary.turns) if turn.speaker == "student"), ""))
+
+    async def _verdict_in_urdu(self, diary: CaseDiary) -> None:
+        """Each piece of the verdict, decided and checked in English, shown in Urdu; a piece whose translation fails its
+        checks stays English. The outcome, findings and provision are untouched (D-407)."""
+        verdict = diary.verdict
+        english = VerdictEnglish(order=verdict.order, explanation=verdict.explanation, review_status=verdict.review_status,
+                                 reasons=[reason.text for reason in verdict.reasons], feedback=list(verdict.feedback))
+        pieces = [english.order, english.explanation, english.review_status, *english.reasons, *english.feedback]
+        urdu = await asyncio.gather(*(self.translate(diary, piece) for piece in pieces))
+        shown = [translated or piece for translated, piece in zip(urdu, pieces)]
+        verdict.order, verdict.explanation, verdict.review_status = shown[:3]
+        for reason, text in zip(verdict.reasons, shown[3:3 + len(english.reasons)]): reason.text = text
+        verdict.feedback = shown[3 + len(english.reasons):]
+        verdict.english = english
+        self.monitor.record("verdict.translated", diary_id=diary.diary_id, pieces=len(pieces), translated=sum(item is not None for item in urdu))
+
     async def _ask(self, diary: CaseDiary, prompt_version: str) -> DiaryTurn:
         # The bench drafts in English, so it reads its own earlier Urdu replies in the English they were checked in.
         window = [TranscriptTurn(speaker=turn.speaker, text=turn.english or turn.text) for turn in diary.turns[-MODEL_WINDOW:]]
@@ -279,8 +300,7 @@ class DiaryStore:
             if _repeats(text, earlier):
                 self.monitor.record("diary.reply.repeated", diary_id=diary.diary_id, attempt=2)
                 text, citations = NOTHING_NEW, []
-        latest = next((turn.text for turn in reversed(diary.turns) if turn.speaker == "student"), "")
-        if reply.speaker == "judge" and self.translate is not None and is_urdu(latest) and not is_urdu(text):
+        if reply.speaker == "judge" and self.translate is not None and self._counsel_in_urdu(diary) and not is_urdu(text):
             urdu = await self.translate(diary, text)  # None: the translation failed its checks and the English stands
             if urdu: return self._turn(diary, reply.speaker, "reply", urdu, citations, english=text)
         return self._turn(diary, reply.speaker, "reply", text, citations)
@@ -385,7 +405,11 @@ class DiaryStore:
             previous = diary.hearings[-1]
             diary.hearings.append(Hearing(number=previous.number + 1, opened_at=_now())); diary.status = "in_hearing"
             diary.turn_deadline = self._deadline(diary.turn_seconds)
-            start = len(diary.turns); diary.turns.append(self._turn(diary, "judge", "recap", recap(diary, previous)))
+            text = recap(diary, previous); english = None
+            if self.translate is not None and self._counsel_in_urdu(diary):
+                urdu = await self.translate(diary, text)  # counsel's quoted Urdu comes back verbatim; None: the English stands
+                if urdu: text, english = urdu, text
+            start = len(diary.turns); diary.turns.append(self._turn(diary, "judge", "recap", text, english=english))
             self._save(diary); self.monitor.record("diary.resumed", diary_id=diary_id, hearing=diary.hearings[-1].number)
             return DiaryUpdate(diary=diary, new_turns=diary.turns[start:])
 
@@ -399,6 +423,7 @@ class DiaryStore:
             writer = self.engines(diary.case_id).writer
             if writer.rules is None: raise ValueError(f"no decision rules are configured for case {diary.case_id}")
             diary.verdict = await writer.deliver(diary); diary.status = "decided"
+            if self.translate is not None and self._counsel_in_urdu(diary): await self._verdict_in_urdu(diary)
             self._save(diary)
             return diary
 

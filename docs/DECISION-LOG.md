@@ -1172,6 +1172,34 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-407 · 2026-12-22 · The verdict and the recap in Urdu: when counsel last wrote in Urdu, each piece of the verdict and the resumed hearing's recap are built and checked in English as before, then translated; 10 of 10 recaps and 60 of 65 verdict pieces shown in Urdu, the same verdicts, counsel's own Urdu never passed through the model
+Area: L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8m; D-406, D-367) · Status: built and measured
+- **Why.** D-406 left the verdict and the recap in English in an Urdu hearing (owner: make them Urdu too).
+- **How (the case diary only; the frozen study is unchanged).** The bench speaks the language counsel last used, the
+  rule D-406 set for replies. The recap is still built from the record alone and the verdict still decided by the
+  rules over the issue record, its reasons checked; nothing about either changes in English. Then, for Urdu counsel,
+  each piece goes through D-406's translation and checks (Urdu, no third script, every marker and number kept):
+  the recap; the verdict's order, explanation, review status, every reason and every feedback item, translated
+  together. A piece that fails stays English. The outcome, the findings and the provision cited are never
+  translated. The English is kept: `DiaryTurn.english` for the recap, `Verdict.english` (order, explanation, review
+  status, reasons, feedback) for the verdict. The Unity, mobile and Flutter clients already render these fields, so
+  they show the Urdu unchanged; Unity's own headings above them (JUDGMENT, issue names) are client text and stay English.
+- **Counsel's words never pass through the model.** Any run of Urdu inside the English (a quoted submission, an
+  argument's claim, an Urdu adjournment note) is masked as `[QUOTE-n]` before translation, the marker check holds it,
+  and it is put back verbatim (`bilingual.mask_urdu`). This applies to bench replies too.
+- **A new check, for replies as well:** record ids (A-1, S-2, C-1, Q-2) must come back unchanged.
+- **Measured live** (Kaggle 2×T4, account 7, Qwen4-35B-A3B Q4_K_M, no adapter): the 10 Urdu hearings, each adjourned and
+  resumed before the closing move (`hearing_bench run --adjourn-before`, new; off by default so D-406's protocol
+  stands). 10 of 10 completed; **recaps 10 of 10 in Urdu**, every quoted Urdu submission verbatim (10 of 10);
+  **verdict pieces 60 of 65 in Urdu** (4 reasons and 1 review status stay English); no third-script letter in any
+  shown text; **the verdict is the same as D-406's in all 10 cases, Urdu and English alike**; replies 44 of 50 in Urdu
+  (38 in D-406), none failed, nothing named from outside. Of 125 translations, 114 passed; 8 were refused for a stray
+  letter of another script, 1 for a dropped marker, and 2 failed because the model's output was cut off.
+- **Cost:** the verdict takes a median 34.7 s against 9.6 s; a whole Urdu hearing, now with an adjournment and its
+  recap, a median 310 s against 272 s in D-406 (without one).
+- **Open:** a native speaker's and the lawyer's reading of the Urdu verdict and recap; the Unity headings in English.
+  Counts only in `evals/results/courtroom-hearings-d407-2026-12-22.json`; the hearings stay private.
+
 ### D-406 · 2026-12-22 · The courtroom benchmarked as served: Urdu hearings were always lost and outside authorities were named back; four fixes (English renderings for assessment, the bench in Urdu, narrow marker repair, outside authorities masked) bring the three languages to the same verdicts, take failed turns 4 -> 0, named outside authorities 13 -> 1, and Urdu replies in Urdu 0 -> 38 of 50
 Area: L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8l; D-367, D-405) · Status: built and measured; the base stays the courtroom's judge, no adapter
 - **The benchmark (D-405's next step).** `simulation/evaluation/hearing_bench.py` argues 30 whole hearings through

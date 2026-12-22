@@ -13,6 +13,11 @@ always answered in English.
    as 命题; the prompt's glossary names their Urdu words), and keep every marker and every number (a digit may stand
    for a number the English spells out); otherwise the checked English stands. The English is kept on the turn, and
    the bench reads its own earlier replies in English.
+3. The recap and the verdict in Urdu (D-407). They are built in English exactly as before (the recap from the record,
+   the verdict by the rules, its reasons checked) and each piece is translated the same way; a piece whose translation
+   fails stays English. Counsel's own Urdu words inside the English (a quoted submission, an argument's claim) never
+   pass through the model: each run is masked as [QUOTE-n], the marker check holds it, and it is put back verbatim.
+   Record ids (A-1, S-2, C-1, Q-1) must come back unchanged, as markers and numbers must.
 """
 from __future__ import annotations
 
@@ -46,6 +51,9 @@ UNITS = ("zero one two three four five six seven eight nine ten eleven twelve th
          "seventeen eighteen nineteen").split()
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 SPELLED = re.compile(r"\b(%s)(?:-(%s))?\b|\b(%s)\b" % ("|".join(TENS), "|".join(UNITS[1:10]), "|".join(UNITS)), re.I)
+RECORD_ID = re.compile(r"\b[A-Z]-[0-9]+\b")  # argument, State argument, concession and bench-question ids
+URDU_LETTER = "\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF"
+URDU_RUN = re.compile(rf"[{URDU_LETTER}](?:[{URDU_LETTER}\s0-9,.:;()\-]*[{URDU_LETTER}])?")
 FOREIGN_LETTER = re.compile(r"[^\W\d_a-zA-Z\u00C0-\u024F\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
 
 
@@ -61,6 +69,21 @@ def spelled_numbers(text: str) -> Counter:
 
 def markers(text: str) -> Counter:
     return Counter(MARKER.findall(text))
+
+
+def mask_urdu(text: str) -> tuple[str, dict[str, str]]:
+    """Each run of Urdu inside English text (counsel's own words) as a [QUOTE-n] marker, with the runs to put back."""
+    spans: dict[str, str] = {}
+
+    def keep(match: re.Match) -> str:
+        marker = f"[QUOTE-{len(spans) + 1}]"; spans[marker] = match.group(0); return marker
+
+    return URDU_RUN.sub(keep, text), spans
+
+
+def unmask(text: str, spans: dict[str, str]) -> str:
+    for marker, span in spans.items(): text = text.replace(marker, span)
+    return text
 
 
 class EnglishRendering(BaseModel):
@@ -107,6 +130,7 @@ def translation_fault(english: str, urdu: str) -> str | None:
     if not is_urdu(MARKER.sub("", urdu)): return "not Urdu"
     if FOREIGN_LETTER.search(urdu): return "letters of another script"
     if markers(urdu) != markers(english): return "authority markers changed"
+    if Counter(RECORD_ID.findall(urdu)) != Counter(RECORD_ID.findall(english)): return "record ids changed"
     # every figure the English writes in digits stays; a digit in the Urdu must be one the English wrote, in digits or
     # spelled out, counted one for one, so a changed or added figure is still refused
     if numbers(english) - numbers(urdu) or numbers(urdu) - (numbers(english) + spelled_numbers(english)):
@@ -117,14 +141,16 @@ def translation_fault(english: str, urdu: str) -> str | None:
 
 
 async def translate_reply(client: LLMClient, system: str, english: str, monitor: ExecutionMonitor, diary_id: str | None = None) -> str | None:
-    """The checked English bench reply in Urdu, or None (the English then stands)."""
+    """Checked English from the bench (a reply, the recap, a piece of the verdict) in Urdu, or None (the English then
+    stands). Urdu already inside the English is masked and comes back verbatim."""
+    english, spans = mask_urdu(english)
     payload = {
         "task": "translate_reply",
         "text": english,
         "generation": {**RENDER_GENERATION, "num_predict": min(4096, 256 + 2 * len(english))},
         "mandatory_action": ("Translate text into Urdu, in Urdu script, completely and faithfully: add, drop or soften nothing, and "
-                             "do not answer it. Keep every [AUTHORITY-ID] marker exactly as written and every number in Western "
-                             "digits. A question stays a question. Urdu script only, never Chinese characters; a field name "
+                             "do not answer it. Keep every bracketed marker such as [AUTHORITY-ID] or [QUOTE-1] and every record id such "
+                             "as A-1 exactly as written, and every number in Western digits. A question stays a question. Urdu script only, never Chinese characters; a field name "
                              "such as record.fact stays as written."),
     }
     try:
@@ -137,5 +163,5 @@ async def translate_reply(client: LLMClient, system: str, english: str, monitor:
     if fault:
         monitor.record("bilingual.translate.rejected", diary_id=diary_id, reason=fault)
         return None
-    monitor.record("bilingual.translated", diary_id=diary_id, english_characters=len(english), urdu_characters=len(urdu))
-    return urdu
+    monitor.record("bilingual.translated", diary_id=diary_id, english_characters=len(english), urdu_characters=len(urdu), kept_runs=len(spans))
+    return unmask(urdu, spans)

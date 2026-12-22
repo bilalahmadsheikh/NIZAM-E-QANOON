@@ -671,3 +671,27 @@ letter) is shown in checked English.
 **Open:** the verdict and recap stay in English in an Urdu hearing; lowercase general names ("family law") are not
 masked; a native speaker's and the lawyer's reading of the Urdu; the lawyer's blind ratings. If fine-tuning resumes
 (§8k), its targets are replies that pass these checks and the lawyer approves.
+
+### 8m. The verdict and the recap in Urdu (22 Dec, D-407)
+
+When counsel last wrote in Urdu, the recap of a resumed hearing and each piece of the verdict (order, explanation,
+review status, every reason, every feedback item) are built and checked in English exactly as before, then translated
+with §8l's checks; a piece that fails stays English, and the English is kept beside it (`DiaryTurn.english`,
+`Verdict.english`). The outcome, the findings and the provision are never translated. Counsel's own Urdu inside the
+English (a quoted submission, an argument's claim) is masked as `[QUOTE-n]` before translation and put back verbatim;
+record ids (A-1, C-1, Q-2) must come back unchanged, in replies too.
+
+Measured on the 10 Urdu hearings, each adjourned and resumed before closing (`hearing_bench run --adjourn-before`):
+
+| | D-406, as committed | D-407 |
+|---|---|---|
+| Recaps shown in Urdu | English only | **10 of 10**, every quoted submission verbatim |
+| Verdict pieces shown in Urdu | English only | **60 of 65** (4 reasons, 1 review status in English) |
+| Verdict as in the English hearing | 10 of 10 | 10 of 10 |
+| Replies shown in Urdu | 38 of 50 | 44 of 50 |
+| Third-script letters shown | 0 | 0 |
+| Median verdict time | 9.6 s | 34.7 s |
+
+Of 125 translations, 114 passed; 8 were refused for a stray letter of another script, 1 for a dropped marker, and 2
+failed because the model's output was cut off. Open: a native speaker's and the lawyer's reading of the Urdu verdict
+and recap; Unity's own headings (JUDGMENT, the issue names) are client text and stay English.

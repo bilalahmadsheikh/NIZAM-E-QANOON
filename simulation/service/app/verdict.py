@@ -78,6 +78,15 @@ class ReasonParagraph(BaseModel):
     method: Literal["model", "scripted", "record"]
 
 
+class VerdictEnglish(BaseModel):
+    """The verdict's text as decided and checked in English, kept when it is shown in Urdu (D-407)."""
+    order: str
+    explanation: str
+    review_status: str
+    reasons: list[str]
+    feedback: list[str]
+
+
 class Verdict(BaseModel):
     outcome: str
     order: str
@@ -92,6 +101,7 @@ class Verdict(BaseModel):
     rules_version: str
     review_status: str
     delivered_at: str
+    english: VerdictEnglish | None = None  # set when counsel closed in Urdu and the verdict is shown in Urdu (D-407)
 
 
 class ReasonDraft(BaseModel):

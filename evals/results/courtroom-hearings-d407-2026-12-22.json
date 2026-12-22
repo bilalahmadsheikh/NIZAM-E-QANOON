@@ -1,0 +1,49 @@
+{
+ "decision": "D-407",
+ "date": "2026-12-22",
+ "setup": "10 Urdu hearings (simulation/evaluation/hearings/scripts.yaml), adjourned and resumed before the closing move (hearing_bench run --langs ur --adjourn-before closing_order); Kaggle 2xT4, Qwen4-35B-A3B Q4_K_M, no adapter",
+ "hearings": 10,
+ "completed": 10,
+ "replies": {
+  "replies": 50,
+  "failed": 0,
+  "names_foreign": 0,
+  "no_question": 0,
+  "wrong_language": 6,
+  "translated": 44,
+  "median_seconds": 46.67
+ },
+ "recaps_and_verdicts": {
+  "recaps": 10,
+  "recap_scripts": {
+   "urdu": 10
+  },
+  "recaps_translated": 10,
+  "verdicts": 10,
+  "verdicts_translated": 10,
+  "verdict_pieces": 65,
+  "verdict_piece_scripts": {
+   "urdu": 60,
+   "latin": 5
+  }
+ },
+ "verdict_pieces_left_in_english_by_kind": {
+  "review_status": 1,
+  "reason": 4
+ },
+ "third_script_in_any_shown_text": 0,
+ "recap_urdu_quotes_kept_verbatim": [
+  10,
+  10
+ ],
+ "outcome_same_as_d406_urdu": 10,
+ "outcome_same_as_d406_english": 10,
+ "verdict_differs_by_language": [],
+ "translation_events": {
+  "translated": 114,
+  "rejected_letters_of_another_script": 8,
+  "rejected_authority_markers_changed": 1,
+  "failed_output_cut_off": 2
+ },
+ "notes": "Counts only; transcripts, replies, recaps and verdicts stay private (E:/nizam-data/courtroom-bench/d407-ur)."
+}

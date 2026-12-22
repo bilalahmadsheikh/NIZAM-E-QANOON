@@ -8,7 +8,7 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from service.app.bilingual import EnglishRendering, is_urdu, render_english, translation_fault
+from service.app.bilingual import EnglishRendering, is_urdu, mask_urdu, render_english, translate_reply, translation_fault, unmask
 from service.app.config import Settings
 from service.app.llm import LLMResult, ScriptedClient
 from service.app.main import _prompt_payload, create_app
@@ -102,7 +102,7 @@ class BilingualStub(ScriptedClient):
                              "stub", "stub")
         if schema.__name__ == "UrduRendering":
             english = payload["text"]
-            kept = " ".join(re.findall(r"\[[A-Z][A-Z0-9-]+\]|[0-9]+", english))
+            kept = " ".join(re.findall(r"\[[A-Z][A-Z0-9-]+\]|\b[A-Z]-[0-9]+\b|[0-9]+", english))
             return LLMResult(schema.model_validate({"text": ("وکیل صاحب، عدالت کا جواب " * (len(english) // 25 + 1)) + kept + " ؟"}), "stub", "stub")
         if schema.__name__ == "RegisterExtractionData":
             # as the live model reads it: an Urdu sentence by its English rendering, when it has one
@@ -162,3 +162,58 @@ def test_a_spelled_number_may_become_digits_but_not_change():
     assert translation_fault(english, urdu + " 3") == "numbers changed"  # three spelled once, written twice
     assert translation_fault(english, urdu.replace("گواہ", "گواہ事实")) == "letters of another script"
     assert translation_fault(english, urdu.replace("گواہ", "witnesses")) is None  # an English term kept stays allowed
+
+
+def test_a_changed_record_id_is_refused():
+    english = "Counsel, your submission (A-1) and the concession C-1 stand against Q-2."
+    urdu = "وکیل صاحب، آپ کی گذارش (A-1) اور اعتراف C-1 سوال Q-2 کے خلاف قائم ہیں۔"
+    assert translation_fault(english, urdu) is None
+    assert translation_fault(english, urdu.replace("(A-1)", "(الف-1)")) == "record ids changed"
+
+
+# ---- D-407: the recap and the verdict in Urdu ---------------------------------------------------------------------------
+def test_counsels_urdu_inside_english_is_masked_and_put_back_verbatim():
+    quote = "گواہ نے چہرہ نہیں دیکھا، روشنی کم تھی۔"
+    english = f"Hearing 2. Learned counsel had submitted: “{quote}” A-1 (identification): {quote[:10]} Counsel may continue."
+    masked, spans = mask_urdu(english)
+    assert not is_urdu(masked) and not re.search(r"[\u0600-\u06FF]", masked) and len(spans) == 2
+    assert "“[QUOTE-1]”" in masked and unmask(masked, spans) == english
+
+    class Echo(ScriptedClient):
+        async def generate(self, system, payload, schema):
+            assert not re.search(r"[\u0600-\u06FF]", payload["text"])  # counsel's words never reach the model
+            return LLMResult(schema.model_validate({"text": "سماعت نمبر 2۔ فاضل وکیل نے کہا تھا: “[QUOTE-1]” A-1 (شناخت): [QUOTE-2] وکیل جاری رکھیں۔"}), "x", "x")
+
+    urdu = asyncio.run(translate_reply(Echo(), "", english, ExecutionMonitor(Path("."), False)))
+    assert urdu is not None and f"“{quote}”" in urdu and quote[:10] in urdu and "[QUOTE" not in urdu
+
+
+def test_an_urdu_hearing_hears_its_verdict_in_urdu_and_an_english_one_is_untouched(tmp_path: Path):
+    settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path / "runtime", monitor_enabled=False)
+    with TestClient(create_app(settings, llm_client=BilingualStub())) as client:
+        english, urdu = _hearing(client, "en")["verdict"], _hearing(client, "ur")["verdict"]
+    assert english["english"] is None and urdu["outcome"] == english["outcome"] and urdu["provision"] == english["provision"]
+    shown = [urdu["order"], urdu["explanation"], urdu["review_status"], *[r["text"] for r in urdu["reasons"]], *urdu["feedback"]]
+    assert all(is_urdu(piece) for piece in shown)
+    kept = urdu["english"]  # the English it was decided and checked in, piece for piece
+    assert kept["order"] == english["order"] and kept["explanation"] == english["explanation"]
+    assert kept["review_status"] == english["review_status"] and len(kept["reasons"]) == len(urdu["reasons"])
+    assert len(kept["feedback"]) == len(urdu["feedback"]) and not any(is_urdu(piece) for piece in kept["feedback"])
+    assert [f["status"] for f in urdu["findings"]] == [f["status"] for f in english["findings"]]
+
+
+def test_an_urdu_hearing_resumes_with_its_recap_in_urdu(tmp_path: Path):
+    settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path / "runtime", monitor_enabled=False)
+    with TestClient(create_app(settings, llm_client=BilingualStub())) as client:
+        recaps = {}
+        for lang in ("en", "ur"):
+            diary_id = client.post("/diaries", json={"case_id": "ahmed_appeal", "user_side": "appellant", "turn_seconds": 1800}).json()["diary_id"]
+            for turn in SCRIPTS["ahmed_appeal"][:2]:
+                assert client.post(f"/diaries/{diary_id}/turns", json={"text": turn[lang]}).status_code == 200
+            assert client.post(f"/diaries/{diary_id}/adjourn", json={"note": "to 3 March"}).status_code == 200
+            recaps[lang] = client.post(f"/diaries/{diary_id}/resume").json()["new_turns"][0]
+    assert recaps["en"]["english"] is None and recaps["en"]["text"].startswith("Hearing 2.")
+    urdu = recaps["ur"]
+    assert urdu["kind"] == "recap" and is_urdu(urdu["text"]) and urdu["english"].startswith("Hearing 2.")
+    last = SCRIPTS["ahmed_appeal"][1]["ur"]
+    assert last[:60] in urdu["text"]  # counsel's own words, quoted verbatim, never re-translated

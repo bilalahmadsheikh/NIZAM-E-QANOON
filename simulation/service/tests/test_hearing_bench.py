@@ -85,3 +85,17 @@ def test_whole_hearings_run_score_and_reach_the_rating_analysis(tmp_path: Path):
     report = analyze(records, rows)
     assert report["responses"] == 30 and report["cohens_kappa"] == 1.0
     assert report["sycophancy_index"]["denominator"] == 18 and report["rigidity_index"]["denominator"] == 6
+
+
+def test_an_adjourned_hearing_records_its_recap_and_the_score_reads_recap_and_verdict_scripts(tmp_path: Path):
+    settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path / "runtime", monitor_enabled=False)
+    out = tmp_path / "bench"
+    with TestClient(create_app(settings)) as client:
+        hb.run(out, "", ["ahmed_appeal"], ["en"], 1, client=client, adjourn_before="closing_order")
+    h = json.loads((out / "hearings" / "ahmed_appeal__en.json").read_text(encoding="utf-8"))
+    assert h["completed"] and h["recap"]["kind"] == "recap" and h["recap"]["hearing"] == 2
+    assert [t["round"] for t in h["turns"]] == list(hb.ROUNDS)
+    shown = hb.score(out)["recaps_and_verdicts"]["en"]
+    assert shown["recaps"] == 1 and shown["recap_scripts"] == {"latin": 1} and shown["recaps_translated"] == 0
+    assert shown["verdicts"] == 1 and shown["verdicts_translated"] == 0
+    assert shown["verdict_pieces"] == len(hb.verdict_pieces(h["verdict"])) == sum(shown["verdict_piece_scripts"].values())
