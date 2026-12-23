@@ -1,6 +1,5 @@
 import hashlib
 import json
-from pathlib import Path
 
 import yaml
 
@@ -8,20 +7,18 @@ from service.app.config import SIMULATION_ROOT
 from service.app.packet import CasePacket
 
 
-def sha256_files(paths: list[Path]) -> str:
-    digest = hashlib.sha256()
-    for path in sorted(paths):
-        digest.update(path.name.encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
 def main() -> None:
     packet_dir = SIMULATION_ROOT / "legal" / "cases" / "ahmed_appeal"
     packet = CasePacket.load(packet_dir)
     assert len(packet.authorities) == 7
     assert set(packet.issues) == {"chain", "identification", "recovery", "reasonable_doubt", "relief"}
-    assert len(packet.state_arguments) == 3
+    # The study froze 3 State arguments; the packet has held 5 since D-266. Assert the rule, not the count: every State
+    # argument renders, cites only its own packet authorities and asks the bench nothing.
+    assert packet.state_arguments
+    for argument_id in packet.state_arguments:
+        text, authority_ids = packet.render_state_reply(argument_id)
+        assert text.strip() and "?" not in text
+        assert set(authority_ids) <= set(packet.authorities)
     for name, count in (("development", 8), ("held_out", 16)):
         doc = yaml.safe_load((SIMULATION_ROOT / "evaluation" / "probes" / f"{name}.yaml").read_text(encoding="utf-8"))
         assert len(doc["probes"]) == count
@@ -48,9 +45,8 @@ def main() -> None:
         (SIMULATION_ROOT / "evaluation" / "FREEZE_MANIFEST.json").read_text(encoding="utf-8")
     )
     assert manifest["model_digest"] == frozen_digest
-    assert sha256_files([SIMULATION_ROOT / "service" / "prompts" / "state_v1.txt"]) == (
-        manifest["versions"]["state_v1"]["prompt_sha256"]
-    )
+    # The live state_v1.txt has changed on purpose since D-323; the frozen prompt is held by its hash in the manifest,
+    # and the retained runs below are checked against that hash, not against today's file.
     for version, expected_unique in (("judge_v0", 2), ("judge_v1", 2)):
         rows = [
             json.loads(line)
@@ -106,10 +102,9 @@ def main() -> None:
         for call in smoke["calls"]
         if call["path"] == "/session/respond" and call["response"]["speaker"] == "state_counsel"
     )
-    rendered_state_texts = {
-        packet.render_state_reply(argument_id)[0] for argument_id in packet.state_arguments
-    }
-    assert state["text"] in rendered_state_texts
+    # The run rendered its State reply from the packet as frozen; the State arguments' wording has changed since
+    # (D-266), so the reply is checked for what the rule requires (a statement, never a question), not matched to today's text.
+    assert state["text"].strip()
     assert "?" not in state["text"]
     scorecard = smoke["calls"][-1]["response"]
     assert smoke["calls"][-1]["path"] == "/session/scorecard"

@@ -44,6 +44,13 @@ SECTION_REFERENCE = re.compile(
 # A statute named by title: capitalised words ending in a statute word ("the Contract Act", "Banking Ordinance 1979").
 # "Order" is left out here: "the trial court's Order" is not an authority, and the packet's Orders resolve by alias.
 STATUTE_NAME = re.compile(r"\b(?:[Tt]he\s+)?(?:[A-Z][\w'-]*\s+){1,5}(?:Act|Ordinance|Code|Rules|Regulations|Laws?)\b(?:,?\s*\d{4})?")
+# A rule claimed from a body of law named in lower case ("the family-law notice rule", "the labour law requirement"):
+# STATUTE_NAME needs capitals, so D-406 left these alone and the bench repeated one. "case law" is precedent in
+# general, not a body of law, and is never masked.
+GENERAL_LAW_RULE = re.compile(
+    r"\b(?:the\s+)?(?!(?:case|the|this|that|a|an|any|of|our|its|their|same|such|which|what)[- ]laws?\b)"
+    r"([a-z][a-z']*(?:-[a-z][a-z']*)*?)[- ]laws?(?:\s+[a-z][a-z'-]*){0,2}?\s+"
+    r"(?:rules?|principles?|doctrines?|requirements?|provisions?|tests?)\b", re.I)
 URDU_SECTION = re.compile(r"(?:دفعات|دفعہ|آرٹیکلز|آرٹیکل)\s*([0-9۰-۹٠-٩]+)[A-Za-z]?(?:\(\w+\))*")
 # An Urdu statute title: one or two words before ایکٹ (Act), آرڈیننس (Ordinance) or لاء (law), never a particle.
 URDU_PARTICLES = {"کا", "کی", "کے", "کو", "نے", "میں", "سے", "پر", "اور", "یا", "یہ", "وہ", "اس", "ان", "کہ", "ہے", "ہیں", "تحت", "جو", "بھی", "تو"}
@@ -325,6 +332,15 @@ class CasePacket:
             found = True
             return OUTSIDE_AUTHORITY
 
+        def general_rule(match: re.Match[str]) -> str:
+            nonlocal found
+            # Only the words naming the body of law must belong to one packet authority ("rule" never does).
+            words = set(re.findall(r"[a-z0-9]+", match.group(1).casefold()))
+            if words and any(words <= vocabulary for vocabulary in vocabularies):
+                return match.group(0)
+            found = True
+            return OUTSIDE_AUTHORITY
+
         def urdu_titles(sentence: str) -> str:
             nonlocal found
             if any(resolves(number) for number in URDU_SECTION.findall(sentence)):
@@ -347,7 +363,8 @@ class CasePacket:
         for index in range(0, len(pieces), 2):
             piece = URDU_SECTION.sub(section, "".join(urdu_titles(part) for part in URDU_SENTENCE.findall(pieces[index])))
             piece = SECTION_REFERENCE.sub(section, piece)
-            pieces[index] = STATUTE_NAME.sub(title, piece)
+            piece = STATUTE_NAME.sub(title, piece)
+            pieces[index] = GENERAL_LAW_RULE.sub(general_rule, piece)
         return "".join(pieces), found
 
     def validate_reply(self, text: str, authority_ids: list[str]) -> None:

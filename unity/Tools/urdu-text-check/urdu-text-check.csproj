@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks the Unity Urdu text code outside Unity (no editor needed): dotnet run --project unity/Tools/urdu-text-check -- unity.
+       It compiles the same pure .cs files the game uses; nothing here ships. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../Assets/Scripts/UrduText.cs" />
+    <Compile Include="../../Assets/Scripts/UrduShapingTable.cs" />
+    <Compile Include="../../Assets/Scripts/CaseDiaryFormatter.cs" />
+    <Compile Include="../../Assets/Scripts/CaseDiaryContracts.cs" />
+  </ItemGroup>
+</Project>

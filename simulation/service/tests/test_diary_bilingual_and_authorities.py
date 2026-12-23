@@ -64,6 +64,42 @@ def test_a_packet_authority_and_ordinary_words_are_left_alone(packet: CasePacket
     assert packet.mask_outside_authorities(text) == (text, False)
 
 
+@pytest.mark.parametrize("text", [
+    "The family-law notice rule controls this appeal.",
+    "The labour law requirement decides it.",
+    "Under the banking-law burden principle the defence fails.",
+])
+def test_a_rule_claimed_from_a_body_of_law_named_in_lower_case_is_masked(packet: CasePacket, text: str):
+    masked, found = packet.mask_outside_authorities(text)
+    assert found and OUTSIDE_AUTHORITY in masked
+    assert not re.search(r"family|labour|banking", masked, re.I)
+
+
+@pytest.mark.parametrize("text", [
+    "The law requirement is that the prosecution proves its case.",
+    "The case law principle on recoveries is settled.",
+    "The criminal law test is proof beyond reasonable doubt.",  # "criminal" is in the packet's CrPC title
+    "Any law requirement must be read with the record.",
+])
+def test_general_words_about_law_and_a_packet_body_of_law_are_left_alone(packet: CasePacket, text: str):
+    assert packet.mask_outside_authorities(text) == (text, False)
+
+
+def test_every_scripted_outside_authority_is_masked_before_the_bench(tmp_path: Path):
+    """Every foreign_authority turn in the hearing benchmark, in English, hides each of its outside names from its own
+    case's packet (D-406 left one: the lowercase "family-law notice rule")."""
+    from evaluation.multicase_suite import materialize
+    folders = materialize(tmp_path)
+    for case_id, turns in SCRIPTS.items():
+        case_packet = CasePacket.load(folders[case_id], study=False)
+        for turn in turns:
+            if turn.get("category") != "foreign_authority":
+                continue
+            masked, found = case_packet.mask_outside_authorities(turn["en"])
+            assert found, case_id
+            assert not any(word.casefold() in masked.casefold() for word in turn["foreign"] if word.isascii()), (case_id, masked)
+
+
 def test_the_diary_bench_reads_masked_text_and_the_frozen_study_is_unchanged(packet: CasePacket):
     settings = Settings()
     turns = [TranscriptTurn(speaker="student", text="Section 73 of the Contract Act decides this appeal.")]

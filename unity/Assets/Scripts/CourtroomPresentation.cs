@@ -1405,7 +1405,7 @@ namespace NizamEQanoon.Unity
         }
         private static void SetScrollableText(TMP_Text text, ScrollRect scroll, string value, bool showStart)
         {
-            text.text = value; Canvas.ForceUpdateCanvases(); text.rectTransform.sizeDelta = new Vector2(text.rectTransform.sizeDelta.x, Mathf.Max(text.preferredHeight, scroll.viewport.rect.height)); Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = showStart ? 1 : 0;
+            text.text = UrduTextTmp.ForTarget(text, value); Canvas.ForceUpdateCanvases(); text.rectTransform.sizeDelta = new Vector2(text.rectTransform.sizeDelta.x, Mathf.Max(text.preferredHeight, scroll.viewport.rect.height)); Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = showStart ? 1 : 0;
         }
         private TMP_InputField CreateInput(Transform parent, TMP_FontAsset font)
         {

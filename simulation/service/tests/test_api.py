@@ -202,8 +202,12 @@ def test_google_schema_preserves_named_properties():
 
 
 def test_kaggle_tunnel_requires_a_url_and_secret():
+    # Explicit empties: a developer's service/.env (loaded into the environment at import) may hold a live tunnel's
+    # URL and secret, which would otherwise make the defaults non-empty and this test fail on that machine only.
     with pytest.raises(ValueError, match="NQ_KAGGLE_TUNNEL_URL"):
-        Settings(llm_mode="kaggle_tunnel")
+        Settings(llm_mode="kaggle_tunnel", kaggle_tunnel_url="", kaggle_tunnel_token="")
+    with pytest.raises(ValueError, match="NQ_KAGGLE_TUNNEL_URL"):
+        Settings(llm_mode="kaggle_tunnel", kaggle_tunnel_url="https://demo.trycloudflare.com", kaggle_tunnel_token="")
 
 
 @pytest.mark.asyncio

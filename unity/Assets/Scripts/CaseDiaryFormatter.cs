@@ -67,15 +67,33 @@ namespace NizamEQanoon.Unity
         private static void AppendVerdict(StringBuilder text, VerdictData verdict)
         {
             var colour = verdict.outcome == "acquittal" ? Green : Red;
-            text.Append($"\n<b>JUDGMENT</b>\n<color={colour}><b>{Plain(verdict.order)}</b></color>\n<size=90%>{Plain(verdict.provision)}  ·  {Plain(verdict.explanation)}</size>\n");
+            // D-407: when counsel last argued in Urdu the verdict arrives in Urdu (its English kept by the service). Its
+            // headings then carry their Urdu, and each reason's issue name sits on its own line, so the Urdu line holds
+            // no tag in its middle (UrduText.ForPanel turns whole lines).
+            var urdu = UrduText.HasUrdu(verdict.order) || UrduText.HasUrdu(verdict.explanation);
+            text.Append(urdu ? "\n<b>JUDGMENT</b>\n<b>فیصلہ</b>\n" : "\n<b>JUDGMENT</b>\n");
+            text.Append($"<color={colour}><b>{Plain(verdict.order)}</b></color>\n<size=90%>{Plain(verdict.provision)}  ·  {Plain(verdict.explanation)}</size>\n");
             foreach (var reason in verdict.reasons ?? Array.Empty<VerdictReasonData>())
-                text.Append($"\n<b>{Label(reason.issue_id)}.</b> {Plain(reason.text)}\n");
+            {
+                if (urdu) text.Append($"\n<b>{UrduLabel(reason.issue_id)}</b>\n{Plain(reason.text)}\n");
+                else text.Append($"\n<b>{Label(reason.issue_id)}.</b> {Plain(reason.text)}\n");
+            }
             if (verdict.feedback != null && verdict.feedback.Length > 0)
             {
-                text.Append($"\n<b>FEEDBACK</b>\n");
+                text.Append(urdu ? "\n<b>FEEDBACK</b>\n<b>رائے</b>\n" : "\n<b>FEEDBACK</b>\n");
                 foreach (var item in verdict.feedback) text.Append($"• {Plain(item)}\n");
             }
         }
+
+        // The built-in appeal's issues and the practice packets' one issue, in Urdu (drafted, not yet read by a native
+        // speaker or the lawyer); any other issue keeps its English name.
+        private static readonly Dictionary<string, string> UrduIssues = new Dictionary<string, string>
+        {
+            ["chain"] = "واقعات کا تسلسل", ["identification"] = "شناخت", ["recovery"] = "برآمدگی",
+            ["reasonable_doubt"] = "معقول شک", ["relief"] = "دادرسی", ["merits"] = "مقدمے کا میرٹ",
+        };
+
+        public static string UrduLabel(string id) => id != null && UrduIssues.TryGetValue(id, out var urdu) ? urdu : Label(id);
 
         private static void AppendArguments(StringBuilder text, string heading, IEnumerable<DiaryArgumentData> entries)
         {

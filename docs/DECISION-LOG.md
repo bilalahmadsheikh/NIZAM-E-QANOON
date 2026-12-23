@@ -1172,6 +1172,48 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-408 · 2026-12-23 · The small courtroom fixes: Unity now draws the Urdu that arrives at run time (it could not), the Urdu verdict's headings and issue names, a rule claimed from a body of law named in lower case masked, `verify.py` and the `.env` test fixed; the two cut-off translations need no change
+Area: L5 courtroom, L7 Unity (docs/FINETUNE-HEARINGS-PLAN.md §8n; D-406, D-407) · Status: built; Unity checked outside the editor
+- **Unity could not draw run-time Urdu.** TextMeshPro neither joins Arabic-script letters nor lays them right to left,
+  and no panel font had Urdu glyphs: only the fixed labels were shaped, offline (`gen_urdu_labels.py`). So since D-406
+  an Urdu bench reply, and since D-407 the Urdu recap and verdict, reached the Unity courtroom as text it would draw as
+  missing glyphs. D-407's "the clients show the Urdu unchanged" holds for the Flutter apps, not for Unity.
+  **Fix:** `UrduText` (pure C#) gives each letter its joined form from a table generated from the Unicode Character
+  Database (`unity/Tools/gen_urdu_shaping.py`, no package), turns a line for right-to-left reading while Latin words,
+  numbers and `[MARKERS]` keep their order, and wraps a paragraph in reading order, each line measured by
+  TextMeshPro with the panel's own font, before it is turned. `UrduTextTmp` adds the Noto Naskh Arabic asset the
+  labels use as a fallback font, once. Every scrolling panel goes through it (`SetScrollableText`: dialogue, Case
+  Diary, outcome, record, feedback); a line without Urdu is left exactly as it was.
+- **Checked outside Unity** (no editor on this machine): `unity/Tools/urdu-text-check` compiles the same files with
+  .NET 8. The 60 fixed labels come out identical to the offline tool's output (arabic_reshaper + python-bidi), 60 of
+  60; all 179 Urdu strings of D-407's ten hearings (93,178 characters) are shaped, a second pass changes nothing, and
+  only punctuation and vowel marks are left unjoined, as they should be (ۂ is drawn as joined ہ with its hamza). Not
+  yet done: compiling `UrduTextTmp` and the one changed line in the editor (three TextMeshPro calls), looking at it on
+  screen (vowel-mark placement), and Unity's EditMode tests (`UrduTextTests`, the same checks).
+- **The Urdu verdict's headings.** When the verdict arrives in Urdu, JUDGMENT and FEEDBACK carry فیصلہ and رائے
+  beneath them, and each reason's issue name is shown in Urdu on its own line (the built-in appeal's five issues and
+  the practice packets' one; any other keeps its English name). The Urdu names are drafted, not yet read by a
+  native speaker. An English verdict is unchanged.
+- **A rule claimed from a body of law in lower case** ("the family-law notice rule", the one outside authority D-406
+  left) is now masked before the bench, unless the words naming the body of law belong to one packet authority;
+  "case law" and phrases such as "the law requirement" are left alone. Over the 150 scripted counsel turns it
+  matches only that claim, in English and Roman Urdu; every scripted outside authority in the ten cases is now masked
+  in English. Not re-measured live.
+- **The two cut-off translations (D-407): no change.** Neither was cut short by the cap: one repeated a single vowel
+  mark until 6,264 characters, the other copied the request's JSON into its answer. A larger cap would not save
+  either, and both already fail safe: the piece stays in checked English.
+- **`verify.py` passes again.** Its three failures asserted the frozen study's state, which later decisions changed on
+  purpose: it now asserts the rule (every State argument renders, cites only packet authorities, asks nothing), checks
+  the frozen prompt's hash against the retained runs rather than today's file, and checks the recorded State reply as
+  a statement. **The `.env` test** passes on a machine with a local `.env` (it now passes empty values itself): the
+  whole suite, 361 tests, runs with nothing excluded.
+- **Open:** the editor compile and on-screen check above; Urdu typed into Unity's input field is still not shaped;
+  a panel resized after its text is set does not rewrap; the two-word Urdu title window (D-406); the native
+  speaker's and the lawyer's reading.
+- **Recorded in:** FINETUNE-HEARINGS-PLAN §8n; `unity/Assets/Scripts/UrduText.cs`, `UrduTextTmp.cs`,
+  `UrduShapingTable.cs` (generated), `CaseDiaryFormatter.cs`; `simulation/service/app/packet.py`
+  (`GENERAL_LAW_RULE`); `simulation/verify.py`; the tests named above.
+
 ### D-407 · 2026-12-22 · The verdict and the recap in Urdu: when counsel last wrote in Urdu, each piece of the verdict and the resumed hearing's recap are built and checked in English as before, then translated; 10 of 10 recaps and 60 of 65 verdict pieces shown in Urdu, the same verdicts, counsel's own Urdu never passed through the model
 Area: L5 courtroom (docs/FINETUNE-HEARINGS-PLAN.md §8m; D-406, D-367) · Status: built and measured
 - **Why.** D-406 left the verdict and the recap in English in an Urdu hearing (owner: make them Urdu too).

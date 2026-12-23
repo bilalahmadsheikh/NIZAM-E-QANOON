@@ -695,3 +695,19 @@ Measured on the 10 Urdu hearings, each adjourned and resumed before closing (`he
 Of 125 translations, 114 passed; 8 were refused for a stray letter of another script, 1 for a dropped marker, and 2
 failed because the model's output was cut off. Open: a native speaker's and the lawyer's reading of the Urdu verdict
 and recap; Unity's own headings (JUDGMENT, the issue names) are client text and stay English.
+
+### 8n. The small courtroom fixes (23 Dec, D-408)
+
+- **Unity draws run-time Urdu.** It could not: TextMeshPro does not join Arabic-script letters or lay them right to
+  left, and only the fixed labels were shaped (offline). `UrduText` shapes from a table generated from the Unicode
+  Character Database, turns each line for right-to-left reading (Latin, numbers and markers keep their order) and
+  wraps in reading order, measured by TextMeshPro; every scrolling panel goes through it. Outside Unity
+  (`unity/Tools/urdu-text-check`, .NET 8): 60 of 60 fixed labels identical to the offline tool; all 179 Urdu strings
+  of the D-407 hearings shaped, a second pass changing nothing. The editor compile and an on-screen look are still due.
+- **The Urdu verdict's headings:** فیصلہ under JUDGMENT, رائے under FEEDBACK, and the issue names in Urdu on their own
+  lines (built-in issues; drafted, not yet read by a native speaker).
+- **Masked:** a rule claimed from a body of law named in lower case ("the family-law notice rule"), unless a packet
+  authority names that body; over the 150 scripted turns it matches only that claim.
+- **No change:** the two cut-off translations were a runaway repeated mark and a copied request, not the cap; both stay
+  in checked English. **Fixed:** `verify.py` (asserts rules, not the frozen study's counts) and the `.env` test; 361
+  tests pass with none excluded.
