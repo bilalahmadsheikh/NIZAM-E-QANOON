@@ -24,6 +24,7 @@ every stage did, for the replay record docs/04 and INV-3 require once answers ex
 from __future__ import annotations
 
 import collections
+import re
 import time
 from dataclasses import dataclass, field, replace
 
@@ -154,6 +155,14 @@ def lexical_candidates(question, filters: Filters, k: int = 50, connect_fn=None,
             if c.resolved_unit is not None:
                 cited.append(c.resolved_unit)
                 cited.extend(c.alternates)          # same-titled territorial copies, right after (typed ambiguity)
+        # D-417: an Article cited with no law named ('Article 184(3)' alone) is not resolved -- AJK's Interim
+        # Constitution numbers Articles too -- but the constitutions' units of that label join the search, ahead of the
+        # fused list and scored by the reranker like any candidate (not the fast path's citation privilege). Before it
+        # the free text found Finance Act forms and never the Constitution's Article 184 (E2E check, 23 Dec 2026).
+        bare = []
+        for c in (spec.citations if lexical else ()):
+            if c.resolved_unit is None and not c.law and c.label and re.match(r"\s*art", c.raw or "", re.I):
+                bare.extend(s.constitution_units(c.label))
         trace["citations"] = [{"raw": c.raw, "law": c.resolved_law, "alternates": c.alternate_laws,
                                "unresolved": c.unresolved} for c in spec.citations]
         t = mark("citations", t)
@@ -208,10 +217,16 @@ def lexical_candidates(question, filters: Filters, k: int = 50, connect_fn=None,
         for u in cited:
             units[u.unit_id] = u
             ranks[u.unit_id]["citation"] = 1
+        for u in bare:
+            if u.unit_id not in units or "citation" not in ranks[u.unit_id]:
+                units[u.unit_id] = u
+                ranks[u.unit_id]["bare_article"] = 1
+        order += [uid for uid in dict.fromkeys(u.unit_id for u in bare) if uid not in set(order)]
         order += [uid for uid in sorted(fused, key=lambda x: (-fused[x], x)) if uid not in set(order)]
         trace["generators"] = {"body_units": len(body), "heading_units": len(heads), "dense_units": len(dense),
                                "title_laws": len(titles),
-                               "cited_units": len(cited), "fused_units": len(order)}
+                               "cited_units": len(cited), "bare_article_units": len(bare),
+                               "fused_units": len(order)}
         # THE INV-5 GATE, best first, in batches, until k are operative
         out: list[UnitCandidate] = []
         batch = max(2 * k, 40)

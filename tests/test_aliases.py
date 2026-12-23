@@ -94,3 +94,14 @@ def test_the_table_has_no_empty_or_duplicate_forms():
     latin, urdu = aliases._LATIN, aliases._URDU
     assert all(k and all(k) for k in list(latin) + list(urdu))
     assert len(latin) > 120 and len(urdu) > 120
+
+
+def test_pre_arrest_bail_in_urdu_carries_the_words_of_crpc_s498s_heading():
+    # D-417: without them the Urdu question passed the gate on the Security of Pakistan Act; s.498's heading is
+    # "Power to direct admission to bail or reduction of bail" (High Court or Court of Session)
+    g = aliases.gloss("ضمانت قبل از گرفتاری کیسے ملتی ہے")
+    assert {"direct", "admission", "bail", "reduction", "Session"} <= set(g)
+    assert aliases.gloss("ضمانت کب ملتی ہے؟") == ["bail"]               # plain bail is unchanged
+    # the English and Roman Urdu forms were measured and are not glossed (no gain at the reranker)
+    assert aliases.lay_gloss("how to get pre-arrest bail") == []
+    assert "admission" not in aliases.gloss("giraftari se pehle zamanat kaise milti hai?")

@@ -29,6 +29,9 @@ from nizam.storage.library_read import render_citation
 
 TERRITORY = Literal['', 'punjab', 'sindh', 'kp', 'balochistan', 'ict', 'ajk', 'gb']
 SNIPPET_CHARS = 420
+# the slate the reranker reads, as an answer's search reads it (nizam.retrieval.gate.retrieve, k=50): D-180 measured
+# that the 8B needs all 50 (10 and 20 scored worse). The page then shows the first `limit` of them (D-417).
+SLATE_K = 50
 
 
 class SearchIn(BaseModel):
@@ -177,7 +180,7 @@ def describe(session, units: list[tuple[str, str]]) -> dict:
           FROM provision p JOIN instrument i ON i.id = p.instrument_id
          WHERE p.id = ANY(%s::uuid[])""", ([u for u, _ in units],))
     meta = {r[0]: r for r in session.cur.fetchall()}
-    texts = session.unit_passages(units, max_chars=SNIPPET_CHARS)
+    texts = session.unit_snippets(units, max_chars=SNIPPET_CHARS)     # the reader's words (D-417)
     out = {}
     for uid, _ in units:
         m = meta.get(uid)
@@ -222,7 +225,7 @@ def register(app, resolved, ranked_fn=None) -> None:
             return dict(query=body.q, kind='law_discovery', scope=scope, mode=dict(searched=False),
                         refer_to='precedent' if finding.kind == 'source' else None,
                         note=findings[0]['reason'], scope_findings=findings, results=[])
-        r = (ranked_fn or ranked)(spec, f, max(body.limit, 10))
+        r = (ranked_fn or ranked)(spec, f, max(body.limit, SLATE_K))
         if r.degraded:
             # D-364 (owner, 15 Dec 2026): no lexical-only or unreranked results while a GPU model is down; say so
             from nizam.api.answers import ModelsDown

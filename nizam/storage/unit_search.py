@@ -24,6 +24,8 @@ Nothing here returns text: identifiers and scores only (INV-1, INV-4).
 """
 from __future__ import annotations
 
+import re
+
 import os
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -325,6 +327,20 @@ class Session:
                          (folded, instrument_ids, list(UNIT_KINDS), instrument_ids))
         return [Unit(*r) for r in self.cur.fetchall()]
 
+    def constitution_units(self, label: str) -> list[Unit]:
+        """the units labelled `label` in the served constitutions of the session's places (D-417): the Constitution of
+        Pakistan and the AJK Interim Constitution, federal first. For an Article cited with no law named ('Article
+        184(3)' alone), which the citation path rightly does not resolve: these join the search as candidates the
+        reranker scores, never as a resolved citation."""
+        self.cur.execute("""
+            SELECT m.instrument_id::text FROM mv_instrument_serving m
+             WHERE m.instrument_title ~* '^(the\\s+)?(constitution of the islamic republic of pakistan|.*\\minterim constitution,?\\s*\\d{4})\\s*$'
+               AND (%(j)s::text[] IS NULL OR m.jurisdiction::text = ANY(%(j)s::text[]))
+             ORDER BY coalesce(array_position(%(prefer)s::text[], m.jurisdiction::text), 99), m.instrument_id""",
+                         dict(j=self.juris, prefer=self.prefer))
+        ids = [r[0] for r in self.cur.fetchall()]
+        return self.label_units(label, ids) if ids else []
+
     def kind_ceiling(self, instrument_id: str, kind: str) -> int:
         """the highest leading number printed on the law's active units of `kind` ('section', 'article'), 0 if none;
         cached per session (D-186: whether 'section 30' is inside the law's own section numbering)"""
@@ -471,6 +487,47 @@ class Session:
                 cut = words.rfind(" ", 0, max_chars)
                 words = words[: cut if cut > max_chars // 2 else max_chars]
             out[uid] = (prefix.get(uid) or "") + "\n" + words
+        return out
+
+    def unit_snippets(self, cands: list[tuple[str, str]], max_chars: int = PASSAGE_CHARS,
+                      max_nodes: int = PASSAGE_NODES) -> dict[str, str]:
+        """{unit id: the opening of the unit's own words, for a reader} -- the same operative nodes as unit_passages
+        (INV-5), without what a card already shows: no title, division or context prefix, and not the unit's own
+        label and heading; each node below it led by its label in brackets ('(a) punished with death as qisas'), so a
+        clause's letter never reads as a stray word or footnote number (D-417, E2E check finding 10)."""
+        if not cands:
+            return {}
+        uids = [c[0] for c in cands]
+        self.cur.execute("""
+            SELECT u.uid::text, n.label, n.heading, n.body, n.path = p.path
+              FROM unnest(%s::uuid[]) WITH ORDINALITY AS u(uid, i)
+              JOIN provision p ON p.id = u.uid
+              CROSS JOIN LATERAL (
+                SELECT o.label, o.heading, coalesce(nullif(o.text_en, ''), o.text_ur, '') AS body, o.ordinal, o.path
+                  FROM operative_provision o
+                 WHERE o.instrument_id = p.instrument_id AND o.path <@ p.path
+                   AND (%s::text[] IS NULL OR o.jurisdiction = ANY(%s::text[]))
+                 ORDER BY o.ordinal, o.path LIMIT %s) n
+             ORDER BY u.i, n.ordinal, n.path""", (uids, self.juris, self.juris, int(max_nodes)))
+        parts: dict[str, list[str]] = {uid: [] for uid in uids}
+        for uid, label, heading, text, own in self.cur.fetchall():
+            words = " ".join((text or "").split())
+            if own:
+                # the unit's own text, after the rule marks a print sets between heading and text ('– Whoever')
+                line = re.sub(r"^[\s_\-\u2013\u2014.:]+", "", words)
+            else:
+                lab = " ".join((label or "").split())
+                head = " ".join((heading or "").split())
+                line = " ".join(x for x in (f"({lab})" if lab else "", head, words) if x)
+            if line:
+                parts[uid].append(line)
+        out = {}
+        for uid in uids:
+            words = " ".join(parts[uid])
+            if len(words) > max_chars:
+                cut = words.rfind(" ", 0, max_chars)
+                words = words[: cut if cut > max_chars // 2 else max_chars]
+            out[uid] = words
         return out
 
 

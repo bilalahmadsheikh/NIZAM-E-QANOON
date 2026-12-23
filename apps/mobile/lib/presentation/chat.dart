@@ -347,7 +347,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             // D-399: while the writer writes, the sections it is citing are marked (records only, never its words);
             // a cited section past the first five is shown too
             for (final h in shownFound(ex.found, ex.pending ? ex.drafting : null))
-              FoundRow(h, citing: ex.pending ? citingOf(ex.drafting, h['unit_id']) : null),
+              FoundRow(h, citing: ex.pending ? citingOf(ex.drafting, h['unit_id']) : null,
+                  place: copyPlace(h, foundItems(ex.found))),
           ],
         ]),
       ),
@@ -418,7 +419,8 @@ List<Map<String, dynamic>> foundItems(Map<String, dynamic>? found) =>
 class FoundRow extends StatelessWidget {
   final Map<String, dynamic> item;
   final String? citing;              // D-399: 'now' | 'cited' while the writer writes, else null
-  const FoundRow(this.item, {super.key, this.citing});
+  final String? place;               // D-417: whose text, when another place's copy of the section is listed too
+  const FoundRow(this.item, {super.key, this.citing, this.place});
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -440,6 +442,7 @@ class FoundRow extends StatelessWidget {
         ),
       Text(heading == null ? '${item['citation']}' : '${item['citation']}: $heading',
           style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+      if (place != null) Text(place!, style: small),
       if (divisions.isNotEmpty) Text(divisions.join(' › '), style: small),
       if (status != null && !status.startsWith('In force')) Text(status, style: small),
     ]);

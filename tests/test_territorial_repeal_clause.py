@@ -74,3 +74,42 @@ def test_a_plural_is_folded_only_as_a_fallback():
         fold_plural('press newspaper news agencies and books registration ordinance')
     assert fold_plural('business process') == 'business process'     # a double 's' is not a plural
     assert fold_plural('companies act') == 'companie act'            # crude, but applied to both sides alike
+
+
+# D-417 (24 Dec 2026): a province names a West Pakistan law by its own name; an Ordinance the Constitution continues
+# repeals as an Act does (as record_statutory_repeals has since D-352)
+from record_territorial_repeals import plan, west_pakistan_key  # noqa: E402
+
+
+def test_the_west_pakistan_key_takes_only_the_repealers_own_province():
+    assert west_pakistan_key("sindh urban rent restriction ordinance", "sindh") == \
+        "west pakistan urban rent restriction ordinance"
+    assert west_pakistan_key("punjab urban rent restriction ordinance", "sindh") is None
+    assert west_pakistan_key("urban rent restriction ordinance", "punjab") is None
+
+
+_WP = ("wp", "fed", "ordinance", "The West Pakistan Urban Rent Restriction Ordinance, 1959", 1959, 1, 0, None)
+_SRPO = ("srpo", "sindh", "ordinance", "Sind Rented Premises Ordinance, 1979", 1979, 2, 0, None)
+_PRPA = ("prpa", "punjab", "act", "Punjab Rented Premises Act, 2009", 2009, 3, 0, None)
+_REACH = {"wp": ["punjab", "sindh", "kp", "balochistan"]}
+
+
+def _plan(instruments, provisions, continued=None, numbers=None):
+    return plan(instruments, provisions, [], frozenset(), _REACH, continued, numbers)
+
+
+def test_a_continued_ordinance_repeals_the_west_pakistan_law_for_its_province():
+    prov = [("srpo", "s27.1", 11, "The Sind Urban Rent Restriction Ordinance, 1959, is hereby repealed.")]
+    rows, _ = _plan([_WP, _SRPO], prov, continued={"srpo": "ordinance_continued_by_art270A_1977_1985"})
+    assert [(r["repealed_instrument_id"], r["territory"]) for r in rows] == [("wp", "sindh")]
+    assert "an Ordinance continued by art270A" in rows[0]["why"]
+    rows, stats = _plan([_WP, _SRPO], prov)                          # an Ordinance not continued: no row
+    assert rows == [] and stats["skipped: repealer is not an Act"] == 1
+
+
+def test_the_printed_number_must_be_the_held_laws():
+    prov = [("prpa", "s35.1", 12, "(1) The Punjab Urban Rent Restriction Ordinance, 1959 (VI of 1959), is hereby repealed.")]
+    rows, _ = _plan([_WP, _PRPA], prov, numbers={"wp": "VI"})
+    assert [(r["repealed_instrument_id"], r["territory"]) for r in rows] == [("wp", "punjab")]
+    rows, stats = _plan([_WP, _PRPA], prov, numbers={"wp": "IX"})
+    assert rows == [] and stats["skipped: the West Pakistan law's number is not the printed one"] == 1

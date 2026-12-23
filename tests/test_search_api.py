@@ -135,3 +135,23 @@ def test_a_degraded_search_is_refused_as_models_down(client):
     assert r.status_code == 503
     d = r.json()["detail"]
     assert d["code"] == "MODELS_UNAVAILABLE" and d["which"] == "search" and "down" in d["message"]
+
+
+def test_the_reranker_reads_the_same_fifty_deep_slate_an_answer_does(client):
+    """D-417: the route asked L3 for only `limit` candidates (10), so the 8B reranked a slate D-180 measured too
+    shallow; it now asks for 50, as retrieve() does, and shows the first `limit`"""
+    from nizam.api.library import create_app
+
+    asked = []
+
+    class R:
+        degraded, candidates, trace, filters = None, [], {}, None
+
+    def fake(spec, f, k):
+        asked.append(k)
+        R.filters = f
+        return R()
+    with TestClient(create_app(search=fake)) as c:
+        assert c.post('/v1/search', json={"q": "pre-arrest bail", "limit": 5}).status_code == 200
+        assert c.post('/v1/search', json={"q": "pre-arrest bail", "limit": 20}).status_code == 200
+    assert asked == [50, 50]

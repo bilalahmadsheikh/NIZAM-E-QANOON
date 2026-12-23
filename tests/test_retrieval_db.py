@@ -100,3 +100,24 @@ def test_as_of_must_be_a_date(db):
     from nizam.storage.lexical import Filters
     with pytest.raises(ValueError, match="INV-5"):
         lexical_candidates("theft", Filters(as_of=datetime(2026, 11, 19, 9, 0)), 5)
+
+
+def test_a_bare_article_is_searched_in_the_constitutions_but_never_resolved(db):
+    # D-417: 'Article 184(3)' alone names no law (AJK's Interim Constitution numbers Articles too); before, the free
+    # text found Finance Act forms and never the Constitution's Article 184
+    from nizam.retrieval.lexical import lexical_candidates
+    from nizam.storage import unit_search
+    from nizam.storage.lexical import Filters
+    assert _resolve("Article 184(3)").resolved_unit is None
+    r = lexical_candidates("Article 184(3)", Filters(as_of=TODAY), 20)
+    assert r.trace["generators"]["bare_article_units"] >= 1
+    head = [c for c in r.candidates if c.generator_ranks.get("bare_article")]    # the operative ones (INV-5)
+    assert head and r.candidates[0] is head[0] and not any(c.via_citation for c in head)
+    with unit_search.session(Filters(as_of=TODAY)) as s:
+        titles = s.unit_titles([c.unit_id for c in head])
+    assert all("Constitution" in titles[c.unit_id][0] and titles[c.unit_id][2] == "184" for c in head)
+    # within AJK the AJK Interim Constitution's Article is the one searched
+    r = lexical_candidates("Article 25", Filters(as_of=TODAY, territory="ajk"), 20)
+    with unit_search.session(Filters(as_of=TODAY, territory="ajk")) as s:
+        titles = s.unit_titles([c.unit_id for c in r.candidates[:1]])
+    assert "Interim Constitution" in titles[r.candidates[0].unit_id][0]

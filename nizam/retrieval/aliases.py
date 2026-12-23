@@ -16,6 +16,12 @@ Rules:
   * multi-word terms ('haq mehr', 'makan malik', 'nan nafqa') are matched before their parts;
   * the gloss only ADDS words: the question's own words stay in the lexical query.
 The table is data; growing it toward docs/04's 400-600 concepts is curation, measured on dev each time.
+
+D-417 (24 Dec 2026): 'ضمانت قبل از گرفتاری' (pre-arrest bail) is glossed with the words of CrPC s.498's own heading
+("Power to direct admission to bail or reduction of bail") and its "High Court or Court of Session": without it the
+Urdu question passed the gate on the Security of Pakistan Act; with it every lead is a CrPC bail section, s.498 among
+them. The English and Roman Urdu forms were measured and are NOT glossed: no gain at the reranker, which reads the
+question as asked (letting it read the gloss passed English questions on the wrong law; rejected).
 """
 from __future__ import annotations
 
@@ -103,6 +109,7 @@ mutation                         <- intikal, intekal                          | 
 pre-emption                      <- shufa, haq shufa                          | شفعہ
 neighbour                        <- hamsaya, hamsaye, padosi                  | ہمسایہ, پڑوسی
 way easement                     <- rasta                                     | راستہ
+direct admission bail reduction High Court Session <-                       | ضمانت قبل از گرفتاری, قبل از گرفتاری
 bail                             <- zamanat                                   | ضمانت
 non-bailable offence             <- na-kabil-e-zamanat, nakabil-e-zamanat     | ناقابل ضمانت
 arrest                           <- giraftar, giraftari, pakra, pakar         | گرفتار, گرفتاری

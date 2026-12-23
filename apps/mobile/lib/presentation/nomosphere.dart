@@ -96,9 +96,10 @@ class _NomosphereState extends ConsumerState<NomosphereScreen> {
               Card(
                 child: ListTile(title: Text(turn.label), subtitle: Text(turn.text)),
               ),
+            // D-417 (E2E check finding 12): the authority by its title from the case's records, never its key (INV-1)
             for (final entry in _quotes.entries)
-              Card(child: ExpansionTile(title: Text('Cited: ${entry.key}'), children: [
-                Padding(padding: const EdgeInsets.all(12), child: SelectableText(entry.value)),
+              Card(child: ExpansionTile(title: Text('Cited: ${citedTitle(entry.value)}'), children: [
+                Padding(padding: const EdgeInsets.all(12), child: SelectableText(citedBody(entry.value))),
               ])),
             if (_verdict != null) Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(_verdict!))),
             if (_error != null)
@@ -145,4 +146,13 @@ class _NomosphereState extends ConsumerState<NomosphereScreen> {
     }
     return Scaffold(appBar: AppBar(title: const Text('Nomosphere')), body: SafeArea(child: body));
   }
+}
+
+/// the authority's title: the first line of NomosphereClient.authorityText (the case record's own title)
+String citedTitle(String text) => text.split(String.fromCharCode(10)).first.trim();
+
+/// what follows the title: the corpus's passages and the notice
+String citedBody(String text) {
+  final lines = text.split(String.fromCharCode(10));
+  return lines.skip(1).join(String.fromCharCode(10)).trim();
 }

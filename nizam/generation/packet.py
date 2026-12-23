@@ -152,6 +152,14 @@ def from_record(d: dict) -> EvidencePacket:
 _HEAD_EDGE = re.compile(r"^[\s_\-\u2013\u2014.:]+|[\s_\-\u2013\u2014:]+$")
 
 
+# D-417 (E2E check finding 9): a division heading printed in capitals that the segmenter ran on into the words after
+# it -- the Punjab Penal Code's "OF OFFENCES AFFECTING THE HUMAN BODY of offences Affecting Life" (its cross-heading),
+# "FIXED-TAXED SERVICES The services enumerated below, shall be ..." (the next sentence). Four released headings have
+# this shape; the capitals are the heading, so only they are shown. A heading not wholly or mainly in capitals is
+# never cut.
+_RUN_ON = re.compile(r"^([A-Z][A-Z0-9 ,:&()'\-]{8,}[A-Z)])\s+(?=(?:of|Of|the|The|and|for|in)\s+[a-z]).*$")
+
+
 def _divisions(divs) -> tuple:
     """((kind, label, heading), ...) as records give them, whitespace folded and the printed rule marks around a
     heading ("__", "—", "- ") removed. A division is kept only with its label AND its printed heading (D-354): 36% of
@@ -163,6 +171,7 @@ def _divisions(divs) -> tuple:
         kind, label, heading = (tuple(d) + (None, None, None))[:3]
         label = " ".join(str(label or "").split())
         heading = _HEAD_EDGE.sub("", " ".join(str(heading or "").split()))
+        heading = _RUN_ON.sub(r"\1", heading)
         if kind and label and heading:
             out.append((str(kind), label, heading))
     return tuple(out)

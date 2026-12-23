@@ -164,6 +164,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (p.refer_to == 'precedent') const Padding(padding: EdgeInsets.only(top: 8), child: Text('See the judgments below.')),
       ];
     }
+    Map<String, dynamic> row(LawHit h) => {'heading': h.heading, 'citation': h.citation, 'jurisdiction': h.jurisdiction};
+    final listed = [for (final h in p.results) row(h)];
     return [
       for (final h in p.results)
         Padding(
@@ -173,6 +175,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${h.rank}. ${h.citation}', style: const TextStyle(fontWeight: FontWeight.w700)),
               if (h.heading != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(h.heading!)),
+              if (copyPlace(row(h), listed) case final place?)
+                Text(place, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 8),
               Text(h.snippet, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.5)),
             ]),

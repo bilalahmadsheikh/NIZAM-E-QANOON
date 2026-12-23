@@ -14,6 +14,22 @@ const answerTerritories = <String, String>{
   'gb': 'Gilgit-Baltistan',
 };
 
+/// D-417 (E2E check finding 8): when the same section of two places' copies of one law is listed (the federal Penal
+/// Code's s. 302 and Punjab's own text of it), each line says whose text it is; otherwise null. Copies are the same
+/// heading and the same unit, from different places.
+String? copyPlace(Map<String, dynamic> item, Iterable<Map<String, dynamic>> listed) {
+  String key(Map<String, dynamic> m) => '${m['heading'] ?? ''}|${'${m['citation']}'.split(', ').last}';
+  final k = key(item);
+  final places = {for (final m in listed) if (key(m) == k) '${m['jurisdiction']}'};
+  if (places.length < 2) return null;
+  final j = '${item['jurisdiction']}';
+  return j == 'fed' ? 'Federal text' : "${answerTerritories[j] ?? j}'s own text";
+}
+
+/// The areas to offer for asking again: every one but the area the reply was already asked for (D-417).
+Iterable<MapEntry<String, String>> otherAreas(String? asked) =>
+    answerTerritories.entries.where((t) => t.key != asked);
+
 /// What each part of an answer is called for a reader, not a lawyer (D-336). The short answer and the rules read as
 /// the body; the rest carries a plain heading.
 const _blockHeading = <String, String>{
@@ -113,15 +129,19 @@ class AnswerBody extends StatelessWidget {
     ];
   }
 
-  List<Widget> _areas(BuildContext context, String label) => [
-        const SizedBox(height: 8),
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final t in answerTerritories.entries)
-            ActionChip(label: Text(t.value), onPressed: () => onPickTerritory!(t.key)),
-        ]),
-      ];
+  List<Widget> _areas(BuildContext context, String label) {
+    // D-417 (E2E check finding 11): the area this reply was already asked for is not offered again
+    final asked = answer['scope'] is Map ? (answer['scope'] as Map)['territory'] : null;
+    return [
+      const SizedBox(height: 8),
+      Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final t in otherAreas(asked is String ? asked : null))
+          ActionChip(label: Text(t.value), onPressed: () => onPickTerritory!(t.key)),
+      ]),
+    ];
+  }
 
   List<Widget> _prose(BuildContext context, Map<String, dynamic> a) {
     final theme = Theme.of(context);
@@ -609,6 +629,7 @@ class NearestSections extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(n['heading'] == null || '${n['heading']}'.isEmpty ? '${n['citation']}' : '${n['citation']}: ${n['heading']}',
                   style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600)),
+              if (copyPlace(n, items) case final place?) Text(place, style: small),
               if ('${n['snippet'] ?? ''}'.trim().isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(top: 6),

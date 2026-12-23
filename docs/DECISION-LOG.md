@@ -1172,6 +1172,82 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-417 · 2026-12-24 · The end-to-end check's findings fixed: law search ranks the 50-deep slate D-180 chose, a bare Article searches the Constitutions, an Urdu pre-arrest-bail gloss, twenty territorial repeals read by their West Pakistan titles, clean snippets and Chapter lines, and three app fixes; released copies, two rent-law statuses and the short murder wordings left for the owner
+Area: L1/L2 status recorders, L3 retrieval, L6 search route, L7 app, tools (D-180, D-248, D-338, D-364, D-371, D-416; docs/E2E-CHECK-2026-12-23.md) · Status: built; tested; checked live on the account-7 GPU session and on the emulator
+- **Why.** The owner asked for every finding of the 23 Dec check (docs/E2E-CHECK-2026-12-23.md) to be fixed, pre-arrest
+  bail first. No gate threshold moved (INV-2, D-371).
+- **Law search read a 10-deep slate (found while fixing finding 1).** `/v1/search` asked `ranked()` for
+  `max(limit, 10)` candidates, so the 8B reranker scored 10 passages, where an answer's `retrieve()` scores 50. D-180
+  measured on golden dev that the 8B needs all 50 ("10 and 20 scored worse"). The route now asks for 50 (`SLATE_K`)
+  and shows the first `limit`.
+  - Live, 18 search checks: 15 held either way. At 50, Sindh eviction now finds the Sind Rented Premises Ordinance 1979
+    (third). Punjab lock-out loses the Punjab Rented Premises Act from the top five, which now shows Punjab Tenancy Act
+    and the 1957 Act. The Urdu pre-arrest-bail question now leads with CrPC ss.76, 496, 499 and 497.
+  - Cost: median search 6.2 s → 17.6 s on the T4s (50 passages against 10). Accuracy was put ahead of time, as D-180
+    did for answers.
+  - Test: `tests/test_search_api.py::test_the_reranker_reads_the_same_fifty_deep_slate_an_answer_does`.
+- **Finding 1, pre-arrest bail: an Urdu row only.** CrPC s.498's heading never says "pre-arrest". Arms measured on the
+  live GPU path (6 wordings, `E:\nizam-data\e2e\fix-1224\bail*.json`):
+  - English and Roman Urdu glosses ("pre arrest bail", "anticipatory bail", "giraftari se pehle") did not bring s.498:
+    the encoder found it (top 50, ranks 8–31) but the reranker does not rank it; every English wording still abstains.
+  - Letting the reranker read the gloss too passed English questions on the wrong law (p 0.94 with CrPC s.86 and
+    Constitution Art. 10 first). Rejected.
+  - Shipped: `ضمانت قبل از گرفتاری` → the words of s.498's heading ("direct admission bail reduction High Court
+    Session"). The Urdu question passes at p 0.706 with CrPC bail sections first (before: p 0.847 with the Security of
+    Pakistan Act first). 0 of 500 golden questions are glossed differently.
+  - Courts cite s.497 with "pre-arrest bail" in 1,536 judgments and s.498 in 299, so judgment search already finds it.
+  - Test: `tests/test_aliases.py::test_pre_arrest_bail_in_urdu_carries_the_words_of_crpc_s498s_heading`.
+- **Finding 4, a bare Article.** "Article 184(3)" with no law named is still never resolved (AJK's Interim
+  Constitution has Articles too), but the served Constitutions' units with that label are now candidates after the
+  cited ones (`unit_search.constitution_units`, federal first, `ranks["bare_article"]`, never `via_citation`). Live:
+  Constitution Art. 184 first (reranker 3.05), as when the law is named; AJK "Article 25" leads with the AJK Interim
+  Constitution. No golden question has a bare Article. Test:
+  `tests/test_retrieval_db.py::test_a_bare_article_is_searched_in_the_constitutions_but_never_resolved`.
+- **Findings 3 and 5, a repeal by a provincial title.** `tools/record_territorial_repeals.py` /2:
+  - a third title pass reads a provincial name ("Sind Urban Rent Restriction Ordinance, 1959") as the West Pakistan
+    title, but only when the printed number matches `instrument.number`;
+  - an Ordinance the Constitution continues may be the repealer.
+  - It recorded 20 rows, every clause read. The West Pakistan Urban Rent Restriction Ordinance 1959 now leaves Sindh
+    from 21 Nov 1979 and Punjab from 17 Nov 2009. The West Pakistan Pure Food Ordinance 1960 is now not current (it
+    has left every province).
+  - `record_status`, `apply_instrument_metadata`, `refresh_serving`: 10,745 laws served, 8,642 current.
+  - Tests: `tests/test_territorial_repeal_clause.py` (41 with the serving and repeal tests).
+- **Finding 6, Karachi Rent Restriction Act 1953: verified, not recordable yet.** The official Pakistan Code PDF of
+  the 2024 print footnotes it "repealed in its application to areas other than Cantonment areas by the West Pakistan
+  Ordinance No. 38 of 1962, s. 3(1) (with effect from the 1st July, 1963)". Our document 2940 is an older print
+  without that footnote, and the status tools record printed facts only. Needs a recrawl of that print and an
+  area-qualified repeal. A secondary source also says the 1959 Ordinance s.21(1)(iv) repealed the Sind Rent
+  Restriction Act 1952, which we serve as current (document 9414); not yet confirmed from an official text. Both are
+  open, in the log's last section.
+- **Finding 7, released copies: found, not withdrawn.** `tools/find_released_copies.py` (report-only) groups laws by
+  place, kind, year and title key. It pairs those whose provision trees are the same and whose text differs only by
+  furniture: a page or footnote number, "Sd/-", punctuation, spacing. Twins and copies that are cited, aliased, used
+  by an answer or a golden case are left out.
+  - It finds 28 pairs (AJK Rented Premises Buildings Act 2016: 10037, keep 10083), in
+    `E:\nizam-data\e2e\fix-1224\released_copies.json`.
+  - Migration 0062's trigger refuses withdrawing a released observation by design, so nothing was recorded. This waits
+    for the owner. Tests: `tests/test_find_released_copies.py`.
+- **Finding 2, short murder wordings: left open.** Passing "punishment for murder" (p 0.434) needs a gate feature
+  change and a recalibration on golden dev. The murder lay row stays off for D-388's reason.
+- **Finding 9, Chapter lines.** `packet._divisions` trims a run-on capital heading to its Chapter name ("Chapter XVI
+  (OF OFFENCES AFFECTING THE HUMAN BODY)"); four released headings have this shape.
+- **Finding 10, snippets.** `unit_search.unit_snippets` gives the reader's snippet without the law's name, the unit's
+  own label and heading or a footnote marker; child clauses read "(a) …". Live: s.302's snippet starts "Whoever,
+  commits qatl-e-amd …".
+- **Findings 8, 11, 12, the app.**
+  - Copies of one section say whose text they are ("Federal text", "Punjab's own text": `copyPlace`) in Sections
+    found, the Ask found list and header search.
+  - "Ask again for" leaves out the area already asked (`otherAreas`).
+  - The Simulation tab names a cited authority by its record title ("Cited: Naveed Asghar and two others v. The
+    State"), never its key (INV-1): `citedTitle`, `citedBody`. Seen on the emulator.
+  - Tests: `apps/mobile/test/e2e_findings_test.dart`; Flutter tests pass and analyze is clean.
+- **Rerun** (`tools/e2e/check_no_writer.py`, `E:\nizam-data\e2e\rerun-1224-k50\`): 61 of 64 hold (was 60). Bare
+  Article and Sindh eviction now hold. Punjab lock-out now fails (see above). The English and Urdu pre-arrest-bail rows
+  still fail their "s.498 in the top five" test, as measured above.
+- Where: nizam/api/search.py, nizam/retrieval/aliases.py, nizam/retrieval/lexical.py, nizam/storage/unit_search.py,
+  nizam/generation/packet.py, tools/record_territorial_repeals.py, tools/find_released_copies.py, apps/mobile
+  (answer_view, chat, search, nomosphere); tests as named; docs/E2E-CHECK-2026-12-23.md (Fixes, 24 Dec).
+
 ### D-416 · 2026-12-23 · The app checked end to end with the GPU models down: the Judgments search used the laptop's encoder and showed its list as hybrid; it now says the models are down, as answers and law search do; an illustration's label no longer printed twice; two corpus faults found and left open
 Area: L3 precedent search, L6 API, L7 app, tools (nizam/retrieval/precedent.py, nizam/api/precedent.py, apps/mobile; D-338, D-364) · Status: built; tested; checked on the emulator
 - **How it was checked.** The owner asked for a full check of the app. Both live Kaggle sessions on account 9 stayed
@@ -13254,6 +13330,19 @@ Area: L1 corpus · Status: standing (closes two of the D-080 "what remains" item
 
 These were found and deliberately left open. Each will become an entry when it is decided.
 
+- **Released copies of one law (found 24 Dec 2026, D-417).** `tools/find_released_copies.py` finds 28 pairs of
+  released laws with the same provision tree whose text differs only by furniture (e.g. the AJK Rented Premises
+  Buildings (Inspection and Security) Act 2016, documents 10037 and 10083), and the library lists both. 0062's trigger
+  refuses withdrawing a released observation, so linking them needs a migration that allows it for a reviewed pair,
+  plus one decision card per pair. Evidence: `E:\nizam-data\e2e\fix-1224\released_copies.json`.
+- **Rent laws whose status our prints do not show (found 24 Dec 2026, D-417).** The Karachi Rent Restriction Act
+  1953 is repealed outside Cantonment areas from 1 Jul 1963 (W.P. Ordinance 38 of 1962, s.3(1)), per the footnote of
+  the current Pakistan Code print; our older print lacks it. The Sind Rent Restriction Act 1952 is said to be repealed
+  by the 1959 Ordinance s.21(1)(iv), from a secondary source only. To decide: recrawl the current print and model a
+  repeal qualified by area, or record from the official text by hand.
+- **Short wordings of the murder question (found 23 Dec 2026, D-417).** "punishment for murder" scores p 0.434 against
+  τ 0.663 while "… in Pakistan?" passes. Passing it needs a gate feature change and a recalibration on golden dev
+  (D-371: τ never moves alone).
 - **Two sections of one law that make one rule split the margin (found 16 Dec 2026, D-388).** With the "murder → qatl
   amd" row on and no area, the Penal Code's s.300 (what qatl-i-amd is) and s.302 (its punishment) lead together
   (3.41 / 3.37), and the gate declines (p 0.540). They are not copies (D-388 covers those), and treating a law's
