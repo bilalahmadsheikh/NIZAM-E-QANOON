@@ -910,6 +910,53 @@ namespace NizamEQanoon.Unity
             captionHeading.text = heading ?? string.Empty; captionDetail.text = detail ?? string.Empty;
             if (openingCaption.activeSelf) FadeInPanel(openingCaption);
         }
+        // The prologue's card (D-412): a brass kicker over a ruled line, the narrator's words revealed as he speaks them,
+        // and one mark per beat so the player sees how far the story has come. It sits over the darkened courtroom.
+        private GameObject storyCard; private TMP_Text storyKicker, storyBody; private CanvasGroup storyGroup;
+        private readonly List<Image> storyMarks = new List<Image>(); private Coroutine storyReveal;
+        public bool StoryCardVisible => storyCard != null && storyCard.activeSelf;
+        public string StoryCardText => storyBody == null ? null : storyBody.text;
+        public void SetStoryBeat(string kicker, string text, int index, int count, float revealSeconds)
+        {
+            if (openingOverlay == null) CreateOpeningOverlay();
+            if (storyReveal != null) { StopCoroutine(storyReveal); storyReveal = null; }
+            if (string.IsNullOrEmpty(text)) { storyCard.SetActive(false); return; }
+            storyCard.SetActive(true); storyCard.transform.SetAsLastSibling(); skipOpeningButton.transform.SetAsLastSibling();
+            storyKicker.text = (kicker ?? string.Empty).ToUpperInvariant(); storyBody.text = text;
+            for (var i = 0; i < storyMarks.Count; i++)
+            {
+                storyMarks[i].gameObject.SetActive(i < count);
+                storyMarks[i].color = i == index ? new Color(.83f, .65f, .34f, 1f) : i < index ? new Color(.83f, .65f, .34f, .45f) : new Color(.93f, .90f, .83f, .16f);
+                storyMarks[i].rectTransform.anchoredPosition = new Vector2((i - (count - 1) / 2f) * 30f, 0f);
+            }
+            storyReveal = StartCoroutine(RevealStory(revealSeconds));
+        }
+        private IEnumerator RevealStory(float seconds)
+        {
+            storyBody.ForceMeshUpdate(); var total = storyBody.textInfo.characterCount;
+            if (UiMotion.ReduceMotion || seconds <= 0f) { storyGroup.alpha = 1f; storyBody.maxVisibleCharacters = total; yield break; }
+            storyBody.maxVisibleCharacters = 0; var began = Time.realtimeSinceStartup;
+            while (true)
+            {
+                var elapsed = Time.realtimeSinceStartup - began;
+                storyGroup.alpha = Mathf.Clamp01(elapsed / .45f);
+                var t = Mathf.Clamp01(elapsed / seconds); storyBody.maxVisibleCharacters = Mathf.CeilToInt(total * t);
+                storyCard.transform.localPosition = new Vector3(0f, Mathf.Lerp(-8f, 0f, Mathf.Clamp01(elapsed / .45f)), 0f);
+                if (t >= 1f) break;
+                yield return null;
+            }
+            storyBody.maxVisibleCharacters = total; storyReveal = null;
+        }
+        /// <summary>Reveal the whole beat at once (the voice began before the reveal caught up).</summary>
+        public void CompleteStoryBeat() { if (storyReveal != null) { StopCoroutine(storyReveal); storyReveal = null; } if (storyBody != null) { storyGroup.alpha = 1f; storyBody.maxVisibleCharacters = 99999; } }
+        public IEnumerator FadeStoryBeat(float seconds)
+        {
+            if (storyCard == null || !storyCard.activeSelf) yield break;
+            var began = Time.realtimeSinceStartup; var from = storyGroup.alpha;
+            while (Time.realtimeSinceStartup - began < seconds) { storyGroup.alpha = Mathf.Lerp(from, 0f, (Time.realtimeSinceStartup - began) / seconds); yield return null; }
+            storyGroup.alpha = 0f;
+        }
+
         public void SetOpeningOverlay(float fade, string title)
         {
             if (openingOverlay == null) CreateOpeningOverlay();
@@ -937,6 +984,7 @@ namespace NizamEQanoon.Unity
             CreateDifficultyCycler(settingsPanel.transform, -254);
             CreateVolumeSlider(settingsPanel.transform, "Interface scale", -292, PlayerPrefs.GetFloat("NizamEQanoon.InterfaceScale", 0), value => { ApplyInterfaceScale(value); PlayerPrefs.SetFloat("NizamEQanoon.InterfaceScale", value); PlayerPrefs.Save(); });
             CreateVolumeSlider(settingsPanel.transform, "Reading background", -326, PlayerPrefs.GetFloat("NizamEQanoon.ReadingBackground", .6f), value => { ApplyReadingBackground(value); PlayerPrefs.SetFloat("NizamEQanoon.ReadingBackground", value); PlayerPrefs.Save(); });
+            CreateVolumeSlider(settingsPanel.transform, "Objection window", -358, ObjectionSliderValue(PlayerPrefs.GetInt(ObjectionSecondsKey, DefaultObjectionSeconds)), value => { PlayerPrefs.SetInt(ObjectionSecondsKey, ObjectionSecondsFor(value)); PlayerPrefs.Save(); });
             var close = CreateMenuButton(settingsPanel.transform, "Close", new Vector2(0, -186), new Vector2(180, 42), new Color(0.17f, 0.34f, 0.29f));
             close.onClick.AddListener(() => settingsPanel.SetActive(false));
             settingsButton.onClick.AddListener(() => { var opening = !settingsPanel.activeSelf; settingsPanel.SetActive(opening); settingsPanel.transform.SetAsLastSibling(); if (opening) FadeInPanel(settingsPanel); });
@@ -1629,7 +1677,7 @@ namespace NizamEQanoon.Unity
             openingCaption = new GameObject("Opening Caption", typeof(Image));
             openingCaption.transform.SetParent(openingOverlay.transform, false);
             var card = openingCaption.GetComponent<RectTransform>(); card.anchorMin = card.anchorMax = new Vector2(0f, 0f); card.pivot = new Vector2(0f, 0f);
-            card.anchoredPosition = new Vector2(40f, 0f); card.sizeDelta = new Vector2(500f, 112f);
+            card.anchoredPosition = new Vector2(40f, 0f); card.sizeDelta = new Vector2(640f, 112f); // wide enough for a Sessions Court's name on one line
             card.anchorMin = card.anchorMax = new Vector2(0f, .125f); // sits just above the bottom letterbox bar
             var cardImage = openingCaption.GetComponent<Image>(); cardImage.color = new Color(.03f, .035f, .045f, .72f); cardImage.raycastTarget = false;
             var rule = new GameObject("Gold Rule", typeof(Image)).GetComponent<Image>(); rule.transform.SetParent(openingCaption.transform, false); rule.color = new Color(0.83f, 0.65f, 0.34f); rule.raycastTarget = false;
@@ -1639,11 +1687,35 @@ namespace NizamEQanoon.Unity
             captionDetail = CreateTextAt(openingCaption.transform, "Caption Detail", Vector2.zero, new Vector2(1f, .5f), new Vector2(20f, 6f), new Vector2(-14f, -4f), TextAnchor.UpperLeft, DefaultFont(), 13);
             captionDetail.color = new Color(.90f, .88f, .82f); captionDetail.raycastTarget = false;
             openingCaption.SetActive(false);
+            CreateStoryCard();
             // Skip: bottom-right, just above the letterbox bar (Space / Enter / Esc do the same).
             skipOpeningButton = CreateMenuButton(openingOverlay.transform, "SKIP INTRO", Vector2.zero, new Vector2(160f, 50f), new Color(.10f, .12f, .15f, .9f));
             var skipRect = skipOpeningButton.GetComponent<RectTransform>(); skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, .125f); skipRect.pivot = new Vector2(1f, 0f); skipRect.anchoredPosition = new Vector2(-40f, 8f);
             skipOpeningButton.onClick.AddListener(() => OpeningSkipRequested?.Invoke());
             skipOpeningButton.gameObject.SetActive(false);
+        }
+
+        private void CreateStoryCard()
+        {
+            storyCard = new GameObject("Story Card", typeof(RectTransform), typeof(CanvasGroup));
+            storyCard.transform.SetParent(openingOverlay.transform, false);
+            var rect = storyCard.GetComponent<RectTransform>(); rect.anchorMin = new Vector2(.14f, .2f); rect.anchorMax = new Vector2(.86f, .8f); rect.offsetMin = rect.offsetMax = Vector2.zero;
+            storyGroup = storyCard.GetComponent<CanvasGroup>(); storyGroup.blocksRaycasts = false; storyGroup.interactable = false;
+            storyKicker = CreateTextAt(storyCard.transform, "Story Kicker", new Vector2(0f, .74f), new Vector2(1f, .84f), Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 17);
+            storyKicker.color = new Color(.83f, .65f, .34f); storyKicker.fontStyle = FontStyles.Bold; storyKicker.characterSpacing = 14f; storyKicker.raycastTarget = false;
+            var rule = new GameObject("Story Rule", typeof(Image)).GetComponent<Image>(); rule.transform.SetParent(storyCard.transform, false);
+            rule.color = new Color(.83f, .65f, .34f, .7f); rule.raycastTarget = false;
+            var ruleRect = rule.rectTransform; ruleRect.anchorMin = ruleRect.anchorMax = new Vector2(.5f, .725f); ruleRect.sizeDelta = new Vector2(96f, 2f);
+            storyBody = CreateTextAt(storyCard.transform, "Story Text", new Vector2(0f, .12f), new Vector2(1f, .68f), Vector2.zero, Vector2.zero, TextAnchor.UpperCenter, DefaultFont(), 33);
+            storyBody.color = new Color(.95f, .92f, .85f); storyBody.lineSpacing = 18f; storyBody.textWrappingMode = TextWrappingModes.Normal; storyBody.raycastTarget = false;
+            var marks = new GameObject("Story Marks", typeof(RectTransform)).GetComponent<RectTransform>(); marks.SetParent(storyCard.transform, false);
+            marks.anchorMin = marks.anchorMax = new Vector2(.5f, .04f); marks.sizeDelta = Vector2.zero;
+            for (var i = 0; i < 10; i++)
+            {
+                var mark = new GameObject($"Story Mark {i + 1}", typeof(Image)).GetComponent<Image>(); mark.transform.SetParent(marks, false);
+                mark.rectTransform.sizeDelta = new Vector2(18f, 3f); mark.raycastTarget = false; mark.gameObject.SetActive(false); storyMarks.Add(mark);
+            }
+            storyCard.SetActive(false);
         }
 
         private RectTransform LetterboxBar(string name, Vector2 anchorMin, Vector2 anchorMax)
@@ -1760,7 +1832,7 @@ namespace NizamEQanoon.Unity
             var fill = new GameObject("Fill", typeof(Image)).GetComponent<Image>(); fill.transform.SetParent(root.transform, false); fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = new Vector2(value, 1); fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero; fill.color = new Color(0.18f, 0.35f, 0.31f); slider.fillRect = fill.rectTransform;
             var handle = new GameObject("Handle", typeof(Image)).GetComponent<Image>(); handle.transform.SetParent(root.transform, false); handle.color = new Color(0.83f, 0.65f, 0.34f); handle.rectTransform.sizeDelta = new Vector2(10, 4); slider.handleRect = handle.rectTransform; slider.targetGraphic = handle;
             var valueLabel = CreateTextAt(root.transform, "Value", new Vector2(1, 0), Vector2.one, new Vector2(10, 0), new Vector2(46, 0), TextAnchor.MiddleRight, DefaultFont(), 12); valueLabel.raycastTarget = false;
-            Action<float> showValue = current => valueLabel.text = name == "Subtitle size" ? Mathf.RoundToInt(Mathf.Lerp(14, 24, current)).ToString() : name == "Interface scale" ? Mathf.RoundToInt(Mathf.Lerp(100, 125, current)) + "%" : Mathf.RoundToInt(current * 100) + "%";
+            Action<float> showValue = current => valueLabel.text = name == "Objection window" ? ObjectionWindowLabel(ObjectionSecondsFor(current)) : name == "Subtitle size" ? Mathf.RoundToInt(Mathf.Lerp(14, 24, current)).ToString() : name == "Interface scale" ? Mathf.RoundToInt(Mathf.Lerp(100, 125, current)) + "%" : Mathf.RoundToInt(current * 100) + "%";
             showValue(value); slider.onValueChanged.AddListener(current => showValue(current));
 
         }
@@ -1777,6 +1849,17 @@ namespace NizamEQanoon.Unity
             button.onClick.AddListener(() => { UiMotion.ReduceMotion = !UiMotion.ReduceMotion; showValue(UiMotion.ReduceMotion); });
             AddHoverPulse(button);
         }
+        // How long the player has to rise before the witness answers (D-412): 6 s by default, as live court gives counsel a
+        // breath and no more; the slider runs 3-30 s, and at its end the clock waits for the player ("No limit").
+        public const string ObjectionSecondsKey = "NizamEQanoon.ObjectionSeconds";
+        public const int DefaultObjectionSeconds = 6, MinObjectionSeconds = 3, MaxObjectionSeconds = 30;
+        // 3-30 s run along the first 95% of the slider; its last stop is its own detent, no limit, so 30 s and no limit never meet.
+        private const float ObjectionLimitEnd = .95f;
+        public static int ObjectionSecondsFor(float slider) => slider > (1f + ObjectionLimitEnd) / 2f ? 0 : Mathf.RoundToInt(Mathf.Lerp(MinObjectionSeconds, MaxObjectionSeconds, Mathf.Clamp01(slider / ObjectionLimitEnd)));
+        public static float ObjectionSliderValue(int seconds) => seconds <= 0 ? 1f : ObjectionLimitEnd * Mathf.InverseLerp(MinObjectionSeconds, MaxObjectionSeconds, seconds);
+        public static string ObjectionWindowLabel(int seconds) => seconds <= 0 ? "No limit" : seconds + " s";
+        // A question the server sends without a window stays without one; otherwise the player's setting decides.
+        public static int ObjectionSeconds(int serverSeconds) => serverSeconds <= 0 ? 0 : PlayerPrefs.GetInt(ObjectionSecondsKey, DefaultObjectionSeconds);
         private const string DifficultyPrefsKey = "NizamEQanoon.Difficulty";
         public static string SelectedDifficulty => PlayerPrefs.GetString(DifficultyPrefsKey, "medium");
         private void CreateDifficultyCycler(Transform parent, float y)

@@ -185,12 +185,19 @@ class ScriptedClient(LLMClient):
             # Likewise: the English comes back unchanged, fails the Urdu check, and the bench's English reply stands.
             data = schema.model_validate({"text": payload["text"]})
         elif schema is WitnessReplyData:
-            passages = payload["retrieved_passages"]
-            identification = next((item for item in passages if item["reference_id"] == "record.identification"), None)
-            if identification:
-                data = WitnessReplyData(answer="I saw a man of Ahmed's general build leaving the building, but the poor lighting prevented me from identifying his face.", answerable=True, record_refs=["record.identification"])
+            # The demo witness says her matched facts as written (D-412): a planned question's drawn facts in full, a free
+            # question's best match, the fact she has not yet given first. Nothing matched: she does not know.
+            facts = {item["id"]: item["text"] for item in payload["witness_account"]}
+            best = payload["best_match"] if payload.get("drawn") else payload["best_match"][:1]
+            if best:
+                data = WitnessReplyData(answer=" ".join(facts[fact_id] for fact_id in best), answerable=True, record_refs=best)
             else:
-                data = WitnessReplyData(answer="The agreed record does not establish the requested fact.", answerable=False, record_refs=[passages[0]["reference_id"]])
+                data = WitnessReplyData(answer="I don't know.", answerable=False, record_refs=["case.scope"])
+        elif schema.__name__ == "ClosingAnglesData":
+            # The demo bench reads a closing by cue words (D-412); live, the model reads it sentence by sentence.
+            from .trial_judgment import cue_angles
+            found = cue_angles([item["text"] for item in payload["sentences"]])
+            data = schema.model_validate({"angles": [{"angle": angle, "sentences": numbers} for angle, numbers in found.items()]})
         elif schema.__name__ == "StateObjectionData":
             # Deterministic demo prosecutor: objects only to the plain forms of the three grounds a cross question can bear.
             question = payload["question"].casefold()

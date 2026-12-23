@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from .config import Settings
 from .monitoring import ExecutionMonitor
 from .urdu_numbers import spell_out_numbers
-from .voice_cast import URDU_FEMALE, URDU_MALE, add_room, casting_for, is_urdu, shift_pitch
+from .voice_cast import URDU_FEMALE, URDU_MALE, add_room, casting_for, is_urdu, shift_pitch, speakable
 
 
 class TtsRequest(BaseModel):
@@ -96,12 +96,12 @@ class LocalVoiceService:
         speaker = (voice.config.speaker_id_map or {}).get(casting.speaker) if casting.speaker else None
         ratio = 2.0 ** (casting.semitones / 12.0)
         config = SynthesisConfig(speaker_id=speaker, length_scale=casting.length_scale * ratio, noise_scale=casting.noise_scale, noise_w_scale=casting.noise_w)
-        text = spell_out_numbers(request.text) if urdu else request.text
+        text = spell_out_numbers(request.text) if urdu else speakable(request.text)
         chunks = list(voice.synthesize(text, syn_config=config))
         if not chunks:
             raise ValueError("no speech audio generated")
         rate = chunks[0].sample_rate
-        audio = add_room(shift_pitch(np.concatenate([chunk.audio_float_array for chunk in chunks]), casting.semitones), rate)
+        audio = add_room(shift_pitch(np.concatenate([chunk.audio_float_array for chunk in chunks]), casting.semitones), rate, casting.room)
         output = io.BytesIO()
         with wave.open(output, "wb") as wav:
             wav.setframerate(rate)

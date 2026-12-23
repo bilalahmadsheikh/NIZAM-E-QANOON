@@ -100,6 +100,14 @@ namespace NizamEQanoon.Unity
             ["Procedure"] = "\ufba7\ufec4\ufe91\ufe8e\ufebf", // ضابطہ
             ["Argumentation"] = "\ufede\ufe8b\ufefb\ufea9", // دلائل
             ["MISSED"] = "\ufe8e\ufbfe\ufe8e\ufbad\ufb68\ufe8d \ufb9f\ufbff\ufba9\ufee7 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض نہیں اٹھایا
+            ["JUDGMENT"] = "\ufba7\ufee0\ufebc\ufbff\ufed3", // فیصلہ
+            ["HEARING"] = "\ufe96\ufecb\ufe8e\ufee4\ufeb3", // سماعت
+            ["DOUBT RAISED"] = "\ufb8f\ufeb7 \ufe8e\ufbff\ufb94 \ufe8e\ufbff\ufb90 \ufe8d\ufeaa\ufbff\ufb58", // پیدا کیا گیا شک
+            ["WHAT DECIDED IT"] = "\ufe95\ufe8e\ufb91\ufee7 \ufee6\ufb90 \ufba7\ufee0\ufebc\ufbff\ufed3", // فیصلہ کن نکات
+            ["AUTHORITIES"] = "\ufe95\ufe8e\ufe9f \ufba7\ufedf\ufe8d\ufeee\ufea3", // حوالہ جات
+            ["COURT OF THE ADDITIONAL SESSIONS JUDGE, LAHORE"] = "\ufead\ufeee\ufba8\ufefb \u060c\ufe9e\ufe9f \ufee6\ufeb8\ufbff\ufeb3 \ufede\ufee8\ufeb8\ufbfe\ufb89\ufbfe\ufe8d \ufe96\ufedf\ufe8d\ufeaa\ufecb", // عدالت ایڈیشنل سیشن جج، لاہور
+            ["SESSIONS TRIAL · TRAINING CASE · QATL-I-AMD  ·  THE STATE v. AHMED KHAN"] = "\ufee5\ufe8e\ufea7 \ufeaa\ufee4\ufea3\ufe8d \ufee1\ufe8e\ufee8\ufe91 \ufead\ufe8e\ufb90\ufeae\ufeb3 \u2014 \ufeaa\ufee4\ufecb \ufede\u0650\ufe98\ufed7 \u2014 \ufba7\ufee3\ufeaa\ufed8\ufee3 \ufbfd\ufe98\ufbff\ufe91\ufeae\ufe97 \u2014 \ufede\ufe8b\ufe8d\ufeae\ufb68 \ufee6\ufeb8\ufbff\ufeb3", // سیشن ٹرائل — تربیتی مقدمہ — قتلِ عمد — سرکار بنام احمد خان
+            ["ORDER! THE COURT IS IN SESSION. ALL RISE."] = "\ufb9f\ufbff\ufe8b\ufe8e\ufe9f \ufeee\ufba8 \ufbae\ufb8d\ufbad\ufb90 \ufe90\ufeb3 \u060c\ufbaf\ufba8 \ufec9\ufeed\ufeae\ufeb7 \ufbfd\ufe8b\ufe8d\ufeed\ufead\ufead\ufe8e\ufb90 \ufbfd\ufb90 \ufe96\ufedf\ufe8d\ufeaa\ufecb !\ufeb5\ufeee\ufee3\ufe8e\ufea7", // خاموش! عدالت کی کارروائی شروع ہے، سب کھڑے ہو جائیں
             ["NO OBJECTION"] = "\ufb9f\ufbff\ufba9\ufee7 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d \ufbfd\ufe8b\ufeee\ufb90", // کوئی اعتراض نہیں
             ["Objection: Leading"] = "\ufedd\ufe8d\ufeee\ufeb3 \ufefb\ufe8d\ufeed \ufbaf\ufee7\ufe8e\ufbad\ufea0\ufeb3 \ufe8f\ufe8d\ufeee\ufe9f :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: جواب سجھانے والا سوال
             ["Objection: Hearsay"] = "\ufe95\ufe8e\ufe91 \ufbfd\ufe8b\ufe8e\ufee8\ufeb3 \ufbfd\ufee8\ufeb3 :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: سنی سنائی بات

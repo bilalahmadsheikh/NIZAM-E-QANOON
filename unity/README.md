@@ -57,16 +57,27 @@ The validated Blender 5.1 asset pipeline and exact rebuild command were document
 
 The checked-in configuration targets only `http://127.0.0.1:8100/voice` and contains no credentials. Configure `NQ_UNITY_STT_URL` and `NQ_UNITY_TTS_URL` for a different deployment; endpoint contract, privacy notes, language-validation limits, and manual hardware/network checks are in [VOICE.md](VOICE.md). The development HUD exposes the enabled state and last STT/TTS latency or error.
 
-## The live courtroom and driving the built player (D-410, D-411)
+## The live courtroom and driving the built player (D-410, D-411, D-412)
 
 **Voices.** Every part is voiced by the service's casting (`simulation/service/app/voice_cast.py`): South Asian English
 speakers for English lines and Piper's Urdu voices for Urdu lines, all offline. `Resources/VoiceConfig.json` names `cast`
 for each part. Fetch the voices once with `python simulation/service/setup_local_voice.py`.
 
 **Live hearing.** The trial's choices are cards on a rail at the right; press one or its number key (1–9, only while
-the window has focus). When State counsel or the Court puts a question, the rail reads OBJECT? and a clock drains: low
-20 s, medium 15 s, hard 8 s. The camera keeps cutting, and silence lets the witness answer. Space, Enter or a click skips
-the line being spoken. The hearing ends in a Hearing Report built from the service's record.
+the window has focus). When State counsel or the Court puts a question, the rail reads OBJECT? and a clock drains: 6 s
+by default, set from 3 to 30 s, or no limit, with Settings > Objection window (D-412). The camera keeps cutting, and silence lets the witness answer. Space, Enter or a click skips
+the line being spoken.
+
+**The story and the judgment (D-412).** In trial mode the player first fetches `GET /sessions/story`, and a narrator tells
+the case over the darkened courtroom, one card a beat (SKIP INTRO, Space, Enter or Esc skips it). The naib court calls the
+court to order and the judge opens from the story. The hearing ends with the Court's judgment, read from the bench and
+stamped on screen, and the Hearing Report opens on its Judgment page (verdict, order, doubt meter, the closing's lines,
+what decided it, the authorities), with the record of procedure one tab away.
+
+**Listening to the voices.** `python unity/Tools/nq_listen.py say <part> "<text>"...` synthesises lines through the
+service and `hear <wav or folder>` reads WAV files. Each line gets its length, words per second, median pitch, level and
+clipping, and a Whisper transcript with its word error rate against the intended text (`--model small` for a closer
+reading). It needs the service's venv (faster-whisper).
 
 **Driving the player without the editor.** Start the player with `-nq-automation <folder>`. `CourtroomAutomation` then
 reads commands from `<folder>/requests` and writes replies to `<folder>/responses` and pictures to `<folder>/captures`,

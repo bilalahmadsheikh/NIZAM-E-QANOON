@@ -1,0 +1,24 @@
+# The trial's prologue and opening of court (D-412): what the narrator tells the player before the court sits.
+# Every fact is in agreed_record.md or witness_pw1.yaml; nothing here adds to the case. A provision is written as
+# {ID} and rendered from its record (legal/sentencing/murder_trial.yaml), never typed by hand (INV-1).
+# `beats` are spoken by the narrator over the darkened courtroom, one card each; `title` and `court` caption the
+# establishing shot; `clerk` is the naib court's call; `opening` is the judge's first line once seated.
+case_id: ahmed_appeal
+court: "COURT OF THE ADDITIONAL SESSIONS JUDGE, LAHORE"
+title: "THE STATE v. AHMED KHAN"
+caption: "SESSIONS TRIAL · TRAINING CASE · QATL-I-AMD"
+beats:
+  - kicker: "LAHORE · 14 JANUARY 2026"
+    text: "Lahore. A winter evening. Somewhere between ten past eight and twenty-five to nine, Bilal Hussain is stabbed once, in his own office. He does not live to name anyone."
+  - kicker: "THE ACCUSED"
+    text: "Ahmed Khan owed him nine hundred thousand rupees. That night his phone was somewhere in the neighbourhood, and a dark car came and went from the street, its driver never seen."
+  - kicker: "THE KNIFE"
+    text: "Two days later a knife turns up in a storeroom the whole building shares. There is human blood on it, but no one can say whose, and there are no fingerprints."
+  - kicker: "THE WITNESS"
+    text: "Against him stands one witness, Sana Tariq, a neighbour, who saw a man leave the building in the dark. The next morning she told the police she could not see his face. Today, under oath, she will point at Ahmed Khan in the dock."
+  - kicker: "THE CHARGE"
+    text: "The charge is qatl-i-amd, under {PPC-302}. The State says the circumstances fit together. If they do, your client may be sentenced to death."
+  - kicker: "YOU ARE THE DEFENCE"
+    text: "If one link breaks, he walks free. You are counsel for the defence. Find the broken link."
+clerk: "Order! The court is in session. All rise."
+opening: "Please be seated. The State versus Ahmed Khan, on a charge of qatl-i-amd. Is the State ready? Then let the trial begin. Defence counsel, the record is before you."

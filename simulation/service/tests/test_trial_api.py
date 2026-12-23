@@ -76,7 +76,9 @@ def test_trial_actions_are_backend_authoritative(tmp_path):
         state = client.post(f"/sessions/{session_id}/actions", json={"type": "SUBMIT_CLOSING", "text": "The fixed record leaves reasonable doubt."}).json()
         assert state["stage"] == "complete"
         assert state["available_actions"] == []
-        assert state["events"][1]["type"] == "Verdict"
+        types = [event["type"] for event in state["events"]]
+        assert types[0] == "StudentSpeak" and types[-2:] == ["Verdict", "Feedback"]  # the judgment comes before the verdict (D-412)
+        assert state["judgment"]["outcome"] in {"acquitted", "life", "death"}
 
 
 def test_trial_session_recovers_after_backend_restart(tmp_path):
@@ -179,7 +181,7 @@ def test_unsupported_witness_question_is_explicit_and_persisted(tmp_path):
         _to_cross(client, session_id)
         state = client.post(action_url, json={"type": "ASK_QUESTION", "text": "What was the weather?"}).json()
     witness = state["events"][1]
-    assert witness["text"] == "The agreed record does not establish the requested fact."
+    assert witness["text"] == "I don't know. I can only tell the Court what I saw myself."
     assert witness["metadata"] == {"record_refs": "case.scope", "answerable": "false"}
 
 
@@ -212,7 +214,7 @@ class _FixedWitnessClient(LLMClient):
     mode = "live"
     provider = "google"
 
-    def __init__(self, answer: str, record_refs=("record.cdr",), answerable: bool = True, record_supported: bool = True) -> None:
+    def __init__(self, answer: str, record_refs=("witness.phone_unknown",), answerable: bool = True, record_supported: bool = True) -> None:
         self._reply = WitnessReplyData(answer=answer, answerable=answerable, record_refs=list(record_refs))
         self._record_supported = record_supported
 
@@ -301,7 +303,7 @@ def test_high_novelty_witness_answer_requires_record_support_before_display(tmp_
     monitor_dir = tmp_path / "mon"
     for answer, record_supported, expected_status in ((paraphrase, True, 200), (fabrication, False, 503)):
         settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path, monitor_dir=monitor_dir)
-        double = _CrossDouble(_FixedWitnessClient(answer, record_refs=("record.identification",), record_supported=record_supported))
+        double = _CrossDouble(_FixedWitnessClient(answer, record_refs=("witness.police_statement",), record_supported=record_supported))
         with TestClient(create_app(settings, double)) as client:
             session_id = _low_session(client)
             response = _ask(client, session_id, q, double)
@@ -402,7 +404,7 @@ class _RetryingWitnessClient(LLMClient):
         self.calls += 1
         if self.calls == 1:
             return LLMResult(data=WitnessReplyData(answer="Not in the retrieved passages.", answerable=True, record_refs=["record.not_retrieved"]), model="retrying", digest="retrying")
-        return LLMResult(data=WitnessReplyData(answer="The phone connected to a broad-area tower.", answerable=True, record_refs=["record.cdr"]), model="retrying", digest="retrying")
+        return LLMResult(data=WitnessReplyData(answer="I know nothing about his phone.", answerable=True, record_refs=["witness.phone_unknown"]), model="retrying", digest="retrying")
 
 
 class _AlwaysBadWitnessClient(LLMClient):
@@ -431,7 +433,7 @@ def test_witness_validator_rejection_is_retried_once_before_failing(tmp_path):
     assert response.status_code == 200
     assert client_double.calls == 2
     events = response.json()["events"]
-    assert events[1]["text"] == "The phone connected to a broad-area tower."
+    assert events[1]["text"] == "I know nothing about his phone."
 
 
 def test_witness_retry_still_fails_after_a_second_bad_answer(tmp_path):
@@ -520,7 +522,7 @@ class _ScriptableConsistencyClient(LLMClient):
             return LLMResult(data=self._consistency, model="fixed", digest="fixed")
         if schema is RecordSupportCheckData:
             return LLMResult(data=RecordSupportCheckData(supported=True, explanation=""), model="fixed", digest="fixed")
-        return LLMResult(data=WitnessReplyData(answer=self._answer, answerable=True, record_refs=["record.cdr"]), model="fixed", digest="fixed")
+        return LLMResult(data=WitnessReplyData(answer=self._answer, answerable=True, record_refs=["witness.phone_unknown"]), model="fixed", digest="fixed")
 
 
 def test_witness_consistency_check_flags_a_real_contradiction(tmp_path):
@@ -613,7 +615,7 @@ def test_history_lists_only_completed_practice_and_survives_restart(tmp_path):
         _conclude(client, session_id)
         response = client.post(url, json={"type": "SUBMIT_CLOSING", "text": "Consider the record."})
         assert response.status_code == 200
-        assert "0/3 exhibits reviewed" in response.json()["events"][1]["text"]
+        assert "0/3 exhibits reviewed" in response.json()["feedback"]["text"]
     with TestClient(_app(tmp_path)) as client:
         summary = client.get("/sessions/history").json()["summary"]
         assert "Medium difficulty" in summary

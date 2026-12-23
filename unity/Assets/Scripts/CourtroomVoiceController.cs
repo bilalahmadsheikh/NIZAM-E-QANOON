@@ -156,8 +156,28 @@ namespace NizamEQanoon.Unity
 
         private void OnCourtroomEvent(CourtroomEvent courtroomEvent)
         {
-            // Objections and the player's own counsel are voiced too, each part in its own voice (D-411).
-            if (courtroomEvent.type != CourtroomEventType.CourtStart && courtroomEvent.type != CourtroomEventType.JudgeSpeak && courtroomEvent.type != CourtroomEventType.LawyerSpeak && courtroomEvent.type != CourtroomEventType.WitnessSpeak && courtroomEvent.type != CourtroomEventType.JudgeRuling && courtroomEvent.type != CourtroomEventType.CourtAdjourned && courtroomEvent.type != CourtroomEventType.Objection && courtroomEvent.type != CourtroomEventType.StudentSpeak) return;
+            // Objections and the player's own counsel are voiced too, each part in its own voice (D-411); so are the verdict,
+            // the call of the witness and the court's notices, read by the narrator (D-412).
+            if (!IsVoiced(courtroomEvent.type)) return;
+            // A notice is voiced only when the court's own storyteller or clerk says it (the oath); exhibit details and the
+            // hearing's feedback also arrive as notices and stay silent.
+            if (courtroomEvent.type == CourtroomEventType.SystemNotice && courtroomEvent.speakerId != CourtroomCharacterIds.Narrator && courtroomEvent.speakerId != CourtroomCharacterIds.Clerk) return;
+            Enqueue(courtroomEvent);
+        }
+
+        public static bool IsVoiced(CourtroomEventType type) => type == CourtroomEventType.CourtStart || type == CourtroomEventType.JudgeSpeak || type == CourtroomEventType.LawyerSpeak
+            || type == CourtroomEventType.WitnessSpeak || type == CourtroomEventType.JudgeRuling || type == CourtroomEventType.CourtAdjourned || type == CourtroomEventType.Objection
+            || type == CourtroomEventType.StudentSpeak || type == CourtroomEventType.Verdict || type == CourtroomEventType.WitnessCalled || type == CourtroomEventType.SystemNotice;
+
+        /// <summary>Speak a line that is not a courtroom event, such as the prologue's narration or the clerk's call (D-412).</summary>
+        public void SpeakLine(string speakerId, string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            Enqueue(new CourtroomEvent(CourtroomEventType.SystemNotice, speakerId, text, CourtroomCameraTarget.WideCourtroom, CourtroomAnimationAction.Speak));
+        }
+
+        private void Enqueue(CourtroomEvent courtroomEvent)
+        {
             if (tts == null || !isActiveAndEnabled) return;
             npcSpeechQueue.Enqueue(courtroomEvent);
             if (!IsNpcSpeaking) StartCoroutine(SpeakQueued());
@@ -179,7 +199,7 @@ namespace NizamEQanoon.Unity
             if (!isActiveAndEnabled) { ReleaseSpeechClip(); yield break; }
             var clip = activeSpeechClip;
             if (lineSkipped) Diagnostics = "TTS line skipped"; // skipped while it was synthesised: never play it over the next line
-            else if (string.IsNullOrWhiteSpace(error) && clip != null) { audioManager.PlayVoice(clip, profile == null ? 1f : profile.pitch); while (audioManager.IsVoicePlaying) yield return null; Diagnostics = $"TTS {TtsMilliseconds} ms"; }
+            else if (string.IsNullOrWhiteSpace(error) && clip != null) { CurrentLine = courtroomEvent.text; audioManager.PlayVoice(clip, profile == null ? 1f : profile.pitch); while (audioManager.IsVoicePlaying) yield return null; CurrentLine = null; Diagnostics = $"TTS {TtsMilliseconds} ms"; }
             else { Diagnostics = $"TTS error after {TtsMilliseconds} ms: {error ?? "empty audio"}"; presentation.SetVoiceStatus("Court audio could not play. Check the Game view audio icon and Windows output device."); }
             if (interactionStopwatch.IsRunning) { interactionStopwatch.Stop(); TotalVoiceMilliseconds = interactionStopwatch.ElapsedMilliseconds; }
             ReleaseSpeechClip();
@@ -189,6 +209,10 @@ namespace NizamEQanoon.Unity
         // The director's skip (D-410): stop the line now playing, or drop it if it is still being synthesised.
         private bool lineSkipped;
         public void SkipCurrentLine() { if (!IsNpcSpeaking) return; lineSkipped = true; audioManager?.StopVoice(); }
+        /// <summary>Drop every queued line and stop the one playing (the prologue skipped, D-412).</summary>
+        public void ClearQueue() { npcSpeechQueue.Clear(); SkipCurrentLine(); }
+        /// <summary>The text whose audio is playing now, or null between lines (the prologue's card follows it).</summary>
+        public string CurrentLine { get; private set; }
 
         private void ReleaseSpeechClip()
         {

@@ -1172,6 +1172,132 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-412 · 2026-12-23 · The trial tells its story, the witness answers from her own account, and the Court gives a judgment that turns on how the defence fought: acquittal, life or death, with the law and the authorities read from their records
+Area: L5 trial service, L7 Unity courtroom (simulation/EXAMINATION-AND-OBJECTIONS.md; D-409, D-410, D-411) · Status: built; tested in the player (scripted mode)
+- **Owner's brief (23 Dec).**
+  - The objection window should be 5 to 6 seconds, and the player should be able to set it to any length.
+  - The witness kept repeating one line instead of answering the question.
+  - The record's citations were not used.
+  - Too little was spoken.
+  - A wise voice should tell the dilemma before the court sits.
+  - The case should hook the player.
+  - The hearing should end in a judgment that depends on how well, and from which angle, the case was fought: no
+    punishment, or a sentence of varying severity.
+- **Objection window.**
+  - Every question in `examination.yaml` now gives 6 s.
+  - Settings has an "Objection window" slider. It runs from 3 to 30 s, and its last stop is a separate "No limit"
+    position, so 30 s and no limit never meet; the player's choice is kept in PlayerPrefs.
+  - A question the service sends without a window still has none.
+- **The witness answers from a fixed account** (`cases/ahmed_appeal/witness_pw1.yaml`, `app/witness.py`).
+  - Sana Tariq's account is a list of facts. Each fact has:
+    - a kind: perception, assertion, hearsay or opinion;
+    - the side it helps;
+    - the record references it rests on;
+    - its search terms.
+  - Hearsay and opinion facts are "planned": only the State's planned questions can draw them, so an objection has
+    something real to keep out.
+  - Each planned question names the facts it draws (`draws`, and `rephrase_draws` for a rephrased question). The plan
+    refuses to load if any named fact is missing.
+  - A free question in cross is matched against the account:
+    - each term is weighted by how many facts share it;
+    - a fact already said counts a third as much;
+    - the model is offered the best matches first, then the rest of the account.
+  - Her reply must use only the facts it names; the ungrounded check reads those facts.
+  - A question the account cannot answer gets a fixed reply: "I don't know. I can only tell the Court what I saw
+    myself."
+  - Every fact she gives is recorded with its phase (chief, cross, re-examination or the Court's question).
+  - In the player, five cross questions drew five different facts:
+    - the police statement;
+    - the lighting;
+    - the distance;
+    - her relationship to the deceased's family;
+    - that she knew the accused by sight.
+- **The judgment** (`app/trial_judgment.py`). This supersedes D-410's "the report never says who was guilty", at the
+  owner's request.
+  - **The doubt score.**
+    - Facts drawn in cross count in full.
+    - A defence fact that came out in chief, re-examination or the Court's question counts at half.
+    - Hearsay and opinion let in without an objection are excluded under Article 71 of the Qanun-e-Shahadat Order,
+      1984, and the judgment says so.
+    - Confronting her concession on the light with her statement to the police adds 3 (Naveed Asghar).
+    - Each exhibit presented adds 1.
+  - **The closing.**
+    - The model reads the closing and names its lines of defence; a cue reader backs it up.
+    - The lines are identification, a broken chain, the recovery, motive, an interested witness, mitigation, and a
+      concession placing the accused at the scene (−2).
+    - A line counts only when the record supports it: identification needs one of the defence's identification facts;
+      the chain needs the CDR or CCTV presented; an interested witness needs the relationship drawn out.
+    - A line the record does not support is named in the judgment as carrying no weight.
+  - **The outcome.** Each level has two lines: low acquits at 6 with life from 3; medium 8 and 4; hard 10 and 5.
+    - Acquittal under s.265-H(1) needs doubt at or past the acquittal line and a line of doubt argued in closing.
+    - Life under s.302(b) comes at the life line, or when mitigation is argued. It carries compensation under s.544-A
+      (the exercise's Rs. 500,000) and credit under s.382-B.
+    - Death otherwise, subject to confirmation under s.374.
+  - **The text.** The judgment's paragraphs are fixed templates. Every provision and judgment in them is rendered from
+    `legal/sentencing/murder_trial.yaml` (INV-1), which `legal/build_sentencing_law.py` writes from
+    `operative_provision` as at 2026-12-23 and from the judgment records:
+    - PPC 302;
+    - CrPC 265-H, 374, 382-B and 544-A;
+    - Raja Khurram (PLD 2020 SC 146);
+    - Naveed Asghar (PLD 2021 SC 600);
+    - Asia Bibi (PLD 2019 SC 64).
+  - **In the courtroom.** The judge says he will pronounce judgment and reads each paragraph. The verdict is voiced and
+    stamped across the screen (green for acquittal, red otherwise).
+  - **The hearing report** opens on a Judgment page:
+    - the verdict and the order;
+    - a doubt meter against the two lines;
+    - the lines argued in closing;
+    - the four weightiest findings with their points;
+    - the authorities with their records.
+    The record of procedure is one tab away.
+  - **Played in the player.** All chief objections were let pass; the cross drew the police statement, lighting,
+    distance and relationship; the closing argued identification and an interested witness. Result: life, at doubt 7
+    on medium (acquittal at 8).
+- **The story.**
+  - `cases/ahmed_appeal/story.yaml` holds six beats, each with a kicker. Every fact in them comes from the agreed record
+    or the witness's account; the charge's section is rendered from its record. It also holds the court's caption, the
+    naib court's call, and the judge's first line.
+  - The service serves it at `GET /sessions/story`.
+  - In trial mode, Unity fetches the story before the opening. The narrator reads each beat over the darkened courtroom
+    while the camera drifts. Each card reveals at his pace and holds until he finishes; with no voice it holds for its
+    reading time. Skip ends the prologue and every queued line.
+  - Then the Sessions Court caption, the naib court's call (voiced), the judge taking the bench, and the story's
+    opening line.
+  - "The judge is preparing" now shows only while the voice is being synthesised, not while he speaks.
+- **Speaking more.**
+  - Two new voices in `voice_cast.py`:
+    - a narrator: L2-ARCTIC RRBI, slow and low, dry;
+    - the naib court: ASI, brisk.
+    Each has an Urdu counterpart.
+  - Unity now voices the verdict, the call of the witness, and the oath notice.
+  - A small respelling table (`SAY_AS`) fixes two words the English voice blurred: "Bilal" and "qatl-i-amd". Lines
+    Whisper misheard were reworded, e.g. "Is the prosecution ready" became "Is the State ready".
+- **Listening tool.** `unity/Tools/nq_listen.py` synthesises a part's lines (or reads WAV files) and reports:
+  - length, words per second, median pitch, level and clipping;
+  - a Whisper transcript, with its word error rate against the intended text.
+  The story's lines read back at 7–27% WER under Whisper small, mostly on names.
+- **Fixes found on the way.**
+  - The report's row fade asked for a missing CanvasGroup with `??`, which Unity's fake null defeats. That path, three in
+    the bootstrap and one in the character controller now use `TryGetComponent`.
+  - A judgment sentence built from an angle's label ("argued that an interested witness") now uses each angle's own
+    clause.
+- **Checked.**
+  - Service: `tests/test_witness_account.py`, `tests/test_trial_judgment.py` and `tests/test_trial_api.py`; the full
+    suite passes; `verify.py` passes.
+  - Unity: EditMode 57 of 57 and PlayMode 48 of 48, which cover:
+    - the judgment and story contracts;
+    - the slider;
+    - the full prologue with real narration;
+    - skipping it;
+    - the report's two pages.
+  - Urdu labels: 104 of 104 match the offline shaping.
+  - The player was built and played from the prologue to the judgment page.
+- **Open.**
+  - The 3D set's wall sign still reads "Lahore High Court" behind a Sessions trial.
+  - The story is English only.
+  - Not yet checked on the live Qwen4 sessions: the witness's free answers and the closing's angles, both checked in
+    scripted mode only.
+
 ### D-411 · 2026-12-23 · Each courtroom part speaks in its own voice, English and Urdu, offline: four South Asian English speakers and Piper's two Urdu voices; before this every part fell back to one American voice and Urdu was silent without a paid key
 Area: L5 courtroom voice, L7 Unity (simulation/service/app/voice_cast.py; D-406, D-408) · Status: built; tested
 - **What was wrong.** Unity's `Resources/VoiceConfig.json` named a Piper file per part (lessac, ryan, amy), but only
@@ -1202,7 +1328,7 @@ Area: L5 courtroom voice, L7 Unity (simulation/service/app/voice_cast.py; D-406,
   voice. Full service suite passes. In a live hearing, 10 voiced lines, all 200.
 
 ### D-410 · 2026-12-23 · The courtroom as a live game: an action rail with live objection windows, a camera director with stamps and reaction cuts, counsel who walk to the well and the rostrum, a hearing report as the payoff, and four player-facing faults fixed
-Area: L7 Unity courtroom, L5 trial service (simulation/EXAMINATION-AND-OBJECTIONS.md; D-409) · Status: built; tested in the player
+Area: L7 Unity courtroom, L5 trial service (simulation/EXAMINATION-AND-OBJECTIONS.md; D-409) · Status: built; tested in the player · the report's "never says who was guilty" superseded by D-412
 - **Owner's brief (23 Dec).** The courtroom was hard to follow for anyone but a developer, the camera never moved,
   counsel never moved, and the flow was bland. The game should feel live: things keep moving, and not objecting is a
   choice made by staying silent, with time to read but no sense of waiting. The controls should look premium.

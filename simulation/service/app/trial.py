@@ -6,11 +6,14 @@ import re
 from pathlib import Path
 from uuid import uuid4
 
+import yaml
+
 from fastapi import APIRouter, Body, HTTPException
 
-from .case_rag import CaseRag
+from .case_rag import CaseRag, RecordChunk
+from .trial_judgment import ANGLES, SentencingLaw, decide, split_sentences
 from .llm import LLMClient, LLMUnavailable
-from .models import ActionOption, ConsistencyCheckData, CreateSessionRequest, CustomExhibit, Difficulty, EvidenceItem, ObjectionEntry, ObjectionRulingData, Objective, PendingQuestion, PerformanceMetric, PlayerAction, RecordSupportCheckData, StateObjectionData, TrialEvent, TrialState, WitnessReplyData
+from .models import ActionOption, ClosingAnglesData, ConsistencyCheckData, CreateSessionRequest, CustomExhibit, Difficulty, EvidenceItem, ObjectionEntry, ObjectionRulingData, Objective, PendingQuestion, PerformanceMetric, PlayerAction, RecordSupportCheckData, StateObjectionData, JudgmentAuthority, JudgmentFinding, StoryBeat, TestimonyEntry, TrialEvent, TrialJudgment, TrialState, TrialStory, WitnessReplyData
 from .monitoring import ExecutionMonitor
 from .objections import (CHIEF_GROUNDS, GROUND_ARTICLE, GROUND_WORDS, JUDGE_RULING_SYSTEM, JUDGE_TEMPERAMENT, RE_GROUNDS, STATE_SCREEN_SYSTEM,
                          STATE_TEMPERAMENT, ExaminationPlan, ObjectionCheckError, Ruling, check_ruling, check_state_objection, render_markers,
@@ -19,7 +22,23 @@ from .packet import CasePacket, PacketError
 
 
 MAX_STORED_SESSIONS = 12
-UNSUPPORTED_WITNESS_ANSWER = "The agreed record does not establish the requested fact."
+UNSUPPORTED_WITNESS_ANSWER = "I don't know. I can only tell the Court what I saw myself."
+SENTENCING_LAW = Path(__file__).resolve().parents[2] / "legal" / "sentencing" / "murder_trial.yaml"
+STORY = Path(__file__).resolve().parents[2] / "legal" / "cases" / "ahmed_appeal" / "story.yaml"
+# State counsel's summing-up, from the State's position in the agreed record.
+STATE_CLOSING = ("My Lord, the State asks the Court to read the circumstances together: the debt gives motive, the call data and the "
+                 "CCTV narrow the opportunity, and Sana Tariq saw a man of the accused's build leave the building. The State bears the "
+                 "burden, and it says that burden is met.")
+CLOSING_ANGLES_SYSTEM = ("You read a defence counsel's closing submission in a murder trial for a Sessions judge. For each angle in angles, list "
+                         "the numbers of the sentences in sentences that argue it; leave out an angle no sentence argues. An angle is argued only "
+                         "when the sentence makes that point, not when it merely mentions a word. Use only the angle ids given.")
+WITNESS_SYSTEM = ("You are Sana Tariq, PW-1, a prosecution witness giving evidence in a Sessions Court in Lahore, in a fictional training case. "
+                  "Speak in the first person, as an honest, slightly nervous neighbour does from the witness box: plain spoken words, short sentences, "
+                  "no more than three. Answer only the question asked, using only the facts in witness_account; you may combine facts and put them "
+                  "in your own words, but add no detail they do not contain: no new time, place, name, colour, number or event. The facts in "
+                  "best_match are the likeliest to answer the question; when drawn is true, answer with exactly those facts. Under cross-examination "
+                  "concede a fact in your account when it is put to you, but never volunteer more than is asked. If no fact answers the question, set "
+                  "answerable false. Never state a legal conclusion such as guilt, conviction or acquittal. record_refs: the ids of the facts you used.")
 RESERVED_RULING = "Objection noted. It will be decided at final arguments; the witness may answer."
 COURT_UNAVAILABLE = "The court is unavailable: the model did not respond. Your question is still saved in the draft; please retry."
 
@@ -30,8 +49,11 @@ class WitnessResponseUnavailable(RuntimeError):
 
 class TrialStore:
     """Backend-owned local persistence for the single-player educational trial."""
-    def __init__(self, runtime_dir: Path, packet: CasePacket, llm: LLMClient, monitor: ExecutionMonitor, plan: ExaminationPlan) -> None:
+    def __init__(self, runtime_dir: Path, packet: CasePacket, llm: LLMClient, monitor: ExecutionMonitor, plan: ExaminationPlan,
+                 law: SentencingLaw | None = None) -> None:
         self.plan = plan
+        self.law = law or SentencingLaw(SENTENCING_LAW, plan.articles)
+        self.story = self._load_story(STORY)
         self.articles = plan.articles
         self.path = runtime_dir / "trial_sessions.json"
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -42,7 +64,7 @@ class TrialStore:
         self.sessions = self._load()
 
     def create(self, difficulty: Difficulty = "medium") -> TrialState:
-        state = TrialState(session_id=str(uuid4()), case_id="ahmed_appeal", difficulty=difficulty, stage="preparation", current_turn="player", available_actions=[], objectives=self._objectives(), evidence=self._evidence(), witness_state="waiting", score=0, performance=self._performance(), events=[])
+        state = TrialState(session_id=str(uuid4()), case_id="ahmed_appeal", difficulty=difficulty, stage="preparation", current_turn="player", available_actions=[], objectives=self._objectives(), evidence=self._evidence(), witness_state="waiting", score=0, performance=self._performance(), events=[], story=self.story)
         self._refresh(state); self.sessions[state.session_id] = state; self._prune(); self._save(); return state
 
     def get(self, session_id: str) -> TrialState:
@@ -106,21 +128,31 @@ class TrialStore:
                             TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text="Briefly, my Lord.")]
             self._pose(state, self.plan.draw_re(state.session_id))
         else:
+            # Every model call first: a failure here leaves the session exactly as it was.
+            angles = await self._closing_angles(state, action.text or "")
             state.feedback = None
-            state.stage = "complete"; state.current_turn = "court"
             delta = self._closing_credit(state)
             self._add_score(state, "Argumentation", delta)
-            feedback_text = "Performance feedback is based on the backend action record."
+            judgment = decide(state, self.plan.account, self.law, angles)
+            state.judgment = self._judgment_view(judgment)
+            state.stage = "complete"; state.current_turn = "court"
+            events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=action.text),
+                      TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text=STATE_CLOSING),
+                      TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text="I have heard both sides. The Court will now pronounce its judgment.",
+                                 metadata={"beat": "judgment"})]
+            events += [TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=paragraph, metadata={"beat": "judgment"}) for paragraph in judgment.paragraphs]
+            events.append(TrialEvent(type="Verdict", speaker_id="judge_01", text=judgment.order,
+                                     metadata={"outcome": judgment.outcome, "headline": state.judgment.headline, "doubt": str(judgment.doubt)}))
+            feedback_text = (f"{state.judgment.headline}. The defence raised {judgment.doubt} point(s) of doubt; this level acquits at "
+                             f"{judgment.thresholds['acquit']} when the closing argues it, and passes a life sentence rather than death at "
+                             f"{judgment.thresholds['life']}. " + self._objection_summary(state))
+            reviewed, presented = sum(item.inspected for item in state.evidence), sum(item.presented for item in state.evidence)
+            feedback_text += f" Exhibits: {reviewed}/{len(state.evidence)} exhibits reviewed, {presented}/{len(state.evidence)} presented."
             if state.difficulty == "hard" and delta < 5:
-                feedback_text += " Full closing credit on Hard difficulty requires inspecting and presenting every exhibit and earning the identification-question credit first - this is a procedural completeness check, not a judgment of your argument's wording."
-            reviewed = sum(item.inspected for item in state.evidence)
-            presented = sum(item.presented for item in state.evidence)
-            missing = [item.title for item in state.evidence if not item.presented]
-            feedback_text += f" You reviewed {reviewed}/{len(state.evidence)} exhibits and presented {presented}/{len(state.evidence)}."
-            feedback_text += " Revisit: " + ", ".join(missing) + "." if missing else " All fixed-record exhibits were presented."
-            feedback_text += " " + self._objection_summary(state)
-            decision = f"Practice complete: {reviewed}/{len(state.evidence)} exhibits reviewed, {presented}/{len(state.evidence)} presented. Review your closing and the case record in Case File. This exercise records procedure; it does not decide guilt or grade legal reasoning."
-            state.events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=action.text), TrialEvent(type="Verdict", speaker_id="judge_01", text=decision), TrialEvent(type="Feedback", text=feedback_text, metadata={"score_delta": str(delta), "category": "Argumentation"})]
+                feedback_text += (" Full closing credit on Hard difficulty requires inspecting and presenting every exhibit and earning the "
+                                  "identification-question credit first - this is a procedural completeness check, not a judgment of your argument's wording.")
+            events.append(TrialEvent(type="Feedback", text=feedback_text, metadata={"score_delta": str(delta), "category": "Argumentation"}))
+            state.events = events
             state.feedback = TrialEvent(type="Feedback", text=feedback_text, metadata={"score_delta": str(delta), "category": "Argumentation"})
         state.history.extend(event.model_copy(deep=True) for event in state.events)
         # ponytail: bounded local transcript; use paged storage for hearings over 500 events.
@@ -177,12 +209,12 @@ class TrialStore:
             if action.subtype not in (RE_GROUNDS if pending.phase == "re" else CHIEF_GROUNDS):
                 raise ValueError("objection subtype is not recognised")
             ruling = self.plan.rule(question, action.subtype, state.cross_topics)
-        counsel_line, answer_to = None, question.text
+        counsel_line, answer_to, draws = None, question.text, question.draws
         if ruling is not None and ruling.outcome == "sustained":
             counsel_line = f"I will rephrase, my Lord. {question.rephrase}" if question.rephrase else question.withdraw
-            answer_to = question.rephrase or None
+            answer_to, draws = question.rephrase or None, question.rephrase_draws
         # Every model call first: a failure here leaves the session exactly as it was.
-        answer = await self._witness_reply(state, answer_to) if answer_to else None
+        answer = await self._witness_reply(state, answer_to, draws, pending.phase) if answer_to else None
         state.feedback = None
         events: list[TrialEvent] = []
         key, hard = f"objection:{question.id}", state.difficulty == "hard"
@@ -257,11 +289,13 @@ class TrialStore:
         if answer is not None:
             reply, _references, contradiction = answer
             events += self._witness_events(state, reply, contradiction)
-            if reply.answerable:
-                state.cross_topics = sorted(set(state.cross_topics) | {ref for ref in reply.record_refs if ref.startswith("record.")})
-            eligible = reply.answerable and "record.identification" in reply.record_refs
+            facts = [self.plan.account.facts[ref] for ref in reply.record_refs if ref in self.plan.account.facts] if reply.answerable else []
+            # Re-examination may explain only the record passages the cross reached (Art. 133(3)): the passages her facts bear on.
+            state.cross_topics = sorted(set(state.cross_topics) | {link for fact in facts for link in fact.links})
+            # Credit for drawing out, in cross, something on identification that helps the accused.
+            eligible = any("record.identification" in fact.links and fact.effect == "defence" for fact in facts)
             delta = self._score_once(state, "question:record.identification", "Questioning", 2) if eligible else 0
-            notes.append("The witness answer was generated only from the retrieved case record.")
+            notes.append("The witness answered only from her own fixed account.")
             if delta == 0:
                 notes.append("No new questioning credit was earned; each credited topic scores once.")
             metadata["record_refs"] = ",".join(reply.record_refs)
@@ -300,6 +334,48 @@ class TrialStore:
                             authority_ids=ruling.authority_ids, model=result.model)
         return objection, ruling, False
 
+    async def _closing_angles(self, state: TrialState, text: str) -> dict[str, list[int]]:
+        """Which of the fixed angles the closing argues, by sentence number (D-412). An entry naming an unknown angle or a
+        sentence the closing does not have is dropped; a model that does not answer stops the hearing (no fallback)."""
+        sentences = split_sentences(text)
+        if not sentences:
+            return {}
+        payload = {"sentences": [{"n": number, "text": sentence} for number, sentence in enumerate(sentences, start=1)],
+                   "angles": [{"id": key, "label": rule["label"]} for key, rule in ANGLES.items()],
+                   "generation": {"temperature": 0, "num_predict": 300}}
+        try:
+            result = await self.llm.generate(CLOSING_ANGLES_SYSTEM, payload, ClosingAnglesData)
+            data = ClosingAnglesData.model_validate(result.data)
+        except LLMUnavailable as exc:
+            raise WitnessResponseUnavailable(COURT_UNAVAILABLE) from exc
+        except (ValueError, TypeError) as exc:
+            self.monitor.record("trial.closing_angles.rejected", session_id=state.session_id, error=f"{type(exc).__name__}: {exc}")
+            return {}
+        angles: dict[str, list[int]] = {}
+        for item in data.angles:
+            numbers = sorted({number for number in item.sentences if 1 <= number <= len(sentences)})
+            if item.angle in ANGLES and numbers:
+                angles.setdefault(item.angle, [])
+                angles[item.angle] = sorted(set(angles[item.angle]) | set(numbers))
+        self.monitor.record("trial.closing_angles.read", session_id=state.session_id, angles=angles, model=result.model)
+        return angles
+
+    def _load_story(self, path: Path) -> TrialStory:
+        """The case's prologue, each {ID} rendered from its record; an ID the records do not hold is refused (INV-1)."""
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        def render(text: str) -> str:
+            return re.sub(r"\{([A-Z0-9-]+)\}", lambda match: self.law.cite(match.group(1)), text.strip())
+        data["beats"] = [{"kicker": beat["kicker"], "text": render(beat["text"])} for beat in data["beats"]]
+        return TrialStory(**{key: data[key] for key in ("court", "title", "caption", "clerk")}, beats=data["beats"], opening=render(data["opening"]))
+
+    def _judgment_view(self, judgment) -> TrialJudgment:
+        headline = {"acquitted": "Not guilty: acquitted", "life": "Guilty: imprisonment for life", "death": "Guilty: sentenced to death"}[judgment.outcome]
+        return TrialJudgment(outcome=judgment.outcome, headline=headline, order=judgment.order, paragraphs=judgment.paragraphs,
+                             findings=[JudgmentFinding(text=item.text, effect=item.effect, points=item.points, source=item.source) for item in judgment.findings],
+                             angles=judgment.angles, angle_labels=[ANGLES[angle]["label"] for angle in judgment.angles],
+                             doubt=judgment.doubt, acquit_at=judgment.thresholds["acquit"], life_at=judgment.thresholds["life"],
+                             authorities=[JudgmentAuthority(**self.law.describe(authority)) for authority in judgment.authorities])
+
     def _objection_summary(self, state: TrialState) -> str:
         record = state.objection_record
         mine = [entry for entry in record if entry.by == "defence"]
@@ -312,31 +388,48 @@ class TrialStore:
                          f"{count(theirs, 'overruled')} overruled, {count(theirs, 'reserved')} reserved for final arguments.")
         return " ".join(parts)
 
-    async def _witness_reply(self, state: TrialState, question: str) -> tuple[WitnessReplyData, set[str], ConsistencyCheckData | None]:
-        passages, relevant = self.rag.retrieve(state.case_id, question)
-        references = {passage.reference_id for passage in passages}
-        payload = {"case_id": state.case_id, "question": question, "retrieved_passages": [{"reference_id": passage.reference_id, "section": passage.section, "text": passage.text} for passage in passages], "retrieval_relevant": relevant, "generation": {"temperature": 0, "num_predict": 220}}
-        self.monitor.record("trial.witness.retrieval.completed", session_id=state.session_id, case_id=state.case_id, question=question, relevant=relevant, record_refs=sorted(references), passage_count=len(passages))
-        system = "You are Sana Tariq, a witness in a fictional educational courtroom. Answer only from retrieved_passages. Do not make legal conclusions, decide guilt, or name facts outside those passages. Do not describe how, where, or to whom you gave a statement, and do not name police procedures, ranks, documents, or dates that are not quoted in retrieved_passages. Return concise neutral testimony and cite only record_refs supplied in retrieved_passages. When retrieval_relevant is false, answer exactly that the agreed record does not establish the requested fact and set answerable false."
+    async def _witness_reply(self, state: TrialState, question: str, draws: str = "", phase: str = "cross") -> tuple[WitnessReplyData, set[str], ConsistencyCheckData | None]:
+        """The witness answers from her own account (D-412). A planned question hands her the facts it draws; a free
+        question in cross hands her the whole account, the facts it most plainly asks about first, and she answers from
+        whichever facts answer it. The model phrases; the facts are fixed, and every one she uses is named in record_refs."""
+        account = self.plan.account
+        said = [entry.fact_id for entry in state.testimony]
+        if draws:
+            chosen = account.get(draws); offered = chosen
+        else:
+            chosen = account.find(question, said)
+            offered = chosen + [fact for fact in account.facts.values() if not fact.planned and fact not in chosen]
+        passages = [RecordChunk(state.case_id, fact.id, "the witness's own account", fact.text) for fact in offered]
+        references = {passage.reference_id for passage in passages} | {"case.scope"}
+        payload = {"case_id": state.case_id, "question": question, "drawn": bool(draws),
+                   "witness_account": [{"id": fact.id, "text": fact.text} for fact in offered],
+                   "best_match": [fact.id for fact in chosen], "already_said": said[-8:],
+                   "generation": {"temperature": 0, "num_predict": 220}}
+        self.monitor.record("trial.witness.retrieval.completed", session_id=state.session_id, case_id=state.case_id, question=question,
+                            drawn=bool(draws), best_match=payload["best_match"], offered=len(offered))
+        limit = max(3, sum(self._sentence_count(fact.text) for fact in chosen)) if draws else 3
         async def generate_checked(instruction: str):
             result = await self.llm.generate(instruction, payload, WitnessReplyData)
             reply = WitnessReplyData.model_validate(result.data)
-            self._validate_witness_reply(reply, references, relevant)
-            ungrounded = self._ungrounded_terms(reply, passages, question)
+            self._validate_witness_reply(reply, references, True, limit)
+            cited = [passage for passage in passages if passage.reference_id in reply.record_refs]
+            if draws and reply.answerable and not set(reply.record_refs) & {fact.id for fact in chosen}:
+                raise PacketError("the answer to a planned question did not use the facts it draws")
+            ungrounded = self._ungrounded_terms(reply, cited, question)
             if len(ungrounded) >= 4 and reply.answerable:
-                support = await self._check_record_support(state, reply.answer, passages)
+                support = await self._check_record_support(state, reply.answer, cited)
                 if not support.supported:
-                    raise PacketError("witness answer contains details not supported by the retrieved record: " + support.explanation)
+                    raise PacketError("witness answer contains details not in her account: " + support.explanation)
             return result, reply, ungrounded
 
         try:
-            result, reply, ungrounded = await generate_checked(system)
+            result, reply, ungrounded = await generate_checked(WITNESS_SYSTEM)
         except PacketError as exc:
             # A validator rejection is often a small-model citation/format slip, not an unusable
             # answer. Re-prompt once with the specific violation named; only a repeat failure (of
             # any kind) surfaces as a 503. Bounded to one retry, provider-agnostic.
             self.monitor.record("trial.witness.generation.retrying", session_id=state.session_id, case_id=state.case_id, violation=str(exc))
-            retry_system = system + f" Your previous answer was rejected for this reason: {exc}. Correct only that specific problem and answer again."
+            retry_system = WITNESS_SYSTEM + f" Your previous answer was rejected for this reason: {exc}. Correct only that specific problem and answer again."
             try:
                 result, reply, ungrounded = await generate_checked(retry_system)
             except (LLMUnavailable, PacketError, ValueError, TypeError) as retry_exc:
@@ -345,17 +438,19 @@ class TrialStore:
         except (LLMUnavailable, ValueError, TypeError) as exc:
             self.monitor.record("trial.witness.generation.failed", session_id=state.session_id, case_id=state.case_id, error=f"{type(exc).__name__}: {exc}", retried=False)
             raise WitnessResponseUnavailable("Witness response is unavailable. Your question is still saved in the draft; please retry.") from exc
-        if not relevant:
-            # off-topic question: the model only has to decline (answerable=False, checked above);
-            # the backend owns the wording so a small local model's phrasing variance is not a 503.
-            reply = reply.model_copy(update={"answer": UNSUPPORTED_WITNESS_ANSWER})
+        if not reply.answerable:
+            # She does not know: the backend owns the wording, so a model's phrasing of "I don't know" never varies.
+            reply = reply.model_copy(update={"answer": UNSUPPORTED_WITNESS_ANSWER, "record_refs": ["case.scope"]})
         self.monitor.record("trial.witness.generation.validated", session_id=state.session_id, case_id=state.case_id, model=result.model, model_digest=result.digest, answerable=reply.answerable, record_refs=reply.record_refs, answer_characters=len(reply.answer), ungrounded_term_count=len(ungrounded), ungrounded_terms=ungrounded)
         contradiction: ConsistencyCheckData | None = None
         if reply.answerable:
             if state.witness_answer_log:
-                contradiction = await self._check_consistency(state, reply.answer, passages)
+                contradiction = await self._check_consistency(state, reply.answer, [passage for passage in passages if passage.reference_id in reply.record_refs])
             state.witness_answer_log.append(reply.answer)
             if len(state.witness_answer_log) > 50: state.witness_answer_log = state.witness_answer_log[-50:]
+            for fact_id in reply.record_refs:
+                if fact_id in account.facts and not any(entry.fact_id == fact_id and entry.phase == phase for entry in state.testimony):
+                    state.testimony.append(TestimonyEntry(fact_id=fact_id, phase=phase))
         return reply, references, contradiction
 
     async def _check_record_support(self, state: TrialState, answer: str, passages: list) -> RecordSupportCheckData:
@@ -436,9 +531,9 @@ class TrialStore:
                       if t.isalpha() and len(t) >= 4 and t not in allowed and t[:4] not in allowed_prefixes)
 
     @staticmethod
-    def _validate_witness_reply(reply: WitnessReplyData, references: set[str], relevant: bool) -> None:
+    def _validate_witness_reply(reply: WitnessReplyData, references: set[str], relevant: bool, max_sentences: int = 3) -> None:
         if not set(reply.record_refs).issubset(references): raise PacketError("witness cited a record reference that was not retrieved")
-        if TrialStore._sentence_count(reply.answer) > 3: raise PacketError("witness answer is not concise")
+        if TrialStore._sentence_count(reply.answer) > max_sentences: raise PacketError("witness answer is not concise")
         if re.search(r"\b(guilty|convict(?:ion|ed)?|acquit|liable|legal conclusion)\b", reply.answer, re.I): raise PacketError("witness answer contains a legal conclusion")
         if not relevant and reply.answerable: raise PacketError("unsupported question was answered instead of declined")
 
@@ -530,6 +625,10 @@ def create_trial_router(store: TrialStore, monitor: ExecutionMonitor) -> APIRout
         completed = [state for state in store.sessions.values() if state.stage == "complete"]
         lines = [f"{index + 1}. {state.difficulty.title()} difficulty — {state.score} procedure points" for index, state in enumerate(reversed(completed))]
         return {"summary": "Recent completed practice on this device (within the last 12 saved sessions). Points measure completed actions, not legal ability.\n\n" + ("\n".join(lines) or "No completed practice yet.")}
+    @router.get("/story", response_model=TrialStory)
+    async def story() -> TrialStory:
+        # The prologue plays before a hearing is created (D-412); it is the same for every session of the case.
+        return store.story
     @router.post("", response_model=TrialState, status_code=201)
     async def create_session(request: CreateSessionRequest | None = Body(default=None)) -> TrialState:
         difficulty = request.difficulty if request else "medium"

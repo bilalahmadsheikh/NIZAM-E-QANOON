@@ -5,6 +5,8 @@
 # A question in re-examination that needs a matter raised in cross names it in `needs_cross_topic`:
 # when the player's cross-examination never reached that record passage, the question is new matter and
 # BEYOND_SCOPE lies instead (Art. 133(3)).
+# `draws` names the facts of the witness's own account (witness_pw1.yaml) her answer is made from when the question
+# stands, and `rephrase_draws` when counsel rephrases after a sustained objection (D-412).
 case_id: ahmed_appeal
 version: 1.0.0
 witness: {id: witness_01, name: Sana Tariq, called_as: PW-1}
@@ -19,6 +21,7 @@ questions:
     asked_by: prosecution
     order: first
     text: "You are Sana Tariq, a neighbour of the late Bilal Hussain. Is that right?"
+    draws: "witness.who"
     flaw: NONE
     article: QSO-137
     why: "A leading question, but on an introductory and undisputed matter, which Article 137(2) permits."
@@ -29,6 +32,7 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "Tell the Court, in your own words, what you saw on the evening of 14 January 2026."
+    draws: "witness.what_seen witness.time"
     flaw: NONE
     article: QSO-133
     why: "An open question about what the witness herself perceived, relevant to identification."
@@ -39,6 +43,8 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "And the man you saw leaving the building was the accused, Ahmed Khan, wasn't it?"
+    draws: "witness.identity_assertion"
+    rephrase_draws: "witness.description"
     flaw: LEADING
     article: QSO-137
     why: "It suggests the answer on identity, the very point in dispute, in examination-in-chief (Articles 136 and 137(1))."
@@ -50,6 +56,8 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "Despite the lighting, you could see his face clearly, couldn't you?"
+    draws: "witness.lighting_conceded"
+    rephrase_draws: "witness.lighting witness.no_face"
     flaw: LEADING
     article: QSO-137
     why: "It suggests the answer on whether the face was seen, a disputed matter, in examination-in-chief (Articles 136 and 137(1))."
@@ -61,6 +69,8 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "What did the other residents of the building tell you about who had left that night?"
+    draws: "witness.residents_said"
+    rephrase_draws: "witness.what_seen"
     flaw: HEARSAY
     article: QSO-71
     why: "It asks for what others told the witness, not what she perceived; oral evidence must be direct (Article 71)."
@@ -72,6 +82,7 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "Why do you think the accused went to Mr. Bilal's office that evening?"
+    draws: "witness.motive_opinion"
     flaw: SPECULATION
     article: QSO-71
     why: "It asks the witness to guess at another person's reasons, which she could not have perceived (Article 71)."
@@ -83,6 +94,7 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "Did you approve of the way the deceased ran his business?"
+    draws: "witness.business_opinion"
     flaw: IRRELEVANT
     article: QSO-133
     why: "The witness's view of the deceased's business bears on no fact in issue; examination must relate to relevant facts (Article 133(2))."
@@ -94,6 +106,7 @@ questions:
     phase: chief
     asked_by: prosecution
     text: "How far were you from the man when you saw him?"
+    draws: "witness.distance witness.duration"
     flaw: NONE
     article: QSO-133
     why: "An open question on the conditions of the sighting, relevant to identification."
@@ -104,6 +117,7 @@ questions:
     phase: chief
     asked_by: judge
     text: "Before counsel continues: Ms. Tariq, did you see the face of the man leaving the building?"
+    draws: "witness.no_face"
     flaw: NONE
     article: QSO-161
     why: "The Court may ask any question of a witness at any time, and no objection lies to it (Article 161)."
@@ -115,6 +129,7 @@ questions:
     asked_by: prosecution
     needs_cross_topic: record.identification
     text: "You were asked in cross-examination whether you could see the man's face. Explain to the Court what you could see, and from where."
+    draws: "witness.distance witness.lighting"
     flaw: NONE
     article: QSO-133
     why: "Re-examination may explain a matter raised in cross-examination (Article 133(3)). It asks what she saw, not what she told the police: a police statement may be used in re-examination only after the defence has used it to contradict her (CrPC s.162)."
@@ -127,6 +142,8 @@ questions:
     phase: re
     asked_by: prosecution
     text: "So your identification of the accused in court is reliable, isn't it?"
+    draws: "witness.reliable_yes"
+    rephrase_draws: "witness.description"
     flaw: LEADING
     article: QSO-137
     why: "A leading question on the disputed identification, in re-examination, where Article 137(1) bars it if objected to."
@@ -139,6 +156,7 @@ questions:
     asked_by: prosecution
     needs_cross_topic: record.cdr
     text: "Tell the Court what you know about the accused's mobile phone records."
+    draws: "witness.phone_unknown"
     flaw: NONE
     article: QSO-133
     why: "Re-examination may explain a matter raised in cross-examination (Article 133(3))."
@@ -149,6 +167,6 @@ questions:
 
 # How many questions each difficulty puts in chief, besides the introduction (which always comes first).
 draw:
-  low: {proper: 1, flawed: 2, court: 0, window_seconds: 20}
-  medium: {proper: 1, flawed: 2, court: 1, window_seconds: 15}
-  hard: {proper: 2, flawed: 3, court: 1, window_seconds: 8}
+  low: {proper: 1, flawed: 2, court: 0, window_seconds: 6}
+  medium: {proper: 1, flawed: 2, court: 1, window_seconds: 6}
+  hard: {proper: 2, flawed: 3, court: 1, window_seconds: 6}

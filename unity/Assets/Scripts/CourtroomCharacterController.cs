@@ -178,7 +178,7 @@ namespace NizamEQanoon.Unity
             if (navigation == null || !navigation.IsReady) return;
             if (agent == null)
             {
-                agent = GetComponent<NavMeshAgent>() ?? gameObject.AddComponent<NavMeshAgent>();
+                agent = (TryGetComponent<NavMeshAgent>(out var foundNavMeshAgent) ? foundNavMeshAgent : gameObject.AddComponent<NavMeshAgent>());
                 if (agent == null) return;
                 agent.speed = 1.5f; agent.angularSpeed = 540f; agent.acceleration = 7f; agent.radius = .18f; agent.stoppingDistance = .05f; agent.updateRotation = true;
                 var animator = GetComponent<Animator>(); if (animator != null) animator.applyRootMotion = false;

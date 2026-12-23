@@ -236,6 +236,12 @@ namespace NizamEQanoon.Unity
                 else if (outcome == "reserved") presentation.ShowStamp("RESERVED", new Color(.82f, .86f, .83f));
                 if (!string.IsNullOrEmpty(outcome)) cameras.Punch(4f);
             }
+            else if (item.type == "Verdict") // the judgment's last word (D-412): the bench, the gavel, and the verdict across the screen
+            {
+                var acquitted = item.metadata?.outcome == "acquitted";
+                presentation.ShowStamp((item.metadata?.headline ?? (acquitted ? "Not guilty" : "Guilty")).ToUpperInvariant(), acquitted ? new Color(.55f, .82f, .62f) : new Color(.88f, .42f, .36f));
+                cameras.Punch(9f);
+            }
         }
 
         // A ruling lands on the counsel who objected: their face is the reaction shot.
@@ -246,6 +252,7 @@ namespace NizamEQanoon.Unity
         {
             if (item.type == "EvidenceExamined" || item.type == "Feedback") return .6f;
             if (item.type == "WitnessCalled" || item.type == "WitnessReturned") return 2.4f;
+            if (item.type == "Verdict") return Mathf.Clamp(2.5f + (item.text ?? string.Empty).Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length / 3.2f, 6f, 24f);
             var words = (item.text ?? string.Empty).Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length;
             return Mathf.Clamp(.7f + words / 3.2f, 1.8f, 9f);
         }
@@ -284,9 +291,10 @@ namespace NizamEQanoon.Unity
             var asker = state.pending_question.asked_by == "judge" ? "THE COURT ASKS" : "STATE COUNSEL ASKS";
             var prompt = $"{asker} — \u201c{state.pending_question.text}\u201d";
             presentation.SetObjectionWindow(prompt);
-            presentation.SetDecisionClock(state.pending_question.window_seconds > 0 ? 1f : -1f);
-            liveShots = StartCoroutine(LiveShots(state.pending_question.id, state.pending_question.asked_by == "judge", state.pending_question.window_seconds));
-            if (state.pending_question.window_seconds > 0) objectionClock = StartCoroutine(ObjectionClock(state.pending_question.id, prompt, state.pending_question.window_seconds));
+            var seconds = CourtroomPresentation.ObjectionSeconds(state.pending_question.window_seconds); // the player's own setting (D-412)
+            presentation.SetDecisionClock(seconds > 0 ? 1f : -1f);
+            liveShots = StartCoroutine(LiveShots(state.pending_question.id, state.pending_question.asked_by == "judge", seconds));
+            if (seconds > 0) objectionClock = StartCoroutine(ObjectionClock(state.pending_question.id, prompt, seconds));
         }
 
         // The window runs as live court does (D-410): a bar drains, and silence is an answer - when it empties the witness answers.
@@ -403,6 +411,7 @@ namespace NizamEQanoon.Unity
         {
             var type = Enum.TryParse(item.type, out CourtroomEventType parsed) ? parsed : CourtroomEventType.SystemNotice;
             var speaker = string.IsNullOrWhiteSpace(item.speaker_id) ? CourtroomCharacterIds.System : item.speaker_id;
+            if (item.type == "SystemNotice" && speaker == CourtroomCharacterIds.System) speaker = CourtroomCharacterIds.Narrator; // the court's notices are narrated (D-412)
             var camera = speaker == CourtroomCharacterIds.Judge ? CourtroomCameraTarget.Judge : speaker == CourtroomCharacterIds.Witness ? CourtroomCameraTarget.Witness : speaker == CourtroomCharacterIds.Prosecution ? CourtroomCameraTarget.Prosecution : type == CourtroomEventType.EvidencePresented || type == CourtroomEventType.CustomExhibitPresented ? CourtroomCameraTarget.Evidence : speaker == CourtroomCharacterIds.Defence || type == CourtroomEventType.Objection ? CourtroomCameraTarget.Defence : speaker == CourtroomCharacterIds.Prosecution ? CourtroomCameraTarget.Prosecution : speaker == CourtroomCharacterIds.Accused ? CourtroomCameraTarget.Accused : CourtroomCameraTarget.WideCourtroom; // speakers get close views; the wide shot introduces the room
             var animation = type == CourtroomEventType.JudgeRuling ? CourtroomAnimationAction.Gavel : type == CourtroomEventType.WitnessCalled ? CourtroomAnimationAction.Stand : type == CourtroomEventType.WitnessReturned ? CourtroomAnimationAction.Sit : type == CourtroomEventType.Objection ? CourtroomAnimationAction.Gesture : CourtroomAnimationAction.Speak;
             return new CourtroomEvent(type, speaker, item.text, camera, animation);

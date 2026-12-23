@@ -46,6 +46,8 @@ PAIRS = {
     "Leading": "جواب سجھانے والا سوال", "Hearsay": "سنی سنائی بات", "Speculation": "قیاس آرائی", "Irrelevant": "غیر متعلقہ", "Argumentative": "تنگ کرنے والا سوال", "Beyond the cross": "جرح سے باہر",
     # The trial's hearing report (D-410).
     "HEARING REPORT": "سماعت کی رپورٹ", "KEY MOMENTS": "اہم لمحات", "PROCEDURE POINTS": "ضابطے کے نمبر", "Questioning": "سوالات", "Evidence Handling": "شواہد", "Procedure": "ضابطہ", "Argumentation": "دلائل", "MISSED": "اعتراض نہیں اٹھایا",
+    # The judgment and the trial's prologue and opening of court (D-412).
+    "JUDGMENT": "فیصلہ", "HEARING": "سماعت", "DOUBT RAISED": "پیدا کیا گیا شک", "WHAT DECIDED IT": "فیصلہ کن نکات", "AUTHORITIES": "حوالہ جات", "COURT OF THE ADDITIONAL SESSIONS JUDGE, LAHORE": "عدالت ایڈیشنل سیشن جج، لاہور", "SESSIONS TRIAL · TRAINING CASE · QATL-I-AMD  ·  THE STATE v. AHMED KHAN": "سیشن ٹرائل — تربیتی مقدمہ — قتلِ عمد — سرکار بنام احمد خان", "ORDER! THE COURT IS IN SESSION. ALL RISE.": "خاموش! عدالت کی کارروائی شروع ہے، سب کھڑے ہو جائیں",
 }
 
 # Single-line banners: the Urdu goes on the same line after a separator instead of underneath.

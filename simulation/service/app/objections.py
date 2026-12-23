@@ -24,7 +24,9 @@ from pathlib import Path
 
 import yaml
 
+from .case_rag import CaseRag
 from .models import ObjectionRulingData, StateObjectionData
+from .witness import WitnessAccount
 
 GROUNDS = ("LEADING", "HEARSAY", "SPECULATION", "IRRELEVANT", "ARGUMENTATIVE", "BEYOND_SCOPE")
 # The article each ground turns on, in evidence/qso_examination.yaml.
@@ -73,6 +75,8 @@ class ExamQuestion:
     order: str = ""
     needs_cross_topic: str = ""
     beyond_scope_why: str = ""
+    draws: str = ""  # the witness facts her answer is made from when the question stands (D-412)
+    rephrase_draws: str = ""  # and when counsel rephrases after a sustained objection
 
 
 @dataclass(frozen=True)
@@ -111,7 +115,21 @@ class ExaminationPlan:
 
     @classmethod
     def load(cls, case_dir: Path, articles: dict[str, Article]) -> "ExaminationPlan":
-        return cls(yaml.safe_load((case_dir / "examination.yaml").read_text(encoding="utf-8")), articles)
+        plan = cls(yaml.safe_load((case_dir / "examination.yaml").read_text(encoding="utf-8")), articles)
+        plan.attach(WitnessAccount.load(case_dir, set(CaseRag._record_refs)))
+        return plan
+
+    def attach(self, account: WitnessAccount) -> None:
+        """Every planned question is answered from facts the witness's account holds (D-412)."""
+        for question in self.questions.values():
+            if not question.draws:
+                raise ValueError(f"{question.id}: a planned question names the witness facts it draws")
+            account.get(question.draws)
+            if question.rephrase and not question.rephrase_draws:
+                raise ValueError(f"{question.id}: a rephrased question names the witness facts it draws")
+            if question.rephrase_draws:
+                account.get(question.rephrase_draws)
+        self.account = account
 
     def _validate(self) -> None:
         for question in self.questions.values():

@@ -25,9 +25,11 @@ namespace NizamEQanoon.Unity
         public const string Witness = "witness_01";
         public const string Accused = "accused_01";
         public const string System = "system";
+        public const string Narrator = "narrator_01"; // the prologue's storyteller (D-412)
+        public const string Clerk = "clerk_01";       // the naib court, who calls the court to order
 
         public static string FromBackendSpeaker(string speaker) => speaker == "judge" ? Judge : speaker == "state_counsel" ? Prosecution : Defence;
-        public static string DisplayName(string id) => id == Judge ? "THE COURT" : id == Prosecution ? "STATE COUNSEL" : id == Defence ? "YOU" : id == Witness ? "WITNESS" : id == Accused ? "ACCUSED" : "SYSTEM";
+        public static string DisplayName(string id) => id == Judge ? "THE COURT" : id == Prosecution ? "STATE COUNSEL" : id == Defence ? "YOU" : id == Witness ? "WITNESS" : id == Accused ? "ACCUSED" : id == Narrator ? "NARRATOR" : id == Clerk ? "NAIB COURT" : "SYSTEM";
     }
 
     [Serializable]
@@ -81,7 +83,7 @@ namespace NizamEQanoon.Unity
     [Serializable] public class Scorecard { public ScoreItem[] items; public string banner; }
     [Serializable] public class PracticeHistory { public string summary; }
     [Serializable] public class TrialAction { public string type; public string text; public string subtype; public string evidence_id; public string filename; }
-    [Serializable] public class TrialEventMetadata { public string evidence_id; public string outcome; public string ground; public string question_id; public string awaiting; }
+    [Serializable] public class TrialEventMetadata { public string evidence_id; public string outcome; public string ground; public string question_id; public string awaiting; public string headline; public string beat; }
     [Serializable] public class TrialEvent { public string type; public string speaker_id; public string text; public TrialEventMetadata metadata; }
     [Serializable] public class TrialEvidence { public string id; public string title; public string kind; public string summary; public string metadata_text; public bool inspected; public bool presented; }
     [Serializable] public class TrialObjective { public string id; public string text; public bool complete; }
@@ -89,10 +91,19 @@ namespace NizamEQanoon.Unity
     [Serializable] public class TrialActionOption { public string type; public string label; public string[] subtypes; }
     [Serializable] public class CustomExhibit { public string filename; public string caption; }
     [Serializable] public class AuthorityInfo { public string id; public string title; public string citation; public string proposition; }
-    [Serializable] public class TrialState { public string session_id; public string stage; public string current_turn; public string witness_state; public string difficulty; public TrialActionOption[] available_actions; public TrialObjective[] objectives; public TrialEvidence[] evidence; public TrialPerformanceMetric[] performance; public TrialEvent[] events; public TrialEvent[] history; public bool history_truncated; public TrialEvent feedback; public int score; public bool witness_flagged; public string witness_flag_reason; public CustomExhibit[] custom_exhibits; public string examination_phase; public TrialPendingQuestion pending_question; public TrialObjectionEntry[] objection_record;
+    [Serializable] public class TrialState { public string session_id; public string stage; public string current_turn; public string witness_state; public string difficulty; public TrialActionOption[] available_actions; public TrialObjective[] objectives; public TrialEvidence[] evidence; public TrialPerformanceMetric[] performance; public TrialEvent[] events; public TrialEvent[] history; public bool history_truncated; public TrialEvent feedback; public int score; public bool witness_flagged; public string witness_flag_reason; public CustomExhibit[] custom_exhibits; public string examination_phase; public TrialPendingQuestion pending_question; public TrialObjectionEntry[] objection_record; public TrialJudgment judgment; public TrialStory story;
         // JsonUtility never leaves a class field null: an absent question arrives as an empty object.
         public bool HasPendingQuestion => pending_question != null && !string.IsNullOrEmpty(pending_question.id); }
     // A question State counsel or the Court has put, waiting on the player's objection or silence (D-409).
     [Serializable] public class TrialPendingQuestion { public string id; public string asked_by; public string phase; public string text; public int window_seconds; }
     [Serializable] public class TrialObjectionEntry { public string question_id; public string question; public string phase; public string by; public string ground; public string outcome; public string authority_id; }
+    // The trial's judgment (D-412): acquittal, life or death, what decided it, and every authority as its record holds it.
+    [Serializable] public class TrialJudgment { public string outcome; public string headline; public string order; public string[] paragraphs; public TrialJudgmentFinding[] findings; public string[] angles; public string[] angle_labels; public int doubt; public int acquit_at; public int life_at; public TrialJudgmentAuthority[] authorities;
+        public bool IsGiven => !string.IsNullOrEmpty(outcome); }
+    [Serializable] public class TrialJudgmentFinding { public string text; public string effect; public int points; public string source; }
+    [Serializable] public class TrialJudgmentAuthority { public string id; public string title; public string detail; public string text; public string record_id; }
+    // The prologue the narrator tells before the court sits, and the opening of court (D-412).
+    [Serializable] public class TrialStory { public string court; public string title; public string caption; public TrialStoryBeat[] beats; public string clerk; public string opening;
+        public bool IsTold => beats != null && beats.Length > 0; }
+    [Serializable] public class TrialStoryBeat { public string kicker; public string text; }
 }

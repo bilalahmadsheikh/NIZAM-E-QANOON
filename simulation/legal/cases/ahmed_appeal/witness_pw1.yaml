@@ -1,0 +1,214 @@
+# PW-1 Sana Tariq's own account for the trial exercise (D-412).
+#
+# Fictional, fixed, and consistent with agreed_record.md, which this file never contradicts: she first told the police
+# she saw a man of Ahmed's general build leave the building, her section 161 statement recorded that poor lighting
+# prevented facial identification, and she identified Ahmed for the first time at trial with no test-identification
+# parade. What is added here is what such a witness would also know from where she stood, so that she can answer a
+# cross-examination question by question instead of repeating one line.
+#
+# Each fact is one thing she can say. `kind` is how the law treats it when she says it:
+#   perception  what she herself saw or heard (direct oral evidence, QSO Art. 71)
+#   assertion   her claim of identity, which the defence will test
+#   hearsay     what someone else told her; inadmissible, and harmful if the defence lets it in
+#   opinion     her guess or view; inadmissible, and harmful if the defence lets it in
+# `links` are the agreed-record passages the fact bears on (they decide re-examination scope and the verdict).
+# `effect` is which way it cuts once it is on the record: for the defence (helps the accused), for the prosecution,
+# or neutral. `planned` facts are said only in answer to the plan's own questions, never to a free question in cross.
+# `terms` are the plain words a question about the fact is likely to use, besides the fact's own words.
+witness: {id: witness_01, name: Sana Tariq, called_as: PW-1}
+facts:
+  - id: witness.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, live, neighbour, neighbor, flat, apartment, teacher, teach, school, work, yourself, introduce]
+    text: "Yes. I am Sana Tariq. I live in a flat on the second floor of the building where Mr. Bilal had his office, and I teach at a girls' school nearby."
+
+  - id: witness.what_seen
+    kind: perception
+    effect: prosecution
+    links: [record.identification]
+    terms: [saw, see, evening, night, happened, balcony, man, leaving, left, door, gate, january, words]
+    text: "I was on my balcony taking in the washing. A tall, broad-shouldered man came out of the building's front door and walked quickly towards the street with his head down."
+
+  - id: witness.time
+    kind: perception
+    effect: neutral
+    links: [record.identification]
+    terms: [time, when, clock, oclock, what, minutes, past, eight]
+    text: "It was about twenty-five past eight. I looked at the kitchen clock when I came back inside."
+
+  - id: witness.description
+    kind: perception
+    effect: prosecution
+    links: [record.identification]
+    terms: [describe, description, wearing, wore, clothes, shawl, kameez, tall, build, height, looked, appearance]
+    text: "He was tall and broad-shouldered, about Ahmed's build. He wore a dark shalwar kameez with a grey shawl over his shoulders."
+
+  - id: witness.lighting
+    kind: perception
+    effect: defence
+    links: [record.identification]
+    terms: [light, lighting, lamp, streetlight, dark, darkness, visible, clearly, bright, see, night]
+    text: "The street lamp at the gate had been out for about a week. The only light came from the tea stall across the road, and it was behind him."
+
+  - id: witness.no_face
+    kind: perception
+    effect: defence
+    links: [record.identification]
+    terms: [face, features, recognise, recognize, identify, eyes, beard, saw, see, clearly]
+    text: "I did not see his face. His head was down and the shawl was pulled up near his chin."
+
+  - id: witness.distance
+    kind: perception
+    effect: neutral
+    links: [record.identification]
+    terms: [far, distance, metres, meters, feet, yards, close, near, away, balcony, above, floor]
+    text: "I was about twelve metres away, on the second-floor balcony, looking down at the gate."
+
+  - id: witness.duration
+    kind: perception
+    effect: defence
+    links: [record.identification]
+    terms: [long, seconds, moment, glimpse, duration, briefly, quickly, watch, watched]
+    text: "I saw him for two or three seconds before he turned into the street."
+
+  - id: witness.police_statement
+    kind: perception
+    effect: defence
+    links: [record.identification]
+    terms: [police, statement, told, recorded, morning, investigation, officer, 161, inspector, said]
+    text: "The next morning I told the police that I saw a man of Ahmed's general build, but that the light was poor and I could not see his face."
+
+  - id: witness.why_not_named
+    kind: perception
+    effect: defence
+    links: [record.identification]
+    terms: [name, named, why, accuse, police, tell, ahmed, sure, mention]
+    text: "I did not give the police his name. I had not seen the face, and I did not want to accuse anyone wrongly."
+
+  - id: witness.knew_ahmed
+    kind: perception
+    effect: prosecution
+    links: [record.identification, record.motive]
+    terms: [know, knew, seen, before, visits, visited, recognise, familiar, sight, ahmed, accused, times]
+    text: "I had seen Ahmed come to Mr. Bilal's office three or four times in the months before. I knew him by sight, not to speak to."
+
+  - id: witness.photo
+    kind: perception
+    effect: defence
+    links: [record.identification]
+    terms: [photograph, photo, picture, television, news, channel, media, newspaper, shown, arrest, arrested, since, before]
+    text: "After he was arrested, his photograph was shown on the television news. I saw it there before I came to court."
+
+  - id: witness.no_parade
+    kind: perception
+    effect: defence
+    links: [record.identification, record.absences]
+    terms: [parade, identification, lineup, line, pick, picked, magistrate, jail, first, time, identify, pointed]
+    text: "No one asked me to pick anyone out at an identification parade. The first time I pointed to him was here, in this court."
+
+  - id: witness.court_identification
+    kind: assertion
+    effect: prosecution
+    links: [record.identification]
+    terms: [sure, certain, dock, today, court, accused, him, same, walk, recognise, reliable, mistaken, doubt]
+    text: "When I saw him in the dock I felt sure it was him. He has the same build and walks the same way."
+
+  - id: witness.relationship
+    kind: perception
+    effect: defence
+    links: []
+    terms: [related, relation, relative, cousin, family, wife, widow, husband, deceased, interest, interested, visiting, terms, nadia]
+    text: "Mr. Bilal's wife, Nadia, is my husband's cousin. We are on visiting terms."
+
+  - id: witness.quarrel_heard
+    kind: perception
+    effect: prosecution
+    links: [record.motive]
+    terms: [quarrel, argue, argued, arguing, argument, money, debt, fight, stairs, loan, owed, dispute, month]
+    text: "About a month before, I heard Ahmed and Mr. Bilal arguing loudly about money on the stairs."
+
+  - id: witness.nothing_in_hands
+    kind: perception
+    effect: defence
+    links: [record.recovery]
+    terms: [knife, weapon, hands, carrying, holding, blood, stained, bag]
+    text: "I did not see anything in his hands."
+
+  - id: witness.no_noise
+    kind: perception
+    effect: defence
+    links: []
+    terms: [hear, heard, shout, shouting, scream, noise, sound, fight, struggle, office, cry]
+    text: "I did not hear any shouting from the office. My television was on inside."
+
+  - id: witness.car
+    kind: perception
+    effect: neutral
+    links: [record.cctv]
+    terms: [car, sedan, vehicle, drive, driver, driving, registration, number, plate, engine, start]
+    text: "A few minutes later I heard a car start in the street, but I did not see the car or who was driving it."
+
+  - id: witness.no_enmity
+    kind: perception
+    effect: prosecution
+    links: []
+    terms: [enmity, grudge, dislike, against, hostile, reason, lie, lying, false, quarrel]
+    text: "I have no quarrel with Ahmed or his family."
+
+  - id: witness.phone_unknown
+    kind: perception
+    effect: neutral
+    links: [record.cdr]
+    terms: [phone, mobile, records, cdr, tower, call, calls]
+    text: "I know nothing about his phone or its records."
+
+  # Said only in answer to the plan's own questions in chief and re-examination.
+  - id: witness.identity_assertion
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.identification]
+    terms: []
+    text: "Yes. It was Ahmed Khan."
+
+  - id: witness.lighting_conceded
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.identification]
+    terms: []
+    text: "Yes. I could see him well enough."
+
+  - id: witness.residents_said
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.identification]
+    terms: []
+    text: "Mrs. Rubina from the ground floor told me she had seen Ahmed's car outside the building that evening."
+
+  - id: witness.motive_opinion
+    kind: opinion
+    effect: prosecution
+    planned: true
+    links: [record.motive]
+    terms: []
+    text: "I think he went to ask for his money again. Everyone in the building knew they had quarrelled over it."
+
+  - id: witness.business_opinion
+    kind: opinion
+    effect: neutral
+    planned: true
+    links: []
+    terms: []
+    text: "Mr. Bilal was strict about money, but he was always polite to me."
+
+  - id: witness.reliable_yes
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.identification]
+    terms: []
+    text: "Yes. I am sure of it."

@@ -1,0 +1,96 @@
+source: Nizam-e-Qanoon corpus (operative_provision, v_release_judgment, reporter_citation), read by simulation/legal/build_sentencing_law.py;
+  propositions from the reviewed packet authorities.yaml
+as_of: '2026-12-23'
+provisions:
+- id: PPC-302
+  title: Pakistan Penal Code, 1860, section 302
+  heading: Punishment of qatl-i-amd
+  text: Whoever commits qatl-e-amd shall, subject to the provisions of this Chapter be__ (a) punished with death
+    as qisas; (b) punished with death for imprisonment for life as ta'zir having regard to the facts and circumstances
+    of the case, if the proof in either of the forms specified in section 304 is not available; or (c) punished
+    with imprisonment of either description for a term which may extend to twenty-five years, where according to
+    the Injunctions of Islam the punishment of qisas is not applicable 2[:]
+  purpose: The punishments for qatl-i-amd
+  provision_id: fe8ff95d-73bb-4b13-8431-67d61b0bd545
+  source_url: https://pakistancode.gov.pk/pdffiles/administratord5622ea3f15bfa00b17d2cf7770a8434.pdf
+- id: CRPC-265H
+  title: Code of Criminal Procedure, 1898, section 265-H
+  heading: Acquittal or conviction
+  text: __ (1) If in any case under this Chapter in which a charge has been framed the Court finds the accused not
+    guilty, it shall record an order of acquittal. (2) If in any case under this Chapter the Court finds the accused
+    guilty the Court shall, subject to the provisions of section 265I, pass a sentence upon him according to law.
+  purpose: The Court of Session records acquittal or conviction and passes sentence
+  provision_id: f8e5d2bc-a008-446b-87f3-423920442bf5
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-374
+  title: Code of Criminal Procedure, 1898, section 374
+  heading: Sentence of death to be submitted by Court of Session
+  text: When the Court of Session passes sentence of death, the proceedings shall be submitted to the High Court
+    and the sentence shall not be executed unless it is confirmed by the High Court.
+  purpose: A sentence of death is submitted to the High Court and not executed until confirmed
+  provision_id: 6443de24-891e-4cbf-966d-d29aa902c859
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-382B
+  title: Code of Criminal Procedure, 1898, section 382-B
+  heading: Period of detention to be considered while awarding sentence of imprisonment
+  text: Period of detention to be considered while awarding sentence of imprisonment.__ Where a Court decides to
+    pass a sentence of imprisonment on an accused for an offence, it 4[shall] take into consideration the period,
+    if any, during which such accused was detained in custody for such offence.]
+  purpose: The period of detention is taken into account in the sentence
+  provision_id: d824869b-a087-47c1-91ad-5ef4bd94a8bb
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-544A
+  title: Code of Criminal Procedure, 1898, section 544-A
+  heading: Compensation to the heirs of the person killed, etc.
+  text: __ 5[(1) Whenever a person is convicted of an offence in the commission whereof the death of, or hurt, injury,
+    or mental anguish or psychological damage, to, any person is caused, or damage to or loss or destruction of
+    any property is caused, the Court shall, when convicting such person, unless for reasons to be recorded in writing
+    it otherwise directs, order the person convicted to pay to the heirs of the person whose death has been caused,
+    or to the person hurt or injured, or to the person to whom mental anguish or psychological damage has been caused,
+    or to the owner of the property damaged, lost or destroyed, as the case may be, such compensation as the Court
+    may determine having regard to the circumstances of the case.] (2) The compensation payable under sub-section
+    (1) shall be recoverable as 6[an arrear of land revenue] and the Court may further order that, in default of
+    payment 7[or of recovery as aforesaid] the person ordered to pay such compensation shall suffer imprisonment
+    for a period not exceeding six months, or if it be a Court of the Magistrate of the third class, for a period
+    not exceeding thirty days. (3) The compensation payable under sub-section (1) shall be in addition to any sentence
+    which the Court may impose for the offence of which the person directed to pay compensation has been convicted.
+    (4) The provisions of sub-sections (2B), (2C), (3) and (4) of section 250 shall, as far as may be, apply to
+    payment of compensation under this section. (5) An order under this section may also be made by an Appellate
+    Court or by a Court when exercising its powers of revision.]
+  purpose: Compensation to the heirs of the person killed
+  provision_id: dc7be56c-6132-4e36-9955-358ad983f4be
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+judgments:
+- id: SC-NAVEED-2021
+  title: Naveed Asghar and two others v. The State
+  court: Supreme Court of Pakistan
+  citation: PLD 2021 SC 600; 2021 SCP 97
+  case_no: Jail Petition No. 147 of 2016
+  decided: '2020-12-07'
+  proposition: Circumstantial evidence in a murder case must form a complete, well-knit chain; a missing link makes
+    conviction unsafe. A witness's deliberate material improvement on a police statement with which the witness
+    was confronted undermines reliability. Recovery of a weapon is only corroborative, and a bloodstained alleged
+    weapon without a positive forensic report matching the blood to the deceased cannot be used as substantive or
+    corroborative evidence against the accused. The judgment does not lay down the weight of a first in-court identification
+    made without a test identification parade.
+  judgment_id: ce4ca3e5-0589-45f1-8cbd-ddabad9788a3
+- id: SC-ASIA-BIBI-2019
+  title: Mst. Asia Bibi v. The State and others
+  court: Supreme Court of Pakistan
+  citation: PLD 2019 SC 64; 2018 SCP 121
+  case_no: CRIMINAL APPEAL NO.39-L OF 2015
+  decided: '2018-10-31'
+  proposition: A single circumstance creating reasonable doubt in a prudent mind entitles the accused to its benefit
+    as of right, not grace or concession.
+  judgment_id: 9741e9ad-91f8-4609-abf5-2acf8cfd73f4
+- id: SC-RAJA-KHURRAM-2020
+  title: Raja Khurram Ali Khan and others v. Tayyaba Bibi and another
+  court: Supreme Court of Pakistan
+  citation: PLD 2020 SC 146; 2020 SCP 16
+  case_no: CRIMINAL APPEAL NO. 120 OF 2019
+  decided: '2020-01-10'
+  proposition: The prosecution's legal burden under Article 117 to prove guilt beyond reasonable doubt never shifts
+    unless the legislature expressly provides otherwise. Article 122 comes into play only when the prosecution's
+    evidence, apart from facts especially within the accused's knowledge, leads to the inescapable conclusion that
+    the accused committed the offence; the accused then bears only an evidential burden to raise doubt.
+  judgment_id: 26458975-eab7-4dbe-8ea2-2851d0c03bdd

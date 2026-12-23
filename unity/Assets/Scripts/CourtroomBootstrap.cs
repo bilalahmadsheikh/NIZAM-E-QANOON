@@ -147,6 +147,7 @@ namespace NizamEQanoon.Unity
                 yield return simulation.PreviewCase();  // a user-built practice case opens under its own name
                 if (simulation.Case != null && simulation.Case.IsUserCase) opening.UseCase(simulation.Case.title);
             }
+            else yield return backend.GetTrialStory(opening.UseStory, error => Debug.LogWarning($"No prologue: {error}")); // D-412
             opening.Begin();
         }
 
@@ -157,7 +158,7 @@ namespace NizamEQanoon.Unity
             var person = prefab == null ? CreateCourtroomFigure(name, color, role) : Instantiate(prefab);
             person.name = name;
             if (prefab != null) person.transform.localScale = assetRole == "DefenceLawyer" || assetRole == "Prosecutor" || assetRole == "Witness" || assetRole == "Accused" ? Vector3.one : Vector3.one * .01f;
-            var controller = person.GetComponent<CourtroomCharacterController>() ?? person.AddComponent<CourtroomCharacterController>();
+            var controller = (person.TryGetComponent<CourtroomCharacterController>(out var foundCourtroomCharacterController) ? foundCourtroomCharacterController : person.AddComponent<CourtroomCharacterController>());
             controller.Initialize(id, role, positions, start); controller.Play(CourtroomAnimationAction.Stand); return person.transform;
         }
 
@@ -174,7 +175,7 @@ namespace NizamEQanoon.Unity
             // The Tripo judge matched the old 1.56 m model and read as a child in the presiding chair; 1.72 m sits right.
             judge.transform.localScale = Vector3.one * 1.1f;
             ApplyModelFacingCorrection(judge.transform, 180f);
-            var controller = judge.GetComponent<CourtroomCharacterController>() ?? judge.AddComponent<CourtroomCharacterController>();
+            var controller = (judge.TryGetComponent<CourtroomCharacterController>(out var foundCourtroomCharacterController) ? foundCourtroomCharacterController : judge.AddComponent<CourtroomCharacterController>());
             controller.Initialize(CourtroomCharacterIds.Judge, CourtroomCharacterRole.Judge, positions, CourtroomPositionId.JudgeSeat); controller.SetNavigationEnabled(false); controller.PlaceAt(positions.Get(CourtroomPositionId.JudgeSeat).position); controller.Play(CourtroomAnimationAction.Sit);
             return judge.transform;
         }
@@ -219,7 +220,7 @@ namespace NizamEQanoon.Unity
             character.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
             character.transform.localScale = Vector3.one;
             if (sit) foreach (var renderer in character.GetComponentsInChildren<Renderer>()) { renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false; }
-            var controller = character.GetComponent<CourtroomCharacterController>() ?? character.AddComponent<CourtroomCharacterController>(); controller.Initialize("supporting_" + name.Replace(" ", "_")); return controller;
+            var controller = (character.TryGetComponent<CourtroomCharacterController>(out var foundCourtroomCharacterController) ? foundCourtroomCharacterController : character.AddComponent<CourtroomCharacterController>()); controller.Initialize("supporting_" + name.Replace(" ", "_")); return controller;
         }
 
         private static void RegisterAt(CourtroomChoreographyController choreography, Transform actor, CourtroomPositions positions, CourtroomPositionId id, CourtroomAnimationAction arrival)

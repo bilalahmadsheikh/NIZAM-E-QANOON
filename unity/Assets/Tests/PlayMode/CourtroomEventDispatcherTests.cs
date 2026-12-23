@@ -719,6 +719,90 @@ namespace NizamEQanoon.Unity.Tests
             Assert.IsTrue(GameObject.Find("Courtroom architectural reflection").GetComponent<ReflectionProbe>().boxProjection);
         }
 
+        private static TrialStory TwoBeatStory() => new TrialStory
+        {
+            court = "COURT OF THE ADDITIONAL SESSIONS JUDGE, LAHORE", title = "THE STATE v. AHMED KHAN", caption = "SESSIONS TRIAL",
+            beats = new[] { new TrialStoryBeat { kicker = "THE WITNESS", text = "One witness saw a man leave." }, new TrialStoryBeat { kicker = "YOU ARE THE DEFENCE", text = "Find the broken link." } },
+            clerk = "Order! The court is in session. All rise.", opening = "Please be seated. Defence counsel, the record is before you."
+        };
+
+        // The prologue (D-412): every beat is told on its own card before the court sits, and the judge's first line and
+        // the title card come from the story, not the built-in appeal.
+        [UnityTest]
+        public IEnumerator ThePrologueTellsEveryBeatThenTheStorysJudgeOpensTheCourt()
+        {
+            new GameObject("Courtroom Test Bootstrap").AddComponent<CourtroomBootstrap>();
+            yield return null;
+            var opening = Object.FindFirstObjectByType<CourtroomOpeningSequence>();
+            var story = TwoBeatStory(); opening.UseStory(story);
+            Assert.IsTrue(opening.TellsStory);
+            opening.Begin();
+            var presentation = Object.FindFirstObjectByType<CourtroomPresentation>();
+            var deadline = Time.realtimeSinceStartup + 120f; var sawCard = false; var sawOpening = false;
+            while (opening.Diagnostics != "Opening completed." && Time.realtimeSinceStartup < deadline)
+            {
+                sawCard |= presentation.StoryCardVisible && presentation.StoryCardText == story.beats[0].text;
+                sawOpening |= presentation.LastEvent != null && presentation.LastEvent.type == CourtroomEventType.JudgeSpeak && presentation.LastEvent.text == story.opening;
+                yield return null;
+            }
+            Assert.AreEqual("Opening completed.", opening.Diagnostics);
+            Assert.AreEqual(2, opening.StoryBeatsShown);
+            Assert.IsTrue(sawCard, "The first beat must be shown on its card.");
+            Assert.IsTrue(sawOpening, "The judge's first line must be the story's.");
+            Assert.IsFalse(presentation.StoryCardVisible);
+            var ui = GameObject.Find("Courtroom UI").transform;
+            StringAssert.Contains(story.court, ui.Find("Courtroom Opening/Opening Title").GetComponent<TMP_Text>().text);
+        }
+
+        [UnityTest]
+        public IEnumerator SkippingThePrologueGoesStraightToTheBench()
+        {
+            new GameObject("Courtroom Test Bootstrap").AddComponent<CourtroomBootstrap>();
+            yield return null;
+            var opening = Object.FindFirstObjectByType<CourtroomOpeningSequence>();
+            opening.UseStory(TwoBeatStory()); opening.Begin();
+            var deadline = Time.realtimeSinceStartup + 20f;
+            while (opening.StoryBeatsShown < 1 && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.AreEqual(1, opening.StoryBeatsShown);
+            GameObject.Find("Courtroom UI").transform.Find("Courtroom Opening/SKIP INTRO").GetComponent<Button>().onClick.Invoke();
+            deadline = Time.realtimeSinceStartup + 60f;
+            while (opening.Diagnostics != "Opening completed." && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.AreEqual("Opening completed.", opening.Diagnostics);
+            Assert.AreEqual(1, opening.StoryBeatsShown, "A skipped prologue tells no further beat.");
+        }
+
+        // The judgment (D-412) opens the report on its own page; the record of procedure is one tab away.
+        [UnityTest]
+        public IEnumerator TheHearingReportOpensOnTheJudgmentAndKeepsTheRecordOneTabAway()
+        {
+            new GameObject("Courtroom Test Bootstrap").AddComponent<CourtroomBootstrap>();
+            yield return null;
+            var presentation = Object.FindFirstObjectByType<CourtroomPresentation>();
+            presentation.ConfigureMode(true);
+            presentation.SetTrialReport(new TrialState
+            {
+                session_id = "s1", stage = "complete", score = 7,
+                judgment = new TrialJudgment
+                {
+                    outcome = "life", headline = "Guilty: imprisonment for life", order = "The accused is sentenced to imprisonment for life.",
+                    findings = new[] { new TrialJudgmentFinding { text = "She could not see his face.", effect = "defence", points = 3, source = "testimony" } },
+                    angles = new[] { "mitigation" }, angle_labels = new[] { "Mitigation of sentence" }, doubt = 5, acquit_at = 8, life_at = 4,
+                    authorities = new[] { new TrialJudgmentAuthority { id = "PPC-302", title = "Pakistan Penal Code, 1860", detail = "section 302(b)" } }
+                }
+            });
+            presentation.ShowHearingReport();
+            yield return null;
+            var report = GameObject.Find("Hearing Report").transform;
+            Assert.IsTrue(report.Find("Judgment Page").gameObject.activeSelf);
+            Assert.IsFalse(report.Find("Hearing Page").gameObject.activeSelf);
+            Assert.AreEqual("GUILTY: IMPRISONMENT FOR LIFE", report.Find("Judgment Page/Judgment Verdict").GetComponent<TMP_Text>().text);
+            StringAssert.Contains("Mitigation of sentence", report.Find("Judgment Page/Judgment Angles").GetComponent<TMP_Text>().text);
+            report.Find("Hearing").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(report.Find("Judgment Page").gameObject.activeSelf);
+            Assert.IsTrue(report.Find("Hearing Page").gameObject.activeSelf);
+        }
+
         [UnityTest]
         public IEnumerator OpeningSequenceUsesTheAdvocateViewAndShowsTheCaseTitle()
         {

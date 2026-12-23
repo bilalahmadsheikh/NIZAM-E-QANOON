@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-411) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-412) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -71,7 +71,11 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   and 161 read from the corpus (D-409, `simulation/EXAMINATION-AND-OBJECTIONS.md`). The courtroom then became a live
   game (D-410): an action rail, a camera director, counsel who move, and a hearing report. Every part now has its own
   offline voice: South Asian English speakers, and Piper's Urdu voices for Urdu lines (D-411). The built player is
-  driven by files (`unity/Tools/nq_play.py`), with no editor needed.
+  driven by files (`unity/Tools/nq_play.py`), with no editor needed. A narrator now tells the case before court sits;
+  the witness answers from her own fixed account of facts, and the hearing ends in a judgment (acquittal, life or
+  death) that turns on what the examination drew out and the lines argued in closing, its law and authorities
+  rendered from their records (D-412). The objection window is 6 s, and the player can set it from 3 to 30 s or no
+  limit.
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.
 - **L7 app (Flutter, `apps/mobile`):** Discover (Ask Nizam chat, Nomosphere intro, Constitution, documents), Library,

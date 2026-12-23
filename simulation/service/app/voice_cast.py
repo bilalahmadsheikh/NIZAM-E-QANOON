@@ -26,6 +26,7 @@ class Casting:
     semitones: float = 0.0          # pitch offset, kept within about two semitones so the voice stays natural
     noise_scale: float = 0.6        # Piper's prosody variation
     noise_w: float = 0.7            # Piper's rhythm variation; higher reads less flat
+    room: float = .12               # how much of the courtroom's echo is mixed in; 0 is a dry voice-over
 
 
 # The bench speaks slowest and lowest; State counsel brisk; the witness a little hesitant.
@@ -34,8 +35,26 @@ CAST: dict[str, dict[str, Casting]] = {
     "prosecutor_01": {"en": Casting(L2ARCTIC, "RRBI", .94, 0.0, .65, .8), "ur": Casting(URDU_MALE, None, .95, 1.0, .65, .8)},
     "defence_01": {"en": Casting(L2ARCTIC, "SVBI", .98, 0.0, .65, .8), "ur": Casting(URDU_FEMALE, None, .98, 0.0, .65, .8)},
     "witness_01": {"en": Casting(L2ARCTIC, "TNI", 1.06, .5, .7, .85), "ur": Casting(URDU_FEMALE, None, 1.06, 1.0, .7, .85)},
+    # D-412: the storyteller who sets out the case before the court sits, low, unhurried and dry (no room: a voice-over,
+    # not a voice in the courtroom); and the naib court who calls the court to order, quick and carried by the hall.
+    "narrator_01": {"en": Casting(L2ARCTIC, "RRBI", 1.18, -2.5, .5, .6, 0.0), "ur": Casting(URDU_MALE, None, 1.15, -2.5, .5, .6, 0.0)},
+    "clerk_01": {"en": Casting(L2ARCTIC, "ASI", .92, 2.0, .65, .8, .2), "ur": Casting(URDU_MALE, None, .92, 2.0, .65, .8, .2)},
 }
 DEFAULT_CAST = {"en": Casting(L2ARCTIC, "ASI", 1.0, 0.0), "ur": Casting(URDU_MALE)}
+
+# How the English voices say Pakistani words they would otherwise blur (D-412), found by listening: each respelling is
+# the one Whisper heard back as the word itself (unity/Tools/nq_listen.py). Applied to speech only, never to text shown.
+SAY_AS = {
+    r"\bBilal\b": "Bee-lahl",
+    r"\bqatl-[ie]-amd\b": "kutl e umd",
+}
+
+
+def speakable(text: str) -> str:
+    for pattern, spoken in SAY_AS.items():
+        text = re.sub(pattern, spoken, text, flags=re.I)
+    return text
+
 
 _ARABIC_SCRIPT = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
 

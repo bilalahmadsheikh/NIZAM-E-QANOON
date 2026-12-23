@@ -225,6 +225,67 @@ class ObjectionEntry(BaseModel):
     authority_id: str = ""
 
 
+class ClosingAngle(BaseModel):
+    angle: str = Field(min_length=1, max_length=40)
+    sentences: list[int] = Field(min_length=1, max_length=20)
+
+
+class ClosingAnglesData(BaseModel):
+    """The bench's reading of a closing (D-412): which of the fixed angles it argues, by the numbers of its sentences."""
+    angles: list[ClosingAngle] = Field(default_factory=list, max_length=12)
+
+
+class JudgmentFinding(BaseModel):
+    text: str
+    effect: Literal["defence", "prosecution", "neutral", "excluded"]
+    points: int = 0
+    source: Literal["testimony", "exhibit", "closing"] = "testimony"
+
+
+class JudgmentAuthority(BaseModel):
+    id: str
+    title: str
+    detail: str = ""
+    text: str = ""
+    record_id: str = ""
+
+
+class TrialJudgment(BaseModel):
+    """The trial's judgment (D-412): the verdict and sentence, what decided them, and every authority, from records."""
+    outcome: Literal["acquitted", "life", "death"]
+    headline: str
+    order: str
+    paragraphs: list[str] = Field(default_factory=list)
+    findings: list[JudgmentFinding] = Field(default_factory=list)
+    angles: list[str] = Field(default_factory=list)
+    angle_labels: list[str] = Field(default_factory=list)
+    doubt: int = 0
+    acquit_at: int = 0
+    life_at: int = 0
+    authorities: list[JudgmentAuthority] = Field(default_factory=list)
+
+
+class StoryBeat(BaseModel):
+    kicker: str
+    text: str
+
+
+class TrialStory(BaseModel):
+    """The prologue and the opening of court (D-412), from the case's story.yaml, its citations rendered from records."""
+    court: str
+    title: str
+    caption: str
+    beats: list[StoryBeat]
+    clerk: str
+    opening: str
+
+
+class TestimonyEntry(BaseModel):
+    """A fact of the witness's account that is now in evidence (D-412): what she said, in which part of her examination."""
+    fact_id: str
+    phase: Literal["chief", "cross", "re"]
+
+
 class PlayerAction(BaseModel):
     type: ActionType
     text: str | None = Field(default=None, max_length=2000)
@@ -311,6 +372,10 @@ class TrialState(BaseModel):
     # Record passages the player's cross-examination reached: re-examination may explain only these.
     cross_topics: list[str] = Field(default_factory=list)
     objection_record: list[ObjectionEntry] = Field(default_factory=list)
+    # The witness's account as it came out, fact by fact (D-412): the record the hearing's judgment is written on.
+    testimony: list[TestimonyEntry] = Field(default_factory=list)
+    judgment: TrialJudgment | None = None
+    story: TrialStory | None = None
 
 
 COUNSEL_NOTICE = ("AI practice opponent. Its citations are limited to the case packet and its factual claims are checked against the record by rules, "

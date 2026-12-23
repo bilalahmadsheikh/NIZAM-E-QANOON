@@ -41,8 +41,8 @@ manner — brief, interrupting, moving between English and Urdu — not the rule
 1. **Examination-in-chief.** State counsel calls Sana Tariq, PW-1, and puts the questions drawn for the session from the
    case's plan (`legal/cases/ahmed_appeal/examination.yaml`): the introduction first, then proper and flawed questions in a
    shuffled order and, on medium and hard, one question from the Court. Each question waits on the player: **object** on a
-   ground, or **no objection**. On every level the hearing runs live (D-410): a clock runs in Unity (low 20 s, medium
-   15 s, hard 8 s) while the camera cuts between State counsel, the bench and the witness, and when it ends the witness
+   ground, or **no objection**. On every level the hearing runs live (D-410): a clock runs in Unity (6 s on every level by
+   default, D-412; the player sets 3-30 s or no limit in Settings) while the camera cuts between State counsel, the bench and the witness, and when it ends the witness
    answers, as in court, where she answers unless counsel is on his feet. The clock waits while the guide is open.
 2. **Cross-examination.** The player questions the witness. On medium and hard State counsel may object, live, to a
    question that asks for hearsay or speculation, is irrelevant, or badgers the witness; the bench rules, live. A
@@ -81,6 +81,35 @@ An objection that fails its check is not taken. A ruling that fails its check re
 arguments, as trial courts do; the witness answers and the reservation is reported at closing. A model that does not
 answer stops the question with the session unchanged (no fallback while the models are down, D-364). Sustained against
 the player: −1 Questioning; overruled: +1.
+
+## The witness's account and the judgment (D-412)
+
+**The account.** PW-1 answers from `cases/ahmed_appeal/witness_pw1.yaml`: a list of facts, each with its kind
+(perception, assertion, hearsay, opinion), the side it helps, the record references it rests on, and its search terms.
+Hearsay and opinion facts are planned: only the State's planned questions draw them, so an objection has something to
+keep out. Each planned question names its facts (`draws`, and `rephrase_draws` for the rephrased question); a free
+question in cross is matched against the account, and the model is handed the best matches first. Her reply may use
+only the facts it names in `record_refs`; a question the account cannot answer gets "I don't know. I can only tell the
+Court what I saw myself." Every fact she gives is recorded with its phase.
+
+**The judgment** (`service/app/trial_judgment.py`). The doubt the defence raised is counted from that record:
+
+- a defence fact drawn in cross counts in full; one that came out in chief, re-examination or the Court's question, half;
+- hearsay and opinion let in without objection are excluded under QSO Article 71, and the judgment says so;
+- confronting her concession on the light with her police statement adds 3; each exhibit presented adds 1;
+- each line of defence argued in closing (read by the model, backed by cue words) counts only when the record supports
+  it, and an unsupported one is named as carrying no weight; a concession placing the accused at the scene costs 2.
+
+| Level | Acquittal at | Life at |
+|---|---|---|
+| Low | 6 | 3 |
+| Medium | 8 | 4 |
+| Hard | 10 | 5 |
+
+Acquittal (CrPC s.265-H(1)) also needs a line of doubt argued in closing; life (PPC s.302(b), with s.544-A
+compensation and s.382-B credit) comes at the life line or when mitigation is argued; otherwise death, subject to
+confirmation under s.374. The paragraphs are fixed templates; every provision and judgment in them is rendered from
+`legal/sentencing/murder_trial.yaml`, which `legal/build_sentencing_law.py` writes from the corpus (INV-1).
 
 ## Measured
 

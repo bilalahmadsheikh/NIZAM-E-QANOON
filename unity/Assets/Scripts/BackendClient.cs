@@ -136,6 +136,17 @@ namespace NizamEQanoon.Unity
             catch (Exception exception) { failure(exception.Message); }
         }
 
+        /// <summary>The trial's prologue and opening of court (D-412), before any session exists.</summary>
+        public IEnumerator GetTrialStory(Action<TrialStory> success, Action<string> failure)
+        {
+            using var request = UnityWebRequest.Get($"{baseUrl}/sessions/story");
+            request.timeout = 15;
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success) { failure(ErrorDetail(request)); yield break; }
+            try { success(JsonUtility.FromJson<TrialStory>(request.downloadHandler.text)); }
+            catch (Exception exception) { failure($"Invalid story: {exception.Message}"); }
+        }
+
         public IEnumerator LoadTrial(string sessionId, Action<TrialState> success, Action<string> failure)
         {
             using (var request = UnityWebRequest.Get($"{baseUrl}/sessions/{sessionId}"))
