@@ -48,6 +48,12 @@ namespace NizamEQanoon.Unity
             positions.SetPlacement(CourtroomPositionId.AccusedStanding, new Vector3(-3.10f, 0f, 6f), true);
             positions.SetPlacement(CourtroomPositionId.DefenceStanding, bench, false);
             positions.SetPlacement(CourtroomPositionId.ProsecutorStanding, bench, false);
+            // D-410: defence counsel steps into the well to cross-examine, turned to the witness box; closing
+            // submissions are made from the rostrum, facing the bench, as High Court counsel argue.
+            positions.Create(CourtroomPositionId.CrossExamination, new Vector3(1.05f, 0f, .35f));
+            positions.SetPlacement(CourtroomPositionId.CrossExamination, new Vector3(3.70f, 0f, 1.50f), false);
+            positions.Create(CourtroomPositionId.Rostrum, new Vector3(0f, 0f, .95f));
+            positions.SetPlacement(CourtroomPositionId.Rostrum, bench, false);
             CreateEnvironment();
             // Set dressing is added before the NavMesh bake so the rostrum is carved as an obstacle.
             CourtroomSetDressing.Apply();

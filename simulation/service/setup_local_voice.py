@@ -1,4 +1,4 @@
-"""Download the single local Piper voice required by the active service."""
+"""Download the local Piper voices: the default, and the courtroom cast with its Urdu voices (app/voice_cast.py, D-411)."""
 
 from pathlib import Path
 from urllib.request import urlretrieve
@@ -10,6 +10,9 @@ VOICES = {
     "en_US-lessac-medium": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium",
     "en_US-amy-medium": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/amy/medium",
     "en_US-ryan-medium": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium",
+    "en_US-l2arctic-medium": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/l2arctic/medium",
+    "ur_PK-fasih-medium": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ur/ur_PK/fasih/medium",
+    "ur_PK-aegis_female-medium": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ur/ur_PK/aegis_female/medium",
 }
 
 

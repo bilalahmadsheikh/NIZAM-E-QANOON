@@ -45,6 +45,8 @@ At runtime, `CourtroomBootstrap` creates a primitive courtroom: judge bench, ind
 
 The HUD shows the available server-approved actions, dialogue history, score feedback, and submission controls. The development-only panel in Editor/development builds triggers the local fixture sequence without backend calls. The default trial mode enables witness, evidence, and objection actions only after the FastAPI state machine makes them available.
 
+The witness is examined in the order of Article 133 of the Qanun-e-Shahadat Order (D-409, `simulation/EXAMINATION-AND-OBJECTIONS.md`): State counsel's examination-in-chief, the player's cross-examination, then State counsel's re-examination. While State counsel's question is pending (`pending_question`), the HUD offers one button per ground the service allows ("Objection: Leading", and so on) and NO OBJECTION; at medium and hard difficulty a clock (15 s and 8 s) lets the question stand when it runs out, as silence does in court. In cross, State counsel may object to the player's question and the Court rules on it; both arrive as ordinary `LawyerSpeak` and `JudgeSpeak` events. Every objection is listed in `objection_record` and repeated in the closing feedback.
+
 Empty `Assets/Art/*` and `Assets/Prefabs/*` folders reserve replaceable character, environment, prop, animation, and prefab locations for Blender assets.
 
 The validated Blender 5.1 asset pipeline and exact rebuild command were documented in `BlenderProject/PIPELINE.md`, which is not in this repository (8 Dec 2026): the generated FBXs are committed under `Assets/Art`, but the Blender project and its scripts must be obtained from the Nomosphere author to rebuild them.
@@ -54,6 +56,33 @@ The validated Blender 5.1 asset pipeline and exact rebuild command were document
 **Speak / Stop & transcribe** captures a player-turn microphone recording, requests a transcript from a configurable server-side STT endpoint, lets the player review it in the same text field, and uses the existing submission request. Character reply events can request WAV TTS and keep their `Speak` animation active during playback. Text input remains available whenever voice is unavailable or fails.
 
 The checked-in configuration targets only `http://127.0.0.1:8100/voice` and contains no credentials. Configure `NQ_UNITY_STT_URL` and `NQ_UNITY_TTS_URL` for a different deployment; endpoint contract, privacy notes, language-validation limits, and manual hardware/network checks are in [VOICE.md](VOICE.md). The development HUD exposes the enabled state and last STT/TTS latency or error.
+
+## The live courtroom and driving the built player (D-410, D-411)
+
+**Voices.** Every part is voiced by the service's casting (`simulation/service/app/voice_cast.py`): South Asian English
+speakers for English lines and Piper's Urdu voices for Urdu lines, all offline. `Resources/VoiceConfig.json` names `cast`
+for each part. Fetch the voices once with `python simulation/service/setup_local_voice.py`.
+
+**Live hearing.** The trial's choices are cards on a rail at the right; press one or its number key (1–9, only while
+the window has focus). When State counsel or the Court puts a question, the rail reads OBJECT? and a clock drains: low
+20 s, medium 15 s, hard 8 s. The camera keeps cutting, and silence lets the witness answer. Space, Enter or a click skips
+the line being spoken. The hearing ends in a Hearing Report built from the service's record.
+
+**Driving the player without the editor.** Start the player with `-nq-automation <folder>`. `CourtroomAutomation` then
+reads commands from `<folder>/requests` and writes replies to `<folder>/responses` and pictures to `<folder>/captures`,
+even with the window minimized. `python unity/Tools/nq_play.py <folder> <command>` sends one command:
+
+| Command | Does |
+|---|---|
+| `ui` | Lists buttons (on/off), inputs and visible texts with their paths |
+| `press <label prefix>` · `click <path>` | Presses a button |
+| `type <path> <text>` | Types into an input |
+| `capture <name>` | Saves a screenshot |
+| `camera <Target> [n]` · `frame "px,py,pz;lx,ly,lz" [label]` | Cuts to a preset, or places the camera |
+| `skip` · `directing` | Skips the line being played · says whether the director is playing beats |
+| `hud on\|off` | Hides the interface for a clean shot |
+| `navprobe` | Reports navmesh obstacles, which marks are on the mesh, and paths from the entrance |
+| `wait_idle` | Waits until the court is idle |
 
 ## Step 5 cast and environment
 

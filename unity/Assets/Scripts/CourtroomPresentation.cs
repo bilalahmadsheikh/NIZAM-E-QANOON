@@ -82,6 +82,7 @@ namespace NizamEQanoon.Unity
         private CourtroomVoiceController voiceController;
         private Action<string> trialSubmission;
         private string trialPrompt;
+        private string objectionWindow;
         private bool trialWaiting;
         private bool trialActionsAvailable;
         private Action retryTrial;
@@ -348,6 +349,11 @@ namespace NizamEQanoon.Unity
         {
             FitDialoguePanel();
             FitActionMenu();
+            // Number keys pick a card on the rail, as in timed-choice games; never while the player is typing, and never
+            // from keys typed in another window (Windows raw input reaches an unfocused player, D-410).
+            if (trialMode && Application.isFocused && trialActions != null && trialActions.gameObject.activeInHierarchy && !input.isFocused)
+                for (var index = 0; index < trialActionButtons.Count && index < 9; index++)
+                    if ((Input.GetKeyDown(KeyCode.Alpha1 + index) || Input.GetKeyDown(KeyCode.Keypad1 + index)) && trialActionButtons[index] != null && trialActionButtons[index].interactable && trialActionButtons[index].gameObject.activeSelf) { trialActionButtons[index].onClick.Invoke(); break; }
             if (uiRoot == null || EventSystem.current == null) return;
             if (openingActive) { EventSystem.current.SetSelectedGameObject(null); return; }
             var scope = uiRoot;
@@ -368,7 +374,7 @@ namespace NizamEQanoon.Unity
                 panelClickBlocker.SetActive(panelOpen);
                 if (panelOpen && scope != navigationRoot) { panelClickBlocker.transform.SetAsLastSibling(); scope.SetAsLastSibling(); }
             }
-            if (Input.GetKeyDown(KeyCode.Escape)) { CloseNavigationPanel(scope); return; }
+            if (Application.isFocused && Input.GetKeyDown(KeyCode.Escape)) { CloseNavigationPanel(scope); return; }
             scope.GetComponentsInChildren(false, navigationControls);
             navigationControls.RemoveAll(control => !control.IsActive() || !control.IsInteractable());
             if (navigationControls.Count == 0) { EventSystem.current.SetSelectedGameObject(null); return; }
@@ -401,19 +407,22 @@ namespace NizamEQanoon.Unity
             navigationSelection[scope] = selected;
         }
 
+        private bool? dialogueLayoutTrial; // the mode the dialogue's right edge was last laid out for
         private void FitDialoguePanel()
         {
             if (dialogueScroll == null || !dialogueScroll.gameObject.activeInHierarchy) return;
             var height = Mathf.Clamp(dialogue.preferredHeight + 4f, 36f, 104f);
             var viewport = dialogueScroll.viewport;
             var contentHeight = Mathf.Max(dialogue.preferredHeight, height);
-            if (Mathf.Abs(viewport.rect.height - height) < .5f && Mathf.Abs(dialogue.rectTransform.rect.height - contentHeight) < .5f) return;
+            if (Mathf.Abs(viewport.rect.height - height) < .5f && Mathf.Abs(dialogue.rectTransform.rect.height - contentHeight) < .5f && dialogueLayoutTrial == trialMode) return;
             var position = dialogueScroll.verticalNormalizedPosition;
-            viewport.offsetMax = new Vector2(viewport.offsetMax.x, viewport.offsetMin.y + height);
+            // The trial's right edge (clear of the rail) is set when the mode is entered, then left to the layout.
+            var enteringTrial = trialMode && dialogueLayoutTrial != true; dialogueLayoutTrial = trialMode;
+            viewport.offsetMax = new Vector2(enteringTrial ? DialogueRightInTrial - 18f : viewport.offsetMax.x, viewport.offsetMin.y + height);
             speakerIdentity.rectTransform.offsetMin = new Vector2(34, viewport.offsetMax.y + 6);
-            speakerIdentity.rectTransform.offsetMax = new Vector2(-34, viewport.offsetMax.y + 30);
+            speakerIdentity.rectTransform.offsetMax = new Vector2(trialMode ? DialogueRightInTrial - 18f : -34, viewport.offsetMax.y + 30);
             var panel = (RectTransform)uiRoot.Find("Court Dialogue Panel");
-            panel.offsetMax = new Vector2(-16, viewport.offsetMax.y + 34);
+            panel.offsetMax = new Vector2(trialMode ? DialogueRightInTrial : -16, viewport.offsetMax.y + 34);
             dialogue.rectTransform.sizeDelta = new Vector2(dialogue.rectTransform.sizeDelta.x, contentHeight);
             dialogueScroll.verticalNormalizedPosition = position;
         }
@@ -532,6 +541,12 @@ namespace NizamEQanoon.Unity
             trialMode = isTrial;
             caseLabel.text = isTrial ? "TRIAL PRACTICE  |  ADAPTED FROM AHMED KHAN'S APPEAL RECORD" : "CRIMINAL APPEAL 247/2026  |  AHMED KHAN v. THE STATE";
             courtActionsButton.gameObject.SetActive(isTrial);
+            // In trial mode the writing row and the status line stop short of the choice rail (D-410); absolute, so switching modes is safe.
+            var shift = isTrial ? DialogueRightInTrial + 16f : 0f; var right = isTrial ? DialogueRightInTrial - 18f : -34f;
+            status.rectTransform.offsetMax = new Vector2(right, status.rectTransform.offsetMax.y);
+            var inputRect = (RectTransform)input.transform; inputRect.offsetMax = new Vector2(right, inputRect.offsetMax.y);
+            var submitRect = (RectTransform)submit.transform; submitRect.offsetMin = new Vector2(-220 + shift, 24); submitRect.offsetMax = new Vector2(-34 + shift, 62);
+            var voiceRect = (RectTransform)voice.transform; voiceRect.offsetMin = new Vector2(-360 + shift, 24); voiceRect.offsetMax = new Vector2(-234 + shift, 62);
         }
         public void OpenCourtroomPoint(string point)
         {
@@ -550,7 +565,7 @@ namespace NizamEQanoon.Unity
             if (truncated) history.Add("Earlier entries are unavailable in this saved session; the retained transcript follows.");
             foreach (var item in events ?? Array.Empty<TrialEvent>())
                 history.Add($"<b>{CourtroomCharacterIds.DisplayName(item.speaker_id)}</b>\n{PlainText(item.text)}");
-            SetScrollableText(dialogue, dialogueScroll, history.Count == 0 ? "Review the case record, then open Court Actions to begin." : TranscriptText(new List<string> { history[history.Count - 1] }), true);
+            SetScrollableText(dialogue, dialogueScroll, history.Count == 0 ? trialMode ? "Review the case record, then choose your move." : "Review the case record, then open Court Actions to begin." : TranscriptText(new List<string> { history[history.Count - 1] }), true);
         }
         public void ReviewTrial(TrialEvent[] events, string sessionId) => StartCoroutine(simulation.ReviewTrial(events, sessionId));
         // The gold speaker header already names the latest speaker, so the latest turn drops its bold name line; in the
@@ -563,9 +578,12 @@ namespace NizamEQanoon.Unity
             return string.Join("\n\n", lines);
         }
         private static string PlainText(string value) => (value ?? string.Empty).Replace("<", "‹").Replace(">", "›");
+        // "Practise again" reloads the scene; the new hearing then begins at once rather than at the menu (D-410).
+        private static bool beginOnLoad;
         public void ConfigureCaseNavigation(Action onBeginHearing)
         {
             beginHearing = onBeginHearing;
+            if (beginOnLoad) { beginOnLoad = false; beginHearing?.Invoke(); return; }
             ShowCaseHome();
         }
 
@@ -573,7 +591,7 @@ namespace NizamEQanoon.Unity
         {
             if (caseHome == null) caseHome = CreateCaseHome();
             caseHome.transform.Find("Case Summary").GetComponent<TMP_Text>().text = trialStage == "complete" ? "HEARING COMPLETE\nReview your performance, then practise the case again." : "Review the record. Test the evidence. Make the argument.";
-            caseHome.transform.Find("Continue Case/Label").GetComponent<TMP_Text>().text = trialStage == "complete" ? "PRACTISE AGAIN" : LastEvent == null ? "BEGIN HEARING" : "CONTINUE CASE";
+            caseHome.transform.Find("Continue Case/Label").GetComponent<TMP_Text>().text = trialStage == "complete" ? "PRACTISE AGAIN" : LastEvent == null && !PlayerPrefs.HasKey("NizamEQanoon.TrialSession") ? "BEGIN HEARING" : "CONTINUE CASE"; // a saved hearing is restored on entry
             ApplyCaseIdentity();
             caseHome.transform.SetAsLastSibling();
             caseHome.SetActive(true);
@@ -620,7 +638,7 @@ namespace NizamEQanoon.Unity
             var dividerRect = divider.GetComponent<RectTransform>(); dividerRect.anchorMin = dividerRect.anchorMax = new Vector2(.5f, .5f); dividerRect.sizeDelta = new Vector2(240, 1); dividerRect.anchoredPosition = new Vector2(0, 56);
             var dividerImage = divider.GetComponent<Image>(); dividerImage.color = new Color(1f, 1f, 1f, .1f); dividerImage.raycastTarget = false;
             var continueButton = CreateMenuButton(root.transform, "Continue Case", new Vector2(0, -36), new Vector2(290, 44), new Color(0.54f, 0.38f, 0.09f));
-            continueButton.onClick.AddListener(() => { root.SetActive(false); if (trialStage == "complete") { PlayerPrefs.DeleteKey("NizamEQanoon.TrialSession"); CourtroomSimulation.ForgetDiary(simulation?.CaseId); SceneManager.LoadScene(SceneManager.GetActiveScene().name); } else beginHearing?.Invoke(); });
+            continueButton.onClick.AddListener(() => { root.SetActive(false); if (trialStage == "complete") PractiseAgain(); else beginHearing?.Invoke(); });
             var caseFileButton = CreateMenuButton(root.transform, "Open Case File", new Vector2(0, -90), new Vector2(290, 44), new Color(0.17f, 0.34f, 0.29f));
             caseFileButton.onClick.AddListener(() => ShowCaseFile(true));
             var settingsButton = CreateMenuButton(root.transform, "Settings", new Vector2(0, -144), new Vector2(290, 44), new Color(0.07f, 0.10f, 0.09f));
@@ -835,6 +853,7 @@ namespace NizamEQanoon.Unity
         {
             if (trialActions != null) trialActions.gameObject.SetActive(false);
             if (courtActionsButton != null) courtActionsButton.gameObject.SetActive(false);
+            if (TryShowHearingReport()) return; // the trial exercise: the hearing report, not a bare outcome
             if (caseOutcomePanel == null)
             {
                 caseOutcomePanel = new GameObject("Case Outcome", typeof(Image)); caseOutcomePanel.transform.SetParent(uiRoot, false);
@@ -851,7 +870,12 @@ namespace NizamEQanoon.Unity
             caseOutcomePanel.transform.SetAsLastSibling();
             FadeInPanel(caseOutcomePanel);
         }
-        public void SetOpeningActive(bool active) { openingActive = active; UpdateActionButton(); }
+        public void SetOpeningActive(bool active)
+        {
+            openingActive = active;
+            if (trialMode && trialActions != null) trialActions.gameObject.SetActive(!active && trialActionsAvailable && trialPrompt == null && !trialWaiting);
+            UpdateActionButton();
+        }
 
         // Cinematic part of the opening: the hearing HUD steps aside for letterbox bars and a bilingual caption.
         private readonly List<GameObject> hiddenForCinematic = new List<GameObject>();
@@ -977,11 +1001,12 @@ namespace NizamEQanoon.Unity
         public void SetTrialWaiting(string text)
         {
             DraftRevision++;
-            trialWaiting = true;
+            trialWaiting = true; objectionWindow = null;
+            if (trialMode && trialActions != null) trialActions.gameObject.SetActive(false);
             input.interactable = false; submit.interactable = false; voice.interactable = false;
             turnBanner.text = text; status.text = "The court is preparing a record-grounded response.";
         }
-        public void SetTrialStage(string stage) { DraftRevision++; trialStage = stage; trialWaiting = false; trialLoading = false; trialConnectionError = null; trialPrompt = null; UpdateActionButton(); }
+        public void SetTrialStage(string stage) { DraftRevision++; trialStage = stage; trialWaiting = false; trialLoading = false; trialConnectionError = null; trialPrompt = null; objectionWindow = null; UpdateActionButton(); }
         public void ClearTrialDraft() { DraftRevision++; input.text = string.Empty; trialPrompt = null; }
         public void SetTrialUnavailable(string message)
         {
@@ -1065,7 +1090,7 @@ namespace NizamEQanoon.Unity
             tutorialPanel = new GameObject("Courtroom Tutorial", typeof(Image)); tutorialPanel.transform.SetParent(uiRoot, false);
             var rect = tutorialPanel.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(640, 360); rect.anchoredPosition = Vector2.zero; var tutorialPanelImage = tutorialPanel.GetComponent<Image>(); ApplyElevatedChrome(tutorialPanelImage, ModalTone, .98f, true);
             var content = CreateText(tutorialPanel.transform, "Instructions", new Vector2(30, 70), new Vector2(-30, -28), TextAnchor.UpperLeft, DefaultFont(), 17);
-            content.text = "<b>COURTROOM CONTROLS</b>\n\n1. Open Court Actions when it is your turn.\n2. Inspect or present exhibits from the evidence table.\n3. Call the witness, then choose Ask Question.\n4. Type your response or press Speak; press Stop & transcribe when finished.\n5. Raise Objection to choose the type returned by the court.\n6. Conclude Examination before submitting your closing.\n\nThese are interaction instructions, not legal advice.";
+            content.text = "<b>COURTROOM CONTROLS</b>\n\n1. Your move, above the dialogue, offers what the Court allows right now.\n2. Exhibits lets you read an exhibit, then put it before the Court.\n3. Call the witness. State counsel examines her first: press the ground a question breaks, or Let it stand.\n4. In your cross, choose Ask question, then type or press Speak (Stop & transcribe when finished).\n5. Conclude the examination before your closing.\n\nThese are interaction instructions, not legal advice.";
             var close = new GameObject("Continue", typeof(Image), typeof(Button)); close.transform.SetParent(tutorialPanel.transform, false); var closeRect = close.GetComponent<RectTransform>(); closeRect.anchorMin = closeRect.anchorMax = new Vector2(1, 0); closeRect.sizeDelta = new Vector2(150, 38); closeRect.anchoredPosition = new Vector2(-92, 30); var tutorialCloseImage = close.GetComponent<Image>(); tutorialCloseImage.color = new Color(0.18f, 0.35f, 0.31f); ApplyButtonChrome(tutorialCloseImage);
             var label = CreateText(close.transform, "Label", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 15); label.text = "Continue"; var button = close.GetComponent<Button>(); button.targetGraphic = close.GetComponent<Image>(); button.onClick.AddListener(() => { PlayerPrefs.SetInt("NizamEQanoon.TutorialSeen", 1); PlayerPrefs.Save(); tutorialPanel.SetActive(false); UpdateActionButton(); });
             AddHoverPulse(button);
@@ -1084,7 +1109,9 @@ namespace NizamEQanoon.Unity
             // The closing tutorial step naturally lands at the same moment the hearing completes, so
             // the game's own verdict dialog must win the z-order fight, not the tutorial's farewell text.
             if (caseOutcomePanel != null && caseOutcomePanel.activeSelf) caseOutcomePanel.transform.SetAsLastSibling();
-            SetScrollableText(tutorialCalloutText, tutorialCalloutScroll, text, true);
+            var split = (text ?? string.Empty).IndexOf("\n\n", StringComparison.Ordinal);
+            tutorialHead = split < 0 ? text : text.Substring(0, split); tutorialFull = text; tutorialExpanded = false;
+            ShowTutorialText();
             var skip = tutorialCallout.transform.Find("Skip");
             skip.GetComponentInChildren<TMP_Text>().text = skipLabel;
             var skipButton = skip.GetComponent<Button>();
@@ -1093,18 +1120,36 @@ namespace NizamEQanoon.Unity
         }
         public void HideTutorialCallout() { if (tutorialCallout != null) tutorialCallout.SetActive(false); }
 
+        // The coach shows one short instruction; WHY? opens the reasons, and the panel grows only then (D-410).
+        private string tutorialHead, tutorialFull; private bool tutorialExpanded;
+        private void ShowTutorialText()
+        {
+            var more = tutorialCallout.transform.Find("Why");
+            var hasMore = tutorialFull != null && tutorialFull.Length > (tutorialHead ?? string.Empty).Length;
+            more.gameObject.SetActive(hasMore);
+            more.GetComponentInChildren<TMP_Text>().text = tutorialExpanded ? "LESS" : "WHY?";
+            ((RectTransform)tutorialCallout.transform).sizeDelta = new Vector2(820, tutorialExpanded ? 300 : 84);
+            SetScrollableText(tutorialCalloutText, tutorialCalloutScroll, tutorialExpanded ? tutorialFull : tutorialHead, true);
+        }
+
         private void CreateTutorialCallout()
         {
             tutorialCallout = new GameObject("Tutorial Callout", typeof(Image)); tutorialCallout.transform.SetParent(uiRoot, false);
-            var rect = tutorialCallout.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = Vector2.zero; rect.pivot = Vector2.zero; rect.sizeDelta = new Vector2(520, 210); rect.anchoredPosition = new Vector2(28, 90);
+            var rect = tutorialCallout.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1); rect.pivot = new Vector2(.5f, 1); rect.sizeDelta = new Vector2(820, 84); rect.anchoredPosition = new Vector2(-110, -74);
             var image = tutorialCallout.GetComponent<Image>(); ApplyElevatedChrome(image, ModalTone, .96f, true);
             var font = DefaultFont();
-            tutorialCalloutText = CreateScrollableTextAt(tutorialCallout.transform, "Text", Vector2.zero, Vector2.one, new Vector2(18, 58), new Vector2(-18, -16), TextAnchor.UpperLeft, font, 14, out tutorialCalloutScroll);
+            tutorialCalloutText = CreateScrollableTextAt(tutorialCallout.transform, "Text", Vector2.zero, Vector2.one, new Vector2(18, 10), new Vector2(-170, -10), TextAnchor.UpperLeft, font, 15, out tutorialCalloutScroll);
             var skip = new GameObject("Skip", typeof(Image), typeof(Button)); skip.transform.SetParent(tutorialCallout.transform, false);
-            var skipRect = skip.GetComponent<RectTransform>(); skipRect.anchorMin = skipRect.anchorMax = new Vector2(1, 0); skipRect.sizeDelta = new Vector2(132, 34); skipRect.anchoredPosition = new Vector2(-84, 28);
+            var skipRect = skip.GetComponent<RectTransform>(); skipRect.anchorMin = skipRect.anchorMax = new Vector2(1, 1); skipRect.sizeDelta = new Vector2(140, 30); skipRect.anchoredPosition = new Vector2(-82, -60);
             var skipImage = skip.GetComponent<Image>(); skipImage.color = new Color(.22f, .16f, .12f, .92f); ApplyButtonChrome(skipImage);
             var skipLabel = CreateText(skip.transform, "Label", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, font, 12); skipLabel.text = "SKIP TUTORIAL";
             var skipButton = skip.GetComponent<Button>(); skipButton.targetGraphic = skipImage; AddHoverPulse(skipButton);
+            var why = new GameObject("Why", typeof(Image), typeof(Button)); why.transform.SetParent(tutorialCallout.transform, false);
+            var whyRect = why.GetComponent<RectTransform>(); whyRect.anchorMin = whyRect.anchorMax = new Vector2(1, 1); whyRect.sizeDelta = new Vector2(140, 30); whyRect.anchoredPosition = new Vector2(-82, -24);
+            var whyImage = why.GetComponent<Image>(); whyImage.color = new Color(0.17f, 0.34f, 0.29f, .95f); ApplyButtonChrome(whyImage);
+            var whyLabel = CreateText(why.transform, "Label", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, font, 12); whyLabel.text = "WHY?";
+            var whyButton = why.GetComponent<Button>(); whyButton.targetGraphic = whyImage; AddHoverPulse(whyButton);
+            whyButton.onClick.AddListener(() => { tutorialExpanded = !tutorialExpanded; ShowTutorialText(); });
         }
 
         // Draws an amber frame (four thin strips, not a filled sprite, so the target stays
@@ -1153,6 +1198,15 @@ namespace NizamEQanoon.Unity
         private void PositionTutorialCallout(RectTransform target)
         {
             if (tutorialCallout == null || !tutorialCallout.activeSelf) return;
+            if (trialMode) // the trial's coach keeps its place at the top and never covers the rail (D-410); never wider than the screen
+            {
+                // Left of the side panel (220 reserved at the right), 18 from the left edge at any width.
+                var coach = (RectTransform)tutorialCallout.transform; var canvasWidth = ((RectTransform)uiRoot).rect.width; var width = Mathf.Min(820f, canvasWidth - 36f - 220f);
+                if (Mathf.Abs(coach.sizeDelta.x - width) > .5f) coach.sizeDelta = new Vector2(width, coach.sizeDelta.y);
+                var x = Mathf.Max(-110f, 18f + width / 2f - canvasWidth / 2f);
+                if (Mathf.Abs(coach.anchoredPosition.x - x) > .5f) coach.anchoredPosition = new Vector2(x, coach.anchoredPosition.y);
+                return;
+            }
             var canvasRect = ((RectTransform)uiRoot).rect;
             target.GetWorldCorners(tutorialTargetCorners);
             var min = (Vector2)uiRoot.InverseTransformPoint(tutorialTargetCorners[0]) - canvasRect.min;
@@ -1192,7 +1246,7 @@ namespace NizamEQanoon.Unity
         public void SetTrialPrompt(string text)
         {
             if (trialStage == "complete") return;
-            DraftRevision++; trialWaiting = false; trialPrompt = text;
+            DraftRevision++; trialWaiting = false; trialPrompt = text; objectionWindow = null;
             if (trialActions != null) trialActions.gameObject.SetActive(false);
             UpdateActionButton();
             navigationSelection[uiRoot] = input.gameObject;
@@ -1209,6 +1263,7 @@ namespace NizamEQanoon.Unity
                 var panel = root.GetComponent<RectTransform>(); panel.anchorMin = panel.anchorMax = new Vector2(1, 1); panel.sizeDelta = new Vector2(230, 292); panel.anchoredPosition = new Vector2(-122, -328);
                 var trialActionsImage = root.GetComponent<Image>(); ApplyElevatedChrome(trialActionsImage, ModalTone, .98f, true);
                 trialActions = root.transform; root.SetActive(false);
+                if (trialMode && courtActionsButton != null) trialActions.SetSiblingIndex(courtActionsButton.transform.GetSiblingIndex()); // below the case file, home and tutorial
             }
             trialPrompt = null;
             var panelRect = trialActions.GetComponent<RectTransform>(); panelRect.anchorMin = panelRect.anchorMax = Vector2.zero; panelRect.pivot = Vector2.zero; panelRect.anchoredPosition = new Vector2(34, 68); panelRect.sizeDelta = new Vector2(270, 64 + actionChoices.Count * 38);
@@ -1216,9 +1271,10 @@ namespace NizamEQanoon.Unity
             // Remove ephemeral controls synchronously so stale actions cannot remain clickable.
             while (trialActions.childCount > 0) DestroyImmediate(trialActions.GetChild(0).gameObject);
             trialActionButtons.Clear(); actionPage = 0; actionRows = 0;
-            var titleObject = new GameObject("Title", typeof(TextMeshProUGUI)); titleObject.transform.SetParent(trialActions, false); var title = titleObject.GetComponent<TextMeshProUGUI>(); title.font = DefaultFont(); title.fontSize = 13; title.color = new Color(0.83f, 0.65f, 0.34f); title.alignment = Map(TextAnchor.MiddleLeft); title.text = "COURT ACTIONS"; var titleRect = title.rectTransform; titleRect.anchorMin = new Vector2(0, 1); titleRect.anchorMax = new Vector2(1, 1); titleRect.offsetMin = new Vector2(12, -34); titleRect.offsetMax = new Vector2(-12, -8);
+            var titleObject = new GameObject("Title", typeof(TextMeshProUGUI)); titleObject.transform.SetParent(trialActions, false); var title = titleObject.GetComponent<TextMeshProUGUI>(); title.font = DefaultFont(); title.fontSize = 13; title.color = new Color(0.83f, 0.65f, 0.34f); title.alignment = Map(TextAnchor.MiddleLeft); title.text = trialMode ? "YOUR MOVE" : "COURT ACTIONS"; var titleRect = title.rectTransform; titleRect.anchorMin = new Vector2(0, 1); titleRect.anchorMax = new Vector2(1, 1); titleRect.offsetMin = new Vector2(12, -34); titleRect.offsetMax = new Vector2(-12, -8);
             var y = -54f;
-            foreach (var choice in actionChoices) { trialActionButtons.Add(CreateTrialButton(trialActions, choice, y)); y -= 38f; }
+            foreach (var choice in actionChoices) { trialActionButtons.Add(trialMode ? CreateChoiceCard(trialActions, choice, trialActionButtons.Count) : CreateTrialButton(trialActions, choice, y)); y -= 38f; }
+            if (trialMode) BuildRailHeader();
             previousActions = CreateMenuButton(trialActions, "Previous", Vector2.zero, new Vector2(116, 36), new Color(0.17f, 0.34f, 0.29f));
             nextActions = CreateMenuButton(trialActions, "Next", Vector2.zero, new Vector2(116, 36), new Color(0.17f, 0.34f, 0.29f));
             foreach (var button in new[] { previousActions, nextActions })
@@ -1230,9 +1286,170 @@ namespace NizamEQanoon.Unity
             nextActions.onClick.AddListener(() => { actionPage++; FitActionMenu(); });
             actionPageLabel = CreateTextAt(trialActions, "Page", new Vector2(1, 1), Vector2.one, new Vector2(-64, -34), new Vector2(-12, -8), TextAnchor.MiddleRight, DefaultFont(), 12);
             FitActionMenu();
-            if (courtActionsButton != null) { courtActionsButton.gameObject.SetActive(actionChoices.Count > 0); courtActionsButton.interactable = actionChoices.Count > 0; }
+            if (courtActionsButton != null) { courtActionsButton.gameObject.SetActive(!trialMode && actionChoices.Count > 0); courtActionsButton.interactable = actionChoices.Count > 0; }
             if (actionChoices.Count == 0) trialActions.gameObject.SetActive(false);
+            else if (trialMode && !openingActive && !trialActions.gameObject.activeSelf) { trialActions.gameObject.SetActive(true); FadeInPanel(trialActions.gameObject); CourtActionsOpened?.Invoke(); }
+            if (trialMode && actionChoices.Count > 0) { if (railEntrance != null) StopCoroutine(railEntrance); railEntrance = StartCoroutine(RailEntrance()); }
             UpdateActionButton();
+        }
+
+        // The trial's choices as a rail down the right edge (D-410), as timed-choice games present them: the room stays open in
+        // the middle, the dialogue reads to the left, and every choice is a card with its name, a plain hint and a key.
+        private const float RailWidth = 300f, RailRight = 16f, RailBottom = 24f, RailTop = 436f, RailHeader = 50f, CardGap = 6f;
+        public const float DialogueRightInTrial = -(RailWidth + RailRight + 12f);
+        // The rail holds every card while each stays at least MinCard tall; more choices than that page, with
+        // Previous and Next at the foot of the rail (an exhibit list can run long).
+        private const float MinCard = 44f, PagerHeight = 44f;
+        private void FitActionDock()
+        {
+            var total = trialActionButtons.Count;
+            var room = RailTop - RailBottom - RailHeader - 10f;
+            var paged = total * MinCard + Mathf.Max(0, total - 1) * CardGap > room;
+            var perPage = paged ? Mathf.Max(1, Mathf.FloorToInt((room - PagerHeight + CardGap) / (MinCard + CardGap))) : Mathf.Max(1, total);
+            var pages = Mathf.Max(1, Mathf.CeilToInt(total / (float)perPage));
+            actionPage = Mathf.Clamp(actionPage, 0, pages - 1);
+            var start = actionPage * perPage; var count = Mathf.Min(perPage, total - start);
+            var cardHeight = paged ? MinCard : Mathf.Min(52f, (room - CardGap * Mathf.Max(0, count - 1)) / Mathf.Max(1, count));
+            var rect = (RectTransform)trialActions;
+            rect.anchorMin = rect.anchorMax = new Vector2(1, 0); rect.pivot = new Vector2(1, 0); rect.anchoredPosition = new Vector2(-RailRight, RailBottom);
+            rect.sizeDelta = new Vector2(RailWidth, RailHeader + 10f + count * cardHeight + Mathf.Max(0, count - 1) * CardGap + (pages > 1 ? PagerHeight : 0f));
+            for (var index = 0; index < total; index++)
+            {
+                var button = trialActionButtons[index]; var shown = index >= start && index < start + count; button.gameObject.SetActive(shown);
+                if (!shown) continue;
+                var buttonRect = (RectTransform)button.transform; buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(.5f, 1); buttonRect.pivot = new Vector2(.5f, 1);
+                buttonRect.sizeDelta = new Vector2(RailWidth - 16f, cardHeight);
+                var y = -RailHeader - (index - start) * (cardHeight + CardGap);
+                if (Mathf.Abs(buttonRect.anchoredPosition.y - y) > .5f) buttonRect.anchoredPosition = new Vector2(buttonRect.anchoredPosition.x, y);
+            }
+            previousActions.gameObject.SetActive(pages > 1); nextActions.gameObject.SetActive(pages > 1);
+            previousActions.interactable = actionPage > 0; nextActions.interactable = actionPage < pages - 1;
+            foreach (var pager in new[] { previousActions, nextActions }) { var pagerRect = (RectTransform)pager.transform; pagerRect.sizeDelta = new Vector2(96, 32); pagerRect.anchoredPosition = new Vector2(pager == previousActions ? -84 : 84, 22); }
+            actionPageLabel.text = pages > 1 ? $"{actionPage + 1}/{pages}" : string.Empty;
+        }
+
+        // What each choice does, in a line a first-time player can act on.
+        private static string ChoiceHint(TrialAction action, string label)
+        {
+            switch (action?.type)
+            {
+                case "OBJECTION":
+                    return action.subtype == "LEADING" ? "Suggests the answer it wants" : action.subtype == "HEARSAY" ? "Asks what someone else said"
+                        : action.subtype == "SPECULATION" ? "Asks the witness to guess" : action.subtype == "IRRELEVANT" ? "Nothing to do with the charge"
+                        : action.subtype == "ARGUMENTATIVE" ? "Argues with the witness" : action.subtype == "BEYOND_SCOPE" ? "Not raised in your cross" : "Object on this ground";
+                case "NO_OBJECTION": return "Say nothing: the witness answers";
+                case "CALL_WITNESS": return "The State's witness takes the box";
+                case "EXHIBITS_MENU": return "Inspect or present the record";
+                case "ASK_QUESTION": return "Put your own question to the witness";
+                case "END_EXAMINATION": return "You have what you need";
+                case "SUBMIT_CLOSING": return "Address the Court on the evidence";
+                case "EXAMINE_EVIDENCE": return "Read it before you rely on it";
+                case "PRESENT_EVIDENCE": return "Put it before the Court";
+                case "PRESENT_CUSTOM_EXHIBIT": return "Add an exhibit of your own";
+                case "BACK": return "Return to your moves";
+                default: return string.Empty;
+            }
+        }
+
+        private static Color ChoiceAccent(TrialAction action) => action?.type == "OBJECTION" ? new Color(.83f, .65f, .34f)
+            : action?.type == "NO_OBJECTION" ? new Color(.42f, .72f, .60f) : action?.type == "ASK_QUESTION" || action?.type == "SUBMIT_CLOSING" ? new Color(.92f, .80f, .55f) : new Color(.55f, .66f, .74f);
+
+        // A choice card: a coloured edge, the key that picks it, the name (CourtroomUrduLabels adds its Urdu beneath), a hint.
+        private Button CreateChoiceCard(Transform parent, TrialChoice choice, int index)
+        {
+            var root = new GameObject(choice.Label, typeof(Image), typeof(Button), typeof(CanvasGroup)); root.transform.SetParent(parent, false);
+            var action = choice.Action == null ? string.Empty : choice.Action.type; var accent = ChoiceAccent(choice.Action);
+            var background = root.GetComponent<Image>(); background.color = new Color(.045f, .07f, .09f, .92f); ApplyButtonChrome(background);
+            var edge = new GameObject("Edge", typeof(Image)); edge.transform.SetParent(root.transform, false); var edgeImage = edge.GetComponent<Image>(); edgeImage.color = accent; edgeImage.raycastTarget = false;
+            var edgeRect = edgeImage.rectTransform; edgeRect.anchorMin = new Vector2(0, 0); edgeRect.anchorMax = new Vector2(0, 1); edgeRect.pivot = new Vector2(0, .5f); edgeRect.offsetMin = new Vector2(0, 7); edgeRect.offsetMax = new Vector2(3, -7);
+            // Row one: the name, and its Urdu at the right; row two: the hint. An objection card names only the ground: the rail
+            // already says OBJECT?. "Card" texts are drawn here and the label scanner leaves them alone.
+            var english = action == "NO_OBJECTION" ? "LET IT STAND" : action == "OBJECTION" ? CourtroomTrialController.GroundLabel(choice.Action.subtype) : choice.Label;
+            var label = CreateText(root.transform, "Card Title", Vector2.zero, Vector2.zero, TextAnchor.MiddleLeft, DefaultFont(), 14);
+            var labelRect = label.rectTransform; labelRect.anchorMin = new Vector2(0, 1); labelRect.anchorMax = new Vector2(1, 1); labelRect.offsetMin = new Vector2(44, -25); labelRect.offsetMax = new Vector2(-10, -5);
+            label.text = english; label.color = new Color(.93f, .91f, .86f); label.raycastTarget = false; label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
+            var urdu = CreateText(root.transform, "Card Urdu", Vector2.zero, Vector2.zero, TextAnchor.MiddleRight, DefaultFont(), 12);
+            var urduRect = urdu.rectTransform; urduRect.anchorMin = new Vector2(0, 1); urduRect.anchorMax = new Vector2(1, 1); urduRect.offsetMin = new Vector2(44, -25); urduRect.offsetMax = new Vector2(-10, -5);
+            urdu.richText = true; urdu.text = CourtroomUrduLabels.Shaped(english); urdu.color = new Color(.70f, .73f, .70f); urdu.raycastTarget = false;
+            var key = CreateText(root.transform, "Key", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 12); key.text = index < 9 ? (index + 1).ToString() : string.Empty; key.color = accent; key.raycastTarget = false;
+            var keyRect = key.rectTransform; keyRect.anchorMin = keyRect.anchorMax = new Vector2(0, .5f); keyRect.pivot = new Vector2(0, .5f); keyRect.sizeDelta = new Vector2(22, 22); keyRect.anchoredPosition = new Vector2(13, 0);
+            var keyFrame = new GameObject("Key Frame", typeof(Image)); keyFrame.transform.SetParent(key.transform, false); var keyFrameImage = keyFrame.GetComponent<Image>(); ApplyButtonChrome(keyFrameImage); keyFrameImage.color = new Color(accent.r, accent.g, accent.b, .16f); keyFrameImage.raycastTarget = false;
+            var keyFrameRect = keyFrameImage.rectTransform; keyFrameRect.anchorMin = Vector2.zero; keyFrameRect.anchorMax = Vector2.one; keyFrameRect.offsetMin = keyFrameRect.offsetMax = Vector2.zero; keyFrame.transform.SetAsFirstSibling();
+            var hint = CreateText(root.transform, "Card Hint", new Vector2(44, 4), new Vector2(-10, 0), TextAnchor.LowerLeft, DefaultFont(), 10); hint.rectTransform.anchorMax = new Vector2(1, 0); hint.rectTransform.offsetMax = new Vector2(-10, 18);
+            hint.text = ChoiceHint(choice.Action, choice.Label); hint.color = new Color(.62f, .66f, .63f); hint.fontSize = 11; hint.raycastTarget = false; hint.overflowMode = TextOverflowModes.Ellipsis; hint.textWrappingMode = TextWrappingModes.NoWrap;
+            var button = root.GetComponent<Button>(); button.targetGraphic = background; var colors = button.colors;
+            colors.normalColor = Color.white; colors.highlightedColor = new Color(3.2f, 2.8f, 2.0f); colors.selectedColor = new Color(2.2f, 2.0f, 1.6f); colors.pressedColor = new Color(4.0f, 3.3f, 2.0f); colors.disabledColor = new Color(.7f, .7f, .7f, .5f); colors.fadeDuration = .08f; button.colors = colors;
+            button.onClick.AddListener(() => SendTrialChoice(choice)); AddHoverPulse(button);
+            return button;
+        }
+
+        // The rail's header: YOUR MOVE, or OBJECT? with the line that silence is an answer, and the clock that drains beneath it.
+        private Image decisionClock;
+        private TMP_Text railHint;
+        private Coroutine railEntrance;
+        private void BuildRailHeader()
+        {
+            var background = trialActions.GetComponent<Image>(); background.color = new Color(.02f, .035f, .05f, .55f);
+            var title = trialActions.Find("Title")?.GetComponent<TMP_Text>();
+            if (title != null) { title.fontSize = 15; title.characterSpacing = 3; title.rectTransform.offsetMin = new Vector2(14, -30); title.rectTransform.offsetMax = new Vector2(-12, -8); }
+            railHint = CreateTextAt(trialActions, "Rail Hint", new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -44), new Vector2(-12, -28), TextAnchor.MiddleLeft, DefaultFont(), 10);
+            railHint.color = new Color(.62f, .66f, .63f); railHint.raycastTarget = false;
+            var track = new GameObject("Clock Track", typeof(Image)); track.transform.SetParent(trialActions, false); var trackImage = track.GetComponent<Image>(); trackImage.color = new Color(1, 1, 1, .07f); trackImage.raycastTarget = false;
+            var trackRect = trackImage.rectTransform; trackRect.anchorMin = new Vector2(0, 1); trackRect.anchorMax = new Vector2(1, 1); trackRect.pivot = new Vector2(0, 1); trackRect.offsetMin = new Vector2(14, -48); trackRect.offsetMax = new Vector2(-14, -45);
+            var fill = new GameObject("Clock", typeof(Image)); fill.transform.SetParent(track.transform, false); decisionClock = fill.GetComponent<Image>(); decisionClock.raycastTarget = false;
+            var fillRect = decisionClock.rectTransform; fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = new Vector2(1, 1); fillRect.pivot = new Vector2(0, .5f); fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+            track.SetActive(false); RefreshRailHeader();
+        }
+
+        private void RefreshRailHeader()
+        {
+            if (!trialMode || trialActions == null) return;
+            var title = trialActions.Find("Title")?.GetComponent<TMP_Text>();
+            if (title != null) title.text = objectionWindow != null ? "OBJECT?" : "YOUR MOVE";
+            if (railHint != null) railHint.text = objectionWindow != null ? "Say nothing and the witness answers." : "Press a card, or its number.";
+        }
+
+        // fraction 1..0 drains the bar, brass turning to oxide in the last third; below zero hides it (no clock).
+        public void SetDecisionClock(float fraction)
+        {
+            if (decisionClock == null) return;
+            var track = decisionClock.transform.parent.gameObject; track.SetActive(fraction >= 0f);
+            if (fraction < 0f) return;
+            decisionClock.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1);
+            decisionClock.color = fraction > .33f ? new Color(.83f, .65f, .34f) : Color.Lerp(new Color(.88f, .54f, .48f), new Color(.83f, .65f, .34f), fraction / .33f);
+        }
+
+        // Cards slide in from the edge one after another, quickly enough never to hold the player up.
+        private IEnumerator RailEntrance()
+        {
+            var cards = new List<Button>(trialActionButtons); var start = Time.unscaledTime;
+            for (var t = 0f; t < .45f + cards.Count * .045f; t = Time.unscaledTime - start)
+            {
+                for (var index = 0; index < cards.Count; index++)
+                {
+                    if (cards[index] == null) continue;
+                    var local = Mathf.Clamp01((t - index * .045f) / .22f); var eased = 1f - Mathf.Pow(1f - local, 3f);
+                    // Grow into place rather than slide: the rail sits 16 px from the screen edge, and a card must never leave the screen.
+                    cards[index].transform.localScale = Vector3.one * Mathf.Lerp(.94f, 1f, eased);
+                    cards[index].GetComponent<CanvasGroup>().alpha = eased;
+                }
+                yield return null;
+            }
+            foreach (var card in cards) if (card != null) { card.transform.localScale = Vector3.one; card.GetComponent<CanvasGroup>().alpha = 1f; }
+            railEntrance = null;
+        }
+
+        // Where the hearing stands, in the order of a trial (D-410): the current step bright, the ones done quiet.
+        public void ShowPhase(string stage, string examinationPhase)
+        {
+            if (!trialMode || caseLabel == null) return;
+            var steps = new[] { "PREPARE", "STATE'S WITNESS", "YOUR CROSS", "RE-EXAMINATION", "CLOSING", "VERDICT" };
+            var current = stage == "complete" ? 5 : stage == "closing" ? 4 : stage == "examination" ? (examinationPhase == "re" ? 3 : examinationPhase == "cross" ? 2 : 1) : 0;
+            var parts = new List<string>();
+            for (var index = 0; index < steps.Length; index++)
+                parts.Add(index == current ? $"<color=#D4A557><b>{steps[index]}</b></color>" : index < current ? $"<color=#8E958E>{steps[index]}</color>" : $"<color=#5A625C>{steps[index]}</color>");
+            caseLabel.richText = true;
+            caseLabel.text = string.Join("<color=#5A625C>  ·  </color>", parts);
         }
 
         private void ToggleCourtActions()
@@ -1240,9 +1457,27 @@ namespace NizamEQanoon.Unity
             if (trialActions != null) { var opening = !trialActions.gameObject.activeSelf; trialActions.gameObject.SetActive(opening); if (opening) { FadeInPanel(trialActions.gameObject); CourtActionsOpened?.Invoke(); } }
         }
 
+        // A question put by State counsel or the Court, waiting on the player's objection or silence (D-409). It is not a
+        // typing turn: the input stays closed, the status line carries the question and its clock, and the actions open.
+        public void SetObjectionWindow(string text)
+        {
+            objectionWindow = text;
+            if (text != null && trialActions != null && trialActionsAvailable && !trialActions.gameObject.activeSelf) ToggleCourtActions();
+            RefreshRailHeader(); if (text == null) SetDecisionClock(-1f);
+            UpdateActionButton();
+        }
+
+        // The clock's tick touches only the status line, so an open menu or a label's Urdu line is never reset.
+        public void TickObjectionWindow(string text)
+        {
+            if (objectionWindow == null || trialWaiting || text == null) return;
+            objectionWindow = text; status.text = text;
+        }
+
         private void FitActionMenu()
         {
             if (trialActions == null || previousActions == null) return;
+            if (trialMode) { FitActionDock(); return; }
             var rows = Mathf.Max(1, Mathf.FloorToInt((((RectTransform)uiRoot).rect.height - 184) / 44));
             if (actionRows > 0 && actionRows != rows) actionPage = actionPage * actionRows / rows;
             actionRows = rows;
@@ -1261,6 +1496,40 @@ namespace NizamEQanoon.Unity
             previousActions.gameObject.SetActive(pages > 1); nextActions.gameObject.SetActive(pages > 1);
             previousActions.interactable = actionPage > 0; nextActions.interactable = actionPage < pages - 1;
             actionPageLabel.text = pages > 1 ? $"{actionPage + 1}/{pages}" : string.Empty;
+        }
+
+        // A courtroom-drama stamp across the room (D-410): OBJECTION!, SUSTAINED, OVERRULED. It never takes a click.
+        private GameObject stampBand;
+        private TMP_Text stampText;
+        private Coroutine stampMotion;
+        public void ShowStamp(string english, Color color)
+        {
+            if (uiRoot == null) return;
+            if (stampBand == null)
+            {
+                stampBand = new GameObject("Court Stamp", typeof(Image), typeof(CanvasGroup)); stampBand.transform.SetParent(uiRoot, false);
+                var band = stampBand.GetComponent<Image>(); band.color = new Color(.05f, .07f, .06f, .72f); band.raycastTarget = false;
+                var rect = (RectTransform)stampBand.transform; rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.offsetMin = new Vector2(0, 30); rect.offsetMax = new Vector2(0, 150);
+                stampBand.GetComponent<CanvasGroup>().blocksRaycasts = false; stampBand.GetComponent<CanvasGroup>().interactable = false;
+                stampText = CreateText(stampBand.transform, "Stamp", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 54);
+                stampText.fontStyle = FontStyles.Bold; stampText.richText = true; stampText.raycastTarget = false; stampText.characterSpacing = 6;
+            }
+            stampText.text = CourtroomUrduLabels.Bilingual(english); stampText.color = color;
+            stampBand.transform.SetAsLastSibling(); stampBand.SetActive(true);
+            if (stampMotion != null) StopCoroutine(stampMotion);
+            stampMotion = StartCoroutine(StampMotion());
+        }
+
+        private IEnumerator StampMotion()
+        {
+            var group = stampBand.GetComponent<CanvasGroup>(); var text = stampText.rectTransform; var start = Time.unscaledTime;
+            for (var t = 0f; t < 1.75f; t = Time.unscaledTime - start)
+            {
+                text.localScale = Vector3.one * (t < .14f ? Mathf.Lerp(1.8f, 1f, t / .14f) : 1f);
+                group.alpha = t < 1.3f ? 1f : 1f - (t - 1.3f) / .45f;
+                yield return null;
+            }
+            stampBand.SetActive(false); stampMotion = null;
         }
 
         public void Present(CourtroomEvent courtroomEvent)
@@ -1286,6 +1555,7 @@ namespace NizamEQanoon.Unity
         {
             if (trialConnectionError != null || trialLoading)
             {
+                input.gameObject.SetActive(true); submit.gameObject.SetActive(true); voice.gameObject.SetActive(true);
                 input.interactable = voice.interactable = false;
                 submit.interactable = !trialLoading && retryTrial != null;
                 submitLabel.text = trialLoading ? "Connecting" : "Retry";
@@ -1322,19 +1592,25 @@ namespace NizamEQanoon.Unity
             var adjourned = simulation.UsesCaseDiary && simulation.Diary?.status == "adjourned";
             if (simulation.UsesCaseDiary && !complete && simulation.CanSubmit && caseOutcomePanel != null) caseOutcomePanel.SetActive(false);
             var playerTurn = !complete && (trialSubmission != null ? !trialWaiting && !string.IsNullOrWhiteSpace(trialPrompt) : (voiceController == null ? simulation.CanSubmit : voiceController.IsPlayerTurn));
+            if (trialMode && trialSubmission != null) // the writing row shows only when there is something to write (D-410)
+            {
+                var drafting = playerTurn || simulation.CanRetry || (voiceController != null && voiceController.IsRecording);
+                input.gameObject.SetActive(drafting); submit.gameObject.SetActive(drafting); voice.gameObject.SetActive(drafting);
+            }
             input.interactable = playerTurn;
             submit.interactable = !complete && (playerTurn || simulation.CanRetry);
             inputBackground.color = playerTurn ? new Color(.94f, .91f, .82f, .98f) : new Color(.19f, .22f, .25f, .88f);
             inputPlaceholder.color = playerTurn ? new Color(.3f, .3f, .3f, 1f) : new Color(0.82f, 0.86f, 0.83f, 1f);
-            inputPlaceholder.text = complete ? "Hearing complete. Open Case File to review your performance." : playerTurn ? "Type your response here, or use Speak." : "Open Court Actions to choose your next step.";
+            inputPlaceholder.text = complete ? "Hearing complete. Open Case File to review your performance." : playerTurn ? "Type your response here, or use Speak." : trialMode ? "Choose your move above." : "Open Court Actions to choose your next step.";
             submitBackground.color = submit.interactable ? new Color(0.72f, 0.53f, 0.24f, .98f) : new Color(.16f, .19f, .22f, .8f);
             if (voiceController != null) { voice.interactable = !complete && (voiceController.IsRecording || (playerTurn && voiceController.IsPlayerTurn && voiceController.IsSpeechRecognitionConfigured)); voiceLabel.text = voiceController.IsRecording ? "Stop & transcribe" : "Speak"; }
             voiceBackground.color = voice.interactable ? new Color(.08f, .32f, .38f, .98f) : new Color(.12f, .16f, .19f, .8f);
             if (complete) { input.interactable = voice.interactable = false; submit.interactable = simulation.CanRetry; turnBanner.text = "HEARING COMPLETE"; status.text = simulation.CanRetry ? "Feedback unavailable. Press Retry; your closing will not be repeated." : "Review your performance in Case File, or return to the case menu."; return; }
             if (adjourned) { input.interactable = voice.interactable = submit.interactable = false; turnBanner.text = "HEARING ADJOURNED"; status.text = "Open Case Diary to resume the hearing."; inputPlaceholder.text = status.text; return; }
             if (simulation.CanRetry) { turnBanner.text = "REQUEST FAILED"; status.text = "The court could not respond. Retry when ready."; return; }
+            if (objectionWindow != null && trialSubmission != null && !trialWaiting) { turnBanner.text = "YOUR TURN"; status.text = objectionWindow; return; }
             if (playerTurn) { turnBanner.text = "YOUR TURN"; status.text = PlayerPrompt(); return; }
-            if (trialSubmission != null && trialActionsAvailable && !trialWaiting) { turnBanner.text = "YOUR TURN"; status.text = "Choose Court Actions to continue."; return; }
+            if (trialSubmission != null && trialActionsAvailable && !trialWaiting) { turnBanner.text = "YOUR TURN"; status.text = trialMode ? "Choose your move." : "Choose Court Actions to continue."; return; }
             turnBanner.text = "COURT SPEAKING"; status.text = "Listen carefully. Your response will unlock when the court finishes.";
         }
 
@@ -1429,7 +1705,7 @@ namespace NizamEQanoon.Unity
             var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1); rect.sizeDelta = new Vector2(214, 36); rect.anchoredPosition = new Vector2(0, y);
             var action = choice.Action == null ? string.Empty : choice.Action.type;
             var background = root.GetComponent<Image>(); background.color = action == "ASK_QUESTION" ? new Color(0.54f, 0.38f, 0.09f, .98f) : action == "END_EXAMINATION" ? new Color(.08f, .13f, .17f, .98f) : new Color(.08f, .28f, .35f, .98f); ApplyButtonChrome(background); AddTopHighlight(background.transform);
-            var label = CreateText(root.transform, "Label", new Vector2(10, 3), new Vector2(-10, -3), TextAnchor.MiddleCenter, DefaultFont(), 12); label.text = action == "ASK_QUESTION" ? "ASK QUESTION" : action == "OBJECTION_MENU" ? "RAISE OBJECTION" : action == "END_EXAMINATION" ? "CONCLUDE EXAMINATION" : choice.Label;
+            var label = CreateText(root.transform, "Label", new Vector2(10, 3), new Vector2(-10, -3), TextAnchor.MiddleCenter, DefaultFont(), 12); label.text = action == "ASK_QUESTION" ? "ASK QUESTION" : action == "OBJECTION_MENU" ? "RAISE OBJECTION" : action == "NO_OBJECTION" ? "LET IT STAND" : action == "END_EXAMINATION" ? "CONCLUDE EXAMINATION" : choice.Label;
             var button = root.GetComponent<Button>(); button.targetGraphic = background; var colors = button.colors; colors.highlightedColor = new Color(0.83f, 0.65f, 0.34f); colors.pressedColor = new Color(.48f, .32f, .10f); colors.disabledColor = new Color(.12f, .15f, .17f, .65f); button.colors = colors; button.onClick.AddListener(() => SendTrialChoice(choice)); AddHoverPulse(button); return button;
         }
         private GameObject CreateEvidenceViewer()

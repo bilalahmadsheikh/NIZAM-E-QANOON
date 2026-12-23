@@ -38,10 +38,18 @@ PAIRS = {
     "SWITCH TO APPEAL HEARING": "اپیل کی سماعت پر جائیں", "SWITCH TO TRIAL PRACTICE": "ٹرائل کی مشق پر جائیں",
     # Case library (user-built practice cases).
     "CHOOSE CASE": "مقدمہ منتخب کریں", "PRACTICE CASES": "مشقی مقدمات", "BUILD A NEW CASE": "نیا مقدمہ تیار کریں", "REFRESH": "تازہ کریں",
+    "LET IT STAND": "سوال رہنے دیں", "Exhibits": "شواہد", "YOUR MOVE": "آپ کا اقدام", "WHY?": "کیوں؟",
+    "LESS": "کم", "Call witness": "گواہ طلب کریں", "Back": "واپس",
+    "NO OBJECTION": "کوئی اعتراض نہیں", "Objection: Leading": "اعتراض: جواب سجھانے والا سوال", "Objection: Hearsay": "اعتراض: سنی سنائی بات", "Objection: Speculation": "اعتراض: قیاس آرائی",
+    "Objection: Irrelevant": "اعتراض: غیر متعلقہ", "Objection: Argumentative": "اعتراض: تنگ کرنے والا سوال", "Objection: Beyond the cross": "اعتراض: جرح سے باہر", "THE COURT IS RULING": "عدالت فیصلہ سنا رہی ہے", "WITNESS RESPONDING": "گواہ جواب دے رہا ہے",
+    "OBJECTION!": "اعتراض!", "SUSTAINED": "اعتراض منظور", "OVERRULED": "اعتراض مسترد", "WRONG GROUND": "غلط بنیاد", "RESERVED": "فیصلہ محفوظ", "OBJECT?": "اعتراض؟",
+    "Leading": "جواب سجھانے والا سوال", "Hearsay": "سنی سنائی بات", "Speculation": "قیاس آرائی", "Irrelevant": "غیر متعلقہ", "Argumentative": "تنگ کرنے والا سوال", "Beyond the cross": "جرح سے باہر",
+    # The trial's hearing report (D-410).
+    "HEARING REPORT": "سماعت کی رپورٹ", "KEY MOMENTS": "اہم لمحات", "PROCEDURE POINTS": "ضابطے کے نمبر", "Questioning": "سوالات", "Evidence Handling": "شواہد", "Procedure": "ضابطہ", "Argumentation": "دلائل", "MISSED": "اعتراض نہیں اٹھایا",
 }
 
 # Single-line banners: the Urdu goes on the same line after a separator instead of underneath.
-INLINE = {"YOUR TURN", "COURT SPEAKING", "HEARING COMPLETE", "HEARING ADJOURNED", "THE COURT IS CONVENING"}
+INLINE = {"OBJECT?", "YOUR TURN", "YOUR MOVE", "COURT SPEAKING", "HEARING COMPLETE", "HEARING ADJOURNED", "THE COURT IS CONVENING"}
 
 TEMPLATE = '''using System.Collections.Generic;
 using TMPro;
@@ -62,6 +70,13 @@ namespace NizamEQanoon.Unity
         };
         private static readonly HashSet<string> Inline = new HashSet<string> { %s };
         private float nextScan;
+        // For text shown for a moment (the court stamp): the label with its Urdu at once, not on the next scan.
+        // The Urdu alone, in its font, for a control that lays the two languages out itself (the choice cards).
+        public static string Shaped(string english) => Urdu.TryGetValue(english ?? string.Empty, out var urdu) ? FontTag + urdu + "</font>" : string.Empty;
+        public static string Bilingual(string english) => Urdu.TryGetValue(english, out var urdu) ? Join(english, urdu) : english;
+        private static string Join(string english, string urdu) => Inline.Contains(english)
+            ? english + "  \\u00b7  " + FontTag + urdu + "</font>"
+            : english + "\\n<size=78%%>" + FontTag + urdu + "</font></size>";
 
         private void LateUpdate()
         {
@@ -69,11 +84,9 @@ namespace NizamEQanoon.Unity
             nextScan = Time.unscaledTime + .25f; // labels are set by the presentation code; re-check a few times a second
             foreach (var label in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
             {
-                if (label == null || string.IsNullOrEmpty(label.text) || !Urdu.TryGetValue(label.text, out var urdu)) continue;
+                if (label == null || string.IsNullOrEmpty(label.text) || label.name.StartsWith("Card ") || !Urdu.TryGetValue(label.text, out var urdu)) continue;
                 label.richText = true;
-                label.text = Inline.Contains(label.text)
-                    ? label.text + "  \\u00b7  " + FontTag + urdu + "</font>"
-                    : label.text + "\\n<size=78%%>" + FontTag + urdu + "</font></size>";
+                label.text = Join(label.text, urdu);
             }
         }
     }

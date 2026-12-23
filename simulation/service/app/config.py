@@ -53,6 +53,7 @@ class Settings:
     monitor_dir: Path = SIMULATION_ROOT / "service" / "runtime" / "monitor"
     case_id: str = "ahmed_appeal"
     packet_dir: Path = SIMULATION_ROOT / "legal" / "cases" / "ahmed_appeal"
+    evidence_articles: Path = SIMULATION_ROOT / "legal" / "evidence" / "qso_examination.yaml"
     decision_rules_dir: Path = SIMULATION_ROOT / "legal" / "decision_rules"
     authority_catalogue: Path = SIMULATION_ROOT / "legal" / "authority_catalogue.yaml"
     prompt_dir: Path = SIMULATION_ROOT / "service" / "prompts"

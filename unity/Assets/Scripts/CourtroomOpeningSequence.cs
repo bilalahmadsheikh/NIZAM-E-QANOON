@@ -65,7 +65,7 @@ namespace NizamEQanoon.Unity
 
         private void Update()
         {
-            if (started && Diagnostics != "Opening completed." && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape))) skipRequested = true;
+            if (started && Application.isFocused && Diagnostics != "Opening completed." && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Escape))) skipRequested = true;
         }
 
         private IEnumerator Play()

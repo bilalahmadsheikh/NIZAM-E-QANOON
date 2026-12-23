@@ -1172,6 +1172,124 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-411 · 2026-12-23 · Each courtroom part speaks in its own voice, English and Urdu, offline: four South Asian English speakers and Piper's two Urdu voices; before this every part fell back to one American voice and Urdu was silent without a paid key
+Area: L5 courtroom voice, L7 Unity (simulation/service/app/voice_cast.py; D-406, D-408) · Status: built; tested
+- **What was wrong.** Unity's `Resources/VoiceConfig.json` named a Piper file per part (lessac, ryan, amy), but only
+  lessac was installed, so the judge, both counsel and the witness all spoke in one American voice. Urdu lines went to
+  ElevenLabs and, with no key configured, were not spoken at all. Objections and the player's own counsel were never
+  voiced.
+- **The cast** (`app/voice_cast.py`). English parts use the Piper L2-ARCTIC model's speakers whose first language is
+  Hindi, the nearest South Asian English Piper has: judge ASI, State counsel RRBI (male); defence counsel SVBI, witness TNI
+  (female). The speaker table is from the corpus's own page (psi.engr.tamu.edu/l2-arctic-corpus, read 23 Dec). Urdu
+  parts use `ur_PK-fasih-medium` (male) and `ur_PK-aegis_female-medium`, new in Piper's catalogue. Each part has its own
+  pace and a pitch offset within two semitones; the bench is slowest and lowest, and State counsel is brisk. Each line
+  gets a small panelled-room reverb, the same every time, at the dry line's own peak level, with the tail kept so no
+  word is cut. No voice imitates a real person. Measured median pitch, English / Urdu: judge 119 / 109 Hz, State
+  counsel 147 / 126, witness 195 / 259, defence 228 / 237.
+- **Routing.** A line is Urdu by its request's language or by its own script (most letters Arabic-script), so the
+  bench's Urdu replies (D-406) and the Urdu recap and verdict (D-407) are spoken by the Urdu voices offline. ElevenLabs
+  is used for Urdu only when its key is configured. A request naming an installed voice file still gets that file
+  unchanged. Without the Urdu voices the reply stays text-only, never Urdu read by an English voice (503, as before).
+  `/voice/ready` adds `urdu_tts_offline`. `VoiceConfig.json` now names `cast` for every part. Unity also voices
+  Objection and StudentSpeak lines.
+- **Licences, from the model cards.** L2-ARCTIC is CC BY-NC 4.0: allowed for this non-commercial FYP, and a production
+  deployment needs a different English voice or the authors' permission. Both Urdu voices are MIT. The files were
+  downloaded by `setup_local_voice.py` (now listing them) and their MD5s checked against Piper's `voices.json`. They
+  are not committed (`voice_models/` is ignored).
+- **Checked.** `tests/test_voice_cast.py`: each part distinct in each language, Urdu known by its script, pitch
+  shift and room pure; real synthesis of all four parts in both languages, skipped where the voices are not
+  downloaded. `tests/test_api.py`: Urdu without a key goes to the offline voices, and a 503 comes only with no Urdu
+  voice. Full service suite passes. In a live hearing, 10 voiced lines, all 200.
+
+### D-410 · 2026-12-23 · The courtroom as a live game: an action rail with live objection windows, a camera director with stamps and reaction cuts, counsel who walk to the well and the rostrum, a hearing report as the payoff, and four player-facing faults fixed
+Area: L7 Unity courtroom, L5 trial service (simulation/EXAMINATION-AND-OBJECTIONS.md; D-409) · Status: built; tested in the player
+- **Owner's brief (23 Dec).** The courtroom was hard to follow for anyone but a developer, the camera never moved,
+  counsel never moved, and the flow was bland. The game should feel live: things keep moving, and not objecting is a
+  choice made by staying silent, with time to read but no sense of waiting. The controls should look premium.
+- **The rail.** The trial's choices are cards on a rail at the right. Each card shows:
+  - a ground or action title, with its Urdu;
+  - a one-line hint for a first-time player;
+  - a number key (1–9);
+  - an accent edge.
+  The rail's header reads YOUR MOVE, or OBJECT? with a draining clock. The cards grow in one after another, and page
+  when there are more than fit at 44 px each. The writing row (input, Submit, Speak) shows only when there is
+  something to write. A step line shows where the hearing stands (prepare, State's witness, your cross,
+  re-examination, closing, verdict).
+- **Live objection windows on every level.** Low's window went from 0 to 20 s (medium 15, hard 8; `examination.yaml`).
+  While the clock runs, the camera cuts between State counsel, the bench and the witness: first at 3.6 s, then every
+  2.7 s, back on the witness in the last 2.3 s. At the end the witness answers ("no objection"). The clock waits while
+  the guide is open.
+- **The director.** Each line the court returns plays as a beat. The camera cuts to the speaker with a slow drift and
+  holds while the voice speaks (skip with Space, Enter or a click). An objection gets an OBJECTION! stamp and a camera
+  punch. A ruling gets SUSTAINED, OVERRULED, WRONG GROUND or RESERVED, with its Urdu, followed by a reaction cut to the
+  objector. While the player decides, the shot is over State counsel's shoulder in chief and over the defence's
+  shoulder in cross.
+- **Counsel move.**
+  - The defence steps into the well to cross-examine, turned to the witness, and State counsel steps back to his desk
+    out of the line.
+  - Whoever objects rises at their own place. State counsel had been sent to the defence's place.
+  - Each side argues its closing from the rostrum, facing the bench, and the other side yields it.
+  - The navmesh had sealed the well: obstacles were sized in world units on models at 100× scale, and the agent radius
+    was 0.5. Obstacles are now sized in local space and the radius is 0.2.
+  - A walk that ends a step short (a neighbour on the mark, a seat carved out of the mesh) settles there instead of
+    freezing.
+- **The payoff.** The trial's end shows a Hearing Report on a dimmed backdrop, read from the service's own record:
+  - the procedure points, counting up;
+  - the four categories;
+  - each objection taken or let pass, with the Court's ruling stamped;
+  - exhibits reviewed and presented.
+  It is still not a verdict on guilt, as the trial exercise was designed. Practise Again starts the next hearing at
+  once. Reopening a finished hearing shows its report.
+- **Faults fixed.**
+  - Windows raw input reached the minimized player, so keys typed in another window picked cards and skipped lines.
+    Every key handler now requires focus.
+  - The home showed BEGIN HEARING over a saved hearing (now CONTINUE CASE).
+  - The speculation ruling read "The question is calls for speculation".
+  - The tutorial coach could overhang a narrow screen.
+- **Testing without the editor in front of a user.** `CourtroomAutomation` and `unity/Tools/nq_play.py` drive the
+  built player through files. They can press, type, capture, frame a shot, skip a line, hide the HUD and probe the
+  navmesh, with the window minimized. Every check above was made that way.
+- **Checked.**
+  - Unity: EditMode 53 of 53 and PlayMode 45 of 45. Tests that assumed the old dock now treat a hidden control as
+    unusable and open the rail directly.
+  - Service: full suite passes. The leading-question test draws over up to 40 sessions, since the draw is seeded by
+    the session id.
+  - `verify.py` passes; urdu-text-check 96 of 96.
+
+### D-409 · 2026-12-23 · The examination of a witness and objections ruled live: chief, cross and re-examination as the Qanun-e-Shahadat Order sets them, grounds from Articles 71, 133–138, 148 and 161 read from the corpus, State counsel and the bench as checked model turns; on the bench model, 13 of 14 plan labels agreed and State counsel objected to 14 of 14 flawed questions and none of 10 proper ones
+Area: L5 trial service, L7 Unity (simulation/EXAMINATION-AND-OBJECTIONS.md) · Status: built; measured on Kaggle
+- **Before**, an objection was a fixed rule: on medium and hard only SPECULATION was ever sustained, whatever had been
+  asked. **Now**:
+  - The trial puts PW-1 through chief (State counsel), cross (the player) and re-examination (Art. 133).
+  - Each question waits on the player to object on a ground or let it stand.
+  - The grounds come from Articles 71, 133, 136–138, 148 and 161 of the Qanun-e-Shahadat Order. They are read through
+    `operative_provision` as at a date by `legal/build_evidence_articles.py` into `legal/evidence/qso_examination.yaml`,
+    verbatim and with provision ids (INV-1).
+  - Each planned question in `legal/cases/ahmed_appeal/examination.yaml` carries its objection, its article and the
+    bench's words. Planned questions are ruled at once and alike for every player.
+  - State counsel's objections to the player's own questions, and the bench's rulings on them, are model turns checked
+    before they are shown (`service/app/objections.py`):
+    - State counsel never objects to a leading question in cross (Art. 138), and no Court question can be objected to
+      (Art. 161).
+    - A ruling that fails its check reserves the objection for final arguments.
+    - With the models down, the question stops (D-364).
+- **Practice was read from real proceedings**: High Court paragraphs that speak of objections, leading questions and
+  hearsay (Supreme Court website text excluded). The doc lists what they showed.
+- **Measured** (`evaluation/objection_bench.py`, base Qwen4-35B-A3B on Kaggle, outputs private in
+  `E:\nizam-data\courtroom-bench\d409\`):
+  - The model ruling on the plan agreed with 13 of 14 labels. The one disagreement was right: CrPC s.162 lets a
+    police statement into re-examination only after the defence has used it to contradict, so that question now asks
+    what the witness could see.
+  - State counsel in cross, 12 probe questions at medium and hard, objected to no proper question (0 of 10) and to
+    every flawed one (14 of 14). The Court sustained 9 and overruled 5; read by hand, four of the five are defensible
+    and one is lenient.
+  - No turn failed its check. The median contested question took about 8 s.
+- **Also**:
+  - `urdu-text-check`'s project file comment was fixed, and it gained a `--label` mode that shapes new labels.
+  - Unity 6000.0.25f1 was installed at `E:\Unity`, so the EditMode and PlayMode suites and player builds now run here
+    in batch.
+  - The Unity contract tests cover the objection fields (`TrialObjectionContractTests`).
+
 ### D-408 · 2026-12-23 · The small courtroom fixes: Unity now draws the Urdu that arrives at run time (it could not), the Urdu verdict's headings and issue names, a rule claimed from a body of law named in lower case masked, `verify.py` and the `.env` test fixed; the two cut-off translations need no change
 Area: L5 courtroom, L7 Unity (docs/FINETUNE-HEARINGS-PLAN.md §8n; D-406, D-407) · Status: built; Unity checked outside the editor
 - **Unity could not draw run-time Urdu.** TextMeshPro neither joins Arabic-script letters nor lays them right to left,

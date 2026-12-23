@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Checks the Unity Urdu text code outside Unity (no editor needed): dotnet run --project unity/Tools/urdu-text-check -- unity.
+  <!-- Checks the Unity Urdu text code outside Unity (no editor needed): run "dotnet run" in this folder with the unity folder as its argument (see unity/README.md).
        It compiles the same pure .cs files the game uses; nothing here ships. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

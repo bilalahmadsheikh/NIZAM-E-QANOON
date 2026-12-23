@@ -24,6 +24,8 @@ namespace NizamEQanoon.Unity
             public Func<TrialState, string> TextFor;
             public Func<TrialState, bool> AlreadySatisfied;
             public Func<TrialState, bool> Completes;
+            // What to point at while Path is not on screen yet (an exhibit inside the Exhibits list).
+            public string Fallback;
         }
 
         private CourtroomPresentation presentation;
@@ -36,6 +38,7 @@ namespace NizamEQanoon.Unity
         {
             presentation = ui;
             trialController = controller;
+            trialController.ClockHeld = () => running; // no objection clock while the player is being taught (D-409)
             BuildSteps();
             presentation.TutorialRequested += Begin;
             if (PlayerPrefs.GetInt(AutoStartKey, 0) == 1 || PlayerPrefs.GetInt("NizamEQanoon.TutorialSeen", 0) == 0)
@@ -100,7 +103,7 @@ namespace NizamEQanoon.Unity
             var isFinalStep = stepIndex == steps.Length - 1;
             var text = current.TextFor != null && state != null ? current.TextFor(state) : current.Text;
             presentation.ShowTutorialCallout(text, Stop, isFinalStep ? "GOT IT" : "SKIP TUTORIAL");
-            if (!string.IsNullOrEmpty(current.Path)) presentation.HighlightUi(current.Path);
+            if (!string.IsNullOrEmpty(current.Path)) presentation.HighlightUi(current.Path, current.Fallback ?? "Court Actions Menu");
             else presentation.ClearHighlight();
         }
 
@@ -110,13 +113,15 @@ namespace NizamEQanoon.Unity
             {
                 new Step
                 {
-                    Path = "Court Actions",
-                    Text = "Before you argue anything, know your file. Every move you make as counsel starts here - open <b>Court Actions</b>.\n\n<i>What this means:</i> this menu is where every procedural choice available to you right now lives - what's on it changes as the hearing moves forward.",
+                    Path = "Court Actions Menu",
+                    Text = "Before you argue anything, know your file. Every move you can make right now is in <b>Your move</b>, above the dialogue.\n\n<i>What this means:</i> the choices change as the hearing moves forward - only what the Court allows at this moment is offered.",
+                    AlreadySatisfied = _ => true, // the dock is always in view (D-410); kept so the step numbers stay stable
                     Completes = null,
                 },
                 new Step
                 {
                     Path = "Court Actions Menu/Inspect evidence: Mobile CDR summary",
+                    Fallback = "Court Actions Menu/Exhibits",
                     Text = "Never put anything before the Court you haven't read yourself first. <b>Inspect</b> the Mobile CDR summary the way you'd read a client's file before a hearing.\n\n<i>What this means:</i> inspecting is your own private review of an exhibit - it does not put anything before the Court yet.",
                     AlreadySatisfied = state => state.evidence != null && state.evidence.Any(item => item.inspected),
                     Completes = state => state.events != null && state.events.Any(e => e.type == "EvidenceExamined"),
@@ -124,6 +129,7 @@ namespace NizamEQanoon.Unity
                 new Step
                 {
                     Path = "Court Actions Menu/Present evidence: Mobile CDR summary",
+                    Fallback = "Court Actions Menu/Exhibits",
                     Text = "Reading it isn't enough - the record only helps you if it's actually before the Court. <b>Present</b> that exhibit.\n\n<i>What this means:</i> presenting formally places the exhibit on the record, where the Court and the opposing side can rely on it.",
                     AlreadySatisfied = state => state.evidence != null && state.evidence.Any(item => item.presented),
                     Completes = state => state.events != null && state.events.Any(e => e.type == "EvidencePresented"),
@@ -137,24 +143,24 @@ namespace NizamEQanoon.Unity
                 },
                 new Step
                 {
-                    Path = "Court Actions Menu/Ask witness question",
-                    Text = "Go straight at the weak link, not around it. <b>Ask</b> her directly about the identification - type it or press Speak.\n\n<i>What this means:</i> this is your examination of the witness - every answer she gives becomes part of the record you can later argue from.",
-                    AlreadySatisfied = state => state.stage == "closing" || state.stage == "complete",
-                    Completes = state => state.events != null && state.events.Any(e => e.type == "StudentSpeak"),
+                    Path = "Court Actions Menu",
+                    TextFor = state =>
+                    {
+                        var glossary = "<b>The grounds this court recognises</b> (Qanun-e-Shahadat Order, 1984):\n<b>Leading</b> - the question suggests its own answer. Barred in chief and re-examination <i>only if you object</i>; allowed on introductory or undisputed matters, and always allowed in cross.\n<b>Hearsay</b> - it asks what someone else said, not what the witness perceived.\n<b>Speculation</b> - it asks her to guess at what she could not perceive, such as another person's reasons.\n<b>Irrelevant</b> - it bears on no fact in issue.\n<b>Argumentative</b> - it is meant to insult or annoy the witness.\n<b>Beyond the cross</b> - in re-examination, new matter your cross never reached.\nNo objection lies to a question from the Court itself.";
+                        var clock = state.difficulty == "low"
+                            ? "This bench gives you as long as you need to decide."
+                            : "The witness answers unless you are on your feet: a clock runs, and when it ends the question stands.";
+                        return $"State counsel examines his witness first. For each question, press the <b>ground</b> it breaks - or <b>Let it stand</b> if it is proper.\n\n{glossary}\n\n{clock}";
+                    },
+                    AlreadySatisfied = state => state.examination_phase == "cross" || state.stage == "closing" || state.stage == "complete",
+                    Completes = state => (state.objection_record != null && state.objection_record.Any(e => e.by == "defence")) || state.examination_phase == "cross",
                 },
                 new Step
                 {
-                    Path = "Court Actions Menu/Choose objection",
-                    TextFor = state =>
-                    {
-                        var glossary = "<b>The five kinds this court recognises:</b>\n<b>Leading</b> - the question suggests its own answer instead of letting the witness say it.\n<b>Hearsay</b> - the witness repeats what someone else said, offered to prove that statement true.\n<b>Irrelevant</b> - the testimony doesn't bear on any issue actually in dispute.\n<b>Speculation</b> - the witness is asked to guess or infer beyond what they actually perceived.\n<b>Argumentative</b> - badgering or arguing with the witness rather than asking a question.";
-                        var ruling = state.difficulty == "low"
-                            ? "This bench is a forgiving one for practice - any objection you raise here will be sustained, so use this as a chance to try each kind and see how it reads."
-                            : "On this record, Sana already conceded she couldn't identify the man - pushing her to speculate further is the one objection that actually fits, which is why only Speculation is sustained in this case.";
-                        return $"If testimony reaches past what's actually on record, don't let it stand unanswered - raise an <b>objection</b>.\n\n{glossary}\n\n{ruling}";
-                    },
+                    Path = "Court Actions Menu/Ask witness question",
+                    Text = "Now you cross-examine. Go straight at the weak link, not around it. <b>Ask</b> her directly about the identification - type it or press Speak.\n\n<i>What this means:</i> leading questions are allowed in cross, but State counsel will object to hearsay, speculation or badgering, and the Court rules on the spot. Every answer she gives becomes part of the record you can later argue from.",
                     AlreadySatisfied = state => state.stage == "closing" || state.stage == "complete",
-                    Completes = state => state.events != null && state.events.Any(e => e.type == "Objection"),
+                    Completes = state => state.events != null && state.events.Any(e => e.type == "StudentSpeak"),
                 },
                 new Step
                 {

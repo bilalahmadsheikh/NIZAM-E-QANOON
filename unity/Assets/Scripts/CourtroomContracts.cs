@@ -15,7 +15,7 @@ namespace NizamEQanoon.Unity
     public enum CourtroomCameraTarget { Judge, Defence, Prosecution, Witness, Accused, WideCourtroom, Evidence }
     public enum CourtroomCharacterRole { Judge, DefenceLawyer, Prosecutor, Witness, Accused }
     public enum CourtroomCharacterState { Seated, Standing, Walking, Speaking, Listening, Waiting }
-    public enum CourtroomPositionId { JudgeSeat, DefenceSeat, ProsecutorSeat, WitnessSeat, WitnessStand, AccusedSeat, ClerkSeat, DefenceStanding, ProsecutorStanding, AccusedStanding, CourtEntrance, EvidencePresentation }
+    public enum CourtroomPositionId { JudgeSeat, DefenceSeat, ProsecutorSeat, WitnessSeat, WitnessStand, AccusedSeat, ClerkSeat, DefenceStanding, ProsecutorStanding, AccusedStanding, CourtEntrance, EvidencePresentation, CrossExamination, Rostrum }
 
     public static class CourtroomCharacterIds
     {
@@ -81,7 +81,7 @@ namespace NizamEQanoon.Unity
     [Serializable] public class Scorecard { public ScoreItem[] items; public string banner; }
     [Serializable] public class PracticeHistory { public string summary; }
     [Serializable] public class TrialAction { public string type; public string text; public string subtype; public string evidence_id; public string filename; }
-    [Serializable] public class TrialEventMetadata { public string evidence_id; }
+    [Serializable] public class TrialEventMetadata { public string evidence_id; public string outcome; public string ground; public string question_id; public string awaiting; }
     [Serializable] public class TrialEvent { public string type; public string speaker_id; public string text; public TrialEventMetadata metadata; }
     [Serializable] public class TrialEvidence { public string id; public string title; public string kind; public string summary; public string metadata_text; public bool inspected; public bool presented; }
     [Serializable] public class TrialObjective { public string id; public string text; public bool complete; }
@@ -89,5 +89,10 @@ namespace NizamEQanoon.Unity
     [Serializable] public class TrialActionOption { public string type; public string label; public string[] subtypes; }
     [Serializable] public class CustomExhibit { public string filename; public string caption; }
     [Serializable] public class AuthorityInfo { public string id; public string title; public string citation; public string proposition; }
-    [Serializable] public class TrialState { public string session_id; public string stage; public string current_turn; public string witness_state; public string difficulty; public TrialActionOption[] available_actions; public TrialObjective[] objectives; public TrialEvidence[] evidence; public TrialPerformanceMetric[] performance; public TrialEvent[] events; public TrialEvent[] history; public bool history_truncated; public TrialEvent feedback; public int score; public bool witness_flagged; public string witness_flag_reason; public CustomExhibit[] custom_exhibits; }
+    [Serializable] public class TrialState { public string session_id; public string stage; public string current_turn; public string witness_state; public string difficulty; public TrialActionOption[] available_actions; public TrialObjective[] objectives; public TrialEvidence[] evidence; public TrialPerformanceMetric[] performance; public TrialEvent[] events; public TrialEvent[] history; public bool history_truncated; public TrialEvent feedback; public int score; public bool witness_flagged; public string witness_flag_reason; public CustomExhibit[] custom_exhibits; public string examination_phase; public TrialPendingQuestion pending_question; public TrialObjectionEntry[] objection_record;
+        // JsonUtility never leaves a class field null: an absent question arrives as an empty object.
+        public bool HasPendingQuestion => pending_question != null && !string.IsNullOrEmpty(pending_question.id); }
+    // A question State counsel or the Court has put, waiting on the player's objection or silence (D-409).
+    [Serializable] public class TrialPendingQuestion { public string id; public string asked_by; public string phase; public string text; public int window_seconds; }
+    [Serializable] public class TrialObjectionEntry { public string question_id; public string question; public string phase; public string by; public string ground; public string outcome; public string authority_id; }
 }

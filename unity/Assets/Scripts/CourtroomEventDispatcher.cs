@@ -28,10 +28,36 @@ namespace NizamEQanoon.Unity
 
         private void OnDestroy() { if (simulation != null) simulation.EventRaised -= Dispatch; }
 
+        // D-410: where counsel stand depends on the stage: at their place, in the well for cross, at the rostrum to close.
+        public string Stage { get; set; }
+        public string ExaminationPhase { get; set; }
+        private bool Closing => Stage == "closing";
+        private CourtroomPositionId AdvocatePlace(string speakerId)
+        {
+            if (Closing) return CourtroomPositionId.Rostrum;
+            if (speakerId == CourtroomCharacterIds.Defence) return Stage == "examination" && ExaminationPhase == "cross" ? CourtroomPositionId.CrossExamination : CourtroomPositionId.DefenceStanding;
+            return CourtroomPositionId.ProsecutorStanding;
+        }
+        private static CourtroomPositionId OwnPlace(string speakerId) => speakerId == CourtroomCharacterIds.Defence ? CourtroomPositionId.DefenceStanding : CourtroomPositionId.ProsecutorStanding;
+        private static string Opponent(string speakerId) => speakerId == CourtroomCharacterIds.Defence ? CourtroomCharacterIds.Prosecution : CourtroomCharacterIds.Defence;
+
+        // Counsel not examining step back: State counsel to their desk while the defence cross-examines (he would
+        // otherwise stand between counsel and the witness), the defence back to their place when the State has the witness.
+        private void ClearTheLine(string speakerId)
+        {
+            if (Closing) return;
+            if (speakerId == CourtroomCharacterIds.Defence && AdvocatePlace(speakerId) == CourtroomPositionId.CrossExamination)
+                animationController.MoveIfElsewhere(CourtroomCharacterIds.Prosecution, CourtroomPositionId.ProsecutorSeat, CourtroomAnimationAction.Listen);
+            else if (speakerId == CourtroomCharacterIds.Prosecution)
+                animationController.MoveIfElsewhere(CourtroomCharacterIds.Defence, CourtroomPositionId.DefenceStanding, CourtroomAnimationAction.Listen);
+        }
+
         public void BeginAdvocateTurn()
         {
             playerMovement?.SetLocked(true);
-            animationController.Move(CourtroomCharacterIds.Defence, CourtroomPositionId.DefenceStanding, CourtroomAnimationAction.Speak);
+            if (Closing) animationController.Move(CourtroomCharacterIds.Prosecution, CourtroomPositionId.ProsecutorStanding, CourtroomAnimationAction.Listen);
+            animationController.Move(CourtroomCharacterIds.Defence, AdvocatePlace(CourtroomCharacterIds.Defence), CourtroomAnimationAction.Speak);
+            ClearTheLine(CourtroomCharacterIds.Defence);
             cameraController.SnapFocus(CourtroomCameraTarget.Defence);
             dialogue.RefreshCameraLabel();
         }
@@ -45,9 +71,13 @@ namespace NizamEQanoon.Unity
             else if (courtroomEvent.type == CourtroomEventType.WitnessReturned)
                 animationController.Move(CourtroomCharacterIds.Witness, CourtroomPositionId.WitnessSeat, CourtroomAnimationAction.Sit);
             else if (courtroomEvent.type == CourtroomEventType.Objection)
-                animationController.Move(courtroomEvent.speakerId, CourtroomPositionId.DefenceStanding, CourtroomAnimationAction.Gesture);
+                animationController.Move(courtroomEvent.speakerId, OwnPlace(courtroomEvent.speakerId), CourtroomAnimationAction.Gesture); // on their feet where they stand
             else if (courtroomEvent.type == CourtroomEventType.LawyerSpeak || courtroomEvent.type == CourtroomEventType.StudentSpeak)
-                animationController.Move(courtroomEvent.speakerId, courtroomEvent.speakerId == CourtroomCharacterIds.Defence ? CourtroomPositionId.DefenceStanding : CourtroomPositionId.ProsecutorStanding, CourtroomAnimationAction.Speak);
+            {
+                if (Closing) animationController.Move(Opponent(courtroomEvent.speakerId), OwnPlace(Opponent(courtroomEvent.speakerId)), CourtroomAnimationAction.Listen); // yields the rostrum
+                animationController.Move(courtroomEvent.speakerId, AdvocatePlace(courtroomEvent.speakerId), CourtroomAnimationAction.Speak);
+                ClearTheLine(courtroomEvent.speakerId);
+            }
             var startsMovement = courtroomEvent.type == CourtroomEventType.WitnessCalled || courtroomEvent.type == CourtroomEventType.WitnessReturned || courtroomEvent.type == CourtroomEventType.Objection || courtroomEvent.type == CourtroomEventType.LawyerSpeak || courtroomEvent.type == CourtroomEventType.StudentSpeak;
             if (!startsMovement) animationController.Play(courtroomEvent.speakerId, courtroomEvent.animation);
             if (courtroomEvent.type != CourtroomEventType.SystemNotice)

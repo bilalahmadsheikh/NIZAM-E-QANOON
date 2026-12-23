@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from service.app.config import Settings
 from service.app.case_rag import CaseRag
-from service.app.llm import LLMClient, LLMResult, LLMUnavailable
+from service.app.llm import LLMClient, LLMResult, LLMUnavailable, ScriptedClient
 from service.app.main import create_app
 from service.app.models import ConsistencyCheckData, RecordSupportCheckData, WitnessReplyData
 from service.app.packet import CasePacket
@@ -13,6 +13,44 @@ from service.app.packet import CasePacket
 
 def _app(runtime_dir):
     return create_app(Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=runtime_dir))
+
+
+class _CrossDouble(LLMClient):
+    """State counsel's examination-in-chief runs on the scripted demo; the double under test answers from
+    cross-examination on, so a witness test sees only the player's own questions (D-409)."""
+    mode = "live"
+    provider = "google"
+
+    def __init__(self, inner: LLMClient) -> None:
+        self.inner, self.scripted, self.cross = inner, ScriptedClient(), False
+
+    async def ready(self):
+        return await self.inner.ready()
+
+    async def generate(self, system, payload, schema):
+        return await (self.inner if self.cross else self.scripted).generate(system, payload, schema)
+
+
+def _to_cross(client, session_id, double=None):
+    """Call the witness and let every question in chief stand; returns the state at the start of cross."""
+    url = f"/sessions/{session_id}/actions"
+    state = client.post(url, json={"type": "CALL_WITNESS"}).json()
+    while state["pending_question"] is not None:
+        state = client.post(url, json={"type": "NO_OBJECTION"}).json()
+    assert state["examination_phase"] == "cross"
+    if double is not None:
+        double.cross = True
+    return state
+
+
+def _conclude(client, session_id):
+    """End cross-examination and let the re-examination question stand; returns the state at closing."""
+    url = f"/sessions/{session_id}/actions"
+    state = client.post(url, json={"type": "END_EXAMINATION"}).json()
+    assert state["examination_phase"] == "re"
+    state = client.post(url, json={"type": "NO_OBJECTION"}).json()
+    assert state["stage"] == "closing"
+    return state
 
 
 def test_trial_actions_are_backend_authoritative(tmp_path):
@@ -26,12 +64,15 @@ def test_trial_actions_are_backend_authoritative(tmp_path):
         assert state["evidence"][0]["inspected"] is True
         assert state["performance"][1] == {"category": "Evidence Handling", "score": 1}
         state = client.post(f"/sessions/{session_id}/actions", json={"type": "CALL_WITNESS"}).json()
-        assert state["events"][0]["type"] == "WitnessCalled"
+        assert [event["type"] for event in state["events"]][:3] == ["LawyerSpeak", "WitnessCalled", "SystemNotice"]
+        assert state["pending_question"]["id"] == "chief.introduction"
+        assert client.post(f"/sessions/{session_id}/actions", json={"type": "ASK_QUESTION", "text": "Can you identify him?"}).status_code == 422
+        while state["pending_question"] is not None:
+            state = client.post(f"/sessions/{session_id}/actions", json={"type": "NO_OBJECTION"}).json()
         state = client.post(f"/sessions/{session_id}/actions", json={"type": "ASK_QUESTION", "text": "Could you identify the face in poor lighting?"}).json()
         assert state["feedback"]["metadata"]["score_delta"] == "2"
         assert [event["type"] for event in state["events"]] == ["StudentSpeak", "WitnessSpeak"]
-        state = client.post(f"/sessions/{session_id}/actions", json={"type": "END_EXAMINATION"}).json()
-        assert state["stage"] == "closing"
+        state = _conclude(client, session_id)
         state = client.post(f"/sessions/{session_id}/actions", json={"type": "SUBMIT_CLOSING", "text": "The fixed record leaves reasonable doubt."}).json()
         assert state["stage"] == "complete"
         assert state["available_actions"] == []
@@ -62,16 +103,14 @@ def test_trial_reaches_verdict_with_backend_owned_feedback(tmp_path):
         action_url = f"/sessions/{session_id}/actions"
         client.post(action_url, json={"type": "EXAMINE_EVIDENCE", "evidence_id": "cdr"})
         client.post(action_url, json={"type": "PRESENT_EVIDENCE", "evidence_id": "cdr"})
-        client.post(action_url, json={"type": "CALL_WITNESS"})
+        _to_cross(client, session_id)
         client.post(action_url, json={"type": "ASK_QUESTION", "text": "Could you identify the face in poor lighting?"})
-        ruling = client.post(action_url, json={"type": "OBJECTION", "subtype": "SPECULATION"}).json()
-        assert ruling["events"][1]["text"] == "Objection sustained."
-        assert "Tip:" in ruling["feedback"]["text"]
-        closing = client.post(action_url, json={"type": "END_EXAMINATION"}).json()
-        assert closing["events"][0]["type"] == "WitnessReturned"
+        closing = _conclude(client, session_id)
+        assert [event["type"] for event in closing["events"]][-2:] == ["WitnessReturned", "JudgeSpeak"]
         complete = client.post(action_url, json={"type": "SUBMIT_CLOSING", "text": "The record does not identify Ahmed."}).json()
     assert complete["stage"] == "complete"
-    assert complete["score"] == 11
+    assert complete["score"] == 9  # evidence 2 + identification question 2 + closing 5; a missed objection costs nothing on medium
+    assert "Your objections:" in complete["feedback"]["text"]
     assert complete["feedback"]["metadata"]["category"] == "Argumentation"
 
 
@@ -137,7 +176,7 @@ def test_unsupported_witness_question_is_explicit_and_persisted(tmp_path):
     with TestClient(_app(tmp_path)) as client:
         session_id = client.post("/sessions").json()["session_id"]
         action_url = f"/sessions/{session_id}/actions"
-        client.post(action_url, json={"type": "CALL_WITNESS"})
+        _to_cross(client, session_id)
         state = client.post(action_url, json={"type": "ASK_QUESTION", "text": "What was the weather?"}).json()
     witness = state["events"][1]
     assert witness["text"] == "The agreed record does not establish the requested fact."
@@ -161,9 +200,10 @@ def test_unavailable_witness_model_does_not_advance_or_persist_action(tmp_path):
         session_id = client.post("/sessions").json()["session_id"]
         action_url = f"/sessions/{session_id}/actions"
         before = client.post(action_url, json={"type": "CALL_WITNESS"}).json()
-        response = client.post(action_url, json={"type": "ASK_QUESTION", "text": "Could Sana identify the face?"})
+        response = client.post(action_url, json={"type": "NO_OBJECTION"})
         after = client.get(f"/sessions/{session_id}").json()
     assert response.status_code == 503
+    assert after["pending_question"] == before["pending_question"]
     assert after["score"] == before["score"]
     assert after["events"] == before["events"]
 
@@ -185,8 +225,12 @@ class _FixedWitnessClient(LLMClient):
         return LLMResult(data=self._reply, model="fixed", digest="fixed")
 
 
-def _ask(client, session_id, question):
-    client.post(f"/sessions/{session_id}/actions", json={"type": "CALL_WITNESS"})
+def _low_session(client):
+    return client.post("/sessions", json={"difficulty": "low"}).json()["session_id"]
+
+
+def _ask(client, session_id, question, double):
+    _to_cross(client, session_id, double)
     return client.post(f"/sessions/{session_id}/actions", json={"type": "ASK_QUESTION", "text": question})
 
 
@@ -214,9 +258,10 @@ def test_faithful_witness_answer_quoting_record_clock_times_is_not_rejected_as_v
         "7:58 p.m. and 8:42 p.m. It does not place him inside Bilal's office."
     )
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
-    with TestClient(create_app(settings, _FixedWitnessClient(answer))) as client:
-        session_id = client.post("/sessions").json()["session_id"]
-        response = _ask(client, session_id, "What did the CDR show about Ahmed's phone location?")
+    double = _CrossDouble(_FixedWitnessClient(answer))
+    with TestClient(create_app(settings, double)) as client:
+        session_id = _low_session(client)
+        response = _ask(client, session_id, "What did the CDR show about Ahmed's phone location?", double)
     assert response.status_code == 200
     events = response.json()["events"]
     assert events[1]["type"] == "WitnessSpeak"
@@ -230,9 +275,10 @@ def test_genuinely_verbose_witness_answer_is_still_rejected_without_state_change
         "It did not place him inside. The office was not covered precisely. The record says only that."
     )
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
-    with TestClient(create_app(settings, _FixedWitnessClient(answer))) as client:
-        session_id = client.post("/sessions").json()["session_id"]
-        before = client.post(f"/sessions/{session_id}/actions", json={"type": "CALL_WITNESS"}).json()
+    double = _CrossDouble(_FixedWitnessClient(answer))
+    with TestClient(create_app(settings, double)) as client:
+        session_id = _low_session(client)
+        before = _to_cross(client, session_id, double)
         response = client.post(f"/sessions/{session_id}/actions", json={"type": "ASK_QUESTION", "text": "What did the CDR show?"})
         after = client.get(f"/sessions/{session_id}").json()
     assert response.status_code == 503
@@ -255,16 +301,17 @@ def test_high_novelty_witness_answer_requires_record_support_before_display(tmp_
     monitor_dir = tmp_path / "mon"
     for answer, record_supported, expected_status in ((paraphrase, True, 200), (fabrication, False, 503)):
         settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path, monitor_dir=monitor_dir)
-        with TestClient(create_app(settings, _FixedWitnessClient(answer, record_refs=("record.identification",), record_supported=record_supported))) as client:
-            session_id = client.post("/sessions").json()["session_id"]
-            response = _ask(client, session_id, q)
+        double = _CrossDouble(_FixedWitnessClient(answer, record_refs=("record.identification",), record_supported=record_supported))
+        with TestClient(create_app(settings, double)) as client:
+            session_id = _low_session(client)
+            response = _ask(client, session_id, q, double)
         assert response.status_code == expected_status, answer
     events = [
         _json.loads(line)
         for path in monitor_dir.glob("*.jsonl")
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
-    validated = [e for e in events if e["event"] == "trial.witness.generation.validated"]
+    validated = [e for e in events if e["event"] == "trial.witness.generation.validated" and e["model"] == "fixed"]
     assert validated and all("ungrounded_term_count" in e for e in validated)
     counts = sorted(e["ungrounded_term_count"] for e in validated)
     assert counts[0] <= 2  # faithful paraphrase
@@ -300,36 +347,25 @@ def test_evidence_points_are_awarded_once_per_item_and_action_after_restart(tmp_
 
 def test_question_topic_and_objection_credit_cannot_be_farmed_after_restart(tmp_path):
     with TestClient(_app(tmp_path)) as client:
-        session_id = client.post("/sessions").json()["session_id"]
+        session_id = client.post("/sessions", json={"difficulty": "low"}).json()["session_id"]
         url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
-        for action, expected in [
-            ({"type": "ASK_QUESTION", "text": "Could you identify the face in poor lighting?"}, "2"),
-            ({"type": "OBJECTION", "subtype": "SPECULATION"}, "2"),
-            ({"type": "OBJECTION", "subtype": "HEARSAY"}, "-1"),
-        ]:
-            response = client.post(url, json=action)
-            assert response.status_code == 200
-            assert response.json()["feedback"]["metadata"]["score_delta"] == expected
-        assert response.json()["score"] == 3
+        _to_cross(client, session_id)
+        response = client.post(url, json={"type": "ASK_QUESTION", "text": "Could you identify the face in poor lighting?"})
+        assert response.json()["feedback"]["metadata"]["score_delta"] == "2"
+        score = response.json()["score"]
 
     with TestClient(_app(tmp_path)) as client:
-        for action in [
-            {"type": "ASK_QUESTION", "text": "Were you able to identify his face?"},
-            {"type": "OBJECTION", "subtype": "SPECULATION"},
-            {"type": "OBJECTION", "subtype": "HEARSAY"},
-        ] * 3:
-            response = client.post(url, json=action)
+        for _ in range(3):
+            response = client.post(url, json={"type": "ASK_QUESTION", "text": "Were you able to identify his face?"})
             assert response.status_code == 200
             state = response.json()
             assert state["feedback"]["metadata"]["score_delta"] == "0"
-            assert state["score"] == 3
-            assert len(state["scored_actions"]) == 3
+            assert state["score"] == score
             assert state["events"]
-        client.post(url, json={"type": "END_EXAMINATION"})
+        _conclude(client, session_id)
         complete = client.post(url, json={"type": "SUBMIT_CLOSING", "text": "QA completion check."}).json()
         assert complete["stage"] == "complete"
-        assert complete["score"] == 8
+        assert complete["score"] == score + 5
 
 
 def test_named_entity_question_with_attribute_word_is_not_marked_relevant():
@@ -361,6 +397,8 @@ class _RetryingWitnessClient(LLMClient):
         return True, "retrying", "ready"
 
     async def generate(self, system, payload, schema):
+        if schema is ConsistencyCheckData:  # the witness now has answers from chief to compare against
+            return LLMResult(data=ConsistencyCheckData(contradicts=False, explanation=""), model="retrying", digest="retrying")
         self.calls += 1
         if self.calls == 1:
             return LLMResult(data=WitnessReplyData(answer="Not in the retrieved passages.", answerable=True, record_refs=["record.not_retrieved"]), model="retrying", digest="retrying")
@@ -386,9 +424,10 @@ class _AlwaysBadWitnessClient(LLMClient):
 def test_witness_validator_rejection_is_retried_once_before_failing(tmp_path):
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
     client_double = _RetryingWitnessClient()
-    with TestClient(create_app(settings, client_double)) as client:
-        session_id = client.post("/sessions").json()["session_id"]
-        response = _ask(client, session_id, "What did the CDR show about Ahmed's phone location?")
+    double = _CrossDouble(client_double)
+    with TestClient(create_app(settings, double)) as client:
+        session_id = _low_session(client)
+        response = _ask(client, session_id, "What did the CDR show about Ahmed's phone location?", double)
     assert response.status_code == 200
     assert client_double.calls == 2
     events = response.json()["events"]
@@ -398,9 +437,10 @@ def test_witness_validator_rejection_is_retried_once_before_failing(tmp_path):
 def test_witness_retry_still_fails_after_a_second_bad_answer(tmp_path):
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
     client_double = _AlwaysBadWitnessClient()
-    with TestClient(create_app(settings, client_double)) as client:
-        session_id = client.post("/sessions").json()["session_id"]
-        before = client.post(f"/sessions/{session_id}/actions", json={"type": "CALL_WITNESS"}).json()
+    double = _CrossDouble(client_double)
+    with TestClient(create_app(settings, double)) as client:
+        session_id = _low_session(client)
+        before = _to_cross(client, session_id, double)
         response = client.post(f"/sessions/{session_id}/actions", json={"type": "ASK_QUESTION", "text": "What did the CDR show?"})
         after = client.get(f"/sessions/{session_id}").json()
     assert response.status_code == 503
@@ -409,54 +449,18 @@ def test_witness_retry_still_fails_after_a_second_bad_answer(tmp_path):
     assert after["score"] == before["score"]
 
 
-def test_missing_difficulty_defaults_to_medium_and_keeps_prior_objection_behavior(tmp_path):
-    with TestClient(_app(tmp_path)) as client:
-        state = client.post("/sessions").json()
-        assert state["difficulty"] == "medium"
-        session_id = state["session_id"]
-        url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
-        leading = client.post(url, json={"type": "OBJECTION", "subtype": "LEADING"}).json()
-        assert leading["feedback"]["metadata"]["score_delta"] == "-1"
-        speculation = client.post(url, json={"type": "OBJECTION", "subtype": "SPECULATION"}).json()
-        assert speculation["feedback"]["metadata"]["score_delta"] == "2"
-
-
 def test_invalid_difficulty_is_rejected(tmp_path):
     with TestClient(_app(tmp_path)) as client:
         response = client.post("/sessions", json={"difficulty": "extreme"})
     assert response.status_code == 422
 
 
-def test_low_difficulty_sustains_every_objection_subtype(tmp_path):
-    with TestClient(_app(tmp_path)) as client:
-        state = client.post("/sessions", json={"difficulty": "low"}).json()
-        assert state["difficulty"] == "low"
-        session_id = state["session_id"]
-        url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
-        for subtype in ("LEADING", "HEARSAY", "IRRELEVANT", "ARGUMENTATIVE"):
-            response = client.post(url, json={"type": "OBJECTION", "subtype": subtype}).json()
-            assert response["feedback"]["metadata"]["score_delta"] == "2", subtype
-            assert response["events"][1]["text"] == "Objection sustained."
-
-
-def test_hard_difficulty_penalizes_a_wrong_objection_more_than_medium(tmp_path):
-    with TestClient(_app(tmp_path)) as client:
-        session_id = client.post("/sessions", json={"difficulty": "hard"}).json()["session_id"]
-        url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
-        response = client.post(url, json={"type": "OBJECTION", "subtype": "LEADING"}).json()
-    assert response["feedback"]["metadata"]["score_delta"] == "-2"
-    assert response["events"][1]["text"] == "Objection overruled."
-
-
 def test_hard_difficulty_gives_reduced_closing_credit_when_incomplete(tmp_path):
     with TestClient(_app(tmp_path)) as client:
         session_id = client.post("/sessions", json={"difficulty": "hard"}).json()["session_id"]
         url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
-        client.post(url, json={"type": "END_EXAMINATION"})
+        _to_cross(client, session_id)
+        _conclude(client, session_id)
         response = client.post(url, json={"type": "SUBMIT_CLOSING", "text": "The State has not proven its case."}).json()
     assert response["feedback"]["metadata"]["score_delta"] == "2"
     assert "requires inspecting and presenting every exhibit" in response["feedback"]["text"]
@@ -469,9 +473,9 @@ def test_hard_difficulty_gives_full_closing_credit_when_procedurally_complete(tm
         for evidence_id in ("cdr", "cctv", "recovery"):
             client.post(url, json={"type": "EXAMINE_EVIDENCE", "evidence_id": evidence_id})
             client.post(url, json={"type": "PRESENT_EVIDENCE", "evidence_id": evidence_id})
-        client.post(url, json={"type": "CALL_WITNESS"})
+        _to_cross(client, session_id)
         client.post(url, json={"type": "ASK_QUESTION", "text": "Could you identify the face in poor lighting?"})
-        client.post(url, json={"type": "END_EXAMINATION"})
+        _conclude(client, session_id)
         response = client.post(url, json={"type": "SUBMIT_CLOSING", "text": "The identification is unreliable and every exhibit was tested."}).json()
     assert response["feedback"]["metadata"]["score_delta"] == "5"
 
@@ -522,11 +526,11 @@ class _ScriptableConsistencyClient(LLMClient):
 def test_witness_consistency_check_flags_a_real_contradiction(tmp_path):
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
     contradiction = ConsistencyCheckData(contradicts=True, explanation="She first said there was no CDR record placing her at the location, then said the record placed her there.")
-    client_double = _ScriptableConsistencyClient("The record does show I was there after all.", contradiction)
+    client_double = _CrossDouble(_ScriptableConsistencyClient("The record does show I was there after all.", contradiction))
     with TestClient(create_app(settings, client_double)) as client:
-        session_id = client.post("/sessions").json()["session_id"]
+        session_id = _low_session(client)
         url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
+        _to_cross(client, session_id, client_double)
         # First answer: nothing to compare against yet, so no consistency check should fire.
         first = client.post(url, json={"type": "ASK_QUESTION", "text": "What did the CDR show about Ahmed's phone location?"}).json()
         # Second answer: compared against the first - the scripted client says it contradicts.
@@ -539,11 +543,11 @@ def test_witness_consistency_check_flags_a_real_contradiction(tmp_path):
 def test_witness_consistency_check_does_not_flag_a_genuine_paraphrase(tmp_path):
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
     consistent = ConsistencyCheckData(contradicts=False, explanation="")
-    client_double = _ScriptableConsistencyClient("The phone connected to a broad-area tower, consistent with what I said before.", consistent)
+    client_double = _CrossDouble(_ScriptableConsistencyClient("The phone connected to a broad-area tower, consistent with what I said before.", consistent))
     with TestClient(create_app(settings, client_double)) as client:
-        session_id = client.post("/sessions").json()["session_id"]
+        session_id = _low_session(client)
         url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
+        _to_cross(client, session_id, client_double)
         client.post(url, json={"type": "ASK_QUESTION", "text": "What did the CDR show?"})
         second = client.post(url, json={"type": "ASK_QUESTION", "text": "What did the CDR show about the phone location?"}).json()
     assert second["witness_flagged"] is False
@@ -559,11 +563,11 @@ def test_witness_consistency_check_failure_does_not_break_the_answer(tmp_path):
             return await super().generate(system, payload, schema)
 
     settings = Settings(llm_mode="scripted", voice_enabled=False, trial_runtime_dir=tmp_path)
-    client_double = _FailingConsistencyClient("A faithful answer.", ConsistencyCheckData(contradicts=False, explanation=""))
+    client_double = _CrossDouble(_FailingConsistencyClient("A faithful answer.", ConsistencyCheckData(contradicts=False, explanation="")))
     with TestClient(create_app(settings, client_double)) as client:
-        session_id = client.post("/sessions").json()["session_id"]
+        session_id = _low_session(client)
         url = f"/sessions/{session_id}/actions"
-        client.post(url, json={"type": "CALL_WITNESS"})
+        _to_cross(client, session_id, client_double)
         client.post(url, json={"type": "ASK_QUESTION", "text": "What did the CDR show?"})
         response = client.post(url, json={"type": "ASK_QUESTION", "text": "What did the CDR show about the phone location?"})
     assert response.status_code == 200
@@ -574,11 +578,11 @@ def test_transcript_survives_restart_and_get_does_not_duplicate_events(tmp_path)
     with TestClient(_app(tmp_path)) as client:
         session_id = client.post("/sessions").json()["session_id"]
         url = f"/sessions/{session_id}"
-        client.post(url + "/actions", json={"type": "CALL_WITNESS"})
+        before = len(_to_cross(client, session_id)["history"])
         state = client.post(url + "/actions", json={"type": "ASK_QUESTION", "text": "Could you identify his face?"}).json()
         saved = state["history"]
-        assert len(saved) == 4
-        assert saved[2]["text"] == "Could you identify his face?"
+        assert len(saved) == before + 2
+        assert saved[before]["text"] == "Could you identify his face?"
         assert not state["history_truncated"]
         assert client.get(url).json()["history"] == saved
     with TestClient(_app(tmp_path)) as client:
@@ -605,9 +609,10 @@ def test_history_lists_only_completed_practice_and_survives_restart(tmp_path):
         session_id = client.post("/sessions").json()["session_id"]
         assert "No completed practice" in client.get("/sessions/history").json()["summary"]
         url = f"/sessions/{session_id}/actions"
-        for action in ({"type": "CALL_WITNESS"}, {"type": "END_EXAMINATION"}, {"type": "SUBMIT_CLOSING", "text": "Consider the record."}):
-            response = client.post(url, json=action)
-            assert response.status_code == 200
+        _to_cross(client, session_id)
+        _conclude(client, session_id)
+        response = client.post(url, json={"type": "SUBMIT_CLOSING", "text": "Consider the record."})
+        assert response.status_code == 200
         assert "0/3 exhibits reviewed" in response.json()["events"][1]["text"]
     with TestClient(_app(tmp_path)) as client:
         summary = client.get("/sessions/history").json()["summary"]

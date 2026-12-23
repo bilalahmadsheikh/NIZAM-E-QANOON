@@ -182,7 +182,47 @@ class Readiness(BaseModel):
     detail: str
 
 
-ActionType = Literal["CALL_WITNESS", "ASK_QUESTION", "OBJECTION", "PRESENT_EVIDENCE", "EXAMINE_EVIDENCE", "END_EXAMINATION", "SUBMIT_CLOSING", "PRESENT_CUSTOM_EXHIBIT"]
+ActionType = Literal["CALL_WITNESS", "ASK_QUESTION", "OBJECTION", "NO_OBJECTION", "PRESENT_EVIDENCE", "EXAMINE_EVIDENCE", "END_EXAMINATION", "SUBMIT_CLOSING", "PRESENT_CUSTOM_EXHIBIT"]
+
+# Grounds State counsel may take against a defence question in cross-examination. LEADING is absent on
+# purpose: leading questions may be asked in cross-examination (Qanun-e-Shahadat Order, Art. 138; D-409).
+StateObjectionGround = Literal["NONE", "HEARSAY", "SPECULATION", "IRRELEVANT", "ARGUMENTATIVE"]
+
+
+class StateObjectionData(BaseModel):
+    """State counsel's live decision whether to object to a defence question before the witness answers."""
+    objects: bool
+    ground: StateObjectionGround
+    line: str = Field(default="", max_length=300)
+
+
+class ObjectionRulingData(BaseModel):
+    """The bench's live ruling on State counsel's objection. `reason` cites only as [QSO-n] markers."""
+    sustained: bool
+    ruling: str = Field(min_length=1, max_length=300)
+    reason: str = Field(min_length=1, max_length=700)
+    authority_ids: list[str] = Field(min_length=1, max_length=3)
+
+
+class PendingQuestion(BaseModel):
+    """A question put to the witness by State counsel or the Court, waiting on the player's objection or silence."""
+    id: str
+    asked_by: Literal["prosecution", "judge"]
+    phase: Literal["chief", "re"]
+    text: str
+    # Seconds the client gives the player to object before it sends NO_OBJECTION; 0 means no clock.
+    window_seconds: int = 0
+
+
+class ObjectionEntry(BaseModel):
+    """One objection in the hearing's record, or one the player let pass, for the final feedback."""
+    question_id: str
+    question: str
+    phase: Literal["chief", "cross", "re"]
+    by: Literal["defence", "prosecution"]
+    ground: str
+    outcome: Literal["sustained", "overruled", "wrong_ground", "missed", "reserved"]
+    authority_id: str = ""
 
 
 class PlayerAction(BaseModel):
@@ -263,6 +303,14 @@ class TrialState(BaseModel):
     witness_flagged: bool = False
     witness_flag_reason: str | None = None
     custom_exhibits: list[CustomExhibit] = Field(default_factory=list)
+    # The examination in the order Art. 133 sets (D-409): "chief" (State counsel), "cross" (the player),
+    # "re" (State counsel again); empty before the witness is called and after she steps down.
+    examination_phase: Literal["", "chief", "cross", "re"] = ""
+    pending_question: PendingQuestion | None = None
+    chief_queue: list[str] = Field(default_factory=list)
+    # Record passages the player's cross-examination reached: re-examination may explain only these.
+    cross_topics: list[str] = Field(default_factory=list)
+    objection_record: list[ObjectionEntry] = Field(default_factory=list)
 
 
 COUNSEL_NOTICE = ("AI practice opponent. Its citations are limited to the case packet and its factual claims are checked against the record by rules, "

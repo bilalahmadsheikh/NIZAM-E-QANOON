@@ -31,6 +31,7 @@ from .drafting import DraftRequest, UnreadableFile, draft_case
 from .issues import IssueAssessor
 from .register import ArgumentRegister
 from .verdict import DecisionRules, VerdictWriter
+from .objections import ExaminationPlan, load_articles
 from .trial import TrialStore, create_trial_router
 from .voice import LocalVoiceService, create_voice_router
 
@@ -206,7 +207,8 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         lifespan=lifespan,
     )
     application.include_router(create_voice_router(LocalVoiceService(settings), monitor))
-    application.include_router(create_trial_router(TrialStore(settings.trial_runtime_dir, packet, client, monitor), monitor))
+    plan = ExaminationPlan.load(settings.packet_dir, load_articles(settings.evidence_articles))
+    application.include_router(create_trial_router(TrialStore(settings.trial_runtime_dir, packet, client, monitor, plan), monitor))
 
     @application.middleware("http")
     async def monitor_http(request: Request, call_next):

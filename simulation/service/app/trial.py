@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -9,14 +10,18 @@ from fastapi import APIRouter, Body, HTTPException
 
 from .case_rag import CaseRag
 from .llm import LLMClient, LLMUnavailable
-from .models import ActionOption, ConsistencyCheckData, CreateSessionRequest, CustomExhibit, Difficulty, EvidenceItem, Objective, PerformanceMetric, PlayerAction, RecordSupportCheckData, TrialEvent, TrialState, WitnessReplyData
+from .models import ActionOption, ConsistencyCheckData, CreateSessionRequest, CustomExhibit, Difficulty, EvidenceItem, ObjectionEntry, ObjectionRulingData, Objective, PendingQuestion, PerformanceMetric, PlayerAction, RecordSupportCheckData, StateObjectionData, TrialEvent, TrialState, WitnessReplyData
 from .monitoring import ExecutionMonitor
+from .objections import (CHIEF_GROUNDS, GROUND_ARTICLE, GROUND_WORDS, JUDGE_RULING_SYSTEM, JUDGE_TEMPERAMENT, RE_GROUNDS, STATE_SCREEN_SYSTEM,
+                         STATE_TEMPERAMENT, ExaminationPlan, ObjectionCheckError, Ruling, check_ruling, check_state_objection, render_markers,
+                         ruling_payload, screen_payload)
 from .packet import CasePacket, PacketError
 
 
-OBJECTIONS = ["LEADING", "HEARSAY", "IRRELEVANT", "SPECULATION", "ARGUMENTATIVE"]
 MAX_STORED_SESSIONS = 12
 UNSUPPORTED_WITNESS_ANSWER = "The agreed record does not establish the requested fact."
+RESERVED_RULING = "Objection noted. It will be decided at final arguments; the witness may answer."
+COURT_UNAVAILABLE = "The court is unavailable: the model did not respond. Your question is still saved in the draft; please retry."
 
 
 class WitnessResponseUnavailable(RuntimeError):
@@ -25,7 +30,9 @@ class WitnessResponseUnavailable(RuntimeError):
 
 class TrialStore:
     """Backend-owned local persistence for the single-player educational trial."""
-    def __init__(self, runtime_dir: Path, packet: CasePacket, llm: LLMClient, monitor: ExecutionMonitor) -> None:
+    def __init__(self, runtime_dir: Path, packet: CasePacket, llm: LLMClient, monitor: ExecutionMonitor, plan: ExaminationPlan) -> None:
+        self.plan = plan
+        self.articles = plan.articles
         self.path = runtime_dir / "trial_sessions.json"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.packet = packet
@@ -53,28 +60,17 @@ class TrialStore:
             raise ValueError("this action requires a filename and a caption")
         if action.type == "CALL_WITNESS":
             state.feedback = None
-            state.stage = "examination"; state.witness_state = "under_examination"; state.events = [TrialEvent(type="WitnessCalled", speaker_id="judge_01", text="Call Sana Tariq to the witness stand."), TrialEvent(type="WitnessSpeak", speaker_id="witness_01", text="My Lord, I saw a man of Ahmed's general build leaving the building, but poor lighting prevented me from identifying his face.")]
+            # Art. 133(1): the party calling the witness examines her in chief first; the player cross-examines after.
+            state.stage = "examination"; state.witness_state = "under_examination"; state.examination_phase = "chief"
+            state.chief_queue = self.plan.draw_chief(state.difficulty, state.session_id)
+            state.events = [TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text=self.plan.lines["call"]),
+                            TrialEvent(type="WitnessCalled", speaker_id="judge_01", text="Call Sana Tariq to the witness stand."),
+                            TrialEvent(type="SystemNotice", text=self.plan.lines["sworn"])]
+            self._advance(state)
+        elif action.type in {"OBJECTION", "NO_OBJECTION"}:
+            await self._resolve_pending(state, action)
         elif action.type == "ASK_QUESTION":
-            reply, references, contradiction = await self._witness_reply(state, action.text or "")
-            state.feedback = None
-            eligible = reply.answerable and "record.identification" in reply.record_refs
-            delta = self._score_once(state, "question:record.identification", "Questioning", 2) if eligible else 0
-            state.events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=action.text), TrialEvent(type="WitnessSpeak", speaker_id="witness_01", text=reply.answer, metadata={"record_refs": ",".join(reply.record_refs), "answerable": str(reply.answerable).lower()})]
-            if contradiction is not None and contradiction.contradicts:
-                state.witness_flagged = True
-                state.witness_flag_reason = contradiction.explanation
-                state.events.append(TrialEvent(type="WitnessFlagged", speaker_id="judge_01", text=f"The Court notes an inconsistency for the record: {contradiction.explanation}"))
-            state.feedback = TrialEvent(type="Feedback", text="The witness answer was generated only from the retrieved case record.", metadata={"score_delta": str(delta), "category": "Questioning", "record_refs": ",".join(reply.record_refs)})
-            if delta == 0: state.feedback.text += " No new questioning credit was earned; each credited topic scores once."
-        elif action.type == "OBJECTION":
-            state.feedback = None
-            if action.subtype not in OBJECTIONS: raise ValueError("objection subtype is not recognised")
-            sustained = self._objection_sustained(state.difficulty, action.subtype)
-            penalty = self._objection_penalty(state.difficulty)
-            delta = self._score_once(state, "objection:" + action.subtype, "Procedure", 2 if sustained else penalty)
-            state.events = [TrialEvent(type="Objection", speaker_id="defence_01", text=f"Objection, {action.subtype.lower()}!"), TrialEvent(type="JudgeRuling", speaker_id="judge_01", text="Objection sustained." if sustained else "Objection overruled.")]
-            state.feedback = TrialEvent(type="Feedback", text=("Objection sustained. The selected objection applies to the current fixed examination state. Tip: keep challenging testimony that goes beyond the witness's recorded basis." if sustained else "Objection overruled. The selected objection did not apply to the current fixed examination state. Tip: match the objection subtype to the specific question or answer."), metadata={"score_delta": str(delta), "category": "Procedure"})
-            if delta == 0: state.feedback.text += " This subtype was already scored in this fixed exercise; retrying does not change your score."
+            await self._cross_question(state, action.text or "")
         elif action.type in {"PRESENT_EVIDENCE", "EXAMINE_EVIDENCE"}:
             state.feedback = None
             item = next((e for e in state.evidence if e.id == action.evidence_id), None)
@@ -104,7 +100,11 @@ class TrialStore:
             state.feedback = TrialEvent(type="Feedback", text="Your exhibit is now before the educational court; its evidentiary weight depends on how you connect it to the record in your own argument, not on anything the system has verified about the file itself." if delta else "This exhibit was already presented. Presenting it again adds no action points.", metadata={"score_delta": str(delta), "category": "Evidence Handling"})
         elif action.type == "END_EXAMINATION":
             state.feedback = None
-            state.stage = "closing"; state.witness_state = "finished"; state.events = [TrialEvent(type="WitnessReturned", speaker_id="witness_01", text="The witness returns to the waiting area."), TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text="The witness may step down. Counsel may make a closing submission.")]
+            # Art. 133(1), (3): the party who called the witness may re-examine, confined to what cross reached.
+            state.examination_phase = "re"
+            state.events = [TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=self.plan.lines["re_invitation"]),
+                            TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text="Briefly, my Lord.")]
+            self._pose(state, self.plan.draw_re(state.session_id))
         else:
             state.feedback = None
             state.stage = "complete"; state.current_turn = "court"
@@ -118,6 +118,7 @@ class TrialStore:
             missing = [item.title for item in state.evidence if not item.presented]
             feedback_text += f" You reviewed {reviewed}/{len(state.evidence)} exhibits and presented {presented}/{len(state.evidence)}."
             feedback_text += " Revisit: " + ", ".join(missing) + "." if missing else " All fixed-record exhibits were presented."
+            feedback_text += " " + self._objection_summary(state)
             decision = f"Practice complete: {reviewed}/{len(state.evidence)} exhibits reviewed, {presented}/{len(state.evidence)} presented. Review your closing and the case record in Case File. This exercise records procedure; it does not decide guilt or grade legal reasoning."
             state.events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=action.text), TrialEvent(type="Verdict", speaker_id="judge_01", text=decision), TrialEvent(type="Feedback", text=feedback_text, metadata={"score_delta": str(delta), "category": "Argumentation"})]
             state.feedback = TrialEvent(type="Feedback", text=feedback_text, metadata={"score_delta": str(delta), "category": "Argumentation"})
@@ -127,6 +128,189 @@ class TrialStore:
             state.history = state.history[-500:]
             state.history_truncated = True
         self._refresh(state); self._save(); return state
+
+    # ---- the examination and its objections (D-409) --------------------------------------------------------
+
+    def _pose(self, state: TrialState, question_id: str) -> None:
+        question = self.plan.questions[question_id]
+        state.pending_question = PendingQuestion(id=question.id, asked_by=question.asked_by, phase=question.phase, text=question.text,
+                                                 window_seconds=self.plan.window_seconds(state.difficulty))
+        by_court = question.asked_by == "judge"
+        state.events.append(TrialEvent(type="JudgeSpeak" if by_court else "LawyerSpeak", speaker_id="judge_01" if by_court else "prosecutor_01",
+                                       text=question.text, metadata={"question_id": question.id, "phase": question.phase, "awaiting": "objection"}))
+
+    def _advance(self, state: TrialState) -> None:
+        """After a question in chief or re-examination is disposed of: the next question, cross-examination, or step down."""
+        state.pending_question = None
+        if state.examination_phase == "chief":
+            if state.chief_queue:
+                self._pose(state, state.chief_queue.pop(0))
+                return
+            state.examination_phase = "cross"
+            state.events.append(TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=self.plan.lines["cross_invitation"]))
+        elif state.examination_phase == "re":
+            state.examination_phase = ""; state.stage = "closing"; state.witness_state = "finished"
+            state.events += [TrialEvent(type="WitnessReturned", speaker_id="witness_01", text="The witness returns to the waiting area."),
+                             TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=self.plan.lines["step_down"])]
+
+    def _authority(self, article_id: str) -> dict[str, str]:
+        article = self.articles[article_id]
+        return {"authority_id": article.id, "authority_title": article.title, "authority_heading": article.heading,
+                "authority_text": article.text, "provision_id": article.provision_id}
+
+    def _witness_events(self, state: TrialState, reply: WitnessReplyData, contradiction: ConsistencyCheckData | None) -> list[TrialEvent]:
+        events = [TrialEvent(type="WitnessSpeak", speaker_id="witness_01", text=reply.answer, metadata={"record_refs": ",".join(reply.record_refs), "answerable": str(reply.answerable).lower()})]
+        if contradiction is not None and contradiction.contradicts:
+            state.witness_flagged = True
+            state.witness_flag_reason = contradiction.explanation
+            events.append(TrialEvent(type="WitnessFlagged", speaker_id="judge_01", text=f"The Court notes an inconsistency for the record: {contradiction.explanation}"))
+        return events
+
+    async def _resolve_pending(self, state: TrialState, action: PlayerAction) -> None:
+        pending = state.pending_question
+        if pending is None:
+            raise ValueError("no question is waiting on an objection")
+        question = self.plan.questions[pending.id]
+        flaw, article, why = self.plan.effective(question, state.cross_topics)
+        ruling: Ruling | None = None
+        if action.type == "OBJECTION":
+            if action.subtype not in (RE_GROUNDS if pending.phase == "re" else CHIEF_GROUNDS):
+                raise ValueError("objection subtype is not recognised")
+            ruling = self.plan.rule(question, action.subtype, state.cross_topics)
+        counsel_line, answer_to = None, question.text
+        if ruling is not None and ruling.outcome == "sustained":
+            counsel_line = f"I will rephrase, my Lord. {question.rephrase}" if question.rephrase else question.withdraw
+            answer_to = question.rephrase or None
+        # Every model call first: a failure here leaves the session exactly as it was.
+        answer = await self._witness_reply(state, answer_to) if answer_to else None
+        state.feedback = None
+        events: list[TrialEvent] = []
+        key, hard = f"objection:{question.id}", state.difficulty == "hard"
+        if ruling is not None:
+            events.append(TrialEvent(type="Objection", speaker_id="defence_01", text=f"Objection, my Lord. The question is {GROUND_WORDS[action.subtype]}.",
+                                     metadata={"ground": action.subtype, "question_id": question.id}))
+            events.append(TrialEvent(type="JudgeRuling", speaker_id="judge_01", text=ruling.text,
+                                     metadata={"outcome": ruling.outcome, "ground": action.subtype, "question_id": question.id, "authority_id": ruling.article}))
+            if ruling.outcome == "sustained":
+                delta, text = self._score_once(state, key, "Procedure", 2), f"Objection sustained. {ruling.why}"
+            elif ruling.outcome == "wrong_ground":
+                delta = self._score_once(state, key, "Procedure", 0)
+                text = f"Right instinct, wrong ground: the question was {GROUND_WORDS[ruling.flaw]}, not {GROUND_WORDS[action.subtype]}. {ruling.why}"
+            else:
+                delta = self._score_once(state, key, "Procedure", -2 if hard else -1)
+                text = f"Objection overruled. {ruling.why}"
+            state.objection_record.append(ObjectionEntry(question_id=question.id, question=question.text, phase=pending.phase, by="defence",
+                                                         ground=action.subtype, outcome=ruling.outcome, authority_id=ruling.article))
+            article = ruling.article
+        elif flaw != "NONE":
+            delta = self._score_once(state, key, "Procedure", -1 if hard else 0)
+            text = f"An objection lay and was not taken: the question was {GROUND_WORDS[flaw]}. {why}"
+            if flaw == "LEADING":
+                text += " A leading question in chief or re-examination is barred only if the adverse party objects, so your silence let it in."
+            state.objection_record.append(ObjectionEntry(question_id=question.id, question=question.text, phase=pending.phase, by="defence",
+                                                         ground=flaw, outcome="missed", authority_id=article))
+        else:
+            delta, text = self._score_once(state, key, "Procedure", 0), f"Rightly let it stand: no objection lay. {why}"
+        if counsel_line:
+            events.append(TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text=counsel_line))
+        if answer is not None:
+            events += self._witness_events(state, answer[0], answer[2])
+        authority = self._authority(article)
+        state.feedback = TrialEvent(type="Feedback", text=f"{text} See {authority['authority_title']} ({authority['authority_heading']}).",
+                                    metadata={"score_delta": str(delta), "category": "Procedure", **authority})
+        self.monitor.record("trial.objection.resolved", session_id=state.session_id, question_id=question.id, phase=pending.phase,
+                            ground=action.subtype, flaw=flaw, outcome=ruling.outcome if ruling else ("missed" if flaw != "NONE" else "let_stand"), score_delta=delta)
+        state.events = events
+        self._advance(state)
+
+    async def _cross_question(self, state: TrialState, question: str) -> None:
+        objection, ruling, reserved = (None, None, False) if state.difficulty == "low" else await self._state_objection(state, question)
+        disallowed = ruling is not None and ruling.sustained
+        answer = None if disallowed else await self._witness_reply(state, question)
+        state.feedback = None
+        events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=question)]
+        notes: list[str] = []
+        metadata: dict[str, str] = {}
+        if objection is not None:
+            key = "state_objection:" + hashlib.sha256(question.casefold().encode("utf-8")).hexdigest()[:16]
+            events.append(TrialEvent(type="Objection", speaker_id="prosecutor_01", text=objection.line, metadata={"ground": objection.ground}))
+            article = GROUND_ARTICLE[objection.ground]
+            if reserved:
+                events.append(TrialEvent(type="JudgeRuling", speaker_id="judge_01", text=RESERVED_RULING, metadata={"outcome": "reserved", "ground": objection.ground}))
+                notes.append(f"State counsel objected that your question was {GROUND_WORDS[objection.ground]}; the Court reserved it for final arguments.")
+                self._score_once(state, key, "Questioning", 0)
+                outcome = "reserved"
+            else:
+                events.append(TrialEvent(type="JudgeRuling", speaker_id="judge_01", text=ruling.ruling,
+                                         metadata={"outcome": "sustained" if ruling.sustained else "overruled", "ground": objection.ground, "authority_id": ",".join(ruling.authority_ids)}))
+                delta = self._score_once(state, key, "Questioning", -1 if ruling.sustained else 1)
+                lead = (f"State counsel's objection ({GROUND_WORDS[objection.ground]}) was sustained: the witness will not answer; rephrase or move on."
+                        if ruling.sustained else f"You held your ground: State counsel's objection ({GROUND_WORDS[objection.ground]}) was overruled.")
+                notes.append(f"{lead} {render_markers(ruling.reason, self.articles)}")
+                metadata["objection_score_delta"] = str(delta)
+                outcome = "sustained" if ruling.sustained else "overruled"
+                article = ruling.authority_ids[0] if not ruling.sustained else article
+            state.objection_record.append(ObjectionEntry(question_id=key.split(":")[1], question=question, phase="cross", by="prosecution",
+                                                         ground=objection.ground, outcome=outcome, authority_id=article))
+            metadata.update(self._authority(article))
+        delta = 0
+        if answer is not None:
+            reply, _references, contradiction = answer
+            events += self._witness_events(state, reply, contradiction)
+            if reply.answerable:
+                state.cross_topics = sorted(set(state.cross_topics) | {ref for ref in reply.record_refs if ref.startswith("record.")})
+            eligible = reply.answerable and "record.identification" in reply.record_refs
+            delta = self._score_once(state, "question:record.identification", "Questioning", 2) if eligible else 0
+            notes.append("The witness answer was generated only from the retrieved case record.")
+            if delta == 0:
+                notes.append("No new questioning credit was earned; each credited topic scores once.")
+            metadata["record_refs"] = ",".join(reply.record_refs)
+        total = delta + int(metadata.get("objection_score_delta", "0"))
+        state.feedback = TrialEvent(type="Feedback", text=" ".join(notes), metadata={"score_delta": str(total), "category": "Questioning", **metadata})
+        state.events = events
+
+    async def _state_objection(self, state: TrialState, question: str) -> tuple[StateObjectionData | None, ObjectionRulingData | None, bool]:
+        """State counsel decides, live, whether to object; if so the bench rules, live. A turn that fails its checks
+        does not reach the player: a failed objection is not taken, a failed ruling reserves the objection for final
+        arguments, as Pakistani trial courts record an objection and decide it with the case. A model that does not
+        answer stops the hearing (no fallback while the models are down)."""
+        system = STATE_SCREEN_SYSTEM.format(temperament=STATE_TEMPERAMENT[state.difficulty])
+        try:
+            result = await self.llm.generate(system, screen_payload(question), StateObjectionData)
+            objection = check_state_objection(StateObjectionData.model_validate(result.data))
+        except LLMUnavailable as exc:
+            raise WitnessResponseUnavailable(COURT_UNAVAILABLE) from exc
+        except (ValueError, TypeError) as exc:
+            self.monitor.record("trial.state_objection.rejected", session_id=state.session_id, error=f"{type(exc).__name__}: {exc}")
+            return None, None, False
+        self.monitor.record("trial.state_objection.screened", session_id=state.session_id, objects=objection.objects, ground=objection.ground, model=result.model)
+        if not objection.objects:
+            return None, None, False
+        payload = ruling_payload(question, objection, self.articles)
+        allowed = {item["id"] for item in payload["articles"]}
+        try:
+            result = await self.llm.generate(JUDGE_RULING_SYSTEM.format(temperament=JUDGE_TEMPERAMENT[state.difficulty]), payload, ObjectionRulingData)
+            ruling = check_ruling(ObjectionRulingData.model_validate(result.data), objection.ground, self.articles, allowed)
+        except LLMUnavailable as exc:
+            raise WitnessResponseUnavailable(COURT_UNAVAILABLE) from exc
+        except (ValueError, TypeError) as exc:
+            self.monitor.record("trial.objection_ruling.rejected", session_id=state.session_id, ground=objection.ground, error=f"{type(exc).__name__}: {exc}")
+            return objection, None, True
+        self.monitor.record("trial.objection_ruling.completed", session_id=state.session_id, ground=objection.ground, sustained=ruling.sustained,
+                            authority_ids=ruling.authority_ids, model=result.model)
+        return objection, ruling, False
+
+    def _objection_summary(self, state: TrialState) -> str:
+        record = state.objection_record
+        mine = [entry for entry in record if entry.by == "defence"]
+        theirs = [entry for entry in record if entry.by == "prosecution"]
+        count = lambda entries, outcome: sum(entry.outcome == outcome for entry in entries)
+        parts = [f"Your objections: {count(mine, 'sustained')} sustained, {count(mine, 'wrong_ground')} on the wrong ground, "
+                 f"{count(mine, 'overruled')} overruled; {count(mine, 'missed')} objection(s) that lay were not taken."]
+        if theirs:
+            parts.append(f"State counsel objected {len(theirs)} time(s): {count(theirs, 'sustained')} sustained against you, "
+                         f"{count(theirs, 'overruled')} overruled, {count(theirs, 'reserved')} reserved for final arguments.")
+        return " ".join(parts)
 
     async def _witness_reply(self, state: TrialState, question: str) -> tuple[WitnessReplyData, set[str], ConsistencyCheckData | None]:
         passages, relevant = self.rag.retrieve(state.case_id, question)
@@ -260,14 +444,17 @@ class TrialStore:
 
     def _refresh(self, state: TrialState) -> None:
         if state.stage == "preparation": state.available_actions = [ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence"), ActionOption(type="PRESENT_EVIDENCE", label="Present evidence"), ActionOption(type="PRESENT_CUSTOM_EXHIBIT", label="Present your own exhibit"), ActionOption(type="CALL_WITNESS", label="Call witness")]
-        elif state.stage == "examination": state.available_actions = [ActionOption(type="ASK_QUESTION", label="Ask witness question"), ActionOption(type="OBJECTION", label="Objection", subtypes=OBJECTIONS), ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence"), ActionOption(type="PRESENT_CUSTOM_EXHIBIT", label="Present your own exhibit"), ActionOption(type="END_EXAMINATION", label="End examination")]
+        elif state.stage == "examination" and state.pending_question is not None:
+            grounds = RE_GROUNDS if state.pending_question.phase == "re" else CHIEF_GROUNDS
+            state.available_actions = [ActionOption(type="OBJECTION", label="Objection", subtypes=list(grounds)), ActionOption(type="NO_OBJECTION", label="No objection"), ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence")]
+        elif state.stage == "examination": state.available_actions = [ActionOption(type="ASK_QUESTION", label="Ask witness question"), ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence"), ActionOption(type="PRESENT_CUSTOM_EXHIBIT", label="Present your own exhibit"), ActionOption(type="END_EXAMINATION", label="End examination")]
         elif state.stage == "closing": state.available_actions = [ActionOption(type="SUBMIT_CLOSING", label="Submit closing")]
         else: state.available_actions = []
         for objective in state.objectives:
-            objective.complete = (objective.id == "review" and any(e.inspected for e in state.evidence)) or (objective.id == "present" and any(e.presented for e in state.evidence)) or (objective.id == "witness" and state.witness_state != "waiting") or (objective.id == "closing" and state.stage == "complete")
+            objective.complete = (objective.id == "review" and any(e.inspected for e in state.evidence)) or (objective.id == "present" and any(e.presented for e in state.evidence)) or (objective.id == "witness" and state.witness_state != "waiting") or (objective.id == "objection" and any(entry.by == "defence" and entry.outcome == "sustained" for entry in state.objection_record)) or (objective.id == "closing" and state.stage == "complete")
 
     @staticmethod
-    def _objectives() -> list[Objective]: return [Objective(id="review", text="Review an item of evidence", complete=False), Objective(id="present", text="Present an exhibit", complete=False), Objective(id="witness", text="Examine Sana Tariq", complete=False), Objective(id="closing", text="Deliver a closing submission", complete=False)]
+    def _objectives() -> list[Objective]: return [Objective(id="review", text="Review an item of evidence", complete=False), Objective(id="present", text="Present an exhibit", complete=False), Objective(id="witness", text="Examine Sana Tariq", complete=False), Objective(id="objection", text="Make an objection the Court sustains", complete=False), Objective(id="closing", text="Deliver a closing submission", complete=False)]
     @staticmethod
     def _performance() -> list[PerformanceMetric]: return [PerformanceMetric(category=category, score=0) for category in ("Questioning", "Evidence Handling", "Procedure", "Argumentation")]
     @staticmethod
@@ -293,6 +480,8 @@ class TrialStore:
                 try:
                     if "performance" not in value:
                         value["performance"] = [item.model_dump() for item in self._performance()]
+                    if value.get("stage") == "examination" and not value.get("examination_phase"):
+                        value["examination_phase"] = "cross"  # a session saved before D-409 was already in cross-examination
                     if "history" not in value:
                         value["history"] = value.get("events", [])
                         value["history_truncated"] = bool(value["history"])
@@ -317,18 +506,6 @@ class TrialStore:
         state.score += delta
         metric = next(item for item in state.performance if item.category == category)
         metric.score += delta
-
-    @staticmethod
-    def _objection_sustained(difficulty: Difficulty, subtype: str) -> bool:
-        # Low forgives any subtype so newcomers still see a positive ruling; Medium and Hard keep the
-        # deterministic fixed-exercise rule (only SPECULATION applies to this record) unchanged.
-        if difficulty == "low":
-            return True
-        return subtype == "SPECULATION"
-
-    @staticmethod
-    def _objection_penalty(difficulty: Difficulty) -> int:
-        return -2 if difficulty == "hard" else -1
 
     @staticmethod
     def _closing_credit(state: TrialState) -> int:

@@ -1,0 +1,86 @@
+source: Nizam-e-Qanoon corpus (operative_provision), read by simulation/legal/build_evidence_articles.py
+instrument: Qanun-e-Shahadat Order, 1984 (QSO)
+instrument_id: b2502aba-f871-45e3-a96f-80b4a7b51412
+citation: P.O. No. X of 1984
+source_url: https://pakistancode.gov.pk/pdffiles/administrator01031a2c8cddc523d08a0df0ec37d7d0.pdf
+as_of: '2026-12-23'
+articles:
+- id: QSO-71
+  title: Qanun-e-Shahadat Order, 1984, Article 71
+  heading: Oral evidence must be direct
+  text: 'Oral evidence must, in all cases whatever be direct, that is to say— If it refers to a fact which could
+    be seen, it must be the evidence of a witness who says he saw it; If it refers to a fact which could be heard,
+    it must be the evidence of a witness who says he heard it; If it refers to a fact which could be perceived by
+    any other sense or in any other manner, it must be the evidence of a witness who says he perceived it by that
+    sense or in that manner; If it refers to an opinion or to the grounds on which that opinion is held, it must
+    be the evidence of the person who holds that opinion on those grounds: Provided that the opinions of experts
+    expressed in any treaties commonly offered for sale, and the grounds on which such opinions are held, may be
+    proved by the production of such treaties if the author is dead, or cannot be found, or has become incapable
+    of giving evidence, or cannot be called as a witness without an amount of delay or expense which the Court regards
+    as unreasonable: Provided further that, if oral evidence refers to the existence or condition of any material
+    thing other than a document, the Court may, if it thinks fit, require the production of such material thing
+    for its inspection: Provided further that, if a witness is dead, or cannot be found or has become incapable
+    of giving evidence, or his attendance cannot, be procured without an amount of delay or expense which under
+    the circumstances of the case the Court regards as unreasonable, a party shall have the right to produce, shahada
+    ala al-shahadah شہادہ اال الشہداء by which a witness can appoint two witnesses to depose on his behalf, except
+    in the case of Hudood.'
+  purpose: 'Oral evidence must be direct: a witness speaks to what she perceived (hearsay; speculation)'
+  provision_id: 287fd6db-e88c-4e83-af82-d7e5ec3b1823
+- id: QSO-133
+  title: Qanun-e-Shahadat Order, 1984, Article 133
+  heading: Order of examinations
+  text: (1) Witnesses shall be first examined-in-chief, then (if the adverse party so desires) cross-examined, then
+    (if the party calling him so desires) re-examined. (2) The examination and cross-examination must relate to
+    relevant facts but the cross- examination need not be confined to the facts to which the witness testified on
+    his examination-in- chief. (3) The re-examination shall be directed to the explanation of matters referred to
+    in cross- examination; and, if new matter is, by permission of the Court, introduced in re-examination, the
+    adverse party may further cross-examine that matter.
+  purpose: Order of examinations; questions must relate to relevant facts; re-examination explains matters raised
+    in cross
+  provision_id: 1958904e-8d56-445d-a278-2764e4c2e929
+- id: QSO-136
+  title: Qanun-e-Shahadat Order, 1984, Article 136
+  heading: Leading questions
+  text: Any question suggesting the answer which the person putting it wishes or expects to receive is called a
+    leading question.
+  purpose: What a leading question is
+  provision_id: 3e042772-ad3a-476d-9fa0-7c17c0dd48f2
+- id: QSO-137
+  title: Qanun-e-Shahadat Order, 1984, Article 137
+  heading: When leading questions must not be asked
+  text: (1) Leading questions must not, if objected to by the adverse party, be asked in an examination-in-chief,
+    or in a re-examination, except with the permission of the Court. (2) The Court shall permit leading questions
+    as to matters which are introductory or undisputed, or which have, in its opinion, been already sufficiently
+    proved.
+  purpose: Leading questions barred in chief and re-examination if objected to; allowed on introductory or undisputed
+    matters
+  provision_id: bde07378-1344-4db1-9edb-943b911d4423
+- id: QSO-138
+  title: Qanun-e-Shahadat Order, 1984, Article 138
+  heading: When leading questions may be asked
+  text: Leading questions may be asked in cross-examination.
+  purpose: Leading questions may be asked in cross-examination
+  provision_id: 58678898-27b2-42e0-946c-263fe08320fd
+- id: QSO-148
+  title: Qanun-e-Shahadat Order, 1984, Article 148
+  heading: Questions intended to insult or annoy
+  text: The Court shall forbid any question which appears to it to be intended to insult or annoy, or which, though
+    proper in itself, appears to the Court needlessly offensive in form.
+  purpose: Questions intended to insult or annoy, or needlessly offensive in form, are forbidden
+  provision_id: 96cac9a8-bd08-43b3-80bc-a19beaa5081b
+- id: QSO-161
+  title: Qanun-e-Shahadat Order, 1984, Article 161
+  heading: Judge’s power to put questions or order production
+  text: 'The Judge may, in order to discover or to obtain proper proof of relevant facts, ask any question he pleases,
+    in any form, at any time, of any witness, or of the parties about any fact relevant or irrelevant; and may order
+    the production of any document or thing; and neither the parties nor their agents shall be entitled to make
+    any objection to any such question or order, nor, without the leave of the Court, to cross-examine any witness
+    upon any answer given in reply to any such question: Provided that the judgment must be based upon facts declared
+    by this Order to be relevant, and duly proved: Provided also that this Article shall not authorise any Judge
+    to compel any witness to answer any question or to produce any document which such witness would be entitled
+    to refuse to answer or produce under Articles 4 to 14, both inclusive, if the question were asked or the document
+    were called for by the adverse party; nor shall the judge ask any question which it would be improper for any
+    other person to ask under Article 143 or 144; nor shall he dispense with primary evidence of any document, except
+    in the cases hereinbefore excepted. _________'
+  purpose: The Judge may ask any question; no objection lies to it
+  provision_id: 1883e13d-7db4-46dd-be7b-9a90aa2feb40

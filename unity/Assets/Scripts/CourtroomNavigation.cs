@@ -30,6 +30,9 @@ namespace NizamEQanoon.Unity
                 new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = filter.sharedMesh, transform = filter.transform.localToWorldMatrix, area = 0 }
             };
             var settings = NavMesh.GetSettingsByID(0);
+            // Built for the courtroom's people (agent radius .18), not the default half-metre body: at .5 the rostrum and the
+            // counsel desks sealed the well, and no one could walk from the entrance to the bar (found D-410).
+            settings.agentRadius = .2f;
             data = NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(floor.transform.position + Vector3.up, new Vector3(roomBounds.size.x + 1f, 3f, roomBounds.size.z + 1f)), Vector3.zero, Quaternion.identity);
             if (data == null) { Debug.LogError("Courtroom navigation build failed."); return; }
             instance = NavMesh.AddNavMeshData(data);
@@ -53,7 +56,11 @@ namespace NizamEQanoon.Unity
             var bounds = renderers[0].bounds;
             for (var index = 1; index < renderers.Length; index++) bounds.Encapsulate(renderers[index].bounds);
             var obstacle = target.AddComponent<NavMeshObstacle>();
-            obstacle.carving = true; obstacle.shape = NavMeshObstacleShape.Box; obstacle.center = target.transform.InverseTransformPoint(bounds.center); obstacle.size = bounds.size;
+            // The box is in the object's own space: the world size is brought into it too, or a model imported at 100x scale
+            // carves a box a hundred times its size and the whole floor stops being walkable (found D-410).
+            var local = target.transform.InverseTransformVector(bounds.size);
+            obstacle.carving = true; obstacle.shape = NavMeshObstacleShape.Box; obstacle.center = target.transform.InverseTransformPoint(bounds.center);
+            obstacle.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
         }
 
         private void OnDestroy() { if (instance.valid) instance.Remove(); IsReady = false; }

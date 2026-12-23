@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from .config import Settings
 from .monitoring import ExecutionMonitor
 from .urdu_numbers import spell_out_numbers
+from .voice_cast import URDU_FEMALE, URDU_MALE, add_room, casting_for, is_urdu, shift_pitch
 
 
 class TtsRequest(BaseModel):
@@ -46,6 +47,7 @@ class LocalVoiceService:
             "tts_default_voice_present": self.default_voice_path.is_file(),
             "voice_dir": str(self.settings.voice_dir),
             "urdu_tts_configured": bool(self.settings.elevenlabs_api_key),
+            "urdu_tts_offline": all((self.settings.voice_dir / f"{model}.onnx").is_file() for model in (URDU_MALE, URDU_FEMALE)),
         }
 
     def transcribe(self, audio: bytes) -> str:
@@ -65,20 +67,52 @@ class LocalVoiceService:
             if path is not None:
                 path.unlink(missing_ok=True)
 
-    def synthesize(self, request: TtsRequest) -> bytes:
-        voice = self._get_piper(request.voice)
-        chunks = list(voice.synthesize(request.text))
+    def synthesize(self, request: TtsRequest, urdu: bool = False) -> bytes:
+        # A request naming an installed voice file gets that voice as it is; otherwise the part's casting (D-411).
+        if self._voice_file(request.voice) is not None:
+            voice = self._get_piper(request.voice)
+            chunks = list(voice.synthesize(request.text))
+            if not chunks:
+                raise ValueError("no speech audio generated")
+            output = io.BytesIO()
+            with wave.open(output, "wb") as wav:
+                first = chunks[0]
+                wav.setframerate(first.sample_rate)
+                wav.setsampwidth(first.sample_width)
+                wav.setnchannels(first.sample_channels)
+                for chunk in chunks:
+                    wav.writeframes(chunk.audio_int16_bytes)
+            return output.getvalue()
+        return self._synthesize_cast(request, urdu)
+
+    def _synthesize_cast(self, request: TtsRequest, urdu: bool) -> bytes:
+        import numpy as np
+        from piper import SynthesisConfig
+
+        casting = casting_for(request.characterId, urdu)
+        if urdu and self._voice_file(casting.model) is None:
+            raise FileNotFoundError(f"Urdu voice model is missing: {casting.model}")  # never read Urdu with an English voice
+        voice = self._get_piper(casting.model)
+        speaker = (voice.config.speaker_id_map or {}).get(casting.speaker) if casting.speaker else None
+        ratio = 2.0 ** (casting.semitones / 12.0)
+        config = SynthesisConfig(speaker_id=speaker, length_scale=casting.length_scale * ratio, noise_scale=casting.noise_scale, noise_w_scale=casting.noise_w)
+        text = spell_out_numbers(request.text) if urdu else request.text
+        chunks = list(voice.synthesize(text, syn_config=config))
         if not chunks:
             raise ValueError("no speech audio generated")
+        rate = chunks[0].sample_rate
+        audio = add_room(shift_pitch(np.concatenate([chunk.audio_float_array for chunk in chunks]), casting.semitones), rate)
         output = io.BytesIO()
         with wave.open(output, "wb") as wav:
-            first = chunks[0]
-            wav.setframerate(first.sample_rate)
-            wav.setsampwidth(first.sample_width)
-            wav.setnchannels(first.sample_channels)
-            for chunk in chunks:
-                wav.writeframes(chunk.audio_int16_bytes)
+            wav.setframerate(rate)
+            wav.setsampwidth(2)
+            wav.setnchannels(1)
+            wav.writeframes((np.clip(audio, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
         return output.getvalue()
+
+    def _voice_file(self, name: str) -> Path | None:
+        path = self.settings.voice_dir / (name if name.endswith(".onnx") else f"{name}.onnx")
+        return path if path.is_file() else None
 
     async def synthesize_elevenlabs(self, request: TtsRequest) -> tuple[bytes, int]:
         """ElevenLabs TTS for Urdu. Returns (wav bytes, characters sent) so the caller can log usage against the
@@ -191,21 +225,22 @@ def create_voice_router(service: LocalVoiceService, monitor: ExecutionMonitor) -
         if not service.settings.voice_enabled:
             monitor.record("voice.speak.rejected", reason="voice_disabled")
             raise HTTPException(503, "Local voice is disabled")
-        # Piper (the bundled English voice) has no Urdu voice at all; Urdu goes to ElevenLabs instead (config.py),
-        # or stays text-only, as before, when no key is configured.
-        is_urdu = request.language.strip().lower().startswith("ur")
-        engine = "elevenlabs" if is_urdu else "piper"
+        # Urdu, by the request's language or by the line's own script, is read by Piper's Urdu voices offline
+        # (D-411); ElevenLabs is used instead only when its key is configured (config.py).
+        urdu = is_urdu(request.text, request.language)
+        is_urdu_cloud = urdu and bool(service.settings.elevenlabs_api_key)
+        engine = "elevenlabs" if is_urdu_cloud else "piper"
         monitor.record("voice.speak.started", character_id=request.characterId, voice=request.voice, language=request.language, text_length=len(request.text), engine=engine)
         monitor.record("voice.speak.synthesis.started", voice=request.voice, engine=engine, default_voice_present=service.default_voice_path.is_file())
         try:
-            if is_urdu:
+            if is_urdu_cloud:
                 audio, characters_sent = await service.synthesize_elevenlabs(request)
                 monitor.record("voice.speak.elevenlabs_usage", characters_sent=characters_sent, model_id=service.settings.elevenlabs_model_id)
             else:
-                audio = await run_in_threadpool(service.synthesize, request)
+                audio = await run_in_threadpool(service.synthesize, request, urdu)
         except FileNotFoundError as exc:
-            monitor.record("voice.speak.failed", reason="elevenlabs_not_configured" if is_urdu else "voice_model_missing", error=str(exc))
-            raise HTTPException(503, "Urdu text-to-speech is not configured" if is_urdu else "Text-to-speech voice model is unavailable") from exc
+            monitor.record("voice.speak.failed", reason="urdu_voice_missing" if urdu else "voice_model_missing", error=str(exc))
+            raise HTTPException(503, "Urdu text-to-speech is not configured" if urdu else "Text-to-speech voice model is unavailable") from exc
         except Exception as exc:
             monitor.record("voice.speak.failed", reason="synthesis_unavailable", error=f"{type(exc).__name__}: {exc}")
             raise HTTPException(503, "Text-to-speech is unavailable") from exc

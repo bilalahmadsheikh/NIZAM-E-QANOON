@@ -12,6 +12,13 @@ namespace NizamEQanoon.Unity.Tests
 {
     public class CourtroomEventDispatcherTests
     {
+        // Outside a trial the choices open from the Court Actions button; in a trial they are already on the rail (D-410).
+        private static void OpenCourtActions()
+        {
+            var toggle = GameObject.Find("Courtroom UI/Court Actions");
+            if (toggle != null && GameObject.Find("Courtroom UI/Court Actions Menu") == null) toggle.GetComponent<Button>().onClick.Invoke();
+        }
+
         [UnityTest]
         public IEnumerator HudButtonsAndTutorialFollowTargetBoundsAtBothScales()
         {
@@ -28,7 +35,8 @@ namespace NizamEQanoon.Unity.Tests
                 yield return null; yield return null;
                 foreach (var name in new[] { "Settings", "Camera", "Case File", "Exit Case", "Court Actions", "Hearing Transcript", "Voice", "Submit" })
                     AssertOnScreen((RectTransform)canvas.transform.Find(name));
-                foreach (var path in new[] { "Court Actions", "Settings", "Camera", "Court Actions Menu/Inspect fixture" })
+                // In a trial the choices sit on an open rail and the Court Actions toggle is hidden (D-410).
+                foreach (var path in new[] { "Settings", "Camera", "Court Actions Menu/Inspect fixture" })
                 {
                     canvas.transform.Find("Court Actions Menu").gameObject.SetActive(path.Contains("Menu/"));
                     ui.HighlightUi(path);
@@ -48,7 +56,8 @@ namespace NizamEQanoon.Unity.Tests
                 }
                 canvas.transform.Find("Court Actions Menu").gameObject.SetActive(false);
                 yield return null; yield return null;
-                Assert.IsNotNull(canvas.transform.Find("Court Actions/Tutorial Highlight"), "A hidden submenu must highlight its launcher.");
+                if (canvas.transform.Find("Court Actions").gameObject.activeSelf) // a trial has no launcher: its choices sit on the open rail (D-410)
+                    Assert.IsNotNull(canvas.transform.Find("Court Actions/Tutorial Highlight"), "A hidden submenu must highlight its launcher.");
             }
             ui.ClearHighlight(); ui.HideTutorialCallout();
             yield return null;
@@ -132,7 +141,7 @@ namespace NizamEQanoon.Unity.Tests
             var choices = new System.Collections.Generic.List<TrialChoice> { null };
             for (var index = 0; index < 60; index++) choices.Add(new TrialChoice("Exhibit " + index, new TrialAction { type = "EXAMINE_EVIDENCE", evidence_id = index.ToString() }));
             ui.ShowTrialActions(choices);
-            GameObject.Find("Courtroom UI/Court Actions").GetComponent<Button>().onClick.Invoke();
+            OpenCourtActions();
             yield return null; yield return null;
             var panel = GameObject.Find("Courtroom UI/Court Actions Menu").transform;
             var seen = new System.Collections.Generic.HashSet<string>();
@@ -430,7 +439,7 @@ namespace NizamEQanoon.Unity.Tests
                 {
                     ui.SetTrialStage(stage);
                     ui.ShowTrialActions(new[] { new TrialChoice("Response", new TrialAction { type = stage == "closing" ? "SUBMIT_CLOSING" : "ASK_QUESTION" }) });
-                    GameObject.Find("Courtroom UI/Court Actions").GetComponent<Button>().onClick.Invoke();
+                    OpenCourtActions();
                     yield return null;
                     yield return null;
                     Assert.IsNotNull(GameObject.Find("Courtroom UI/Court Actions Menu"));
@@ -959,7 +968,7 @@ namespace NizamEQanoon.Unity.Tests
                 root.AddComponent<CourtroomAnimationController>(), root.AddComponent<CourtroomAudioManager>(), () => allowed);
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             var transcribe = typeof(CourtroomVoiceController).GetMethod("Transcribe", flags);
-            var input = GameObject.Find("Courtroom UI/Student Input").GetComponent<TMP_InputField>();
+            var input = GameObject.Find("Courtroom UI").transform.Find("Student Input").GetComponent<TMP_InputField>(); // hidden until there is something to write (D-410)
             for (var scenario = 0; scenario < 4; scenario++)
             {
                 allowed = true;

@@ -15,7 +15,8 @@ namespace NizamEQanoon.Unity.Tests
             Assert.Greater(config.timeoutSeconds, 0);
             Assert.IsNotEmpty(config.characterVoices);
             CollectionAssert.AreEquivalent(new[] { "judge_01", "defence_01", "prosecutor_01", "witness_01" }, config.characterVoices.Select(profile => profile.characterId));
-            Assert.AreEqual("en_US-lessac-medium", config.characterVoices.Single(profile => profile.characterId == "judge_01").voice);
+            // Each part is voiced by the service's casting (simulation/service/app/voice_cast.py, D-411), not a named file.
+            Assert.IsTrue(config.characterVoices.All(profile => profile.voice == "cast" && profile.pitch == 1f));
             Assert.IsFalse(config.sttUrl != null && config.sttUrl.Contains("key="));
             Assert.IsFalse(config.ttsUrl != null && config.ttsUrl.Contains("key="));
         }

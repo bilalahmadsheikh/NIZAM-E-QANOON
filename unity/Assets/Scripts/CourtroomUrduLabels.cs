@@ -73,9 +73,52 @@ namespace NizamEQanoon.Unity
             ["PRACTICE CASES"] = "\ufe95\ufe8e\ufee3\ufeaa\ufed8\ufee3 \ufbfd\ufed8\ufeb8\ufee3", // مشقی مقدمات
             ["BUILD A NEW CASE"] = "\ufb9f\ufbfe\ufeae\ufb90 \ufead\ufe8e\ufbff\ufe97 \ufba7\ufee3\ufeaa\ufed8\ufee3 \ufe8e\ufbff\ufee7", // نیا مقدمہ تیار کریں
             ["REFRESH"] = "\ufb9f\ufbfe\ufeae\ufb90 \ufba6\ufeaf\ufe8e\ufe97", // تازہ کریں
+            ["LET IT STAND"] = "\ufb9f\ufbfe\ufea9 \ufbaf\ufee8\ufba8\ufead \ufedd\ufe8d\ufeee\ufeb3", // سوال رہنے دیں
+            ["Exhibits"] = "\ufeaa\ufba8\ufe8d\ufeee\ufeb7", // شواہد
+            ["YOUR MOVE"] = "\ufee1\ufe8d\ufeaa\ufed7\ufe8d \ufe8e\ufb90 \ufb56\ufe81", // آپ کا اقدام
+            ["WHY?"] = "\u061f\ufb9e\ufeee\ufbff\ufb90", // کیوں؟
+            ["LESS"] = "\ufee2\ufb90", // کم
+            ["Call witness"] = "\ufb9f\ufbfe\ufeae\ufb90 \ufe90\ufee0\ufec3 \ufba6\ufe8d\ufeee\ufb94", // گواہ طلب کریں
+            ["Back"] = "\ufeb2\ufb58\ufe8d\ufeed", // واپس
+            ["OBJECTION!"] = "!\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض!
+            ["SUSTAINED"] = "\ufead\ufeee\ufec8\ufee8\ufee3 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض منظور
+            ["OVERRULED"] = "\ufea9\ufeae\ufe98\ufeb4\ufee3 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض مسترد
+            ["WRONG GROUND"] = "\ufea9\ufe8e\ufbff\ufee8\ufe91 \ufec2\ufee0\ufecf", // غلط بنیاد
+            ["RESERVED"] = "\ufec5\ufeee\ufed4\ufea4\ufee3 \ufba7\ufee0\ufebc\ufbff\ufed3", // فیصلہ محفوظ
+            ["OBJECT?"] = "\u061f\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض؟
+            ["Leading"] = "\ufedd\ufe8d\ufeee\ufeb3 \ufefb\ufe8d\ufeed \ufbaf\ufee7\ufe8e\ufbad\ufea0\ufeb3 \ufe8f\ufe8d\ufeee\ufe9f", // جواب سجھانے والا سوال
+            ["Hearsay"] = "\ufe95\ufe8e\ufe91 \ufbfd\ufe8b\ufe8e\ufee8\ufeb3 \ufbfd\ufee8\ufeb3", // سنی سنائی بات
+            ["Speculation"] = "\ufbfd\ufe8b\ufe8d\ufead\ufe81 \ufeb1\ufe8e\ufbff\ufed7", // قیاس آرائی
+            ["Irrelevant"] = "\ufba7\ufed8\ufee0\ufecc\ufe98\ufee3 \ufeae\ufbff\ufecf", // غیر متعلقہ
+            ["Argumentative"] = "\ufedd\ufe8d\ufeee\ufeb3 \ufefb\ufe8d\ufeed \ufbaf\ufee7\ufeae\ufb90 \ufb93\ufee8\ufe97", // تنگ کرنے والا سوال
+            ["Beyond the cross"] = "\ufeae\ufba8\ufe8e\ufe91 \ufbaf\ufeb3 \ufea1\ufeae\ufe9f", // جرح سے باہر
+            ["HEARING REPORT"] = "\ufb66\ufead\ufeee\ufb58\ufead \ufbfd\ufb90 \ufe96\ufecb\ufe8e\ufee4\ufeb3", // سماعت کی رپورٹ
+            ["KEY MOMENTS"] = "\ufe95\ufe8e\ufea4\ufee4\ufedf \ufee2\ufba8\ufe8d", // اہم لمحات
+            ["PROCEDURE POINTS"] = "\ufeae\ufe92\ufee4\ufee7 \ufbaf\ufb90 \ufbaf\ufec4\ufe91\ufe8e\ufebf", // ضابطے کے نمبر
+            ["Questioning"] = "\ufe95\ufefb\ufe8d\ufeee\ufeb3", // سوالات
+            ["Evidence Handling"] = "\ufeaa\ufba8\ufe8d\ufeee\ufeb7", // شواہد
+            ["Procedure"] = "\ufba7\ufec4\ufe91\ufe8e\ufebf", // ضابطہ
+            ["Argumentation"] = "\ufede\ufe8b\ufefb\ufea9", // دلائل
+            ["MISSED"] = "\ufe8e\ufbfe\ufe8e\ufbad\ufb68\ufe8d \ufb9f\ufbff\ufba9\ufee7 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض نہیں اٹھایا
+            ["NO OBJECTION"] = "\ufb9f\ufbff\ufba9\ufee7 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d \ufbfd\ufe8b\ufeee\ufb90", // کوئی اعتراض نہیں
+            ["Objection: Leading"] = "\ufedd\ufe8d\ufeee\ufeb3 \ufefb\ufe8d\ufeed \ufbaf\ufee7\ufe8e\ufbad\ufea0\ufeb3 \ufe8f\ufe8d\ufeee\ufe9f :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: جواب سجھانے والا سوال
+            ["Objection: Hearsay"] = "\ufe95\ufe8e\ufe91 \ufbfd\ufe8b\ufe8e\ufee8\ufeb3 \ufbfd\ufee8\ufeb3 :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: سنی سنائی بات
+            ["Objection: Speculation"] = "\ufbfd\ufe8b\ufe8d\ufead\ufe81 \ufeb1\ufe8e\ufbff\ufed7 :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: قیاس آرائی
+            ["Objection: Irrelevant"] = "\ufba7\ufed8\ufee0\ufecc\ufe98\ufee3 \ufeae\ufbff\ufecf :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: غیر متعلقہ
+            ["Objection: Argumentative"] = "\ufedd\ufe8d\ufeee\ufeb3 \ufefb\ufe8d\ufeed \ufbaf\ufee7\ufeae\ufb90 \ufb93\ufee8\ufe97 :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: تنگ کرنے والا سوال
+            ["Objection: Beyond the cross"] = "\ufeae\ufba8\ufe8e\ufe91 \ufbaf\ufeb3 \ufea1\ufeae\ufe9f :\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض: جرح سے باہر
+            ["THE COURT IS RULING"] = "\ufbaf\ufba8 \ufbfd\ufba8\ufead \ufe8e\ufee8\ufeb3 \ufba7\ufee0\ufebc\ufbff\ufed3 \ufe96\ufedf\ufe8d\ufeaa\ufecb", // عدالت فیصلہ سنا رہی ہے
+            ["WITNESS RESPONDING"] = "\ufbaf\ufba8 \ufe8e\ufba8\ufead \ufbae\ufea9 \ufe8f\ufe8d\ufeee\ufe9f \ufba6\ufe8d\ufeee\ufb94", // گواہ جواب دے رہا ہے
         };
-        private static readonly HashSet<string> Inline = new HashSet<string> { "COURT SPEAKING", "HEARING ADJOURNED", "HEARING COMPLETE", "THE COURT IS CONVENING", "YOUR TURN" };
+        private static readonly HashSet<string> Inline = new HashSet<string> { "COURT SPEAKING", "HEARING ADJOURNED", "HEARING COMPLETE", "OBJECT?", "THE COURT IS CONVENING", "YOUR MOVE", "YOUR TURN" };
         private float nextScan;
+        // For text shown for a moment (the court stamp): the label with its Urdu at once, not on the next scan.
+        // The Urdu alone, in its font, for a control that lays the two languages out itself (the choice cards).
+        public static string Shaped(string english) => Urdu.TryGetValue(english ?? string.Empty, out var urdu) ? FontTag + urdu + "</font>" : string.Empty;
+        public static string Bilingual(string english) => Urdu.TryGetValue(english, out var urdu) ? Join(english, urdu) : english;
+        private static string Join(string english, string urdu) => Inline.Contains(english)
+            ? english + "  \u00b7  " + FontTag + urdu + "</font>"
+            : english + "\n<size=78%>" + FontTag + urdu + "</font></size>";
 
         private void LateUpdate()
         {
@@ -83,11 +126,9 @@ namespace NizamEQanoon.Unity
             nextScan = Time.unscaledTime + .25f; // labels are set by the presentation code; re-check a few times a second
             foreach (var label in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
             {
-                if (label == null || string.IsNullOrEmpty(label.text) || !Urdu.TryGetValue(label.text, out var urdu)) continue;
+                if (label == null || string.IsNullOrEmpty(label.text) || label.name.StartsWith("Card ") || !Urdu.TryGetValue(label.text, out var urdu)) continue;
                 label.richText = true;
-                label.text = Inline.Contains(label.text)
-                    ? label.text + "  \u00b7  " + FontTag + urdu + "</font>"
-                    : label.text + "\n<size=78%>" + FontTag + urdu + "</font></size>";
+                label.text = Join(label.text, urdu);
             }
         }
     }

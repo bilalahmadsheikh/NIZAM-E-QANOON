@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-408) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-411) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -67,6 +67,11 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   13 → 1, verdicts differing by language 10 → 0 cases, Urdu replies in Urdu 0 → 38 of 50. The verdict and the recap
   follow counsel into Urdu too, built and checked in English, then translated (D-407: recaps 10 of 10, verdict pieces 60 of 65). Unity now draws that Urdu (it could not: TextMeshPro neither joins the letters nor reads right
   to left), shaped by `UrduText` and checked outside the editor, 60 of 60 fixed labels as the offline tool made them (D-408).
+  The witness is examined as the Qanun-e-Shahadat Order sets it, with objections ruled live from Articles 71, 133–138, 148
+  and 161 read from the corpus (D-409, `simulation/EXAMINATION-AND-OBJECTIONS.md`). The courtroom then became a live
+  game (D-410): an action rail, a camera director, counsel who move, and a hearing report. Every part now has its own
+  offline voice: South Asian English speakers, and Piper's Urdu voices for Urdu lines (D-411). The built player is
+  driven by files (`unity/Tools/nq_play.py`), with no editor needed.
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.
 - **L7 app (Flutter, `apps/mobile`):** Discover (Ask Nizam chat, Nomosphere intro, Constitution, documents), Library,

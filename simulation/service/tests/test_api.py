@@ -83,7 +83,7 @@ def test_voice_stt_requires_the_unity_wav_contract_before_loading_a_model():
 def test_voice_tts_returns_wav_for_every_configured_voice(monkeypatch, voice):
     received = []
 
-    def synthesize(self, request):
+    def synthesize(self, request, urdu=False):
         received.append(request.voice)
         return b"RIFFvoice-contract"
 
@@ -116,7 +116,8 @@ def test_voice_tts_routes_urdu_to_elevenlabs_with_numbers_spelled_out(monkeypatc
 
 
 def test_voice_tts_english_path_is_unaffected_by_urdu_routing(monkeypatch):
-    def synthesize(self, request):
+    def synthesize(self, request, urdu=False):
+        assert urdu is False
         return b"RIFFenglish-contract"
 
     monkeypatch.setattr(LocalVoiceService, "synthesize", synthesize)
@@ -128,8 +129,23 @@ def test_voice_tts_english_path_is_unaffected_by_urdu_routing(monkeypatch):
     assert response.content == b"RIFFenglish-contract"
 
 
-def test_voice_tts_returns_503_for_urdu_without_an_elevenlabs_key():
-    with TestClient(create_app(settings=Settings(llm_mode="scripted", voice_enabled=True))) as client:  # no elevenlabs_api_key
+def test_voice_tts_reads_urdu_offline_without_an_elevenlabs_key(monkeypatch):
+    received = []
+
+    def synthesize(self, request, urdu=False):
+        received.append((request.characterId, urdu))
+        return b"RIFFurdu-offline"
+
+    monkeypatch.setattr(LocalVoiceService, "synthesize", synthesize)
+    with TestClient(create_app(settings=Settings(llm_mode="scripted", voice_enabled=True))) as client:
+        # Marked English by the client, but the line is Urdu: the script decides (D-411).
+        response = client.post("/voice/tts", json={"characterId": "witness_01", "voice": "witness_01", "language": "en-PK", "text": "میں نے اس کا چہرہ نہیں دیکھا۔"})
+    assert response.status_code == 200 and response.content == b"RIFFurdu-offline"
+    assert received == [("witness_01", True)]
+
+
+def test_voice_tts_returns_503_for_urdu_without_any_urdu_voice(tmp_path):
+    with TestClient(create_app(settings=Settings(llm_mode="scripted", voice_enabled=True, voice_dir=tmp_path))) as client:  # no key, no Urdu model
         response = client.post("/voice/tts", json={
             "characterId": "judge_01", "voice": "ur", "language": "ur-PK", "text": "تشریف رکھیے۔",
         })

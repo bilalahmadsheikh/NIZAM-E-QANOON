@@ -28,5 +28,11 @@ namespace NizamEQanoon.Unity
         {
             if (characters.TryGetValue(characterId, out var character)) character.MoveTo(destination, arrival);
         }
+
+        // Moves a character who is not already at (or walking to) the place; one standing there is left alone.
+        public void MoveIfElsewhere(string characterId, CourtroomPositionId destination, CourtroomAnimationAction arrival = CourtroomAnimationAction.Idle)
+        {
+            if (characters.TryGetValue(characterId, out var character) && (character.CurrentPosition != destination || character.IsMoving)) character.MoveTo(destination, arrival);
+        }
     }
 }

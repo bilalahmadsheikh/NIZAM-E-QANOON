@@ -27,13 +27,11 @@ namespace NizamEQanoon.Unity.Editor
     public static class CourtroomBackendAutoStart
     {
         private const string BaseUrl = "http://127.0.0.1:8100";
-        // Every distinct Piper model VoiceConfig.json maps a character to; ryan-medium covers both
-        // defence_01 and witness_01, so it only needs to be warmed once.
+        // The service's casting (D-411) loads one English model for every part, and the Urdu voices on first
+        // Urdu line; warming one part loads the English model for all.
         private static readonly (string CharacterId, string Voice)[] VoicesToWarm =
         {
-            ("judge_01", "en_US-lessac-medium"),
-            ("witness_01", "en_US-ryan-medium"),
-            ("prosecutor_01", "en_US-amy-medium"),
+            ("judge_01", "cast"),
         };
         private static readonly HttpClient WarmClient = new HttpClient { Timeout = TimeSpan.FromSeconds(40) };
 

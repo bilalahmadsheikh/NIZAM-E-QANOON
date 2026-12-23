@@ -156,7 +156,8 @@ namespace NizamEQanoon.Unity
 
         private void OnCourtroomEvent(CourtroomEvent courtroomEvent)
         {
-            if (courtroomEvent.type != CourtroomEventType.CourtStart && courtroomEvent.type != CourtroomEventType.JudgeSpeak && courtroomEvent.type != CourtroomEventType.LawyerSpeak && courtroomEvent.type != CourtroomEventType.WitnessSpeak && courtroomEvent.type != CourtroomEventType.JudgeRuling && courtroomEvent.type != CourtroomEventType.CourtAdjourned) return;
+            // Objections and the player's own counsel are voiced too, each part in its own voice (D-411).
+            if (courtroomEvent.type != CourtroomEventType.CourtStart && courtroomEvent.type != CourtroomEventType.JudgeSpeak && courtroomEvent.type != CourtroomEventType.LawyerSpeak && courtroomEvent.type != CourtroomEventType.WitnessSpeak && courtroomEvent.type != CourtroomEventType.JudgeRuling && courtroomEvent.type != CourtroomEventType.CourtAdjourned && courtroomEvent.type != CourtroomEventType.Objection && courtroomEvent.type != CourtroomEventType.StudentSpeak) return;
             if (tts == null || !isActiveAndEnabled) return;
             npcSpeechQueue.Enqueue(courtroomEvent);
             if (!IsNpcSpeaking) StartCoroutine(SpeakQueued());
@@ -173,16 +174,21 @@ namespace NizamEQanoon.Unity
         {
             var profile = config.characterVoices == null ? null : config.characterVoices.FirstOrDefault(x => x.characterId == courtroomEvent.speakerId);
             var speech = new SpeechRequest { characterId = courtroomEvent.speakerId, text = courtroomEvent.text, voice = profile == null ? courtroomEvent.speakerId : profile.voice, language = config.language };
-            StartSpeech(courtroomEvent.speakerId); var stopwatch = Stopwatch.StartNew(); string error = null;
+            lineSkipped = false; StartSpeech(courtroomEvent.speakerId); var stopwatch = Stopwatch.StartNew(); string error = null;
             yield return tts.Speak(speech, value => activeSpeechClip = value, value => error = value); stopwatch.Stop(); TtsMilliseconds = stopwatch.ElapsedMilliseconds;
             if (!isActiveAndEnabled) { ReleaseSpeechClip(); yield break; }
             var clip = activeSpeechClip;
-            if (string.IsNullOrWhiteSpace(error) && clip != null) { audioManager.PlayVoice(clip, profile == null ? 1f : profile.pitch); while (audioManager.IsVoicePlaying) yield return null; Diagnostics = $"TTS {TtsMilliseconds} ms"; }
+            if (lineSkipped) Diagnostics = "TTS line skipped"; // skipped while it was synthesised: never play it over the next line
+            else if (string.IsNullOrWhiteSpace(error) && clip != null) { audioManager.PlayVoice(clip, profile == null ? 1f : profile.pitch); while (audioManager.IsVoicePlaying) yield return null; Diagnostics = $"TTS {TtsMilliseconds} ms"; }
             else { Diagnostics = $"TTS error after {TtsMilliseconds} ms: {error ?? "empty audio"}"; presentation.SetVoiceStatus("Court audio could not play. Check the Game view audio icon and Windows output device."); }
             if (interactionStopwatch.IsRunning) { interactionStopwatch.Stop(); TotalVoiceMilliseconds = interactionStopwatch.ElapsedMilliseconds; }
             ReleaseSpeechClip();
             StopSpeech(courtroomEvent.speakerId);
         }
+
+        // The director's skip (D-410): stop the line now playing, or drop it if it is still being synthesised.
+        private bool lineSkipped;
+        public void SkipCurrentLine() { if (!IsNpcSpeaking) return; lineSkipped = true; audioManager?.StopVoice(); }
 
         private void ReleaseSpeechClip()
         {

@@ -191,6 +191,21 @@ class ScriptedClient(LLMClient):
                 data = WitnessReplyData(answer="I saw a man of Ahmed's general build leaving the building, but the poor lighting prevented me from identifying his face.", answerable=True, record_refs=["record.identification"])
             else:
                 data = WitnessReplyData(answer="The agreed record does not establish the requested fact.", answerable=False, record_refs=[passages[0]["reference_id"]])
+        elif schema.__name__ == "StateObjectionData":
+            # Deterministic demo prosecutor: objects only to the plain forms of the three grounds a cross question can bear.
+            question = payload["question"].casefold()
+            ground = ("HEARSAY" if re.search(r"\b(told you|tell you|said to you|did (?:he|she|they|anyone|someone) (?:say|tell)|heard from)\b", question)
+                      else "SPECULATION" if re.search(r"\b(why do you think|do you think|guess|imagine)\b", question)
+                      else "ARGUMENTATIVE" if re.search(r"\b(liar|lying|ashamed)\b", question) else "NONE")
+            line = {"HEARSAY": "Objection, my Lord; counsel is asking for hearsay.", "SPECULATION": "Objection, my Lord; that calls for speculation.",
+                    "ARGUMENTATIVE": "Objection, my Lord; counsel is badgering the witness."}.get(ground, "")
+            data = schema.model_validate({"objects": ground != "NONE", "ground": ground, "line": line})
+        elif schema.__name__ == "ObjectionRulingData":
+            ground = payload["objection"]["ground"]
+            article = {"HEARSAY": "QSO-71", "SPECULATION": "QSO-71", "IRRELEVANT": "QSO-133", "ARGUMENTATIVE": "QSO-148"}[ground]
+            data = schema.model_validate({"sustained": True, "ruling": "Sustained. Put your question another way, counsel.",
+                                          "reason": f"The question falls under the ground taken, so the witness will not answer it [{article}].",
+                                          "authority_ids": [article]})
         elif schema is ConsistencyCheckData:
             # Scripted mode is a deterministic demo, not a live consistency check - never flags.
             data = ConsistencyCheckData(contradicts=False, explanation="")

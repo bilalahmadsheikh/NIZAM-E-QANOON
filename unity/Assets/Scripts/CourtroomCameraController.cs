@@ -71,7 +71,8 @@ namespace NizamEQanoon.Unity
         private void LateUpdate()
         {
             if (Camera.main == null) return;
-            Camera.main.fieldOfView = Mathf.Lerp(ZoomedOutFieldOfView, ZoomedInFieldOfView, Zoom);
+            Camera.main.fieldOfView = Mathf.Lerp(ZoomedOutFieldOfView, ZoomedInFieldOfView, Zoom) - punch;
+            punch = Mathf.MoveTowards(punch, 0f, Time.deltaTime * 9f);
             if (hardLocked)
             {
                 var locked = Camera.main.transform;
@@ -88,7 +89,7 @@ namespace NizamEQanoon.Unity
             }
             if (hasPreset)
             {
-                Camera.main.transform.position = Vector3.Lerp(Camera.main.transform.position, presets[presetIndex].position, Time.deltaTime * 3f);
+                Camera.main.transform.position = Vector3.Lerp(Camera.main.transform.position, presets[presetIndex].position, Time.deltaTime * (Time.time < driftUntil ? .55f : 3f));
                 Camera.main.transform.rotation = Quaternion.Slerp(Camera.main.transform.rotation, Quaternion.LookRotation(PresetLookAt() - Camera.main.transform.position), Time.deltaTime * 4f);
                 return;
             }
@@ -181,14 +182,37 @@ namespace NizamEQanoon.Unity
             return WithUniversal();
         }
 
-        public void SnapFocus(CourtroomCameraTarget target)
+        // The director (D-410) cuts rather than pans: a hard cut to the speaker, then a slow push-in while they speak.
+        private float punch;
+        private float driftUntil;
+        private const float DriftDistance = .32f;
+        public void Punch(float degrees) => punch = Mathf.Max(punch, degrees);
+        public void Frame(string label, Vector3 position, Vector3 lookAt, bool drift)
         {
             if (hardLocked) return;
+            EndPlayerFollow();
+            presets = WithUniversal(new CameraPreset(label, position, lookAt)); presetIndex = 0; hasPreset = true; CurrentViewLabel = label;
+            portraitHead = null; portraitRenderers = null;
+            Place(drift);
+        }
+        public void SnapFocus(CourtroomCameraTarget target) => SnapFocus(target, false);
+        public void SnapFocus(CourtroomCameraTarget target, bool drift)
+        {
+            if (hardLocked) return;
+            EndPlayerFollow();
             Focus(target);
             if (Camera.main == null) return;
-            if (hasPreset) { Camera.main.transform.position = presets[presetIndex].position; Camera.main.transform.LookAt(PresetLookAt()); return; }
+            if (hasPreset) { Place(drift); return; }
             if (desiredCamera != null) Camera.main.transform.position = desiredCamera.position;
             if (focus != null) Camera.main.transform.rotation = Quaternion.LookRotation(focus.position - Camera.main.transform.position);
+        }
+        private void Place(bool drift)
+        {
+            if (Camera.main == null) return;
+            var shot = presets[presetIndex].position; Camera.main.transform.position = shot;
+            var look = PresetLookAt();
+            if (drift) { Camera.main.transform.position = shot - (look - shot).normalized * DriftDistance; driftUntil = Time.time + 5f; } else driftUntil = 0f;
+            Camera.main.transform.LookAt(look);
         }
         public void BeginPlayerFollow(Transform target) { if (!hardLocked) playerFollow = target; }
         public void EndPlayerFollow() { playerFollow = null; }

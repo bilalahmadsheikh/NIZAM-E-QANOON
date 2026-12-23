@@ -23,6 +23,13 @@ internal static class Program
     {
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
         if (args.Length > 0) root = args[0];
+        // --label URDU...: print each label as CourtroomUrduLabels.cs holds it (presentation forms, visual order, escaped),
+        // for a new fixed label when arabic_reshaper is not at hand; the fixed-label check below proves the two agree.
+        if (args.Length > 2 && args[1] == "--label")
+        {
+            foreach (var text in args.Skip(2)) Console.WriteLine(string.Concat(UrduText.Visual(text).Select(c => c < 128 ? c.ToString() : $"\\u{(int)c:x4}")));
+            return 0;
+        }
 
         // 1. The offline shaping of every fixed label (arabic_reshaper + python-bidi, gen_urdu_labels.py) is the oracle.
         var labels = File.ReadAllLines(Path.Combine(root, "Assets", "Scripts", "CourtroomUrduLabels.cs"))

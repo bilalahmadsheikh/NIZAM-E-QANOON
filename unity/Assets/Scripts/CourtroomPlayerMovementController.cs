@@ -21,7 +21,7 @@ namespace NizamEQanoon.Unity
             if (IsLocked && voice != null && voice.IsPlayerTurn && character != null && !character.IsMoving) SetLocked(false);
             if (!IsLocked && voice != null && voice.IsNpcSpeaking) { SetLocked(true); return; }
             if (IsLocked || agent == null || !agent.isOnNavMesh) return;
-            var input = new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical"));
+            var input = Application.isFocused ? new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical")) : Vector3.zero; // WASD typed elsewhere stays there
             if (input.sqrMagnitude < .01f) { agent.isStopped = true; return; }
             cameraController?.BeginPlayerFollow(transform);
             agent.isStopped = false; agent.Move(input.normalized * agent.speed * Time.deltaTime);

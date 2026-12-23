@@ -232,7 +232,7 @@ namespace NizamEQanoon.Unity.Tests
                 ui.ConfigureTrial(_ => { });
                 ui.SetTrialStage("closing");
                 ui.SetTrialPrompt("Deliver your closing.");
-                Assert.IsTrue(GameObject.Find("Courtroom UI/Student Input").GetComponent<TMP_InputField>().interactable);
+                Assert.IsTrue(Usable("Student Input"));
                 ui.ClearTrialDraft();
                 ui.SetTrialStage("complete");
                 ui.Present(new CourtroomEvent(CourtroomEventType.Verdict, CourtroomCharacterIds.Judge, "Hearing complete.", CourtroomCameraTarget.Judge));
@@ -240,9 +240,9 @@ namespace NizamEQanoon.Unity.Tests
                 ui.Present(new CourtroomEvent(CourtroomEventType.SystemNotice, CourtroomCharacterIds.System, "Review your feedback.", CourtroomCameraTarget.WideCourtroom));
                 ui.SetTrialPrompt("Stale callback must not unlock input.");
                 Assert.IsNotNull(GameObject.Find("Courtroom UI/Camera"), "System feedback must not remove camera navigation.");
-                Assert.IsFalse(GameObject.Find("Courtroom UI/Student Input").GetComponent<TMP_InputField>().interactable);
-                Assert.IsFalse(GameObject.Find("Courtroom UI/Submit").GetComponent<Button>().interactable);
-                Assert.IsFalse(GameObject.Find("Courtroom UI/Voice").GetComponent<Button>().interactable);
+                Assert.IsFalse(Usable("Student Input"));
+                Assert.IsFalse(Usable("Submit"));
+                Assert.IsFalse(Usable("Voice"));
                 Assert.AreEqual("HEARING COMPLETE", GameObject.Find("Courtroom UI/Turn Banner").GetComponent<TMP_Text>().text);
                 Assert.Greater(GameObject.Find("Courtroom UI/Case Outcome/Title").GetComponent<RectTransform>().rect.height, 20);
             }
@@ -262,9 +262,9 @@ namespace NizamEQanoon.Unity.Tests
                 ui.SetTrialPrompt("Ask a question.");
                 ui.ClearTrialDraft();
                 ui.ShowTrialActions(new[] { new TrialChoice("Ask question", new TrialAction { type = "ASK_QUESTION" }) });
-                Assert.IsFalse(GameObject.Find("Courtroom UI/Submit").GetComponent<Button>().interactable);
+                Assert.IsFalse(Usable("Submit"));
                 ui.SetTrialPrompt("Ask another question.");
-                Assert.IsTrue(GameObject.Find("Courtroom UI/Submit").GetComponent<Button>().interactable);
+                Assert.IsTrue(Usable("Submit"));
             }
             finally { DestroyPresentation(root); }
         }
@@ -362,6 +362,15 @@ namespace NizamEQanoon.Unity.Tests
                 Assert.AreEqual(1, PlayerPrefs.GetFloat("NizamEQanoon.CameraZoom"), .001f);
             }
             finally { PlayerPrefs.SetFloat("NizamEQanoon.Audio Voice", previousVolume); if (hadPreviousZoom) PlayerPrefs.SetFloat("NizamEQanoon.CameraZoom", previousZoom); else PlayerPrefs.DeleteKey("NizamEQanoon.CameraZoom"); PlayerPrefs.Save(); Object.DestroyImmediate(cameraObject); DestroyPresentation(root); }
+        }
+
+        // In a trial the writing row is hidden while there is nothing to write (D-410): a hidden control counts as unusable.
+        private static bool Usable(string control)
+        {
+            var found = GameObject.Find("Courtroom UI")?.transform.Find(control);
+            if (found == null || !found.gameObject.activeInHierarchy) return false;
+            var input = found.GetComponent<TMP_InputField>();
+            return input != null ? input.interactable : found.GetComponent<Button>().interactable;
         }
 
         private static void DestroyPresentation(GameObject root)
