@@ -582,6 +582,14 @@ def register(app, repo, resolved) -> None:
         day = resolved(as_of)
         r = P.search(q.strip(), as_of=day, court=court or None, forum=_forum(forum, forum_territory), k=limit,
                      repo=repo, subject=subject or None)          # subject: an area read from the laws cited (D-163)
+        from nizam.retrieval.candidates import profile
+        if profile() == "gpu" and r.mode != "none":
+            # D-364 (owner): while a GPU model is down nothing is used in its place and no reduced list is shown; the
+            # same test the answers apply to their judgment search (D-416)
+            from nizam.api.answers import ModelsDown, precedent_path_down
+            down = precedent_path_down({"search": r.trace})
+            if down:
+                raise HTTPException(503, detail=ModelsDown("search", down).detail())
         gap = r.coverage_gap
         return PrecedentSearchPage(
             query=r.question, as_of=r.as_of, mode=r.mode, kind='precedent_discovery',

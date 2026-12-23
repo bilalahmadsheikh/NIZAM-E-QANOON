@@ -79,6 +79,7 @@ class Finding:
     points: int = 0
     authority: str = ""
     source: str = "testimony"  # testimony | exhibit | closing
+    by_defence: bool = True     # drawn out by the defence; False when it came from the State or the Court (D-414)
 
 
 @dataclass
@@ -142,7 +143,8 @@ def cue_angles(sentences: list[str]) -> dict[str, list[int]]:
     return found
 
 
-def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str, list[int]]) -> Judgment:
+def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str, list[int]], statement: str = "") -> Judgment:
+    """`statement` is the Court's record of the accused's examination under CrPC s.342 (D-414), already rendered."""
     facts = []
     for entry in state.testimony:
         if entry.fact_id in account.facts and entry.fact_id not in facts:
@@ -156,22 +158,31 @@ def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str,
     for fact_id in facts:
         fact = account.facts[fact_id]
         if fact.kind in EXCLUDED:
-            findings.append(Finding(f"{EXCLUDED_WHAT.get(fact_id, 'part of her evidence')} {EXCLUDED[fact.kind]}", "excluded", 0, "QSO-71"))
+            text = f"{EXCLUDED_WHAT.get(fact_id, 'part of her evidence')} {EXCLUDED[fact.kind]}."
+            findings.append(Finding(text[:1].upper() + text[1:], "excluded", 0, "QSO-71"))
             continue
         if fact_id in FACT_FINDINGS:
             points, text = FACT_FINDINGS[fact_id]
             if points > 0 and fact_id not in drawn_by_defence:
                 half_points += points
-                findings.append(Finding(text, "defence", points // 2))
+                findings.append(Finding(text, "defence", points // 2, by_defence=False))
             elif points:
                 findings.append(Finding(text, "defence" if points > 0 else "prosecution", points))
                 doubt += points
     doubt += half_points // 2
     # A leading answer the defence let in, then broke with her own police statement: the improvement tells against her.
+    # Said to be "confronted in cross-examination" only when the defence drew the contradiction out (D-414); when it came
+    # from the Court or the State, the improvement still weighs against her, at half, as other help that came unasked.
     if "witness.lighting_conceded" in said and said & {"witness.police_statement", "witness.no_face"}:
-        findings.append(Finding("Confronted in cross-examination, her claim in chief that she could see him well enough gave way to her own "
-                                "earlier account that she could not see his face; that improvement weighs against her reliability.", "defence", 3, "SC-NAVEED-2021"))
-        doubt += 3
+        if drawn_by_defence & {"witness.police_statement", "witness.no_face"}:
+            findings.append(Finding("Confronted in cross-examination, her claim in chief that she could see him well enough gave way to her own "
+                                    "earlier account that she could not see his face; that improvement weighs against her reliability.", "defence", 3, "SC-NAVEED-2021"))
+            doubt += 3
+        else:
+            findings.append(Finding("Her claim in chief that she could see him well enough gave way, later in her own evidence, to her account "
+                                    "that she could not see his face; that improvement weighs against her reliability.", "defence", 1, "SC-NAVEED-2021",
+                                    by_defence=False))
+            doubt += 1
     for item in state.evidence:
         if item.presented:
             findings.append(Finding(f"The defence put the {item.title.lower()} before the Court: {item.summary}", "defence", 1, source="exhibit"))
@@ -196,6 +207,12 @@ def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str,
                 findings.append(Finding(f"The closing argued that {rule['claim']}, and the record bears it out.", "defence", rule["points"], source="closing"))
                 doubt += rule["points"]
             counted.append(angle)
+        elif angle == "chain" and ANGLES["identification"]["needs_facts"] & said:
+            # The identification is one link of the chain; the Court weighs it under its own head, and the chain's other
+            # links (the call data, the CCTV) need their exhibits (D-414: "nothing supports it" read as a contradiction).
+            findings.append(Finding(f"The closing argued that {rule['claim']}; beyond the identification, which the Court weighs on its own, "
+                                    "nothing the defence put on the record touches the other links, so the argument adds nothing further.",
+                                    "neutral", 0, source="closing"))
         else:
             findings.append(Finding(f"The closing argued that {rule['claim']}, but nothing the defence put on "
                                     "the record supports it, so the argument carries no weight.", "neutral", 0, source="closing"))
@@ -208,33 +225,40 @@ def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str,
     else:
         outcome = "death"
     judgment = Judgment(outcome=outcome, doubt=doubt, thresholds=limits, angles=counted, findings=findings)
-    _write(judgment, law, doubt >= limits["acquit"] and not argued_doubt, "mitigation" in counted)
+    _write(judgment, law, doubt >= limits["acquit"] and not argued_doubt, "mitigation" in counted, statement)
     return judgment
 
 
-def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigation: bool) -> None:
+def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigation: bool, statement: str = "") -> None:
     cite = law.cite
     paragraphs = ["The accused, Ahmed Khan, is charged with the qatl-i-amd of Bilal Hussain at his office in Lahore on the evening of "
                   "14 January 2026. There is no eyewitness to the stabbing; the prosecution rests on motive, the call data, the CCTV, "
                   "the recovery and the identification by PW-1 Sana Tariq. The burden of proving guilt beyond reasonable doubt lies on "
                   f"the prosecution throughout and never shifts ({cite('SC-RAJA-KHURRAM-2020')})."]
-    for_defence = [item.text for item in judgment.findings if item.effect == "defence" and item.source != "closing"]
+    for_defence = [item.text for item in judgment.findings if item.effect == "defence" and item.source != "closing" and item.by_defence]
+    unasked = [item.text for item in judgment.findings if item.effect == "defence" and item.source != "closing" and not item.by_defence]
     for_state = [item.text for item in judgment.findings if item.effect == "prosecution" and item.source != "closing"]
     excluded = [item.text for item in judgment.findings if item.effect == "excluded"]
     if for_state:
         paragraphs.append("For the prosecution: " + " ".join(for_state))
     if for_defence:
         paragraphs.append("The defence established the following: " + " ".join(for_defence))
+    if unasked:  # what helps the accused but came from the State's questions or the Court's own (D-414)
+        paragraphs.append("The record also shows, though the defence did not draw it out: " + " ".join(unasked))
     if excluded:
-        paragraphs.append(f"Oral evidence must be direct ({cite('QSO-71')}): " + "; ".join(excluded) + ".")
+        parts = [text.rstrip(".") for text in excluded]
+        paragraphs.append(f"Oral evidence must be direct ({cite('QSO-71')}): " + parts[0]
+                          + "".join("; " + part[:1].lower() + part[1:] for part in parts[1:]) + ".")
+    if statement:
+        paragraphs.append(statement)
     argued = [item.text for item in judgment.findings if item.source == "closing"]
     if argued:
         paragraphs.append(" ".join(argued))
-    authorities = ["SC-RAJA-KHURRAM-2020"] + (["QSO-71"] if excluded else [])
+    authorities = ["SC-RAJA-KHURRAM-2020"] + (["QSO-71"] if excluded else []) + (["CRPC-342"] if statement else [])
     if judgment.outcome == "acquitted":
         paragraphs.append("Circumstantial evidence must form a complete chain, and a missing link makes a conviction unsafe "
                           f"({cite('SC-NAVEED-2021')}). Here the identification, the one circumstance said to tie the accused to the scene, "
-                          "does not survive the cross-examination. A single circumstance that creates reasonable doubt in a prudent mind "
+                          "does not survive the evidence. A single circumstance that creates reasonable doubt in a prudent mind "
                           f"entitles the accused to its benefit as of right, not as a concession ({cite('SC-ASIA-BIBI-2019')}).")
         judgment.order = ("The prosecution has failed to prove the charge beyond reasonable doubt. Extending the benefit of the doubt, the "
                           f"Court finds the accused not guilty and records his acquittal under {cite('CRPC-265H', '(1)')}. He shall be "

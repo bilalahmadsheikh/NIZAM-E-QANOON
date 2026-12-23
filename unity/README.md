@@ -57,11 +57,18 @@ The validated Blender 5.1 asset pipeline and exact rebuild command were document
 
 The checked-in configuration targets only `http://127.0.0.1:8100/voice` and contains no credentials. Configure `NQ_UNITY_STT_URL` and `NQ_UNITY_TTS_URL` for a different deployment; endpoint contract, privacy notes, language-validation limits, and manual hardware/network checks are in [VOICE.md](VOICE.md). The development HUD exposes the enabled state and last STT/TTS latency or error.
 
-## The live courtroom and driving the built player (D-410, D-411, D-412)
+## The live courtroom and driving the built player (D-410, D-411, D-412, D-415)
 
-**Voices.** Every part is voiced by the service's casting (`simulation/service/app/voice_cast.py`): South Asian English
-speakers for English lines and Piper's Urdu voices for Urdu lines, all offline. `Resources/VoiceConfig.json` names `cast`
-for each part. Fetch the voices once with `python simulation/service/setup_local_voice.py`.
+**Voices.** Every part is voiced by the service's casting (`simulation/service/app/voice_cast.py`): Kokoro-82M for
+English lines, its Hindi voices for the bench and counsel and a deep, slow storyteller for the narrator (D-415), and
+Piper's Urdu voices for Urdu lines, all offline. `Resources/VoiceConfig.json` names `cast` for each part. Fetch the
+voices once with `python simulation/service/setup_local_voice.py`. The player says a line sentence by sentence
+(`SpeechChunks.cs`), asking for up to three sentences ahead and for the next line's first while the last plays. The
+service makes every sentence of the case file's own lines at start-up and keeps them (`voice_models/cache`, about
+20 MB, a few minutes the first time), so the story, the charge and the s.342 examination never wait; what the player or
+a model writes is made live and never kept. `SpeechChunks.cs` and the service's `app/speech_chunks.py` must split alike:
+both are tested against `simulation/service/tests/fixtures/speech_chunks.json`. The built player renders at 60 frames a
+second when focused and 20 behind other windows, leaving the CPU to the voice.
 
 **Live hearing.** The trial's choices are cards on a rail at the right; press one or its number key (1–9, only while
 the window has focus). When State counsel or the Court puts a question, the rail reads OBJECT? and a clock drains: 6 s
@@ -73,6 +80,19 @@ the case over the darkened courtroom, one card a beat (SKIP INTRO, Space, Enter 
 court to order and the judge opens from the story. The hearing ends with the Court's judgment, read from the bench and
 stamped on screen, and the Hearing Report opens on its Judgment page (verdict, order, doubt meter, the closing's lines,
 what decided it, the authorities), with the record of procedure one tab away.
+
+**The look (D-413).** `CourtroomStyle.cs` holds the palette (docs/12's dark room), the fonts and the control chrome.
+Spectral and Karla ship in `Assets/Resources/Fonts/` (SIL OFL, licences beside them) and become dynamic TextMeshPro
+fonts at run time, with the Urdu face as their fallback. Spectral sets what the court says; Karla sets the controls.
+Every control gets a sheen, a hue-tinted shadow and `ButtonFeel`: a brass rim on hover or focus and a spring on press,
+which Reduce motion stills.
+
+**The trial's order and its case file (D-414).** After the story the charge is read and the plea recorded; the State
+calls its witness; after the prosecution closes, the accused stands for his examination under s.342 and the side panel
+names it; the summing up follows. The trial's own case file comes from the story's `briefing`. A resumed hearing (a
+saved session) skips the story and the charge. The prologue's drone is `Resources/Audio/story_drone.wav`, made by
+`python unity/Tools/make_story_drone.py`; `CourtroomAudioManager.PlayMusic` and `FadeMusic` play it on the music
+channel.
 
 **Listening to the voices.** `python unity/Tools/nq_listen.py say <part> "<text>"...` synthesises lines through the
 service and `hear <wav or folder>` reads WAV files. Each line gets its length, words per second, median pitch, level and

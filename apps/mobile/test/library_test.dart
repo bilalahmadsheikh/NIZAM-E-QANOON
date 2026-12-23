@@ -405,4 +405,22 @@ void main() {
       await tester.pump(const Duration(minutes: 6));
     },
   );
+
+  testWidgets('a models-down reply is said as an outcome, not as a page that failed (D-364)', (tester) async {
+    final client = MockClient((_) async => http.Response(
+        jsonEncode({'detail': {'code': 'MODELS_UNAVAILABLE', 'which': 'search', 'model': 'the search models (the 8B encoder and reranker)',
+                               'message': 'The models are down, so no answer can be given now. Nothing else is used in their place.'}}),
+        503));
+    Object? failure;
+    try {
+      await LibraryRepository(client, 'http://library.test').precedentSearch('bail', '2026-12-23');
+    } catch (e) {
+      failure = e;
+    }
+    expect(failure, isA<LibraryFailure>().having((f) => f.modelsDown, 'modelsDown', isTrue));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: LoadFailure(failure!, onRetry: () {}))));
+    expect(find.text('The search models are down'), findsOneWidget);
+    expect(find.text('Unable to load this page'), findsNothing);
+    expect(find.textContaining('Down: the search models'), findsOneWidget);
+  });
 }

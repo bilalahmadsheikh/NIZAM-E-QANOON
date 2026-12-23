@@ -12,6 +12,7 @@
     { "characterId": "prosecutor_01", "voice": "cast", "rate": 1.0, "pitch": 1.0 },
     { "characterId": "witness_01", "voice": "cast", "rate": 1.0, "pitch": 1.0 },
     { "characterId": "narrator_01", "voice": "cast", "rate": 1.0, "pitch": 1.0 },
-    { "characterId": "clerk_01", "voice": "cast", "rate": 1.0, "pitch": 1.0 }
+    { "characterId": "clerk_01", "voice": "cast", "rate": 1.0, "pitch": 1.0 },
+    { "characterId": "accused_01", "voice": "cast", "rate": 1.0, "pitch": 1.0 }
   ]
 }

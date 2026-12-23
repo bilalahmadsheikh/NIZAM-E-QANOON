@@ -136,7 +136,7 @@ namespace NizamEQanoon.Unity
                 },
                 new Step
                 {
-                    Path = "Court Actions Menu/Call witness",
+                    Path = "Court Actions Menu/State calls its witness",
                     Text = "The State's whole case leans on identification. You don't take that on faith - <b>call Sana Tariq</b> and test it yourself.\n\n<i>What this means:</i> calling a witness summons them to the stand to testify under examination - nothing they know is part of the case until they've said it here.",
                     AlreadySatisfied = state => state.witness_state != "waiting",
                     Completes = state => state.events != null && state.events.Any(e => e.type == "WitnessCalled"),

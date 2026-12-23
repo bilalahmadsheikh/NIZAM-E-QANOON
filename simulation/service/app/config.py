@@ -39,6 +39,10 @@ class Settings:
     voice_stt_language: str = os.getenv("NQ_VOICE_STT_LANGUAGE", "en")
     voice_max_audio_bytes: int = int(os.getenv("NQ_VOICE_MAX_AUDIO_BYTES", str(10 * 1024 * 1024)))
     voice_dir: Path = SIMULATION_ROOT / "service" / "voice_models"
+    # D-415: the spoken audio of lines fixed by the case file (TrialStore.fixed_lines), kept so a hearing does not make them again
+    voice_cache_dir: Path = SIMULATION_ROOT / "service" / "voice_models" / "cache"
+    # D-415: load the English voice in the background when the service starts, so the first line spoken does not wait
+    voice_warm_on_start: bool = os.getenv("NQ_VOICE_WARM", "true").lower() == "true"
     # Urdu TTS: Piper (the English voice) has no Urdu voice at all, and the free local MMS-TTS model read Urdu with a
     # noticeably non-native accent (ml/urdu_tts_eval/FINDINGS.md); ElevenLabs is the fallback for language="ur*".
     # Optional: Urdu stays text-only (as before) if no key is configured.

@@ -6,7 +6,7 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
 **Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-412) and the live counts in `docs/DATABASE-STATE.md`.
+`docs/DECISION-LOG.md` (D-001 to D-416) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
@@ -41,7 +41,7 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   answers in Urdu checked against their English (D-367, D-377, D-378); a case named by number answered from that
   judgment (D-374); a several-question text searched one question at a time, on by default (D-376, D-380, D-382: both parts
   covered 29 → 40 of 48 on the tuned writer). No gate threshold moved (D-371). No fallback while a GPU model is down: the reply says the
-  models are down (owner, D-364). Stored and offline answers are planned only (D-370). Judgment parser /18 (D-381). Judgment search
+  models are down (owner, D-364); the Judgments tab's own search too, which had used the laptop's encoder (D-416). Stored and offline answers are planned only (D-370). Judgment parser /18 (D-381). Judgment search
   runs beside law search on a second reranker copy, four writer slots (D-388: median answer 136 → 107 s, nothing shown changed). The
   encoder has its own GPU stream (D-389); the writer's prompt cache, turned off in D-389, saved nothing live and is back at the
   server's default; the judge keeps it (D-390). The judge's labels are remembered per exact input, so a question shows the same judgments every time,
@@ -75,7 +75,14 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   the witness answers from her own fixed account of facts, and the hearing ends in a judgment (acquittal, life or
   death) that turns on what the examination drew out and the lines argued in closing, its law and authorities
   rendered from their records (D-412). The objection window is 6 s, and the player can set it from 3 to 30 s or no
-  limit.
+  limit. The interface follows docs/12's dark room: Spectral for what the court says, Karla for the controls, a sheen
+  and a brass focus rim on every control, springs on press (D-413). The trial now follows the Code from the charge and
+  plea (ss.265-D, 265-E) through the accused's examination under s.342 to the summing up (s.265-G); the law it cites is
+  read whole from the corpus; the judgment credits only what the defence drew out; the trial has its own case file;
+  the prologue plays over a drone; the characters' generated face normals, read as smudges, are flattened (D-414). The English parts now speak in Kokoro's
+  voices (UTMOS 4.4–4.5 against 3.35 for the voices they replace), a line said sentence by sentence while the next is
+  made; the case file's own lines are made at start-up and kept, so the story and the charge never wait; section
+  numbers and years are read as counsel say them (D-415).
 - **L6 API:** law library, `/v1/search`, `/v1/citations/resolve`, `/v1/answers` and `/v1/answers/stream` (D-334, D-358; judgments join through the situation gate, D-355; Chapter names and judgment cards from records, D-354, D-356; with an answer and search cache,
   D-336), `/v1/precedent/*`, `/v1/documents/*`.
 - **L7 app (Flutter, `apps/mobile`):** Discover (Ask Nizam chat, Nomosphere intro, Constitution, documents), Library,

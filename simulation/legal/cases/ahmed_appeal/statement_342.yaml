@@ -1,0 +1,36 @@
+# What happens between the last prosecution witness and the arguments (D-414), in the order the Code of Criminal
+# Procedure sets it for a Sessions trial on a police report, read from the corpus:
+#   s.342(1)   after the prosecution witnesses, and before the defence, the Court questions the accused generally on the
+#              case, so that he may explain the circumstances appearing in the evidence against him; no oath (s.342(4));
+#              he may refuse to answer, and the Court may draw such inference as is just (s.342(2));
+#   s.340(2)   he may, if he wishes, be examined on oath in disproof of the charge;
+#   s.265-F(4) he is asked whether he means to adduce evidence;
+#   s.265-G(1) where he leads none, the prosecutor sums up first and the accused replies: the defence has the last word.
+# Every circumstance put is an undisputed fact of agreed_record.md. The accused's answers add no fact: each admits what
+# the record already holds, points to what the record already says (the tower's area, the unseen driver, the shared
+# storeroom, the unmatched blood, the earlier statement), or denies. A provision is written {ID} and rendered from its
+# record (legal/sentencing/murder_trial.yaml), never typed by hand (INV-1).
+evidence_closed: "That is the State's evidence, my lord."
+step_down: "The witness may step down. The prosecution evidence is closed."
+intro: "Ahmed Khan, stand up. Under {CRPC-342}, the Court will now put to you the circumstances that appear in the evidence against you, so that you may explain them. You are not on oath. You may decline to answer, but the Court may draw from that such inference as is just."
+questions:
+  - question: "It is in evidence that you owed the deceased, Bilal Hussain, nine hundred thousand rupees, and that the two of you were in dispute over it. What do you say?"
+    answer: "It is correct that there was a dispute about money between us, my lord. But a debt is no reason to kill a man."
+  - question: "It is in evidence that between seven fifty-eight and eight forty-two that evening, your mobile phone connected to a tower whose area includes the deceased's office. What do you say?"
+    answer: "That tower covers my own home as well. It does not put me in his office."
+  - question: "The CCTV shows a dark car entering the street at six minutes past eight, and leaving at eight thirty-nine. What do you say?"
+    answer: "Its number cannot be seen, and neither can its driver. Nothing shows that it was mine, or that I was in it."
+  - question: "Two days later, a knife bearing human blood was recovered from a storeroom in your building. What do you say?"
+    answer: "That storeroom is shared by the whole building, my lord. The blood was never matched to Bilal, and there were no fingerprints on it."
+  - question: "The witness Sana Tariq has pointed you out in this Court as the man she saw leaving the building. What do you say?"
+    answer: "The next morning she told the police she could not see that man's face. Today she points at me because I am the one standing in the dock."
+  - question: "Why has this case been made against you?"
+    answer: "I am innocent, my lord. I have been falsely implicated over the money dispute."
+oath_question: "Do you wish to be examined on oath under {CRPC-340}, in disproof of the charge?"
+oath_answer: "No, my lord."
+defence_question: "Do you wish to produce any evidence in your defence?"
+defence_answer: "No, my lord."
+summing_up: "The defence leads no evidence. Under {CRPC-265G}, the State will sum up its case first, and the defence will reply."
+reply_invitation: "Defence counsel, your reply. The last word is yours."
+# How the judgment records the examination (D-414): each clause is one of the answers above, nothing more.
+in_judgment: "Examined under {CRPC-342}, the accused admitted the dispute over money and denied the rest: the tower covers his own home, nothing shows that the car was his or that he was in it, the storeroom is shared by the whole building, and the witness told the police the next morning that she could not see the man's face. He did not ask to give evidence on oath and led no evidence in his defence. His explanation does not have to be proved; the burden remains on the prosecution."

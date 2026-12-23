@@ -9,10 +9,41 @@ provisions:
     as qisas; (b) punished with death for imprisonment for life as ta'zir having regard to the facts and circumstances
     of the case, if the proof in either of the forms specified in section 304 is not available; or (c) punished
     with imprisonment of either description for a term which may extend to twenty-five years, where according to
-    the Injunctions of Islam the punishment of qisas is not applicable 2[:]
+    the Injunctions of Islam the punishment of qisas is not applicable 2[:] Provided that nothing in clause (c)
+    shall apply where the principle of fasad-fil-arz is attracted and in such cases only clause (a) or clause (b)
+    shall apply.]
   purpose: The punishments for qatl-i-amd
   provision_id: fe8ff95d-73bb-4b13-8431-67d61b0bd545
   source_url: https://pakistancode.gov.pk/pdffiles/administratord5622ea3f15bfa00b17d2cf7770a8434.pdf
+- id: CRPC-265D
+  title: Code of Criminal Procedure, 1898, section 265-D
+  heading: When charge is to be framed
+  text: __ If, after persuing the police report or, as the case may be, the complaint, and all other documents and
+    statements filed by the prosecution, the Court is of opinion that there is ground for proceeding with the trial
+    of the accused it shall frame in writing a charge against the accused.
+  purpose: The Court frames in writing a charge against the accused
+  provision_id: a2d05520-d82f-497d-b214-654286eb7c3e
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-265E
+  title: Code of Criminal Procedure, 1898, section 265-E
+  heading: Plea
+  text: __ (1) The charge shall be read and explained to the accused, and he shall be asked whether he is guilty
+    or has any defence to make. (2) If the accused pleads guilty, the Court shall record the plea, and may in its
+    discretion convict him thereon.
+  purpose: The charge is read and explained, and the accused is asked his plea
+  provision_id: 0cf84fc1-d093-49ee-b80a-096e88824667
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-265G
+  title: Code of Criminal Procedure, 1898, section 265-G
+  heading: Summing up by prosecutor and defence
+  text: __ (1) In cases where the accused, or any one of several accused, does not adduce evidence in his defence,
+    the Court shall, on the close of the prosecution case and examination (if any) of the accused, call upon the
+    prosecutor to sum up his case whereafter the accused shall make a reply. (2) In cases where the accused, or
+    any of the several accused, examines evidence in his defence, the Court shall, on the close of the defence case,
+    call upon the accused to sum up the case whereafter the prosecutor shall make a reply.
+  purpose: Where the accused leads no evidence the prosecutor sums up and the accused replies
+  provision_id: e12d7230-9cc5-427f-a7a5-618968ae7ee2
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
 - id: CRPC-265H
   title: Code of Criminal Procedure, 1898, section 265-H
   heading: Acquittal or conviction
@@ -21,6 +52,40 @@ provisions:
     guilty the Court shall, subject to the provisions of section 265I, pass a sentence upon him according to law.
   purpose: The Court of Session records acquittal or conviction and passes sentence
   provision_id: f8e5d2bc-a008-446b-87f3-423920442bf5
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-340
+  title: Code of Criminal Procedure, 1898, section 340
+  heading: Right of person against whom proceedings are instituted to be defended and his competency to be a witness
+  text: '__ (1) Any person accused of an offence before a Criminal Court, or against whom proceedings are instituted
+    under this Code in any such Court, may of right be defended by a pleader. (2) Any person accused of an offence
+    before a Criminal Court or against whom proceedings are instituted under this Code in any such Court shall,
+    if he does not plead guilty, give evidence on oath in disproof of the charges or allegations made against him
+    or any person charged or tried together with him at the same trial: Provided that he shall not be asked, and,
+    if asked, shall not be required to answer, any question tending to show that he has committed or been convicted
+    of any offence other than the offence with which he is charged or for which he is being tried, or is of bad
+    character, unless__ (i) the proof that he has committed or been convicted of such offence is admissible in evidence
+    to show that he is guilty of the offence with which he is charged or for which he is being tried; or (ii) he
+    has personally or by his pleader asked questions of any witness for the prosecution with a view to establishing
+    his own good character, or has given evidence of his good character; or (iii) he has given evidence against
+    any other person charged with or tried for the same offence.]'
+  purpose: The accused may give evidence on oath in disproof of the charge
+  provision_id: ec02283d-fcec-4f04-9a03-ae8dbd3f2798
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-342
+  title: Code of Criminal Procedure, 1898, section 342
+  heading: Power to examine the accused
+  text: __ (1) For the purpose of enabling the accused to explain any circumstances appearing in the evidence against
+    him, the Court may, at any stage of any inquiry or trial without previously warning the accused, put such questions
+    to him as the Court considers necessary, and shall, for the purpose aforesaid, question him generally on the
+    case after the witnesses for the prosecution have been examined and before he is called on for his defence.
+    (2) The accused shall not render himself liable to punishment by refusing to answer such questions, or by giving
+    false answers to them; but the Court 1[* * *] may draw such inference from such refusal or answers as it thinks
+    just. (3) The answers given by the accused may be taken into consideration in such inquiry or trial, and put
+    in evidence for or against him in any other inquiry into, or trial for, any other offence which such answers
+    may tend to show he has committed. (4) Except as provided by sub-section (2) of section 340, no oath shall be
+    administered to the accused.]
+  purpose: The Court questions the accused generally on the case, without oath
+  provision_id: 8f5d399a-dfa2-454b-ae11-79ad661a04c4
   source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
 - id: CRPC-374
   title: Code of Criminal Procedure, 1898, section 374

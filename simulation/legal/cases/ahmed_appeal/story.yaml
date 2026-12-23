@@ -3,6 +3,8 @@
 # {ID} and rendered from its record (legal/sentencing/murder_trial.yaml), never typed by hand (INV-1).
 # `beats` are spoken by the narrator over the darkened courtroom, one card each; `title` and `court` caption the
 # establishing shot; `clerk` is the naib court's call; `opening` is the judge's first line once seated.
+# D-414: then the charge, read and explained to the accused, and his plea, as CrPC ss.265-D and 265-E set it (read from the
+# corpus): `charge` is the judge's, `plea` the accused's, `plea_recorded` the judge's answer, which hands the record to the player.
 case_id: ahmed_appeal
 court: "COURT OF THE ADDITIONAL SESSIONS JUDGE, LAHORE"
 title: "THE STATE v. AHMED KHAN"
@@ -21,4 +23,26 @@ beats:
   - kicker: "YOU ARE THE DEFENCE"
     text: "If one link breaks, he walks free. You are counsel for the defence. Find the broken link."
 clerk: "Order! The court is in session. All rise."
-opening: "Please be seated. The State versus Ahmed Khan, on a charge of qatl-i-amd. Is the State ready? Then let the trial begin. Defence counsel, the record is before you."
+opening: "Please be seated. The State versus Ahmed Khan. The accused is present, and so is his counsel. A charge has been framed under {CRPC-265D}."
+charge: "Ahmed Khan, hear the charge. That on the fourteenth of January 2026, between ten past eight and twenty-five to nine in the evening, at his office in Lahore, you committed qatl-i-amd of Bilal Hussain, by inflicting on him a stab wound of which he died: an offence punishable under {PPC-302}. Do you plead guilty, or have you a defence to make?"
+plea: "I am not guilty, my lord. I claim trial."
+# `resumed` opens a saved hearing in place of the story, charge and plea, which were heard when it began (D-414).
+resumed: "Please be seated. The State versus Ahmed Khan. The accused is present, and so is his counsel. The hearing resumes where it was left."
+plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Is the State ready? Defence counsel, the record is before you."
+# D-414: the case file the player reads during the trial (the appeal's brief was shown before): what the State relies
+# on, what is in dispute, who the witness is, and the player's part. Every fact is in agreed_record.md or witness_pw1.yaml.
+briefing:
+  summary: "Bilal Hussain died of a single stab wound at his Lahore office on 14 January 2026, between ten past eight and twenty-five to nine in the evening. Ahmed Khan is charged with his qatl-i-amd, an offence punishable under {PPC-302}. He has pleaded not guilty. There is no confession, no eyewitness to the stabbing, no DNA match, and no recovery that points to him alone: the State's case is circumstantial."
+  record:
+    - "Motive: a documented dispute over PKR 900,000 between the accused and the deceased."
+    - "Location: from 7:58 to 8:42 p.m. the accused's phone connected to a tower whose area covers both his own home and the deceased's office."
+    - "CCTV: a dark sedan enters the street at 8:06 p.m. and leaves at 8:39 p.m.; neither its registration nor its driver can be seen."
+    - "Recovery: two days later, a knife bearing human blood, from a storeroom the accused's whole building shares. The serology did not identify the deceased, and no usable fingerprints were found."
+    - "Identification: Sana Tariq, a neighbour, who saw a man leave the building that evening."
+  disputes:
+    - "Do the circumstances form a complete chain that excludes every reasonable hypothesis consistent with innocence?"
+    - "The morning after, Sana told the police that poor light kept her from seeing the man's face. No identification parade was held; she identifies the accused for the first time in court."
+    - "The knife came from a shared storeroom; its blood is unmatched and it bears no fingerprints."
+    - "The tower covers a broad area that includes the accused's own home: it does not place him in the office."
+  witness: "Sana Tariq (PW-1), a neighbour, saw a man of the accused's general build leave the building in the dark. Her statement to the police the next morning says the light was too poor to see his face. The State examines her first; then she is yours to cross-examine."
+  task: "You appear for the accused. Object when the State's questions break the rules of evidence, cross-examine the witness, and reply to the State's summing up. The judgment turns on what you draw out of the evidence and what you argue."

@@ -19,7 +19,7 @@ namespace NizamEQanoon.Unity
         private static readonly Vector3 JudgeEntry = new Vector3(-3.45f, 1.71f, 5.5f);
         private static readonly Vector3 JudgeArrival = new Vector3(0f, 1.71f, 5.5f);
         private static readonly Vector3 Offstage = new Vector3(-3.45f, -20f, 5.5f); // below the floor, out of every shot
-        private static readonly Vector3 AccusedRisen = new Vector3(-3.25f, 0f, -2.0f);
+        private static readonly Vector3 AccusedRisen = new Vector3(-3.28f, 0f, -1.88f); // as AccusedStanding: clear of the chair (D-414)
 
         private CourtroomPresentation presentation;
         private CourtroomEventDispatcher dispatcher;
@@ -33,7 +33,11 @@ namespace NizamEQanoon.Unity
         private string clerkLine = "Court! All rise.", clerkCaption = "COURT! ALL RISE.";
         private TrialStory story;
         public string SpokenOpening => openingLine;
-        public bool TellsStory => story != null && story.IsTold;
+        public bool TellsStory => story != null && story.IsTold && !resuming;
+        private bool resuming;
+        /// <summary>A saved hearing is being resumed (D-414): its story, charge and plea were heard when it began, so the
+        /// court sits and calls the case, and the hearing goes on where it was left.</summary>
+        public void Resuming() => resuming = true;
         public int StoryBeatsShown { get; private set; }
 
         /// <summary>Open a sessions trial with its prologue and its own court (D-412): the narrator tells the case over the
@@ -99,7 +103,14 @@ namespace NizamEQanoon.Unity
             dispatcher.BeginAdvocateTurn(); // counsel to the rostrum side; the camera cut is held by the cinematic lock
 
             // 0. The prologue (D-412): the narrator tells the dilemma over the darkened courtroom, one card a beat.
-            if (TellsStory) yield return Prologue(cinematic);
+            var audio = TellsStory ? FindFirstObjectByType<CourtroomAudioManager>() : null;
+            if (TellsStory)
+            {
+                // D-414: a tanpura drone of our own (unity/Tools/make_story_drone.py) under the narrator, gone as the court sits.
+                audio?.PlayMusic(Resources.Load<AudioClip>("Audio/story_drone"), .5f, 3f);
+                yield return Prologue(cinematic);
+                audio?.FadeMusic(0f, 5f);
+            }
 
             // 1. Establishing shot: the courtroom settles while the camera travels up the aisle towards the bench.
             Diagnostics = "Establishing the courtroom.";
@@ -119,7 +130,7 @@ namespace NizamEQanoon.Unity
                 // 2. The naib court calls the court to order; the accused rises (counsel are already on their feet).
                 Diagnostics = "Court! All rise.";
                 presentation.SetOpeningCaption(clerkCaption, "The naib court announces the bench.");
-                if (TellsStory) voice?.SpeakLine(CourtroomCharacterIds.Clerk, clerkLine);
+                if (story != null) voice?.SpeakLine(CourtroomCharacterIds.Clerk, clerkLine);
                 if (accused != null) { accused.SettleAt(AccusedRisen, AccusedRisen + Vector3.forward * 5f, true); accused.Play(CourtroomAnimationAction.Stand); }
                 yield return Dolly(new Vector3(-5.6f, 2.3f, -5.0f), new Vector3(.5f, 1.9f, 3.0f), new Vector3(-5.1f, 2.3f, -4.3f), new Vector3(.3f, 2.0f, 3.2f), 3.6f);
 
@@ -160,25 +171,22 @@ namespace NizamEQanoon.Unity
             if (skipRequested) voice?.ClearQueue(); // a skipped prologue or call is not read on over the judge
 
             // 5. The judge calls the case and invites the appellant's counsel.
-            dispatcher.Dispatch(new CourtroomEvent(CourtroomEventType.JudgeSpeak, CourtroomCharacterIds.Judge, openingLine, CourtroomCameraTarget.Judge, CourtroomAnimationAction.Speak));
             Diagnostics = "Waiting for opening narration.";
-            yield return new WaitForSeconds(1.8f);
-            // A cold local voice model (first synthesis call on a freshly started backend) can take
-            // 20-30+ seconds on this hardware - far longer than a silent wait looks intentional. Swap
-            // to a visible "preparing" message rather than leaving the court frozen.
-            var waitStarted = Time.realtimeSinceStartup;
-            var speechDeadline = waitStarted + 40f;
-            var showedPreparingTitle = false;
-            while (voice != null && voice.IsNpcSpeaking && Time.realtimeSinceStartup < speechDeadline)
+            var firstLine = resuming && !string.IsNullOrWhiteSpace(story?.resumed) ? story.resumed.Trim() : openingLine;
+            yield return Say(new CourtroomEvent(CourtroomEventType.JudgeSpeak, CourtroomCharacterIds.Judge, firstLine, CourtroomCameraTarget.Judge, CourtroomAnimationAction.Speak), true);
+            // D-414: the charge is read and explained to the accused, who stands for it and pleads (CrPC ss.265-D, 265-E).
+            if (!resuming && story != null && !string.IsNullOrWhiteSpace(story.charge))
             {
-                if (!showedPreparingTitle && voice.CurrentLine == null && Time.realtimeSinceStartup - waitStarted > 1.5f) // still being synthesised, not speaking
-                {
-                    showedPreparingTitle = true;
-                    presentation.SetOpeningOverlay(.38f, "THE JUDGE IS PREPARING TO BEGIN");
-                }
-                yield return null;
+                Diagnostics = "Reading the charge.";
+                if (accused != null) { accused.SettleAt(AccusedRisen, AccusedRisen + Vector3.forward * 5f, true); accused.Play(CourtroomAnimationAction.Stand); }
+                yield return Say(new CourtroomEvent(CourtroomEventType.JudgeSpeak, CourtroomCharacterIds.Judge, story.charge.Trim(), CourtroomCameraTarget.Judge, CourtroomAnimationAction.Speak), false);
+                if (!string.IsNullOrWhiteSpace(story.plea))
+                    yield return Say(new CourtroomEvent(CourtroomEventType.WitnessSpeak, CourtroomCharacterIds.Accused, story.plea.Trim(), CourtroomCameraTarget.Accused, CourtroomAnimationAction.Speak), false);
+                if (accused != null) { accused.SettleAtPosition(CourtroomPositionId.AccusedSeat); accused.Play(CourtroomAnimationAction.Sit); }
+                if (!string.IsNullOrWhiteSpace(story.plea_recorded))
+                    yield return Say(new CourtroomEvent(CourtroomEventType.JudgeSpeak, CourtroomCharacterIds.Judge, story.plea_recorded.Trim(), CourtroomCameraTarget.Judge, CourtroomAnimationAction.Speak), false);
             }
-            if (voice != null && voice.IsNpcSpeaking) Debug.LogWarning("Opening voice did not complete in time; continuing the hearing so player controls are not blocked.");
+            var showedPreparingTitle = false; // Say clears the preparing message once the judge is heard
             Diagnostics = "Completing opening sequence.";
             // Title card as the hand-over to the player's first submission.
             yield return Fade(showedPreparingTitle ? .38f : 0f, .38f, .35f, caseTitle);
@@ -188,6 +196,29 @@ namespace NizamEQanoon.Unity
             dispatcher.BeginAdvocateTurn();
             completed?.Invoke();
             Diagnostics = "Opening completed.";
+        }
+
+        // One line of the opening, then a wait until it has been spoken. A cold local voice model (the first synthesis on a
+        // freshly started backend) can take 20-30+ seconds on this hardware, far longer than a silent wait looks
+        // intentional, so the first line swaps to a visible "preparing" message rather than leaving the court frozen.
+        private bool preparingShown;
+        private IEnumerator Say(CourtroomEvent line, bool first)
+        {
+            if (first) preparingShown = false;
+            dispatcher.Dispatch(line);
+            yield return new WaitForSeconds(first ? 1.8f : .6f);
+            var waitStarted = Time.realtimeSinceStartup; var deadline = waitStarted + 40f;
+            while (voice != null && voice.IsNpcSpeaking && Time.realtimeSinceStartup < deadline)
+            {
+                if (first && !preparingShown && voice.CurrentLine == null && Time.realtimeSinceStartup - waitStarted > 1.5f) // still being synthesised
+                {
+                    preparingShown = true;
+                    presentation.SetOpeningOverlay(.38f, "THE JUDGE IS PREPARING TO BEGIN");
+                }
+                yield return null;
+            }
+            if (voice != null && voice.IsNpcSpeaking) Debug.LogWarning("Opening voice did not complete in time; continuing the hearing so player controls are not blocked.");
+            if (first && preparingShown) presentation.SetOpeningOverlay(0f, string.Empty);
         }
 
         // The narrator reads each beat; its card is revealed at his pace and stays until he finishes. With no voice (muted

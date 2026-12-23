@@ -49,6 +49,34 @@ namespace NizamEQanoon.Unity
             return text.ToString();
         }
 
+        /// <summary>The trial's case file (D-414), from the story the service sends: the charge, the State's circumstances,
+        /// the disputes, the witness and the player's part, under the headings the Case File tabs split on. Null when the
+        /// story carries none, so the caller keeps what it had.</summary>
+        public static string FormatTrial(TrialStory story)
+        {
+            var brief = story?.briefing;
+            if (brief == null || string.IsNullOrWhiteSpace(brief.summary)) return null;
+            var text = new StringBuilder();
+            text.Append($"<b>CASE FILE  |  {Plain(story.title)}</b>\n{Plain(story.court)}\n<color={Muted}>{Plain(story.caption)}</color>\n");
+            text.Append($"\n<b>CASE SUMMARY</b>\n{Plain(brief.summary)}\n");
+            text.Append($"\n<b>TRIAL RECORD</b>\n<color={Muted}>WHAT THE STATE RELIES ON</color>\n");
+            foreach (var item in brief.record ?? Array.Empty<string>())
+            {
+                var colon = item.IndexOf(": ", StringComparison.Ordinal);
+                text.Append(colon > 0 && colon < 24 ? $"<b>{Plain(item.Substring(0, colon))}</b>: {Plain(item.Substring(colon + 2))}\n" : $"{Plain(item)}\n");
+            }
+            var disputes = brief.disputes ?? Array.Empty<string>();
+            if (disputes.Length > 0)
+            {
+                text.Append("\n<b>KEY DISPUTES</b>\n");
+                for (var index = 0; index < disputes.Length; index++) text.Append($"{index + 1:00}  {Plain(disputes[index])}\n");
+            }
+            text.Append($"\n<b>CURRENT WITNESS</b>\n{Plain(brief.witness)}\n");
+            text.Append($"\n<b>YOUR TASK</b>\n{Plain(brief.task)}\n");
+            text.Append("\n<size=11>Fictional educational case for advocacy practice; not legal advice.</size>");
+            return text.ToString();
+        }
+
         // Angle brackets typed into the case builder must not become rich-text tags (TextMeshPro has no HTML entities).
         private static string Plain(string value) => (value ?? string.Empty).Replace("<", "‹").Replace(">", "›");
     }

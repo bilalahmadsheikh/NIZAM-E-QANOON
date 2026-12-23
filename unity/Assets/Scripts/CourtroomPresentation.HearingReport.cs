@@ -19,7 +19,7 @@ namespace NizamEQanoon.Unity
         private Coroutine reportMotion;
 
         private static readonly Color Brass = new Color(.83f, .65f, .34f), Gain = new Color(.42f, .72f, .60f), Loss = new Color(.88f, .54f, .48f),
-            Steel = new Color(.55f, .66f, .74f), Quiet = new Color(.62f, .66f, .63f);
+            Steel = new Color(.64f, .72f, .67f), Quiet = new Color(.62f, .66f, .63f);
 
         public void SetTrialReport(TrialState value) => reportState = value;
         public void ShowHearingReport() { if (!TryShowHearingReport()) return; if (trialActions != null) trialActions.gameObject.SetActive(false); }
@@ -40,7 +40,7 @@ namespace NizamEQanoon.Unity
             // A dimmed backdrop holds the report: the hearing behind it steps back, and stray clicks stay off it.
             hearingReportPanel = new GameObject("Hearing Report Backdrop", typeof(Image)); hearingReportPanel.transform.SetParent(uiRoot, false);
             var dim = hearingReportPanel.GetComponent<RectTransform>(); dim.anchorMin = Vector2.zero; dim.anchorMax = Vector2.one; dim.offsetMin = dim.offsetMax = Vector2.zero;
-            hearingReportPanel.GetComponent<Image>().color = new Color(.01f, .02f, .03f, .72f);
+            hearingReportPanel.GetComponent<Image>().color = new Color(.015f, .025f, .02f, .76f);
             BuildHearingReport(reportState, hearingReportPanel.transform);
             hearingReportPanel.transform.SetAsLastSibling();
             FadeInPanel(hearingReportPanel);
@@ -56,7 +56,7 @@ namespace NizamEQanoon.Unity
             var rect = panel.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(judgment != null ? 920 : 860, height); rect.anchoredPosition = new Vector2(0, 10);
             ApplyElevatedChrome(panel.GetComponent<Image>(), ModalTone, 1f, true);
 
-            var title = CreateTextAt(panel.transform, "Card Title", new Vector2(0, 1), Vector2.one, new Vector2(36, -64), new Vector2(-36, -22), TextAnchor.MiddleLeft, font, 26);
+            var title = CreateTextAt(panel.transform, "Card Title", new Vector2(0, 1), Vector2.one, new Vector2(36, -64), new Vector2(-36, -22), TextAnchor.MiddleLeft, CourtroomStyle.SerifStrong ?? font, 26);
             title.richText = true; title.color = Brass; title.characterSpacing = 4;
             var subtitle = CreateTextAt(panel.transform, "Card Subtitle", new Vector2(0, 1), Vector2.one, new Vector2(36, -88), new Vector2(-36, -62), TextAnchor.MiddleLeft, font, 12);
             subtitle.color = Quiet;
@@ -89,9 +89,9 @@ namespace NizamEQanoon.Unity
 
             AddRule(panel.transform, -(height - 68));
             var buttonsY = -(height / 2 - 40);
-            var record = CreateMenuButton(panel.transform, "Open Case File", new Vector2(-200, buttonsY), new Vector2(190, 40), new Color(0.17f, 0.34f, 0.29f)); record.onClick.AddListener(() => ShowCaseFile(false));
-            var again = CreateMenuButton(panel.transform, "Practise Again", new Vector2(10, buttonsY), new Vector2(210, 40), new Color(0.54f, 0.38f, 0.09f)); again.onClick.AddListener(PractiseAgain);
-            var close = CreateMenuButton(panel.transform, "Close", new Vector2(205, buttonsY), new Vector2(130, 40), new Color(0.07f, 0.10f, 0.09f)); close.onClick.AddListener(() => parent.gameObject.SetActive(false));
+            var record = CreateMenuButton(panel.transform, "Open Case File", new Vector2(-196, buttonsY), new Vector2(190, 40), new Color(0.17f, 0.34f, 0.29f)); record.onClick.AddListener(() => ShowCaseFile(false));
+            var again = CreateMenuButton(panel.transform, "Practise Again", new Vector2(20, buttonsY), new Vector2(210, 40), new Color(0.54f, 0.38f, 0.09f)); again.onClick.AddListener(PractiseAgain);
+            var close = CreateMenuButton(panel.transform, "Close", new Vector2(216, buttonsY), new Vector2(150, 40), new Color(0.07f, 0.10f, 0.09f)); close.onClick.AddListener(() => parent.gameObject.SetActive(false));
             Show(judgment != null);
             return panel;
         }
@@ -117,10 +117,12 @@ namespace NizamEQanoon.Unity
             var font = DefaultFont();
             var acquitted = judgment.outcome == "acquitted";
             var tone = acquitted ? Gain : judgment.outcome == "life" ? Brass : Loss;
-            var verdict = CreateTextAt(page, "Judgment Verdict", new Vector2(0, 1), Vector2.one, new Vector2(36, -156), new Vector2(-36, -108), TextAnchor.MiddleLeft, font, 36);
-            verdict.text = (judgment.headline ?? string.Empty).ToUpperInvariant(); verdict.color = tone; verdict.fontStyle = FontStyles.Bold; verdict.characterSpacing = 2; animated.Add(verdict.rectTransform);
-            var order = CreateTextAt(page, "Judgment Order", new Vector2(0, 1), Vector2.one, new Vector2(36, -222), new Vector2(-36, -160), TextAnchor.UpperLeft, font, 13);
-            order.text = judgment.order ?? string.Empty; order.color = new Color(.86f, .85f, .80f); order.textWrappingMode = TextWrappingModes.Normal; order.overflowMode = TextOverflowModes.Ellipsis; animated.Add(order.rectTransform);
+            var verdict = CreateTextAt(page, "Judgment Verdict", new Vector2(0, 1), Vector2.one, new Vector2(36, -150), new Vector2(-36, -106), TextAnchor.MiddleLeft, CourtroomStyle.SerifStrong ?? font, 33);
+            verdict.text = (judgment.headline ?? string.Empty).ToUpperInvariant(); verdict.color = tone; verdict.fontStyle = CourtroomStyle.SerifStrong != null ? FontStyles.Normal : FontStyles.Bold; verdict.characterSpacing = 2; animated.Add(verdict.rectTransform);
+            var order = CreateTextAt(page, "Judgment Order", new Vector2(0, 1), Vector2.one, new Vector2(36, -227), new Vector2(-36, -153), TextAnchor.UpperLeft, CourtroomStyle.Serif ?? font, 13);
+            order.text = judgment.order ?? string.Empty; order.color = new Color(.86f, .85f, .80f); order.textWrappingMode = TextWrappingModes.Normal; order.overflowMode = TextOverflowModes.Ellipsis;
+            // Spectral sets wider than the old face: the order sizes down to fit its box rather than lose its last words.
+            order.lineSpacing = -6; order.enableAutoSizing = true; order.fontSizeMin = 11; order.fontSizeMax = 13; animated.Add(order.rectTransform);
 
             // The doubt meter: where the defence's case landed against the Court's two lines.
             var meter = new GameObject("Judgment Doubt", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>(); meter.SetParent(page, false);
@@ -262,7 +264,7 @@ namespace NizamEQanoon.Unity
             var row = new GameObject(name, typeof(Image), typeof(CanvasGroup)); row.transform.SetParent(parent, false);
             var rect = row.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
             rect.anchoredPosition = new Vector2(bottomLeft.x, topRight.y); rect.sizeDelta = new Vector2(topRight.x - bottomLeft.x, topRight.y - bottomLeft.y);
-            var image = row.GetComponent<Image>(); image.color = new Color(.045f, .07f, .09f, .92f); image.raycastTarget = false;
+            var image = row.GetComponent<Image>(); image.color = new Color(CourtroomStyle.Raised.r, CourtroomStyle.Raised.g, CourtroomStyle.Raised.b, .92f); image.raycastTarget = false;
             return rect;
         }
         private static void AddRule(Transform parent, float y)

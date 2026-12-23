@@ -194,13 +194,17 @@ def _authority(deciding: str, forum, as_of: date, registry) -> dict | None:
 
 
 def _cpu_encoder():
+    from nizam.retrieval.candidates import cpu_models_allowed
+    if not cpu_models_allowed():                                # D-338, D-364 (owner): never the laptop's encoder
+        raise RuntimeError("NIZAM_CPU_MODELS=off: the laptop encoder is not used (D-338)")
     from nizam.inference.encoder import encoder as _encoder
     return _encoder()
 
 
 def _default_encoder(trace: dict):
     """the profile statute retrieval uses (candidates.profile: gpu when NIZAM_GPU_ENCODER_URL is set); a GPU encoder
-    that cannot load falls back to the CPU one, marked"""
+    that cannot load falls back to the CPU one, marked, only where the laptop's models are allowed (D-338): otherwise
+    the search has no encoder and the route says the models are down (D-364)"""
     from nizam.retrieval.candidates import profile
     if profile() == "gpu":
         try:

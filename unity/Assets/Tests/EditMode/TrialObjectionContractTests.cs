@@ -113,5 +113,50 @@ namespace NizamEQanoon.Unity.Tests
             }
             finally { if (had) PlayerPrefs.SetInt(CourtroomPresentation.ObjectionSecondsKey, kept); else PlayerPrefs.DeleteKey(CourtroomPresentation.ObjectionSecondsKey); }
         }
+
+        [Test]
+        public void ASpeakerIsNamedOnceWhenTheRoleIsTheName()
+        {
+            Assert.AreEqual("STATE COUNSEL", CourtroomPresentation.SpeakerLine(CourtroomCharacterIds.Prosecution));
+            Assert.AreEqual("WITNESS", CourtroomPresentation.SpeakerLine(CourtroomCharacterIds.Witness));
+            Assert.AreEqual("THE COURT  ·  Presiding Judge", CourtroomPresentation.SpeakerLine(CourtroomCharacterIds.Judge));
+            Assert.AreEqual("YOU  ·  Defence Counsel", CourtroomPresentation.SpeakerLine(CourtroomCharacterIds.Defence));
+        }
+
+        [Test]
+        public void TheSidePanelNamesTheAccusedsExaminationAndTheSummingUpWhileTheyPlay()
+        {
+            StringAssert.Contains("THE ACCUSED IS EXAMINED", CourtroomPresentation.BeatHeading("statement_342"));
+            StringAssert.Contains("SUMMING UP", CourtroomPresentation.BeatHeading("summing_up"));
+            Assert.IsNull(CourtroomPresentation.BeatHeading("judgment"));
+            Assert.IsNull(CourtroomPresentation.BeatHeading(null));
+        }
+
+        [Test]
+        public void TheTrialCaseFileIsTheTrialsOwnAndSplitsIntoItsTabs()
+        {
+            var story = new TrialStory { title = "THE STATE v. AHMED KHAN", court = "COURT OF THE ADDITIONAL SESSIONS JUDGE, LAHORE", caption = "SESSIONS TRIAL",
+                briefing = new TrialBriefing { summary = "Charged under section 302.", record = new[] { "Motive: a debt.", "A line with no label." },
+                    disputes = new[] { "Is the chain complete?" }, witness = "Sana Tariq (PW-1).", task = "You appear for the accused." } };
+            var text = CaseFileFormatter.FormatTrial(story);
+            int At(string heading) => text.IndexOf($"<b>{heading}</b>", System.StringComparison.Ordinal);
+            Assert.That(At("CASE SUMMARY"), Is.LessThan(At("TRIAL RECORD")));
+            Assert.That(At("TRIAL RECORD"), Is.LessThan(At("KEY DISPUTES")));
+            Assert.That(At("KEY DISPUTES"), Is.LessThan(At("CURRENT WITNESS")));
+            Assert.That(At("CURRENT WITNESS"), Is.LessThan(At("YOUR TASK")));
+            StringAssert.Contains("<b>Motive</b>: a debt.", text);
+            StringAssert.Contains("01  Is the chain complete?", text);
+            StringAssert.DoesNotContain("APPEAL", text.ToUpperInvariant());
+            Assert.IsNull(CaseFileFormatter.FormatTrial(new TrialStory { title = "X" }));
+        }
+
+        [Test]
+        public void AToggleShowsEveryOptionAndOnlyTheCurrentOneInBrass()
+        {
+            var text = CourtroomPresentation.Segments(new[] { "LOW", "MEDIUM", "HARD" }, 1);
+            StringAssert.Contains("<b><color=#D4A557>MEDIUM</color></b>", text);
+            Assert.AreEqual(1, Regex.Matches(text, "#D4A557").Count);
+            foreach (var option in new[] { "LOW", "HARD" }) StringAssert.Contains(">" + option + "<", text);
+        }
     }
 }

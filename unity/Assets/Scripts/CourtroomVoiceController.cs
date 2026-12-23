@@ -57,6 +57,7 @@ namespace NizamEQanoon.Unity
         {
             npcSpeechQueue.Clear();
             ReleaseSpeechClip();
+            Discard(prefetchedPiece); prefetchedPiece = null; prefetchedEvent = null;
             IsNpcSpeaking = false;
             if (interactionStopwatch.IsRunning) interactionStopwatch.Stop();
         }
@@ -190,17 +191,83 @@ namespace NizamEQanoon.Unity
             IsNpcSpeaking = false; VoiceStateChanged?.Invoke();
         }
 
+        // One sentence's audio, fetched while the sentence before it plays (D-415).
+        private sealed class SpeechPiece { public bool Done; public AudioClip Clip; public string Error; }
+
+        private IEnumerator Fetch(SpeechRequest speech, SpeechPiece piece)
+        {
+            yield return tts.Speak(speech, value => piece.Clip = value, value => piece.Error = value);
+            piece.Done = true;
+        }
+
+        private SpeechPiece StartFetch(CourtroomEvent courtroomEvent, VoiceProfile profile, string text)
+        {
+            var piece = new SpeechPiece();
+            var speech = new SpeechRequest { characterId = courtroomEvent.speakerId, text = text, voice = profile == null ? courtroomEvent.speakerId : profile.voice, language = config.language };
+            StartCoroutine(Fetch(speech, piece));
+            return piece;
+        }
+
+        private static void Discard(SpeechPiece piece) { if (piece?.Clip != null) { Destroy(piece.Clip); piece.Clip = null; } }
+
+        // The next queued line's first sentence, fetched while this line's last sentence plays, so the court does not
+        // pause between one speaker and the next (D-415).
+        private CourtroomEvent prefetchedEvent; private SpeechPiece prefetchedPiece;
+        private void PrefetchNextLine()
+        {
+            if (npcSpeechQueue.Count == 0 || prefetchedPiece != null) return;
+            var upcoming = npcSpeechQueue.Peek(); var first = SpeechChunks.Split(upcoming.text);
+            if (first.Count == 0) return;
+            var profile = config.characterVoices == null ? null : config.characterVoices.FirstOrDefault(x => x.characterId == upcoming.speakerId);
+            prefetchedEvent = upcoming; prefetchedPiece = StartFetch(upcoming, profile, first[0]);
+        }
+        private IEnumerator DropPrefetch()
+        {
+            var piece = prefetchedPiece; prefetchedPiece = null; prefetchedEvent = null;
+            if (piece == null) yield break;
+            while (!piece.Done && isActiveAndEnabled) yield return null;
+            Discard(piece);
+        }
+
+        // A line is spoken a sentence at a time (D-415). Up to SentencesAhead sentences are asked for at once; the service
+        // makes them one after another, faster than they are spoken, so a buffer builds while the court speaks and a long
+        // sentence after a short one does not leave a silence. A long line starts after its first sentence.
+        public const int SentencesAhead = 3;
         private IEnumerator Speak(CourtroomEvent courtroomEvent)
         {
             var profile = config.characterVoices == null ? null : config.characterVoices.FirstOrDefault(x => x.characterId == courtroomEvent.speakerId);
-            var speech = new SpeechRequest { characterId = courtroomEvent.speakerId, text = courtroomEvent.text, voice = profile == null ? courtroomEvent.speakerId : profile.voice, language = config.language };
-            lineSkipped = false; StartSpeech(courtroomEvent.speakerId); var stopwatch = Stopwatch.StartNew(); string error = null;
-            yield return tts.Speak(speech, value => activeSpeechClip = value, value => error = value); stopwatch.Stop(); TtsMilliseconds = stopwatch.ElapsedMilliseconds;
+            var sentences = SpeechChunks.Split(courtroomEvent.text);
+            if (sentences.Count == 0) yield break;
+            lineSkipped = false; StartSpeech(courtroomEvent.speakerId); var stopwatch = Stopwatch.StartNew();
+            var pieces = new SpeechPiece[sentences.Count]; var asked = 0;
+            if (prefetchedPiece != null && ReferenceEquals(prefetchedEvent, courtroomEvent)) { pieces[0] = prefetchedPiece; asked = 1; prefetchedPiece = null; prefetchedEvent = null; }
+            else if (prefetchedPiece != null) StartCoroutine(DropPrefetch());
+            string error = null; var played = false; var index = 0;
+            for (; index < sentences.Count; index++)
+            {
+                while (asked < sentences.Count && asked < index + SentencesAhead) { pieces[asked] = StartFetch(courtroomEvent, profile, sentences[asked]); asked++; }
+                var current = pieces[index];
+                while (!current.Done && !lineSkipped && isActiveAndEnabled) yield return null;
+                if (index == 0) { stopwatch.Stop(); TtsMilliseconds = stopwatch.ElapsedMilliseconds; }
+                if (!isActiveAndEnabled || lineSkipped) break;   // skipped while it was made: never play it over the next line
+                if (!string.IsNullOrWhiteSpace(current.Error) || current.Clip == null) { error = current.Error ?? "empty audio"; break; }
+                if (index == sentences.Count - 1) PrefetchNextLine();
+                activeSpeechClip = current.Clip; current.Clip = null; CurrentLine = courtroomEvent.text; played = true;
+                audioManager.PlayVoice(activeSpeechClip, profile == null ? 1f : profile.pitch);
+                while (audioManager.IsVoicePlaying && isActiveAndEnabled) yield return null;
+                ReleaseSpeechClip();
+                if (index < sentences.Count - 1 && !lineSkipped) yield return new WaitForSeconds(.12f);   // the breath between sentences
+            }
+            for (var rest = index; rest < asked; rest++)   // sentences made for a line cut short are freed, never played
+            {
+                while (!pieces[rest].Done && isActiveAndEnabled) yield return null;
+                Discard(pieces[rest]);
+            }
+            CurrentLine = null;
             if (!isActiveAndEnabled) { ReleaseSpeechClip(); yield break; }
-            var clip = activeSpeechClip;
-            if (lineSkipped) Diagnostics = "TTS line skipped"; // skipped while it was synthesised: never play it over the next line
-            else if (string.IsNullOrWhiteSpace(error) && clip != null) { CurrentLine = courtroomEvent.text; audioManager.PlayVoice(clip, profile == null ? 1f : profile.pitch); while (audioManager.IsVoicePlaying) yield return null; CurrentLine = null; Diagnostics = $"TTS {TtsMilliseconds} ms"; }
-            else { Diagnostics = $"TTS error after {TtsMilliseconds} ms: {error ?? "empty audio"}"; presentation.SetVoiceStatus("Court audio could not play. Check the Game view audio icon and Windows output device."); }
+            if (lineSkipped) Diagnostics = "TTS line skipped";
+            else if (error != null) { Diagnostics = $"TTS error after {TtsMilliseconds} ms: {error}"; if (!played) presentation.SetVoiceStatus("Court audio could not play. Check the Game view audio icon and Windows output device."); }
+            else Diagnostics = $"TTS {TtsMilliseconds} ms to the first sentence, {sentences.Count} sentence(s)";
             if (interactionStopwatch.IsRunning) { interactionStopwatch.Stop(); TotalVoiceMilliseconds = interactionStopwatch.ElapsedMilliseconds; }
             ReleaseSpeechClip();
             StopSpeech(courtroomEvent.speakerId);
@@ -210,7 +277,7 @@ namespace NizamEQanoon.Unity
         private bool lineSkipped;
         public void SkipCurrentLine() { if (!IsNpcSpeaking) return; lineSkipped = true; audioManager?.StopVoice(); }
         /// <summary>Drop every queued line and stop the one playing (the prologue skipped, D-412).</summary>
-        public void ClearQueue() { npcSpeechQueue.Clear(); SkipCurrentLine(); }
+        public void ClearQueue() { npcSpeechQueue.Clear(); SkipCurrentLine(); if (prefetchedPiece != null && isActiveAndEnabled) StartCoroutine(DropPrefetch()); }
         /// <summary>The text whose audio is playing now, or null between lines (the prologue's card follows it).</summary>
         public string CurrentLine { get; private set; }
 

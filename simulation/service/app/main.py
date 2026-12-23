@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from contextlib import asynccontextmanager
 from time import perf_counter
 from pathlib import Path
@@ -192,8 +193,19 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
     else:
         client = OllamaClient(settings.ollama_url, settings.model, settings.request_timeout_seconds, expected_digest)
 
+    plan = ExaminationPlan.load(settings.packet_dir, load_articles(settings.evidence_articles))
+    trial_store = TrialStore(settings.trial_runtime_dir, packet, client, monitor, plan)
+    voice_service = LocalVoiceService(settings)
+    voice_service.keep(trial_store.fixed_lines())   # D-415: only the case file's own lines are ever kept as audio
+
+    def warm_voice() -> None:
+        monitor.record("voice.warm.started")
+        monitor.record("voice.warm.completed", **voice_service.warm(trial_store.fixed_lines()))
+
     @asynccontextmanager
     async def lifespan(application: FastAPI):
+        if settings.voice_enabled and settings.voice_warm_on_start:
+            threading.Thread(target=warm_voice, name="voice-warm", daemon=True).start()
         application.state.packet = packet
         application.state.llm_client = client
         application.state.monitor = monitor
@@ -206,9 +218,9 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         version="1.0.0",
         lifespan=lifespan,
     )
-    application.include_router(create_voice_router(LocalVoiceService(settings), monitor))
-    plan = ExaminationPlan.load(settings.packet_dir, load_articles(settings.evidence_articles))
-    application.include_router(create_trial_router(TrialStore(settings.trial_runtime_dir, packet, client, monitor, plan), monitor))
+    application.include_router(create_voice_router(voice_service, monitor))
+    application.include_router(create_trial_router(trial_store, monitor))
+    application.state.trial_store = trial_store
 
     @application.middleware("http")
     async def monitor_http(request: Request, call_next):

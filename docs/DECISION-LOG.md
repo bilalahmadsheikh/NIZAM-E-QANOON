@@ -1172,6 +1172,203 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-416 · 2026-12-23 · The app checked end to end with the GPU models down: the Judgments search used the laptop's encoder and showed its list as hybrid; it now says the models are down, as answers and law search do; an illustration's label no longer printed twice; two corpus faults found and left open
+Area: L3 precedent search, L6 API, L7 app, tools (nizam/retrieval/precedent.py, nizam/api/precedent.py, apps/mobile; D-338, D-364) · Status: built; tested; checked on the emulator
+- **How it was checked.** The owner asked for a full check of the app. Both live Kaggle sessions on account 9 stayed
+  queued, so the part that needs no GPU was checked first, with the API started as `nq_connect.sh` starts it
+  (`NIZAM_CPU_MODELS=off`, GPU addresses not answering). The APK was built against the WSL address and run on the
+  Pixel_8a emulator: Discover and Ask, Library, a law and a section, Judgments (courts, a judgment, search),
+  Simulation and Documents. Every model-free route the app reads answered 200.
+- **Ask and law search** answered 503 `MODELS_UNAVAILABLE`, and the app said so as a notice (D-364 holds).
+- **The Judgments search did not.** `/v1/precedent/search` is the Judgments tab's own search. When the GPU encoder did
+  not answer, `precedent._default_encoder` loaded the laptop's bge-m3 without reading `NIZAM_CPU_MODELS`. The search
+  returned ten judgments marked `hybrid`, against the owner's rules (D-338: never the laptop's models; D-364: nothing
+  in their place while a GPU model is down). D-364 had covered the judgment search inside answers, not this route.
+  - The judgment search now never loads the laptop encoder when `NIZAM_CPU_MODELS=off`.
+  - On a GPU-profile host, the route answers the same 503 as `/v1/search` when the search ran outside the 8B space or
+    without the 8B paragraph chooser. It uses the test the answers apply (`precedent_path_down`). A coverage gap
+    still answers 200, because it searched nothing.
+  - Test: `tests/test_judgment_db.py::test_judgment_search_says_the_models_are_down_and_never_uses_the_laptop_encoder`.
+    The precedent tests all pass (7 files).
+- **The app.**
+  - A GET that answers 503 (the Judgments search) was read as "could not complete this request". It now carries the
+    server's words and which model is down, as the POST routes did.
+  - The failure card names the outcome ("The search models are down") rather than "Unable to load this page".
+  - Test: `library_test.dart`, run against a 503 reply. All 99 Flutter tests pass; analyze is clean.
+- **An illustration's label printed twice.** 295 of 934 illustrations (and 17 explanations, 22 provisos) hold text
+  that opens with its own label, as segmented: "Illustration" beside "Illustration A intentionally causes Z's
+  death...". The reader no longer prints a label its text already opens with. The text is shown exactly as held; the
+  corpus is not changed. Test: `statute_text_test.dart`.
+- **Found and left open** (each its own slice).
+  - *Judgment titles and outcomes cut by the parser.* SC C.P.L.A.148-L of 2023 shows its title from "Ltd. through its
+    Director, Plot No.101-S..." (the company's name lost). Its outcome begins "Justice Irfan Saadat Khan,
+    dissenting) the leave petition...". 205 of 48,692 printed outcomes begin inside a bracket, and 1,572 begin with
+    a lower-case letter (not all wrong). The fix is a judgment-parser revision and a re-parse, under the release rules.
+  - *Documents: PDF needs LibreOffice*, which this machine's WSL does not have. The preview answers 503 `pdf_unavailable`
+    as `docs/FEATURE_DOCUMENTATION.md` says it will; the Word file renders (37 KB, 0.4 s).
+- **Also.**
+  - `nq_connect.sh` said that with the GPU service down "search runs on BM25 alone"; untrue since D-364, it now says
+    the models are reported down.
+  - The emulator's cold start was 4.4 s on the second launch after install (13.4 s on the first, which includes
+    on-device compilation).
+- **Not yet checked:** answers, law search, judgment search and the courtroom on the live models. They wait for the
+  Kaggle sessions.
+
+### D-415 · 2026-12-23 · The English parts speak in Kokoro's voices, measured more natural than the voices they replace; a line is said sentence by sentence while the next is made; the case file's own lines are made before the hearing and kept; section numbers and years read as counsel say them
+Area: L5 courtroom voice, L7 Unity courtroom (simulation/service/app/voice.py, voice_cast.py, speech_chunks.py; D-411, D-412, D-414) · Status: built; measured in a played hearing (scripted mode). Supersedes D-411's English voices; its Urdu voices stand
+- **Owner's brief (23 Dec).** The voices are not fluent and sound machine-made; make the story's telling deep and
+  storytelling-like.
+- **The bench** (`tools/kaggle/tts_bench/`, Kaggle T4, five courtroom lines per voice). Each voice was scored by UTMOS
+  (predicted naturalness, 1 to 5) and by the word error rate of Whisper large-v3 reading its audio back. Results files
+  are kept outside the repo (`E:\nizam-data\tts-bench\result\scores.csv` and `audio.zip`).
+  | English voice | UTMOS | WER |
+  |---|---|---|
+  | Kokoro-82M, best voices (af_heart, am_fenrir, am_puck) | 4.46–4.51 | 0.04–0.07 |
+  | Kokoro-82M, Hindi voices hf_alpha, hf_beta, hm_omega, hm_psi | 4.38–4.45 | ~0.06 |
+  | Piper on L2-ARCTIC speakers (D-411's cast) | 3.35 | 0.162 |
+  | Parler-TTS large | 1.70 | 10.6 (unusable) |
+  - Chatterbox failed inside its own loader and was not scored. Indic Parler needs a gated download and was not tried.
+  - Urdu: MMS-TTS Urdu 3.08 against Piper's Urdu 2.97. UTMOS is trained on English, so the gap does not decide anything.
+    Piper stays the Urdu voice.
+  - Kokoro-82M is Apache-2.0 (its Hugging Face card). It runs offline through `kokoro-onnx` 0.6.1. The model and voices
+    are fetched by `setup_local_voice.py`, with their sha256 checked, into the git-ignored `voice_models/`.
+- **The cast** (`voice_cast.py`; English only).
+  - Kokoro's Hindi voices read English with a South Asian accent, which keeps D-411's intent. The bench and counsel use
+    them: judge `hm_omega`, State counsel `hm_psi`, defence `hf_alpha`, witness `hf_beta`, accused `hm_psi` (lower and
+    slower).
+  - The narrator is `am_fenrir`: deep, slowed to 1.14 and dry, for the storytelling the owner asked for.
+  - The clerk is `am_puck`.
+  - Kokoro runs about 0.5× real time on this laptop's CPU, rising to about 0.9× while the player renders. Its fp16 and
+    int8 exports were no faster.
+- **A line is said sentence by sentence** (`SpeechChunks.cs`, `CourtroomVoiceController`).
+  - A line is split at sentence ends. A split never falls after "s.", "Art.", "Mr.", "v." or an initial, nor before a
+    number or a lower-case word. A piece under 20 characters joins its neighbour. A sentence over 140 characters is
+    split at the clause boundary nearest that length; the charge is one 296-character sentence.
+  - Up to three sentences are asked for ahead of the one playing, and the next line's first sentence while a line's last
+    one plays.
+  - The built player renders at 60 frames a second when focused and 20 in the background, so the voice has the CPU. The
+    editor is exempt, because PlayMode tests run unfocused.
+- **The case file's own lines are made before the hearing and kept** (`TrialStore.fixed_lines`, `LocalVoiceService.keep`
+  and `warm`).
+  - These are the story, the clerk's call, the charge and the plea, the examination's fixed questions and invitations,
+    the accused's s.342 examination, the State's summing up and the call for judgment.
+  - At start-up the service makes every one of their sentences in the order a hearing reaches them: 94 pieces, 2 min 43 s
+    the first time, about 20 MB. Later starts find them kept.
+  - Only these pieces are ever kept. A line the player writes, or a model writes (rulings, the witness, the judgment), is
+    made fresh and never stored (docs/11). Before this, every line of the narrator, clerk and accused was kept.
+  - A piece asked for while it is being made is made once. Kept audio is keyed on the casting, the language and the
+    words as said.
+  - The server splits sentences as the client does: `app/speech_chunks.py` and `SpeechChunks.cs` are held to one fixture
+    (`tests/fixtures/speech_chunks.json`: the splitter's cases and every fixed line, 59 texts).
+- **Numbers read as counsel say them** (`speakable`, speech only, never the text shown).
+  - "s.", "ss.", "Art." and "Arts." before a number are read as the word.
+  - A three-figure section or Article is said "three-oh-two" or "two sixty-five D".
+  - A year from 1100 to 1999 is said "eighteen ninety-eight", where the voice alone said "one thousand eight hundred
+    ninety-eight".
+- **Measured**, as a fresh hearing from Begin to the first action rail, with the player in the background.
+  - Kokoro with an empty cache, made line by line as asked: 220 s and 237 s in two runs (the second with clauses and
+    three sentences ahead). A line waited a median 3.67 s for its first sentence (at most
+    9.20 s), and 5 of 16 joins inside lines were silent for over 0.3 s (at most 4.32 s).
+  - With the fixed lines prepared: 175 s. All 28 pieces came from kept audio in at most 0.14 s, so no line waited and no
+    join was silent. The kept pieces' longest internal pause is 0.45 s, a comma.
+  - Lines a model writes are still made live; after warm-up, a three-second judge line took 1.85 s.
+- **Checks.**
+  - Service: 24 of 24 voice tests, real Kokoro synthesis included.
+  - Unity: EditMode 68 of 68, including the fixture test. PlayMode 48 of 48 was run before the prepared lines;
+    unchanged since.
+
+### D-414 · 2026-12-23 · The trial follows the Code from charge to summing up; the law it cites is read whole; the case file, the resumed hearing, the accused on his feet and counsel's close-up; the judgment credits only what the defence drew out; a story bed under the prologue; the characters' faces cleaned
+Area: L5 trial service, L7 Unity courtroom (simulation/EXAMINATION-AND-OBJECTIONS.md; D-409, D-410, D-412, D-413) · Status: built; tested in the player (scripted mode)
+- **Owner's brief (23 Dec).** Check the case, the storyline and the flow for correctness; make the start a story worth
+  hearing; improve the characters and anything else that falls short.
+- **Procedure, as the Code sets it** (law from the corpus, `simulation/legal/sentencing/murder_trial.yaml`).
+  - The charge is framed (s.265-D), read and explained, and the plea recorded (s.265-E) before any evidence.
+  - The State calls its witness; the defence does not (the action is "State calls its witness", Urdu "سرکاری گواہ").
+  - After the prosecution closes, the accused is examined under s.342 (`cases/ahmed_appeal/statement_342.yaml`: six
+    questions on the circumstances against him and his answers), told of s.340(2), and asked about defence evidence.
+  - Summing up follows s.265-G(1): with no defence evidence the prosecutor sums up and the accused replies.
+  - The court sign reads Sessions; the case is a Sessions trial adapted from the appeal record.
+- **The law read whole.** The builders read a section's whole subtree by ordinal, by provision id, not one level down
+  (`build_evidence_articles.read_sections`, shared by `build_sentencing_law.py`). Before, s.302 lost its fasad-fil-arz
+  proviso and s.340 its proviso and clauses; a section with no text of its own (QSO Art. 137) is kept through its
+  children. Reading through `operative_provision` by join took ten minutes; by ids, seconds. `qso_examination.yaml` is
+  byte-identical after the change. A test asserts every authority the case and the judgment cite is in the law file and
+  that no provision text ends cut off.
+- **The judgment credits only what the defence drew out.**
+  - A fact the witness gave without cross-examination is weighed, but in its own paragraph: "The record also shows,
+    though the defence did not draw it out"; it scores less, and "Confronted in cross-examination" appears only when the
+    defence confronted her.
+  - An argument from the chain with no exhibits behind it adds nothing and says so.
+  - The accused's s.342 answers have their own paragraph, with s.342 among the authorities.
+  - Excluded findings no longer end in a double full stop.
+- **What the player sees.**
+  - The trial has its own case file (summary, the record the State relies on, the disputes, the witness, the task), split
+    into the case-file tabs (`CaseFileFormatter.FormatTrial`); the header names the case and the court.
+  - A resumed hearing does not retell the story or re-read the charge; the judge says the hearing resumes.
+  - The accused stands clear of his chair while examined under s.342; the side panel names the accused's examination and
+    the summing up while they play.
+  - The Defence D1 view frames counsel where counsel stands, from the front; before, it showed the back of a chair.
+  - A choice card's name ends where its Urdu begins and shrinks a little before it is cut; "State calls its witness"
+    ran under its Urdu.
+  - In closing, the next objective is the closing itself.
+- **The story bed.** The prologue plays over a tanpura-style drone made offline (`unity/Tools/make_story_drone.py`:
+  Karplus-Strong strings with a jawari buzz and room tone, a 48 s seamless loop), faded in and out by the music channel.
+- **The characters' faces.**
+  - The six rigged characters' normal maps were generated with the meshes. On the face they are noise: dark streaks on
+    the hairline, the eyes and the mouth, read under side light as smudges.
+  - They are flattened on face skin only: texels used by the head's front-facing triangles whose colour is skin, keeping
+    15% of the relief. Hair, clothes and the rest of the body are unchanged; the originals are kept outside the repo.
+  - The audience woman's material pointed at an unreadable PNG; it uses the JPG beside it.
+- **Checked.** Service: the full suite passes. Unity: EditMode 61 of 61 (two new: the trial case file, the beat
+  headings), PlayMode 48 of 48; Urdu labels 104 of 104 as the offline tool shapes them. The player was built and played
+  from a fresh hearing and a resumed one through the prologue, the charge and plea, chief, the s.342 examination, the
+  summing up and the judgment; counsel's close-up and the faces were captured and read before and after. The
+  judgment's corrected wording (what the defence drew out, the s.342 paragraph) is checked by the service tests, not yet
+  in a played hearing.
+- **Where.** `simulation/legal/build_evidence_articles.py`, `build_sentencing_law.py`, `sentencing/murder_trial.yaml`,
+  `cases/ahmed_appeal/{story,statement_342}.yaml`; `simulation/service/app/{models,trial,trial_judgment,voice_cast}.py`;
+  `unity/Assets/Scripts/` (CaseFileFormatter, CourtroomPresentation, CourtroomBootstrap, CourtroomOpeningSequence,
+  CourtroomEventDispatcher, CourtroomCameraController, CourtroomAudioManager, CourtroomUrduLabels), the character
+  textures and `Resources/Audio/story_drone.wav`; tests in `tests/test_trial_judgment.py`, `tests/test_trial_api.py`,
+  `TrialObjectionContractTests.cs`.
+
+### D-413 · 2026-12-23 · The courtroom's interface restyled to the design system: Spectral for what the court says, Karla for the controls, the dark-room palette, a sheen and a brass focus rim on every control, springs on press; six layout faults the restyle exposed fixed
+Area: L7 Unity courtroom (docs/12 dark room, type and premium details; D-410, D-412) · Status: built; tested in the player (scripted mode)
+- **Owner's brief (23 Dec).** "Then do the UI restyle": the buttons and panels still read as basic after D-412.
+- **Type** (`unity/Assets/Resources/Fonts/`, all SIL OFL 1.1, licences beside them; neither reserves a font name).
+  - Spectral Regular, copied from `apps/mobile`, and Spectral SemiBold, downloaded from google/fonts `ofl/spectral`.
+  - Karla Regular and Bold, cut at weights 400 and 700 from the app's variable Karla with fontTools.
+  - `CourtroomStyle` builds each as a dynamic TextMeshPro font at run time; the Urdu face stays as their fallback.
+  - Spectral sets what the court says: the dialogue, the story, the judgment and order, the record, the exhibits.
+    Karla sets every control and label (docs/12: "chrome is borrowed, content is ours").
+- **Colour.** docs/12's dark room: ground #121916, surface #1A2320, ink #EDE8DC, brass #D4A557 as the accent, oxide
+  #E0897B. Three tones the courtroom adds, not in docs/12: raised #232E2A for controls on a surface, pine-lift #244C41
+  for the voice button, brass-deep #B8873C for the primary action. The rail's neutral accent is sage, not the old
+  steel blue.
+- **Controls** (`CourtroomStyle.cs`).
+  - Every panel and control gets a sheen: a top highlight with a one-pixel line, a shade at the foot and a hairline
+    rim. Shadows are tinted with the control's own hue, not grey.
+  - `ButtonFeel`: hover lifts a control to 1.02 and a press springs it to 0.97 (stiffness 520, damping 0.82); a brass
+    rim shows on hover, keyboard focus and press. Reduced motion keeps the rim and drops the movement.
+  - A toggle or a cycler (reduce motion, difficulty) shows every option inside its pill, the current one in brass;
+    before, each was an empty pill that read as a broken slider.
+- **Layout faults found by playing it, fixed.**
+  - The judgment's order lost its last line in Spectral; its box is taller and sizes down to fit (13 to 11 pt).
+  - The utility column ran into the screen edge with a rounded corner; it is docked past the edge. The hearing
+    transcript joins it, and the column is tightened so a full objection rail (seven cards) no longer covers it.
+  - The keyboard focus tint turned the writing field orange; a field being written in stays paper.
+  - The speaker line named a part twice ("STATE COUNSEL · State Counsel"); a role equal to the name is shown once.
+  - An excluded finding began in lower case without a full stop; it is a sentence now (service).
+  - The report's three buttons are evenly spaced; "Difficulty (next hearing)" no longer wraps.
+- **Checked.**
+  - Service: the full suite passes; the hearsay test now asserts the excluded finding reads as a sentence.
+  - Unity: EditMode 59 of 59 (two new: the speaker line, the toggle's options) and PlayMode 48 of 48.
+  - The player was built and played from the home screen through the prologue, chief, cross, re-examination and
+    closing to the judgment; each screen was captured and read.
+- **Where.** `unity/Assets/Scripts/CourtroomStyle.cs` (new), `CourtroomPresentation.cs`,
+  `CourtroomPresentation.HearingReport.cs`, `unity/Assets/Resources/Fonts/`, `simulation/service/app/trial_judgment.py`;
+  tests in `TrialObjectionContractTests.cs` and `tests/test_trial_judgment.py`.
+
 ### D-412 · 2026-12-23 · The trial tells its story, the witness answers from her own account, and the Court gives a judgment that turns on how the defence fought: acquittal, life or death, with the law and the authorities read from their records
 Area: L5 trial service, L7 Unity courtroom (simulation/EXAMINATION-AND-OBJECTIONS.md; D-409, D-410, D-411) · Status: built; tested in the player (scripted mode)
 - **Owner's brief (23 Dec).**
@@ -1299,7 +1496,7 @@ Area: L5 trial service, L7 Unity courtroom (simulation/EXAMINATION-AND-OBJECTION
     scripted mode only.
 
 ### D-411 · 2026-12-23 · Each courtroom part speaks in its own voice, English and Urdu, offline: four South Asian English speakers and Piper's two Urdu voices; before this every part fell back to one American voice and Urdu was silent without a paid key
-Area: L5 courtroom voice, L7 Unity (simulation/service/app/voice_cast.py; D-406, D-408) · Status: built; tested
+Area: L5 courtroom voice, L7 Unity (simulation/service/app/voice_cast.py; D-406, D-408) · Status: built; tested. English voices superseded by D-415 (the Urdu voices stand)
 - **What was wrong.** Unity's `Resources/VoiceConfig.json` named a Piper file per part (lessac, ryan, amy), but only
   lessac was installed, so the judge, both counsel and the witness all spoke in one American voice. Urdu lines went to
   ElevenLabs and, with no key configured, were not spoken at all. Objections and the player's own counsel were never

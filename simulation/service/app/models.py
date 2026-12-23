@@ -270,6 +270,16 @@ class StoryBeat(BaseModel):
     text: str
 
 
+class TrialBriefing(BaseModel):
+    """The case file the player reads during the trial (D-414): the State's circumstances, the disputes, the witness,
+    the player's part; from story.yaml, its citations rendered from records."""
+    summary: str
+    record: list[str]
+    disputes: list[str]
+    witness: str
+    task: str
+
+
 class TrialStory(BaseModel):
     """The prologue and the opening of court (D-412), from the case's story.yaml, its citations rendered from records."""
     court: str
@@ -278,6 +288,11 @@ class TrialStory(BaseModel):
     beats: list[StoryBeat]
     clerk: str
     opening: str
+    charge: str = ""          # D-414: the charge read and explained (CrPC s.265-E), the plea, and the Court recording it
+    plea: str = ""
+    plea_recorded: str = ""
+    resumed: str = ""          # D-414: the opening of a saved hearing, in place of the story, charge and plea
+    briefing: TrialBriefing | None = None  # D-414: the trial's case file
 
 
 class TestimonyEntry(BaseModel):

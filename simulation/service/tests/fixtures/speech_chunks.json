@@ -1,0 +1,403 @@
+{
+ "about": "D-415: SpeechChunks.cs and app/speech_chunks.py must split every text into exactly these pieces",
+ "cases": [
+  {
+   "text": "I saw a man leave the building at night. He walked quickly towards the car park. I did not see where he went after that.",
+   "pieces": [
+    "I saw a man leave the building at night.",
+    "He walked quickly towards the car park.",
+    "I did not see where he went after that."
+   ]
+  },
+  {
+   "text": "The accused is examined under s. 342 of the Code, and Art. 133 of the Order gives counsel the right to cross-examine. Mr. Khan was told of it by A. Rashid on the same day.",
+   "pieces": [
+    "The accused is examined under s. 342 of the Code, and Art. 133 of the Order gives counsel the right to cross-examine.",
+    "Mr. Khan was told of it by A. Rashid on the same day."
+   ]
+  },
+  {
+   "text": "Yes. I was there that night, standing near the stairs on the first floor. No.",
+   "pieces": [
+    "Yes. I was there that night, standing near the stairs on the first floor. No."
+   ]
+  },
+  {
+   "text": "میں اس رات عمارت کی سیڑھیوں کے پاس کھڑی تھی اور میں نے ایک آدمی کو دیکھا۔ میں اس کا چہرہ نہیں دیکھ سکی کیونکہ وہاں بہت اندھیرا تھا۔",
+   "pieces": [
+    "میں اس رات عمارت کی سیڑھیوں کے پاس کھڑی تھی اور میں نے ایک آدمی کو دیکھا۔",
+    "میں اس کا چہرہ نہیں دیکھ سکی کیونکہ وہاں بہت اندھیرا تھا۔"
+   ]
+  },
+  {
+   "text": "\"Where were you?\" she asked. 'At home.' He said (quietly) nothing more. It was 8.15 p.m. when he left, i.e. after dark.",
+   "pieces": [
+    "\"Where were you?\" she asked.",
+    "'At home. He said (quietly) nothing more.",
+    "It was 8.15 p.m. when he left, i.e. after dark."
+   ]
+  },
+  {
+   "text": "  ",
+   "pieces": []
+  },
+  {
+   "text": "Lahore. A winter evening. Somewhere between ten past eight and twenty-five to nine, Bilal Hussain is stabbed once, in his own office. He does not live to name anyone.",
+   "pieces": [
+    "Lahore. A winter evening.",
+    "Somewhere between ten past eight and twenty-five to nine, Bilal Hussain is stabbed once, in his own office.",
+    "He does not live to name anyone."
+   ]
+  },
+  {
+   "text": "Ahmed Khan owed him nine hundred thousand rupees. That night his phone was somewhere in the neighbourhood, and a dark car came and went from the street, its driver never seen.",
+   "pieces": [
+    "Ahmed Khan owed him nine hundred thousand rupees.",
+    "That night his phone was somewhere in the neighbourhood, and a dark car came and went from the street, its driver never seen."
+   ]
+  },
+  {
+   "text": "Two days later a knife turns up in a storeroom the whole building shares. There is human blood on it, but no one can say whose, and there are no fingerprints.",
+   "pieces": [
+    "Two days later a knife turns up in a storeroom the whole building shares.",
+    "There is human blood on it, but no one can say whose, and there are no fingerprints."
+   ]
+  },
+  {
+   "text": "Against him stands one witness, Sana Tariq, a neighbour, who saw a man leave the building in the dark. The next morning she told the police she could not see his face. Today, under oath, she will point at Ahmed Khan in the dock.",
+   "pieces": [
+    "Against him stands one witness, Sana Tariq, a neighbour, who saw a man leave the building in the dark.",
+    "The next morning she told the police she could not see his face.",
+    "Today, under oath, she will point at Ahmed Khan in the dock."
+   ]
+  },
+  {
+   "text": "The charge is qatl-i-amd, under section 302 of the Pakistan Penal Code, 1860. The State says the circumstances fit together. If they do, your client may be sentenced to death.",
+   "pieces": [
+    "The charge is qatl-i-amd, under section 302 of the Pakistan Penal Code, 1860.",
+    "The State says the circumstances fit together.",
+    "If they do, your client may be sentenced to death."
+   ]
+  },
+  {
+   "text": "If one link breaks, he walks free. You are counsel for the defence. Find the broken link.",
+   "pieces": [
+    "If one link breaks, he walks free.",
+    "You are counsel for the defence.",
+    "Find the broken link."
+   ]
+  },
+  {
+   "text": "Order! The court is in session. All rise.",
+   "pieces": [
+    "Order! The court is in session. All rise."
+   ]
+  },
+  {
+   "text": "Please be seated. The State versus Ahmed Khan. The accused is present, and so is his counsel. A charge has been framed under section 265-D of the Code of Criminal Procedure, 1898.",
+   "pieces": [
+    "Please be seated. The State versus Ahmed Khan.",
+    "The accused is present, and so is his counsel.",
+    "A charge has been framed under section 265-D of the Code of Criminal Procedure, 1898."
+   ]
+  },
+  {
+   "text": "Please be seated. The State versus Ahmed Khan. The accused is present, and so is his counsel. The hearing resumes where it was left.",
+   "pieces": [
+    "Please be seated. The State versus Ahmed Khan.",
+    "The accused is present, and so is his counsel.",
+    "The hearing resumes where it was left."
+   ]
+  },
+  {
+   "text": "Ahmed Khan, hear the charge. That on the fourteenth of January 2026, between ten past eight and twenty-five to nine in the evening, at his office in Lahore, you committed qatl-i-amd of Bilal Hussain, by inflicting on him a stab wound of which he died: an offence punishable under section 302 of the Pakistan Penal Code, 1860. Do you plead guilty, or have you a defence to make?",
+   "pieces": [
+    "Ahmed Khan, hear the charge.",
+    "That on the fourteenth of January 2026, between ten past eight and twenty-five to nine in the evening, at his office in Lahore,",
+    "you committed qatl-i-amd of Bilal Hussain, by inflicting on him a stab wound of which he died:",
+    "an offence punishable under section 302 of the Pakistan Penal Code, 1860.",
+    "Do you plead guilty, or have you a defence to make?"
+   ]
+  },
+  {
+   "text": "I am not guilty, my lord. I claim trial.",
+   "pieces": [
+    "I am not guilty, my lord. I claim trial."
+   ]
+  },
+  {
+   "text": "The plea is recorded under section 265-E of the Code of Criminal Procedure, 1898, and the trial proceeds. Is the State ready? Defence counsel, the record is before you.",
+   "pieces": [
+    "The plea is recorded under section 265-E of the Code of Criminal Procedure, 1898, and the trial proceeds.",
+    "Is the State ready? Defence counsel, the record is before you."
+   ]
+  },
+  {
+   "text": "My Lord, the prosecution calls its first witness, Sana Tariq, PW-1.",
+   "pieces": [
+    "My Lord, the prosecution calls its first witness, Sana Tariq, PW-1."
+   ]
+  },
+  {
+   "text": "Call Sana Tariq to the witness stand.",
+   "pieces": [
+    "Call Sana Tariq to the witness stand."
+   ]
+  },
+  {
+   "text": "Sana Tariq takes the oath and enters the witness box.",
+   "pieces": [
+    "Sana Tariq takes the oath and enters the witness box."
+   ]
+  },
+  {
+   "text": "You are Sana Tariq, a neighbour of the late Bilal Hussain. Is that right?",
+   "pieces": [
+    "You are Sana Tariq, a neighbour of the late Bilal Hussain. Is that right?"
+   ]
+  },
+  {
+   "text": "Tell the Court, in your own words, what you saw on the evening of 14 January 2026.",
+   "pieces": [
+    "Tell the Court, in your own words, what you saw on the evening of 14 January 2026."
+   ]
+  },
+  {
+   "text": "And the man you saw leaving the building was the accused, Ahmed Khan, wasn't it?",
+   "pieces": [
+    "And the man you saw leaving the building was the accused, Ahmed Khan, wasn't it?"
+   ]
+  },
+  {
+   "text": "Despite the lighting, you could see his face clearly, couldn't you?",
+   "pieces": [
+    "Despite the lighting, you could see his face clearly, couldn't you?"
+   ]
+  },
+  {
+   "text": "What did the other residents of the building tell you about who had left that night?",
+   "pieces": [
+    "What did the other residents of the building tell you about who had left that night?"
+   ]
+  },
+  {
+   "text": "Why do you think the accused went to Mr. Bilal's office that evening?",
+   "pieces": [
+    "Why do you think the accused went to Mr. Bilal's office that evening?"
+   ]
+  },
+  {
+   "text": "Did you approve of the way the deceased ran his business?",
+   "pieces": [
+    "Did you approve of the way the deceased ran his business?"
+   ]
+  },
+  {
+   "text": "How far were you from the man when you saw him?",
+   "pieces": [
+    "How far were you from the man when you saw him?"
+   ]
+  },
+  {
+   "text": "Before counsel continues: Ms. Tariq, did you see the face of the man leaving the building?",
+   "pieces": [
+    "Before counsel continues: Ms. Tariq, did you see the face of the man leaving the building?"
+   ]
+  },
+  {
+   "text": "You were asked in cross-examination whether you could see the man's face. Explain to the Court what you could see, and from where.",
+   "pieces": [
+    "You were asked in cross-examination whether you could see the man's face.",
+    "Explain to the Court what you could see, and from where."
+   ]
+  },
+  {
+   "text": "So your identification of the accused in court is reliable, isn't it?",
+   "pieces": [
+    "So your identification of the accused in court is reliable, isn't it?"
+   ]
+  },
+  {
+   "text": "Tell the Court what you know about the accused's mobile phone records.",
+   "pieces": [
+    "Tell the Court what you know about the accused's mobile phone records."
+   ]
+  },
+  {
+   "text": "Examination-in-chief is closed. Defence counsel, you may cross-examine.",
+   "pieces": [
+    "Examination-in-chief is closed.",
+    "Defence counsel, you may cross-examine."
+   ]
+  },
+  {
+   "text": "Cross-examination is closed. Does the State wish to re-examine?",
+   "pieces": [
+    "Cross-examination is closed.",
+    "Does the State wish to re-examine?"
+   ]
+  },
+  {
+   "text": "Briefly, my Lord.",
+   "pieces": [
+    "Briefly, my Lord."
+   ]
+  },
+  {
+   "text": "Objection noted. It will be decided at final arguments; the witness may answer.",
+   "pieces": [
+    "Objection noted. It will be decided at final arguments; the witness may answer."
+   ]
+  },
+  {
+   "text": "That is the State's evidence, my lord.",
+   "pieces": [
+    "That is the State's evidence, my lord."
+   ]
+  },
+  {
+   "text": "The witness may step down. The prosecution evidence is closed.",
+   "pieces": [
+    "The witness may step down.",
+    "The prosecution evidence is closed."
+   ]
+  },
+  {
+   "text": "Ahmed Khan, stand up. Under section 342 of the Code of Criminal Procedure, 1898, the Court will now put to you the circumstances that appear in the evidence against you, so that you may explain them. You are not on oath. You may decline to answer, but the Court may draw from that such inference as is just.",
+   "pieces": [
+    "Ahmed Khan, stand up.",
+    "Under section 342 of the Code of Criminal Procedure, 1898,",
+    "the Court will now put to you the circumstances that appear in the evidence against you, so that you may explain them.",
+    "You are not on oath.",
+    "You may decline to answer, but the Court may draw from that such inference as is just."
+   ]
+  },
+  {
+   "text": "It is in evidence that you owed the deceased, Bilal Hussain, nine hundred thousand rupees, and that the two of you were in dispute over it. What do you say?",
+   "pieces": [
+    "It is in evidence that you owed the deceased, Bilal Hussain, nine hundred thousand rupees,",
+    "and that the two of you were in dispute over it. What do you say?"
+   ]
+  },
+  {
+   "text": "It is correct that there was a dispute about money between us, my lord. But a debt is no reason to kill a man.",
+   "pieces": [
+    "It is correct that there was a dispute about money between us, my lord.",
+    "But a debt is no reason to kill a man."
+   ]
+  },
+  {
+   "text": "It is in evidence that between seven fifty-eight and eight forty-two that evening, your mobile phone connected to a tower whose area includes the deceased's office. What do you say?",
+   "pieces": [
+    "It is in evidence that between seven fifty-eight and eight forty-two that evening,",
+    "your mobile phone connected to a tower whose area includes the deceased's office. What do you say?"
+   ]
+  },
+  {
+   "text": "That tower covers my own home as well. It does not put me in his office.",
+   "pieces": [
+    "That tower covers my own home as well.",
+    "It does not put me in his office."
+   ]
+  },
+  {
+   "text": "The CCTV shows a dark car entering the street at six minutes past eight, and leaving at eight thirty-nine. What do you say?",
+   "pieces": [
+    "The CCTV shows a dark car entering the street at six minutes past eight, and leaving at eight thirty-nine. What do you say?"
+   ]
+  },
+  {
+   "text": "Its number cannot be seen, and neither can its driver. Nothing shows that it was mine, or that I was in it.",
+   "pieces": [
+    "Its number cannot be seen, and neither can its driver.",
+    "Nothing shows that it was mine, or that I was in it."
+   ]
+  },
+  {
+   "text": "Two days later, a knife bearing human blood was recovered from a storeroom in your building. What do you say?",
+   "pieces": [
+    "Two days later, a knife bearing human blood was recovered from a storeroom in your building. What do you say?"
+   ]
+  },
+  {
+   "text": "That storeroom is shared by the whole building, my lord. The blood was never matched to Bilal, and there were no fingerprints on it.",
+   "pieces": [
+    "That storeroom is shared by the whole building, my lord.",
+    "The blood was never matched to Bilal, and there were no fingerprints on it."
+   ]
+  },
+  {
+   "text": "The witness Sana Tariq has pointed you out in this Court as the man she saw leaving the building. What do you say?",
+   "pieces": [
+    "The witness Sana Tariq has pointed you out in this Court as the man she saw leaving the building. What do you say?"
+   ]
+  },
+  {
+   "text": "The next morning she told the police she could not see that man's face. Today she points at me because I am the one standing in the dock.",
+   "pieces": [
+    "The next morning she told the police she could not see that man's face.",
+    "Today she points at me because I am the one standing in the dock."
+   ]
+  },
+  {
+   "text": "Why has this case been made against you?",
+   "pieces": [
+    "Why has this case been made against you?"
+   ]
+  },
+  {
+   "text": "I am innocent, my lord. I have been falsely implicated over the money dispute.",
+   "pieces": [
+    "I am innocent, my lord.",
+    "I have been falsely implicated over the money dispute."
+   ]
+  },
+  {
+   "text": "Do you wish to be examined on oath under section 340 of the Code of Criminal Procedure, 1898, in disproof of the charge?",
+   "pieces": [
+    "Do you wish to be examined on oath under section 340 of the Code of Criminal Procedure, 1898, in disproof of the charge?"
+   ]
+  },
+  {
+   "text": "No, my lord.",
+   "pieces": [
+    "No, my lord."
+   ]
+  },
+  {
+   "text": "Do you wish to produce any evidence in your defence?",
+   "pieces": [
+    "Do you wish to produce any evidence in your defence?"
+   ]
+  },
+  {
+   "text": "The defence leads no evidence. Under section 265-G of the Code of Criminal Procedure, 1898, the State will sum up its case first, and the defence will reply.",
+   "pieces": [
+    "The defence leads no evidence.",
+    "Under section 265-G of the Code of Criminal Procedure, 1898, the State will sum up its case first, and the defence will reply."
+   ]
+  },
+  {
+   "text": "My Lord, the State asks the Court to read the circumstances together: the debt gives motive, the call data and the CCTV narrow the opportunity, and Sana Tariq saw a man of the accused's build leave the building. The State bears the burden, and it says that burden is met.",
+   "pieces": [
+    "My Lord, the State asks the Court to read the circumstances together: the debt gives motive,",
+    "the call data and the CCTV narrow the opportunity, and Sana Tariq saw a man of the accused's build leave the building.",
+    "The State bears the burden, and it says that burden is met."
+   ]
+  },
+  {
+   "text": "Defence counsel, your reply. The last word is yours.",
+   "pieces": [
+    "Defence counsel, your reply.",
+    "The last word is yours."
+   ]
+  },
+  {
+   "text": "I have heard both sides. The Court will now pronounce its judgment.",
+   "pieces": [
+    "I have heard both sides.",
+    "The Court will now pronounce its judgment."
+   ]
+  }
+ ]
+}

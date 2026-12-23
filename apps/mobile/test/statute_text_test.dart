@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizam_app/contracts/library_models.g.dart' as law;
 import 'package:nizam_app/presentation/statute_text.dart';
 
 String spansText(List<InlineSpan> spans) => spans.map((s) => (s as TextSpan).text).join();
@@ -48,5 +49,21 @@ void main() {
     expect(spansText(spans), 'committed by— 4* * * throughout 5[Pakistan]');
     expect(spans.where((s) => (s as TextSpan).style?.backgroundColor == Colors.yellow).map((s) => (s as TextSpan).text),
         ['throughout']);
+  });
+
+  // D-416: 295 of 934 illustrations open their text with their label as segmented; the label is not printed twice
+  testWidgets('an illustration whose text opens with its label shows the label once, the text as held', (tester) async {
+    law.UnitNode node(String id, int depth, String kind, String? label, String text) => law.UnitNode(
+        id: id, parent_id: null, kind: kind, label: label, heading: null, marginal_note: null, depth: depth, first_page: 37,
+        text_en: text, text_ur: null, text_language: 'en', operation: 'original', survives_repeal: false);
+    const held = 'Illustration A intentionally causes Z\u2019s death, partly by illegally omitting to give Z food.';
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: CustomScrollView(slivers: [StatuteText(size: 16, nodes: [
+      node('s', 0, 'section', '36', 'Wherever the causing of a certain effect is an offence.'),
+      node('i', 1, 'illustration', 'Illustration', held),
+      node('e', 1, 'explanation', 'Explanation', 'It does not matter how the effect is caused.'),
+    ])]))));
+    expect(find.text('\u2068Illustration\u2069'), findsNothing);
+    expect(find.textContaining(held, findRichText: true), findsOneWidget);
+    expect(find.text('\u2068Explanation\u2069'), findsOneWidget);   // a label its text does not repeat is printed
   });
 }

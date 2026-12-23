@@ -414,7 +414,9 @@ namespace NizamEQanoon.Unity
             if (item.type == "SystemNotice" && speaker == CourtroomCharacterIds.System) speaker = CourtroomCharacterIds.Narrator; // the court's notices are narrated (D-412)
             var camera = speaker == CourtroomCharacterIds.Judge ? CourtroomCameraTarget.Judge : speaker == CourtroomCharacterIds.Witness ? CourtroomCameraTarget.Witness : speaker == CourtroomCharacterIds.Prosecution ? CourtroomCameraTarget.Prosecution : type == CourtroomEventType.EvidencePresented || type == CourtroomEventType.CustomExhibitPresented ? CourtroomCameraTarget.Evidence : speaker == CourtroomCharacterIds.Defence || type == CourtroomEventType.Objection ? CourtroomCameraTarget.Defence : speaker == CourtroomCharacterIds.Prosecution ? CourtroomCameraTarget.Prosecution : speaker == CourtroomCharacterIds.Accused ? CourtroomCameraTarget.Accused : CourtroomCameraTarget.WideCourtroom; // speakers get close views; the wide shot introduces the room
             var animation = type == CourtroomEventType.JudgeRuling ? CourtroomAnimationAction.Gavel : type == CourtroomEventType.WitnessCalled ? CourtroomAnimationAction.Stand : type == CourtroomEventType.WitnessReturned ? CourtroomAnimationAction.Sit : type == CourtroomEventType.Objection ? CourtroomAnimationAction.Gesture : CourtroomAnimationAction.Speak;
-            return new CourtroomEvent(type, speaker, item.text, camera, animation);
+            var beat = item.metadata?.beat;
+            return new CourtroomEvent(type, speaker, item.text, camera, animation,
+                string.IsNullOrEmpty(beat) ? null : new System.Collections.Generic.Dictionary<string, string> { ["beat"] = beat });
         }
     }
 

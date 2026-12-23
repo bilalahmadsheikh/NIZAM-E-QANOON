@@ -49,7 +49,7 @@ if [ -n "$GURL" ] && [ -n "$GTOKEN" ]; then
   echo "account $G -> relay :8897 -> $GURL : /health $(curl -s -o /dev/null -w %{http_code} -m 60 \
        -H "Authorization: Bearer $GTOKEN" http://127.0.0.1:8897/health || true)"
 else
-  echo "account $G: the GPU retrieval service is not up yet (nq_live.sh gpustages): search runs on BM25 alone, marked"
+  echo "account $G: the GPU retrieval service is not up yet (nq_live.sh gpustages): search, judgment search and answers say the models are down until it is (D-364, D-416)"
 fi
 
 cd $ROOT

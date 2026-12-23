@@ -25,6 +25,7 @@ MAX_STORED_SESSIONS = 12
 UNSUPPORTED_WITNESS_ANSWER = "I don't know. I can only tell the Court what I saw myself."
 SENTENCING_LAW = Path(__file__).resolve().parents[2] / "legal" / "sentencing" / "murder_trial.yaml"
 STORY = Path(__file__).resolve().parents[2] / "legal" / "cases" / "ahmed_appeal" / "story.yaml"
+STATEMENT_342 = Path(__file__).resolve().parents[2] / "legal" / "cases" / "ahmed_appeal" / "statement_342.yaml"
 # State counsel's summing-up, from the State's position in the agreed record.
 STATE_CLOSING = ("My Lord, the State asks the Court to read the circumstances together: the debt gives motive, the call data and the "
                  "CCTV narrow the opportunity, and Sana Tariq saw a man of the accused's build leave the building. The State bears the "
@@ -54,6 +55,7 @@ class TrialStore:
         self.plan = plan
         self.law = law or SentencingLaw(SENTENCING_LAW, plan.articles)
         self.story = self._load_story(STORY)
+        self.statement = self._load_statement(STATEMENT_342)
         self.articles = plan.articles
         self.path = runtime_dir / "trial_sessions.json"
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -133,11 +135,10 @@ class TrialStore:
             state.feedback = None
             delta = self._closing_credit(state)
             self._add_score(state, "Argumentation", delta)
-            judgment = decide(state, self.plan.account, self.law, angles)
+            judgment = decide(state, self.plan.account, self.law, angles, self.statement.get("in_judgment", ""))
             state.judgment = self._judgment_view(judgment)
             state.stage = "complete"; state.current_turn = "court"
-            events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=action.text),
-                      TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text=STATE_CLOSING),
+            events = [TrialEvent(type="StudentSpeak", speaker_id="defence_01", text=action.text),  # the reply: the last word (s.265-G(1))
                       TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text="I have heard both sides. The Court will now pronounce its judgment.",
                                  metadata={"beat": "judgment"})]
             events += [TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=paragraph, metadata={"beat": "judgment"}) for paragraph in judgment.paragraphs]
@@ -182,8 +183,27 @@ class TrialStore:
             state.events.append(TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=self.plan.lines["cross_invitation"]))
         elif state.examination_phase == "re":
             state.examination_phase = ""; state.stage = "closing"; state.witness_state = "finished"
-            state.events += [TrialEvent(type="WitnessReturned", speaker_id="witness_01", text="The witness returns to the waiting area."),
-                             TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=self.plan.lines["step_down"])]
+            state.events += [TrialEvent(type="WitnessReturned", speaker_id="witness_01", text="The witness returns to the waiting area.")]
+            state.events += self._statement_and_summing_up()
+
+    def _statement_and_summing_up(self) -> list[TrialEvent]:
+        """The State closes its evidence; the Court examines the accused under CrPC s.342, who declines the oath (s.340(2))
+        and leads no evidence (s.265-F(4)); so the State sums up first and the defence replies last (s.265-G(1)) (D-414).
+        Before this the player argued first and the State had the last word, the order s.265-G(2) keeps for a defence that
+        has led evidence."""
+        line = self.statement
+        judge = lambda text, beat="": TrialEvent(type="JudgeSpeak", speaker_id="judge_01", text=text, metadata={"beat": beat} if beat else {})
+        accused = lambda text: TrialEvent(type="WitnessSpeak", speaker_id="accused_01", text=text, metadata={"beat": "statement_342"})
+        events = [TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text=line["evidence_closed"]),
+                  judge(line["step_down"]), judge(line["intro"], "statement_342")]
+        for question, answer in line["questions"]:
+            events += [judge(question, "statement_342"), accused(answer)]
+        events += [judge(line["oath_question"], "statement_342"), accused(line["oath_answer"]),
+                   judge(line["defence_question"], "statement_342"), accused(line["defence_answer"]),
+                   judge(line["summing_up"], "summing_up"),
+                   TrialEvent(type="LawyerSpeak", speaker_id="prosecutor_01", text=STATE_CLOSING, metadata={"beat": "summing_up"}),
+                   judge(line["reply_invitation"], "summing_up")]
+        return events
 
     def _authority(self, article_id: str) -> dict[str, str]:
         article = self.articles[article_id]
@@ -360,13 +380,47 @@ class TrialStore:
         self.monitor.record("trial.closing_angles.read", session_id=state.session_id, angles=angles, model=result.model)
         return angles
 
+    def fixed_lines(self) -> list[tuple[str, str]]:
+        """Every line the case file fixes, with the part that speaks it, in the order a hearing reaches them (D-415): the
+        voice service makes their audio before a hearing asks, and keeps only these. A line the player writes, or a model
+        writes, is never among them (docs/11)."""
+        story, line, plan = self.story, self.statement, self.plan
+        judge, accused, prosecutor = "judge_01", "accused_01", "prosecutor_01"
+        lines = [("narrator_01", beat.text) for beat in story.beats] + [("clerk_01", story.clerk)]
+        lines += [(judge, story.opening), (judge, story.resumed), (judge, story.charge), (accused, story.plea), (judge, story.plea_recorded)]
+        lines += [(prosecutor, plan.lines["call"]), (judge, "Call Sana Tariq to the witness stand."), ("narrator_01", plan.lines["sworn"])]
+        lines += [(judge if question.asked_by == "judge" else prosecutor, question.text) for question in plan.questions.values()]
+        lines += [(judge, plan.lines["cross_invitation"]), (judge, plan.lines["re_invitation"]), (prosecutor, "Briefly, my Lord."), (judge, RESERVED_RULING)]
+        lines += [(prosecutor, line["evidence_closed"]), (judge, line["step_down"]), (judge, line["intro"])]
+        for question, answer in line["questions"]:
+            lines += [(judge, question), (accused, answer)]
+        lines += [(judge, line["oath_question"]), (accused, line["oath_answer"]), (judge, line["defence_question"]), (accused, line["defence_answer"]),
+                  (judge, line["summing_up"]), (prosecutor, STATE_CLOSING), (judge, line["reply_invitation"]),
+                  (judge, "I have heard both sides. The Court will now pronounce its judgment.")]
+        return [(part, text.strip()) for part, text in lines if text and text.strip()]
+
+    def _render(self, text: str) -> str:
+        """Each {ID} rendered from its record; an ID the records do not hold is refused (INV-1)."""
+        return re.sub(r"\{([A-Z0-9-]+)\}", lambda match: self.law.cite(match.group(1)), text.strip())
+
     def _load_story(self, path: Path) -> TrialStory:
-        """The case's prologue, each {ID} rendered from its record; an ID the records do not hold is refused (INV-1)."""
+        """The case's prologue, the opening of court, the charge and the plea, and the trial's case file."""
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        def render(text: str) -> str:
-            return re.sub(r"\{([A-Z0-9-]+)\}", lambda match: self.law.cite(match.group(1)), text.strip())
-        data["beats"] = [{"kicker": beat["kicker"], "text": render(beat["text"])} for beat in data["beats"]]
-        return TrialStory(**{key: data[key] for key in ("court", "title", "caption", "clerk")}, beats=data["beats"], opening=render(data["opening"]))
+        brief = data.get("briefing")
+        if brief:
+            brief = {key: [self._render(item) for item in value] if isinstance(value, list) else self._render(value)
+                     for key, value in brief.items()}
+        data["beats"] = [{"kicker": beat["kicker"], "text": self._render(beat["text"])} for beat in data["beats"]]
+        return TrialStory(**{key: data[key] for key in ("court", "title", "caption", "clerk")}, beats=data["beats"],
+                          **{key: self._render(data.get(key, "")) for key in ("opening", "charge", "plea", "plea_recorded", "resumed")},
+                          briefing=brief)
+
+    def _load_statement(self, path: Path) -> dict:
+        """The accused's examination under CrPC s.342 and the order of arguments (D-414), every line rendered."""
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        rendered = {key: self._render(value) for key, value in data.items() if isinstance(value, str)}
+        rendered["questions"] = [(self._render(item["question"]), self._render(item["answer"])) for item in data["questions"]]
+        return rendered
 
     def _judgment_view(self, judgment) -> TrialJudgment:
         headline = {"acquitted": "Not guilty: acquitted", "life": "Guilty: imprisonment for life", "death": "Guilty: sentenced to death"}[judgment.outcome]
@@ -538,7 +592,7 @@ class TrialStore:
         if not relevant and reply.answerable: raise PacketError("unsupported question was answered instead of declined")
 
     def _refresh(self, state: TrialState) -> None:
-        if state.stage == "preparation": state.available_actions = [ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence"), ActionOption(type="PRESENT_EVIDENCE", label="Present evidence"), ActionOption(type="PRESENT_CUSTOM_EXHIBIT", label="Present your own exhibit"), ActionOption(type="CALL_WITNESS", label="Call witness")]
+        if state.stage == "preparation": state.available_actions = [ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence"), ActionOption(type="PRESENT_EVIDENCE", label="Present evidence"), ActionOption(type="PRESENT_CUSTOM_EXHIBIT", label="Present your own exhibit"), ActionOption(type="CALL_WITNESS", label="State calls its witness")]  # the State calls PW-1 (Art. 133(1)); the defence does not (D-414)
         elif state.stage == "examination" and state.pending_question is not None:
             grounds = RE_GROUNDS if state.pending_question.phase == "re" else CHIEF_GROUNDS
             state.available_actions = [ActionOption(type="OBJECTION", label="Objection", subtypes=list(grounds)), ActionOption(type="NO_OBJECTION", label="No objection"), ActionOption(type="EXAMINE_EVIDENCE", label="Inspect evidence")]

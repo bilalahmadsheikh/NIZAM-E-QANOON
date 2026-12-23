@@ -16,10 +16,12 @@ class LibraryFailure implements Exception {
   final String message;
   final bool offline;
   final bool refreshRequired;
+  final bool modelsDown;   // D-364: the GPU models are down; an outcome said plainly, not a failure of the page
   const LibraryFailure(
     this.message, {
     this.offline = false,
     this.refreshRequired = false,
+    this.modelsDown = false,
   });
   @override
   String toString() => message;
@@ -64,6 +66,19 @@ class LibraryRepository {
         throw const LibraryFailure(
           'This revision is no longer available. Return to the library to find the current record.',
         );
+      }
+      if (response.statusCode == 503) {
+        // D-364: the judgment search says when its GPU models are down (D-416); nothing stands in for them
+        Object? decoded;
+        try {
+          decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        } on FormatException {
+          decoded = null;
+        }
+        if (decoded is Map && decoded['detail'] is Map) {
+          throw LibraryFailure(unavailableMessage(decoded['detail'] as Map),
+              modelsDown: (decoded['detail'] as Map)['code'] == 'MODELS_UNAVAILABLE');
+        }
       }
       if (response.statusCode == 400 && query.containsKey('after')) {
         throw const LibraryFailure(
@@ -216,7 +231,8 @@ class LibraryRepository {
           .timeout(timeout);
       final decoded = response.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
       if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
-        throw LibraryFailure(unavailableMessage(decoded['detail'] as Map));
+        throw LibraryFailure(unavailableMessage(decoded['detail'] as Map),
+            modelsDown: (decoded['detail'] as Map)['code'] == 'MODELS_UNAVAILABLE');
       }
       if (response.statusCode != 200) {
         throw const LibraryFailure('The library could not complete this request. Please try again.');
@@ -283,7 +299,8 @@ class LibraryRepository {
         decoded = null;
       }
       if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
-        throw LibraryFailure(unavailableMessage(decoded['detail'] as Map));
+        throw LibraryFailure(unavailableMessage(decoded['detail'] as Map),
+            modelsDown: (decoded['detail'] as Map)['code'] == 'MODELS_UNAVAILABLE');
       }
       throw const LibraryFailure('The library could not complete this request. Please try again.');
     }

@@ -81,6 +81,34 @@ def test_trial_actions_are_backend_authoritative(tmp_path):
         assert state["judgment"]["outcome"] in {"acquitted", "life", "death"}
 
 
+def test_after_the_evidence_the_court_examines_the_accused_and_the_state_sums_up_before_the_defence_replies(tmp_path):
+    """CrPC ss.342, 340(2), 265-F(4) and 265-G(1), as read from the corpus (D-414)."""
+    with TestClient(_app(tmp_path)) as client:
+        session_id = client.post("/sessions").json()["session_id"]
+        _to_cross(client, session_id)
+        events = _conclude(client, session_id)["events"]
+        speakers = [(event["type"], event["speaker_id"]) for event in events]
+        returned = speakers.index(("WitnessReturned", "witness_01"))
+        accused = [index for index, item in enumerate(speakers) if item[1] == "accused_01"]
+        assert len(accused) >= 8 and accused[0] > returned  # six circumstances, the oath and the defence evidence
+        assert all(speakers[index - 1] == ("JudgeSpeak", "judge_01") for index in accused)  # each answers the Court's question
+        summing = [index for index, event in enumerate(events) if event["metadata"].get("beat") == "summing_up"]
+        assert speakers[summing[1]] == ("LawyerSpeak", "prosecutor_01") and summing[1] > accused[-1]
+        assert speakers[-1] == ("JudgeSpeak", "judge_01") and "reply" in events[-1]["text"].lower()
+        text = " ".join(event["text"] for event in events)
+        assert "{" not in text and "section 342 of the Code of Criminal Procedure" in text.replace("Code of Criminal Procedure, 1898", "Code of Criminal Procedure")
+        complete = client.post(f"/sessions/{session_id}/actions", json={"type": "SUBMIT_CLOSING", "text": "The identification is unsafe."}).json()
+    reply = [(event["type"], event["speaker_id"]) for event in complete["events"]]
+    assert reply[0] == ("StudentSpeak", "defence_01") and ("LawyerSpeak", "prosecutor_01") not in reply  # the defence has the last word
+
+
+def test_the_charge_is_read_and_the_plea_recorded_before_the_evidence(tmp_path):
+    with TestClient(_app(tmp_path)) as client:
+        story = client.get("/sessions/story").json()
+    assert "qatl-i-amd" in story["charge"] and "Pakistan Penal Code" in story["charge"] and "{" not in story["charge"]
+    assert "not guilty" in story["plea"].lower() and "265-E" in story["plea_recorded"] and "265-D" in story["opening"]
+
+
 def test_trial_session_recovers_after_backend_restart(tmp_path):
     with TestClient(_app(tmp_path)) as client:
         state = client.post("/sessions").json()
@@ -108,7 +136,7 @@ def test_trial_reaches_verdict_with_backend_owned_feedback(tmp_path):
         _to_cross(client, session_id)
         client.post(action_url, json={"type": "ASK_QUESTION", "text": "Could you identify the face in poor lighting?"})
         closing = _conclude(client, session_id)
-        assert [event["type"] for event in closing["events"]][-2:] == ["WitnessReturned", "JudgeSpeak"]
+        assert [event["type"] for event in closing["events"]][-2:] == ["LawyerSpeak", "JudgeSpeak"]  # the State sums up, then the reply
         complete = client.post(action_url, json={"type": "SUBMIT_CLOSING", "text": "The record does not identify Ahmed."}).json()
     assert complete["stage"] == "complete"
     assert complete["score"] == 9  # evidence 2 + identification question 2 + closing 5; a missed objection costs nothing on medium

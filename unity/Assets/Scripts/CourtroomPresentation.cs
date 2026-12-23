@@ -104,7 +104,8 @@ namespace NizamEQanoon.Unity
         {
             if (cachedFont == null)
             {
-                try { cachedFont = TMP_Settings.defaultFontAsset; } catch { cachedFont = null; }
+                cachedFont = CourtroomStyle.Sans; // Karla for every control (D-413); TextMeshPro's default if the file is missing
+                if (cachedFont == null) try { cachedFont = TMP_Settings.defaultFontAsset; } catch { cachedFont = null; }
                 if (cachedFont == null) Debug.LogWarning("TMP Essential Resources not imported — run Window > TextMeshPro > Import TMP Essential Resources, then reopen the scene.");
             }
             return cachedFont;
@@ -151,7 +152,7 @@ namespace NizamEQanoon.Unity
             cachedPanelSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
             return cachedPanelSprite;
         }
-        private static void ApplyPanelChrome(Image image) { image.sprite = PanelSprite(); image.type = Image.Type.Sliced; image.fillCenter = true; }
+        private static void ApplyPanelChrome(Image image) { image.sprite = PanelSprite(); image.type = Image.Type.Sliced; image.fillCenter = true; CourtroomStyle.AddSheen(image, false); }
 
         // A smaller-radius sibling of PanelSprite for buttons/controls specifically: a moderate
         // rounded-rect rather than the panel radius, which on short button heights renders as a
@@ -177,7 +178,7 @@ namespace NizamEQanoon.Unity
             cachedButtonSprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
             return cachedButtonSprite;
         }
-        private static void ApplyButtonChrome(Image image) { image.sprite = ButtonSprite(); image.type = Image.Type.Sliced; image.fillCenter = true; }
+        private static void ApplyButtonChrome(Image image) { image.sprite = ButtonSprite(); image.type = Image.Type.Sliced; image.fillCenter = true; CourtroomStyle.AddSheen(image, true); }
 
         // A full-bleed background texture for screens that would otherwise be a single flat color:
         // a radial vignette (lighter center, darker edge) plus a fine deterministic grain, so the
@@ -312,13 +313,14 @@ namespace NizamEQanoon.Unity
 
         // Named surface tones so panels read as distinct elevation layers instead of one flat plane:
         // darkest backdrop -> HUD strips docked to the screen edge -> modal panels floating above them.
-        private static readonly Color BackdropTone = new Color(.012f, .024f, .04f);
-        private static readonly Color HudTone = new Color(.03f, .05f, .075f);
-        private static readonly Color ModalTone = new Color(.05f, .08f, .115f);
+        private static readonly Color BackdropTone = new Color(.04f, .055f, .05f);
+        private static readonly Color HudTone = CourtroomStyle.Ground;   // the dark room (docs/12, D-413), not navy
+        private static readonly Color ModalTone = CourtroomStyle.Surface;
 
         // A faint strip along a panel's top inside edge, suggesting light catching a raised surface.
         private static void AddTopHighlight(Transform panel)
         {
+            if (panel.Find("Sheen") != null) return; // the sheen already lights the top edge (D-413)
             var strip = new GameObject("Top Highlight", typeof(Image)); strip.transform.SetParent(panel, false);
             var rect = strip.GetComponent<RectTransform>(); rect.anchorMin = new Vector2(0, 1); rect.anchorMax = new Vector2(1, 1); rect.pivot = new Vector2(.5f, 1); rect.sizeDelta = new Vector2(-24, 2); rect.anchoredPosition = new Vector2(0, -3);
             var image = strip.GetComponent<Image>(); image.color = new Color(1f, 1f, 1f, .07f); image.raycastTarget = false;
@@ -330,8 +332,8 @@ namespace NizamEQanoon.Unity
         private static void AddPanelShadow(GameObject panel)
         {
             var shadow = panel.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, .45f);
-            shadow.effectDistance = new Vector2(4f, -6f);
+            shadow.effectColor = new Color(.01f, .025f, .018f, .6f); // tinted with the room, not grey
+            shadow.effectDistance = new Vector2(0f, -8f);
             shadow.useGraphicAlpha = true;
         }
 
@@ -389,7 +391,7 @@ namespace NizamEQanoon.Unity
                 if (control is Scrollbar) navigation.selectOnUp = navigation.selectOnDown = null;
                 control.navigation = navigation;
                 var colors = control.colors;
-                var focusColor = new Color(0.83f, 0.65f, 0.34f);
+                var focusColor = control is TMP_InputField ? Color.white : new Color(0.83f, 0.65f, 0.34f); // a field being written in stays paper, never brass-tinted (D-413)
                 if (colors.selectedColor != focusColor) { colors.selectedColor = focusColor; control.colors = colors; }
             }
             var selected = EventSystem.current.currentSelectedGameObject;
@@ -447,11 +449,13 @@ namespace NizamEQanoon.Unity
 
         private void AddHoverPulse(Button button)
         {
-            var rect = button.GetComponent<RectTransform>();
-            var trigger = button.gameObject.AddComponent<EventTrigger>();
-            var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            entry.callback.AddListener(_ => { if (button.interactable) StartCoroutine(UiMotion.ScalePulse(rect, 1.06f)); });
-            trigger.triggers.Add(entry);
+            // Springs and a brass rim (D-413); a filled control also casts a shadow tinted with its own hue.
+            ButtonFeel.Attach(button, CourtroomStyle.Brass);
+            if (button.targetGraphic is Image surface)
+            {
+                Color.RGBToHSV(surface.color, out _, out var saturation, out var value);
+                if (saturation > .35f && value > .2f) CourtroomStyle.AddTintedShadow(surface);
+            }
         }
 
         public void Initialize(CourtroomSimulation value)
@@ -480,15 +484,15 @@ namespace NizamEQanoon.Unity
             canvas.GetComponent<CanvasScaler>().matchWidthOrHeight = .5f;
             canvas.GetComponent<CanvasScaler>().screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             var font = DefaultFont();
-            var sidePanel = new GameObject("Case HUD", typeof(Image)); sidePanel.transform.SetParent(canvas.transform, false); var sideRect = sidePanel.GetComponent<RectTransform>(); sideRect.anchorMin = new Vector2(1, 1); sideRect.anchorMax = Vector2.one; sideRect.offsetMin = new Vector2(-222, -430); sideRect.offsetMax = Vector2.zero; var sidePanelImage = sidePanel.GetComponent<Image>(); ApplyElevatedChrome(sidePanelImage, HudTone, .92f, false);
+            var sidePanel = new GameObject("Case HUD", typeof(Image)); sidePanel.transform.SetParent(canvas.transform, false); var sideRect = sidePanel.GetComponent<RectTransform>(); sideRect.anchorMin = new Vector2(1, 1); sideRect.anchorMax = Vector2.one; sideRect.offsetMin = new Vector2(-222, -430); sideRect.offsetMax = new Vector2(24, 24); /* docked: its top and right edges run off-screen */ var sidePanelImage = sidePanel.GetComponent<Image>(); ApplyElevatedChrome(sidePanelImage, HudTone, .92f, false);
             var readingPanel = new GameObject("Court Dialogue Panel", typeof(Image)); readingPanel.transform.SetParent(canvas.transform, false); var readingRect = readingPanel.GetComponent<RectTransform>(); readingRect.anchorMin = Vector2.zero; readingRect.anchorMax = new Vector2(1, 0); readingRect.offsetMin = new Vector2(16, 96); readingRect.offsetMax = new Vector2(-238, 204); var readingPanelImage = readingPanel.GetComponent<Image>(); ApplyElevatedChrome(readingPanelImage, HudTone, .78f, false);
             var statePanel = new GameObject("Court Status Bar", typeof(Image)); statePanel.transform.SetParent(canvas.transform, false); var stateRect = statePanel.GetComponent<RectTransform>(); stateRect.anchorMin = new Vector2(0, 1); stateRect.anchorMax = new Vector2(1, 1); stateRect.offsetMin = new Vector2(16, -66); stateRect.offsetMax = new Vector2(-238, -16); var statePanelImage = statePanel.GetComponent<Image>(); ApplyElevatedChrome(statePanelImage, HudTone, .82f, false);
             caseLabel = CreateTextAt(canvas.transform, "Case Label", new Vector2(0, 1), new Vector2(1, 1), new Vector2(52, -62), new Vector2(-240, -38), TextAnchor.MiddleLeft, font, 12); caseLabel.text = "CRIMINAL APPEAL 247/2026  |  AHMED KHAN v. THE STATE"; caseLabel.color = new Color(0.82f, 0.86f, 0.83f);
-            turnBanner = CreateTextAt(canvas.transform, "Turn Banner", new Vector2(0, 1), new Vector2(1, 1), new Vector2(52, -39), new Vector2(-240, -16), TextAnchor.MiddleLeft, font, 15); turnBanner.color = new Color(0.83f, 0.65f, 0.34f);
-            speakerIdentity = CreateTextAt(canvas.transform, "Speaker Identity", Vector2.zero, new Vector2(1, 0), new Vector2(34, 178), new Vector2(-240, 200), TextAnchor.MiddleLeft, font, 13); speakerIdentity.color = new Color(0.83f, 0.65f, 0.34f);
-            dialogue = CreateScrollableTextAt(canvas.transform, "Dialogue", Vector2.zero, new Vector2(1, 0), new Vector2(34, 122), new Vector2(-240, 176), TextAnchor.UpperLeft, font, 16, out dialogueScroll);
+            turnBanner = CreateTextAt(canvas.transform, "Turn Banner", new Vector2(0, 1), new Vector2(1, 1), new Vector2(52, -39), new Vector2(-240, -16), TextAnchor.MiddleLeft, CourtroomStyle.SansBold ?? font, 15); turnBanner.color = CourtroomStyle.Brass; turnBanner.characterSpacing = 2;
+            speakerIdentity = CreateTextAt(canvas.transform, "Speaker Identity", Vector2.zero, new Vector2(1, 0), new Vector2(34, 178), new Vector2(-240, 200), TextAnchor.MiddleLeft, CourtroomStyle.SansBold ?? font, 12); speakerIdentity.color = CourtroomStyle.Brass; speakerIdentity.characterSpacing = 2;
+            dialogue = CreateScrollableTextAt(canvas.transform, "Dialogue", Vector2.zero, new Vector2(1, 0), new Vector2(34, 122), new Vector2(-240, 176), TextAnchor.UpperLeft, CourtroomStyle.Serif ?? font, 17, out dialogueScroll); dialogue.color = CourtroomStyle.Ink; dialogue.lineSpacing = 4; // what the court says, in Spectral (D-413)
             status = CreateTextAt(canvas.transform, "Status", new Vector2(0, 0), new Vector2(1, 0), new Vector2(34, 100), new Vector2(-240, 122), TextAnchor.MiddleLeft, font, 12); status.color = new Color(0.82f, 0.86f, 0.83f); status.overflowMode = TextOverflowModes.Ellipsis; status.textWrappingMode = TextWrappingModes.NoWrap;
-            objectives = CreateTextAt(canvas.transform, "Case Record", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-206, -225), new Vector2(-16, -68), TextAnchor.UpperLeft, font, 12);
+            objectives = CreateTextAt(canvas.transform, "Case Record", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-206, -225), new Vector2(-16, -68), TextAnchor.UpperLeft, font, 12); objectives.paragraphSpacing = 45; // hundredths of an em: about half a line between the stage, the next step and the count
             input = CreateInput(canvas.transform, font);
             submit = CreateButton(canvas.transform, font);
             voice = CreateVoiceButton(canvas.transform, font);
@@ -507,10 +511,10 @@ namespace NizamEQanoon.Unity
             speakerIdentity.rectTransform.offsetMin = new Vector2(34, 268); speakerIdentity.rectTransform.offsetMax = new Vector2(-34, 292);
             dialogueScroll.viewport.offsetMin = new Vector2(34, 158); dialogueScroll.viewport.offsetMax = new Vector2(-34, 262);
             status.rectTransform.offsetMin = new Vector2(34, 132); status.rectTransform.offsetMax = new Vector2(-34, 156);
-            objectives.rectTransform.offsetMin = new Vector2(-206, -174); objectives.rectTransform.offsetMax = new Vector2(-16, -58);
-            ((RectTransform)cameraButton.transform).anchoredPosition = new Vector2(-112, -192);
-            ((RectTransform)caseFileButton.transform).anchoredPosition = new Vector2(-112, -228);
-            ((RectTransform)exitCaseButton.transform).anchoredPosition = new Vector2(-112, -264);
+            objectives.rectTransform.offsetMin = new Vector2(-206, -146); objectives.rectTransform.offsetMax = new Vector2(-16, -58);
+            ((RectTransform)cameraButton.transform).anchoredPosition = new Vector2(-112, -164);
+            ((RectTransform)caseFileButton.transform).anchoredPosition = new Vector2(-112, -199);
+            ((RectTransform)exitCaseButton.transform).anchoredPosition = new Vector2(-112, -234);
             var actionRect = (RectTransform)courtActionsButton.transform;
             actionRect.anchorMin = actionRect.anchorMax = Vector2.zero; actionRect.pivot = Vector2.zero;
             actionRect.anchoredPosition = new Vector2(34, 24); actionRect.sizeDelta = new Vector2(200, 38);
@@ -519,8 +523,9 @@ namespace NizamEQanoon.Unity
             var submitRect = (RectTransform)submit.transform; submitRect.offsetMin = new Vector2(-220, 24); submitRect.offsetMax = new Vector2(-34, 62);
             var voiceRect = (RectTransform)voice.transform; voiceRect.offsetMin = new Vector2(-360, 24); voiceRect.offsetMax = new Vector2(-234, 62);
             submitLabel.fontSize = 14;
-            var transcriptButton = CreateMenuButton(uiRoot, "Hearing Transcript", Vector2.zero, new Vector2(176, 38), new Color(0.17f, 0.34f, 0.29f));
-            var transcriptRect = (RectTransform)transcriptButton.transform; transcriptRect.anchorMin = transcriptRect.anchorMax = Vector2.zero; transcriptRect.pivot = Vector2.zero; transcriptRect.anchoredPosition = new Vector2(246, 24);
+            // The transcript joins the other utilities in the column at the top right (D-413), not loose under the dialogue.
+            var transcriptButton = CreateUtilityButton("Hearing Transcript", new Vector2(-112, -269));
+            sideRect.offsetMin = new Vector2(-222, -292); // above the rail's ceiling (RailTop), so a full rail never covers it
             transcriptButton.onClick.AddListener(() => { ShowCaseFile(false); SelectCaseSection("Hearing Transcript"); });
             ApplyInterfaceScale(PlayerPrefs.GetFloat("NizamEQanoon.InterfaceScale", 0));
             ApplyReadingBackground(PlayerPrefs.GetFloat("NizamEQanoon.ReadingBackground", .6f));
@@ -536,6 +541,16 @@ namespace NizamEQanoon.Unity
         public void ConfigureVoice(CourtroomVoiceController controller) { voiceController = controller; voice.onClick.AddListener(controller.ToggleRecording); controller.VoiceStateChanged += UpdateActionButton; UpdateActionButton(); }
         public void ConfigureCamera(CourtroomCameraController controller) { cameraController = controller; RefreshCameraLabel(); }
         public void RefreshCameraLabel() { if (cameraLabel != null && cameraController != null) cameraLabel.text = "CAMERA · NEXT VIEW\n<size=10>" + cameraController.CurrentViewLabel + "</size>"; }
+        /// <summary>The trial's own case file and caption (D-414), once the story arrives; the appeal's brief stays otherwise.</summary>
+        public void UseTrialStory(TrialStory story)
+        {
+            var briefing = CaseFileFormatter.FormatTrial(story);
+            if (briefing == null) return;
+            caseBriefing = briefing;
+            if (caseRecordText != null) caseRecordText.text = briefing;
+            if (!string.IsNullOrWhiteSpace(story.title)) caseLabel.text = $"{story.title}  |  {story.court}";
+        }
+
         public void ConfigureMode(bool isTrial)
         {
             trialMode = isTrial;
@@ -559,7 +574,7 @@ namespace NizamEQanoon.Unity
             if (events != null && events.Length > 0)
             {
                 var speaker = events[events.Length - 1].speaker_id;
-                speakerIdentity.text = $"{CourtroomCharacterIds.DisplayName(speaker)}  ·  {RoleName(speaker)}";
+                speakerIdentity.text = SpeakerLine(speaker);
             }
             history.Clear();
             if (truncated) history.Add("Earlier entries are unavailable in this saved session; the retained transcript follows.");
@@ -621,7 +636,7 @@ namespace NizamEQanoon.Unity
             var watermark = new GameObject("Watermark", typeof(Image)); watermark.transform.SetParent(root.transform, false);
             var watermarkRect = watermark.GetComponent<RectTransform>(); watermarkRect.anchorMin = watermarkRect.anchorMax = new Vector2(.5f, .5f); watermarkRect.sizeDelta = new Vector2(300, 300); watermarkRect.anchoredPosition = new Vector2(0, 130);
             var watermarkImage = watermark.GetComponent<Image>(); watermarkImage.sprite = IconSprite("scales", ScalesIcon); watermarkImage.color = new Color(0.83f, 0.65f, 0.34f, .12f); watermarkImage.raycastTarget = false;
-            var title = CreateText(root.transform, "Title", new Vector2(160, 530), new Vector2(-160, -130), TextAnchor.MiddleCenter, font, 36); title.text = trialMode ? "COURTROOM PRACTICE" : "THE APPEAL"; title.color = new Color(0.83f, 0.65f, 0.34f);
+            var title = CreateText(root.transform, "Title", new Vector2(160, 530), new Vector2(-160, -130), TextAnchor.MiddleCenter, CourtroomStyle.SerifStrong ?? font, 36); title.characterSpacing = 8; title.text = trialMode ? "COURTROOM PRACTICE" : "THE APPEAL"; title.color = new Color(0.83f, 0.65f, 0.34f);
             var caseTitle = CreateText(root.transform, "Case Identity", new Vector2(160, 462), new Vector2(-160, -214), TextAnchor.MiddleCenter, font, 19); caseTitle.text = trialMode ? "TRIAL EXERCISE · ADAPTED APPEAL RECORD\nAHMED KHAN v. THE STATE" : "CRIMINAL APPEAL 247/2026\nAHMED KHAN v. THE STATE";
             var summary = CreateText(root.transform, "Case Summary", new Vector2(220, 390), new Vector2(-220, -282), TextAnchor.MiddleCenter, font, 14); summary.text = "APPEAL HEARING IN PROGRESS\nReview the record. Test the evidence. Make the argument."; summary.color = new Color(0.82f, 0.86f, 0.83f);
             title.text = "NOMOSPHERE"; title.fontSize = 40;
@@ -689,7 +704,7 @@ namespace NizamEQanoon.Unity
             var font = DefaultFont();
             var heading = CreateTextAt(root.transform, "Heading", new Vector2(0, 1), Vector2.one, new Vector2(32, -48), new Vector2(-32, -16), TextAnchor.MiddleLeft, font, 22);
             heading.text = "CASE FILE"; heading.color = new Color(0.83f, 0.65f, 0.34f);
-            var content = CreateScrollableTextAt(root.transform, "Record", Vector2.zero, Vector2.one, new Vector2(32, 78), new Vector2(-32, -116), TextAnchor.UpperLeft, font, 17, out var recordScroll);
+            var content = CreateScrollableTextAt(root.transform, "Record", Vector2.zero, Vector2.one, new Vector2(32, 78), new Vector2(-32, -116), TextAnchor.UpperLeft, CourtroomStyle.Serif ?? font, 17, out var recordScroll);
             content.text = "<b>CASE FILE  |  CRIMINAL APPEAL 247/2026</b>\nAHMED KHAN v. THE STATE  |  Lahore High Court\n\n<b>CASE SUMMARY</b>\nBilal Hussain died from a single stab wound at his Lahore office on 14 January 2026. Ahmed Khan was convicted under section 302(b) PPC and sentenced to life imprisonment. This appeal challenges that conviction.\n\n<b>TRIAL RECORD</b>\nThe trial court relied on a PKR 900,000 dispute, a broad-area mobile CDR, CCTV of an unidentified dark sedan, Sana Tariq's later identification, and a knife recovered from a shared storeroom.\n\n<b>KEY DISPUTES</b>\n01  The circumstantial chain may not exclude innocence.\n02  Sana initially said poor lighting prevented facial identification; there was no test-identification parade.\n03  The knife had no usable fingerprints and the blood was not identified as Bilal's.\n04  The CDR places Ahmed in a broad coverage area, not inside Bilal's office.\n\n<b>CURRENT WITNESS</b>\nSana Tariq saw a man of Ahmed's general build leaving the building, but could not identify his face in poor lighting.\n\n<b>YOUR TASK</b>\nTest the record, present relevant material, and argue whether the evidence proves guilt beyond reasonable doubt.\n\n<size=11>Fictional educational case for advocacy practice; not legal advice.</size>";
             SetScrollableText(content, recordScroll, content.text, true);
             caseRecordText = content; caseRecordScroll = recordScroll; caseBriefing = content.text;
@@ -751,7 +766,7 @@ namespace NizamEQanoon.Unity
             var rect = citationPopup.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(460, 260); rect.anchoredPosition = Vector2.zero;
             ApplyElevatedChrome(citationPopup.GetComponent<Image>(), ModalTone, .98f, true);
             var font = DefaultFont();
-            citationPopupText = CreateScrollableTextAt(citationPopup.transform, "Text", Vector2.zero, Vector2.one, new Vector2(20, 56), new Vector2(-20, -18), TextAnchor.UpperLeft, font, 14, out citationScroll);
+            citationPopupText = CreateScrollableTextAt(citationPopup.transform, "Text", Vector2.zero, Vector2.one, new Vector2(20, 56), new Vector2(-20, -18), TextAnchor.UpperLeft, CourtroomStyle.Serif ?? font, 15, out citationScroll);
             var close = CreateMenuButton(citationPopup.transform, "Close", new Vector2(0, -.5f * 260 + 30), new Vector2(120, 32), new Color(0.17f, 0.34f, 0.29f));
             close.onClick.AddListener(() => citationPopup.SetActive(false));
         }
@@ -860,8 +875,8 @@ namespace NizamEQanoon.Unity
                 var rect = caseOutcomePanel.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(620, 320); rect.anchoredPosition = Vector2.zero;
                 var caseOutcomeImage = caseOutcomePanel.GetComponent<Image>(); ApplyElevatedChrome(caseOutcomeImage, ModalTone, 1f, true);
                 var font = DefaultFont();
-                var title = CreateTextAt(caseOutcomePanel.transform, "Title", new Vector2(0, 1), Vector2.one, new Vector2(36, -70), new Vector2(-36, -24), TextAnchor.MiddleCenter, font, 24); title.text = "CASE OUTCOME"; title.color = new Color(0.83f, 0.65f, 0.34f);
-                outcomeText = CreateScrollableTextAt(caseOutcomePanel.transform, "Decision", Vector2.zero, Vector2.one, new Vector2(36, 76), new Vector2(-36, -86), TextAnchor.UpperLeft, font, 16, out outcomeScroll);
+                var title = CreateTextAt(caseOutcomePanel.transform, "Title", new Vector2(0, 1), Vector2.one, new Vector2(36, -70), new Vector2(-36, -24), TextAnchor.MiddleCenter, CourtroomStyle.SerifStrong ?? font, 24); title.text = "CASE OUTCOME"; title.color = new Color(0.83f, 0.65f, 0.34f);
+                outcomeText = CreateScrollableTextAt(caseOutcomePanel.transform, "Decision", Vector2.zero, Vector2.one, new Vector2(36, 76), new Vector2(-36, -86), TextAnchor.UpperLeft, CourtroomStyle.Serif ?? font, 17, out outcomeScroll);
                 var record = CreateMenuButton(caseOutcomePanel.transform, "Open Case File", new Vector2(-96, -118), new Vector2(180, 34), new Color(0.17f, 0.34f, 0.29f)); record.onClick.AddListener(() => ShowCaseFile(false));
                 var close = CreateMenuButton(caseOutcomePanel.transform, "Close", new Vector2(126, -118), new Vector2(110, 34), new Color(0.07f, 0.10f, 0.09f)); close.onClick.AddListener(() => caseOutcomePanel.SetActive(false));
             }
@@ -1074,11 +1089,13 @@ namespace NizamEQanoon.Unity
                 : $"<color=#e4c98a>{Humanize(item.text)}</color>"));
             var stage = trialStage == "complete" ? "HEARING COMPLETE" : trialStage == "closing" ? "CLOSING SUBMISSIONS" : witnessState == "under_examination" ? "EXAMINING WITNESS" : "COURT PREPARATION";
             // Heuristic single-model judgment, not a proof - wording must never claim certainty.
-            var flagLine = witnessFlagged ? "\n\n<color=#d98c3a>⚠ INCONSISTENCY NOTED - see Case File</color>" : string.Empty;
+            var flagLine = witnessFlagged ? "\n<color=#d98c3a>⚠ INCONSISTENCY NOTED - see Case File</color>" : string.Empty;
             var remaining = values == null ? Array.Empty<TrialObjective>() : Array.FindAll(values, item => !item.complete);
-            var nextObjective = remaining.Length == 0 ? "Review your feedback in Case File." : Humanize(remaining[0].text);
+            // In closing, the closing submission is what is left to do, whatever else was missed earlier (D-414).
+            var next = trialStage == "closing" ? Array.Find(remaining, item => item.id == "closing") ?? (remaining.Length > 0 ? remaining[0] : null) : remaining.Length > 0 ? remaining[0] : null;
+            var nextObjective = next == null ? "Review your feedback in Case File." : Humanize(next.text);
             var completed = (values?.Length ?? 0) - remaining.Length;
-            objectives.text = $"<b>{stage}</b>\n\n<color=#e4c98a>{nextObjective}</color>\n\n{completed}/{values?.Length ?? 0} objectives complete · {score} points{flagLine}";
+            objectives.text = $"<b>{stage}</b>\n<color=#e4c98a>{nextObjective}</color>\n{completed}/{values?.Length ?? 0} objectives complete · {score} points{flagLine}";
             var metricLines = performance == null ? string.Empty : string.Join("\n", Array.ConvertAll(performance, item => $"{(item.category == "Argumentation" ? "Closing procedure" : item.category)}: {item.score}"));
             var flagNote = witnessFlagged ? $"\n\n<b>COURT NOTE (not a finding of fact)</b>\n{witnessFlagReason}" : string.Empty;
             performanceSummary = $"<b>YOUR PERFORMANCE</b>\n\nProcedure points: {score}\n{metricLines}\n\n<b>COURT FEEDBACK</b>\n{feedback ?? "Complete a court action to receive feedback."}{flagNote}\n\n<b>PROGRESS</b>\n{objectiveLines}\n\nScores reflect recorded actions, not a legal qualification. Review the record and practise supporting each submission with evidence.";
@@ -1343,7 +1360,7 @@ namespace NizamEQanoon.Unity
 
         // The trial's choices as a rail down the right edge (D-410), as timed-choice games present them: the room stays open in
         // the middle, the dialogue reads to the left, and every choice is a card with its name, a plain hint and a key.
-        private const float RailWidth = 300f, RailRight = 16f, RailBottom = 24f, RailTop = 436f, RailHeader = 50f, CardGap = 6f;
+        private const float RailWidth = 300f, RailRight = 16f, RailBottom = 24f, RailTop = 428f, RailHeader = 50f, CardGap = 6f;
         public const float DialogueRightInTrial = -(RailWidth + RailRight + 12f);
         // The rail holds every card while each stays at least MinCard tall; more choices than that page, with
         // Previous and Next at the foot of the rail (an exhibit list can run long).
@@ -1400,25 +1417,28 @@ namespace NizamEQanoon.Unity
         }
 
         private static Color ChoiceAccent(TrialAction action) => action?.type == "OBJECTION" ? new Color(.83f, .65f, .34f)
-            : action?.type == "NO_OBJECTION" ? new Color(.42f, .72f, .60f) : action?.type == "ASK_QUESTION" || action?.type == "SUBMIT_CLOSING" ? new Color(.92f, .80f, .55f) : new Color(.55f, .66f, .74f);
+            : action?.type == "NO_OBJECTION" ? new Color(.42f, .72f, .60f) : action?.type == "ASK_QUESTION" || action?.type == "SUBMIT_CLOSING" ? new Color(.92f, .80f, .55f) : new Color(.64f, .72f, .67f);
 
         // A choice card: a coloured edge, the key that picks it, the name (CourtroomUrduLabels adds its Urdu beneath), a hint.
         private Button CreateChoiceCard(Transform parent, TrialChoice choice, int index)
         {
             var root = new GameObject(choice.Label, typeof(Image), typeof(Button), typeof(CanvasGroup)); root.transform.SetParent(parent, false);
             var action = choice.Action == null ? string.Empty : choice.Action.type; var accent = ChoiceAccent(choice.Action);
-            var background = root.GetComponent<Image>(); background.color = new Color(.045f, .07f, .09f, .92f); ApplyButtonChrome(background);
+            var background = root.GetComponent<Image>(); background.color = new Color(CourtroomStyle.Raised.r, CourtroomStyle.Raised.g, CourtroomStyle.Raised.b, .95f); ApplyButtonChrome(background);
             var edge = new GameObject("Edge", typeof(Image)); edge.transform.SetParent(root.transform, false); var edgeImage = edge.GetComponent<Image>(); edgeImage.color = accent; edgeImage.raycastTarget = false;
             var edgeRect = edgeImage.rectTransform; edgeRect.anchorMin = new Vector2(0, 0); edgeRect.anchorMax = new Vector2(0, 1); edgeRect.pivot = new Vector2(0, .5f); edgeRect.offsetMin = new Vector2(0, 7); edgeRect.offsetMax = new Vector2(3, -7);
             // Row one: the name, and its Urdu at the right; row two: the hint. An objection card names only the ground: the rail
             // already says OBJECT?. "Card" texts are drawn here and the label scanner leaves them alone.
             var english = action == "NO_OBJECTION" ? "LET IT STAND" : action == "OBJECTION" ? CourtroomTrialController.GroundLabel(choice.Action.subtype) : choice.Label;
-            var label = CreateText(root.transform, "Card Title", Vector2.zero, Vector2.zero, TextAnchor.MiddleLeft, DefaultFont(), 14);
+            var label = CreateText(root.transform, "Card Title", Vector2.zero, Vector2.zero, TextAnchor.MiddleLeft, CourtroomStyle.SansBold ?? DefaultFont(), 14);
             var labelRect = label.rectTransform; labelRect.anchorMin = new Vector2(0, 1); labelRect.anchorMax = new Vector2(1, 1); labelRect.offsetMin = new Vector2(44, -25); labelRect.offsetMax = new Vector2(-10, -5);
             label.text = english; label.color = new Color(.93f, .91f, .86f); label.raycastTarget = false; label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
             var urdu = CreateText(root.transform, "Card Urdu", Vector2.zero, Vector2.zero, TextAnchor.MiddleRight, DefaultFont(), 12);
             var urduRect = urdu.rectTransform; urduRect.anchorMin = new Vector2(0, 1); urduRect.anchorMax = new Vector2(1, 1); urduRect.offsetMin = new Vector2(44, -25); urduRect.offsetMax = new Vector2(-10, -5);
             urdu.richText = true; urdu.text = CourtroomUrduLabels.Shaped(english); urdu.color = new Color(.70f, .73f, .70f); urdu.raycastTarget = false;
+            // the name ends where its Urdu begins, so a long name is cut short with an ellipsis rather than running under it
+            if (!string.IsNullOrEmpty(urdu.text)) labelRect.offsetMax = new Vector2(-10 - urdu.GetPreferredValues(urdu.text).x - 10, -5);
+            label.enableAutoSizing = true; label.fontSizeMin = 11; label.fontSizeMax = 14;   // shrink a little before cutting
             var key = CreateText(root.transform, "Key", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 12); key.text = index < 9 ? (index + 1).ToString() : string.Empty; key.color = accent; key.raycastTarget = false;
             var keyRect = key.rectTransform; keyRect.anchorMin = keyRect.anchorMax = new Vector2(0, .5f); keyRect.pivot = new Vector2(0, .5f); keyRect.sizeDelta = new Vector2(22, 22); keyRect.anchoredPosition = new Vector2(13, 0);
             var keyFrame = new GameObject("Key Frame", typeof(Image)); keyFrame.transform.SetParent(key.transform, false); var keyFrameImage = keyFrame.GetComponent<Image>(); ApplyButtonChrome(keyFrameImage); keyFrameImage.color = new Color(accent.r, accent.g, accent.b, .16f); keyFrameImage.raycastTarget = false;
@@ -1437,9 +1457,9 @@ namespace NizamEQanoon.Unity
         private Coroutine railEntrance;
         private void BuildRailHeader()
         {
-            var background = trialActions.GetComponent<Image>(); background.color = new Color(.02f, .035f, .05f, .55f);
+            var background = trialActions.GetComponent<Image>(); background.color = new Color(CourtroomStyle.Ground.r, CourtroomStyle.Ground.g, CourtroomStyle.Ground.b, .7f);
             var title = trialActions.Find("Title")?.GetComponent<TMP_Text>();
-            if (title != null) { title.fontSize = 15; title.characterSpacing = 3; title.rectTransform.offsetMin = new Vector2(14, -30); title.rectTransform.offsetMax = new Vector2(-12, -8); }
+            if (title != null) { title.font = CourtroomStyle.SansBold ?? title.font; title.fontSize = 15; title.characterSpacing = 3; title.rectTransform.offsetMin = new Vector2(14, -30); title.rectTransform.offsetMax = new Vector2(-12, -8); }
             railHint = CreateTextAt(trialActions, "Rail Hint", new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -44), new Vector2(-12, -28), TextAnchor.MiddleLeft, DefaultFont(), 10);
             railHint.color = new Color(.62f, .66f, .63f); railHint.raycastTarget = false;
             var track = new GameObject("Clock Track", typeof(Image)); track.transform.SetParent(trialActions, false); var trackImage = track.GetComponent<Image>(); trackImage.color = new Color(1, 1, 1, .07f); trackImage.raycastTarget = false;
@@ -1556,11 +1576,11 @@ namespace NizamEQanoon.Unity
             if (stampBand == null)
             {
                 stampBand = new GameObject("Court Stamp", typeof(Image), typeof(CanvasGroup)); stampBand.transform.SetParent(uiRoot, false);
-                var band = stampBand.GetComponent<Image>(); band.color = new Color(.05f, .07f, .06f, .72f); band.raycastTarget = false;
+                var band = stampBand.GetComponent<Image>(); band.color = new Color(CourtroomStyle.Ground.r, CourtroomStyle.Ground.g, CourtroomStyle.Ground.b, .78f); band.raycastTarget = false;
                 var rect = (RectTransform)stampBand.transform; rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.offsetMin = new Vector2(0, 30); rect.offsetMax = new Vector2(0, 150);
                 stampBand.GetComponent<CanvasGroup>().blocksRaycasts = false; stampBand.GetComponent<CanvasGroup>().interactable = false;
-                stampText = CreateText(stampBand.transform, "Stamp", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 54);
-                stampText.fontStyle = FontStyles.Bold; stampText.richText = true; stampText.raycastTarget = false; stampText.characterSpacing = 6;
+                stampText = CreateText(stampBand.transform, "Stamp", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, CourtroomStyle.SerifStrong ?? DefaultFont(), 56);
+                stampText.fontStyle = CourtroomStyle.SerifStrong != null ? FontStyles.Normal : FontStyles.Bold; stampText.richText = true; stampText.raycastTarget = false; stampText.characterSpacing = 6;
             }
             stampText.text = CourtroomUrduLabels.Bilingual(english); stampText.color = color;
             stampBand.transform.SetAsLastSibling(); stampBand.SetActive(true);
@@ -1580,11 +1600,20 @@ namespace NizamEQanoon.Unity
             stampBand.SetActive(false); stampMotion = null;
         }
 
+        /// <summary>The side panel's heading while the Court's scripted lines play (D-414): the panel otherwise keeps the
+        /// state before them until every line has played. Null for a beat with no heading of its own.</summary>
+        public static string BeatHeading(string beat) =>
+            beat == "statement_342" ? "<b>THE ACCUSED IS EXAMINED</b>\n<color=#e4c98a>The Court puts the evidence to the accused.</color>\nNot on oath; listen for what he explains."
+            : beat == "summing_up" ? "<b>SUMMING UP</b>\n<color=#e4c98a>The State sums up first.</color>\nYour reply has the last word."
+            : null;
+
         public void Present(CourtroomEvent courtroomEvent)
         {
             LastEvent = courtroomEvent;
+            if (courtroomEvent.metadata != null && courtroomEvent.metadata.TryGetValue("beat", out var beat) && BeatHeading(beat) is string heading && objectives != null)
+                objectives.text = heading;
             RefreshCameraLabel();
-            speakerIdentity.text = $"{CourtroomCharacterIds.DisplayName(courtroomEvent.speakerId)}  ·  {RoleName(courtroomEvent.speakerId)}";
+            speakerIdentity.text = SpeakerLine(courtroomEvent.speakerId);
             history.Add($"<b>{CourtroomCharacterIds.DisplayName(courtroomEvent.speakerId)}</b>\n{courtroomEvent.text}");
             // ponytail: keep the latest 500 session entries; use paged backend history for longer hearings.
             if (history.Count > 500) history.RemoveAt(0);
@@ -1650,9 +1679,9 @@ namespace NizamEQanoon.Unity
             inputBackground.color = playerTurn ? new Color(.94f, .91f, .82f, .98f) : new Color(.19f, .22f, .25f, .88f);
             inputPlaceholder.color = playerTurn ? new Color(.3f, .3f, .3f, 1f) : new Color(0.82f, 0.86f, 0.83f, 1f);
             inputPlaceholder.text = complete ? "Hearing complete. Open Case File to review your performance." : playerTurn ? "Type your response here, or use Speak." : trialMode ? "Choose your move above." : "Open Court Actions to choose your next step.";
-            submitBackground.color = submit.interactable ? new Color(0.72f, 0.53f, 0.24f, .98f) : new Color(.16f, .19f, .22f, .8f);
+            submitBackground.color = submit.interactable ? CourtroomStyle.BrassDeep : new Color(.15f, .18f, .17f, .8f);
             if (voiceController != null) { voice.interactable = !complete && (voiceController.IsRecording || (playerTurn && voiceController.IsPlayerTurn && voiceController.IsSpeechRecognitionConfigured)); voiceLabel.text = voiceController.IsRecording ? "Stop & transcribe" : "Speak"; }
-            voiceBackground.color = voice.interactable ? new Color(.08f, .32f, .38f, .98f) : new Color(.12f, .16f, .19f, .8f);
+            voiceBackground.color = voice.interactable ? CourtroomStyle.PineLift : new Color(.13f, .16f, .15f, .8f);
             if (complete) { input.interactable = voice.interactable = false; submit.interactable = simulation.CanRetry; turnBanner.text = "HEARING COMPLETE"; status.text = simulation.CanRetry ? "Feedback unavailable. Press Retry; your closing will not be repeated." : "Review your performance in Case File, or return to the case menu."; return; }
             if (adjourned) { input.interactable = voice.interactable = submit.interactable = false; turnBanner.text = "HEARING ADJOURNED"; status.text = "Open Case Diary to resume the hearing."; inputPlaceholder.text = status.text; return; }
             if (simulation.CanRetry) { turnBanner.text = "REQUEST FAILED"; status.text = "The court could not respond. Retry when ready."; return; }
@@ -1669,7 +1698,7 @@ namespace NizamEQanoon.Unity
             var rect = openingOverlay.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero;
             openingFade = openingOverlay.GetComponent<Image>(); openingFade.raycastTarget = false;
-            openingTitle = CreateText(openingOverlay.transform, "Opening Title", new Vector2(90, 230), new Vector2(-90, -230), TextAnchor.MiddleCenter, DefaultFont(), 30);
+            openingTitle = CreateText(openingOverlay.transform, "Opening Title", new Vector2(90, 230), new Vector2(-90, -230), TextAnchor.MiddleCenter, CourtroomStyle.SerifStrong ?? DefaultFont(), 30); openingTitle.characterSpacing = 3;
             openingTitle.raycastTarget = false;
             letterboxTop = LetterboxBar("Letterbox Top", new Vector2(0f, 1f), Vector2.one);
             letterboxBottom = LetterboxBar("Letterbox Bottom", Vector2.zero, new Vector2(1f, 0f));
@@ -1679,17 +1708,17 @@ namespace NizamEQanoon.Unity
             var card = openingCaption.GetComponent<RectTransform>(); card.anchorMin = card.anchorMax = new Vector2(0f, 0f); card.pivot = new Vector2(0f, 0f);
             card.anchoredPosition = new Vector2(40f, 0f); card.sizeDelta = new Vector2(640f, 112f); // wide enough for a Sessions Court's name on one line
             card.anchorMin = card.anchorMax = new Vector2(0f, .125f); // sits just above the bottom letterbox bar
-            var cardImage = openingCaption.GetComponent<Image>(); cardImage.color = new Color(.03f, .035f, .045f, .72f); cardImage.raycastTarget = false;
+            var cardImage = openingCaption.GetComponent<Image>(); cardImage.color = new Color(CourtroomStyle.Ground.r, CourtroomStyle.Ground.g, CourtroomStyle.Ground.b, .8f); cardImage.raycastTarget = false;
             var rule = new GameObject("Gold Rule", typeof(Image)).GetComponent<Image>(); rule.transform.SetParent(openingCaption.transform, false); rule.color = new Color(0.83f, 0.65f, 0.34f); rule.raycastTarget = false;
             var ruleRect = rule.rectTransform; ruleRect.anchorMin = Vector2.zero; ruleRect.anchorMax = new Vector2(0f, 1f); ruleRect.sizeDelta = new Vector2(4f, 0f); ruleRect.anchoredPosition = new Vector2(2f, 0f);
-            captionHeading = CreateTextAt(openingCaption.transform, "Caption Heading", new Vector2(0f, .5f), Vector2.one, new Vector2(20f, -2f), new Vector2(-14f, -6f), TextAnchor.LowerLeft, DefaultFont(), 20);
-            captionHeading.color = new Color(0.83f, 0.65f, 0.34f); captionHeading.fontStyle = FontStyles.Bold; captionHeading.raycastTarget = false;
+            captionHeading = CreateTextAt(openingCaption.transform, "Caption Heading", new Vector2(0f, .5f), Vector2.one, new Vector2(20f, -2f), new Vector2(-14f, -6f), TextAnchor.LowerLeft, CourtroomStyle.SerifStrong ?? DefaultFont(), 20);
+            captionHeading.color = CourtroomStyle.Brass; captionHeading.fontStyle = CourtroomStyle.SerifStrong != null ? FontStyles.Normal : FontStyles.Bold; captionHeading.raycastTarget = false;
             captionDetail = CreateTextAt(openingCaption.transform, "Caption Detail", Vector2.zero, new Vector2(1f, .5f), new Vector2(20f, 6f), new Vector2(-14f, -4f), TextAnchor.UpperLeft, DefaultFont(), 13);
             captionDetail.color = new Color(.90f, .88f, .82f); captionDetail.raycastTarget = false;
             openingCaption.SetActive(false);
             CreateStoryCard();
             // Skip: bottom-right, just above the letterbox bar (Space / Enter / Esc do the same).
-            skipOpeningButton = CreateMenuButton(openingOverlay.transform, "SKIP INTRO", Vector2.zero, new Vector2(160f, 50f), new Color(.10f, .12f, .15f, .9f));
+            skipOpeningButton = CreateMenuButton(openingOverlay.transform, "SKIP INTRO", Vector2.zero, new Vector2(160f, 50f), new Color(CourtroomStyle.Raised.r, CourtroomStyle.Raised.g, CourtroomStyle.Raised.b, .9f));
             var skipRect = skipOpeningButton.GetComponent<RectTransform>(); skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, .125f); skipRect.pivot = new Vector2(1f, 0f); skipRect.anchoredPosition = new Vector2(-40f, 8f);
             skipOpeningButton.onClick.AddListener(() => OpeningSkipRequested?.Invoke());
             skipOpeningButton.gameObject.SetActive(false);
@@ -1701,12 +1730,12 @@ namespace NizamEQanoon.Unity
             storyCard.transform.SetParent(openingOverlay.transform, false);
             var rect = storyCard.GetComponent<RectTransform>(); rect.anchorMin = new Vector2(.14f, .2f); rect.anchorMax = new Vector2(.86f, .8f); rect.offsetMin = rect.offsetMax = Vector2.zero;
             storyGroup = storyCard.GetComponent<CanvasGroup>(); storyGroup.blocksRaycasts = false; storyGroup.interactable = false;
-            storyKicker = CreateTextAt(storyCard.transform, "Story Kicker", new Vector2(0f, .74f), new Vector2(1f, .84f), Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 17);
+            storyKicker = CreateTextAt(storyCard.transform, "Story Kicker", new Vector2(0f, .74f), new Vector2(1f, .84f), Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, CourtroomStyle.SansBold ?? DefaultFont(), 17);
             storyKicker.color = new Color(.83f, .65f, .34f); storyKicker.fontStyle = FontStyles.Bold; storyKicker.characterSpacing = 14f; storyKicker.raycastTarget = false;
             var rule = new GameObject("Story Rule", typeof(Image)).GetComponent<Image>(); rule.transform.SetParent(storyCard.transform, false);
             rule.color = new Color(.83f, .65f, .34f, .7f); rule.raycastTarget = false;
             var ruleRect = rule.rectTransform; ruleRect.anchorMin = ruleRect.anchorMax = new Vector2(.5f, .725f); ruleRect.sizeDelta = new Vector2(96f, 2f);
-            storyBody = CreateTextAt(storyCard.transform, "Story Text", new Vector2(0f, .12f), new Vector2(1f, .68f), Vector2.zero, Vector2.zero, TextAnchor.UpperCenter, DefaultFont(), 33);
+            storyBody = CreateTextAt(storyCard.transform, "Story Text", new Vector2(0f, .12f), new Vector2(1f, .68f), Vector2.zero, Vector2.zero, TextAnchor.UpperCenter, CourtroomStyle.Serif ?? DefaultFont(), 34);
             storyBody.color = new Color(.95f, .92f, .85f); storyBody.lineSpacing = 18f; storyBody.textWrappingMode = TextWrappingModes.Normal; storyBody.raycastTarget = false;
             var marks = new GameObject("Story Marks", typeof(RectTransform)).GetComponent<RectTransform>(); marks.SetParent(storyCard.transform, false);
             marks.anchorMin = marks.anchorMax = new Vector2(.5f, .04f); marks.sizeDelta = Vector2.zero;
@@ -1764,19 +1793,19 @@ namespace NizamEQanoon.Unity
         }
         private Button CreateButton(Transform parent, TMP_FontAsset font)
         {
-            var root = new GameObject("Submit", typeof(Image), typeof(Button)); root.transform.SetParent(parent, false); var rect = root.GetComponent<RectTransform>(); rect.anchorMin = new Vector2(1, 0); rect.anchorMax = new Vector2(1, 0); rect.offsetMin = new Vector2(-222, 20); rect.offsetMax = new Vector2(-118, 66); submitBackground = root.GetComponent<Image>(); submitBackground.color = new Color(0.72f, 0.53f, 0.24f); ApplyButtonChrome(submitBackground); AddTopHighlight(submitBackground.transform);
+            var root = new GameObject("Submit", typeof(Image), typeof(Button)); root.transform.SetParent(parent, false); var rect = root.GetComponent<RectTransform>(); rect.anchorMin = new Vector2(1, 0); rect.anchorMax = new Vector2(1, 0); rect.offsetMin = new Vector2(-222, 20); rect.offsetMax = new Vector2(-118, 66); submitBackground = root.GetComponent<Image>(); submitBackground.color = CourtroomStyle.BrassDeep; ApplyButtonChrome(submitBackground); AddTopHighlight(submitBackground.transform);
             submitLabel = CreateText(root.transform, "Label", new Vector2(24, 0), Vector2.zero, TextAnchor.MiddleCenter, font, 17); submitLabel.text = "Submit"; AddButtonIcon(root.transform, "check", CheckIcon, new Color(1f, 1f, 1f, .85f)); var button = root.GetComponent<Button>(); button.targetGraphic = root.GetComponent<Image>(); AddHoverPulse(button); return button;
         }
         private Button CreateVoiceButton(Transform parent, TMP_FontAsset font)
         {
-            var root = new GameObject("Voice", typeof(Image), typeof(Button)); root.transform.SetParent(parent, false); var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 0); rect.offsetMin = new Vector2(-108, 20); rect.offsetMax = new Vector2(-10, 66); voiceBackground = root.GetComponent<Image>(); voiceBackground.color = new Color(.12f, .30f, .36f); ApplyButtonChrome(voiceBackground); AddTopHighlight(voiceBackground.transform); voiceLabel = CreateText(root.transform, "Label", new Vector2(24, 0), Vector2.zero, TextAnchor.MiddleCenter, font, 15); voiceLabel.text = "Speak"; AddButtonIcon(root.transform, "mic", MicIcon, new Color(1f, 1f, 1f, .85f)); var button = root.GetComponent<Button>(); button.targetGraphic = root.GetComponent<Image>(); AddHoverPulse(button); return button;
+            var root = new GameObject("Voice", typeof(Image), typeof(Button)); root.transform.SetParent(parent, false); var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 0); rect.offsetMin = new Vector2(-108, 20); rect.offsetMax = new Vector2(-10, 66); voiceBackground = root.GetComponent<Image>(); voiceBackground.color = CourtroomStyle.PineLift; ApplyButtonChrome(voiceBackground); AddTopHighlight(voiceBackground.transform); voiceLabel = CreateText(root.transform, "Label", new Vector2(24, 0), Vector2.zero, TextAnchor.MiddleCenter, font, 15); voiceLabel.text = "Speak"; AddButtonIcon(root.transform, "mic", MicIcon, new Color(1f, 1f, 1f, .85f)); var button = root.GetComponent<Button>(); button.targetGraphic = root.GetComponent<Image>(); AddHoverPulse(button); return button;
         }
         private Button CreateTrialButton(Transform parent, TrialChoice choice, float y)
         {
             var root = new GameObject(choice.Label, typeof(Image), typeof(Button)); root.transform.SetParent(parent, false);
             var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1); rect.sizeDelta = new Vector2(214, 36); rect.anchoredPosition = new Vector2(0, y);
             var action = choice.Action == null ? string.Empty : choice.Action.type;
-            var background = root.GetComponent<Image>(); background.color = action == "ASK_QUESTION" ? new Color(0.54f, 0.38f, 0.09f, .98f) : action == "END_EXAMINATION" ? new Color(.08f, .13f, .17f, .98f) : new Color(.08f, .28f, .35f, .98f); ApplyButtonChrome(background); AddTopHighlight(background.transform);
+            var background = root.GetComponent<Image>(); background.color = action == "ASK_QUESTION" ? new Color(0.54f, 0.38f, 0.09f, .98f) : action == "END_EXAMINATION" ? CourtroomStyle.Raised : CourtroomStyle.PineLift; ApplyButtonChrome(background); AddTopHighlight(background.transform);
             var label = CreateText(root.transform, "Label", new Vector2(10, 3), new Vector2(-10, -3), TextAnchor.MiddleCenter, DefaultFont(), 12); label.text = action == "ASK_QUESTION" ? "ASK QUESTION" : action == "OBJECTION_MENU" ? "RAISE OBJECTION" : action == "NO_OBJECTION" ? "LET IT STAND" : action == "END_EXAMINATION" ? "CONCLUDE EXAMINATION" : choice.Label;
             var button = root.GetComponent<Button>(); button.targetGraphic = background; var colors = button.colors; colors.highlightedColor = new Color(0.83f, 0.65f, 0.34f); colors.pressedColor = new Color(.48f, .32f, .10f); colors.disabledColor = new Color(.12f, .15f, .17f, .65f); button.colors = colors; button.onClick.AddListener(() => SendTrialChoice(choice)); AddHoverPulse(button); return button;
         }
@@ -1785,7 +1814,7 @@ namespace NizamEQanoon.Unity
             var root = new GameObject("Evidence Viewer", typeof(Image)); root.transform.SetParent(uiRoot, false);
             var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(620, 300); rect.anchoredPosition = Vector2.zero;
             var evidenceViewerImage = root.GetComponent<Image>(); ApplyElevatedChrome(evidenceViewerImage, ModalTone, .96f, true);
-            evidenceText = CreateScrollableTextAt(root.transform, "Content", Vector2.zero, Vector2.one, new Vector2(28, 52), new Vector2(-28, -28), TextAnchor.UpperLeft, DefaultFont(), 18, out evidenceScroll);
+            evidenceText = CreateScrollableTextAt(root.transform, "Content", Vector2.zero, Vector2.one, new Vector2(28, 52), new Vector2(-28, -28), TextAnchor.UpperLeft, CourtroomStyle.Serif ?? DefaultFont(), 18, out evidenceScroll);
             var close = new GameObject("Close", typeof(Image), typeof(Button)); close.transform.SetParent(root.transform, false); var closeRect = close.GetComponent<RectTransform>(); closeRect.anchorMin = closeRect.anchorMax = new Vector2(1, 1); closeRect.sizeDelta = new Vector2(100, 34); closeRect.anchoredPosition = new Vector2(-64, -24); var evidenceCloseImage = close.GetComponent<Image>(); evidenceCloseImage.color = new Color(0.72f, 0.53f, 0.24f); ApplyButtonChrome(evidenceCloseImage);
             var label = CreateText(close.transform, "Label", Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 14); label.text = "Close"; var button = close.GetComponent<Button>(); button.targetGraphic = close.GetComponent<Image>(); button.onClick.AddListener(() => root.SetActive(false)); AddHoverPulse(button);
             root.SetActive(false); return root;
@@ -1799,13 +1828,13 @@ namespace NizamEQanoon.Unity
         private Button CreateUtilityButton(string label, Vector2 position)
         {
             var root = new GameObject(label, typeof(Image), typeof(Button)); root.transform.SetParent(uiRoot, false);
-            var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 1); rect.sizeDelta = new Vector2(188, 34); rect.anchoredPosition = position;
-            var utilityImage = root.GetComponent<Image>(); utilityImage.color = new Color(.08f, .16f, .21f, .95f); ApplyButtonChrome(utilityImage); AddTopHighlight(utilityImage.transform);
-            var text = CreateText(root.transform, "Label", new Vector2(22, 0), Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 12); text.text = label; text.color = new Color(0.93f, 0.91f, 0.86f);
-            var iconColor = new Color(0.93f, 0.91f, 0.86f, .85f);
+            var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 1); rect.sizeDelta = new Vector2(188, 32); rect.anchoredPosition = position;
+            var utilityImage = root.GetComponent<Image>(); utilityImage.color = new Color(CourtroomStyle.Raised.r, CourtroomStyle.Raised.g, CourtroomStyle.Raised.b, .96f); ApplyButtonChrome(utilityImage);
+            var text = CreateText(root.transform, "Label", new Vector2(22, 0), Vector2.zero, TextAnchor.MiddleCenter, DefaultFont(), 12); text.text = label; text.color = CourtroomStyle.Ink;
+            var iconColor = CourtroomStyle.Brass;
             switch (label)
             {
-                case "Court Actions": AddButtonIcon(root.transform, "list", ListIcon, iconColor); break;
+                case "Court Actions": case "Hearing Transcript": AddButtonIcon(root.transform, "list", ListIcon, iconColor); break;
                 case "Camera": AddButtonIcon(root.transform, "camera", CameraIcon, iconColor); break;
                 case "Case File": AddButtonIcon(root.transform, "folder", FolderIcon, iconColor); break;
                 case "Exit Case": AddButtonIcon(root.transform, "exit", ExitIcon, iconColor); break;
@@ -1828,7 +1857,7 @@ namespace NizamEQanoon.Unity
         {
             var root = new GameObject(name, typeof(Image), typeof(Slider)); root.transform.SetParent(parent, false); var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 1); rect.sizeDelta = new Vector2(156, 18); rect.anchoredPosition = new Vector2(-132, y); root.GetComponent<Image>().color = new Color(.07f, .12f, .10f, .8f);
             var slider = root.GetComponent<Slider>(); slider.minValue = 0; slider.maxValue = 1; slider.value = value; slider.onValueChanged.AddListener(changed); slider.targetGraphic = root.GetComponent<Image>();
-            var label = CreateTextAt(root.transform, "Label", Vector2.zero, new Vector2(0, 1), new Vector2(-116, 0), new Vector2(-8, 0), TextAnchor.MiddleRight, DefaultFont(), 12); label.text = name.Replace(" volume", ""); label.raycastTarget = false;
+            var label = CreateTextAt(root.transform, "Label", Vector2.zero, new Vector2(0, 1), new Vector2(-170, 0), new Vector2(-8, 0), TextAnchor.MiddleRight, DefaultFont(), 12); label.text = name.Replace(" volume", ""); label.raycastTarget = false;
             var fill = new GameObject("Fill", typeof(Image)).GetComponent<Image>(); fill.transform.SetParent(root.transform, false); fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = new Vector2(value, 1); fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero; fill.color = new Color(0.18f, 0.35f, 0.31f); slider.fillRect = fill.rectTransform;
             var handle = new GameObject("Handle", typeof(Image)).GetComponent<Image>(); handle.transform.SetParent(root.transform, false); handle.color = new Color(0.83f, 0.65f, 0.34f); handle.rectTransform.sizeDelta = new Vector2(10, 4); slider.handleRect = handle.rectTransform; slider.targetGraphic = handle;
             var valueLabel = CreateTextAt(root.transform, "Value", new Vector2(1, 0), Vector2.one, new Vector2(10, 0), new Vector2(46, 0), TextAnchor.MiddleRight, DefaultFont(), 12); valueLabel.raycastTarget = false;
@@ -1841,13 +1870,22 @@ namespace NizamEQanoon.Unity
             var root = new GameObject("Reduce Motion", typeof(Image), typeof(Button)); root.transform.SetParent(parent, false);
             var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 1); rect.sizeDelta = new Vector2(156, 22); rect.anchoredPosition = new Vector2(-132, y);
             var image = root.GetComponent<Image>(); image.color = new Color(.07f, .12f, .10f, .8f); ApplyButtonChrome(image);
-            var label = CreateTextAt(root.transform, "Label", Vector2.zero, new Vector2(0, 1), new Vector2(-116, 0), new Vector2(-8, 0), TextAnchor.MiddleRight, DefaultFont(), 12); label.text = "Reduce motion"; label.raycastTarget = false;
-            var valueLabel = CreateTextAt(root.transform, "Value", new Vector2(1, 0), Vector2.one, new Vector2(10, 0), new Vector2(46, 0), TextAnchor.MiddleRight, DefaultFont(), 12); valueLabel.raycastTarget = false;
-            Action<bool> showValue = enabled => valueLabel.text = enabled ? "ON" : "OFF";
+            var label = CreateTextAt(root.transform, "Label", Vector2.zero, new Vector2(0, 1), new Vector2(-170, 0), new Vector2(-8, 0), TextAnchor.MiddleRight, DefaultFont(), 12); label.text = "Reduce motion"; label.raycastTarget = false;
+            var valueLabel = CreateTextAt(root.transform, "Value", Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0), TextAnchor.MiddleCenter, DefaultFont(), 11); valueLabel.raycastTarget = false; valueLabel.richText = true;
+            Action<bool> showValue = enabled => valueLabel.text = Segments(new[] { "OFF", "ON" }, enabled ? 1 : 0);
             showValue(UiMotion.ReduceMotion);
             var button = root.GetComponent<Button>(); button.targetGraphic = image;
             button.onClick.AddListener(() => { UiMotion.ReduceMotion = !UiMotion.ReduceMotion; showValue(UiMotion.ReduceMotion); });
             AddHoverPulse(button);
+        }
+        // A toggle or a cycler shows every option inside its pill, the current one in brass (D-413), so it reads as a
+        // control to press rather than an empty slider.
+        public static string Segments(string[] options, int current)
+        {
+            var parts = new string[options.Length];
+            for (var index = 0; index < options.Length; index++)
+                parts[index] = index == current ? "<b><color=#D4A557>" + options[index] + "</color></b>" : "<color=#8E958E>" + options[index] + "</color>";
+            return string.Join("<color=#5A625C>  ·  </color>", parts);
         }
         // How long the player has to rise before the witness answers (D-412): 6 s by default, as live court gives counsel a
         // breath and no more; the slider runs 3-30 s, and at its end the clock waits for the player ("No limit").
@@ -1869,9 +1907,9 @@ namespace NizamEQanoon.Unity
             var root = new GameObject("Difficulty", typeof(Image), typeof(Button)); root.transform.SetParent(parent, false);
             var rect = root.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(1, 1); rect.sizeDelta = new Vector2(156, 22); rect.anchoredPosition = new Vector2(-132, y);
             var image = root.GetComponent<Image>(); image.color = new Color(.07f, .12f, .10f, .8f); ApplyButtonChrome(image);
-            var label = CreateTextAt(root.transform, "Label", Vector2.zero, new Vector2(0, 1), new Vector2(-116, 0), new Vector2(-8, 0), TextAnchor.MiddleRight, DefaultFont(), 12); label.text = "Difficulty (next hearing)"; label.raycastTarget = false;
-            var valueLabel = CreateTextAt(root.transform, "Value", new Vector2(1, 0), Vector2.one, new Vector2(10, 0), new Vector2(46, 0), TextAnchor.MiddleRight, DefaultFont(), 12); valueLabel.raycastTarget = false;
-            Action<string> showValue = current => valueLabel.text = current.ToUpperInvariant();
+            var label = CreateTextAt(root.transform, "Label", Vector2.zero, new Vector2(0, 1), new Vector2(-170, 0), new Vector2(-8, 0), TextAnchor.MiddleRight, DefaultFont(), 12); label.text = "Difficulty (next hearing)"; label.raycastTarget = false;
+            var valueLabel = CreateTextAt(root.transform, "Value", Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0), TextAnchor.MiddleCenter, DefaultFont(), 11); valueLabel.raycastTarget = false; valueLabel.richText = true;
+            Action<string> showValue = current => valueLabel.text = Segments(new[] { "LOW", "MEDIUM", "HARD" }, current == "low" ? 0 : current == "hard" ? 2 : 1);
             showValue(SelectedDifficulty);
             var button = root.GetComponent<Button>(); button.targetGraphic = image;
             button.onClick.AddListener(() =>
@@ -1882,9 +1920,15 @@ namespace NizamEQanoon.Unity
             });
             AddHoverPulse(button);
         }
+        // Who is speaking and in what role; once when the two are the same ("STATE COUNSEL", not "STATE COUNSEL · State Counsel").
+        public static string SpeakerLine(string speakerId)
+        {
+            var name = CourtroomCharacterIds.DisplayName(speakerId); var role = RoleName(speakerId);
+            return string.Equals(name, role, StringComparison.OrdinalIgnoreCase) ? name : $"{name}  ·  {role}";
+        }
         private static string RoleName(string speakerId)
         {
-            return speakerId == CourtroomCharacterIds.Judge ? "Presiding Judge" : speakerId == CourtroomCharacterIds.Witness ? "Witness" : speakerId == CourtroomCharacterIds.Prosecution ? "State Counsel" : speakerId == CourtroomCharacterIds.Defence ? "Defence Counsel" : "Court";
+            return speakerId == CourtroomCharacterIds.Judge ? "Presiding Judge" : speakerId == CourtroomCharacterIds.Witness ? "Witness" : speakerId == CourtroomCharacterIds.Prosecution ? "State Counsel" : speakerId == CourtroomCharacterIds.Defence ? "Defence Counsel" : speakerId == CourtroomCharacterIds.Accused ? "Ahmed Khan" : "Court";
         }
 
         private static string Humanize(string value)

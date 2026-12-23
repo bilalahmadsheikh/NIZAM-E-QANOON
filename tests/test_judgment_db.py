@@ -162,6 +162,31 @@ def test_a_named_section_reaches_the_judgments_that_cite_it(repo):
         assert h.authority["status"] == ("binding" if binds else "not_binding"), (h.court, h.authority)
 
 
+def test_judgment_search_says_the_models_are_down_and_never_uses_the_laptop_encoder(repo, monkeypatch):
+    """D-416: with the GPU encoder unreachable and the laptop's models off (D-338), the Judgments search answers 503
+    MODELS_UNAVAILABLE as /v1/search does (D-364); before, it loaded the laptop's bge-m3 and showed its list as hybrid"""
+    from fastapi.testclient import TestClient
+    import nizam.inference.encoder as cpu
+    import nizam.inference.remote as remote
+    from nizam.api.library import create_app
+    monkeypatch.setenv("NIZAM_WARM", "0")
+    monkeypatch.setenv("NIZAM_CPU_MODELS", "off")
+    monkeypatch.setenv("NIZAM_DENSE_PROFILE", "gpu")
+    monkeypatch.setenv("NIZAM_GPU_ENCODER_URL", "http://127.0.0.1:9")
+    def unreachable():
+        raise ConnectionError("the GPU service is not up")
+    monkeypatch.setattr(remote, "remote_encoder", unreachable)
+    monkeypatch.setattr(cpu, "encoder", lambda: pytest.fail("the laptop encoder was loaded"))
+    from nizam.storage.judgment_read import JudgmentRead
+    own = JudgmentRead()          # its own pool: the app closes the pool it is given, and `repo` is shared by the module
+    own.open()
+    with TestClient(create_app(judgments=own)) as client:
+        s = client.get("/v1/precedent/search", params={"q": "leave to appeal refused concurrent findings", "as_of": "2026-11-22"})
+    assert s.status_code == 503, s.text[:300]
+    d = s.json()["detail"]
+    assert d["code"] == "MODELS_UNAVAILABLE" and d["which"] == "search" and "Nothing else is used" in d["message"]
+
+
 def test_the_routes_serve_search_a_judgment_and_cases_on_a_section(repo, monkeypatch):
     monkeypatch.setenv("NIZAM_WARM", "0")
     from fastapi.testclient import TestClient

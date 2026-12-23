@@ -108,6 +108,9 @@ class _NodeRow extends StatelessWidget {
     final indent = (node.depth.clamp(0, 4)) * 18.0;
     final label = node.depth == 0 ? '' : printedLabel(node.kind, node.label);
     final showHeading = node.depth > 0 && (node.heading ?? '').trim().isNotEmpty;
+    // the text already opens with its own label ("Illustration A intentionally causes ...", 295 of 934 illustrations
+    // as segmented): the label is not printed beside it a second time; the text itself is shown as held (D-416)
+    final textOpensWithLabel = label.isNotEmpty && text != null && text.startsWith('$label ');
     final body = TextStyle(
       fontFamily: urdu ? 'Noto Nastaliq Urdu' : 'Spectral',
       fontSize: size + (urdu ? 2 : 0),
@@ -142,7 +145,7 @@ class _NodeRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
               children: [
-                if (label.isNotEmpty && !showHeading)
+                if (label.isNotEmpty && !showHeading && !textOpensWithLabel)
                   ConstrainedBox(
                     constraints: BoxConstraints(minWidth: size * 2.2),
                     child: Padding(

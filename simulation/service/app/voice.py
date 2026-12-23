@@ -17,8 +17,9 @@ from pydantic import BaseModel, Field
 
 from .config import Settings
 from .monitoring import ExecutionMonitor
+from . import speech_chunks
 from .urdu_numbers import spell_out_numbers
-from .voice_cast import URDU_FEMALE, URDU_MALE, add_room, casting_for, is_urdu, shift_pitch, speakable
+from .voice_cast import KOKORO, URDU_FEMALE, URDU_MALE, add_room, casting_for, is_urdu, shift_pitch, speakable
 
 
 class TtsRequest(BaseModel):
@@ -33,7 +34,12 @@ class LocalVoiceService:
     settings: Settings
     _whisper: object | None = None
     _piper: dict[str, object] = field(default_factory=dict)
+    _kokoro: object | None = None
     _lock: threading.Lock = field(default_factory=threading.Lock)
+    _kokoro_lock: threading.Lock = field(default_factory=threading.Lock)   # one line at a time has the whole CPU
+    _fixed: frozenset[tuple[str, str]] = frozenset()                       # (part, piece) the case file fixes (D-415)
+    _making: dict[str, threading.Event] = field(default_factory=dict)       # pieces being made now, by cache key
+    _making_lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property
     def default_voice_path(self) -> Path:
@@ -45,10 +51,30 @@ class LocalVoiceService:
             "stt_model": self.settings.voice_stt_model,
             "stt_model_loaded": self._whisper is not None,
             "tts_default_voice_present": self.default_voice_path.is_file(),
+            "tts_english_cast_present": all((self.settings.voice_dir / name).is_file() for name in (f"{KOKORO}.onnx", "voices-v1.0.bin")),
             "voice_dir": str(self.settings.voice_dir),
             "urdu_tts_configured": bool(self.settings.elevenlabs_api_key),
             "urdu_tts_offline": all((self.settings.voice_dir / f"{model}.onnx").is_file() for model in (URDU_MALE, URDU_FEMALE)),
         }
+
+    def keep(self, lines: list[tuple[str, str]]) -> None:
+        """The lines the case file fixes, each with its part (D-415). Their sentences, split as the client splits them,
+        are the only audio ever kept; a line the player or a model writes is made fresh and never stored (docs/11)."""
+        self._fixed = frozenset((part, piece) for part, text in lines for piece in speech_chunks.split(text))
+
+    def warm(self, lines: list[tuple[str, str]] = ()) -> dict[str, int]:
+        """Loads the English voice, then makes every sentence of the fixed lines not yet kept, in the order a hearing
+        reaches them, so the court never waits for one (D-415). A missing voice is left for the first request to report."""
+        counts = {"pieces": 0, "made": 0}
+        try:
+            self._render_cast(TtsRequest(characterId="judge_01", voice="cast", text="The court is in session."), False)
+            for part, text in lines:
+                for piece in speech_chunks.split(text):
+                    counts["pieces"] += 1
+                    counts["made"] += self._kept(TtsRequest(characterId=part, voice="cast", text=piece), False)[1]
+        except FileNotFoundError:
+            pass
+        return counts
 
     def transcribe(self, audio: bytes) -> str:
         if not audio:
@@ -86,10 +112,53 @@ class LocalVoiceService:
         return self._synthesize_cast(request, urdu)
 
     def _synthesize_cast(self, request: TtsRequest, urdu: bool) -> bytes:
+        """A sentence of a line the case file fixes is made once and kept (D-415); every other line is made fresh and
+        never stored."""
+        if (request.characterId, request.text) not in self._fixed:
+            return self._render_cast(request, urdu)
+        return self._kept(request, urdu)[0]
+
+    def _kept(self, request: TtsRequest, urdu: bool) -> tuple[bytes, int]:
+        """The kept audio of one fixed piece, made now if it is not on disk; (audio, 1 if made here). A piece asked for
+        while another thread makes it waits for that one rather than making it twice."""
+        import dataclasses
+        import hashlib
+        import json
+
+        # the key is everything that shapes the sound: the casting (model, speaker, pace, pitch, room), the language, and
+        # the words as said, so a change to how a number or a name is read makes that line again
+        casting = casting_for(request.characterId, urdu)
+        said = spell_out_numbers(request.text) if urdu else speakable(request.text)
+        key = hashlib.sha256(json.dumps([dataclasses.asdict(casting), urdu, said], sort_keys=True).encode("utf-8")).hexdigest()
+        path = self.settings.voice_cache_dir / f"{key}.wav"
+        while True:
+            if path.is_file():
+                return path.read_bytes(), 0
+            with self._making_lock:
+                making = self._making.get(key)
+                if making is None:
+                    making = self._making[key] = threading.Event()
+                    break
+            making.wait(timeout=120)   # made by another thread; if that failed, the file is absent and this one makes it
+        try:
+            audio = self._render_cast(request, urdu)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            partial = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
+            partial.write_bytes(audio)
+            os.replace(partial, path)   # a reader never sees half a file
+            return audio, 1
+        finally:
+            with self._making_lock:
+                self._making.pop(key, None)
+            making.set()
+
+    def _render_cast(self, request: TtsRequest, urdu: bool) -> bytes:
         import numpy as np
         from piper import SynthesisConfig
 
         casting = casting_for(request.characterId, urdu)
+        if casting.model == KOKORO:
+            return self._render_kokoro(request, casting)
         if urdu and self._voice_file(casting.model) is None:
             raise FileNotFoundError(f"Urdu voice model is missing: {casting.model}")  # never read Urdu with an English voice
         voice = self._get_piper(casting.model)
@@ -109,6 +178,38 @@ class LocalVoiceService:
             wav.setnchannels(1)
             wav.writeframes((np.clip(audio, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
         return output.getvalue()
+
+    def _render_kokoro(self, request: TtsRequest, casting) -> bytes:
+        """An English line in the part's Kokoro voice (D-415): paced by the casting, shifted only where it asks, with
+        the room mixed in as for every other voice."""
+        import numpy as np
+
+        kokoro = self._get_kokoro()
+        ratio = 2.0 ** (casting.semitones / 12.0)
+        language = "en-gb" if casting.speaker.startswith("b") else "en-us"   # Kokoro's British voices read British
+        with self._kokoro_lock:
+            samples, rate = kokoro.create(speakable(request.text), voice=casting.speaker, speed=1.0 / (casting.length_scale * ratio), lang=language)
+        if samples is None or len(samples) == 0:
+            raise ValueError("no speech audio generated")
+        audio = add_room(shift_pitch(np.asarray(samples, dtype=np.float32), casting.semitones), rate, casting.room)
+        output = io.BytesIO()
+        with wave.open(output, "wb") as wav:
+            wav.setframerate(rate)
+            wav.setsampwidth(2)
+            wav.setnchannels(1)
+            wav.writeframes((np.clip(audio, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
+        return output.getvalue()
+
+    def _get_kokoro(self):
+        with self._lock:
+            if self._kokoro is None:
+                model, voices = self.settings.voice_dir / f"{KOKORO}.onnx", self.settings.voice_dir / "voices-v1.0.bin"
+                if not (model.is_file() and voices.is_file()):
+                    raise FileNotFoundError(f"English cast voice is missing: {model.name} and {voices.name} (python setup_local_voice.py)")
+                from kokoro_onnx import Kokoro
+
+                self._kokoro = Kokoro(str(model), str(voices))
+            return self._kokoro
 
     def _voice_file(self, name: str) -> Path | None:
         path = self.settings.voice_dir / (name if name.endswith(".onnx") else f"{name}.onnx")
@@ -229,7 +330,8 @@ def create_voice_router(service: LocalVoiceService, monitor: ExecutionMonitor) -
         # (D-411); ElevenLabs is used instead only when its key is configured (config.py).
         urdu = is_urdu(request.text, request.language)
         is_urdu_cloud = urdu and bool(service.settings.elevenlabs_api_key)
-        engine = "elevenlabs" if is_urdu_cloud else "piper"
+        named_file = service._voice_file(request.voice) is not None
+        engine = "elevenlabs" if is_urdu_cloud else "kokoro" if not named_file and casting_for(request.characterId, urdu).model == KOKORO else "piper"
         monitor.record("voice.speak.started", character_id=request.characterId, voice=request.voice, language=request.language, text_length=len(request.text), engine=engine)
         monitor.record("voice.speak.synthesis.started", voice=request.voice, engine=engine, default_voice_present=service.default_voice_path.is_file())
         try:

@@ -39,7 +39,7 @@ PAIRS = {
     # Case library (user-built practice cases).
     "CHOOSE CASE": "مقدمہ منتخب کریں", "PRACTICE CASES": "مشقی مقدمات", "BUILD A NEW CASE": "نیا مقدمہ تیار کریں", "REFRESH": "تازہ کریں",
     "LET IT STAND": "سوال رہنے دیں", "Exhibits": "شواہد", "YOUR MOVE": "آپ کا اقدام", "WHY?": "کیوں؟",
-    "LESS": "کم", "Call witness": "گواہ طلب کریں", "Back": "واپس",
+    "LESS": "کم", "State calls its witness": "سرکاری گواہ", "Back": "واپس",
     "NO OBJECTION": "کوئی اعتراض نہیں", "Objection: Leading": "اعتراض: جواب سجھانے والا سوال", "Objection: Hearsay": "اعتراض: سنی سنائی بات", "Objection: Speculation": "اعتراض: قیاس آرائی",
     "Objection: Irrelevant": "اعتراض: غیر متعلقہ", "Objection: Argumentative": "اعتراض: تنگ کرنے والا سوال", "Objection: Beyond the cross": "اعتراض: جرح سے باہر", "THE COURT IS RULING": "عدالت فیصلہ سنا رہی ہے", "WITNESS RESPONDING": "گواہ جواب دے رہا ہے",
     "OBJECTION!": "اعتراض!", "SUSTAINED": "اعتراض منظور", "OVERRULED": "اعتراض مسترد", "WRONG GROUND": "غلط بنیاد", "RESERVED": "فیصلہ محفوظ", "OBJECT?": "اعتراض؟",

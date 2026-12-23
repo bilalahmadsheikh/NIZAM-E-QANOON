@@ -717,6 +717,26 @@ retrieval, same cases):
 - Results: `evals/results/urdu-writer-test-a-2026-11-30.json` (graded before and after the fixes, and the
   translation rerun).
 
+## 8b. Courtroom voices, text to speech (D-411, D-415)
+
+The courtroom (Nomosphere) speaks every part offline. Bench of 23 Dec 2026 (`tools/kaggle/tts_bench/`, Kaggle T4, five
+courtroom lines per voice), each voice scored by UTMOS (predicted naturalness, 1–5) and by the word error rate of
+Whisper large-v3 reading its audio back:
+
+| Voice | UTMOS | WER | Decision |
+|---|---|---|---|
+| Kokoro-82M (Apache-2.0), best voices af_heart, am_fenrir, am_puck | 4.46–4.51 | 0.04–0.07 | **In service for English** (narrator am_fenrir, clerk am_puck) |
+| Kokoro-82M, Hindi voices hf_alpha, hf_beta, hm_omega, hm_psi | 4.38–4.45 | ~0.06 | **In service**: bench and counsel, English with a South Asian accent |
+| Piper on L2-ARCTIC speakers (D-411) | 3.35 | 0.162 | Replaced for English |
+| Parler-TTS large | 1.70 | 10.6 | Rejected: unusable |
+| Chatterbox | — | — | Failed inside its own loader; not scored |
+| Indic Parler | — | — | Gated download; not tried |
+| MMS-TTS Urdu | 3.08 | — | Not adopted: UTMOS is English-trained, so 3.08 against 2.97 decides nothing |
+| Piper Urdu (ur_PK) | 2.97 | — | **In service for Urdu** |
+
+Kokoro runs through `kokoro-onnx` on the laptop CPU at about 0.5× real time (about 0.9× while the Unity player renders);
+its fp16 and int8 exports were no faster.
+
 ## 9. Run log (what happened, in order)
 
 | when (30 Nov) | run | account | what happened |

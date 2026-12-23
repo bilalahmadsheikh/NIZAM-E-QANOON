@@ -128,7 +128,14 @@ namespace NizamEQanoon.Unity
             if (hardLocked) return;
             EndPlayerFollow();
             if (presets == null || presets.Length == 0) Focus(CurrentTarget);
-            else { presetIndex = (presetIndex + 1) % presets.Length; CurrentViewLabel = presets[presetIndex].label; }
+            else
+            {
+                presetIndex = (presetIndex + 1) % presets.Length;
+                var label = presets[presetIndex].label; // counsel may have moved to the rostrum since the focus (D-414)
+                if (label == "Defence D1 - Counsel") presets[presetIndex] = CounselShot(true);
+                else if (label == "Prosecution P1 - Counsel") presets[presetIndex] = CounselShot(false);
+                CurrentViewLabel = presets[presetIndex].label;
+            }
         }
 
         private static CameraPreset[] WithUniversal(params CameraPreset[] speakerViews)
@@ -163,16 +170,27 @@ namespace NizamEQanoon.Unity
             return head - Vector3.up * (distance * Mathf.Tan(Camera.main.fieldOfView * Mathf.Deg2Rad * .5f) * .24f);
         }
 
-        private static CameraPreset[] PresetsFor(CourtroomCameraTarget target)
+        /// <summary>Counsel's close-up from where counsel now stands (D-414): across the well and a little in front, so the
+        /// wall, not the open rear, is behind. At counsel's table this is the authored shot; at the rostrum it follows.</summary>
+        private CameraPreset CounselShot(bool defenceSide)
+        {
+            var actor = defenceSide ? defence : prosecution;
+            var spot = actor == null ? new Vector3(defenceSide ? -2.55f : 2.55f, 0f, .65f) : new Vector3(actor.position.x, 0f, actor.position.z);
+            var eye = defenceSide ? 1.68f : 1.8f; var face = defenceSide ? 1.45f : 1.58f;
+            return new CameraPreset(defenceSide ? "Defence D1 - Counsel" : "Prosecution P1 - Counsel",
+                spot + new Vector3(defenceSide ? 1.55f : -1.55f, eye, .95f), spot + new Vector3(0f, face, -.05f));
+        }
+
+        private CameraPreset[] PresetsFor(CourtroomCameraTarget target)
         {
             if (target == CourtroomCameraTarget.Judge) return WithUniversal(
                 new CameraPreset("Judge J1 - Bench", new Vector3(0, 2.6f, .9f), new Vector3(0, 2.25f, 5.95f)),
                 new CameraPreset("Judge J2 - From Counsel", new Vector3(0, 2.85f, -5.2f), new Vector3(0, 2.35f, 3.5f)));
             if (target == CourtroomCameraTarget.Defence) return WithUniversal(
-                new CameraPreset("Defence D1 - Counsel", new Vector3(-1.0f, 1.68f, 1.6f), new Vector3(-2.55f, 1.45f, .6f)), // across the well: the left wall, not the open rear, is behind
+                CounselShot(true), // across the well: the left wall, not the open rear, is behind
                 new CameraPreset("Defence D2 - Wide", new Vector3(-2.8f, 3.6f, -11f), new Vector3(-2.2f, 1.8f, 2.0f)));
             if (target == CourtroomCameraTarget.Prosecution) return WithUniversal(
-                new CameraPreset("Prosecution P1 - Counsel", new Vector3(1.0f, 1.8f, 1.6f), new Vector3(2.55f, 1.58f, .6f)),
+                CounselShot(false),
                 new CameraPreset("Prosecution P2 - Wide", new Vector3(2.8f, 3.6f, -10.5f), new Vector3(2.2f, 1.8f, 2.0f)));
             if (target == CourtroomCameraTarget.Witness) return WithUniversal(
                 new CameraPreset("Witness W1 - Box", new Vector3(.9f, 2.15f, 3.1f), new Vector3(3.7f, 1.95f, 1.5f)),

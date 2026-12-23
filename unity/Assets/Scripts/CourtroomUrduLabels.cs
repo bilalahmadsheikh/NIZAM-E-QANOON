@@ -78,7 +78,7 @@ namespace NizamEQanoon.Unity
             ["YOUR MOVE"] = "\ufee1\ufe8d\ufeaa\ufed7\ufe8d \ufe8e\ufb90 \ufb56\ufe81", // آپ کا اقدام
             ["WHY?"] = "\u061f\ufb9e\ufeee\ufbff\ufb90", // کیوں؟
             ["LESS"] = "\ufee2\ufb90", // کم
-            ["Call witness"] = "\ufb9f\ufbfe\ufeae\ufb90 \ufe90\ufee0\ufec3 \ufba6\ufe8d\ufeee\ufb94", // گواہ طلب کریں
+            ["State calls its witness"] = "\ufba6\ufe8d\ufeee\ufb94 \ufbfc\ufead\ufe8e\ufb90\ufeae\ufeb3", // سرکاری گواہ
             ["Back"] = "\ufeb2\ufb58\ufe8d\ufeed", // واپس
             ["OBJECTION!"] = "!\ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض!
             ["SUSTAINED"] = "\ufead\ufeee\ufec8\ufee8\ufee3 \ufebd\ufe8d\ufeae\ufe98\ufecb\ufe8d", // اعتراض منظور

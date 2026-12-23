@@ -104,6 +104,9 @@ namespace NizamEQanoon.Unity
     [Serializable] public class TrialJudgmentAuthority { public string id; public string title; public string detail; public string text; public string record_id; }
     // The prologue the narrator tells before the court sits, and the opening of court (D-412).
     [Serializable] public class TrialStory { public string court; public string title; public string caption; public TrialStoryBeat[] beats; public string clerk; public string opening;
+        public string charge; public string plea; public string plea_recorded; // D-414: CrPC ss.265-D, 265-E
+        public TrialBriefing briefing; public string resumed; // D-414: the trial's case file; a saved hearing's opening
         public bool IsTold => beats != null && beats.Length > 0; }
     [Serializable] public class TrialStoryBeat { public string kicker; public string text; }
+    [Serializable] public class TrialBriefing { public string summary; public string[] record; public string[] disputes; public string witness; public string task; }
 }

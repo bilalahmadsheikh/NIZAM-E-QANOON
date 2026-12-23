@@ -32,6 +32,17 @@ namespace NizamEQanoon.Unity
         public string Stage { get; set; }
         public string ExaminationPhase { get; set; }
         private bool Closing => Stage == "closing";
+        private bool accusedOnFeet;
+        /// <summary>The accused stands, clear of his chair, while the Court examines him under CrPC s.342 (D-414), and sits
+        /// again when the examination ends; the beat comes from the service.</summary>
+        private void StageAccused(CourtroomEvent courtroomEvent)
+        {
+            var examined = courtroomEvent.metadata != null && courtroomEvent.metadata.TryGetValue("beat", out var beat) && beat == "statement_342";
+            if (examined == accusedOnFeet) return;
+            accusedOnFeet = examined;
+            animationController.Move(CourtroomCharacterIds.Accused, examined ? CourtroomPositionId.AccusedStanding : CourtroomPositionId.AccusedSeat,
+                examined ? CourtroomAnimationAction.Stand : CourtroomAnimationAction.Sit);
+        }
         private CourtroomPositionId AdvocatePlace(string speakerId)
         {
             if (Closing) return CourtroomPositionId.Rostrum;
@@ -66,6 +77,7 @@ namespace NizamEQanoon.Unity
         {
             playerMovement?.SetLocked(true);
             CourtroomRuntimeMonitor.RecordCourtroomEvent(courtroomEvent);
+            StageAccused(courtroomEvent);
             if (courtroomEvent.type == CourtroomEventType.WitnessCalled)
                 animationController.Move(CourtroomCharacterIds.Witness, CourtroomPositionId.WitnessStand, CourtroomAnimationAction.Stand);
             else if (courtroomEvent.type == CourtroomEventType.WitnessReturned)

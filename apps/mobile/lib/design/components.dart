@@ -440,7 +440,11 @@ class _LoadFailureState extends State<LoadFailure> {
           ),
           const SizedBox(height: 20),
           Text(
-            offline ? 'Waiting for the library' : 'Unable to load this page',
+            offline
+                ? 'Waiting for the library'
+                : error is LibraryFailure && error.modelsDown
+                    ? 'The search models are down'
+                    : 'Unable to load this page',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),

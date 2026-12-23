@@ -94,6 +94,14 @@ namespace NizamEQanoon.Unity
             CreatePicture("Artwork", texture, center + new Vector3(0, 0, -.027f), new Vector2(width, height), .12f).transform.SetParent(root, true);
         }
 
+        // The sign names the court the hearing is in (D-414): a trial sits in the Sessions Court, an appeal in the High Court.
+        public static void UseCourt(bool trial)
+        {
+            var sign = GameObject.Find("Court Sign Bilingual"); if (sign == null) return;
+            var texture = Resources.Load<Texture2D>(MaterialsPath + (trial ? "court-sign-sessions" : "court-sign-bilingual")); if (texture == null) return;
+            texture.anisoLevel = 8; sign.GetComponent<Renderer>().sharedMaterial.mainTexture = texture;
+        }
+
         private static GameObject CreatePicture(string name, Texture2D texture, Vector3 position, Vector2 size, float gloss)
         {
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad); quad.name = name;

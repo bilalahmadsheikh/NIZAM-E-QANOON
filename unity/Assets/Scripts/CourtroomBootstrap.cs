@@ -14,9 +14,15 @@ namespace NizamEQanoon.Unity
                 new GameObject("Courtroom Prototype").AddComponent<CourtroomBootstrap>();
         }
 
+        // D-415: the courtroom needs no more than 60 frames a second, and 20 when it is not in front; an uncapped or
+        // display-rate frame loop took half the laptop's CPU from the voices made beside it (Kokoro 0.9 -> 0.5 real time).
+        public const int FocusedFrameRate = 60, BackgroundFrameRate = 20;
+        private void OnApplicationFocus(bool focused) { if (!Application.isEditor) Application.targetFrameRate = focused ? FocusedFrameRate : BackgroundFrameRate; }
+
         private void Start()
         {
             Application.runInBackground = true;
+            if (!Application.isEditor) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = Application.isFocused ? FocusedFrameRate : BackgroundFrameRate; }
             var camera = Camera.main ?? new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>(); camera.tag = "MainCamera"; camera.fieldOfView = 38.89f; camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.04f, .055f, .075f); camera.transform.position = new Vector3(0, 2.85f, -5.2f); camera.transform.LookAt(new Vector3(0, 2.35f, 3.5f));
             camera.allowHDR = true; camera.renderingPath = RenderingPath.DeferredShading; QualitySettings.shadows = ShadowQuality.All; QualitySettings.shadowResolution = ShadowResolution.High; QualitySettings.shadowDistance = 35f; QualitySettings.shadowCascades = 2; // 0 is not a valid cascade count and silently disables all directional shadows.
             var listener = FindFirstObjectByType<AudioListener>() ?? camera.gameObject.AddComponent<AudioListener>(); listener.enabled = true;
@@ -38,7 +44,7 @@ namespace NizamEQanoon.Unity
             positions.Create(CourtroomPositionId.ClerkSeat, new Vector3(0, 1.25f, 3.8f));
             positions.Create(CourtroomPositionId.DefenceStanding, new Vector3(-2.55f, 0f, .65f));
             positions.Create(CourtroomPositionId.ProsecutorStanding, new Vector3(2.55f, 0f, .65f));
-            positions.Create(CourtroomPositionId.AccusedStanding, new Vector3(-3.25f, 0f, -2.20f));
+            positions.Create(CourtroomPositionId.AccusedStanding, new Vector3(-3.28f, 0f, -1.88f)); // in front of his chair's seat (front edge z -2.16), clear of it (D-414)
             positions.Create(CourtroomPositionId.CourtEntrance, new Vector3(0, 0, -5.5f));
             positions.Create(CourtroomPositionId.EvidencePresentation, new Vector3(0, 1.25f, 3));
             var bench = new Vector3(0f, 0f, 6f);
@@ -101,6 +107,7 @@ namespace NizamEQanoon.Unity
             var wideFraming = CreateAnchor("Camera Focus Wide", new Vector3(0, 1.95f, 3.5f));
             var defenceFraming = CreateAnchor("Camera Focus Defence To Judge", new Vector3(-.35f, 2.18f, 4.5f));
             var backend = new BackendClient();
+            CourtroomSetDressing.UseCourt(backend.TrialMode);
             var simulation = new CourtroomSimulation(backend, useCaseDiary: !backend.TrialMode);  // appeals are kept in the backend case diary
             gameObject.AddComponent<CourtroomHearingClock>().Initialize(simulation);
             var presentation = gameObject.AddComponent<CourtroomPresentation>(); presentation.Initialize(simulation);
@@ -147,7 +154,10 @@ namespace NizamEQanoon.Unity
                 yield return simulation.PreviewCase();  // a user-built practice case opens under its own name
                 if (simulation.Case != null && simulation.Case.IsUserCase) opening.UseCase(simulation.Case.title);
             }
-            else yield return backend.GetTrialStory(opening.UseStory, error => Debug.LogWarning($"No prologue: {error}")); // D-412
+            else yield return backend.GetTrialStory(story => { opening.UseStory(story); presentation.UseTrialStory(story); },
+                error => Debug.LogWarning($"No prologue: {error}")); // D-412; D-414: the trial's own case file
+            // A hearing saved by an earlier run is resumed, not begun again (D-414); the controller starts after the opening.
+            if (backend.TrialMode && PlayerPrefs.HasKey("NizamEQanoon.TrialSession")) opening.Resuming();
             opening.Begin();
         }
 

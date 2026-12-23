@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -31,29 +32,66 @@ ARTICLES = {
     "161": "The Judge may ask any question; no objection lies to it",
 }
 
-SQL = """
+# Every unit under each section or Article, at any depth: a proviso under a sub-section and the clauses under it are
+# part of the text (D-414: CrPC section 340(2)'s proviso and PPC section 302's sat two levels down and were cut off
+# when only one level was read). Asked by ids, never by a join through the view, whose plan took ten minutes.
+SECTION_IDS_SQL = """
+select json_agg(json_build_object('section', s.label, 'id', p.id, 'root', p.id = s.id, 'heading', s.heading))
+from provision s join provision p on p.instrument_id = s.instrument_id and p.path <@ s.path and p.is_active
+where s.instrument_id = '{instrument}' and s.is_active and s.kind::text = 'section' and s.label = any(array[{labels}]);
+"""
+UNITS_SQL = """
 begin;
 set local nzq.as_of = '{as_of}';
-with article as (
-  select p.id, p.label, p.heading, p.path
-  from provision p
-  where p.instrument_id = '{instrument}' and p.is_active and p.kind::text = 'section' and p.label = any(array[{labels}])
-), part as (
-  select a.label, 0 as depth, a.path as path, null::text as clause, o.text_en
-  from article a join operative_provision o on o.provision_id = a.id
-  union all
-  select a.label, 1, o.path, o.label, o.text_en
-  from article a join operative_provision o on o.parent_id = a.id
-)
 select json_build_object(
-  'articles', (select json_agg(json_build_object(
-      'label', a.label, 'heading', a.heading, 'provision_id', a.id,
-      'parts', (select json_agg(json_build_object('clause', p.clause, 'text', p.text_en) order by p.depth, p.path)
-                from part p where p.label = a.label)) order by a.label::int) from article a),
+  'units', (select json_agg(json_build_object('id', o.provision_id, 'parent', o.parent_id, 'ordinal', o.ordinal,
+                   'label', o.label, 'heading', o.heading, 'text', o.text_en))
+            from operative_provision o where o.provision_id = any(array[{ids}]::uuid[])),
   'instrument', (select json_build_object('short_title', short_title, 'number', number, 'year', year, 'source_url', source_url)
                  from v_release_instrument where id = '{instrument}'));
 commit;
 """
+
+
+def psql(sql: str) -> dict | list | None:
+    """One statement's JSON line, as `./nz psql` runs it but with -T: without it `docker compose exec` waits on a
+    terminal when stdin is a pipe (D-414)."""
+    command = ["docker", "compose", "-f", str(ROOT / "infra" / "compose.yaml"), "exec", "-T", "postgres", "psql", "-U",
+               os.environ.get("POSTGRES_USER", "nizam"), "-d", os.environ.get("NIZAM_TARGET_DB", "nizam_clean"), "-At", "-q"]
+    result = subprocess.run(command, input=sql, text=True, capture_output=True, cwd=ROOT, check=True)
+    return json.loads(next(line for line in result.stdout.splitlines() if line.startswith(("{", "[", "null"))))
+
+
+def read_sections(instrument: str, labels: list[str], as_of: str) -> tuple[dict[str, dict], dict]:
+    """Each section's operative units as at `as_of`, in document order: its own text, then each child by ordinal,
+    depth first, so a proviso's clauses follow the proviso. A unit not operative at the date is absent. A section
+    whose text sits wholly in its sub-sections (QSO Article 137) has no unit of its own and is kept by its children;
+    a section with no operative unit at all is missing from the result. Returns (sections by label, the
+    instrument's record)."""
+    members = psql(SECTION_IDS_SQL.format(instrument=instrument, labels=",".join(f"'{label}'" for label in labels))) or []
+    data = psql(UNITS_SQL.format(as_of=as_of, instrument=instrument, ids=",".join(f"'{item['id']}'" for item in members)))
+    units = data["units"] or []
+    by_id = {unit["id"]: unit for unit in units}
+    children: dict[str, list[dict]] = {}
+    for unit in units:
+        children.setdefault(unit["parent"], []).append(unit)
+    for siblings in children.values():
+        siblings.sort(key=lambda unit: (unit["ordinal"] is None, unit["ordinal"] or 0))
+    sections = {}
+    for member in members:
+        if not member["root"]:
+            continue
+        unit = by_id.get(member["id"])
+        parts = [{"clause": None, "text": unit["text"]}] if unit else []
+        stack = list(reversed(children.get(member["id"], [])))
+        while stack:
+            child = stack.pop()
+            parts.append({"clause": child["label"], "text": child["text"]})
+            stack.extend(reversed(children.get(child["id"], [])))
+        if parts:
+            sections[member["section"]] = {"label": member["section"], "heading": unit["heading"] if unit else member["heading"],
+                                           "provision_id": member["id"], "parts": parts}
+    return sections, data["instrument"]
 
 
 def _text(parts: list[dict]) -> str:
@@ -75,13 +113,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--as-of", default="2026-12-23")
     args = parser.parse_args()
-    labels = ",".join(f"'{label}'" for label in ARTICLES)
-    sql = SQL.format(as_of=args.as_of, instrument=QSO_FEDERAL, labels=labels)
-    result = subprocess.run([str(ROOT / "nz"), "psql", "-At", "-q"], input=sql, text=True, capture_output=True, cwd=ROOT, check=True)
-    line = next(line for line in result.stdout.splitlines() if line.startswith("{"))
-    data = json.loads(line)
-    instrument = data["instrument"]
-    found = {item["label"]: item for item in data["articles"] or []}
+    found, instrument = read_sections(QSO_FEDERAL, list(ARTICLES), args.as_of)
     missing = sorted(set(ARTICLES) - set(found), key=int)
     if missing:
         print(f"articles not found as at {args.as_of}: {missing}", file=sys.stderr)
