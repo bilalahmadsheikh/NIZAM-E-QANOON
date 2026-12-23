@@ -31,6 +31,13 @@ def test_each_part_keeps_its_own_statements_and_the_shared_ones():
         "Is bail allowed under s. 9 CNSA?", "Can Art. 184(3) be used?"]
 
 
+@pytest.fixture(autouse=True)
+def no_title_reads(monkeypatch):
+    """these units are not in the corpus: the margin's copy test (D-388) reads no titles, as in tests/test_gate.py.
+    Without it the gate read the database with ids like "w3" and every search test here failed (found 24 Dec)"""
+    monkeypatch.setattr(G, "bundle_titles", lambda r, connect_fn=None: {})
+
+
 def _cands(tag: str, strong: bool):
     scores = [6.0, 1.0, 0.5] if strong else [-3.0, -3.5, -4.0]
     return [UnitCandidate(f"{tag}{i}", f"v-{tag}{i}", f"I-{tag}", 0.03 - i * 0.001, i, {}, False, s)
