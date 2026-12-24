@@ -1172,6 +1172,26 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-418 · 2026-12-24 · The whole app tested live on one Modal L40S: every GPU model on one 48 GB card, answers 72 → 26 s median, the courtroom bench clean, nine findings recorded and the GPU stopped; $3.97 spent
+Area: serving (tools/modal), L3–L7, courtroom, Unity (D-338, D-364, D-388, D-404, D-406, D-410, D-412, D-417; docs/E2E-LIVE-L40S-2026-12-24.md) · Status: tested live; findings open; the GPU stopped
+- **Why.** The owner asked for the full app to be tested as it would run for real (phone, API, database, courtroom,
+  Unity, GPU models), recorded on video, with the cost tracked and the GPU not left running; fixes after it stopped.
+- **Serving.** `tools/modal/live_l40s.py` runs the writer (Qwen4-35B-A3B Q4_K_M with the writer adapter, D-346), the 8B
+  encoder and both 8B reranker copies (D-388) on one L40S; `tools/modal/live_connect.sh` relays them to the API and the
+  courtroom. Services must listen on 0.0.0.0 for `modal.forward` (the first session, bound to 127.0.0.1, was lost).
+  Loaded in 69 s; 37,110 MiB loaded, 45,448 of 46,068 MiB at peak. No laptop model was used (D-338).
+- **Measured.** 15 golden-dev questions: median 72.1 → 25.8 s against the T4 pair, same outcome 14 of 15 (S4-C17 failed
+  its check). Routes 61 of 64. Courtroom bench: 30 hearings, 150 replies, 0 failed, Urdu replies in Urdu 45 of 50
+  (38 in D-406). A whole Unity hearing was played to its judgment. Videos in `E:\nizam-data\e2e\video\`.
+- **Findings (report §3), to fix next.** F1 an arrest question fails its check every time on an evidence item
+  catalogued "Punjab Police Promotion Rules, 1934"; F2 the trial judgment credits the defence and still convicts in the
+  same reasons; F3 the scorecard's JSON is cut off and `/session/scorecard` returns 503; F4 S4-C17 and Punjab eviction
+  fail T1; F5 three retrieval gaps carried from D-417; F6 a footnote marker in a Library heading; F7 GPU memory near
+  full; F8 "kaggle" labels on a Modal backend; F9 the stop file was not acted on in time.
+- **Readiness.** A supervised pilot, yes; an open public release, not yet (F1–F4, κ and G2's oracle set, no host).
+- **Cost.** $3.97 on Modal (L40S $2.60, CPU and RAM $1.17, downloads $0.20). Real running, checked 24 Dec: Hetzner
+  AX42 €99/month for the database and API, a RunPod L40S $1.09/h (~$796/month) or Modal $2.88/h; report §6.
+
 ### D-417 · 2026-12-24 · The end-to-end check's findings fixed: law search ranks the 50-deep slate D-180 chose, a bare Article searches the Constitutions, an Urdu pre-arrest-bail gloss, twenty territorial repeals read by their West Pakistan titles, clean snippets and Chapter lines, and three app fixes; released copies, two rent-law statuses and the short murder wordings left for the owner
 Area: L1/L2 status recorders, L3 retrieval, L6 search route, L7 app, tools (D-180, D-248, D-338, D-364, D-371, D-416; docs/E2E-CHECK-2026-12-23.md) · Status: built; tested; checked live on the account-7 GPU session and on the emulator
 - **Why.** The owner asked for every finding of the 23 Dec check (docs/E2E-CHECK-2026-12-23.md) to be fixed, pre-arrest

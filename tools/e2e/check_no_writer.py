@@ -248,7 +248,7 @@ for name, body in [("answer: murder (golden wording)", {"q": "What is the punish
            "down": detail if isinstance(detail, dict) else None}
     record("writer", name, "POST", "/v1/answers", s, ms, got,
            "answered when the writer is up; else 503 MODELS_UNAVAILABLE, never an answer made without it (D-364)",
-           (s == 200 and p.get("outcome") in ("answered", "abstained")) or (s == 503 and "MODELS_UNAVAILABLE" in json.dumps(detail)),
+           (s == 200 and p.get("outcome") in ("answer", "conditional", "abstained")) or (s == 503 and "MODELS_UNAVAILABLE" in json.dumps(detail)),
            body=body)
 if first_judgment:
     path = f"/v1/precedent/judgments/{first_judgment}/summary"
