@@ -33,6 +33,9 @@ class Settings:
     kaggle_tunnel_url: str = os.getenv("NQ_KAGGLE_TUNNEL_URL", "")
     kaggle_tunnel_token: str = os.getenv("NQ_KAGGLE_TUNNEL_TOKEN", "")
     kaggle_model: str = os.getenv("NQ_KAGGLE_MODEL", "Qwen/Qwen3-14B")
+    # D-419: where the tunnelled GPU session runs, named in readiness and in error text (the tunnel's contract is the
+    # same on a Kaggle notebook and on a Modal L40S, D-418; `provider` stays "kaggle" for the clients' schema)
+    tunnel_host: str = os.getenv("NQ_TUNNEL_HOST", "kaggle")
     request_timeout_seconds: float = float(os.getenv("NQ_LLM_TIMEOUT", "650"))
     voice_enabled: bool = os.getenv("NQ_VOICE_ENABLED", "true").lower() == "true"
     voice_stt_model: str = os.getenv("NQ_VOICE_STT_MODEL", "base")
@@ -76,5 +79,7 @@ class Settings:
             raise ValueError("GOOGLE_API_KEY is required when NQ_LLM_MODE=google")
         if self.llm_mode == "kaggle_tunnel" and (not self.kaggle_tunnel_url or not self.kaggle_tunnel_token):
             raise ValueError("NQ_KAGGLE_TUNNEL_URL and NQ_KAGGLE_TUNNEL_TOKEN are required when NQ_LLM_MODE=kaggle_tunnel")
+        if self.tunnel_host not in {"kaggle", "modal"}:
+            raise ValueError("NQ_TUNNEL_HOST must be 'kaggle' or 'modal'")
         if self.voice_max_audio_bytes <= 0:
             raise ValueError("NQ_VOICE_MAX_AUDIO_BYTES must be positive")

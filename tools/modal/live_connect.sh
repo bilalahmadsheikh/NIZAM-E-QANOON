@@ -37,10 +37,10 @@ NIZAM_GPU_ENCODER_TIMEOUT=30 NIZAM_GPU_RERANKER_TIMEOUT=120 \
 cd $ROOT/simulation
 python3 - "$WTOKEN" <<'P'
 import pathlib, sys
-env = pathlib.Path("service/.env"); keys = {"NQ_LLM_MODE", "NQ_KAGGLE_TUNNEL_URL", "NQ_KAGGLE_TUNNEL_TOKEN", "NQ_KAGGLE_MODEL", "NQ_LAW_LIBRARY_URL"}
+env = pathlib.Path("service/.env"); keys = {"NQ_LLM_MODE", "NQ_KAGGLE_TUNNEL_URL", "NQ_KAGGLE_TUNNEL_TOKEN", "NQ_KAGGLE_MODEL", "NQ_LAW_LIBRARY_URL", "NQ_TUNNEL_HOST"}
 keep = [l for l in (env.read_text().splitlines() if env.exists() else []) if l.split("=")[0].strip() not in keys]
 env.write_text("\n".join(keep + ["NQ_LLM_MODE=kaggle_tunnel", "NQ_KAGGLE_TUNNEL_URL=http://127.0.0.1:8899",
-    f"NQ_KAGGLE_TUNNEL_TOKEN={sys.argv[1]}", "NQ_KAGGLE_MODEL=Qwen/Qwen4-35B-A3B", "NQ_LAW_LIBRARY_URL=http://127.0.0.1:8080"]) + "\n")
+    f"NQ_KAGGLE_TUNNEL_TOKEN={sys.argv[1]}", "NQ_KAGGLE_MODEL=Qwen/Qwen4-35B-A3B", "NQ_LAW_LIBRARY_URL=http://127.0.0.1:8080", "NQ_TUNNEL_HOST=modal"]) + "\n")
 P
 pkill -f "service.app.main:app" 2>/dev/null || true; sleep 1
 setsid nohup ~/simvenv/bin/python -m uvicorn service.app.main:app --host 0.0.0.0 --port 8100 >> $ROOT/logs/nomosphere.log 2>&1 < /dev/null &

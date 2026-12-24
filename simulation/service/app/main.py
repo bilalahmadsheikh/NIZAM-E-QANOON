@@ -18,7 +18,9 @@ from fastapi.responses import HTMLResponse
 
 from .config import Settings
 from .llm import GoogleClient, KaggleTunnelClient, LLMClient, LLMUnavailable, LocalOnlyGuard, OllamaClient, ScriptedClient
-from .models import AgentReply, AgentReplyData, Authority, CounselRequest, CounselResponse, LegalVerifierData, Readiness, Scorecard, ScorecardData, SessionRequest, StateReplyData
+from pydantic import BaseModel
+
+from .models import AgentReply, AgentReplyData, Authority, CounselRequest, CounselResponse, LegalVerifierData, Readiness, RubricItem, Scorecard, ScorecardData, ScoreItem, SessionRequest, StateReplyData
 from .monitoring import ExecutionMonitor
 from .packet import CasePacket, PacketError
 from .case_rag import CaseRag
@@ -48,6 +50,22 @@ def _load_generation(settings: Settings, prompt_version: str) -> dict[str, Any]:
         "seed": config["seed"],
         "num_predict": config["token_limit"],
     }
+
+
+def scorecard_token_budget() -> int:
+    """D-419: the scorecard's output budget, read from its own schema: every text field at its longest, at three
+    characters a token, plus 1,024 for keys, numbers and punctuation. The bench's 700 (judge_v1) cut a scorecard off
+    mid-string on 24 Dec (D-418 F3), and a cut reply only fails validation; the writer stops when the JSON closes."""
+    def longest(model: type[BaseModel]) -> int:
+        total = 0
+        for field in model.model_fields.values():
+            total += max((getattr(m, "max_length", 0) or 0) for m in field.metadata) if field.metadata else 0
+        return total
+    items = ScorecardData.model_fields["items"]
+    rubric = ScorecardData.model_fields["rubric"]
+    count = lambda f: max(getattr(m, "max_length", 0) or 0 for m in f.metadata)
+    chars = count(items) * longest(ScoreItem) + count(rubric) * longest(RubricItem)
+    return -(-chars // 3) + 1024
 
 
 def court_adapter_for(active: LLMClient, body: SessionRequest) -> dict[str, str]:
@@ -189,7 +207,7 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
     elif settings.llm_mode == "google":
         client = GoogleClient(settings.google_api_key, settings.google_model, settings.request_timeout_seconds)
     elif settings.llm_mode == "kaggle_tunnel":
-        client = KaggleTunnelClient(settings.kaggle_tunnel_url, settings.kaggle_tunnel_token, settings.kaggle_model, settings.request_timeout_seconds)
+        client = KaggleTunnelClient(settings.kaggle_tunnel_url, settings.kaggle_tunnel_token, settings.kaggle_model, settings.request_timeout_seconds, settings.tunnel_host)
     else:
         client = OllamaClient(settings.ollama_url, settings.model, settings.request_timeout_seconds, expected_digest)
 
@@ -247,7 +265,8 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         is_ready, digest, detail = await active.ready()
         model = active.model if isinstance(active, (OllamaClient, GoogleClient, KaggleTunnelClient)) else "scripted-demo"
         monitor.record("readiness.checked", ready=is_ready, provider=active.provider, mode=active.mode, model=model, model_digest=digest, detail=detail)
-        return Readiness(ready=is_ready, mode=active.mode, model=model, model_digest=digest, provider=active.provider, detail=detail)
+        return Readiness(ready=is_ready, mode=active.mode, model=model, model_digest=digest, provider=active.provider, detail=detail,
+                         host=getattr(active, "host", None))
 
     @application.get("/cases/ahmed_appeal")
     async def case_summary() -> dict[str, Any]:
@@ -490,6 +509,7 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         monitor.record("appellate.scorecard.received", transcript_turns=len(body.transcript), transcript_characters=sum(len(turn.text) for turn in body.transcript))
         system, payload = _prompt_payload(packet, body, settings, "scorecard_v1")
         payload["task"] = "scorecard"
+        payload["generation"] = {**payload["generation"], "num_predict": scorecard_token_budget()}
         monitor.record("appellate.scorecard.prompt.built", system_characters=len(system), payload_keys=sorted(payload))
         active: LLMClient = request.app.state.llm_client
         try:

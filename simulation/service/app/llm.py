@@ -313,11 +313,16 @@ class KaggleTunnelClient(LLMClient):
     mode = "live"
     provider = "kaggle"
 
-    def __init__(self, base_url: str, token: str, model: str, timeout: float) -> None:
+    def __init__(self, base_url: str, token: str, model: str, timeout: float, host: str = "kaggle") -> None:
         self.base_url = base_url.rstrip("/")
         self.token = token
         self.model = model
         self.timeout = timeout
+        self.host = host                           # D-419: "kaggle" or "modal", for what the reader is told
+
+    @property
+    def _where(self) -> str:
+        return "Modal" if self.host == "modal" else "Kaggle"
 
     @property
     def _headers(self) -> dict[str, str]:
@@ -330,10 +335,10 @@ class KaggleTunnelClient(LLMClient):
                 response.raise_for_status()
             body = response.json()
             if not body.get("ready"):
-                return False, body.get("digest"), body.get("detail", "Kaggle model is not ready")
-            return True, body.get("digest"), body.get("detail", "Kaggle GPU model is ready")
+                return False, body.get("digest"), body.get("detail", f"{self._where} model is not ready")
+            return True, body.get("digest"), body.get("detail", f"{self._where} GPU model is ready")
         except (httpx.HTTPError, ValueError) as exc:
-            return False, None, f"Kaggle live session is unavailable: {type(exc).__name__}: {exc}"
+            return False, None, f"{self._where} live session is unavailable: {type(exc).__name__}: {exc}"
 
     async def generate(self, system: str, payload: dict[str, Any], schema: type[BaseModel], adapter: str | None = None) -> LLMResult:
         """adapter: "court" turns on the courtroom adapter for this request (D-401); the session refuses it (409) when it
@@ -352,4 +357,4 @@ class KaggleTunnelClient(LLMClient):
             body = response.json()
             return LLMResult(schema.model_validate_json(body["content"]), body["model"], body["digest"])
         except (httpx.HTTPError, KeyError, ValueError, ValidationError) as exc:
-            raise LLMUnavailable(f"Kaggle response failed validation: {type(exc).__name__}: {exc}") from exc
+            raise LLMUnavailable(f"{self._where} response failed validation: {type(exc).__name__}: {exc}") from exc

@@ -40,6 +40,15 @@ void main() {
     expect(find.text('Which link is unproved?'), findsOneWidget);
   });
 
+  test('the answering model names where it runs when the service says (D-419)', () async {
+    final modal = NomosphereClient(MockClient((_) async =>
+        _json({'ready': true, 'model': 'Qwen/Qwen4-35B-A3B', 'provider': 'kaggle', 'host': 'modal'})), 'http://test');
+    expect((await modal.status()).provider, 'modal');
+    final older = NomosphereClient(MockClient((_) async =>
+        _json({'ready': true, 'model': 'Qwen/Qwen4-35B-A3B', 'provider': 'kaggle', 'host': null})), 'http://test');
+    expect((await older.status()).provider, 'kaggle');
+  });
+
   test('a service error is reported in its own words', () async {
     final client = NomosphereClient(MockClient((_) async => _json({'detail': 'model unavailable'}, 503)), 'http://test');
     await expectLater(client.openHearing(), throwsA(predicate((e) => '$e' == 'model unavailable')));

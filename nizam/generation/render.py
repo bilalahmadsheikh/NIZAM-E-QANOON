@@ -22,6 +22,7 @@ from typing import Protocol
 
 from nizam.generation.contracts import Draft
 from nizam.generation.packet import EvidencePacket, PacketItem, division_names
+from nizam.shared.reader_heading import reader_heading
 
 
 @dataclass(frozen=True)
@@ -117,10 +118,11 @@ def _cuts_a_word(text: str, start: int, end: int) -> bool:
 
 
 def _resolved(handle: str, it: PacketItem, packet: EvidencePacket, source_url: str | None = None) -> ResolvedCitation:
+    # D-419: the heading the reader sees, without print marks; the writer read the record as it is
     src = dict(it.source)
     pages = (src.get("page_first"), src.get("page_last")) if src.get("page_first") else None
     return ResolvedCitation(
-        handle=handle, kind=it.kind, key=it.key, label=it.label, heading=it.heading, unit_id=it.unit_id,
+        handle=handle, kind=it.kind, key=it.key, label=it.label, heading=reader_heading(it.heading), unit_id=it.unit_id,
         judgment_id=it.judgment_id, as_of=packet.as_of, territory=packet.territory, version_ids=it.version_ids,
         source_url=source_url or src.get("url"), source_sha256=src.get("sha256"), pages=pages, facts=it.facts,
         divisions=division_names(it.divisions))

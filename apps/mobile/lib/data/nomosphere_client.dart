@@ -34,7 +34,8 @@ class NomosphereClient {
     return (
       ready: body['ready'] == true,
       model: '${body['model'] ?? 'unknown'}',
-      provider: '${body['provider'] ?? body['mode'] ?? 'unknown'}',
+      // D-419: where the model runs ("modal", "kaggle") when the service says, else its provider
+      provider: '${body['host'] ?? body['provider'] ?? body['mode'] ?? 'unknown'}',
     );
   }
 

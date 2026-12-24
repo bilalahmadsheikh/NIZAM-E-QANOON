@@ -65,10 +65,10 @@ CTOKEN=$(token $([ "$CPORT" = 8898 ] && echo $C || echo $W))
 cd $ROOT/simulation
 python3 - "$CTOKEN" "$CPORT" <<'P'
 import pathlib, sys
-env = pathlib.Path("service/.env"); keys = {"NQ_LLM_MODE", "NQ_KAGGLE_TUNNEL_URL", "NQ_KAGGLE_TUNNEL_TOKEN", "NQ_KAGGLE_MODEL", "NQ_LAW_LIBRARY_URL"}
+env = pathlib.Path("service/.env"); keys = {"NQ_LLM_MODE", "NQ_KAGGLE_TUNNEL_URL", "NQ_KAGGLE_TUNNEL_TOKEN", "NQ_KAGGLE_MODEL", "NQ_LAW_LIBRARY_URL", "NQ_TUNNEL_HOST"}
 keep = [l for l in (env.read_text().splitlines() if env.exists() else []) if l.split("=")[0].strip() not in keys]
 env.write_text("\n".join(keep + ["NQ_LLM_MODE=kaggle_tunnel", f"NQ_KAGGLE_TUNNEL_URL=http://127.0.0.1:{sys.argv[2]}",
-    f"NQ_KAGGLE_TUNNEL_TOKEN={sys.argv[1]}", "NQ_KAGGLE_MODEL=Qwen/Qwen4-35B-A3B", "NQ_LAW_LIBRARY_URL=http://127.0.0.1:8080"]) + "\n")
+    f"NQ_KAGGLE_TUNNEL_TOKEN={sys.argv[1]}", "NQ_KAGGLE_MODEL=Qwen/Qwen4-35B-A3B", "NQ_LAW_LIBRARY_URL=http://127.0.0.1:8080", "NQ_TUNNEL_HOST=kaggle"]) + "\n")
 P
 [ -x ~/simvenv/bin/python ] || { uv venv -q -p 3.12 ~/simvenv && uv pip install -q --python ~/simvenv/bin/python -r service/requirements.txt; }
 pkill -f "service.app.main:app" 2>/dev/null || true; sleep 1

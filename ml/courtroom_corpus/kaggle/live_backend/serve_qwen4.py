@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 LLAMA_URL = os.environ.get("NQ_LLAMA_URL", "http://127.0.0.1:8080").rstrip("/")
 ALIAS = os.environ.get("NQ_LLAMA_ALIAS", "qwen4-35b-a3b-q4km")
 MODEL_NAME = os.environ.get("NQ_KAGGLE_MODEL", "Qwen/Qwen4-35B-A3B")
+HOST = os.environ.get("NQ_HOST", "Kaggle")         # D-419: where this session runs, for the ready text
 TOKEN_SHA256 = os.environ.get("NQ_KAGGLE_TUNNEL_TOKEN_SHA256", "")
 GGUF_REVISION = os.environ.get("NQ_GGUF_REVISION", "")
 MAX_REQUEST_BYTES = 200_000
@@ -130,7 +131,7 @@ def ready() -> dict[str, str | bool]:
         return {"ready": False, "model": MODEL_NAME, "digest": f"kaggle:{MODEL_DIGEST}", "detail": f"llama-server: {exc}"}
     ok = ALIAS in ids                              # the server must be this model, or nothing is sent
     return {"ready": ok, "model": MODEL_NAME, "digest": f"kaggle:{MODEL_DIGEST}",
-            "detail": "Kaggle GPU model is ready (Qwen4-35B-A3B, llama.cpp)" if ok else f"server reports {ids}"}
+            "detail": f"{HOST} GPU model is ready (Qwen4-35B-A3B, llama.cpp)" if ok else f"server reports {ids}"}
 
 
 @app.post("/shutdown", dependencies=[Depends(require_token)])

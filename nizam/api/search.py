@@ -21,6 +21,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
+from nizam.shared.reader_heading import ReaderHeading   # D-419: headings without print marks
 from nizam.retrieval import gate as G
 from nizam.retrieval.query import parse
 from nizam.storage import unit_search
@@ -76,7 +77,7 @@ class LawHit(BaseModel):
     version_id: str
     instrument_id: str
     citation: str                        # rendered from the record (INV-1)
-    heading: str | None
+    heading: ReaderHeading
     law: str
     law_kind: str
     year: int | None
@@ -106,7 +107,7 @@ class ResolvedCitation(BaseModel):
     provision_id: str | None
     version_id: str | None
     citation: str | None
-    heading: str | None
+    heading: ReaderHeading
     law: str | None
     unresolved: str | None
     candidates: list[str]

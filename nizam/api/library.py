@@ -21,6 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, computed_field
 
+from nizam.shared.reader_heading import ReaderHeading   # D-419: headings without print marks
 from nizam.api import collections
 from nizam.storage.library_read import LibraryRead
 
@@ -68,7 +69,7 @@ class Node(BaseModel):
     instrument_id: UUID
     parent_id: UUID | None
     label: str | None
-    heading: str | None
+    heading: ReaderHeading
     marginal_note: str | None
     kind: str
     ordinal: int
@@ -82,7 +83,7 @@ class Node(BaseModel):
 class Ancestor(BaseModel):
     id: UUID
     label: str | None
-    heading: str | None
+    heading: ReaderHeading
     kind: str
     caption: str | None = None
 
@@ -105,7 +106,7 @@ class UnitNode(BaseModel):
     parent_id: UUID | None
     kind: str
     label: str | None
-    heading: str | None
+    heading: ReaderHeading
     marginal_note: str | None
     depth: int
     first_page: int | None
@@ -135,7 +136,7 @@ class SectionItem(BaseModel):
     id: UUID
     kind: str
     label: str | None
-    heading: str | None
+    heading: ReaderHeading
     ordinal: int
     first_page: int | None
     preview: str
@@ -193,7 +194,7 @@ class SubjectUnit(BaseModel):
     id: UUID
     kind: str
     label: str | None
-    heading: str | None
+    heading: ReaderHeading
 
 
 class SubjectHit(BaseModel):
@@ -241,7 +242,7 @@ class HeritageUnit(BaseModel):
     id: UUID
     kind: str
     label: str | None
-    heading: str | None
+    heading: ReaderHeading
     citation: str | None
     preview: str | None = None
 

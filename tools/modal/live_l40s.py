@@ -10,8 +10,8 @@ What ran on two Kaggle 2xT4 sessions runs here in one container, with the same m
 Each is reachable at its own Modal URL with a bearer token whose SHA-256 alone is passed in; the tokens stay in
 ~/.nq/modal_live.json outside the repository. GPU memory is sampled every 15 s to the Volume.
 
-The container stops itself at --hours (hard limit, default 3) or when /live/stop appears on the Volume
-(`stop` below); `modal app stop nizam-live` stops it at once. Nothing is left running.
+The container stops itself at --hours (hard limit, default 3) or when `stop` below sets the stop signal (D-419);
+`modal app stop nizam-live` stops it at once. Nothing is left running.
 
   modal run tools/modal/live_l40s.py::prefetch           # CPU only: models into the Volume (once)
   modal volume put nizam-live <adapter.gguf> /lora/      # the writer's adapter (once)
@@ -49,6 +49,10 @@ RATE_PER_S = 0.000553 + CPU * 0.0000131 + (MEMORY_MIB / 1024) * 0.00000222
 
 app = modal.App("nizam-live")
 vol = modal.Volume.from_name("nizam-live", create_if_missing=True)
+# D-419: the stop signal. A running container does not see a file another container writes to the Volume until it
+# reloads the Volume, and the serving loop never did, so the stop file was missed on 24 Dec (D-418 F9);
+# a Dict is read live.
+control = modal.Dict.from_name("nizam-live-control", create_if_missing=True)
 
 image = (
     modal.Image.from_registry("nvidia/cuda:12.4.1-devel-ubuntu22.04", add_python="3.12")
@@ -131,6 +135,7 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
     live = pathlib.Path("/vol/live")
     live.mkdir(parents=True, exist_ok=True)
     (live / "stop").unlink(missing_ok=True)
+    control["stop"] = False
     log = open(live / "events.jsonl", "a", encoding="utf-8")
 
     def event(stage: str, **kw):
@@ -175,7 +180,8 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
     event("writer_loaded", gpu_mem=_sh("nvidia-smi --query-gpu=memory.used --format=csv,noheader").strip())
 
     proxy_env = dict(os.environ, NQ_KAGGLE_TUNNEL_TOKEN_SHA256=writer_sha, NQ_SLOTS=str(SLOTS), NQ_LLAMA_ALIAS=ALIAS,
-                     NQ_KAGGLE_MODEL="Qwen/Qwen4-35B-A3B", NQ_GGUF_REVISION=REV, NQ_LLAMA_LOG="/vol/live/llama.log")
+                     NQ_KAGGLE_MODEL="Qwen/Qwen4-35B-A3B", NQ_GGUF_REVISION=REV, NQ_LLAMA_LOG="/vol/live/llama.log",
+                     NQ_HOST="Modal")
     # Modal's tunnel reaches the container's own address, not its loopback: both services listen on 0.0.0.0 (each still
     # refuses any request without its bearer token)
     proxy = subprocess.Popen(["python", "-m", "uvicorn", "serve_qwen4:app", "--host", "0.0.0.0", "--port", "8000"],
@@ -205,8 +211,8 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
         end = t_start + hours * 3600
         why = "hours"
         while time.time() < end:
-            if (live / "stop").exists():
-                why = "stop file"
+            if control.get("stop", False):
+                why = "stop signal"
                 break
             if llama.poll() is not None or proxy.poll() is not None or retrieval.poll() is not None:
                 why = "a process exited"
@@ -221,10 +227,8 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
 
 @app.function(image=modal.Image.debian_slim(), volumes={"/vol": vol}, timeout=120)
 def stop() -> str:
-    pathlib.Path("/vol/live").mkdir(parents=True, exist_ok=True)
-    pathlib.Path("/vol/live/stop").write_text("stop")
-    vol.commit()
-    return "stop file written; the session ends within 10 s"
+    control["stop"] = True
+    return "stop signal set; the session ends within 10 s"
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["tokens"]:

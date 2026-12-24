@@ -190,6 +190,10 @@ class RerankerBackend:
         if dev.type == "cuda":                          # D-388: what the card holds, so a second copy is sized by data
             out["card_memory_gib"] = {"allocated": round(self.torch.cuda.memory_allocated(dev) / 2**30, 2),
                                       "peak": round(self.torch.cuda.max_memory_allocated(dev) / 2**30, 2),
+                                      # D-419: what PyTorch holds cached (nvidia-smi counts it as used;
+                                      # the 45.4 of 46.1 GB peak on 24 Dec, D-418 F7, was read there)
+                                      "reserved": round(self.torch.cuda.memory_reserved(dev) / 2**30, 2),
+                                      "peak_reserved": round(self.torch.cuda.max_memory_reserved(dev) / 2**30, 2),
                                       "total": round(self.torch.cuda.get_device_properties(dev).total_memory / 2**30, 2)}
         return out
 

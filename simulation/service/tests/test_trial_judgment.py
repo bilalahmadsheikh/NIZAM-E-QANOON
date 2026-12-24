@@ -167,3 +167,26 @@ def test_every_closing_angle_reads_as_a_clause_in_the_judgment():
         claim = rule["claim"]
         assert claim and (claim[0].islower() or claim.startswith("PW-")) and not claim.endswith("."), name
         assert not claim.lower().startswith(("a ", "an ")), name
+
+
+def test_a_conviction_never_says_the_defence_was_borne_out_and_says_what_carries_the_case(tmp_path):
+    # D-419 (D-418 F2): the live hearing of 24 Dec -- a short cross on the face and the light, an identification and
+    # chain closing, no exhibit put -- read "the record bears it out" and then convicted for "the weight" of the doubts
+    state = _hearing(tmp_path, "medium", cross=("Could you see his face?", "How was the lighting at the gate?"),
+                     closing="My Lord, the identification is unsafe: she never saw his face and the lamp was out. "
+                             "The chain of circumstances is broken. The accused is entitled to the benefit of the doubt.")
+    judgment = state["judgment"]
+    assert judgment["outcome"] in ("life", "death"), judgment["findings"]
+    text = " ".join(judgment["paragraphs"])
+    assert "bears it out" not in text
+    assert "the record supports that so far as it goes" in text
+    assert "would not be safe to convict on" in text
+    assert "the call data" in text and "the CCTV" in text and "the recovery" in text and "unchallenged" in text
+    if judgment["outcome"] == "death":
+        assert "weighed in the sentence" not in text
+
+
+def test_an_acquittal_still_says_the_record_bears_the_argument_out(tmp_path):
+    state = _hearing(tmp_path, "medium", cross=CROSS, closing=IDENTIFICATION_CLOSING, object_to_leading=True)
+    assert state["judgment"]["outcome"] == "acquitted"
+    assert any("and the record bears it out" in p for p in state["judgment"]["paragraphs"])

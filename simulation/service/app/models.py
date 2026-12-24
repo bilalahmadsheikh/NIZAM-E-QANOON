@@ -180,6 +180,7 @@ class Readiness(BaseModel):
     model_digest: str | None = None
     provider: Literal["ollama", "google", "kaggle", "scripted"]
     detail: str
+    host: str | None = None                        # D-419: where a tunnelled GPU session runs ("kaggle" or "modal")
 
 
 ActionType = Literal["CALL_WITNESS", "ASK_QUESTION", "OBJECTION", "NO_OBJECTION", "PRESENT_EVIDENCE", "EXAMINE_EVIDENCE", "END_EXAMINATION", "SUBMIT_CLOSING", "PRESENT_CUSTOM_EXHIBIT"]

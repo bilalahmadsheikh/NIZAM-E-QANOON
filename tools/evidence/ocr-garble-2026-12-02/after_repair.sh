@@ -41,10 +41,8 @@ if [ $NOGPU = 0 ]; then
     KG_DS=nizam-topup-$ST KG_NSHARD=1 KG_REV=1d8ad4ca9b3dd8059ad90a75d4983776a23d44af \
       bash tools/kaggle/kg.sh e8push topup$ST 0 2>&1 | tail -1
     st() { bash tools/kaggle/kg.sh embedstatus topup$ST 2>&1 | tail -1 | grep -o 'KernelWorkerStatus\.[A-Z]*' | cut -d. -f2; }
-    for i in $(seq 1 40); do sleep 60; s=$(st); case "$s" in RUNNING|COMPLETE) break;; ERROR|CANCEL*) log "top-up FAILED"; exit 1;;
-      QUEUED) bash tools/kaggle/kg.sh embeddelete topup$ST 2>&1 | tail -1; sleep 60
-              KG_DS=nizam-topup-$ST KG_NSHARD=1 KG_REV=1d8ad4ca9b3dd8059ad90a75d4983776a23d44af \
-                bash tools/kaggle/kg.sh e8push topup$ST 0 2>&1 | tail -1;; esac; done
+    # Kaggle queue rule (since 9 Dec 2026, D-419): push once and watch; a QUEUED kernel is never deleted and re-pushed.
+    for i in $(seq 1 40); do sleep 60; s=$(st); case "$s" in RUNNING|COMPLETE) break;; ERROR|CANCEL*) log "top-up FAILED"; exit 1;; esac; done
     while true; do s=$(st); case "$s" in COMPLETE) break;; ERROR|CANCEL*) log "top-up FAILED $s"; exit 1;; esac; sleep 120; done
     RUN=/mnt/e/nizam-data/embed/out-topup$ST
     for attempt in 1 2 3; do

@@ -1172,6 +1172,53 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-419 · 2026-12-24 · The live test's findings fixed: the Police Rules named rightly, the 1957 rent Act read whole from its Gazette pages and queued to record, Library and answer headings cleaned at display, a conviction's reasons no longer credit the defence, the scorecard given room, the host named, and a stop that reaches the GPU
+Area: L1 catalogue and text repair, L4 render, L6 library/search models, L7 app, courtroom service, tools/modal (D-241, D-242, D-338, D-404, D-412, D-418; docs/E2E-LIVE-L40S-2026-12-24.md §3) · Status: built and tested offline; the 1957 Act's reading waits for a recording batch; F5 and F7's measurement wait for a GPU session
+- **Why.** The owner asked for every finding of D-418 to be fixed once the GPU had stopped.
+- **F1, the arrest answer.** The writer quoted Police Rule 26-1 faithfully; the corpus text itself is short a line.
+  - *The name.* Doc 4498 was catalogued "Punjab Police Promotion Rules, 1934" from the portal's file name. A tool
+    pass of 11 Nov had recorded that name as "found verbatim in the printed text"; it is not there (0 units say
+    "Promotion Rules", 56 say "Police Rules"). A reviewed `display_title` assertion now names it "Punjab Police Rules,
+    1934", superseding the tool's (append-only, `tools/evidence/display-title-police-rules-2026-12-24.sql`; the
+    official Pakistan Railways Police copy of Volume 3 prints "PUNJAB POLICE RULES"); applied with
+    `tools/apply_instrument_metadata.py --apply`, one title changed. The year stays the catalogue's.
+  - *The text.* Doc 4498 is born-digital, and the portal's own PDF (p.1144) lacks the line, prints "how ever" and
+    "trestle", and numbers three rules 26-1. By D-241 a born-digital text stays as printed, so it is recorded as a source
+    defect needing a better source (`docs/text-quality/repair-status.csv`), not edited.
+- **F4, the Punjab eviction answer.** Its evidence, s.13 of the West Pakistan Urban Rent Restriction Act 1957 (doc
+  7381), was a 1957 Gazette scan's poor text layer: the running head and the margin note ran through s.13 and its
+  clauses were lost, and only 12 of the 22 sections were built. All 11 pages were read against the images
+  (`tools/evidence/ocr-garble-2026-12-02/readings/read-7381.unpinned.txt`, D-242's conventions: margin notes as
+  headings, misprints as printed, the Schedule named in s.2(h) absent from the file). The prototype builds 22 of 22
+  sections, S7 0, no footnote words; the law is queued in `queue/ready-to-record.txt`. Recording replays it and
+  needs the batch's judgment relink and a GPU vector top-up, so it waits for the owner's go. S4-C17 is the writer's
+  own misquote (it dropped "(other than a company)" from ITO s.114(1)(ab)); its refusal is right and nothing changes.
+- **The repair batch keeps the Kaggle queue rule.** `after_repair.sh` deleted and re-pushed a queued top-up kernel; it
+  now pushes once and waits.
+- **F2, the judgment.** A conviction no longer says the record "bears out" the defence's closing. Its reasons accept
+  what the defence drew out about identification, name the circumstances counsel left untested (call data, CCTV,
+  the recovered knife) as unchallenged, say that a denial need not be proved but does not break a proved
+  circumstance, mention the admitted motive only when the accused was examined, and weigh the doubt in the sentence
+  only for life. An acquittal still says the record bears the argument out (`simulation/service/app/trial_judgment.py`).
+- **F3, the scorecard.** The route gives the writer a budget from the schema itself (every `max_length` at 3
+  characters a token, plus 1,024: 12,424 tokens) instead of the proxy's default 400; a cut-off reply still fails
+  validation and is never repaired.
+- **F6, headings.** `nizam/shared/reader_heading.py` cleans a heading for the reader at display only: a Gazette page
+  head is no heading (None), glued amendment markers ("2[", "3A[") go with their own "]", a lone "]" goes, and the
+  law's own brackets stay. Applied to the Library and search models and to the rendered answer's sources; the
+  writer's packet and the stored text are unchanged. Live, 1,737 headings in 213 laws are Gazette page heads
+  (`docs/text-quality/gazette-head-headings-2026-12-24.csv`), left for a corpus batch.
+- **F7, memory.** `/info` now reports the GPU's reserved and peak reserved memory beside allocated, so the next
+  session measures what the second reranker copy leaves; nothing was moved without that measure.
+- **F8, the host.** The courtroom names where its model runs (`NQ_TUNNEL_HOST`: kaggle or modal, validated); its
+  messages and `/ready` say "Modal" or "Kaggle", the proxy's ready line follows `NQ_HOST`, and the app shows the host.
+- **F9, the stop.** The Modal session reads a stop flag from a Modal Dict (`nizam-live-control`), which `stop()` sets;
+  checked across containers. A file written in another container was never seen.
+- **F5 stays open.** Pre-arrest bail (English and Urdu) and the Punjab lock-out search need GPU measurement on golden
+  dev (D-338: no laptop models); no alias or gloss row was added without it.
+- Where: the files above; tests/test_reader_heading.py, simulation/service/tests/test_scorecard_budget_and_host.py,
+  test_trial_judgment.py, apps/mobile/test/nomosphere_test.dart.
+
 ### D-418 · 2026-12-24 · The whole app tested live on one Modal L40S: every GPU model on one 48 GB card, answers 72 → 26 s median, the courtroom bench clean, nine findings recorded and the GPU stopped; $3.97 spent
 Area: serving (tools/modal), L3–L7, courtroom, Unity (D-338, D-364, D-388, D-404, D-406, D-410, D-412, D-417; docs/E2E-LIVE-L40S-2026-12-24.md) · Status: tested live; findings open; the GPU stopped
 - **Why.** The owner asked for the full app to be tested as it would run for real (phone, API, database, courtroom,

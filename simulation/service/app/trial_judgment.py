@@ -69,6 +69,10 @@ ANGLES: dict[str, dict] = {
 }
 # How much doubt each level asks for before it acquits, and below which it would pass the death sentence.
 THRESHOLDS = {"low": {"acquit": 6, "life": 3}, "medium": {"acquit": 8, "life": 4}, "hard": {"acquit": 10, "life": 5}}
+# D-419: the circumstances besides the identification, named in a conviction when the defence never put their exhibit
+# before the Court (so never tested them); a conviction says what carries the case, not only that the doubts fell short
+UNTESTED = {"cdr": "the call data placing the accused's phone in the area of the office", "cctv": "the CCTV of the dark car",
+            "recovery": "the recovery of a knife bearing human blood"}
 COMPENSATION = "Rs. 500,000"  # the exercise's figure under s.544-A; a real court fixes it on the heirs' circumstances
 
 
@@ -80,6 +84,7 @@ class Finding:
     authority: str = ""
     source: str = "testimony"  # testimony | exhibit | closing
     by_defence: bool = True     # drawn out by the defence; False when it came from the State or the Court (D-414)
+    claim: str = ""             # a closing angle the record supports: its claim, so a conviction can state it (D-419)
 
 
 @dataclass
@@ -204,7 +209,8 @@ def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str,
             counted.append(angle)
         elif supported:
             if rule["points"]:
-                findings.append(Finding(f"The closing argued that {rule['claim']}, and the record bears it out.", "defence", rule["points"], source="closing"))
+                findings.append(Finding(f"The closing argued that {rule['claim']}, and the record bears it out.", "defence", rule["points"], source="closing",
+                                        claim=rule["claim"]))
                 doubt += rule["points"]
             counted.append(angle)
         elif angle == "chain" and ANGLES["identification"]["needs_facts"] & said:
@@ -225,11 +231,13 @@ def decide(state, account: WitnessAccount, law: SentencingLaw, angles: dict[str,
     else:
         outcome = "death"
     judgment = Judgment(outcome=outcome, doubt=doubt, thresholds=limits, angles=counted, findings=findings)
-    _write(judgment, law, doubt >= limits["acquit"] and not argued_doubt, "mitigation" in counted, statement)
+    _write(judgment, law, doubt >= limits["acquit"] and not argued_doubt, "mitigation" in counted, statement,
+           untested=[UNTESTED[e] for e in UNTESTED if e not in presented])
     return judgment
 
 
-def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigation: bool, statement: str = "") -> None:
+def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigation: bool, statement: str = "",
+           untested: list[str] | None = None) -> None:
     cite = law.cite
     paragraphs = ["The accused, Ahmed Khan, is charged with the qatl-i-amd of Bilal Hussain at his office in Lahore on the evening of "
                   "14 January 2026. There is no eyewitness to the stabbing; the prosecution rests on motive, the call data, the CCTV, "
@@ -251,7 +259,11 @@ def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigat
                           + "".join("; " + part[:1].lower() + part[1:] for part in parts[1:]) + ".")
     if statement:
         paragraphs.append(statement)
-    argued = [item.text for item in judgment.findings if item.source == "closing"]
+    convicted = judgment.outcome != "acquitted"
+    # D-419 (D-418 F2): a conviction never says a defence argument is "borne out" and then convicts; it says how far the
+    # record supports the argument, and the reason below says what carries the case despite it
+    argued = [(f"The closing argued that {item.claim}; the record supports that so far as it goes."
+               if convicted and item.claim else item.text) for item in judgment.findings if item.source == "closing"]
     if argued:
         paragraphs.append(" ".join(argued))
     authorities = ["SC-RAJA-KHURRAM-2020"] + (["QSO-71"] if excluded else []) + (["CRPC-342"] if statement else [])
@@ -266,9 +278,7 @@ def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigat
         authorities += ["SC-NAVEED-2021", "SC-ASIA-BIBI-2019", "CRPC-265H"]
     else:
         reason = ("The defence did little to test the prosecution's case, and the circumstances, taken together, satisfy the Court of guilt."
-                  if judgment.doubt <= 1 else
-                  "The doubts the defence raised go to the weight of the evidence, not to its foundation; taken together the circumstances "
-                  "satisfy the Court of guilt.") if not doubt_unargued else (
+                  if judgment.doubt <= 1 else _weighed(judgment, untested or [], bool(statement))) if not doubt_unargued else (
                   "The cross-examination opened real doubts, but the closing did not ask the Court to act on them, and the Court decides "
                   "the case the defence argues.")
         paragraphs.append(reason)
@@ -288,3 +298,24 @@ def _write(judgment: Judgment, law: SentencingLaw, doubt_unargued: bool, mitigat
         judgment.order = f"The Court finds the accused guilty and passes sentence under {cite('CRPC-265H', '(2)')}. {sentence}"
     judgment.paragraphs = paragraphs
     judgment.authorities = authorities
+
+
+def _weighed(judgment: Judgment, untested: list[str], examined: bool) -> str:
+    """D-419: why the Court convicts although the defence raised real doubt: what it accepts, and what carries the case.
+    Before, a conviction read "the record bears it out" for the defence and then "the doubts go to the weight" (D-418 F2)."""
+    on_identity = any(item.effect == "defence" and item.source == "testimony" for item in judgment.findings) or \
+        "identification" in judgment.angles
+    weighed = "; the doubt the defence raised is weighed in the sentence." if judgment.outcome == "life" else "."
+    accepted = ("The Court accepts what the defence drew out about the identification: PW-1's evidence, standing alone, would "
+                "not be safe to convict on. " if on_identity else "The Court accepts the doubts the defence raised so far as they go. ")
+    if untested:
+        listed = untested[0] if len(untested) == 1 else ", ".join(untested[:-1]) + " and " + untested[-1]
+        return (accepted + f"But the prosecution's case does not rest on her alone. {listed[:1].upper() + listed[1:]} "
+                f"{'stands' if len(untested) == 1 else 'stand'} unchallenged: the defence never put "
+                f"{'it' if len(untested) == 1 else 'them'} before the Court or tested {'it' if len(untested) == 1 else 'them'}, "
+                + ("and though his explanation need not be proved, a denial alone does not break a circumstance the prosecution has "
+                   "proved. Taken with the motive he admits, those "
+                   if examined else "and nothing in the defence's case answers them. Those ")
+                + "circumstances complete a chain that satisfies the Court of guilt" + weighed)
+    return (accepted + "But each circumstance the defence put before the Court leaves the others standing, and none of the doubts it "
+            "raised breaks a link the prosecution's chain needs. Taken together, the circumstances satisfy the Court of guilt" + weighed)
