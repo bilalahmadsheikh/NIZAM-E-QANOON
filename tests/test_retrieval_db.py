@@ -121,3 +121,29 @@ def test_a_bare_article_is_searched_in_the_constitutions_but_never_resolved(db):
     with unit_search.session(Filters(as_of=TODAY, territory="ajk")) as s:
         titles = s.unit_titles([c.unit_id for c in r.candidates[:1]])
     assert "Interim Constitution" in titles[r.candidates[0].unit_id][0]
+
+
+def test_a_court_name_brings_its_provision_into_the_slate_only_when_switched_on(db, monkeypatch):
+    # D-420: 'pre-arrest bail' is what the courts call relief under s.498 CrPC, whose heading prints neither word;
+    # live on the 8B space the English question never had s.498 in its slate (route check, 25 Dec 2026)
+    from nizam.retrieval.lexical import lexical_candidates
+    from nizam.storage import unit_search
+    from nizam.storage.lexical import Filters
+    with unit_search.session(Filters(as_of=TODAY)) as s:
+        s.cur.execute("SELECT count(*) FROM provision_court_name WHERE phrase = 'pre-arrest bail'")
+        if s.cur.fetchone()[0] == 0:
+            pytest.skip("provision_court_name is not built")
+    monkeypatch.setenv("NIZAM_RERANK_COURT_NAMES", "off")
+    r = lexical_candidates("how to get pre arrest bail", Filters(as_of=TODAY), 20)
+    assert r.trace["generators"]["court_name_units"] == 0 and "court_names_matched" not in r.trace
+    monkeypatch.setenv("NIZAM_RERANK_COURT_NAMES", "on")
+    r = lexical_candidates("how to get pre arrest bail", Filters(as_of=TODAY), 20)    # a space for the hyphen
+    assert r.trace["court_names_matched"] == ["pre-arrest bail"]
+    named = [c for c in r.candidates if c.generator_ranks.get("court_name")]
+    assert named and not any(c.via_citation for c in named)                         # a candidate, not a citation
+    with unit_search.session(Filters(as_of=TODAY)) as s:
+        titles = s.unit_titles([c.unit_id for c in named])
+    assert any("Criminal Procedure" in titles[c.unit_id][0] and titles[c.unit_id][2] == "498" for c in named)
+    # a name is matched as whole words, never inside another word
+    with unit_search.session(Filters(as_of=TODAY)) as s:
+        assert s.named_units("a bail applications list")[1] == []

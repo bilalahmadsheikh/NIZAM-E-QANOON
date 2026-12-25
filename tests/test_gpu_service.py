@@ -241,3 +241,75 @@ def test_without_cuda_there_is_no_own_stream(monkeypatch):
     assert S.own_stream(Torch, "cpu") is None
     monkeypatch.setenv("NIZAM_GPU_SERVICE_STREAMS", "off")
     assert S.own_stream(Torch, "cpu") is None
+
+
+def test_on_one_card_the_second_lane_shares_the_weights_and_on_two_it_is_a_copy(monkeypatch):
+    """D-420 (D-418 F7): a second copy on the card that holds the first buys no compute, only ~4.8 GB; auto serves the
+    lane on the first copy's weights there, and keeps D-388's copy where it brings a second card"""
+    from nizam.inference.gpu_service import second_mode
+    monkeypatch.delenv("NIZAM_GPU_SERVICE_SECOND_MODE", raising=False)
+    assert second_mode("0", 0) == "shared"           # the L40S: one card
+    assert second_mode("0", 1) == "copy"             # Kaggle's two T4s: the first copy on card 1, the lane on card 0
+    assert second_mode("", 0) == "none"
+    monkeypatch.setenv("NIZAM_GPU_SERVICE_SECOND_MODE", "copy")
+    assert second_mode("0", 0) == "copy"
+    monkeypatch.setenv("NIZAM_GPU_SERVICE_SECOND_MODE", "twice")
+    with pytest.raises(ValueError):
+        second_mode("0", 0)
+
+
+def test_a_lane_is_the_same_model_with_its_own_tokenizer_and_stream():
+    """the lane holds no second set of weights: the very model object, the same yes/no rows; its own tokenizer (a fast
+    tokenizer is not safe across threads) and stream; its info says it shares. A stand-in torch: no GPU here"""
+    from types import SimpleNamespace
+
+    from nizam.inference.gpu_service import RerankerBackend
+
+    class Device:
+        def __init__(self, *_):
+            self.type, self.index = "cpu", None
+
+    torch = SimpleNamespace(device=Device, cuda=SimpleNamespace(is_available=lambda: False))
+    param = SimpleNamespace(device=Device())
+    inner = SimpleNamespace(embed_tokens=SimpleNamespace(parameters=lambda: iter([param])))
+    model = SimpleNamespace(model=inner, parameters=lambda: iter([param]))
+
+    class Tok:
+        pass
+
+    first = RerankerBackend.__new__(RerankerBackend)
+    first.torch, first.model, first.tok, first.w = torch, model, Tok(), object()
+    first.cfg, first.precision, first.tokens_per_batch, first.stream = {"model": "m"}, "nf4", 16_000, None
+    lane = first.lane(tokens_per_batch=8_000)
+    assert lane.model is first.model and lane.w is first.w
+    assert lane.tok is not first.tok
+    assert lane.tokens_per_batch == 8_000 and first.tokens_per_batch == 16_000
+    assert lane.info()["shared_weights"] is True and first.info()["shared_weights"] is False
+
+
+def test_the_cards_memory_budget_answers_503_and_any_other_failure_still_raises():
+    """D-420: an allocation past NIZAM_GPU_SERVICE_MEMORY_GIB is one request answered 503 (the reader is told the
+    model is unavailable), never a crash of the service or of the writer beside it; a real bug is not hidden"""
+    class OutOfMemoryError(RuntimeError):
+        pass
+
+    class Full(FakeReranker):
+        def __init__(self, exc):
+            super().__init__({})
+            self.exc = exc
+
+        def score(self, texts):
+            raise self.exc
+
+    c = TestClient(create_app(reranker=Full(OutOfMemoryError("CUDA out of memory. Tried to allocate 2.00 GiB"))))
+    r = c.post("/rerank", json={"query": "q", "texts": ["a"]})
+    assert r.status_code == 503 and "memory budget" in r.json()["detail"]
+    bug = TestClient(create_app(reranker=Full(KeyError("a real bug"))))
+    with pytest.raises(KeyError):
+        bug.post("/rerank", json={"query": "q", "texts": ["a"]})
+
+
+def test_no_budget_is_set_unless_asked(monkeypatch):
+    from nizam.inference.gpu_service import memory_budget
+    monkeypatch.delenv("NIZAM_GPU_SERVICE_MEMORY_GIB", raising=False)
+    assert memory_budget() is None

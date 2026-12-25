@@ -1,0 +1,195 @@
+{
+ "started": "2026-12-25T22:26:53+0500",
+ "health_start": {
+  "reranker": {
+   "allocated": 9.06,
+   "peak": 12.85,
+   "reserved": 14.73,
+   "peak_reserved": 14.73,
+   "total": 44.44
+  },
+  "reranker_second": {
+   "allocated": 9.06,
+   "peak": 12.85,
+   "reserved": 14.73,
+   "peak_reserved": 14.73,
+   "total": 44.44
+  },
+  "second_shares_weights": true
+ },
+ "identity": {
+  "status": [
+   200,
+   200
+  ],
+  "equal": true,
+  "max_abs_diff": 0.0,
+  "seconds": [
+   5.93,
+   6.84
+  ]
+ },
+ "overlap": {
+  "status": [
+   200,
+   200
+  ],
+  "together_s": 11.73,
+  "one_after_other_s": 12.77
+ },
+ "worst_case": [
+  {
+   "seconds": 59.7,
+   "status": {
+    "writer0": 200,
+    "writer1": 200,
+    "writer2": 200,
+    "writer3": 200,
+    "first": 200,
+    "second": 200,
+    "encoder": 200
+   },
+   "each_s": {
+    "writer0": 19.0,
+    "writer1": 18.8,
+    "writer2": 19.1,
+    "writer3": 19.4,
+    "first": 59.7,
+    "second": 58.9,
+    "encoder": 8.4
+   },
+   "errors": {},
+   "health": {
+    "reranker": {
+     "allocated": 9.08,
+     "peak": 15.98,
+     "reserved": 18.31,
+     "peak_reserved": 18.31,
+     "total": 44.44
+    },
+    "reranker_second": {
+     "allocated": 9.08,
+     "peak": 15.98,
+     "reserved": 18.31,
+     "peak_reserved": 18.31,
+     "total": 44.44
+    },
+    "second_shares_weights": true
+   },
+   "writer_prompt_tokens": [
+    12157,
+    12157,
+    12157,
+    12157
+   ]
+  },
+  {
+   "seconds": 55.0,
+   "status": {
+    "writer0": 200,
+    "writer1": 200,
+    "writer2": 200,
+    "writer3": 200,
+    "first": 200,
+    "second": 200,
+    "encoder": 200
+   },
+   "each_s": {
+    "writer0": 6.1,
+    "writer1": 5.5,
+    "writer2": 4.9,
+    "writer3": 4.9,
+    "first": 52.5,
+    "second": 55.0,
+    "encoder": 12.0
+   },
+   "errors": {},
+   "health": {
+    "reranker": {
+     "allocated": 11.34,
+     "peak": 15.98,
+     "reserved": 18.31,
+     "peak_reserved": 18.31,
+     "total": 44.44
+    },
+    "reranker_second": {
+     "allocated": 11.34,
+     "peak": 15.98,
+     "reserved": 18.31,
+     "peak_reserved": 18.31,
+     "total": 44.44
+    },
+    "second_shares_weights": true
+   },
+   "writer_prompt_tokens": [
+    12157,
+    12157,
+    12157,
+    12157
+   ]
+  },
+  {
+   "seconds": 51.3,
+   "status": {
+    "writer0": 200,
+    "writer1": 200,
+    "writer2": 200,
+    "writer3": 200,
+    "first": 200,
+    "second": 200,
+    "encoder": 200
+   },
+   "each_s": {
+    "writer0": 4.0,
+    "writer1": 4.1,
+    "writer2": 4.3,
+    "writer3": 4.3,
+    "first": 51.3,
+    "second": 51.3,
+    "encoder": 8.2
+   },
+   "errors": {},
+   "health": {
+    "reranker": {
+     "allocated": 9.09,
+     "peak": 15.98,
+     "reserved": 18.31,
+     "peak_reserved": 18.31,
+     "total": 44.44
+    },
+    "reranker_second": {
+     "allocated": 9.09,
+     "peak": 15.98,
+     "reserved": 18.31,
+     "peak_reserved": 18.31,
+     "total": 44.44
+    },
+    "second_shares_weights": true
+   },
+   "writer_prompt_tokens": [
+    12157,
+    12157,
+    12157,
+    12157
+   ]
+  }
+ ],
+ "health_end": {
+  "reranker": {
+   "allocated": 11.97,
+   "peak": 15.98,
+   "reserved": 18.31,
+   "peak_reserved": 18.31,
+   "total": 44.44
+  },
+  "reranker_second": {
+   "allocated": 11.97,
+   "peak": 15.98,
+   "reserved": 18.31,
+   "peak_reserved": 18.31,
+   "total": 44.44
+  },
+  "second_shares_weights": true
+ },
+ "finished": "2026-12-25T22:30:18+0500"
+}

@@ -41,7 +41,10 @@ class Fixed:
 @pytest.fixture(autouse=True)
 def fakes(monkeypatch):
     class S:
-        def unit_passages(self, cands, max_chars):
+        def court_names(self, uids):                  # D-420, on by default: no unit here has a courts' name
+            return {}
+
+        def unit_passages(self, cands, max_chars, names=None):
             return {u: f"passage of {u}" for u, _v in cands}
 
     @contextmanager

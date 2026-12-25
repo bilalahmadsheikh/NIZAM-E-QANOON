@@ -153,6 +153,24 @@ class RerankerBackend:
         # D-389: each copy on its own stream at normal priority, below the encoder's (see EncoderBackend)
         self.stream = own_stream(torch, next(self.model.model.embed_tokens.parameters()).device)
 
+    def lane(self, tokens_per_batch: int | None = None) -> "RerankerBackend":
+        """D-420: a second lane on THESE weights -- its own CUDA stream and (in create_app) its own lock, no second
+        copy of the model. On one card a second copy buys no compute the card does not already have (both copies'
+        kernels share its SMs, D-418 F7: two copies on the L40S, 45.4 of 46.1 GB at peak); it only costs the weights,
+        about 4.8 GB in NF4. Two threads may run one module at once under inference_mode: nothing in the forward
+        writes to the module, and each request's batches and cache are its own. The lane's scores are the copy's
+        scores bit for bit -- the same weights, kernels and batches (tests/test_gpu_service.py; measured live)."""
+        import copy
+        twin = copy.copy(self)
+        # its own tokenizer: a fast tokenizer used from two threads at once can raise "Already borrowed" (its Rust
+        # state is not shared-safe); a deep copy is a few MB, as the copy's own tokenizer was before
+        twin.tok = copy.deepcopy(self.tok)
+        twin.stream = own_stream(self.torch, next(self.model.model.embed_tokens.parameters()).device)
+        if tokens_per_batch:
+            twin.tokens_per_batch = int(tokens_per_batch)
+        twin.shared_weights = True
+        return twin
+
     def _ids(self, text: str) -> list[int]:
         body = self.tok.encode(text, add_special_tokens=False)[: self.max_tokens - len(self.pre) - len(self.suf)]
         return self.pre + body + self.suf
@@ -186,7 +204,8 @@ class RerankerBackend:
     def info(self) -> dict:
         dev = next(self.model.parameters()).device
         out = {k: self.cfg.get(k) for k in ("model", "revision", "kind", "max_tokens")} | {
-            "precision": self.precision, "device": str(dev), "tokens_per_batch": self.tokens_per_batch}
+            "precision": self.precision, "device": str(dev), "tokens_per_batch": self.tokens_per_batch,
+            "shared_weights": bool(getattr(self, "shared_weights", False))}
         if dev.type == "cuda":                          # D-388: what the card holds, so a second copy is sized by data
             out["card_memory_gib"] = {"allocated": round(self.torch.cuda.memory_allocated(dev) / 2**30, 2),
                                       "peak": round(self.torch.cuda.max_memory_allocated(dev) / 2**30, 2),
@@ -224,6 +243,53 @@ def _device(backend) -> str:
         return "?"
 
 
+def _card(backend) -> int | None:
+    """the CUDA card index a backend's weights sit on, or None (CPU, a fake)"""
+    try:
+        dev = next(backend.model.model.embed_tokens.parameters()).device
+        return dev.index if dev.type == "cuda" else None
+    except Exception:                             # noqa: BLE001
+        return None
+
+
+def second_mode(second_dev: str, first_card: int | None) -> str:
+    """D-420: how the judgment search's lane is served. NIZAM_GPU_SERVICE_SECOND_MODE = auto (default) | shared |
+    copy. auto: no second device -> "none"; the same card as the first copy -> "shared" (a lane on its weights);
+    another card -> "copy" (D-388's case on Kaggle's two T4s, where the copy brings a second card's compute)."""
+    want = os.environ.get("NIZAM_GPU_SERVICE_SECOND_MODE", "auto").strip().lower()
+    if want not in ("auto", "shared", "copy"):
+        raise ValueError(f"NIZAM_GPU_SERVICE_SECOND_MODE is auto, shared or copy, not {want!r}")
+    if not second_dev:
+        return "none"
+    if want != "auto":
+        return want
+    return "shared" if first_card is not None and str(first_card) == second_dev else "copy"
+
+
+def memory_budget() -> float | None:
+    """D-420 (D-418 F7): NIZAM_GPU_SERVICE_MEMORY_GIB caps what this process may hold on each card it uses
+    (torch.cuda.set_per_process_memory_fraction), so the retrieval models can never take the memory the writer
+    beside them on the same card needs. An allocation past the cap raises in the request that made it; the request
+    is answered 503 and the reader told the search model is unavailable -- never a writer that dies mid-answer.
+    Unset: no cap, as before. Returns the cap applied."""
+    raw = os.environ.get("NIZAM_GPU_SERVICE_MEMORY_GIB", "").strip()
+    if not raw:
+        return None
+    gib = float(raw)
+    import torch
+    if not torch.cuda.is_available():
+        return None
+    for i in range(torch.cuda.device_count()):
+        total = torch.cuda.get_device_properties(i).total_memory / 2**30
+        torch.cuda.set_per_process_memory_fraction(min(1.0, gib / total), i)
+    return gib
+
+
+def _over_budget(exc: Exception) -> bool:
+    """a CUDA out-of-memory error (the budget or the card), told apart from any other failure"""
+    return type(exc).__name__ in ("OutOfMemoryError",) or "CUDA out of memory" in str(exc)
+
+
 def create_app(encoder=None, reranker=None, second=None):
     """the HTTP surface over injected backends (tests inject fakes); either may be None (that endpoint is 503).
 
@@ -236,6 +302,13 @@ def create_app(encoder=None, reranker=None, second=None):
     from fastapi import FastAPI, HTTPException
 
     app = FastAPI(title="nizam GPU inference service")
+
+    def _release():
+        try:
+            import torch
+            torch.cuda.empty_cache()
+        except Exception:                         # noqa: BLE001 -- a host without torch (the tests' fakes)
+            pass
     locks: dict[str, threading.Lock] = {}
     for b in (encoder, reranker):
         if b is not None:
@@ -276,8 +349,14 @@ def create_app(encoder=None, reranker=None, second=None):
         if body.stream not in (None, "own", "shared"):
             raise HTTPException(422, "stream is own or shared")
         kw = {"shared_stream": True} if body.stream == "shared" else {}
-        with enc_lock:
-            vecs = encoder.embed(texts, **kw)
+        try:
+            with enc_lock:
+                vecs = encoder.embed(texts, **kw)
+        except Exception as exc:                  # noqa: BLE001
+            if not _over_budget(exc):
+                raise
+            _release()
+            raise HTTPException(503, "the card's memory budget was reached; retry later") from None
         return {"object": "list", "model": encoder.info()["model"],
                 "data": [{"object": "embedding", "index": i, "embedding": v} for i, v in enumerate(vecs)]}
 
@@ -292,12 +371,18 @@ def create_app(encoder=None, reranker=None, second=None):
         if body.stream not in (None, "own", "shared"):
             raise HTTPException(422, "stream is own or shared")
         kw = {"shared_stream": True} if body.stream == "shared" else {}
-        if body.lane == "second" and second is not None:
-            with second_lock:
-                s = second.score(body.texts, **kw)
-        else:                                     # no second copy: the first serves the lane, as before D-388
-            with rr_lock:
-                s = reranker.score(body.texts, **kw)
+        try:
+            if body.lane == "second" and second is not None:
+                with second_lock:
+                    s = second.score(body.texts, **kw)
+            else:                                 # no second lane: the first serves it, as before D-388
+                with rr_lock:
+                    s = reranker.score(body.texts, **kw)
+        except Exception as exc:                  # noqa: BLE001
+            if not _over_budget(exc):
+                raise
+            _release()
+            raise HTTPException(503, "the card's memory budget was reached; retry later") from None
         return sorted(({"index": i, "score": v} for i, v in enumerate(s)), key=lambda r: -r["score"])
 
     return app
@@ -316,17 +401,24 @@ def main() -> int:
     # D-388: NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE=0 loads a second copy of the same bundle on that card (the
     # judgment search's lane); NIZAM_GPU_SERVICE_SECOND_TOKENS sets its batch (default: the first copy's)
     second_dev = os.environ.get("NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE", "").strip()
+    budget_gib = memory_budget()                  # D-420: before any weights, so the cap covers everything loaded
     encoder = EncoderBackend(Path(enc_dir)) if enc_dir else None
     first = RerankerBackend(Path(rr_dir)) if rr_dir else None
     second = None
-    if rr_dir and second_dev:
+    second_tokens = int(os.environ.get("NIZAM_GPU_SERVICE_SECOND_TOKENS") or 0) or None
+    mode = second_mode(second_dev, _card(first) if first else None)
+    if rr_dir and mode == "shared":           # D-420: one card -- a lane on the first copy's weights
+        second = first.lane(second_tokens)
+        print(f"NQ_STAGE=second_reranker_lane shared weights on card {second_dev}", flush=True)
+    elif rr_dir and mode == "copy":
         try:            # the card may not hold it: then the first copy serves both lanes, exactly as before D-388
-            second = RerankerBackend(Path(rr_dir), device=second_dev,
-                                     tokens_per_batch=int(os.environ.get("NIZAM_GPU_SERVICE_SECOND_TOKENS") or 0) or None)
+            second = RerankerBackend(Path(rr_dir), device=second_dev, tokens_per_batch=second_tokens)
         except Exception as exc:  # noqa: BLE001
             print(f"NQ_STAGE=second_reranker_not_loaded {type(exc).__name__}: {str(exc)[:200]}", flush=True)
             import torch
             torch.cuda.empty_cache()
+    if budget_gib:
+        print(f"NQ_STAGE=memory_budget {budget_gib} GiB per card", flush=True)
     app = create_app(encoder, first, second)
     uvicorn.run(app, host=a.host, port=a.port, workers=1)
     return 0

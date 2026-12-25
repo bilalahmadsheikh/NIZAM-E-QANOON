@@ -1172,6 +1172,99 @@ only
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
 
+### D-420 · 2026-12-26 · F5 and F7 closed: a law another records as expired stops being current, the courts' names for a provision join law search, and the second reranker lane shares the first's weights under a 21 GiB budget
+Area: L1/L2 currency (0159, 0160), L2 court names (0161), L3 retrieval, inference service, serving (tools/modal), L7 app (D-039, D-099, D-180, D-248, D-338, D-371, D-388, D-417, D-418, D-419; docs/E2E-LIVE-L40S-2026-12-24.md §8–9) · Status: built; tested; measured live on a Modal L40S; the GPU stopped
+- **Why.** The owner asked for F5 and F7 to be closed properly, for a better answer than a second reranker copy if the
+  stack must fit 48 GB, and for the cheapest good way to host it.
+- **F5, the Punjab lock-out: a currency fix, not a search fix.** The 1957 West Pakistan rent Act (doc 7381) was served
+  as current in Punjab, so its sections took the places the Punjab Rented Premises Act 2009 should hold. It is not law:
+  KP's copy (doc 2234) and a 1958 West Pakistan Act's Schedule (doc 2387) record that it "shall remain in force until
+  the 25th day of January, 1958", and its successor (doc 7466) replaced it. Two more were found the same way: the
+  Requisitioned Land (Continuance of Powers) Act 1957 (doc 8378) and the Requisitioned Land Ordinance 1955 (doc 9055),
+  both ended on 24 Apr 1958 by doc 3908 ss.2–3 (and its copy, doc 1842).
+  - *The rule.* A new `instrument_supersession` basis, `later_law_records_expiry` (0159). Its evidence must hold the
+    quotes, the date the law stopped (`not_current_from`) and the basis of that date; the check enforces it.
+    `v_instrument_currency` reads it as `not_current`, reason `expired_recorded_by_later_law`, from that date.
+  - *The constraint.* 0159 dropped a rule name that 0089 had never used, so the basis list stayed narrow. 0160 drops
+    whichever check lists the bases and re-adds `instrument_supersession_basis` with all four.
+  - *The evidence.* `tools/evidence/expired-laws-2026-12-25.sql`: three rows, each with its quotes checked word for
+    word against the served text. The owner's presumption of force (D-039) covers only laws whose force cannot be
+    verified; these can be.
+  - *The result.* `mv_instrument_serving` refreshed: 8,642 → 8,639 current. The three serve no rows today; the 1957
+    Act still serves as at 1 Dec 1957 (INV-5). The app shows "Expired" with the date (`law_status.dart`).
+- **F5, pre-arrest bail: the courts' own names.** The courts call relief under s.498 CrPC "pre-arrest bail"; its
+  heading says neither word. Live on the 8B space, "how to get pre-arrest bail" never had s.498 in its slate.
+  - *The table.* `provision_court_name` (0161) records names mined from released judgments: the 2–3 lowercase words
+    before a statute citation ("… under section 498"). A name is kept only if all of these hold:
+    - at least 10 judgments and 2 courts;
+    - it is varied enough (diversity at least 0.5) and frequent enough (at least 5% of the citing paragraphs);
+    - it is far likelier before this provision than elsewhere (lift at least 3);
+    - it is not already in the provision's own words.
+
+    At most 3 names are kept per provision. `nizam/workers/court_names.py` built 26 names for 22 provisions in 32 s.
+    Examples: s.498 CrPC "pre-arrest bail", s.200 "private complaint", s.417 "appeal against acquittal", Art. 199
+    "constitutional jurisdiction", Art. 129(g) QSO "adverse inference". It is rebuilt in `after_repair.sh` step 3. The
+    names are not law text and are never shown or cited (INV-1).
+  - *Used twice.* A question that uses a name word for word brings that provision's unit into the slate. It is
+    scored by the reranker like any candidate, with no citation privilege (`Session.named_units`, as D-417 does for
+    a bare Article). The reranker also reads the names on the unit's prefix line: "(called in the courts: …)".
+  - *The switch.* `NIZAM_RERANK_COURT_NAMES`, on by default; off reads the law's words alone. The trace keeps the
+    names matched and the names read (INV-3).
+- **Measured live, golden dev, frozen gate `gpu-nf4`:**
+  - Off, names read by the reranker only, and names in the slate too: all three arms identical. Each passed 269 of
+    305; precision .9628 [.9329, .9797]; coverage .9737; unanswerable recall .931; ECE .0193.
+  - With names in the slate, 12 cases' features moved slightly and no gate decision changed. No threshold moved
+    (INV-2, D-371).
+  - Route checks:
+    - English pre-arrest bail: not in the top five → s.498 first.
+    - Urdu pre-arrest bail: not in the top five → s.498 second.
+    - Punjab lock-out: passes; the Rented Premises Act 2009 is in the top five since the currency fix.
+    - Search group: 18 of 18. The two judgment checks that failed ran after the container's one-hour limit and were
+      answered 503 (models down, D-364).
+  - Files: `evals/results/gate-features-dev-f5-{off,on,join}.json`; `E:\nizam-data\e2e\f5f7-1225\` and `f5b-1225\`.
+- **F7, memory: the second lane shares the weights.** On one card the second Qwen3-Reranker-8B copy (D-388) bought no
+  compute and cost about 4.8 GB.
+  - *The lane.* `RerankerBackend.lane()` gives the judgment search its own tokenizer and CUDA stream on the same
+    weights. `NIZAM_GPU_SERVICE_SECOND_MODE` is auto, shared or copy; auto chooses shared on one card and a copy on
+    another card.
+  - *Identity.* The two lanes score alike: largest difference 0.0. Two searches together took 11.1–11.7 s, against
+    12.8–14.6 s one after the other.
+  - *Loaded.* 37,110 → 32,444 MiB.
+  - *Peak.* 45,448 → 42,073 MiB of 46,068 (`gpu_mem.csv`, whole sessions: routes, golden dev, answers and the worst
+    case). That case is four 12,157-token writer prompts, both lanes on 200 passages of 6,000 characters, and the
+    encoder on 32 texts, all at once.
+  - *Shares.* The writer holds a fixed 22,665 MiB. Retrieval reserved at most 18.26 GiB.
+- **F7, the budget.** `NIZAM_GPU_SERVICE_MEMORY_GIB` caps the retrieval process on each card
+  (`set_per_process_memory_fraction`). An allocation past the cap answers that one request 503 and frees the cache;
+  any other error still raises.
+  - The live default is 21 GiB (`live_l40s.py --memory-gib`): 2.7 GiB above the worst case, about 1 GiB below what
+    the writer leaves.
+  - Under the cap the worst case answered 200 in all three rounds, and golden dev ran no slower (median 8.0 s a case,
+    against 8.6 s uncapped).
+  - Unset, as on Kaggle, there is no cap.
+  - The per-process sampler cannot split the two processes: inside the container every process has the same name
+    and the card's total. So the writer's share is read at load.
+- **Open: search latency.** `/v1/search` took a median 7.2–7.4 s with names off (24 and 25 Dec) and 11.4–11.5 s with
+  them on (both 25 Dec sessions). The judgment group was no slower, and golden dev per case was no slower.
+  - With names on, the passages for unnamed units are byte-identical, and the lookups take 10–45 ms. The work added
+    does not explain the gap.
+  - The names-off run in the same session was cut by the one-hour limit.
+  - The next GPU session runs on and off interleaved to settle it.
+- **Mistakes, and the cost.** `modal run --detach` does not return: it streams the container's logs. The first script
+  waited on it and the GPU sat idle 37 min (about $1.80). It is now started in the background. `pkill -f` inside
+  `bash -lc` killed its own shell; kill by pid. Modal billed $8.35 for 25 Dec (UTC), as $3.67, $1.74 and $2.94, after
+  24 Dec's $3.97.
+- **Hosting.** Modal for measurement, because F7 is the L40S's own memory and Kaggle's T4 pair cannot show it. For
+  real use, the database and API run on a dedicated server; the GPU runs on Modal and scales to zero (about 70 s cold
+  start) while use is light. RunPod's always-on L40S becomes cheaper only above about 9 GPU-hours a day (prices of
+  24 Dec, report §6). Vendor encoder and reranker APIs would need a re-embedding of both spaces and a new
+  calibration, so they are not taken.
+- Where: infra/postgres/migrations/0159–0161; tools/evidence/expired-laws-2026-12-25.sql; nizam/workers/court_names.py;
+  nizam/storage/unit_search.py (`named_units`, `court_names`, `unit_passages`); nizam/retrieval/lexical.py
+  (`court_names_on`, the slate join), rerank.py; nizam/inference/gpu_service.py; tools/modal/live_l40s.py,
+  live_connect.sh, stress_memory.py; apps/mobile/lib/domain/law_status.dart; tests/test_court_names.py,
+  test_retrieval_db.py, test_rerank.py, test_gpu_service.py, apps/mobile/test/law_status_test.dart.
+
 ### D-419 · 2026-12-24 · The live test's findings fixed: the Police Rules named rightly, the 1957 rent Act read whole from its Gazette pages and queued to record, Library and answer headings cleaned at display, a conviction's reasons no longer credit the defence, the scorecard given room, the host named, and a stop that reaches the GPU
 Area: L1 catalogue and text repair, L4 render, L6 library/search models, L7 app, courtroom service, tools/modal (D-241, D-242, D-338, D-404, D-412, D-418; docs/E2E-LIVE-L40S-2026-12-24.md §3) · Status: built and tested offline; the 1957 Act's reading waits for a recording batch; F5 and F7's measurement wait for a GPU session
 - **Why.** The owner asked for every finding of D-418 to be fixed once the GPU had stopped.

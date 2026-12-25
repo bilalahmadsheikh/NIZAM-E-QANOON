@@ -24,16 +24,24 @@ def _result(cited=(), n=5):
 
 
 ASKED = []
+NAMED = []
 
 
 @pytest.fixture(autouse=True)
 def passages(monkeypatch):
     ASKED.clear()
+    NAMED.clear()
+    monkeypatch.delenv("NIZAM_RERANK_COURT_NAMES", raising=False)
 
     class S:
-        def unit_passages(self, cands, max_chars):
+        def court_names(self, uids):
+            NAMED.append(list(uids))
+            return {u: "pre-arrest bail" for u in uids if u == "u2"}
+
+        def unit_passages(self, cands, max_chars, names=None):
             ASKED.append((len(cands), max_chars))
-            return {u: f"passage of {u}" for u, _v in cands}
+            return {u: f"passage of {u}" + (f" (called in the courts: {names[u]})" if names and u in names else "")
+                    for u, _v in cands}
 
     @contextmanager
     def session(filters, **kw):
@@ -49,7 +57,8 @@ class Fixed:
 
     def score(self, q, passages):
         assert all(p.startswith("passage of ") for p in passages)
-        return [self.scores[p.split()[-1]] for p in passages]
+        self.read = list(passages)
+        return [self.scores[p.split()[2]] for p in passages]
 
 
 def test_the_rest_follow_the_score_and_cited_units_stay_first():
@@ -259,3 +268,22 @@ def test_spearman_handles_ties_and_constants():
     assert spearman([1, 2, 3], [10, 20, 30]) == pytest.approx(1.0)
     assert spearman([1, 2, 3], [3, 2, 1]) == pytest.approx(-1.0)
     assert spearman([1, 1, 1], [1, 2, 3]) == 0.0
+
+
+def test_court_names_are_read_and_recorded_by_default_and_can_be_turned_off(monkeypatch):
+    """D-420: off, the reranker reads the law's words alone and no name is looked up; on (the default), a unit's
+    courts' names are added to what the reranker reads, and the names read are kept in the trace (INV-3)"""
+    monkeypatch.setenv("NIZAM_RERANK_COURT_NAMES", "off")
+    rr = Fixed({f"u{i}": float(i) for i in range(1, 4)})
+    r = R.rerank(_result(n=3), reranker=rr)
+    assert NAMED == [] and "court_names" not in r.trace["rerank"]
+    assert not any("called in the courts" in p for p in rr.read)
+    monkeypatch.delenv("NIZAM_RERANK_COURT_NAMES")                    # unset: on
+    rr = Fixed({f"u{i}": float(i) for i in range(1, 4)})
+    r = R.rerank(_result(n=3), reranker=rr)
+    assert NAMED == [["u1", "u2", "u3"]]
+    assert [p for p in rr.read if "called in the courts" in p] == ["passage of u2 (called in the courts: pre-arrest bail)"]
+    assert r.trace["rerank"]["court_names"] == {"u2": "pre-arrest bail"}
+    monkeypatch.setenv("NIZAM_RERANK_COURT_NAMES", "maybe")
+    with pytest.raises(ValueError):
+        R.court_names_on()

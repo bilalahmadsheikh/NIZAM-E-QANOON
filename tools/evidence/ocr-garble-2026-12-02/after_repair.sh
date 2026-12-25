@@ -4,7 +4,8 @@
 #   1. post_replay_sequence --apply (a venv copy made from the CURRENT script: duplicates, materialised splits, statuses,
 #      dates, serving refresh, chunks re-cut and embedded in the CPU generation -- A20, A21);
 #   2. law link tables (nizam.workers.links --apply);
-#   3. judgment -> provision links, whole relink (~1h45m; A26 wants one linker), then privacy;
+#   3. judgment -> provision links, whole relink (~1h45m; A26 wants one linker), then privacy, then the courts' names
+#      for provisions (nizam.workers.court_names, D-420: read from those links, so rebuilt after them);
 #   4. facets (old ids fail A37) and the heading census (--record, A11);
 #   5. golden sets 1-10 rebuilt (ids change on replay; 0 problems is the gate);
 #   6. the GPU generation top-up on Kaggle (A22): export -> private dataset -> 8B shard kernel -> load;
@@ -26,6 +27,7 @@ if [ $NOJ = 0 ]; then
   log "3 judgment links (whole relink) + privacy"
   $PY -m nizam.workers.judgment_links --rebuild --apply 2>&1 | grep -v DataFusion | tail -3 || exit 1
   $PY -m nizam.workers.judgment_privacy --apply 2>&1 | grep -v DataFusion | tail -3 || exit 1
+  $PY -m nizam.workers.court_names --apply 2>&1 | tail -2 || exit 1
 fi
 log "4 facets + heading census"
 $PY -m nizam.workers.facets --apply 2>&1 | grep -v DataFusion | tail -2 || exit 1

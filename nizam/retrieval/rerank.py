@@ -30,7 +30,7 @@ import time
 from dataclasses import replace
 
 from nizam.retrieval.candidates import candidates, profile as dense_profile
-from nizam.retrieval.lexical import LexicalResult
+from nizam.retrieval.lexical import LexicalResult, court_names_on
 from nizam.retrieval.query import QuerySpec, parse
 from nizam.retrieval.within_law import WITHIN_LAW, law_candidates
 from nizam.storage import unit_search
@@ -108,8 +108,12 @@ def rerank(r: LexicalResult, reranker=None, connect_fn=None, within=None) -> Lex
     chars, depth = RERANK_INPUT[info.device]
     head, tail = r.candidates[:depth], r.candidates[depth:]
     kwargs = {"connect_fn": connect_fn} if connect_fn else {}
+    names = None
     with unit_search.session(r.filters, **kwargs) as s:
-        texts = s.unit_passages([(c.unit_id, c.version_id) for c in head], max_chars=chars)
+        if court_names_on():
+            names = s.court_names([c.unit_id for c in head])
+        texts = s.unit_passages([(c.unit_id, c.version_id) for c in head], max_chars=chars,
+                                **({"names": names} if names is not None else {}))   # off: the call as before
     t1 = time.perf_counter()
     try:
         scores = rr.score(r.spec.text, [texts[c.unit_id] for c in head])
@@ -127,6 +131,8 @@ def rerank(r: LexicalResult, reranker=None, connect_fn=None, within=None) -> Lex
                          "passage_chars": chars, "depth": depth, "scored": len(head),
                          "passages_ms": round((t1 - t0) * 1000), "score_ms": round((t2 - t1) * 1000),
                          "scores": {c.unit_id: c.rerank_score for c in scored}}
+    if names is not None:                                 # INV-3: the names the reranker read, as read (D-420)
+        r.trace["rerank"]["court_names"] = names
     plan = WITHIN_LAW.get(info.device) if within is None else (within or None)
     if plan:
         _within_law(r, rr, plan, chars, connect_fn, kwargs)
@@ -144,7 +150,11 @@ def _within_law(r: LexicalResult, rr, plan: tuple, chars: int, connect_fn, kwarg
     if not extra:
         return
     with unit_search.session(r.filters, **kwargs) as s:
-        texts = s.unit_passages([(c.unit_id, c.version_id) for c in extra], max_chars=chars)
+        names = s.court_names([c.unit_id for c in extra]) if court_names_on() else None
+        texts = s.unit_passages([(c.unit_id, c.version_id) for c in extra], max_chars=chars,
+                                **({"names": names} if names is not None else {}))
+    if names:
+        tr["court_names"] = names
     try:
         scores = rr.score(r.spec.text, [texts[c.unit_id] for c in extra])
     except (OSError, ValueError) as exc:

@@ -4,11 +4,16 @@ What ran on two Kaggle 2xT4 sessions runs here in one container, with the same m
   - the writer: llama.cpp at the pinned commit (built for the L40S, sm_89), ggml-org Qwen4-35B-A3B Q4_K_M at its pinned
     revision, the shipped LoRA loaded unapplied (sha256 checked), 4 slots on one 65,536-token pool, thinking off, the
     per-layer token embeddings in host RAM (D-397), behind serve_qwen4.py (the courtroom's and the writer's contract);
-  - the GPU retrieval service (nizam/inference/gpu_service.py): Qwen3-Embedding-8B and two copies of Qwen3-Reranker-8B,
-    all NF4 (D-182, D-388), on the same card. If the second copy does not fit, the service says so and serves both
-    lanes from the first (gpu_service.main), and that is recorded.
+  - the GPU retrieval service (nizam/inference/gpu_service.py): Qwen3-Embedding-8B and Qwen3-Reranker-8B, NF4 (D-182),
+    on the same card; the judgment search's second lane runs on the reranker's own weights (D-420: on one card a second
+    copy bought no compute and cost ~4.8 GB; D-388's copy stays where it has a card of its own). --memory-gib caps
+    what the retrieval process may hold (default 21 GiB), so it can never take the writer's memory (D-420, D-418 F7):
+    the writer holds a fixed 22,665 MiB, retrieval's worst case (tools/modal/stress_memory.py) reserved 18.26 GiB and
+    the card peaked at 42,073 of 46,068 MiB; under the cap the worst case answered 200 throughout.
 Each is reachable at its own Modal URL with a bearer token whose SHA-256 alone is passed in; the tokens stay in
-~/.nq/modal_live.json outside the repository. GPU memory is sampled every 15 s to the Volume.
+~/.nq/modal_live.json outside the repository. GPU memory is sampled every 15 s to the Volume (gpu_mem.csv). The per
+process sample (gpu_proc.csv) is kept but cannot tell the two apart: inside the container nvidia-smi gives every
+process the same name and the card's total (25 Dec 2026); the writer's share is read at load (writer_loaded).
 
 The container stops itself at --hours (hard limit, default 3) or when `stop` below sets the stop signal (D-419);
 `modal app stop nizam-live` stops it at once. Nothing is left running.
@@ -122,7 +127,8 @@ def _wait(url: str, ok_codes: tuple, limit_s: int, proc, what: str) -> None:
 
 
 @app.function(image=image, gpu=GPU, cpu=CPU, memory=MEMORY_MIB, volumes={"/vol": vol}, timeout=6 * 3600)
-def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bool = True) -> dict:
+def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bool = True,
+          memory_gib: float = 21.0) -> dict:
     import datetime as dt
     import glob
     import hashlib
@@ -158,6 +164,18 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
                 time.sleep(15)
     threading.Thread(target=sample, daemon=True).start()
 
+    # D-420: every 2 s, each process's own GPU memory (llama-server against the retrieval service's python)
+    def sample_proc():
+        with open(live / "gpu_proc.csv", "a", encoding="utf-8") as f:
+            while True:
+                rows = _sh("nvidia-smi --query-compute-apps=process_name,used_memory --format=csv,noheader,nounits")
+                t = round(time.time() - t_start)
+                for line in rows.strip().splitlines():
+                    f.write(f"{t},{line.strip()}\n")
+                f.flush()
+                time.sleep(2)
+    threading.Thread(target=sample_proc, daemon=True).start()
+
     # the writer's adapter, its sha256 checked before the server starts (D-346)
     lora = sorted(glob.glob(f"/vol/lora/**/{LORA_FILE}", recursive=True))
     if not lora:
@@ -192,7 +210,8 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
                    NIZAM_GPU_SERVICE_RERANKER_DIR="/opt/svc/models/reranker-gpu-nf4",
                    NIZAM_GPU_SERVICE_ENCODER_DEVICE="0", NIZAM_GPU_SERVICE_RERANKER_DEVICE="0",
                    NIZAM_GPU_SERVICE_RERANKER_SECOND_DEVICE="0" if second_reranker else "",
-                   PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True")
+                   PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True",
+                   NIZAM_GPU_SERVICE_MEMORY_GIB=str(memory_gib) if memory_gib else "")
     for d in ("/opt/svc/nizam", "/opt/svc/nizam/inference"):
         pathlib.Path(d, "__init__.py").touch()
     retrieval = subprocess.Popen(["python", "-m", "nizam.inference.gpu_service", "--host", "0.0.0.0", "--port", "8090"],
@@ -200,9 +219,11 @@ def serve(writer_sha: str, gpu_sha: str, hours: float = 3.0, second_reranker: bo
                                  stderr=subprocess.STDOUT)
     _wait("http://127.0.0.1:8000/ready", (401,), 10 * 60, proxy, "the writer's proxy")
     _wait("http://127.0.0.1:8090/health", (401,), 40 * 60, retrieval, "the GPU retrieval service")
-    second_loaded = "second_reranker_not_loaded" not in open("/vol/live/gpu_service.log", encoding="utf-8",
-                                                             errors="replace").read()
+    svc_log = open("/vol/live/gpu_service.log", encoding="utf-8", errors="replace").read()
+    second_loaded = "second_reranker_not_loaded" not in svc_log
     event("retrieval_loaded", second_reranker=second_reranker and second_loaded,
+          second_lane="shared weights" if "second_reranker_lane shared" in svc_log else "copy",
+          memory_gib=memory_gib or None,
           gpu_mem=_sh("nvidia-smi --query-gpu=memory.used --format=csv,noheader").strip())
 
     with modal.forward(8000) as w, modal.forward(8090) as g:

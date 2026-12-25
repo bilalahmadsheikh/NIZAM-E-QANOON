@@ -56,6 +56,11 @@ StatusWording lawStatusWording({
       switch (reason) {
         case 'ordinance_lapsed':
           return StatusWording(Standing.notLaw, 'Lapsed', 'This Ordinance lapsed${_on(from)} and is not law.');
+        case 'expired_recorded_by_later_law':
+          // D-420: a temporary law whose expiry a later law records; the date is the printed day of expiry or, where
+          // none is printed, the recording law's own date, so "by" is true of both
+          return StatusWording(Standing.notLaw, 'Expired',
+              'A later law records that it expired${from == null ? '' : '; it was no longer law by $from'}.');
         case 'replaced_by_later_act':
         case 'superseded_by_later_instrument':
           return StatusWording(Standing.notLaw, 'Replaced', 'A later law replaced it${_on(from)}.');

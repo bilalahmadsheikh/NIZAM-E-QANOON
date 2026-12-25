@@ -327,6 +327,29 @@ class Session:
                          (folded, instrument_ids, list(UNIT_KINDS), instrument_ids))
         return [Unit(*r) for r in self.cur.fetchall()]
 
+    def named_units(self, text: str) -> tuple[list[Unit], list[str]]:
+        """(units, phrases): the units holding a provision the courts call by a name the question uses word for word
+        (provision_court_name, D-420), most-used name first, in the session's places; and the names matched. A hyphen
+        and a space are the same ('pre-arrest bail', 'pre arrest bail'). They join the search as candidates the
+        reranker scores, as an unnamed Article does (D-417), never as a resolved citation: the 8B dense space put
+        s.498 CrPC nowhere near 'how to get pre-arrest bail', whose words its heading does not print."""
+        fold = lambda s: " " + " ".join(re.findall(r"[a-z0-9]+", (s or "").lower())) + " "
+        q = fold(text)
+        if not q.strip():
+            return [], []
+        self.cur.execute("""
+            SELECT n.provision_id::text, n.phrase FROM provision_court_name n
+              JOIN provision p ON p.id = n.provision_id
+              JOIN mv_instrument_serving m ON m.instrument_id = p.instrument_id
+             WHERE (%(j)s::text[] IS NULL OR m.jurisdiction::text = ANY(%(j)s::text[]))
+             ORDER BY n.judgments DESC, n.phrase, n.provision_id""", dict(j=self.juris))
+        hits = [(pid, ph) for pid, ph in self.cur.fetchall() if fold(ph) in q]
+        if not hits:
+            return [], []
+        units = self.units_of([pid for pid, _ in hits])
+        out = list({units[pid].unit_id: units[pid] for pid, _ in hits if pid in units}.values())
+        return out, list(dict.fromkeys(ph for _, ph in hits))
+
     def constitution_units(self, label: str) -> list[Unit]:
         """the units labelled `label` in the served constitutions of the session's places (D-417): the Constitution of
         Pakistan and the AJK Interim Constitution, federal first. For an Article cited with no law named ('Article
@@ -439,15 +462,35 @@ class Session:
                 live.setdefault(uid, vid)
         return live
 
+    def court_names(self, uids: list[str]) -> dict[str, str]:
+        """{unit id: 'pre-arrest bail; bail application'} -- the names the courts give what is done under the unit or
+        any provision inside it (provision_court_name, D-420), most-used first; units with none are absent. Derived
+        from released judgments; not law text and never shown as the law (INV-1)."""
+        if not uids:
+            return {}
+        self.cur.execute("""
+            SELECT x.uid, string_agg(x.phrase, '; ' ORDER BY x.judgments DESC, x.phrase)
+              FROM (SELECT DISTINCT ON (u.uid, n.phrase) u.uid::text AS uid, n.phrase, n.judgments
+                      FROM unnest(%s::uuid[]) AS u(uid)
+                      JOIN provision p ON p.id = u.uid
+                      JOIN provision q ON q.instrument_id = p.instrument_id AND q.path <@ p.path
+                      JOIN provision_court_name n ON n.provision_id = q.id
+                     ORDER BY u.uid, n.phrase, n.judgments DESC) x
+             GROUP BY x.uid""", (uids,))
+        return dict(self.cur.fetchall())
+
     def unit_passages(self, cands: list[tuple[str, str]], max_chars: int = PASSAGE_CHARS,
-                      max_nodes: int = PASSAGE_NODES) -> dict[str, str]:
+                      max_nodes: int = PASSAGE_NODES, names: dict[str, str] | None = None) -> dict[str, str]:
         """{unit id: what the reranker reads for it} for [(unit id, version id)] -- the gated candidates (docs/04
         §5.1: the question with the unit's heading, hierarchical prefix and words). The passage is the context prefix
         the unit's first operative version was embedded with (chunk.context_prefix: title | division | unit and
         heading), a newline, then the unit's OPERATIVE nodes in printed order -- read through operative_provision at
         this session's as_of and territory (INV-5), so a repealed or not-yet-commenced sub-section never reaches the
         reranker -- each as 'label heading text', cut at a word boundary after max_chars. A unit whose nodes are all
-        unserved yields its prefix alone (the gate already required one operative node, so this is rare)."""
+        unserved yields its prefix alone (the gate already required one operative node, so this is rare).
+        `names` (court_names(), D-420) adds the courts' names for a unit to its prefix line, '(called in the courts:
+        pre-arrest bail)', so the reranker can meet a question asked in the courts' words; the law's words follow
+        unchanged."""
         if not cands:
             return {}
         uids = [c[0] for c in cands]
@@ -486,7 +529,10 @@ class Session:
             if len(words) > max_chars:
                 cut = words.rfind(" ", 0, max_chars)
                 words = words[: cut if cut > max_chars // 2 else max_chars]
-            out[uid] = (prefix.get(uid) or "") + "\n" + words
+            head = prefix.get(uid) or ""
+            if names and names.get(uid):
+                head = f"{head} (called in the courts: {names[uid]})"
+            out[uid] = head + "\n" + words
         return out
 
     def unit_snippets(self, cands: list[tuple[str, str]], max_chars: int = PASSAGE_CHARS,

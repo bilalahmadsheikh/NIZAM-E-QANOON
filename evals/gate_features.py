@@ -162,6 +162,11 @@ def main() -> int:
     ap.add_argument("--gpu-questions", action="append", default=[],
                     help="DIR:VECTORS.npy:QUESTIONS.json, repeatable: more replayed question vectors (DIR holds the "
                          "GPU space's encoder.json), e.g. the glossed encoder texts of NIZAM_DENSE_GLOSS=on (D-238)")
+    ap.add_argument("--live", action="store_true",
+                    help="D-420: the gpu mode against the LIVE GPU service (NIZAM_GPU_ENCODER_URL / NIZAM_GPU_RERANKER_URL, "
+                         "the served NF4 models through the tunnels) instead of replayed Kaggle scores; rows are stored "
+                         "under 'gpu-nf4', the calibration's mode for that reranker. An A/B on one card, never a "
+                         "recalibration (INV-2)")
     ap.add_argument("--within", action="store_true",
                     help="run the within-law pass's plan under test on the GPU slate (D-238, within_law.CANDIDATE_PLAN)")
     a = ap.parse_args()
@@ -178,11 +183,14 @@ def main() -> int:
         print(f"cpu reranker input: {chars} chars x {depth} units (served: 800 x 10)", flush=True)
     out_path = a.out or ROOT / f"evals/results/gate-features-{a.split}-{date.today().isoformat()}.json"
     prior = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {"cases": {}}
-    os.environ["NIZAM_DENSE_PROFILE"] = "cpu"
-    os.environ["NIZAM_RERANK_PROFILE"] = "cpu"
+    os.environ["NIZAM_DENSE_PROFILE"] = "gpu" if a.live else "cpu"
+    os.environ["NIZAM_RERANK_PROFILE"] = "gpu" if a.live else "cpu"
     extra_q = [(Path(d), v, q) for d, v, q in (s.split(":") for s in a.gpu_questions)]
-    enc = MultiEncoder(GPU_QUESTIONS + extra_q) if "gpu" in modes else None
-    rr_gpu = MultiReranker(gpu_info, gpu_scores) if "gpu" in modes else None
+    if a.live and not (os.environ.get("NIZAM_GPU_ENCODER_URL") and os.environ.get("NIZAM_GPU_RERANKER_URL")):
+        sys.exit("--live needs NIZAM_GPU_ENCODER_URL and NIZAM_GPU_RERANKER_URL (tools/modal/live_connect.sh)")
+    enc = None if a.live else (MultiEncoder(GPU_QUESTIONS + extra_q) if "gpu" in modes else None)
+    rr_gpu = None if a.live else (MultiReranker(gpu_info, gpu_scores) if "gpu" in modes else None)
+    gpu_label = "gpu-nf4" if a.live else "gpu"
     pending, out = [], prior["cases"]
     from nizam.storage.db import connect
     t_all = time.time()
@@ -215,7 +223,21 @@ def main() -> int:
                     if rc.degraded:
                         sys.exit(f"{cid}: cpu reranker degraded to {rc.degraded}: {rc.trace.get('degraded_stages')}")
                     rec["modes"]["cpu"] = row(d, rc, "cpu", t_c + (time.perf_counter() - t) * 1000, cur)
-            if "gpu" in modes:
+            if "gpu" in modes and a.live:        # D-420: the served models, retried twice on a tunnel's blink
+                for attempt in range(3):
+                    t = time.perf_counter()
+                    rg = candidates(spec, f, 50, windows=SLATE_WINDOWS["gpu"])
+                    if not rg.degraded and rg.trace.get("dense_generation") == 2:
+                        rg = rerank(rg, within=within)
+                    if not rg.degraded:
+                        break
+                    print(f"  {cid} live attempt {attempt + 1} degraded ({rg.degraded}); again", flush=True)
+                    time.sleep(10)
+                else:
+                    sys.exit(f"{cid}: the live GPU path stayed degraded ({rg.degraded})")
+                rec["modes"][gpu_label] = row(d, rg, gpu_label, (time.perf_counter() - t) * 1000, cur)
+                rec["modes"][gpu_label]["court_names"] = (rg.trace.get("rerank") or {}).get("court_names")
+            elif "gpu" in modes:
                 t = time.perf_counter()
                 rg = candidates(spec, f, 50, encoder=enc, windows=SLATE_WINDOWS["gpu"])
                 if rg.degraded or rg.trace.get("dense_generation") != 2:
@@ -227,9 +249,10 @@ def main() -> int:
                 wl = (rg.trace.get("within_law") or {}) if rg is not None and not rg.degraded else {}
                 if wl.get("unscored_units"):          # the slate replayed; the pass's new units wait for Kaggle
                     import nizam.retrieval.rerank as RR
-                    with unit_search.session(rg.filters) as s:
+                    with unit_search.session(rg.filters) as s:     # D-420: the names the served pass reads
+                        nm = s.court_names([x[0] for x in wl["unscored_units"]]) if RR.court_names_on() else None
                         texts = s.unit_passages([tuple(x) for x in wl["unscored_units"]],
-                                                max_chars=RR.RERANK_INPUT["gpu"][0])
+                                                max_chars=RR.RERANK_INPUT["gpu"][0], names=nm)
                     for uid, _v in wl["unscored_units"]:
                         pending.append({"q": q, "p": texts[uid]})
                     rec["modes"]["gpu"] = {"pending": True}
@@ -238,9 +261,11 @@ def main() -> int:
                 if rg is None or rg.degraded:
                     r_again = candidates(spec, f, 50, encoder=enc, windows=SLATE_WINDOWS["gpu"])
                     import nizam.retrieval.rerank as RR      # the cut the GPU reranker reads (D-180: was fixed 1600)
-                    with unit_search.session(r_again.filters) as s:
+                    with unit_search.session(r_again.filters) as s:   # D-420: the names the served pass reads
+                        head = r_again.candidates[:RR.RERANK_INPUT["gpu"][1]]
+                        nm = s.court_names([c.unit_id for c in head]) if RR.court_names_on() else None
                         texts = s.unit_passages([(c.unit_id, c.version_id) for c in r_again.candidates],
-                                                max_chars=RR.RERANK_INPUT["gpu"][0])
+                                                max_chars=RR.RERANK_INPUT["gpu"][0], names=nm)
                     for c in r_again.candidates:
                         pending.append({"q": q, "p": texts[c.unit_id]})
                     rec["modes"]["gpu"] = {"pending": True}
@@ -249,7 +274,7 @@ def main() -> int:
             if a.split == "dev":         # test outcomes are not looked at before the calibration is frozen
                 print(f"  {cid} {d['stratum']:<13} " + "  ".join(
                     f"{m}:{rec['modes'][m].get('sufficient', 'P')}/{(rec['modes'][m].get('features') or {}).get('top')}"
-                    for m in modes if m in rec["modes"]), flush=True)
+                    for m in (modes + [gpu_label]) if m in rec["modes"]), flush=True)
             else:
                 print(f"  {cid}", flush=True)
     if pending:                      # appended to what an earlier split left, pids continuing, no pair twice

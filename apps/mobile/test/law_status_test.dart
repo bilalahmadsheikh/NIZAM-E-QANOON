@@ -26,6 +26,14 @@ void main() {
     expect(r.detail, 'Repealed with effect from 2016-08-22.');
   });
 
+  test('a law a later law records as expired reads Expired, never Repealed (D-420)', () {
+    final e = lawStatusWording(
+        currency: 'not_current', reason: 'expired_recorded_by_later_law', notCurrentFrom: '1958-01-25');
+    expect(e.standing, Standing.notLaw);
+    expect(e.title, 'Expired');
+    expect(e.detail, 'A later law records that it expired; it was no longer law by 1958-01-25.');
+  });
+
   test('a repealed unit is an outcome with a way back to its earlier text', () {
     final s = notServedWording('unit_repealed', from: '2016-01-01', asOf: '2026-11-17');
     expect(s, contains('2016-01-01'));

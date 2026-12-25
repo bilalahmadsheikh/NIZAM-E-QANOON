@@ -24,6 +24,7 @@ every stage did, for the replay record docs/04 and INV-3 require once answers ex
 from __future__ import annotations
 
 import collections
+import os
 import re
 import time
 from dataclasses import dataclass, field, replace
@@ -39,6 +40,16 @@ BODY_HITS = 150          # provisions read from the body window (~110-140 units)
 HEADING_HITS = 100
 TITLE_HITS = 20
 DENSE_HITS = 300         # provisions read from the dense (HNSW Hamming) window, D-098
+
+
+def court_names_on() -> bool:
+    """D-420: NIZAM_RERANK_COURT_NAMES=on uses the names the courts give a provision (provision_court_name) twice: a
+    question that uses one word for word brings the provision's unit into the slate (Session.named_units), and the
+    reranker reads the names beside the law's words (rerank, unit_passages). off reads the law's words alone."""
+    v = os.environ.get("NIZAM_RERANK_COURT_NAMES", "on").strip().lower()
+    if v not in ("on", "off"):
+        raise ValueError(f"NIZAM_RERANK_COURT_NAMES must be on or off, not {v!r}")
+    return v == "on"
 
 
 @dataclass(frozen=True)
@@ -163,6 +174,11 @@ def lexical_candidates(question, filters: Filters, k: int = 50, connect_fn=None,
         for c in (spec.citations if lexical else ()):
             if c.resolved_unit is None and not c.law and c.label and re.match(r"\s*art", c.raw or "", re.I):
                 bare.extend(s.constitution_units(c.label))
+        # D-420: a court's name for a provision, used word for word ('pre-arrest bail' for s.498 CrPC, whose heading
+        # says neither), brings its unit in the same way: scored by the reranker, no citation privilege
+        named, named_phrases = (s.named_units(spec.text) if lexical and court_names_on() else ([], []))
+        if named_phrases:
+            trace["court_names_matched"] = named_phrases
         trace["citations"] = [{"raw": c.raw, "law": c.resolved_law, "alternates": c.alternate_laws,
                                "unresolved": c.unresolved} for c in spec.citations]
         t = mark("citations", t)
@@ -222,10 +238,16 @@ def lexical_candidates(question, filters: Filters, k: int = 50, connect_fn=None,
                 units[u.unit_id] = u
                 ranks[u.unit_id]["bare_article"] = 1
         order += [uid for uid in dict.fromkeys(u.unit_id for u in bare) if uid not in set(order)]
+        for u in named:
+            if u.unit_id not in units or "citation" not in ranks[u.unit_id]:
+                units[u.unit_id] = u
+                ranks[u.unit_id]["court_name"] = 1
+        order += [uid for uid in dict.fromkeys(u.unit_id for u in named) if uid not in set(order)]
         order += [uid for uid in sorted(fused, key=lambda x: (-fused[x], x)) if uid not in set(order)]
         trace["generators"] = {"body_units": len(body), "heading_units": len(heads), "dense_units": len(dense),
                                "title_laws": len(titles),
                                "cited_units": len(cited), "bare_article_units": len(bare),
+                               "court_name_units": len(named),
                                "fused_units": len(order)}
         # THE INV-5 GATE, best first, in batches, until k are operative
         out: list[UnitCandidate] = []
