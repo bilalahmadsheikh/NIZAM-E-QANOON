@@ -9,9 +9,10 @@ from fastapi.testclient import TestClient
 
 from app.court_language import LANGUAGES, CourtLanguage, present, said_fault, skeleton
 from app.main import app
-from app.trial import ROMAN_URDU, SPOKEN
+from app.case_rules import trial_cases
+from app.trial import court_tongue
 
-TONGUE = CourtLanguage(SPOKEN, ROMAN_URDU)
+TONGUE = court_tongue()
 client = TestClient(app)
 marks = lambda text: sorted(re.findall(r"[§©]\d", text))
 
@@ -84,13 +85,14 @@ def test_the_route_answers_in_the_court_language_asked_for_and_changes_at_once()
     assert read("fr")["history"] == english["history"]
 
 
-def test_whole_hearings_have_nothing_left_unsaid():
+@pytest.mark.parametrize("case_id", trial_cases())
+def test_whole_hearings_have_nothing_left_unsaid(case_id):
     """Every line the engine can put in someone's mouth has a rendering: hearings played through on every side and length."""
     import asyncio
 
     from evaluation import trial_balance
 
-    store, missing = trial_balance._build(), set()
+    store, missing = trial_balance._build(case_id), set()
     act = store.act
 
     async def listen(session_id, action, *rest):
@@ -125,18 +127,19 @@ def test_the_hearing_itself_stays_in_english():
     assert shown.judgment is None or shown.judgment.paragraphs == state.judgment.paragraphs   # the written judgment is the record's
 
 
-def test_every_sentence_the_case_and_its_judgment_can_hold_has_a_rendering():
+@pytest.mark.parametrize("case_id", trial_cases())
+def test_every_sentence_the_case_and_its_judgment_can_hold_has_a_rendering(case_id):
     """Listed from the rules that write them, so a sentence no sampled hearing happened to reach is not missed."""
     from evaluation import trial_balance
 
     from app import trial_judgment as rules
     from app.court_language import _units
 
-    store = trial_balance._build()
+    store = trial_balance._build(case_id)
     tongue, missing = store.tongue, set()
     accounts = [account for role in ("defence", "prosecution", "judge") for length in ("short", "medium", "long")
                 for account in store._accounts(store.create("medium", role, length)).values()]
-    argued, findings = rules.every_sentence(accounts)
+    argued, findings = rules.every_sentence(accounts, store.rules)
     whole = [line.text for line in store.directed_lines()] + [fact.text for account in accounts for fact in account.facts.values()] + argued
     for text in whole:
         if text and tongue.marked(text, "ur") is None:

@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "id": "information-request-punjab",
+  "category": "government_and_information",
+  "language": "en",
+  "title": "Request for Information from a Punjab Government Body",
+  "purpose": "Request to a department or body of the Punjab Government for information or records under the Punjab Transparency and Right to Information Act 2013",
+  "keywords": [
+    "right to information",
+    "rti punjab",
+    "information request",
+    "records",
+    "maloomat",
+    "punjab government",
+    "provincial department",
+    "transparency"
+  ],
+  "source": {
+    "file": "tools/papers (information-request-punjab)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "688239b3ac7bc3b0d5ca205ce3525c24d859cc821f0fd7a9497ba2e9ece4cf11"
+  },
+  "document_kind": "application_or_letter",
+  "area": "punjab",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "request_date",
+      "label": "Date of the request",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "public_body",
+      "label": "The department or body, and its address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "applicant_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "applicant_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "applicant_email",
+      "label": "Your email address",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "information_wanted",
+      "label": "The information or record you want",
+      "type": "multiline",
+      "required": true,
+      "help": "Exact enough for the office to find it: what, which office, which years",
+      "validation": {
+        "max_length": 4000
+      }
+    },
+    {
+      "key": "form_wanted",
+      "label": "How you want to receive it",
+      "type": "text",
+      "required": true,
+      "help": "Paper copies, by email, or to inspect it",
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

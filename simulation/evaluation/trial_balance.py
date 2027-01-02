@@ -7,7 +7,7 @@ Plays whole hearings against the scripted court, with no model, no voice and no 
   idle      objects to nothing, asks one question of each witness, and says the accused is innocent (or guilty).
 A level is fair when a careful player usually wins, an idle one seldom does, and each level is harder than the last.
 
-    cd simulation && PYTHONPATH=service:. python evaluation/trial_balance.py [--games 40]
+    cd simulation && PYTHONPATH=service:. python evaluation/trial_balance.py [--case ahmed_appeal] [--games 40]
 """
 from __future__ import annotations
 
@@ -19,23 +19,22 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import yaml
+
+from service.app.case_rules import DEFAULT_CASE, rules_for, trial_cases
 from service.app.config import Settings
 from service.app.llm import ScriptedClient
 from service.app.models import PlayerAction
 from service.app.objections import ExaminationPlan, load_articles
-from service.app.packet import CasePacket
 from service.app.trial import TrialStore
-from service.app.trial_judgment import EXCLUDED, thresholds, weigh, worth
+from service.app.trial_judgment import EXCLUDED, weigh, worth
 
 SEES = {"careful": .9, "ordinary": .5, "idle": 0}
-ARGUE = {
-    "defence": {"careful": "The identification is unsafe: she never saw his face and no parade was held. The chain is broken: the tower and the CCTV place no one. "
-                           "The knife came from a shared storeroom and the blood is unmatched. Motive is not proof. She is related to the widow. "
-                           "The FIR does not support this case. The investigation asked no one else. The doctor names no one.",
-                "ordinary": "The identification is unsafe because she never saw his face. The chain is broken.", "idle": "My client is innocent."},
-    "prosecution": {"careful": "The motive is proved by the debt. The circumstances form one complete chain. She knew him by sight and her identification is sound. The discrepancies are minor. "
-                               "She has no reason to lie. The doctor supports the time. The alibi is an afterthought by a friend.",
-                    "ordinary": "The motive is proved. The circumstances form one chain.", "idle": "He did it, my Lord."}}
+
+
+def argued(case_id: str) -> dict[str, dict[str, str]]:
+    """What each kind of player says in closing, from the case's own folder: role -> player -> closing."""
+    return yaml.safe_load((rules_for(case_id).folder / "trial" / "balance.yaml").read_text(encoding="utf-8"))
 
 
 class _Silent:
@@ -45,13 +44,13 @@ class _Silent:
 
 
 class _Store(TrialStore):
-    def _save(self) -> None: ...
+    def _save(self, state) -> None: ...
 
 
-def _build() -> _Store:
-    settings = Settings(voice_enabled=False)
-    plan = ExaminationPlan.load(settings.packet_dir, load_articles(settings.evidence_articles))
-    return _Store(Path(tempfile.mkdtemp()), CasePacket.load(settings.packet_dir), ScriptedClient(), _Silent(), plan)
+def _build(case_id: str = DEFAULT_CASE) -> _Store:
+    rules = rules_for(case_id)
+    plan = ExaminationPlan.load(rules.folder, load_articles(Settings(voice_enabled=False).evidence_articles, rules.law_files), rules.record_refs)
+    return _Store(Path(tempfile.mkdtemp()), ScriptedClient(), _Silent(), plan, case_id=case_id)
 
 
 async def _play(store: _Store, role: str, length: str, level: str, player: str, rng: random.Random):
@@ -100,10 +99,10 @@ async def _play(store: _Store, role: str, length: str, level: str, player: str, 
         elif "NEXT_WITNESS" in kinds:
             state = await act(type="NEXT_WITNESS")
         elif "CALL_DEFENCE_WITNESS" in kinds:
-            good = store._drawn(state)["alibi"] == "receipt"
+            good = store._drawn(state).items() >= store.rules.strong_defence.items()
             state = await act(type="CALL_DEFENCE_WITNESS" if (player == "careful" and good or player == "ordinary" and rng.random() < .5) else "NO_DEFENCE_EVIDENCE")
         else:
-            state = await act(type="SUBMIT_CLOSING", text=ARGUE[role][player])
+            state = await act(type="SUBMIT_CLOSING", text=argued(store.rules.case_id)[role][player])
     raise RuntimeError("a hearing did not end")
 
 
@@ -119,15 +118,15 @@ async def _bench(store, state, act, player, rng):
         every = store.statement["question_ids"]
         return await act(type="PUT_CIRCUMSTANCES", choices=every if player == "careful" else every[:3])
     choices = [item.id for item in next(item for item in state.available_actions if item.type == "PRONOUNCE").choices]
-    limits, doubt = thresholds(state.difficulty, state.length, "judge"), weigh(state, store._accounts(state)).doubt
+    limits, doubt = store.rules.thresholds(state.difficulty, state.length, "judge"), weigh(state, store._accounts(state)).doubt
     verdict = {"careful": "ACQUIT" if doubt >= limits["acquit"] else "LIFE" if doubt >= limits["life"] else "DEATH",
                "ordinary": rng.choice(["ACQUIT", "LIFE", "DEATH"]), "idle": "DEATH"}[player]
     return await act(type="PRONOUNCE", subtype=verdict, choices=choices[:4], text="Reasons.")
 
 
 def _cell(job: tuple) -> tuple:
-    role, length, level, player, games = job
-    store, rng = _build(), random.Random(f"{role}{length}{level}{player}")
+    role, length, level, player, games, case_id = job
+    store, rng = _build(case_id), random.Random(f"{role}{length}{level}{player}")
 
     async def run():
         return [await _play(store, role, length, level, player, rng) for _ in range(games)]
@@ -145,9 +144,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--games", type=int, default=40)
     parser.add_argument("--roles", default="defence,prosecution,judge")
+    parser.add_argument("--case", default=DEFAULT_CASE, choices=trial_cases())
     args = parser.parse_args()
     games, roles = args.games, args.roles.split(",")
-    jobs = [(role, length, level, player, games) for role in roles for length in ("short", "medium", "long")
+    jobs = [(role, length, level, player, games, args.case) for role in roles for length in ("short", "medium", "long")
             for level in ("low", "medium", "hard") for player in ("careful", "ordinary", "idle")]
     print(f"{'role':12}{'length':8}{'level':8}{'player':10}{'wins':>6}  doubt p10/50/90 (acquits at)")
     with ProcessPoolExecutor(4) as pool:

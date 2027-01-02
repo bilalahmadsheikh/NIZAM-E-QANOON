@@ -22,7 +22,7 @@ What the server writes down, where, for how long, and how to read it. Decided in
 |---|---|
 | `id` | also returned to the app as the `X-Request-Id` header, so a reader's report can be matched to its line |
 | `route` | the route that served it, so `/v1/law/provisions/{id}` counts as one route |
-| `query` | the words after `?` in the address. **Library and judgment search words are here** (owner's ruling, D-427) |
+| `query` | the words after `?` in the address. **Library and judgment search words are here** (owner's ruling, D-427). The time-limit routes' and the where-to-go route's are not: what somebody says there is their own trouble, not a search (D-469, D-477) |
 | `status`, `ms` | the reply's code, and the time to its last byte, a streamed answer included |
 | `client` | the caller's address without its last part |
 | `error` | the kind of failure when a route failed; its traceback is in `logs/api.log` |

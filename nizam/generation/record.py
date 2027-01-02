@@ -29,8 +29,8 @@ from nizam.generation.prompt import POLICY_VERSION, compile_prompt
 from nizam.generation.providers.fake import ReplayProvider, request_key
 from nizam.generation.render import RenderedDraft, render
 
-PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/6", render="nizam.render/2",
-                t1="nizam.t1/11")   # t1/2 D-349: eight false rejections fixed, none added. t0/2, render/2 D-350: a
+PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/10", render="nizam.render/2",
+                t1="nizam.t1/17")   # t1/2 D-349: eight false rejections fixed, none added. t0/2, render/2 D-350: a
 # short quote beside a full one, quotes found past the record's joined and split words, a cut question dropped.
 # t0/3 D-395: judgment claims that are a reply's only T0 errors are withheld (with every claim about that judgment) and
 # the rest goes on; the record's pipeline keeps them as "withheld".
@@ -41,9 +41,21 @@ PIPELINE = dict(schema=SCHEMA_VERSION, policy=POLICY_VERSION, t0="nizam.t0/6", r
 # "; nor shall" opens another clause; a condition restated with "must" is no duty
 # t1/6 D-423: a rule the law gives only "in the absence of" another's ground says so (T1_ALTERNATIVE)
 # t1/7 D-423: the reader's own number must fall on the side of the law's number the claim says (T1_MEASURE)
+# t1/16 D-491: a limitation row's "may apply within"; "(except as otherwise provided by this Chapter)" in brackets is boilerplate
+# t0/9 D-491: a quotation that stops inside a word is carried to its end
+# t1/15 D-483: a judgment that reads a section holding the everyday words' law applies it; D-486: "intent only to cause harm"
+# beside a greater intent limits nothing
+# t1/14 D-481: "an order passed by a Rent Tribunal" says the Tribunal can pass one; who may apply
+# to it may be stated by a rule claim of the same law beside a short answer, which then cites it too
+# t1/13 D-472: the quote that states the exception may open on its "unless"
+# t1/12 D-460: "is not liable if he can prove X" states the exception "unless he can establish X" when it quotes X
 # t1/10 D-448: "may not search ... without prior permission of P" keeps "no officer shall search ... except with the permission of P";
 # "subject to sub-section (3)" is kept when another standing claim quotes that sub-section
 # t1/9 D-445: a judgment about a shop is no answer about a home unless the claim says it is about a shop (T1_PREMISES)
+# t0/9 D-489: a reference a claim copied from the provision it cites is said without its number
+# t0/8 D-487: a slip of the press copied into a claim is put right from another official text
+# t0/8 D-485: a claim that repeats a reference its own provision prints ("Part I of the Schedule") is withheld alone
+# t0/7 D-457: a claim about the law that misquotes or was cut is withheld alone, where nothing kept depends on it
 # t0/6 D-453: a judgment claim cut at its limit or holding a stray foreign character is withheld alone; the judgment's
 # other claims stand unless they point back to it
 # t0/5 D-424: a quote one section off, or short of a small word, is put right from the record; a rule claim whose only

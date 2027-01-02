@@ -134,6 +134,68 @@ rules:
       source_type: government
       last_verified: '2026-12-02'
       note: Exemption to Article 5. A note on the same page excludes a note or memorandum chargeable under Article 43.
+  punjab-lease:
+    document_type: lease or agreement to let
+    province: punjab
+    value_pkr:
+      value: null
+      source_url: https://punjabcode.punjab.gov.pk/uploads/articles/stamp-act-1899-doc1-doc-pdf.pdf
+      source_type: government
+      last_verified: '2027-01-02'
+      note: The duty depends on the rent and the period; see value_text.
+    value_text:
+      value: >-
+        3.25 percent of the average annual rent, for a lease of less than twenty years at a fixed rent with no premium.
+        A lease that takes a premium or advance money, or runs for twenty years or more, is charged differently.
+      source_url: https://punjabcode.punjab.gov.pk/uploads/articles/stamp-act-1899-doc1-doc-pdf.pdf
+      source_type: government
+      last_verified: '2027-01-02'
+      note: Stamp Act 1899, Schedule I, Article 35 (Lease), as printed in the Punjab Code. Ask the bank or stamp vendor to work out the amount.
+    legal_basis:
+      value: Stamp Act 1899, Schedule I, Article 35 (Lease, including any agreement to let or sub-let), as amended for Punjab.
+      source_url: https://punjabcode.punjab.gov.pk/uploads/articles/stamp-act-1899-doc1-doc-pdf.pdf
+      source_type: government
+      last_verified: '2027-01-02'
+    paper: {value: null, source_url: null, last_verified: null}
+    judicial_or_non_judicial: {value: null, source_url: null, last_verified: null}
+    how_to_obtain: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab e-Stamping, url: 'https://es.punjab-zameen.gov.pk/'}
+      source_url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/HelpFAQs
+      source_type: government
+      last_verified: '2026-11-28'
+    exemptions: {value: null, source_url: null, last_verified: null}
+  punjab-power-of-attorney:
+    document_type: power of attorney (not for the sale of immovable property)
+    province: punjab
+    value_pkr:
+      value: null
+      source_url: https://punjabcode.punjab.gov.pk/uploads/articles/stamp-act-1899-doc1-doc-pdf.pdf
+      source_type: government
+      last_verified: '2027-01-02'
+      note: The duty depends on what the power is for; see value_text.
+    value_text:
+      value: >-
+        Rs 2,000 where it authorises not more than ten persons and gives no power to sell immovable property. Rs 25 more is
+        charged if it is registered. A power to sell immovable property is charged differently.
+      source_url: https://punjabcode.punjab.gov.pk/uploads/articles/stamp-act-1899-doc1-doc-pdf.pdf
+      source_type: government
+      last_verified: '2027-01-02'
+      note: Stamp Act 1899, Schedule I, Article 48 (Power-of-attorney), as printed in the Punjab Code.
+    legal_basis:
+      value: Stamp Act 1899, Schedule I, Article 48 (Power-of-attorney), as amended for Punjab.
+      source_url: https://punjabcode.punjab.gov.pk/uploads/articles/stamp-act-1899-doc1-doc-pdf.pdf
+      source_type: government
+      last_verified: '2027-01-02'
+    paper: {value: null, source_url: null, last_verified: null}
+    judicial_or_non_judicial: {value: null, source_url: null, last_verified: null}
+    how_to_obtain: {value: null, source_url: null, last_verified: null}
+    portal:
+      value: {name: Punjab e-Stamping, url: 'https://es.punjab-zameen.gov.pk/'}
+      source_url: https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/HelpFAQs
+      source_type: government
+      last_verified: '2026-11-28'
+    exemptions: {value: null, source_url: null, last_verified: null}
 open_questions:
   - Should the Rs 300 affidavit paper be a judicial or non-judicial stamp?
   - Is it issued as an e-Stamp or as vendor stamp paper? The official FAQ and the news reports disagree.

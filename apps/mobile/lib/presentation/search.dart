@@ -3,15 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart';
 import '../design/components.dart';
+import '../design/search_box.dart';
+import '../domain/starting_points.dart' show examplesFor;
 import '../state/library_state.dart';
 import 'answer_view.dart';
 
-/// Search from the header (D-334). One question, three answers shown apart:
+/// Search from the header (D-334). The same words looked for in two places, shown apart as each comes back:
 ///  * Laws: the combined search (BM25, the dense space and the citation path, fused and reranked by L3), most
 ///    relevant first. Discovery, not an answer.
 ///  * Judgments: precedent search over the courts' paragraphs.
-///  * A written answer, on request: the gate, then the writer (Qwen4), then the checks. Every claim carries the
-///    records' citations; an abstention is shown as one, with the nearest provisions apart from any answer.
+/// An answer in words is Ask Nizam's, which shows its steps, can be stopped and keeps the conversation: one tap away, with the
+/// words already typed (D-468; the page once wrote a second, lesser answer of its own).
 class SearchScreen extends ConsumerStatefulWidget {
   final String initial;
   const SearchScreen({super.key, this.initial = ''});
@@ -25,16 +27,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   SearchPage? _laws;
   PrecedentSearchPage? _judgments;
   String? _lawError, _judgmentError;
-  bool _searching = false;
-  Map<String, dynamic>? _answer;
-  ReadingMode _mode = ReadingMode.everyday;   // D-432: whom the shown answer was written for
-  String? _answerError;
-  bool _answering = false;
+  int _turn = 0;   // a search started later owns the page: an earlier one that comes back is dropped
 
   @override
   void initState() {
     super.initState();
-    if (widget.initial.trim().length >= 2) WidgetsBinding.instance.addPostFrameCallback((_) => _search());
+    if (widget.initial.trim().length >= 2) WidgetsBinding.instance.addPostFrameCallback((_) => _search(widget.initial));
   }
 
   @override
@@ -43,101 +41,75 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
-  Future<void> _search() async {
-    final q = _q.text.trim();
+  Future<void> _search(String words) async {
+    final q = words.trim();
+    _q.text = q;
+    if (q.isEmpty) return setState(() => _asked = '');
     if (q.length < 2) return;
     FocusScope.of(context).unfocus();
     final repo = ref.read(repositoryProvider);
     final day = ref.read(asOfProvider);
     final territory = ref.read(territoryProvider);
+    final turn = ++_turn;
+    void show(VoidCallback change) {
+      if (mounted && turn == _turn) setState(change);
+    }
     setState(() {
       _asked = q;
-      _searching = true;
       _laws = null;
       _judgments = null;
       _lawError = _judgmentError = null;
-      _answer = null;
-      _answerError = null;
     });
     Future<void> laws() async {
       try {
-        _laws = await repo.lawSearch(q, day, territory: territory);
+        final found = await repo.lawSearch(q, day, territory: territory);
+        show(() => _laws = found);
       } on LibraryFailure catch (e) {
-        _lawError = e.message;
+        show(() => _lawError = e.message);
       }
     }
 
     Future<void> judgments() async {
       try {
-        _judgments = await repo.precedentSearch(q, day);
+        final found = await repo.precedentSearch(q, day);
+        show(() => _judgments = found);
       } on LibraryFailure catch (e) {
-        _judgmentError = e.message;
+        show(() => _judgmentError = e.message);
       }
     }
 
     await Future.wait([laws(), judgments()]);
-    if (mounted) setState(() => _searching = false);
-  }
-
-  Future<void> _ask() async {
-    final repo = ref.read(repositoryProvider);
-    _mode = ref.read(readingModeProvider);
-    final level = _mode.apiLevel;
-    setState(() {
-      _answering = true;
-      _answer = null;
-      _answerError = null;
-    });
-    try {
-      final a = await repo.answer(_asked, ref.read(asOfProvider), territory: ref.read(territoryProvider), readingLevel: level,
-          language: ref.read(answerLanguageProvider));
-      if (mounted) setState(() => _answer = a);
-    } on LibraryFailure catch (e) {
-      if (mounted) setState(() => _answerError = e.message);
-    } finally {
-      if (mounted) setState(() => _answering = false);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return LibraryScaffold(
       title: 'Search',
       selected: 1,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 120),
         children: [
-          TextField(
-            controller: _q,
-            autofocus: widget.initial.isEmpty,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _search(),
-            decoration: InputDecoration(
-              hintText: 'A question, a law, or a citation: "punishment for theft", "s.302 PPC"',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: IconButton(tooltip: 'Search', onPressed: _search, icon: const Icon(Icons.arrow_forward)),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text('Results come from the combined search: words (BM25), meaning (embeddings) and citations, ranked together.',
-              style: theme.textTheme.bodySmall),
-          if (_searching) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
-          if (_asked.isNotEmpty && !_searching) ...[
+          SearchBox(controller: _q, hint: 'Theft, rent, s. 302 PPC …', asked: _asked, onSearch: _search),
+          const SizedBox(height: 10),
+          const Text('Looks through the laws and the judgments together. The nearest are first, even when they share none of your words.',
+              style: TextStyle(fontSize: 13, height: 1.45)),
+          if (_asked.isEmpty) ...[
+            const SizedBox(height: 16),
+            TryRow([for (final q in examplesFor(ref.watch(readingModeProvider)).take(4)) q], _search),
+          ],
+          if (_asked.isNotEmpty) ...[
             const SizedBox(height: 20),
-            _AskCard(answering: _answering, answer: _answer, mode: _mode, error: _answerError, onAsk: _ask, onPickTerritory: (t) {
-              ref.read(territoryProvider.notifier).state = t;
-              _ask();
-            }),
+            _AskCard(_asked),
             const SizedBox(height: 28),
             _heading(context, 'Laws', _laws == null ? null : '${_laws!.results.length} most relevant'),
             if (_lawError != null) Notice(_lawError!, icon: Icons.cloud_off_outlined),
             if (_laws != null) ..._lawResults(context, _laws!),
+            if (_laws == null && _lawError == null) const LoadingStructure(),
             const SizedBox(height: 28),
             _heading(context, 'Judgments', _judgments == null ? null : '${_judgments!.hits.length} found'),
             if (_judgmentError != null) Notice(_judgmentError!, icon: Icons.cloud_off_outlined),
             if (_judgments != null) ..._judgmentResults(context, _judgments!),
+            if (_judgments == null && _judgmentError == null) const LoadingStructure(),
           ],
         ],
       ),
@@ -156,7 +128,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   List<Widget> _lawResults(BuildContext context, SearchPage p) {
     if (!p.mode.searched || p.results.isEmpty) {
       return [
-        Notice(p.scope_findings.isNotEmpty ? p.scope_findings.first.reason : 'No provision held matches this.',
+        Notice(p.scope_findings.isNotEmpty ? p.scope_findings.first.reason : 'No law held matches this.',
             icon: Icons.search_off),
         if (p.refer_to == 'precedent') const Padding(padding: EdgeInsets.only(top: 8), child: Text('See the judgments below.')),
       ];
@@ -189,10 +161,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: PaperCard(
-            onTap: () => context.push('/judgment/${h.judgment_id}'),
+            onTap: () => context.push('/judgment/${h.judgment_id}?paragraph=${h.paragraph_id}'),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(h.citation, style: const TextStyle(fontWeight: FontWeight.w700)),
-              if (h.decided_on != null) Text('Decided ${h.decided_on}', style: Theme.of(context).textTheme.bodySmall),
+              if (h.parties_display != null)
+                Padding(padding: const EdgeInsets.only(top: 4), child: Text('\u2068${h.parties_display}\u2069')),
               const SizedBox(height: 8),
               Text(h.text, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.5)),
             ]),
@@ -203,41 +176,24 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
-/// The written answer, kept apart from the search results. Abstention, an incomplete answer and a failed reply are
-/// outcomes with their own words, never shown as errors (docs/13).
+/// The way from a search to an answer in words, apart from the results: a search passes no gate and answers nothing.
 class _AskCard extends StatelessWidget {
-  final bool answering;
-  final Map<String, dynamic>? answer;
-  final String? error;
-  final VoidCallback onAsk;
-  final void Function(String territory) onPickTerritory;
-  final ReadingMode mode;
-  const _AskCard({required this.answering, required this.answer, required this.mode, required this.error, required this.onAsk, required this.onPickTerritory});
+  final String words;
+  const _AskCard(this.words);
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final a = answer;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: solidTint(context, .10), borderRadius: BorderRadius.circular(20)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('A WRITTEN ANSWER', style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 1.4, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        if (a == null && !answering && error == null) ...[
-          const Text('The writer reads the provisions that pass the check and states what the law provides, '
-              'each sentence with its source. It never answers from memory.'),
-          const SizedBox(height: 12),
-          FilledButton.icon(onPressed: onAsk, icon: const Icon(Icons.auto_awesome_outlined), label: const Text('Write an answer')),
-        ],
-        if (answering) const Row(children: [
-          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 12),
-          Expanded(child: Text('Finding the law, then writing and checking the answer. This can take a minute or two.')),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+        decoration: BoxDecoration(color: solidTint(context, .10), borderRadius: BorderRadius.circular(20)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Want it explained? Nizam reads the law and answers, with the source of every sentence.',
+              style: TextStyle(height: 1.45)),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: () => context.push('/chat?q=${Uri.encodeQueryComponent(words)}'),
+            icon: const Icon(Icons.forum_outlined),
+            label: const Text('Ask Nizam this'),
+          ),
         ]),
-        if (error != null) ...[Notice(error!, icon: Icons.cloud_off_outlined), TextButton(onPressed: onAsk, child: const Text('Try again'))],
-        if (a != null) AnswerBody(a, mode: mode, onPickTerritory: onPickTerritory),
-      ]),
-    );
-  }
+      );
 }

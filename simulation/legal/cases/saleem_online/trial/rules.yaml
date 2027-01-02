@@ -1,0 +1,272 @@
+# What the trial of this case turns on (D-492). Same form as ahmed_appeal/trial/rules.yaml, which explains each part.
+#
+# That it was done is not disputed. Who did it is (J-SENDER, J-EXCLUSIVE), and whether the phone that says so was kept as it was
+# found (J-UNSEALED). The case's own law is evidence/online_law.yaml and sentencing/online_trial.yaml, both read from the corpus.
+case_id: saleem_online
+title: The State v. Danish Saleem
+about: "Online blackmail, Lahore. A teacher's pictures on a false profile, and a number in a repair boy's name."
+order: 3
+accused: Danish Saleem
+charged_under: {id: PECA-20, label: 20 PECA}
+guide:
+  leans_on: a number in his name and a phone from a shared counter
+  ask_about: who else used the phone, and how it was kept
+  exhibit_point: a record that names a number, a shop and a phone, but no person at the screen, proves less than it seems to
+city: Lahore
+trial_kind: a trial for online blackmail
+sentencing_law: sentencing/online_trial.yaml
+law_files: [evidence/online_law.yaml]
+record_refs: [record.repair, record.photographs, record.profile, record.messages, record.complaint, record.number, record.address, record.counter, record.phone, record.analysis, record.accused]
+
+exhibits:
+- id: screens
+  title: Pictures of the messages
+  kind: document
+  summary: Printed pictures of a screen, showing two messages from the false profile; they do not show who wrote them, and no expert has examined the phone they came from.
+  metadata: {source: Agreed record, type: Document}
+  metadata_text: 'Source: Agreed record | Type: Document'
+- id: trace
+  title: Record of the number and address
+  kind: document
+  summary: The number that opened the profile is in the accused's name, and the internet address is the shop's; it does not say which person was using either.
+  metadata: {source: Agreed record, type: Document}
+  metadata_text: 'Source: Agreed record | Type: Document'
+- id: report
+  title: Forensic report
+  kind: document
+  summary: One phone received on 29 May, ten days after it was taken. The photographs and the profile were found on it; it does not say who had been using it.
+  metadata: {source: Agreed record, type: Document}
+  metadata_text: 'Source: Agreed record | Type: Document'
+
+angles:
+  identity:
+    claim: the State has not proved who was at the screen
+    label: Not proved whose hand it was
+    cues: who (?:was|used|wrote|sat|held|did)|whose hand|three (?:people|men)|anyone|shared|everyone|counter|key|closed|no name|drawer
+    needs_facts: [witness.author_unknown, witness.others_counter, witness.slip, pw2.shared_address, pw2.from_drawer, pw3.user_unknown, pw4.all_used, pw4.keys]
+    points: 2
+  number:
+    claim: the number in his name was the shop's, and nothing joins it to his hand
+    label: The number was the shop's
+    cues: number|sim\b|own phone|never (?:called|asked)|shop's
+    needs_facts: [pw2.sim_unchecked, pw2.own_phone, pw3.no_sim, pw3.shop_account, pw4.shop_number, witness.never_contacted]
+    points: 2
+  device:
+    claim: the phone was not kept so that the Court can trust what was found on it
+    label: The phone was not kept safe
+    cues: seal|envelope|tamper|ten days|custody|hash|added|safe
+    needs_facts: [pw2.unsealed, pw2.sealed_late, pw3.no_hash]
+    points: 2
+    witness: witness_02
+  messages:
+    claim: the messages are proved only by pictures of a screen that no expert examined
+    label: Only pictures of a screen
+    cues: screenshot|pictures? of (?:a|her|the) screen|deleted|original|messages? (?:themselves|were|was)
+    needs_facts: [witness.screens_only, witness.phone_not_examined]
+    points: 1
+  papers:
+    claim: the State's own papers name a number, a shop and a phone, and no person
+    label: What the papers leave out
+    cues: papers|document|record of the number|complaint|unknown person|ten days|report does not
+    needs_exhibits: [screens, trace, report]
+    points: 1
+  analysis:
+    claim: the forensic report does not prove that the accused used the phone
+    label: The forensic report
+    cues: forensic|examiner|laborator|report|hash|independent
+    needs_facts: [pw3.user_unknown, pw3.no_hash, pw3.many_customers, pw3.shop_account, pw3.own_laboratory]
+    points: 2
+    witness: witness_03
+  investigation:
+    claim: the investigation never looked for the other man at that counter
+    label: The other man was never questioned
+    cues: waqas|other (?:man|boy|repairman)|investigat|did not (?:ask|question|look)|never (?:questioned|found)
+    needs_facts: [pw2.other_man, pw4.waqas_left, pw4.not_told, pw4.keys]
+    points: 2
+    witness: witness_02
+  withheld:
+    claim: the State gave up a witness it had cited, and the Court may presume what the witness would have said
+    label: A witness given up
+    cues: given up|gave up|not produced|withheld|adverse (?:inference|presumption)|129
+    needs_given_up: true
+    points: 2
+    witness: witness_02
+  alibi:
+    claim: the accused was in another city when the profile was opened
+    label: He was in Gujranwala
+    cues: gujranwala|alibi|another city|aqiqa|cousin's house|ticket|naveed
+    needs_facts: [dw1.was_with]
+    points: 1
+    witness: witness_05
+  mitigation:
+    claim: the sentence should be mitigated
+    label: A plea for mitigation
+    cues: mitigat|lenien|mercy|lesser sentence|only a fine|first offen|no previous|young|family depends
+    points: 0
+  concession:
+    claim: the accused made the profile
+    label: A concession that he did it
+    cues: only (?:a )?jok|just (?:a )?jok|did not mean|never meant|admits? (?:making|that he made|he made)|he made (?:the|that) profile
+    points: -2
+state_angles:
+  state_number:
+    claim: the number that opened the profile is the accused's own
+    label: His name is on the number
+    cues: number|sim\b|his (?:own )?name|issued
+    needs_facts: [pw2.number]
+    points: -2
+    witness: witness_02
+  state_access:
+    claim: the accused had her phone and its passcode two days before her photographs were used
+    label: He had her phone and her passcode
+    cues: passcode|her phone|counter|took (?:it|her|the phone)|repair|two days|opened (?:it|her)
+    needs_facts: [witness.gave_phone, witness.photographs, pw4.took_in, pw4.knew_phones]
+    points: -2
+  state_trail:
+    claim: the number, the shop's connection and the phone make one chain, and it ends at the accused
+    label: One unbroken trail
+    cues: trail|chain|address|connection|phone (?:at|from) the counter|leads? to
+    needs_facts: [pw2.address, pw2.seized, pw3.result, pw4.street]
+    points: -1
+    witness: witness_02
+  state_complainant:
+    claim: the complainant is a truthful witness with no reason to accuse a stranger
+    label: She has no reason to lie
+    cues: truth|no (?:reason|enmity|quarrel)|stranger|believe her|honest
+    needs_facts: [witness.no_enmity, witness.what_seen, witness.messages]
+    points: -1
+  state_no_eyewitness:
+    claim: a crime on a screen has no eyewitness, and digital proof is enough
+    label: No eyewitness is needed
+    cues: eye ?witness|digital (?:proof|evidence)|no one sees|behind a screen
+    always: true
+    points: -1
+  state_minor:
+    claim: the gaps the defence points to are minor
+    label: Minor gaps
+    cues: minor|discrepan|trivial|technical|small (?:gap|matter)
+    needs_doubt: true
+    points: -1
+  state_analysis:
+    claim: the forensic examiner proved that the profile was opened on the phone from his counter
+    label: The laboratory proved it
+    cues: laborator|examiner|forensic|report|hash|expert
+    needs_facts: [pw3.result, pw3.untouched, pw3.received, pw3.he_opened_led]
+    points: -1
+    witness: witness_03
+  state_late_witness:
+    claim: the defence witness is a cousin who kept silent until now
+    label: A cousin's late story
+    cues: cousin|relative|afterthought|never told|silent|naveed|alibi|guests|ticket
+    needs_facts: [dw1.cousin, dw1.never_told, dw1.no_writing, dw1.ticket_silent]
+    points: -2
+    witness: witness_05
+  state_confession:
+    claim: the accused admitted the offence to the investigating officer
+    label: Reliance on a confession to an officer
+    cues: confess|admitted (?:it )?to the (?:police|officer|agency|inspector)|told the (?:police|officer|agency) (?:that )?he (?:did|made|had)
+    always: true
+    points: 2
+doubt_angles: [identity, number, device, messages, papers, analysis, investigation, withheld, alibi]
+# Set by playing the trial many times over (evaluation/trial_balance.py --case saleem_online).
+thresholds:
+  defence:
+    short: {low: [5, 2], medium: [6, 3], hard: [7, 3]}
+    medium: {low: [6, 3], medium: [8, 4], hard: [9, 5]}
+    long: {low: [9, 4], medium: [10, 5], hard: [12, 6]}
+  prosecution:
+    short: {low: [5, 2], medium: [8, 4], hard: [13, 6]}
+    medium: {low: [10, 5], medium: [12, 6], hard: [21, 10]}
+    long: {low: [12, 6], medium: [17, 8], hard: [34, 17]}
+  judge:
+    short: {low: [4, 2], medium: [7, 3], hard: [10, 5]}
+    medium: {low: [6, 3], medium: [10, 5], hard: [15, 7]}
+    long: {low: [8, 4], medium: [15, 8], hard: [25, 12]}
+untested:
+  screens: the messages that demanded money from the complainant
+  trace: the record that the number is in the accused's name
+  report: the report that the profile was opened on the phone from his counter
+tested_by:
+  screens: [witness.author_unknown, witness.screens_only, witness.phone_not_examined, witness.never_contacted]
+  trace: [pw2.shared_address, pw2.sim_unchecked, pw4.shop_number, pw4.keys, witness.others_counter]
+  report: [pw2.unsealed, pw2.sealed_late, pw2.from_drawer, pw3.no_hash, pw3.user_unknown, pw3.many_customers, pw3.shop_account, pw3.no_sim, pw4.all_used]
+circumstance_of:
+  repair: [witness.gave_phone, witness.photographs, witness.browsed_led, pw4.took_in, pw4.knew_phones]
+  number: [pw2.number, pw2.his_hand_led, witness.was_him_led, witness.sure_led, pw4.danish_led]
+  address: [pw2.address, pw4.street]
+  phone: [pw2.seized, pw3.received, pw3.result, pw3.untouched, pw3.he_opened_led]
+bare: 3
+witness_variables:
+  witness_01: [messages]
+  witness_02: [sealing]
+  witness_03: [report]
+  witness_05: [alibi]
+strong_defence:
+  alibi: ticket
+first_credit: record.counter
+first_credit_name: who else was at the counter
+sentence_names: {life: imprisonment for one year, death: imprisonment for three years}
+strategy_laws:
+  defence: [J-SENDER, J-UNSEALED, J-SIMLINK, J-DOUBT]
+  prosecution: [J-EXCLUSIVE, J-TRAIL, J-NOEYES, J-MINOR]
+  judge: [J-SENDER, J-EXCLUSIVE, J-DOUBT, CRPC-367]
+evasions:
+- "I have already told the Court what was done to me."
+- "It is written in my complaint."
+- "I do not remember that just now."
+speakers:
+  witness_01: Hina Tariq, a woman, a schoolteacher, telling the Court what was done to her
+  witness_02: Bilal Raza, a man, a cyber crime officer
+  witness_03: a forensic examiner, a man
+  witness_04: the owner of a phone repair shop, a man
+  witness_05: a rickshaw driver, a man, the accused's cousin
+persona:
+  witness_01:
+    as: the complainant
+    manner: a composed schoolteacher does, who has made up her mind to say it all once
+manner:
+  witness_01: a South Asian schoolteacher giving evidence, quiet and clear, holding herself steady
+  witness_02: a South Asian officer giving evidence, brisk and exact, a little defensive about what he did not do
+  witness_03: a South Asian laboratory man, precise and dry
+  witness_04: an older shopkeeper, talkative and worried about his shop
+  witness_05: a working man, plain and nervous, not used to a court
+state_closing: 'My Lord, a teacher gave her phone to be repaired, and four days later her pictures were used to frighten her. The accused had that phone and its passcode.
+  The number behind the profile is in his name, and the trail ends at his counter. The State bears the burden, and it says that burden is met.'
+argument:
+  defence: ['My Lord, a wrong was done to this lady, and no one in this Court denies it. The question is whose hand did it, and the State has shown a number, a shop
+      and a phone that three men shared.', 'What is found on a phone does not by itself prove who used it. The benefit of that doubt is his as of right. I ask for his acquittal.']
+  prosecution: ['My Lord, the accused had her phone and its passcode, and the number behind the profile is in his name.', 'A crime behind a screen has no eyewitness.
+      The trail is the witness, and it leads to him. The State asks for his conviction.']
+argument_cites:
+  defence: J-SENDER
+  prosecution: J-NOEYES
+
+judgment:
+  charge: "The accused, Danish Saleem, is charged with opening a false profile in the name of Hina Tariq on the night of 6 May 2026, with her photographs and with words he knew to be false, and with using it to threaten her for money: offences punishable under {PECA-20} and {PECA-24}."
+  rests: "The prosecution rests on the evidence of PW-1 Hina Tariq, on the number and the internet address behind the profile, and on a phone taken from the counter where the accused worked."
+  headlines: {acquitted: "Not guilty: acquitted", life: "Guilty: imprisonment for one year", death: "Guilty: imprisonment for three years"}
+  acquittal: "The Court accepts that the complainant was wronged, as she says she was. What the prosecution had to prove is that the accused did it. What is found on a device does not by itself show that the person who holds it is the person who sent it ({HC-SENDER-2026}), and a phone sent for examination without a seal leaves room for the suggestion that it was tampered with ({HC-DEVICE-2026}). On the record of this trial the Court cannot be sure whose hand it was. A single circumstance that creates reasonable doubt in a prudent mind entitles the accused to its benefit as of right, not as a concession ({SC-ASIA-BIBI-2019}). The complainant's own remedies are not affected by this judgment."
+  acquittal_laws: [HC-SENDER-2026, HC-DEVICE-2026, SC-ASIA-BIBI-2019, CRPC-265H]
+  # Sections 20(1) and 24(2): imprisonment which may extend to three years, or fine which may extend to one million rupees, or both
+  sentence:
+    life: "For each of these offences the law allows imprisonment for up to three years, or a fine, or both. The Court weighs {weighed} in choosing the sentence. The accused is convicted under {PECA-20(1)} and {PECA-24(2)} and sentenced to imprisonment for one year. He shall pay a fine of Rs. 100,000. Under {PECA-45}, he shall pay the complainant Rs. 200,000 as compensation. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+    death: "For each of these offences the law allows imprisonment for up to three years, or a fine, or both. Nothing on the record moves the Court from the graver sentence. The accused is convicted under {PECA-20(1)} and {PECA-24(2)} and sentenced to imprisonment for three years. He shall pay a fine of Rs. 500,000. Under {PECA-45}, he shall pay the complainant Rs. 500,000 as compensation. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+  sentence_laws: {life: [PECA-20, PECA-24, PECA-45, CRPC-382B, CRPC-265H], death: [PECA-20, PECA-24, PECA-45, CRPC-382B, CRPC-265H]}
+  pronounced:
+    life: "He is convicted under {PECA-20(1)} and {PECA-24(2)} and sentenced to imprisonment for one year. He shall pay a fine of Rs. 100,000, and Rs. 200,000 to the complainant as compensation under {PECA-45}. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+    death: "He is convicted under {PECA-20(1)} and {PECA-24(2)} and sentenced to imprisonment for three years. He shall pay a fine of Rs. 500,000, and Rs. 500,000 to the complainant as compensation under {PECA-45}. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+  pronounced_laws: {life: [PECA-20, PECA-24, PECA-45, CRPC-382B], death: [PECA-20, PECA-24, PECA-45, CRPC-382B]}
+  appeal: {convict: PECA-47, state: PECA-47}
+  altered: {headline: "Conviction upheld, sentence reduced to one year", law: PECA-20, text: "Under {PECA-20(1)}, the Court may choose any term up to three years, and imprisonment for one year takes the place of imprisonment for three years."}
+  accepted: {angle: messages, witness: PW-1, text: "The Court accepts what the defence drew out about the messages: no expert examined them, and PW-1 cannot say who wrote them."}
+  not_alone: "But the prosecution's case does not rest on her alone."
+  admitted: "Taken with his admission that the number is in his name, those"
+  # No deciding `gap` here: one missing link acquits in a narcotics case (SC-CUSTODY-2026); no court has said so of a phone. An unsealed
+  # phone is weighed with the rest.
+  improvement:
+    claim: witness.browsed_led
+    broken_by: [witness.complaint_silent]
+    law: SC-NAVEED-2021
+    witness: PW-1
+    confronted: "Confronted in cross-examination, her claim in chief that the accused was looking through her photographs at the counter met her own complaint, which says nothing of it; that improvement weighs against her on that point, though not on what was done to her."
+    unasked: "Her claim in chief that the accused was looking through her photographs at the counter met, later in her own evidence, her complaint, which says nothing of it; that improvement weighs against her on that point, though not on what was done to her."

@@ -195,9 +195,11 @@ class ScriptedClient(LLMClient):
                 data = WitnessReplyData(answer="I don't know.", answerable=False, record_refs=["case.scope"])
         elif schema.__name__ == "ClosingAnglesData":
             # The demo bench reads a closing by cue words (D-412); live, the model reads it sentence by sentence.
-            from .trial_judgment import ANGLES, STATE_ANGLES, cue_angles
+            from .case_rules import DEFAULT_CASE, rules_for
+            from .trial_judgment import cue_angles
+            rules = rules_for(payload.get("case_id", DEFAULT_CASE))
             offered = {item["id"] for item in payload["angles"]}
-            found = cue_angles([item["text"] for item in payload["sentences"]], {key: rule for key, rule in (ANGLES | STATE_ANGLES).items() if key in offered})
+            found = cue_angles([item["text"] for item in payload["sentences"]], {key: rule for key, rule in (rules.angles | rules.state_angles).items() if key in offered})
             data = schema.model_validate({"angles": [{"angle": angle, "sentences": numbers} for angle, numbers in found.items()]})
         elif schema.__name__ in {"StateObjectionData", "ChiefObjectionData"}:
             # Deterministic demo prosecutor: objects only to the plain forms of the three grounds a cross question can bear.

@@ -1,0 +1,21 @@
+{
+  "notice_date": "2027-01-05",
+  "drawer_name": "Imran Saeed",
+  "drawer_parent": "Saeed Ahmad",
+  "drawer_cnic": "35201-7654321-3",
+  "drawer_address": "House 45, Block C, Johar Town, Lahore",
+  "holder_name": "Ayesha Tariq",
+  "holder_parent": "Tariq Mehmood",
+  "holder_cnic": "35202-1234567-8",
+  "holder_address": "House 12, Street 4, Samanabad, Lahore",
+  "holder_phone": "03001234567",
+  "cheque_number": "00451237",
+  "cheque_date": "2026-12-28",
+  "cheque_amount": 350000,
+  "cheque_bank": "Example Bank, Johar Town branch, Lahore",
+  "given_for": "repayment of the loan of Rs 350,000 that I gave you on 1 July 2026",
+  "return_date": "2027-01-04",
+  "return_reason": "insufficient funds",
+  "pay_within_days": 7,
+  "pay_how": "by bank transfer to my account 0123456789, Example Bank, Mall Road branch"
+}

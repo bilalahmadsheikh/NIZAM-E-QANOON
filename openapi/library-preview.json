@@ -607,6 +607,7 @@
     "/v1/law/instruments/{instrument_id}/sections": {
       "get": {
         "summary": "Sections",
+        "description": "Every served section in printed order; with `q`, only those it names (a number or words, D-468) and `total`\ncounts those.",
         "operationId": "sections_v1_law_instruments__instrument_id__sections_get",
         "parameters": [
           {
@@ -654,6 +655,17 @@
               "type": "string",
               "default": "",
               "title": "Territory"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "",
+              "title": "Q"
             }
           },
           {
@@ -924,6 +936,79 @@
                 "schema": {
                   "$ref": "#/components/schemas/CitationPage"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/answers": {
+      "post": {
+        "summary": "Answer",
+        "operationId": "answer_v1_answers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/answers/stream": {
+      "post": {
+        "summary": "Answer Stream",
+        "description": "D-358 (C2): the same steps as /v1/answers, sent as they happen (text/event-stream). A writer that is not\nconnected is a 503 before the stream opens; a fault after it opens is an \"error\" event, never partial text.",
+        "operationId": "answer_stream_v1_answers_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -1952,10 +2037,1984 @@
           }
         }
       }
+    },
+    "/v1/limitation/situations": {
+      "get": {
+        "summary": "Situations",
+        "operationId": "situations_v1_limitation_situations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Situations"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/limitation/cases": {
+      "get": {
+        "summary": "Cases",
+        "operationId": "cases_v1_limitation_cases_get",
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "punjab",
+                "sindh",
+                "kp",
+                "balochistan",
+                "ict",
+                "ajk",
+                "gb"
+              ],
+              "type": "string",
+              "title": "Area"
+            }
+          },
+          {
+            "name": "situation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Situation"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cases"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/limitation/last-day": {
+      "post": {
+        "summary": "Last Day",
+        "operationId": "last_day_v1_limitation_last_day_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/nizam__api__limitation__Ask"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/court-fee/kinds": {
+      "get": {
+        "summary": "Kinds",
+        "operationId": "kinds_v1_court_fee_kinds_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kinds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/court-fee": {
+      "post": {
+        "summary": "Fee",
+        "operationId": "fee_v1_court_fee_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/nizam__api__court_fee__Ask"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fee"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/forum/troubles": {
+      "get": {
+        "summary": "Troubles",
+        "operationId": "troubles_v1_forum_troubles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Troubles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/forum": {
+      "get": {
+        "summary": "Where",
+        "operationId": "where_v1_forum_get",
+        "parameters": [
+          {
+            "name": "trouble",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 30,
+              "title": "Trouble"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "punjab",
+                "sindh",
+                "kp",
+                "balochistan",
+                "ict",
+                "ajk",
+                "gb"
+              ],
+              "type": "string",
+              "title": "Area"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Where"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses": {
+      "get": {
+        "summary": "Courses",
+        "operationId": "courses_v1_courses_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Courses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/courses/{key}": {
+      "get": {
+        "summary": "One",
+        "operationId": "one_v1_courses__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "title": "Key"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "punjab",
+                "sindh",
+                "kp",
+                "balochistan",
+                "ict",
+                "ajk",
+                "gb"
+              ],
+              "type": "string",
+              "title": "Area"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/apps/nomosphere": {
+      "get": {
+        "summary": "Nomosphere",
+        "operationId": "nomosphere_v1_apps_nomosphere_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/apps/nomosphere.apk": {
+      "get": {
+        "summary": "Nomosphere Apk",
+        "operationId": "nomosphere_apk_v1_apps_nomosphere_apk_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/speech": {
+      "get": {
+        "summary": "Available",
+        "operationId": "available_v1_speech_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Available V1 Speech Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Words",
+        "operationId": "words_v1_speech_post",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "auto",
+                "en",
+                "ur"
+              ],
+              "type": "string",
+              "default": "auto",
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Words V1 Speech Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/documents/health": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Is the document service up?",
+        "operationId": "health_v1_documents_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Length Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/documents/categories": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Categories that have at least one served template",
+        "operationId": "categories_v1_documents_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "type": "array",
+                  "title": "Response Categories V1 Documents Categories Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Length Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/documents/templates": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List and search templates",
+        "operationId": "templates_v1_documents_templates_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Category id from /categories.",
+              "title": "Category"
+            },
+            "description": "Category id from /categories."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Words to find in the title, purpose, situation keywords, category name and kind of document, across all categories unless one is given. Every word must match.",
+              "title": "Q"
+            },
+            "description": "Words to find in the title, purpose, situation keywords, category name and kind of document, across all categories unless one is given. Every word must match."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateSummary"
+                  },
+                  "title": "Response Templates V1 Documents Templates Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/templates/{template_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Form fields, validation rules and printed signing areas",
+        "operationId": "template_detail_v1_documents_templates__template_id__get",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/templates/{template_id}/render": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Fill a template and download it",
+        "description": "Returns the filled Word file, or a PDF with ?format=pdf. Values are used only to build the response: nothing is stored or logged.",
+        "operationId": "render_v1_documents_templates__template_id__render_post",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "docx",
+                "pdf"
+              ],
+              "type": "string",
+              "description": "docx (default) or pdf.",
+              "default": "docx",
+              "title": "Format"
+            },
+            "description": "docx (default) or pdf."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "application/pdf": {}
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/templates/{template_id}/preview": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "See the filled document before downloading",
+        "description": "Returns the pages as images. Needs LibreOffice on the server. Nothing is stored or logged.",
+        "operationId": "preview_v1_documents_templates__template_id__preview_post",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/templates/{template_id}/checklist": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Ordered steps after filling the form, with sources",
+        "operationId": "checklist_v1_documents_templates__template_id__checklist_get",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "province",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z-]{2,40}$",
+              "description": "Province id, e.g. punjab.",
+              "default": "punjab",
+              "title": "Province"
+            },
+            "description": "Province id, e.g. punjab."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checklist"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/assist": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Ask for a document in words, and fill it from them",
+        "description": "Says whether the message asks for a document and which, reads the details it gives, and asks for the next ones. Stateless: nothing is stored or logged; CNIC and phone numbers are not sent to the model.",
+        "operationId": "assist_route_v1_documents_assist_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistReply"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Length Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/documents/admin/templates": {
+      "get": {
+        "tags": [
+          "management"
+        ],
+        "summary": "Every template with its review status",
+        "operationId": "admin_list_v1_documents_admin_templates_get",
+        "parameters": [
+          {
+            "name": "x-documents-admin-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Documents-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminTemplate"
+                  },
+                  "title": "Response Admin List V1 Documents Admin Templates Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "management"
+        ],
+        "summary": "Upload a template (.docx or .zip package); it arrives as a draft",
+        "description": "A bare .docx needs ``metadata`` (JSON: title, category, optional id, purpose, document_kind, keywords, needs_lawyer, origin, licence, profile). A .zip holds template.docx and template.json (and optionally sample.json and process.yaml). Nothing uploaded is approved: review it, then approve it with the review route.",
+        "operationId": "admin_upload_v1_documents_admin_templates_post",
+        "parameters": [
+          {
+            "name": "x-documents-admin-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Documents-Admin-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_admin_upload_v1_documents_admin_templates_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/admin/templates/{template_id}/review": {
+      "post": {
+        "tags": [
+          "management"
+        ],
+        "summary": "Approve, reject or send a template back to draft",
+        "operationId": "admin_review_v1_documents_admin_templates__template_id__review_post",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "x-documents-admin-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Documents-Admin-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTemplate"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/documents/admin/templates/{template_id}": {
+      "delete": {
+        "tags": [
+          "management"
+        ],
+        "summary": "Remove a template (kept in data/documents/_backups)",
+        "operationId": "admin_remove_v1_documents_admin_templates__template_id__delete",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          },
+          {
+            "name": "x-documents-admin-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Documents-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "About": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "say_ur": {
+            "type": "string",
+            "title": "Say Ur"
+          },
+          "line": {
+            "type": "string",
+            "title": "Line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "say_ur",
+          "line"
+        ],
+        "title": "About"
+      },
+      "AdminTemplate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "document_kind": {
+            "type": "string",
+            "title": "Document Kind",
+            "description": "affidavit, declaration_undertaking, agreement, application_or_letter, legal_notice, petition_or_pleading, complaint or form."
+          },
+          "needs_lawyer": {
+            "type": "boolean",
+            "title": "Needs Lawyer",
+            "description": "True when an advocate usually drafts, signs or files this document."
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "field_count": {
+            "type": "integer",
+            "title": "Field Count"
+          },
+          "has_process_data": {
+            "type": "boolean",
+            "title": "Has Process Data",
+            "description": "True when a process mapping exists, so a checklist can be built."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "category_name",
+          "title",
+          "purpose",
+          "language",
+          "status",
+          "document_kind",
+          "needs_lawyer",
+          "origin",
+          "licence",
+          "field_count",
+          "has_process_data"
+        ],
+        "title": "AdminTemplate"
+      },
       "Ancestor": {
         "properties": {
           "id": {
@@ -2009,6 +4068,78 @@
           "kind"
         ],
         "title": "Ancestor"
+      },
+      "AnswerIn": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 3,
+            "title": "Q"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "territory": {
+            "type": "string",
+            "enum": [
+              "",
+              "punjab",
+              "sindh",
+              "kp",
+              "balochistan",
+              "ict",
+              "ajk",
+              "gb"
+            ],
+            "title": "Territory",
+            "default": ""
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "reading_level": {
+            "type": "string",
+            "enum": [
+              "citizen",
+              "lawyer",
+              "judge",
+              "student"
+            ],
+            "title": "Reading Level",
+            "default": "citizen"
+          },
+          "follow_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FollowUp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "q"
+        ],
+        "title": "AnswerIn"
       },
       "AppealFrom": {
         "properties": {
@@ -2083,6 +4214,473 @@
           "outcome_withheld"
         ],
         "title": "AppealFrom"
+      },
+      "AssistField": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "multiline",
+              "number",
+              "date",
+              "cnic",
+              "phone"
+            ],
+            "title": "Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "required"
+        ],
+        "title": "AssistField"
+      },
+      "AssistFilled": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "multiline",
+              "number",
+              "date",
+              "cnic",
+              "phone"
+            ],
+            "title": "Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "check": {
+            "type": "boolean",
+            "title": "Check",
+            "description": "True when it was read out of a longer message, so the person should look at it.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "required",
+          "value"
+        ],
+        "title": "AssistFilled"
+      },
+      "AssistProblem": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "message"
+        ],
+        "title": "AssistProblem"
+      },
+      "AssistReply": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "question",
+              "choose",
+              "nothing",
+              "elsewhere",
+              "collect",
+              "ready"
+            ],
+            "title": "Status",
+            "description": "question: no document was asked for (answer it as a question about the law; `templates` are the papers it touches). choose: pick one of `templates`. nothing: no document here fits. elsewhere: the paper that fits is written for one area's law and the message names another area (`before` says so), so it is not begun. collect: `ask` holds the next details. ready: every required detail is there, or was passed over (`skipped`)."
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateSummary"
+            },
+            "type": "array",
+            "title": "Templates",
+            "default": []
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lawyer_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lawyer Notice"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before",
+            "description": "What is known about the office's own requirement, said before any detail is asked for."
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Values",
+            "default": {}
+          },
+          "filled": {
+            "items": {
+              "$ref": "#/components/schemas/AssistFilled"
+            },
+            "type": "array",
+            "title": "Filled",
+            "default": []
+          },
+          "ask": {
+            "items": {
+              "$ref": "#/components/schemas/AssistField"
+            },
+            "type": "array",
+            "title": "Ask",
+            "default": []
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/AssistProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "default": []
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped",
+            "default": []
+          },
+          "left": {
+            "type": "integer",
+            "title": "Left",
+            "description": "How many required details are still missing.",
+            "default": 0
+          },
+          "optional": {
+            "items": {
+              "$ref": "#/components/schemas/AssistField"
+            },
+            "type": "array",
+            "title": "Optional",
+            "description": "Details the form can also hold, not yet given.",
+            "default": []
+          },
+          "read_by": {
+            "type": "string",
+            "enum": [
+              "rules",
+              "model"
+            ],
+            "title": "Read By",
+            "default": "rules"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "AssistReply"
+      },
+      "AssistRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Message",
+            "default": ""
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id",
+            "description": "The chosen document; left out until one is chosen."
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 200,
+            "title": "Values",
+            "description": "What the form holds so far, as the last reply gave it.",
+            "default": {}
+          },
+          "asked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Asked",
+            "description": "The fields the last reply asked for.",
+            "default": []
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Skipped",
+            "description": "Required fields the person has passed over.",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AssistRequest",
+        "description": "One message to the document assistant. The server keeps nothing between two of them: the caller sends back what the\nlast reply held."
+      },
+      "Body_admin_upload_v1_documents_admin_templates_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          },
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_admin_upload_v1_documents_admin_templates_post"
+      },
+      "Case": {
+        "properties": {
+          "provision_id": {
+            "type": "string",
+            "title": "Provision Id"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "suit",
+              "appeal",
+              "application",
+              "notice"
+            ],
+            "title": "Kind"
+          },
+          "special": {
+            "type": "boolean",
+            "title": "Special",
+            "description": "A law of its own sets this time, so the general Schedule's does not apply."
+          },
+          "what": {
+            "type": "string",
+            "title": "What",
+            "description": "What the case is for, as printed. Empty for a law of its own: read `begins`."
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period"
+          },
+          "begins": {
+            "type": "string",
+            "title": "Begins",
+            "description": "When the time begins, as printed."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/Clause"
+            },
+            "type": "array",
+            "title": "Clauses",
+            "default": []
+          },
+          "copies": {
+            "type": "boolean",
+            "title": "Copies",
+            "description": "Days spent waiting for a certified copy are left out."
+          },
+          "why_not": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_single_period",
+                  "print_looks_wrong"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why Not",
+            "description": "Why no date is worked out for it."
+          },
+          "other_print": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OtherPrint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The federal or the Punjab print, where it gives another period."
+          },
+          "held_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held From",
+            "description": "The province whose print of a shared law this is."
+          }
+        },
+        "type": "object",
+        "required": [
+          "provision_id",
+          "citation",
+          "kind",
+          "special",
+          "what",
+          "period",
+          "begins",
+          "text",
+          "copies"
+        ],
+        "title": "Case"
       },
       "CaseDecided": {
         "properties": {
@@ -2180,6 +4778,329 @@
           "undated"
         ],
         "title": "CaseDecision"
+      },
+      "Cases": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/Case"
+            },
+            "type": "array",
+            "title": "Cases"
+          },
+          "adopted": {
+            "type": "boolean",
+            "title": "Adopted",
+            "description": "AJK and Gilgit-Baltistan: the federal print is shown; local changes are not held."
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "cases",
+          "adopted"
+        ],
+        "title": "Cases"
+      },
+      "Category": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Display name made from the folder name, e.g. Banking & Finance."
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "icon": {
+            "type": "string",
+            "title": "Icon",
+            "description": "Icon name for the app to map to its own icon set; 'folder' if none is set."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "count",
+          "icon"
+        ],
+        "title": "Category"
+      },
+      "ChangedIn": {
+        "properties": {
+          "territory": {
+            "type": "string",
+            "title": "Territory"
+          },
+          "law": {
+            "type": "string",
+            "title": "Law"
+          },
+          "law_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Law Id"
+          },
+          "provision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provision Id"
+          },
+          "effect": {
+            "type": "string",
+            "title": "Effect"
+          }
+        },
+        "type": "object",
+        "required": [
+          "territory",
+          "law",
+          "law_id",
+          "provision_id",
+          "effect"
+        ],
+        "title": "ChangedIn"
+      },
+      "Checklist": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "province": {
+            "type": "string",
+            "title": "Province"
+          },
+          "needs_lawyer": {
+            "type": "boolean",
+            "title": "Needs Lawyer"
+          },
+          "lawyer_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lawyer Notice"
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered",
+            "description": "False when there is no process data for this province."
+          },
+          "covered_provinces": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Covered Provinces"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "open_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "province",
+          "needs_lawyer",
+          "covered",
+          "covered_provinces",
+          "steps",
+          "open_questions"
+        ],
+        "title": "Checklist"
+      },
+      "ChecklistLink": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "official": {
+            "type": "boolean",
+            "title": "Official"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "url",
+          "official"
+        ],
+        "title": "ChecklistLink"
+      },
+      "ChecklistSource": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Type",
+            "description": "government, court, regulator, law_firm or news."
+          },
+          "last_verified": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verified"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "last_verified"
+        ],
+        "title": "ChecklistSource"
+      },
+      "ChecklistStep": {
+        "properties": {
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "info",
+              "sourced",
+              "unconfirmed",
+              "check"
+            ],
+            "title": "Status",
+            "description": "info: general advice. sourced: a fact with a source. unconfirmed: not known. check: 'Check with the office or an advocate'."
+          },
+          "applicability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "required",
+                  "not_required",
+                  "depends",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applicability",
+            "description": "Whether this execution step applies; null for steps that always apply."
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "False when the step rests on a starting guess for the document kind, not a sourced answer.",
+            "default": true
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order",
+          "id",
+          "title",
+          "detail",
+          "status",
+          "items",
+          "links",
+          "sources"
+        ],
+        "title": "ChecklistStep"
       },
       "CitationIn": {
         "properties": {
@@ -2462,6 +5383,31 @@
         "title": "CitingPage",
         "description": "The decisions citing a section (or a unit inside it) or a whole law, and any copy of it (D-136, D-184)"
       },
+      "Clause": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "text"
+        ],
+        "title": "Clause"
+      },
       "CollectionItem": {
         "properties": {
           "short_name": {
@@ -2563,6 +5509,73 @@
         "title": "ConstitutionPage",
         "description": "The Constitution and the texts around it (nizam/api/collections.py, D-070). `constitution` is null only when\nits document is not released at as_of."
       },
+      "CourseOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why",
+            "description": "Why there are no stages."
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "default": []
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "This is what the law prints, in the order it happens. It is legal information, not advice. A case can skip a stage, or come back to one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "parts"
+        ],
+        "title": "CourseOut"
+      },
+      "Courses": {
+        "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/About"
+            },
+            "type": "array",
+            "title": "Courses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "courses"
+        ],
+        "title": "Courses"
+      },
       "CourtCoverage": {
         "properties": {
           "code": {
@@ -2643,6 +5656,96 @@
         ],
         "title": "CourtsPage"
       },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Execution": {
+        "properties": {
+          "signature_lines": {
+            "type": "integer",
+            "title": "Signature Lines"
+          },
+          "thumb_impression_space": {
+            "type": "boolean",
+            "title": "Thumb Impression Space"
+          },
+          "witness_spaces": {
+            "type": "integer",
+            "title": "Witness Spaces"
+          },
+          "attestation_block_printed": {
+            "type": "boolean",
+            "title": "Attestation Block Printed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signature_lines",
+          "thumb_impression_space",
+          "witness_spaces",
+          "attestation_block_printed"
+        ],
+        "title": "Execution",
+        "description": "Signing areas as printed on the form. Legal requirements are in the checklist."
+      },
+      "Fact": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "Fact",
+        "description": "an \"It depends on\" question of an earlier answer and the reader's own answer to it (D-361, C1)"
+      },
       "FamilyGroup": {
         "properties": {
           "key": {
@@ -2687,6 +5790,153 @@
         ],
         "title": "FamilyItem"
       },
+      "Fee": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "fee",
+              "amount_needed",
+              "not_settled"
+            ],
+            "title": "Status",
+            "description": "none: no fee is payable. fee: `amount`. not_settled: the law held does not settle it, and `why`."
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "default": []
+          },
+          "valued_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The section that says how the claim is valued."
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "This is the court's own fee as the law prints it. Serving notices, copies, stamps and a lawyer's fee are separate. It is legal information, not advice: the court's filing counter has the last word."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Fee"
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldError"
+      },
+      "FollowUp": {
+        "properties": {
+          "previous": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Facts"
+          }
+        },
+        "type": "object",
+        "title": "FollowUp",
+        "description": "D-361 (C1): the thread a follow-up continues: the question it follows and the facts the reader has given.\nSent by the client each turn (nothing of a thread is kept on the server)."
+      },
+      "Group": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "troubles": {
+            "items": {
+              "$ref": "#/components/schemas/Trouble"
+            },
+            "type": "array",
+            "title": "Troubles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "troubles"
+        ],
+        "title": "Group"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2699,6 +5949,44 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "templates": {
+            "type": "integer",
+            "title": "Templates",
+            "description": "Number of templates currently served."
+          },
+          "allow_drafts": {
+            "type": "boolean",
+            "title": "Allow Drafts",
+            "description": "True when unreviewed drafts are served (testing only)."
+          },
+          "pdf_available": {
+            "type": "boolean",
+            "title": "Pdf Available",
+            "description": "False when LibreOffice is not installed."
+          },
+          "management_enabled": {
+            "type": "boolean",
+            "title": "Management Enabled",
+            "description": "True when an admin token is configured on the server."
+          }
+        },
+        "type": "object",
+        "required": [
+          "templates",
+          "allow_drafts",
+          "pdf_available",
+          "management_enabled"
+        ],
+        "title": "Health"
       },
       "HeritageLaw": {
         "properties": {
@@ -4044,6 +7332,167 @@
         ],
         "title": "JudicialStatus"
       },
+      "Kind": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "say_ur": {
+            "type": "string",
+            "title": "Say Ur"
+          },
+          "about": {
+            "type": "string",
+            "title": "About"
+          },
+          "amount": {
+            "type": "boolean",
+            "title": "Amount",
+            "description": "The fee turns on how much is claimed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "say_ur",
+          "about",
+          "amount"
+        ],
+        "title": "Kind"
+      },
+      "Kinds": {
+        "properties": {
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/Kind"
+            },
+            "type": "array",
+            "title": "Kinds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kinds"
+        ],
+        "title": "Kinds"
+      },
+      "LastDay": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "conditional",
+              "not_covered"
+            ],
+            "title": "Status"
+          },
+          "case": {
+            "$ref": "#/components/schemas/Case"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "begins": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Begins"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base",
+            "description": "The period alone: the date that stands if nothing else is proved."
+          },
+          "last_day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Day"
+          },
+          "sunday": {
+            "type": "boolean",
+            "title": "Sunday",
+            "default": false
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed",
+            "default": false
+          },
+          "days_left": {
+            "type": "integer",
+            "title": "Days Left",
+            "default": 0
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/nizam__api__limitation__Step"
+            },
+            "type": "array",
+            "title": "Steps",
+            "default": []
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Said"
+            },
+            "type": "array",
+            "title": "Conditions",
+            "default": []
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/Said"
+            },
+            "type": "array",
+            "title": "Rules",
+            "default": []
+          },
+          "may_change": {
+            "items": {
+              "$ref": "#/components/schemas/Said"
+            },
+            "type": "array",
+            "title": "May Change",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "case",
+          "note"
+        ],
+        "title": "LastDay"
+      },
       "LawHit": {
         "properties": {
           "rank": {
@@ -4235,6 +7684,23 @@
         ],
         "title": "LawStatus",
         "description": "The law-level serving record (mv_instrument_serving). Codes, not prose: the client words them (docs/13)."
+      },
+      "Line": {
+        "properties": {
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "rests_on": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "say",
+          "rests_on"
+        ],
+        "title": "Line"
       },
       "Neighbours": {
         "properties": {
@@ -4453,6 +7919,266 @@
         ],
         "title": "NodePage"
       },
+      "OtherPrint": {
+        "properties": {
+          "provision_id": {
+            "type": "string",
+            "title": "Provision Id"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "of": {
+            "type": "string",
+            "enum": [
+              "federal",
+              "punjab"
+            ],
+            "title": "Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provision_id",
+          "citation",
+          "period",
+          "of"
+        ],
+        "title": "OtherPrint"
+      },
+      "Paper": {
+        "properties": {
+          "recommended": {
+            "type": "string",
+            "title": "Recommended"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "True only when an official source states this size for this use."
+          },
+          "advice": {
+            "type": "string",
+            "title": "Advice"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PaperSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/PaperSize"
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recommended",
+          "verified",
+          "advice",
+          "sources",
+          "options"
+        ],
+        "title": "Paper"
+      },
+      "PaperSize": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "width_mm": {
+            "type": "number",
+            "title": "Width Mm"
+          },
+          "height_mm": {
+            "type": "number",
+            "title": "Height Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "width_mm",
+          "height_mm"
+        ],
+        "title": "PaperSize"
+      },
+      "PaperSource": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Type"
+          },
+          "last_verified": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verified"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "PaperSource"
+      },
+      "Part": {
+        "properties": {
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Stage"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Where",
+            "description": "A trouble of the where-to-go page (`/v1/forum`)."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "A time-limit situation (`/v1/limitation/cases`)."
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee",
+            "description": "A court-fee kind (`/v1/court-fee`)."
+          },
+          "courtroom": {
+            "type": "boolean",
+            "title": "Courtroom",
+            "description": "The courtroom shows this part being played.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "say",
+          "steps"
+        ],
+        "title": "Part"
+      },
+      "Place": {
+        "properties": {
+          "go": {
+            "type": "string",
+            "title": "Go"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "When",
+            "description": "The case this place is for, where the trouble has more than one."
+          },
+          "law": {
+            "items": {
+              "$ref": "#/components/schemas/Words"
+            },
+            "type": "array",
+            "title": "Law"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "go",
+          "law"
+        ],
+        "title": "Place"
+      },
       "PrecedentHitOut": {
         "properties": {
           "judgment_id": {
@@ -4660,6 +8386,40 @@
           "coverage_note"
         ],
         "title": "PrecedentSearchPage"
+      },
+      "Preview": {
+        "properties": {
+          "pages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pages",
+            "description": "The first pages as base64 PNG images."
+          },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count"
+          },
+          "paper_size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paper Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pages",
+          "page_count",
+          "paper_size"
+        ],
+        "title": "Preview"
       },
       "PrivacyCategory": {
         "properties": {
@@ -4929,6 +8689,106 @@
         ],
         "title": "ProvisionResult"
       },
+      "Record": {
+        "properties": {
+          "provision_id": {
+            "type": "string",
+            "title": "Provision Id"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provision_id",
+          "citation"
+        ],
+        "title": "Record"
+      },
+      "RenderRequest": {
+        "properties": {
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 200,
+            "title": "Values",
+            "description": "Field key to value. Dates are YYYY-MM-DD. Leave optional fields out to print a dotted line."
+          },
+          "estamp_margin": {
+            "type": "boolean",
+            "title": "Estamp Margin",
+            "description": "Leave room at the top of page 1 for the e-stamp header.",
+            "default": false
+          },
+          "top_margin_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 200.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Margin Mm",
+            "description": "Override the height of that room, in millimetres."
+          },
+          "paper_size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paper Size",
+            "description": "a4, legal or foolscap (see the template's paper options). Left out, the template's own A4 layout is used."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "RenderRequest",
+        "examples": [
+          {
+            "estamp_margin": true,
+            "values": {
+              "cnic": "35202-1234567-8",
+              "deponent_name": "Ayesha Khan",
+              "signing_date": "2026-11-28"
+            }
+          }
+        ]
+      },
       "ResolvedCitation": {
         "properties": {
           "raw": {
@@ -5034,6 +8894,78 @@
           "alternates"
         ],
         "title": "ResolvedCitation"
+      },
+      "ReviewRequest": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer",
+            "description": "Who is approving. Required to approve."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReviewRequest"
+      },
+      "Said": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "rests_on": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "say"
+        ],
+        "title": "Said"
       },
       "ScopeNotice": {
         "properties": {
@@ -5448,6 +9380,127 @@
         ],
         "title": "SectionPage",
         "description": "A page of a law's served sections, in printed order. `total` is the law's served section count at as_of in\nterritory (cheap: the index is computed once per law and date); `law` is its serving record."
+      },
+      "Situation": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "say_ur": {
+            "type": "string",
+            "title": "Say Ur"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "say_ur"
+        ],
+        "title": "Situation"
+      },
+      "SituationGroup": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "ur": {
+            "type": "string",
+            "title": "Ur"
+          },
+          "situations": {
+            "items": {
+              "$ref": "#/components/schemas/Situation"
+            },
+            "type": "array",
+            "title": "Situations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "ur",
+          "situations"
+        ],
+        "title": "SituationGroup"
+      },
+      "Situations": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/SituationGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "groups"
+        ],
+        "title": "Situations"
+      },
+      "SourceInfo": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "licence"
+        ],
+        "title": "SourceInfo"
+      },
+      "Stage": {
+        "properties": {
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "session",
+                  "magistrate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court",
+            "description": "The court this stage is for; none means both, or a civil court."
+          },
+          "law": {
+            "$ref": "#/components/schemas/Words"
+          }
+        },
+        "type": "object",
+        "required": [
+          "say",
+          "law"
+        ],
+        "title": "Stage"
       },
       "SubjectHit": {
         "properties": {
@@ -6216,6 +10269,289 @@
         ],
         "title": "SummaryRecordsOut"
       },
+      "TemplateDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "Status"
+          },
+          "document_kind": {
+            "type": "string",
+            "title": "Document Kind",
+            "description": "affidavit, declaration_undertaking, agreement, application_or_letter, legal_notice, petition_or_pleading, complaint or form."
+          },
+          "needs_lawyer": {
+            "type": "boolean",
+            "title": "Needs Lawyer",
+            "description": "True when an advocate usually drafts, signs or files this document."
+          },
+          "paper": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Paper"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which paper to print on; null if the server has no paper data."
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateField"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/Execution"
+          },
+          "estamp_top_margin_mm": {
+            "type": "number",
+            "title": "Estamp Top Margin Mm"
+          },
+          "estamp_margin_default": {
+            "type": "boolean",
+            "title": "Estamp Margin Default",
+            "description": "True only where stamp paper is confirmed as required, so the app can turn on the e-stamp top margin by default."
+          },
+          "needs_lawyer_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Lawyer Reason"
+          },
+          "lawyer_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lawyer Notice",
+            "description": "Notice to show before the form when needs_lawyer is true; null otherwise."
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "category_name",
+          "title",
+          "purpose",
+          "language",
+          "status",
+          "document_kind",
+          "needs_lawyer",
+          "keywords",
+          "fields",
+          "execution",
+          "estamp_top_margin_mm",
+          "estamp_margin_default",
+          "source"
+        ],
+        "title": "TemplateDetail"
+      },
+      "TemplateField": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "multiline",
+              "number",
+              "date",
+              "cnic",
+              "phone"
+            ],
+            "title": "Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Help"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/Validation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type",
+          "required",
+          "validation"
+        ],
+        "title": "TemplateField"
+      },
+      "TemplateSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "Status"
+          },
+          "document_kind": {
+            "type": "string",
+            "title": "Document Kind",
+            "description": "affidavit, declaration_undertaking, agreement, application_or_letter, legal_notice, petition_or_pleading, complaint or form."
+          },
+          "needs_lawyer": {
+            "type": "boolean",
+            "title": "Needs Lawyer",
+            "description": "True when an advocate usually drafts, signs or files this document."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "category_name",
+          "title",
+          "purpose",
+          "language",
+          "status",
+          "document_kind",
+          "needs_lawyer"
+        ],
+        "title": "TemplateSummary"
+      },
+      "Trouble": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "say_ur": {
+            "type": "string",
+            "title": "Say Ur"
+          },
+          "emergency": {
+            "type": "boolean",
+            "title": "Emergency",
+            "description": "Somebody may be in danger: show the emergency line first.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "say_ur"
+        ],
+        "title": "Trouble"
+      },
+      "Troubles": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "groups"
+        ],
+        "title": "Troubles"
+      },
       "UnitNode": {
         "properties": {
           "id": {
@@ -6335,6 +10671,17 @@
             "type": "boolean",
             "title": "Survives Repeal",
             "default": false
+          },
+          "print_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Print Note"
           }
         },
         "type": "object",
@@ -6428,6 +10775,22 @@
               }
             ],
             "title": "Not Served From"
+          },
+          "withdrawn_in": {
+            "items": {
+              "$ref": "#/components/schemas/Withdrawn"
+            },
+            "type": "array",
+            "title": "Withdrawn In",
+            "default": []
+          },
+          "changed_in": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedIn"
+            },
+            "type": "array",
+            "title": "Changed In",
+            "default": []
           }
         },
         "type": "object",
@@ -6443,6 +10806,92 @@
         ],
         "title": "UnitText",
         "description": "A unit with its served subtree, read through operative_provision (INV-5). Empty `nodes` with a\n`not_served` code means the unit is not law at `as_of` (in `territory`); the code says which record decides."
+      },
+      "UploadResult": {
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/AdminTemplate"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "replaced": {
+            "type": "boolean",
+            "title": "Replaced"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template",
+          "warnings",
+          "replaced"
+        ],
+        "title": "UploadResult"
+      },
+      "Validation": {
+        "properties": {
+          "pattern": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pattern"
+          },
+          "max_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Length"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "title": "Validation"
       },
       "ValidationError": {
         "properties": {
@@ -6557,6 +11006,418 @@
           "judgment_id"
         ],
         "title": "VerifiedInvalidation"
+      },
+      "Where": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/nizam__api__forum__Step"
+            },
+            "type": "array",
+            "title": "Steps",
+            "description": "What the law sets down, in order; only what the area's law prints.",
+            "default": []
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why",
+            "description": "Why no place is given."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit",
+            "description": "The time-limit situation for it (`/v1/limitation/cases`)."
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee",
+            "description": "The court-fee kind for it (`/v1/court-fee`)."
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Course",
+            "description": "How such a case goes, stage by stage (`/v1/courses`)."
+          },
+          "papers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Papers",
+            "description": "Templates for it (`/v1/documents`); one may not be served.",
+            "default": []
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "This is what the law prints. It is legal information, not advice. A court can send a case elsewhere, and more than one place may be open for the same trouble."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "say",
+          "places"
+        ],
+        "title": "Where"
+      },
+      "Withdrawn": {
+        "properties": {
+          "territory": {
+            "type": "string",
+            "title": "Territory"
+          },
+          "law": {
+            "type": "string",
+            "title": "Law"
+          },
+          "law_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Law Id"
+          },
+          "provision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provision Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "territory",
+          "law",
+          "law_id",
+          "provision_id"
+        ],
+        "title": "Withdrawn"
+      },
+      "Words": {
+        "properties": {
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "description": "The words as the law prints them, taken from the record."
+          },
+          "rests_on": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote",
+          "rests_on"
+        ],
+        "title": "Words"
+      },
+      "nizam__api__court_fee__Ask": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Kind"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "punjab",
+              "sindh",
+              "kp",
+              "balochistan",
+              "ict",
+              "ajk",
+              "gb"
+            ],
+            "title": "Area"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,13}|(?=[\\d.]{1,16}0*$)\\d{0,13}\\.\\d{0,2}0*$)"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount",
+            "description": "Rupees claimed."
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "area"
+        ],
+        "title": "Ask"
+      },
+      "nizam__api__forum__Step": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "first",
+              "then",
+              "after"
+            ],
+            "title": "Stage",
+            "description": "Before filing, what the court or office does, or where a decision is taken next."
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "law": {
+            "$ref": "#/components/schemas/Words"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "say",
+          "law"
+        ],
+        "title": "Step"
+      },
+      "nizam__api__limitation__Ask": {
+        "properties": {
+          "provision_id": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Provision Id"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "punjab",
+              "sindh",
+              "kp",
+              "balochistan",
+              "ict",
+              "ajk",
+              "gb"
+            ],
+            "title": "Area"
+          },
+          "begins": {
+            "type": "string",
+            "format": "date",
+            "title": "Begins"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "copy_asked": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copy Asked"
+          },
+          "copy_ready": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copy Ready"
+          },
+          "disability_ended": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disability Ended"
+          },
+          "acknowledged": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged"
+          },
+          "elsewhere_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elsewhere From"
+          },
+          "elsewhere_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elsewhere To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "provision_id",
+          "area",
+          "begins"
+        ],
+        "title": "Ask"
+      },
+      "nizam__api__limitation__Step": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "say": {
+            "type": "string",
+            "title": "Say"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "rests_on": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "say",
+          "days",
+          "day",
+          "rests_on"
+        ],
+        "title": "Step"
       }
     }
   }

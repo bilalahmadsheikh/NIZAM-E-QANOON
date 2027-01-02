@@ -18,6 +18,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from . import owners
 from .bilingual import is_urdu
 from .cases import CaseEngine, CaseNotFound
 from .models import AgentReply, DiarySessionRequest, RoundId, Side, Speaker, TranscriptTurn
@@ -91,6 +92,7 @@ class Hearing(BaseModel):
 
 class CaseDiary(BaseModel):
     diary_id: str
+    owner: str = ""  # whose device began it (D-467): a hash, never the key
     case_id: str = "ahmed_appeal"  # the built-in appeal or a user-built practice case (cases.py)
     user_side: Side
     status: Literal["in_hearing", "adjourned", "arguments_closed", "decided"] = "in_hearing"
@@ -208,6 +210,7 @@ class DiaryStore:
         path = self._path(diary_id)
         if not path.is_file(): raise KeyError(diary_id)
         diary = CaseDiary.model_validate_json(path.read_text(encoding="utf-8"))
+        if not owners.reachable(diary.owner): raise KeyError(diary_id)  # another's diary is not found either
         self.engines(diary.case_id).assessor.ensure_issues(diary)  # diaries from before the issue record get every issue as "open"
         return diary
 
@@ -220,6 +223,7 @@ class DiaryStore:
         for path in sorted(self.directory.glob("*.json")):
             try: diary = CaseDiary.model_validate_json(path.read_text(encoding="utf-8"))
             except ValueError: continue
+            if diary.owner != owners.caller(): continue
             diaries.append(DiarySummary(diary_id=diary.diary_id, case_id=diary.case_id, user_side=diary.user_side, status=diary.status, round=diary.round,
                                         hearing_count=len(diary.hearings), turn_count=len(diary.turns), updated_at=diary.updated_at))
         return sorted(diaries, key=lambda item: item.updated_at, reverse=True)
@@ -236,7 +240,7 @@ class DiaryStore:
         names = [member.name.casefold() for member in team]
         if len(names) != len(set(names)): raise ValueError("each practice-team counsel needs a distinct name")
         if not any(member.side == user_side for member in team): raise ValueError("the practice team must include counsel for the selected side")
-        diary = CaseDiary(diary_id=uuid4().hex, case_id=case_id, user_side=user_side, hearings=[Hearing(number=1, opened_at=now)],
+        diary = CaseDiary(diary_id=uuid4().hex, owner=owners.caller(), case_id=case_id, user_side=user_side, hearings=[Hearing(number=1, opened_at=now)],
                           team=team, turn_seconds=turn_seconds, turn_deadline=self._deadline(turn_seconds), created_at=now, updated_at=now)
         engine.assessor.ensure_issues(diary); self._save(diary)
         self.monitor.record("diary.created", diary_id=diary.diary_id, case_id=case_id, user_side=user_side)

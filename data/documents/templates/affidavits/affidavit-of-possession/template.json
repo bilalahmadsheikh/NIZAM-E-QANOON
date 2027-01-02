@@ -127,7 +127,7 @@
     },
     {
       "key": "property_document_no",
-      "label": "Registry",
+      "label": "Number of the registry, mutation or allotment paper",
       "type": "text",
       "required": false,
       "validation": {
@@ -136,7 +136,7 @@
     },
     {
       "key": "property_other",
-      "label": "Other details",
+      "label": "Any other detail of the property",
       "type": "multiline",
       "required": false,
       "validation": {

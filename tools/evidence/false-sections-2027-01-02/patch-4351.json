@@ -1,0 +1,55 @@
+[
+ {
+  "document_id": 4351,
+  "page_no": 45,
+  "render": "tools/evidence/false-sections-2027-01-02/4351-p45.png",
+  "render_sha256": "ac2b1ef9a8d52e6450b9fdf387775227982bfc14bf299c5151c198f3d53c282e",
+  "match_text": "value of £ \n200. C fails",
+  "before_text": "value of £ \n200. C fails",
+  "after_text": "value of £ 200. C fails",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 45 prints 'to above the value of £ 100, and C pay B for it. Afterwards B supplies C with tea to the value of £ 200. C fails to pay. The guarantee given by A was a continuing guarantee, and he is accordingly liabl'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ },
+ {
+  "document_id": 4351,
+  "page_no": 51,
+  "render": "tools/evidence/false-sections-2027-01-02/4351-p51.png",
+  "render_sha256": "e5a6c74dcae153ea6262c28027d2a1fc6369464b39a916fec097d1b768cd82c7",
+  "source_apparatus_blocks": [
+   696608
+  ],
+  "match_text": "61As to railway contracts, see the Railways Act, 1890 (IX of",
+  "before_text": "61As to railway contracts, see the Railways Act, 1890 (IX of",
+  "after_text": "61As to railway contracts, see the Railways Act, 1890 (IX of",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 51 prints '61As to railway contracts, see the Railways Act, 1890 (IX of 1890), s. 72. As to the liability of common carries, see the Carries Act, 1865 (III of 1865), s. 8.' as a footnote below the page rule (block 696608). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4351,
+  "page_no": 55,
+  "render": "tools/evidence/false-sections-2027-01-02/4351-p55.png",
+  "render_sha256": "44acf1a9543589267c1f08058b863ab10d1b987b994ad500ca925446fc18f87e",
+  "source_apparatus_blocks": [
+   696658
+  ],
+  "match_text": "176. Pawnee’s right where pawnor makes default.– If the pawn",
+  "before_text": "176. Pawnee’s right where pawnor makes default.– If the pawn",
+  "after_text": "176. Pawnee’s right where pawnor makes default.– If the pawn",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 55 prints '70.' as a footnote below the page rule (block 696658). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4351,
+  "page_no": 65,
+  "render": "tools/evidence/false-sections-2027-01-02/4351-p65.png",
+  "render_sha256": "9b1d8efdfea328240b57928dd9236363dc108e322c24599afd440a5d2b716e4c",
+  "source_apparatus_blocks": [
+   696808
+  ],
+  "match_text": "223. Agent to be indemnified against consequences of acts do",
+  "before_text": "223. Agent to be indemnified against consequences of acts do",
+  "after_text": "223. Agent to be indemnified against consequences of acts do",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 65 prints '87.' as a footnote below the page rule (block 696808). It is an amendment or reference note, not law text."
+ }
+]

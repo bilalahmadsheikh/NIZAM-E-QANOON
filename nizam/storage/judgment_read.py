@@ -343,7 +343,7 @@ class JudgmentRead:
                    (SELECT op.version_id FROM operative_provision op WHERE op.provision_id = r.dst_provision_id
                      LIMIT 1) AS operative_version,
                    EXISTS (SELECT 1 FROM operative_provision op WHERE op.instrument_id = p.instrument_id
-                                                                  AND op.path <@ p.path) AS served_now,
+                                                                  AND op.path <@ p.path) AS served_now, p.is_active,
                    r.law_basis
               FROM judgment_statute_reference r
               JOIN provision p ON p.id = r.dst_provision_id
@@ -359,7 +359,10 @@ class JudgmentRead:
                 seen[key]["mentions"] += 1
                 continue
             r["citation"] = cites.get(str(r["dst_provision_id"]))
-            if not r["served_now"]:
+            if not r.pop("is_active", True):
+                # a unit of a retired reading, between a corpus repair and the relink: no claim about the law's force (D-468)
+                r["status_now"] = "text_at_decision_not_held"
+            elif not r["served_now"]:
                 r["status_now"] = "not_operative"            # repealed, uncommenced or out of extent on as_of
             elif r["dst_version_id"] and r["operative_version"] != r["dst_version_id"]:
                 r["status_now"] = "amended_since"

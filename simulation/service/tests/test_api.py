@@ -213,6 +213,14 @@ def test_state_counsel_cannot_be_used_against_state_student():
     assert response.status_code == 422
 
 
+def test_a_refused_request_is_not_read_back():
+    body = REQUEST | {"prompt_version": "MY-SECRET-FACTS"}
+    with TestClient(create_app(settings=Settings(llm_mode="scripted"))) as client:
+        response = client.post("/session/respond", json=body)
+    assert response.status_code == 422 and "MY-SECRET-FACTS" not in response.text
+    assert response.json()["detail"][0]["loc"] and response.json()["detail"][0]["msg"]
+
+
 def test_google_schema_preserves_named_properties():
     schema = _google_schema({"type": "object", "properties": {"speaker": {"type": "string"}}})
     assert schema["properties"]["speaker"] == {"type": "string"}

@@ -281,7 +281,11 @@ def main() -> int:
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--shard", default="0/1", help="I/N: link only every Nth judgment from the Ith, so N runs share the work")
     a = ap.parse_args()
+    shard, shards = (int(x) for x in a.shard.split("/"))
+    if not 0 <= shard < shards:
+        ap.error("--shard is I/N with 0 <= I < N")
     t0 = time.time()
     totals = collections.Counter()
     with connect() as conn, conn.cursor() as cur:
@@ -293,7 +297,8 @@ def main() -> int:
                                   SELECT 1 FROM v_release_judgment j
                                    WHERE j.id = t.judgment_id AND j.decided_on = t.decided_on)""")
                 print(f"pruned {cur.rowcount} {table} rows of judgments no longer released")
-        todo = _todo(cur, a.rebuild)[: a.limit or None]
+        # by id, not by place in the list: a run that starts a minute later sees a shorter list
+        todo = [t for t in _todo(cur, a.rebuild) if int(t[0]) % shards == shard][: a.limit or None]
         types = _case_types(cur)
         cur.execute("SELECT code, territory::text FROM court")
         territory = {code: (None if j in (None, "fed") else j) for code, j in cur.fetchall()}

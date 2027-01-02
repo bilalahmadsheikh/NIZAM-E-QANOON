@@ -1,0 +1,35 @@
+# The accused's examination under CrPC s.342 and the order of arguments; same form and same law as ahmed_appeal/statement_342.yaml.
+# The Code applies to this Court by section 44(4) of the Act. His answers add no fact: each admits what the record holds, points to what
+# the record says, or denies.
+evidence_closed: "That is the State's evidence, my lord."
+step_down: "The witness may step down. The prosecution evidence is closed."
+intro: "Danish Saleem, stand up. Under {CRPC-342}, the Court will now put to you the circumstances that appear in the evidence against you, so that you may explain them. You are not on oath. You may decline to answer, but the Court may draw from that such inference as is just."
+questions:
+  - id: repair
+    question: "It is in evidence that you took the complainant's phone across the counter on 2 May, with its passcode. What do you say?"
+    answer: "I took it in, my lord. That is my work. It lay at the counter for two days with the other phones."
+  - id: number
+    question: "It is in evidence that the false profile was opened with a mobile number issued in your name. What do you say?"
+    answer: "The number is in my name, my lord. It was taken for the shop, and it stayed at the shop."
+  - id: address
+    question: "It is in evidence that the profile was opened through the internet connection of the shop where you work. What do you say?"
+    answer: "Everyone at the shop uses that connection."
+  - id: phone
+    question: "It is in evidence that a phone taken from that counter held the complainant's photographs, and that the false profile had been opened on it. What do you say?"
+    answer: "That phone belongs to the shop, my lord. I do not know what others did with it."
+  - id: why
+    question: "Why has this case been made against you?"
+    answer: "Because my name is on the number, my lord. No one asked who else was there."
+oath_question: "Do you wish to be examined on oath under {CRPC-340}, in disproof of the charge?"
+oath_answer: "No, my lord."
+defence_question: "Do you wish to produce any evidence in your defence?"
+defence_answer: "No, my lord."
+summing_up: "The defence leads no evidence. Under {CRPC-265G}, the State will sum up its case first, and the defence will reply."
+reply_invitation: "Defence counsel, your reply. The last word is yours."
+defence_answer_yes: "Yes, my lord. My counsel will call one witness."
+summing_up_led: "The defence has led evidence. Under {CRPC-265G}, the defence will sum up its case first, and the State will reply."
+defence_first: "Defence counsel, your submissions."
+state_first: "Mr. Prosecutor, your submissions."
+state_reply: "Mr. Prosecutor, your reply. The last word is the State's."
+in_judgment: "Examined under {CRPC-342}, the accused admitted that he took in the complainant's phone and that the number is in his name, and denied the rest: the number and the phone were the shop's, others used them, and he did not make the profile. He did not ask to give evidence on oath and led no evidence in his defence."
+in_judgment_led: "Examined under {CRPC-342}, the accused admitted that he took in the complainant's phone and that the number is in his name, and denied the rest: the number and the phone were the shop's, others used them, and he did not make the profile. He did not ask to give evidence on oath, and called one witness in his defence."

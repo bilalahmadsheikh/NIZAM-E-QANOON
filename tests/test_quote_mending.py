@@ -58,3 +58,14 @@ def test_another_laws_words_or_two_places_are_not_a_slip():
         PacketItem(kind="provision", role="governing", key="u1", label="Factories Act, 1934, s. 3", text=LAW, reads=("u1",)),
         PacketItem(kind="provision", role="governing", key="u2", label="Mines Act, 1923, s. 4", text=NEXT, reads=("u2",))))
     assert _mend(q, p=p)[1] == ()
+
+
+def test_the_other_print_of_the_same_act_is_cited_when_the_words_are_its_own():
+    """D-493: two prints of the Anti-Terrorism Act, 1997 differ in s. 21H's proviso; the writer quoted one and named the other."""
+    q = "shall apply to every person who makes a demand in the presence of two witnesses"
+    at = lambda law: PacketItem(kind="provision", role="governing", key=law, label=f"{law}, s. 21H", text=NEXT, reads=(law,))      # noqa: E731
+    mine = PacketItem(kind="provision", role="governing", key="u1", label="Anti-terrorism Act, 1997, s. 21H", text=LAW, reads=("u1",))
+    packet = lambda *items: EvidencePacket(question="q", as_of="2026-12-27", territory="punjab", jurisdictions=("fed",), items=(mine, *items))   # noqa: E731
+    s, done = _mend(q, p=packet(at("Anti-Terrorism Act, 1997")))
+    assert s["handle"] == "E2" and done
+    assert _mend(q, p=packet(at("Azad Jammu and Kashmir Anti Terrorism Act, 2014")))[1] == ()       # another law

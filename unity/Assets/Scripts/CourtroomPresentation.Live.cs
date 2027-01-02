@@ -425,7 +425,8 @@ namespace NizamEQanoon.Unity
             var ends = judging ? option.subtypes ?? Array.Empty<string>() : new[] { "PUT" }; var x = -20f;
             foreach (var end in new List<string>(ends))
             {
-                var name = end == "ACQUIT" ? "Acquit" : end == "LIFE" ? "Convict: life" : end == "DEATH" ? "Convict: death" : "Put them to the accused";
+                var at = Array.IndexOf(ends, end); var called = option.subtype_labels != null && at >= 0 && at < option.subtype_labels.Length ? option.subtype_labels[at] : null; // the case names its own sentences (D-466)
+                var name = judging && !string.IsNullOrEmpty(called) ? called : end == "ACQUIT" ? "Acquit" : end == "LIFE" ? "Convict: life" : end == "DEATH" ? "Convict: death" : "Put them to the accused";
                 var button = PlainButton(rect, "Decide " + end, Two(name), end == "ACQUIT" ? CourtroomStyle.PineLift : end == "PUT" ? CourtroomStyle.BrassDeep : new Color(.42f, .17f, .13f), 14); var width = end == "PUT" ? 220f : Mathf.Min(176f, (wide - 40f - 118f - 18f) / 3f); button.transform.Find("Label").GetComponent<TMP_Text>().lineSpacing = -22;
                 Put(button, new Vector2(1, 0), new Vector2(x, 18), new Vector2(width, 46)); x -= width + 6f;
                 button.onClick.AddListener(() => { decisionPanel.SetActive(false); var chosen = new string[decided.Count]; decided.CopyTo(chosen); onDecide(end == "PUT" ? null : end, chosen); });
@@ -446,7 +447,7 @@ namespace NizamEQanoon.Unity
             SetupColumn(home, "YOUR PART", TrialSetup.RoleKey, 0f, new[] {
                 ("defence", "Defence counsel", "Test the State's witnesses. Raise the doubt."), ("prosecution", "State counsel", "Prove the charge, and hold it in cross."), ("judge", "The Judge", "Hear two AI counsel. Rule, then decide.") });
             SetupColumn(home, "THE HEARING", TrialSetup.LengthKey, 1f, new[] {
-                ("short", "Short", "One witness: the neighbour at the gate."), ("medium", "Medium", "The neighbour and the investigating officer."), ("long", "Long", "Four witnesses, the doctor and the brother too.") });
+                ("short", "Short", TrialCases.Selected.LineFor("short")), ("medium", "Medium", TrialCases.Selected.LineFor("medium")), ("long", "Long", TrialCases.Selected.LineFor("long")) });
             // D-435: what the court speaks, chosen before it sits and changed at any time in Settings.
             var spoken = CreateTextAt(home, "Card Court Language", new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(40, -222), new Vector2(300, -200), TextAnchor.MiddleLeft, CourtroomStyle.SansBold ?? DefaultFont(), 12); spoken.color = CourtroomStyle.Brass; spoken.characterSpacing = 3; spoken.richText = true; spoken.raycastTarget = false; spoken.text = Pair("THE COURT SPEAKS");
             var speaks = PlainButton(home, "Setup Court Language", string.Empty, CourtroomStyle.Raised); Put(speaks, new Vector2(0, .5f), new Vector2(40f, -242), new Vector2(260, 34));
@@ -472,7 +473,7 @@ namespace NizamEQanoon.Unity
         }
         private static string[] SavedSetup()
         {
-            if (!PlayerPrefs.HasKey("NizamEQanoon.TrialSession")) return null;
+            if (!PlayerPrefs.HasKey(TrialCases.SessionKey)) return null;
             var parts = PlayerPrefs.GetString(CourtroomTrialController.SetupKey, "defence|short").Split('|');
             return parts.Length == 2 && Array.IndexOf(TrialSetup.Roles, parts[0]) >= 0 && Array.IndexOf(TrialSetup.Lengths, parts[1]) >= 0 ? parts : new[] { "defence", "short" };
         }

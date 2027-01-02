@@ -128,10 +128,28 @@ def test_the_inv3_record_keeps_what_was_withheld():
     assert propose(_req(), ScriptedProvider(json.dumps(d))).withheld == out.withheld        # deterministic: replays agree
 
 
-def test_a_rule_claim_whose_only_fault_is_citing_a_judgment_is_withheld():
+def test_a_rule_claim_resting_on_a_judgment_alone_is_shown_with_its_case():
+    """D-485: custody of a son until seven, in the court's own words, was filed as a rule and lost"""
     d = _reply()
     d["blocks"].append({"block_id": "B9", "kind": "rule", "claims": [
         _claim("C9", "E3", QUOTE_C3, "The offence is complete once the payment is accepted by the officer.")]})
+    out = _run(d)
+    assert isinstance(out, Draft), out
+    assert out.withheld == () and [m[0] for m in out.mended] == ["C9"]
+    assert [b.kind for b in out.blocks for c in b.claims if c.claim_id == "C9"] == ["interpretation"]
+    assert len({b.block_id for b in out.blocks}) == len(out.blocks)
+    for b in d["blocks"]:                                   # with no such block in the reply, one is made for it
+        b["claims"] = [c for c in b["claims"] if b["kind"] != "interpretation"]
+    d["blocks"] = [b for b in d["blocks"] if b["claims"]]
+    out = _run(d)
+    assert [b.kind for b in out.blocks for c in b.claims if c.claim_id == "C9"] == ["interpretation"]
+
+
+def test_a_rule_claim_citing_a_judgment_beside_a_section_is_withheld():
+    d = _reply()
+    mixed = _claim("C9", "E3", QUOTE_C3, "The offence is complete once the payment is accepted by the officer.")
+    mixed["support"].append({"handle": "E1", "role": "definition", "quote": None})
+    d["blocks"].append({"block_id": "B9", "kind": "rule", "claims": [mixed]})
     out = _run(d)
     assert isinstance(out, Draft), out
     assert "C9" in [w[0] for w in out.withheld] and all(c.claim_id != "C9" for b in out.blocks for c in b.claims)
@@ -189,3 +207,111 @@ def test_the_note_is_right_when_the_judgment_is_still_shown():
     from nizam.api.answers import withheld_out
     kept = withheld_out((("C3", ("j1",), "cut"),), {"E4": SimpleNamespace(judgment_id="j1")})
     assert "Part of what the writer said about a judgment shown here" in kept["note"]
+
+
+# ------------------------------------------------------------------------------ D-457: a faulty claim about the LAW alone
+
+QUOTE_161B = "shall be punished with imprisonment"
+NOWHERE = "words that are nowhere in the section at all"
+
+
+def _law(cid, text, quote=QUOTE_161B, handle="E1", **over):
+    return {"claim_id": cid, "text": text, "support": [{"handle": handle, "role": "primary", "quote": quote}],
+            "epistemic": "source_stated", "risk_tags": [], **over}
+
+
+def _law_reply(*rules, short=None, more=()):
+    d = _reply(missing_facts=[])
+    d["blocks"] = [{"block_id": "B1", "kind": "short_answer", "claims": [
+                        short or _law("C1", "A public servant who accepts such a payment can be imprisoned.")]},
+                   {"block_id": "B2", "kind": "rule", "claims": list(rules)}, *more]
+    return d
+
+
+GOOD = (_law("C2", "A public servant who takes a reward for an official act is punished with imprisonment."),
+        _law("C3", "The punishment can be a term of up to three years, a fine, or both.",
+             "for a term which may extend to three years, or with fine, or with both"))
+
+
+def _quote_exists():
+    assert QUOTE_161B in _packet().item("E1").text, _packet().item("E1").text
+
+
+def test_a_misquoted_rule_goes_alone_and_the_answer_stands():
+    _quote_exists()
+    for bad in (_law("C4", "A person who abets it is punished as well.", NOWHERE), _law("C4", CUT)):
+        out = _run(_law_reply(*GOOD, bad))
+        assert isinstance(out, Draft), out
+        assert [(w[0], w[1]) for w in out.withheld] == [("C4", ())]
+        assert [c.claim_id for b in out.blocks for c in b.claims] == ["C1", "C2", "C3"]
+
+
+def test_a_later_claim_that_leans_on_it_goes_too_and_the_gap_note_stays():
+    out = _run(_law_reply(*GOOD, _law("C4", "A person who abets it is punished as well.", NOWHERE),
+                          _law("C5", "It also covers a payment made to another person."),
+                          _law("C6", "The offence covers a reward for an official act."),
+                          _law("C8", "A public servant is punished for taking a reward."),
+                          more=({"block_id": "B3", "kind": "coverage_limit", "claims": [
+                              _law("C7", "The evidence does not hold the rules on how the case is started.")]},)))
+    assert isinstance(out, Draft), out
+    assert [w[0] for w in out.withheld] == ["C4", "C5"]
+    assert "C7" in [c.claim_id for b in out.blocks for c in b.claims]
+
+
+def test_a_misquoted_short_answer_still_refuses():
+    out = _run(_law_reply(*GOOD, short=_law("C1", "A person who pays a bribe can be imprisoned.", NOWHERE)))
+    assert isinstance(out, GenerationFailure) and out.code == "SUPPORT_INVALID"
+
+
+def test_a_short_answer_that_was_only_cut_is_stood_in_for_by_the_first_rule():
+    d = _law_reply(*GOOD, _law("C4", "An official act includes a favour shown to a person."), short=_law("C1", CUT))
+    out = _run(d)
+    assert isinstance(out, Draft), out
+    assert out.blocks[0].kind == "short_answer" and out.blocks[0].claims[0].text == GOOD[0]["text"]
+    assert [w[2] for w in out.withheld][1] == t0.STANDS_IN
+    other = _law("C2", "A person who bribes a voter is punished.", _packet().item("E2").text, "E2")
+    assert isinstance(_run(_law_reply(other, GOOD[1], short=_law("C1", CUT))), GenerationFailure)    # another provision
+
+
+def test_a_lost_exception_or_an_invented_citation_or_half_the_law_still_refuses():
+    exception = {"block_id": "B3", "kind": "qualification", "claims": [_law("C4", "A private person is not covered.", NOWHERE)]}
+    assert isinstance(_run(_law_reply(*GOOD, more=(exception,))), GenerationFailure)
+    assert isinstance(_run(_law_reply(*GOOD, _law("C4", "Section 165 punishes the same act."))), GenerationFailure)
+    assert isinstance(_run(_law_reply(GOOD[0], _law("C3", "Two.", NOWHERE), _law("C4", "Three.", NOWHERE))), GenerationFailure)
+
+
+def test_the_reader_is_told_of_a_withheld_statement_of_law_and_not_of_a_second_copy():
+    from nizam.api.answers import withheld_out
+    one = withheld_out((("C4", (), "C4: misquote"), ("C2", (), t0.STANDS_IN)), {})
+    assert one["claims"] == 1 and one["note"].startswith("One statement about the law did not pass the checks, so it is not")
+    both = withheld_out((("C4", (), "x"), ("C5", (), "y"), ("C3", ("j1",), "z")), {})
+    assert both["claims"] == 3 and both["judgments"] == 1
+    assert both["note"].startswith("2 statements about the law") and "one of the judgments found" in both["note"]
+    assert "The rest of the answer" not in both["note"]
+    assert withheld_out((("C4", (), t0.REPEATED),), {}) is None
+
+
+def test_a_reference_copied_from_the_cited_section_loses_its_number_and_an_invented_one_still_refuses():
+    """D-485, D-489: "How can I see my child?" lost seven good statements to one that said "matters listed in Part I of the
+    Schedule", as the Family Courts Act's own section does. It is said without the number, which is the record's to show"""
+    import dataclasses
+    p = _packet()
+    printed = "The Court hears matters specified in Part I of the Schedule."
+    e1 = dataclasses.replace(p.items[0], text=p.items[0].text + " " + printed)
+    p = dataclasses.replace(p, items=(e1, *p.items[1:]))
+
+    def graded(text, quote=printed):
+        return _run(_law_reply(*GOOD, _law("C4", text, quote)), p)
+
+    out = graded("A court hears the matters listed in Part I of the Schedule.")
+    assert isinstance(out, Draft), out
+    assert out.withheld == () and [m[0] for m in out.mended] == ["C4"]
+    said = {c.claim_id: c for b in out.blocks for c in b.claims}["C4"]
+    assert said.text == "A court hears the matters listed in the part of the Schedule the provision names."
+    assert said.support[0].quote == printed                                                   # the law's words are not touched
+    assert "Part I" not in " ".join(c.text for b in out.blocks for c in b.claims)             # INV-1: still never shown
+    a_list = graded("A court hears the matters listed in Part I and II of the Schedule.")      # never half put right: it goes alone
+    assert [w[0] for w in a_list.withheld] == ["C4"] and a_list.mended == ()
+    for bad in ("A court hears the matters listed in Part II of the Schedule.",               # not what the section prints
+                "A court hears the matters listed in Part I of the Family Courts Act, 1964."):  # a law named with its year
+        assert isinstance(graded(bad), GenerationFailure), bad

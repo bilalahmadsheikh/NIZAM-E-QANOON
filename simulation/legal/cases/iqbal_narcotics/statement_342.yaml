@@ -1,0 +1,35 @@
+# The accused's examination under CrPC s.342 and the order of arguments; same form and same law as ahmed_appeal/statement_342.yaml.
+# The Code applies to a trial before a Special Court by section 47 of the Act. His answers add no fact: each admits what the record
+# holds, points to what the record says, or denies.
+evidence_closed: "That is the State's evidence, my lord."
+step_down: "The witness may step down. The prosecution evidence is closed."
+intro: "Rashid Iqbal, stand up. Under {CRPC-342}, the Court will now put to you the circumstances that appear in the evidence against you, so that you may explain them. You are not on oath. You may decline to answer, but the Court may draw from that such inference as is just."
+questions:
+  - id: recovery
+    question: "It is in evidence that ten packets weighing twelve kilograms were taken from under the floor of the van you were driving. What do you say?"
+    answer: "I was driving the van, my lord. I did not know that there was anything under its floor."
+  - id: charge_of_van
+    question: "It is in evidence that you were alone in the van, and that it had been with you for five weeks. What do you say?"
+    answer: "I am a hired driver, my lord. The van is not mine. I drive it where I am told."
+  - id: samples
+    question: "It is in evidence that samples were taken from the packets, sealed, and kept safely until they were sent to the laboratory. What do you say?"
+    answer: "I do not know what was done with those packets after they took me away."
+  - id: analysis
+    question: "The laboratory has reported that the samples are charas. What do you say?"
+    answer: "Those samples reached the laboratory nine days later, my lord. I cannot say what was sent."
+  - id: why
+    question: "Why has this case been made against you?"
+    answer: "Because I was the one at the wheel, my lord. The owner of the van was never brought here."
+oath_question: "Do you wish to be examined on oath under {CRPC-340}, in disproof of the charge?"
+oath_answer: "No, my lord."
+defence_question: "Do you wish to produce any evidence in your defence?"
+defence_answer: "No, my lord."
+summing_up: "The defence leads no evidence. Under {CRPC-265G}, the State will sum up its case first, and the defence will reply."
+reply_invitation: "Defence counsel, your reply. The last word is yours."
+defence_answer_yes: "Yes, my lord. My counsel will call one witness."
+summing_up_led: "The defence has led evidence. Under {CRPC-265G}, the defence will sum up its case first, and the State will reply."
+defence_first: "Defence counsel, your submissions."
+state_first: "Mr. Prosecutor, your submissions."
+state_reply: "Mr. Prosecutor, your reply. The last word is the State's."
+in_judgment: "Examined under {CRPC-342}, the accused admitted that he was driving the van and denied the rest: he is a hired driver, the van belongs to another man, he did not know what was under its floor, and the samples reached the laboratory nine days later. He did not ask to give evidence on oath and led no evidence in his defence."
+in_judgment_led: "Examined under {CRPC-342}, the accused admitted that he was driving the van and denied the rest: he is a hired driver, the van belongs to another man, he did not know what was under its floor, and the samples reached the laboratory nine days later. He did not ask to give evidence on oath, and called one witness in his defence."

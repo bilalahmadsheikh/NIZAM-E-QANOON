@@ -1,6 +1,6 @@
 # Sindh: 2,004 laws
 
-Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 1,697 current, 307 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2027-01-02 by `tools/law_register.py` from the database; do not edit by hand. 1,668 current, 336 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -67,7 +67,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 61 | Agriculture Produce Markets Act, 1939 | act |  | 1939 | current |  |  | 206 | en |
 | 62 | Court Fees(Sindh Amendment) Act, 1939 | act |  | 1939 | current | 1939-05-18 |  | 4 | en |
 | 63 | Provincial Insolvency(Sindh Amendment) Act, 1939 | act |  | 1939 | current | 1939-07-20 |  | 7 | en |
-| 64 | Sindh Deti Leti Act, 1939 | act |  | 1939 | current |  |  | 32 | en |
+| 64 | Sindh Deti Leti Act, 1939 | act |  | 1939 | current | 1939-07-13 |  | 70 | en |
 | 65 | Sindh Legislative Assembly Elections(Expenses and Employment of Persons) Act, 1939 | act |  | 1939 | current |  |  | 14 | en |
 | 66 | Sindh Local Authorities Payments Act, 1939 | act |  | 1939 | current |  |  | 5 | en |
 | 67 | Sindh Motor Vehicles Tax Act, 1939 | act |  | 1939 | current |  |  | 66 | en |
@@ -130,7 +130,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 124 | Sindh Local Authorities (Adult Franchise) Act, 1952 | act | XI | 1952 | current |  |  | 8 | en |
 | 125 | Sindh Mosque and Hostels Fund Cess (Amendment) Act, 1952 | act | VIII | 1952 | current |  |  | 1 | en |
 | 126 | Sindh Public Order and Detention Act, 1952 | act | XV | 1952 | current |  |  | 59 | en |
-| 127 | Sindh Rent Restriction Act, 1952 | act | XIX | 1952 | current | 1952-10-06 |  | 123 | en |
+| 127 | Sindh Rent Restriction Act, 1952 | act | XIX | 1952 | not_current from 1959-02-23 | 1952-10-06 |  | 123 | en |
 | 128 | Sindh Special Tribunal Act, 1952 | act |  | 1952 | current |  |  | 18 | en |
 | 129 | The Sind Frontier Regulations (Repeal) Act, 1952 | act | XXXII | 1952 | current |  |  | 14 | en |
 | 130 | Sindh Local Boards(Cancellation Of Nomination) Act, 1953 | act | XIII | 1953 | current | 1953-10-06 | 1953-10-06 | 7 | en |
@@ -150,7 +150,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 144 | West Pakistan Motor Vehicles Ordinance, 1965 | ordinance |  | 1965 | current |  |  | 876 | en |
 | 145 | West Pakistan Cotton Control Rules, 1966 | rules | XX | 1966 | current |  |  | 227 | en |
 | 146 | Sindh Tribunal of Inquiry Ordinance, 1969 | ordinance |  | 1969 | current |  |  | 20 | en |
-| 147 | Canal and Drainage (Extension to Rohri Canal Area) (Sind Amendment) Ordinance, 1970 | ordinance | XIV | 1970 | current |  |  | 4 | en |
+| 147 | Canal and Drainage (Extension to Rohri Canal Area) (Sind Amendment) Ordinance, 1970 | ordinance | XIV | 1970 | not_current from 1972-01-01 |  |  | 4 | en |
 | 148 | Civil Courts (Sind Amendment) Ordinance, 1970 | ordinance | XIII | 1970 | current | 1970-12-21 | 1970-12-21 | 6 | en |
 | 149 | Sind Abkari Act (Amendment) Ordinance, 1970 | ordinance | VIII | 1970 | current | 1970-10-27 | 1970-10-27 | 7 | en |
 | 150 | Sind Board of Technical Education Ordinance, 1970 | ordinance | XVI | 1970 | current |  |  | 158 | en |
@@ -199,24 +199,24 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 193 | Land Control (Karachi Division) (Sind Amendment) Act, 1972 | act | XIII | 1972 | current | 1972-07-18 | 1972-07-18 | 6 | en |
 | 194 | Land Control (Karachi Division) (Sindh Amendment) Ordinance, 1972 | ordinance | IX | 1972 | not_current from 1972-07-18 | 1972-06-10 | 1972-06-10 | 5 | en |
 | 195 | Land Reforms Regulation (Sind Amendment) Act, 1972 | act | XI | 1972 | current | 1972-07-18 | 1972-07-18 | 5 | en |
-| 196 | Land Reforms Regulation (Sind Amendment) Ordinance, 1972 | ordinance | XIV | 1972 | not_current from 1972-07-18 | 1972-09-02 |  | 39 | en |
+| 196 | Land Reforms Regulation (Sind Amendment) Ordinance, 1972 | ordinance | XIV | 1972 | not_current from 1972-12-28 | 1972-09-02 |  | 39 | en |
 | 197 | Land Reforms Regulation (Sind Second Amendment) Act, 1972 | act | XXI | 1972 | current | 1972-12-28 |  | 40 | en |
 | 198 | Martial Law Regulation No.118 (Sind Amendment) Act, 1972 | act | XX | 1972 | current | 1972-12-28 |  | 10 | en |
 | 199 | Martial Law Regulation No.118 (Sind Amendment) Ordinance, 1972 | ordinance | XIII | 1972 | not_current from 1972-12-28 | 1972-08-30 | 1972-08-30 | 8 | en |
-| 200 | Provincial Assembly of Sind Privileges (Amendment) Act, 1972 | act | XXIX | 1972 | current | 1972-12-28 | 1972-12-28 | 7 | en |
+| 200 | Provincial Assembly of Sind Privileges (Amendment) Act, 1972 | act | XXIX | 1972 | not_current from 1975-06-25 | 1972-12-28 | 1972-12-28 | 7 | en |
 | 201 | Provincial Assembly of Sindh Privileges Act, 1972 | act | VI | 1972 | not_current from 1975-06-25 | 1972-07-18 | 1972-07-18 | 46 | en |
 | 202 | Sind (Teaching, Promotion and Use of Sindhi Language (Application) Act, 1972 | act | XIV | 1972 | current |  |  | 9 | en |
-| 203 | Sind (Teaching, Promotion and Use of Sindhi Language) Act, (Application) Ordinance, 1972 | ordinance | XI | 1972 | not_current from 1972-01-01 | 1972-07-22 | 1972-07-22 | 9 | en |
+| 203 | Sind (Teaching, Promotion and Use of Sindhi Language) Act, (Application) Ordinance, 1972 | ordinance | XI | 1972 | not_current from 1972-12-08 | 1972-07-22 | 1972-07-22 | 9 | en |
 | 204 | Sind Agricultural Supplies Organization Ordinance, 1972 | ordinance | XXIV | 1972 | not_current from 1973-01-01 | 1972-12-29 |  | 98 | en |
 | 205 | Sind Boards of Intermediate and Secondary Education (Amendment) Act, 1972 | act | XXVII | 1972 | current | 1972-12-28 |  | 5 | en |
 | 206 | Sind Criminal Law (Amendment) (Validation of Transfer of Cases) Act, 1972 | act | XII | 1972 | current | 1972-07-18 |  | 6 | en |
-| 207 | Sind Criminal Law (Amendment) (Validation of Transfer of Cases) Ordinance, 1972 | ordinance | X | 1972 | current | 1972-06-10 |  | 6 | en |
-| 208 | Sind Ministers (Salaries, Allowances and Privileges) Act, 1972 | act | III | 1972 | current |  |  | 81 | en |
+| 207 | Sind Criminal Law (Amendment) (Validation of Transfer of Cases) Ordinance, 1972 | ordinance | X | 1972 | not_current from 1972-07-18 | 1972-06-10 |  | 6 | en |
+| 208 | Sind Ministers (Salaries, Allowances and Privileges) Act, 1972 | act | III | 1972 | not_current from 1975-04-08 |  |  | 81 | en |
 | 209 | Sind Provincial Assembly (Salaries and Allowances of Members) Act, 1972 | act | V | 1972 | current |  |  | 45 | en |
 | 210 | Sind Re-inbursement of Medical Charges Rules, 1972 | rules | XIII | 1972 | current |  |  | 6 | en |
 | 211 | Sind Small Industries and Handicrafts Development Corporation Ordinance, 1972 | ordinance | XXIII | 1972 | not_current from 1972-01-01 | 1972-11-11 |  | 217 | en |
 | 212 | Sind Small Industries Corporation Act, 1972 | act | XXVI | 1972 | current |  |  | 221 | en |
-| 213 | Sind Speaker’s and Deputy Speaker’s (Salaries, Allowance and Privileges) Act, 1972 | act | IV | 1972 | current |  |  | 76 | en |
+| 213 | Sind Speaker’s and Deputy Speaker’s (Salaries, Allowance and Privileges) Act, 1972 | act | IV | 1972 | not_current from 1975-04-08 |  |  | 76 | en |
 | 214 | Sind Special Tribunal (Repeal) Ordinance, 1972 | ordinance | I | 1972 | current | 1972-02-14 | 1972-02-15 | 11 | en |
 | 215 | Sind Teaching Promotion and Use of Sindhi Language Act, 1972 | act | II | 1972 | current |  |  | 20 | en |
 | 216 | Sind University Act, 1972 | act | XXIV | 1972 | current | 1972-12-28 |  | 513 | en |
@@ -227,7 +227,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 221 | Sind Wild-Life Protection Second Amendment) Ordinance, 1972 | ordinance | XVIII | 1972 | not_current from 1972-12-08 | 1972-06-10 | 1972-06-10 | 5 | en |
 | 222 | Sind Wildlife Management Board Financial Rules 1972 | rules | V | 1972 | current |  |  | 43 | en |
 | 223 | Sind Wildlife Protection (Amendment) Act, 1972 | act | V | 1972 | current |  |  | 5 | en |
-| 224 | Sindh (Amendment of Laws) Ordinance, 1972 | ordinance | III | 1972 | current | 1972-03-17 |  | 72 | en |
+| 224 | Sindh (Amendment of Laws) Ordinance, 1972 | ordinance | III | 1972 | not_current from 1974-12-11 | 1972-03-17 |  | 72 | en |
 | 225 | Sindh Land Reforms Rules, 1972 | rules |  | 1972 | current | 1972-07-17 |  | 72 | en |
 | 226 | Sindh People’s Local Government Ordinance, 1972 | ordinance | II | 1972 | not_current from 2012-01-01 | 1972-02-18 | 1972-02-18 | 1,276 | en |
 | 227 | University of Karachi Act, 1972 | act |  | 1972 | current |  |  | 570 | en |
@@ -241,7 +241,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 235 | West Pakistan Government Educational and Training Institutions (Sind Amendment) Act, 1972 | act | XXVIII | 1972 | current | 1972-12-28 |  | 8 | en |
 | 236 | West Pakistan Land Revenue (Sind Amendment) Act, 1972 | act | IX | 1972 | current | 1972-07-18 |  | 23 | en |
 | 237 | West Pakistan Land Revenue (Sindh Second Amendment) Act, 1972 | act | XV | 1972 | current | 1972-12-08 |  | 8 | en |
-| 238 | West Pakistan Land Revenue Act (Sind Amendment) Ordinance, 1972 | ordinance |  | 1972 | current | 1972-08-23 |  | 7 | en |
+| 238 | West Pakistan Land Revenue Act (Sind Amendment) Ordinance, 1972 | ordinance |  | 1972 | not_current from 1972-12-08 | 1972-08-23 |  | 7 | en |
 | 239 | West Pakistan Motor Vehicles (Sind Amendment) Act, 1972 | act | VIII | 1972 | current | 1972-07-18 | 1972-07-18 | 5 | en |
 | 240 | West Pakistan Motor Vehicles (Sind Amendment) Ordinance, 1972 | ordinance | IV | 1972 | not_current from 1972-07-18 | 1972-03-18 | 1972-03-18 | 9 | en |
 | 241 | West Pakistan Prevention of Gambling (Sind Amendment) Act, 1972 | act | XXIII | 1972 | current | 1972-12-28 | 1972-12-28 | 11 | en |
@@ -269,7 +269,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 263 | Sind Land Revenue Flat Rate Assessment Rules, 1973 | rules |  | 1973 | current | 1973-04-13 |  | 123 | en |
 | 264 | Sind People’s Local Council Service Welfare Fund Rules, 1973 | rules |  | 1973 | current | 1973-08-23 |  | 112 | en |
 | 265 | Sind People’s Local Government (Amendment) Act, 1973 | act | VI | 1973 | current | 1973-06-28 |  | 7 | en |
-| 266 | Sind People’s Local Government (Amendment) Ordinance, 1973 | ordinance | II | 1973 | current | 1973-02-17 | 1973-02-17 | 6 | en |
+| 266 | Sind People’s Local Government (Amendment) Ordinance, 1973 | ordinance | II | 1973 | not_current from 1973-06-28 | 1973-02-17 | 1973-02-17 | 6 | en |
 | 267 | Sind Public Service Commission Ordinance, 1973 | ordinance | XII | 1973 | not_current from 1973-12-05 |  |  | 24 | en |
 | 268 | Sind Service Tribunals Ordinance, 1973 | ordinance | XI | 1973 | not_current from 1973-01-01 |  |  | 36 | en |
 | 269 | Sind Urban Immovable Property Tax (Amendment) Act, 1973 | act | XIX | 1973 | current | 1973-12-05 |  | 16 | en |
@@ -280,9 +280,9 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 274 | West Pakistan Essential Services (Maintenance) (Sind Amendment) Act, 1973 | act | III | 1973 | current |  |  | 5 | en |
 | 275 | West Pakistan Essential Services (Maintenance) (Sind Amendment) Ordinance, 1973 | ordinance | I | 1973 | current | 1973-01-13 | 1973-01-13 | 5 | en |
 | 276 | West Pakistan Foodstuffs (Control) (Sind Amendment) Act, 1973 | act | V | 1973 | current | 1973-06-29 | 1973-06-29 | 10 | en |
-| 277 | West Pakistan Foodstuffs (Control) (Sind Amendment) Ordinance, 1973 | ordinance | IX | 1973 | current | 1973-05-17 | 1973-05-17 | 8 | en |
+| 277 | West Pakistan Foodstuffs (Control) (Sind Amendment) Ordinance, 1973 | ordinance | IX | 1973 | not_current from 1973-06-29 | 1973-05-17 | 1973-05-17 | 8 | en |
 | 278 | West Pakistan Foodstuffs (Control) (Sind Second Amendment) Ord. 1973 | act | XV | 1973 | current | 1973-12-29 | 1973-12-29 | 5 | en |
-| 279 | West Pakistan Highways (Sind Amendment) Ordinance, 1973 | ordinance | III | 1973 | current | 1973-03-06 | 1973-03-06 | 15 | en |
+| 279 | West Pakistan Highways (Sind Amendment) Ordinance, 1973 | ordinance | III | 1973 | not_current from 1973-07-29 | 1973-03-06 | 1973-03-06 | 15 | en |
 | 280 | West Pakistan Historical Mosques and Shrines Fund Cess (Sind Amendment) Ord. 1973 | act | XIV | 1973 | current | 1973-12-29 |  | 3 | en |
 | 281 | West Pakistan Land Revenue (Sind Amendment) Ordinance, 1973 | ordinance | VI | 1973 | not_current from 1974-11-09 | 1973-04-28 |  | 6 | en |
 | 282 | West Pakistan Land Revenue (Sind Amendment) Ordinance, 1973 | ordinance | IV | 1973 | not_current from 1974-11-09 | 1973-06-28 |  | 7 | en |
@@ -294,14 +294,14 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 288 | West Paksitan Highways (Sind Amendment) Act, 1973 | act | II | 1973 | current | 1973-07-29 | 1973-07-29 | 16 | en |
 | 289 | Parliamentary Secretaries (Salaries, Allowances and Privileges) Act, 1974 | act | XXIV | 1974 | current |  |  | 28 | en |
 | 290 | Sind (Amendment of Laws) Act, 1974 | act | XXVII | 1974 | current |  |  | 72 | en |
-| 291 | Sind (Amendment of Laws) Ordinance, 1974 | ordinance | XVII | 1974 | not_current from 1974-01-01 |  |  | 74 | en |
+| 291 | Sind (Amendment of Laws) Ordinance, 1974 | ordinance | XVII | 1974 | not_current from 1974-12-11 |  |  | 74 | en |
 | 292 | Sind (Gazetted) Civil Services (National Scales of Pay) Rules, 1974 | rules |  | 1974 | current |  |  | 626 | en |
-| 293 | Sind Assembly Members (Salaries and Allowances) Act, 1974 | act | XXVI | 1974 | current |  |  | 49 | en |
+| 293 | Sind Assembly Members (Salaries and Allowances) Act, 1974 | act | XXVI | 1974 | not_current from 2025-01-01 |  |  | 49 | en |
 | 294 | Sind Assembly Secretariat (Recruitment) Rules, 1974 | rules |  | 1974 | current | 1974-09-07 |  | 128 | en |
 | 295 | Sind Board of Technical Education (Amendment) Act, 1974 | act | II | 1974 | current | 1974-03-16 | 1974-03-16 | 19 | en |
-| 296 | Sind Board of Technical Education (Amendment) Ordinance, 1974 | ordinance | III | 1974 | current | 1974-02-12 | 1974-02-12 | 18 | en |
+| 296 | Sind Board of Technical Education (Amendment) Ordinance, 1974 | ordinance | III | 1974 | not_current from 1974-03-16 | 1974-02-12 | 1974-02-12 | 18 | en |
 | 297 | Sind Boards of Intermediate and Secondary Education (Amendment) Act, 1974 | act | X | 1974 | current |  |  | 10 | en |
-| 298 | Sind Boards of Intermediate and Secondary Education (Amendment) Ordinance, 1974 | ordinance | VIII | 1974 | not_current from 1974-01-01 | 1974-05-02 | 1974-05-02 | 6 | en |
+| 298 | Sind Boards of Intermediate and Secondary Education (Amendment) Ordinance, 1974 | ordinance | VIII | 1974 | not_current from 1974-06-24 | 1974-05-02 | 1974-05-02 | 6 | en |
 | 299 | Sind Children (Amendment) Act, 1974 | act | XVIII | 1974 | current | 1974-11-09 | 1974-11-09 | 6 | en |
 | 300 | Sind Children (Amendment) Ordinance, 1974 | ordinance | XIII | 1974 | not_current from 1974-11-09 | 1974-08-30 | 1974-08-30 | 5 | en |
 | 301 | Sind Civil Servants (Change in Nomenclature of Services and Abolition of Classes) Rules, 1974 | rules |  | 1974 | current | 1974-08-28 |  | 16 | en |
@@ -313,20 +313,20 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 307 | Sind Loans for Agricultural Purposes Act, 1974 | act | XXII | 1974 | current |  |  | 31 | en |
 | 308 | Sind Loans for Agricultural Purposes Ordinance, 1974 | ordinance | XVI | 1974 | not_current from 1974-11-23 |  |  | 35 | en |
 | 309 | Sind People’s Local Government (Amendment) Act, 1974 | act | V | 1974 | current | 1974-03-21 |  | 6 | en |
-| 310 | Sind People’s Local Government (Amendment) Ordinance, 1974 | ordinance | II | 1974 | current | 1974-02-12 |  | 5 | en |
-| 311 | Sind People’s Local Government (Second Amendment) Ordinance, 1974 | ordinance | XVIII | 1974 | current | 1974-12-28 | 1974-12-28 | 5 | en |
+| 310 | Sind People’s Local Government (Amendment) Ordinance, 1974 | ordinance | II | 1974 | not_current from 1974-03-21 | 1974-02-12 |  | 5 | en |
+| 311 | Sind People’s Local Government (Second Amendment) Ordinance, 1974 | ordinance | XVIII | 1974 | not_current from 1975-03-22 | 1974-12-28 | 1974-12-28 | 5 | en |
 | 312 | Sind Private Schools (Management and Control) Act, 1974 | act | XXVIII | 1974 | current |  |  | 147 | en |
 | 313 | Sind Public Service Commission (Amendment) Act, 1974 | act | XXV | 1974 | current | 1974-11-26 | 1974-11-26 | 5 | en |
 | 314 | Sind Service Tribunals (Amendment) Act, 1974 | act | IX | 1974 | current | 1974-06-24 | 1974-06-24 | 20 | en |
 | 315 | Sind Service Tribunals (Second Amendment) Act, 1974 | act | XXI | 1974 | current | 1974-11-23 |  | 17 | en |
 | 316 | Sind Service Tribunals (Second Amendment) Ordinance, 1974 | ordinance | XV | 1974 | not_current from 1974-11-23 | 1974-09-13 |  | 12 | en |
-| 317 | Sind Speaker’s and Deputy Speaker’s (Salaries, Allowances & Privileges) (Amendment) Act, 1974 | act | XXIII | 1974 | current | 1974-11-26 | 1974-11-26 | 5 | en |
+| 317 | Sind Speaker’s and Deputy Speaker’s (Salaries, Allowances & Privileges) (Amendment) Act, 1974 | act | XXIII | 1974 | not_current from 1975-04-08 | 1974-11-26 | 1974-11-26 | 5 | en |
 | 318 | Sind Tax Evasion (Punishment) Act, 1974 | act | XXIX | 1974 | current |  |  | 30 | en |
 | 319 | Sind Tenancy (Amendment) Act, 1974 | act | VI | 1974 | current | 1974-03-21 | 1974-03-21 | 5 | en |
 | 320 | Sind Unlawful Sale and Stocking for Sale of Medical Equipment and Drugs Act, 1974 | act | XIV | 1974 | current |  |  | 16 | en |
 | 321 | Sind Urban Immovable Property Tax (Amendment) Act, 1974 | act | VIII | 1974 | current | 1974-04-05 | 1974-04-05 | 5 | en |
 | 322 | Sind Urban Immovable Property Tax (Second Amendment) Act, 1974 | act | XII | 1974 | current | 1974-06-25 |  | 5 | en |
-| 323 | Sind Urban Immovable Property Tax (Second Amendment) Ordinance, 1974 | ordinance | XIX | 1974 | not_current from 1974-06-25 | 1974-12-28 | 1974-12-28 | 8 | en |
+| 323 | Sind Urban Immovable Property Tax (Second Amendment) Ordinance, 1974 | ordinance | XIX | 1974 | not_current from 1975-03-22 | 1974-12-28 | 1974-12-28 | 8 | en |
 | 324 | Sindh Service Tribunals ((Procedure) Rules, 1974 | rules |  | 1974 | current | 1974-08-29 |  | 32 | en |
 | 325 | Sindh Service Tribunals (Amendment) Ordinance, 1974 | ordinance | VII | 1974 | not_current from 1974-06-24 | 1974-04-18 | 1974-04-18 | 12 | en |
 | 326 | West Pakistan Animals Slaughter Control (Sind Amendment) Act, 1974 | act | VII | 1974 | current | 1974-04-03 | 1974-04-03 | 14 | en |
@@ -334,7 +334,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 328 | West Pakistan Entertainments Duty (Sind Amendment) Act, 1974 | act | XI | 1974 | current | 1974-06-24 | 1974-06-24 | 11 | en |
 | 329 | West Pakistan Entertainments Duty (Sind Amendment) Ordinance, 1974 | ordinance | VI | 1974 | not_current from 1974-06-24 | 1974-04-18 | 1974-04-18 | 11 | en |
 | 330 | West Pakistan Entertainments Duty (Sind Second Amendment) Act, 1974 | act | XV | 1974 | current | 1974-11-09 | 1974-11-09 | 7 | en |
-| 331 | West Pakistan Entertainmetns Duty (Sind Second Amendment) Ordinance, 1974 | ordinance | XII | 1974 | current | 1974-08-30 | 1974-08-30 | 6 | en |
+| 331 | West Pakistan Entertainmetns Duty (Sind Second Amendment) Ordinance, 1974 | ordinance | XII | 1974 | not_current from 1974-11-09 | 1974-08-30 | 1974-08-30 | 6 | en |
 | 332 | West Pakistan Fisheries (Sind Amendment) Ordinance, 1974 | ordinance | V | 1974 | current | 1974-02-28 | 1974-02-28 | 5 | en |
 | 333 | West Pakistan Foodstuffs (Control) (Sind Amendment) Act, 1974 | act | I | 1974 | current | 1974-03-16 | 1974-03-16 | 6 | en |
 | 334 | West Pakistan Government Educational and Taining Institutions (Sind Second Amendment) Ordinance, 1974 | ordinance | XI | 1974 | current | 1974-08-17 | 1974-08-17 | 15 | en |
@@ -343,8 +343,8 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 337 | West Pakistan Historical Mosques and Shrines Fund Cess (Sind Amendment) Act, 1974 | act | III | 1974 | current | 1974-03-21 |  | 4 | en |
 | 338 | West Pakistan Land Revenue (Sind Amendment) Act, 1974 | act | XVI | 1974 | current | 1974-11-09 |  | 48 | en |
 | 339 | West Pakistan Land Revenue (Sind Amendment) Ordinance, 1974 | ordinance | IX | 1974 | not_current from 1974-11-09 | 1974-08-13 | 1974-08-13 | 47 | en |
-| 340 | West Pakistan Motor Vehicles (Sind Amendment) Act, 1974 | act | XX | 1974 | current | 1974-11-09 | 1974-11-09 | 7 | en |
-| 341 | West Pakistan Motor Vehicles (Sind Amendment) Ordinance, 1974 | ordinance | XIV | 1974 | current | 1974-09-04 | 1974-09-04 | 6 | en |
+| 340 | West Pakistan Motor Vehicles (Sind Amendment) Act, 1974 | act | XX | 1974 | not_current from 1975-06-20 | 1974-11-09 | 1974-11-09 | 7 | en |
+| 341 | West Pakistan Motor Vehicles (Sind Amendment) Ordinance, 1974 | ordinance | XIV | 1974 | not_current from 1974-11-09 | 1974-09-04 | 1974-09-04 | 6 | en |
 | 342 | West Pakistan Motor Vehicles (Sind Second Amendment) Ordinance, 1974 | ordinance | XX | 1974 | not_current from 1975-06-20 | 1974-12-28 | 1974-12-28 | 5 | en |
 | 343 | Abkari Laws (Sind Amendment) Act, 1975 | act | X | 1975 | current | 1975-04-19 | 1975-04-19 | 21 | en |
 | 344 | Adaptation of Laws Order, 1975 | order |  | 1975 | current |  |  | 77 | en |
@@ -355,7 +355,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 349 | Sind Borstal Schools and the Sind Children (Amendment) Act, 1975 | act | XIV | 1975 | current | 1975-06-25 | 1975-06-25 | 27 | en |
 | 350 | Sind Civil Servants (Probation, Confirmation and Seniority) Rules, 1975 | rules |  | 1975 | current | 1975-10-02 |  | 37 | en |
 | 351 | Sind Crimes Control Act, 1975 | act | IV | 1975 | current |  |  | 100 | en |
-| 352 | Sind Finance Act, 1975 | act | XV | 1975 | current |  | 1975-07-01 | 118 | en |
+| 352 | Sind Finance Act, 1975 | act | XV | 1975 | current |  | 1975-07-01 | 117 | en |
 | 353 | Sind Ministers (Salaries, Allowances and Privileges) Act, 1975 | act | VIII | 1975 | current |  |  | 103 | en |
 | 354 | Sind Minister’s (Salaries, Allowances and Privileges (Amendment) Act, 1975 | act | XII | 1975 | current | 1975-06-25 | 1975-06-25 | 5 | en |
 | 355 | Sind People’s Local Government (Amendment) Act, 1975 | act | I | 1975 | current | 1975-03-22 | 1975-03-22 | 6 | en |
@@ -368,7 +368,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 362 | Sind Speaker’s and Deputy Speaker’s (Salaries, Allowances and Privileges) Act, 1975 | act | VII | 1975 | current |  |  | 103 | en |
 | 363 | Sind Standard Weights and Measures Enforcement Act, 1975 | act | XX | 1975 | current |  |  | 136 | en |
 | 364 | Sind Urban Immovable Property Tax (Amendment) Act, 1975 | act | III | 1975 | current | 1975-03-22 | 1975-03-22 | 9 | en |
-| 365 | Sindh Public Property (Removal of Encroachment) Act, 1975 | act | V | 1975 | current |  |  | 57 | en |
+| 365 | Sindh Public Property (Removal of Encroachment) Act, 1975 | act | V | 1975 | not_current from 2010-10-26 |  |  | 57 | en |
 | 366 | West Pakistan Cotton Control (Sind Amendment) Act, 1975 | act | VI | 1975 | current | 1975-04-08 | 1975-04-08 | 12 | en |
 | 367 | West Pakistan Cotton Control (Sind Amendment) Ordinance, 1975 | ordinance | I | 1975 | not_current from 1975-04-08 | 1975-01-16 | 1975-01-16 | 8 | en |
 | 368 | West Pakistan Motor Vehicles (Sind Amendment) Act, 1975 | act | II | 1975 | current | 1975-03-22 | 1975-03-22 | 6 | en |
@@ -396,10 +396,10 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 390 | Sind Land Revenue (Amendment) Ordinance, 1976 | ordinance | I | 1976 | not_current from 1976-03-30 | 1976-01-15 |  | 54 | en |
 | 391 | Sind Motor Vehicles (Sind Amendment) Act, 1976 | act | IV | 1976 | current | 1976-03-30 | 1976-03-30 | 8 | en |
 | 392 | Sind Orphanages (Supervision and Control) Act, 1976 | act | VII | 1976 | current | 1976-04-15 |  | 140 | en |
-| 393 | Sind Orphanages (Supervision and Control) Ordinance, 1976 | ordinance | II | 1976 | current |  |  | 145 | en |
+| 393 | Sind Orphanages (Supervision and Control) Ordinance, 1976 | ordinance | II | 1976 | not_current from 1976-04-15 |  |  | 145 | en |
 | 394 | Sind Paddy Development Fee Rules, 1976 | rules |  | 1976 | current | 1976-03-30 |  | 27 | en |
 | 395 | Sind People’s Local Government (Amendment) Act, 1976 | act | XII | 1976 | current |  |  | 32 | en |
-| 396 | Sind People’s Local Government (Amendment) Ordinance, 1976 | ordinance | V | 1976 | not_current from 1976-01-01 | 1976-05-01 | 1976-05-01 | 27 | en |
+| 396 | Sind People’s Local Government (Amendment) Ordinance, 1976 | ordinance | V | 1976 | not_current from 1976-07-31 | 1976-05-01 | 1976-05-01 | 27 | en |
 | 397 | Sind Professions, Trades, Callings and Employment Tax Rules, 1976 | rules |  | 1976 | current | 1976-03-08 |  | 74 | en |
 | 398 | Sind Seed Corporation Act, 1976 | act | II | 1976 | current |  |  | 129 | en |
 | 399 | Sind Speaker’s and Deputy Speaker’s (Salaries Allowances and Privileges) (Amendment) Act, 1976 | act | XV | 1976 | current | 1976-12-11 |  | 4 | en |
@@ -412,7 +412,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 406 | Sindh Seed Corporation Recruitment Rules, 1976 | rules |  | 1976 | current |  |  | 136 | en |
 | 407 | Abkari Laws (Sind Amendment) Act, 1977 | act | I | 1977 | current | 1977-05-06 | 1977-05-06 | 11 | en |
 | 408 | Abkari Laws (Sind Amendment) Ordinance, 1977 | ordinance | II | 1977 | not_current from 1977-05-06 | 1977-02-08 | 1977-02-08 | 9 | en |
-| 409 | Court Fees (Sind Amendment) Ordinance, 1977 | ordinance | VII | 1977 | current | 1977-07-07 | 1977-07-07 | 5 | en |
+| 409 | Court Fees (Sind Amendment) Ordinance, 1977 | ordinance | VII | 1977 | not_current from 1990-07-01 | 1977-07-07 | 1977-07-07 | 5 | en |
 | 410 | Hyderabad Development Authority (Amendment) Ordinance, 1977 | ordinance | I | 1977 | current | 1977-02-07 |  | 3 | en |
 | 411 | Mehran Engineering and Technology University Ordinance, 1977 | ordinance | IV | 1977 | not_current from 1977-01-01 |  |  | 338 | en |
 | 412 | Mehran University of Engineering and Technology Act, 1977 | act | IV | 1977 | current |  |  | 347 | en |
@@ -470,7 +470,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 464 | Sind Small Industries Corporation (Amendment) Ordinance, 1979 | ordinance | XIV | 1979 | current | 1979-08-29 | 1979-08-29 | 7 | en |
 | 465 | Sind Third Education Project Implementation Rules, 1979 | rules |  | 1979 | current |  |  | 39 | en |
 | 466 | Sind Urban Immovable Property Tax (Amendment) Ordinance, 1979 | ordinance | X | 1979 | current | 1979-04-24 | 1979-04-24 | 8 | en |
-| 467 | Sind Waqf Properties Ordinance, 1979 | ordinance | IX | 1979 | current |  |  | 93 | en |
+| 467 | Sind Waqf Properties Ordinance, 1979 | ordinance | IX | 1979 | not_current from 2020-09-22 |  |  | 93 | en |
 | 468 | Sindh Buildings Control Ordinance, 1979 | ordinance | V | 1979 | current |  |  | 198 | en |
 | 469 | Sindh Seed Corporation Employees Provident Fund Rules, 1979 | rules |  | 1979 | current |  |  | 117 | en |
 | 470 | The Board of Intermediate and Secondary Education Hyderabad Employees(Efficiency and Discipline) Regulations, 1979 | regulation |  | 1979 | current |  |  | 83 | en |
@@ -526,7 +526,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 520 | Co-Operative Housing Authority Ordinance, 1982 | ordinance | V | 1982 | current |  |  | 57 | en |
 | 521 | Councils (Validation of Tax) Ordinance, 1982 | ordinance | VIII | 1982 | current |  |  | 6 | en |
 | 522 | Finance Ordinance, 1982 | ordinance | VI | 1982 | current |  |  | 65 | en |
-| 523 | Irrigation Water Users Associations Ordinance, 1982 | ordinance | X | 1982 | current |  |  | 131 | en |
+| 523 | Irrigation Water Users Associations Ordinance, 1982 | ordinance | X | 1982 | not_current from 2002-01-01 |  |  | 131 | en |
 | 524 | Karachi Development Authority (Sind Amendment) Ordinance, 1982 | ordinance |  | 1982 | current | 1983-01-02 | 1983-01-02 | 14 | en |
 | 525 | Land Reforms Regulation (Sind Amendment) Ordinance, 1982 | ordinance | IV | 1982 | current | 1982-05-04 |  | 38 | en |
 | 526 | Land Revenue (Amendment) Ordinance, 1982 | ordinance | XIV | 1982 | current | 1982-10-06 | 1982-10-01 | 129 | en |
@@ -660,14 +660,14 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 654 | Central Rescue Station (Coal Coke Mines) Rules, 1986 | rules |  | 1986 | current |  |  | 85 | en |
 | 655 | Execution of the Punishment of Whipping Rules, 1986 | rules |  | 1986 | current | 1986-12-03 |  | 19 | en |
 | 656 | Mehran Engineering and Technology University (Amendment) Act, 1986 | act | VII | 1986 | current | 1986-11-26 | 1986-11-26 | 13 | en |
-| 657 | Mehran Engineering and Technology University (Amendment) Ordinance, 1986 | ordinance | III | 1986 | not_current from 1986-10-30 | 1986-07-30 | 1986-07-30 | 11 | en |
+| 657 | Mehran Engineering and Technology University (Amendment) Ordinance, 1986 | ordinance | III | 1986 | not_current from 1986-11-26 | 1986-07-30 | 1986-07-30 | 11 | en |
 | 658 | N.E.D University Engineering and Technology (Amendment) Act, 1986 | act | VIII | 1986 | current | 1986-11-26 | 1986-11-26 | 12 | en |
 | 659 | N.E.D.University of Engineering and Technology (Amendment) Ordinance, 1986 | ordinance | II | 1986 | not_current from 1986-10-30 | 1986-07-30 | 1986-07-30 | 10 | en |
 | 660 | Provincial Motor Vehicles (Sind Amendment) Act, 1986 | act | VI | 1986 | current | 1986-11-03 |  | 4 | en |
 | 661 | Reformatory Schools (Sind Amendment) Act, 1986 | act | II | 1986 | current | 1986-06-05 | 1986-06-05 | 5 | en |
 | 662 | Shah Abdul Latif University Act, 1986 | act | XI | 1986 | current |  |  | 395 | en |
 | 663 | Sind Agriculture University (Amendment) Act, 1986 | act | IX | 1986 | current | 1986-11-26 | 1986-11-26 | 13 | en |
-| 664 | Sind Agriculture University (Amendment) Ordinance, 1986 | ordinance | IV | 1986 | not_current from 1986-10-30 | 1986-07-30 | 1986-07-30 | 11 | en |
+| 664 | Sind Agriculture University (Amendment) Ordinance, 1986 | ordinance | IV | 1986 | not_current from 1986-11-26 | 1986-07-30 | 1986-07-30 | 11 | en |
 | 665 | Sind Co-operative Housing Authority Rules, 1986 | rules |  | 1986 | current | 1986-04-20 |  | 47 | en |
 | 666 | Sind Coal and Metalliferous Mines (Supplementary) Regulations 1986 | regulation |  | 1986 | current |  |  | 371 | en |
 | 667 | Sind Employees Special Allowance (Payment) Act, 1986 | act | X | 1986 | current |  |  | 35 | en |
@@ -675,7 +675,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 669 | Sind Finance Act, 1986 | act |  | 1986 | current |  | 1986-07-01 | 15 | en |
 | 670 | Sind Katchi Abadis Ordinance, 1986 | ordinance | VI | 1986 | not_current from 1987-01-01 |  |  | 218 | en |
 | 671 | Sind Local Government (Amendment) Act, 1986 | act | IV | 1986 | current | 1986-08-12 |  | 9 | en |
-| 672 | Sind Local Government (Amendment) Ordinance, 1986 | ordinance | I | 1986 | not_current from 1986-08-28 | 1986-05-28 |  | 9 | en |
+| 672 | Sind Local Government (Amendment) Ordinance, 1986 | ordinance | I | 1986 | not_current from 1986-08-12 | 1986-05-28 |  | 9 | en |
 | 673 | Sind Regional Plan Organization (Amendment) Act, 1986 | act | V | 1986 | current | 1986-10-25 | 1986-10-25 | 5 | en |
 | 674 | Sind Rented Premises (Amendment) Act, 1986 | act | I | 1986 | current | 1986-05-12 | 1986-05-12 | 6 | en |
 | 675 | Sind Road Transport Corporation (General Conditions of Service) Rules. 1986 | rules |  | 1986 | current |  |  | 302 | en |
@@ -684,28 +684,28 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 678 | Karachi Water & Sewerage Board Employees (Probation, Confirmation & Seniority) Rules, 1987 | rules |  | 1987 | current | 1987-10-13 |  | 71 | en |
 | 679 | Karachi Water and Sewerage Board Employees (Appointment, Promotion and Transfer) Rules, 1987 | rules |  | 1987 | current | 1987-10-13 |  | 71 | en |
 | 680 | Sind City Survey Act, 1987 | act | I | 1987 | current |  |  | 24 | en |
-| 681 | Sind Goth Abad (Housing Scheme) Ordinance, 1987 | ordinance | IV | 1987 | not_current from 1988-03-31 |  |  | 43 | en |
+| 681 | Sind Goth Abad (Housing Scheme) Ordinance, 1987 | ordinance | IV | 1987 | not_current from 1987-08-16 |  |  | 43 | en |
 | 682 | Sind Goth-Abad (Housing Scheme) Act, 1987 | act | VII | 1987 | current |  |  | 44 | en |
 | 683 | Sind Katchi Abadis Act, 1987 | act | II | 1987 | current |  |  | 214 | en |
 | 684 | Sind Local Government (Amendment) Act, 1987 | act | IV | 1987 | current | 1987-06-03 | 1987-06-03 | 11 | en |
-| 685 | Sind Local Government (Amendment) Ordinance, 1987 | ordinance | I | 1987 | not_current from 1987-06-16 | 1987-03-16 | 1987-03-16 | 9 | en |
+| 685 | Sind Local Government (Amendment) Ordinance, 1987 | ordinance | I | 1987 | not_current from 1987-06-03 | 1987-03-16 | 1987-03-16 | 9 | en |
 | 686 | Sind Local Government (Fifth Amendment) Act, 1987 | act | IX | 1987 | current | 1988-02-23 | 1988-02-23 | 6 | en |
-| 687 | Sind Local Government (Fifth Amendment) Ordinance, 1987 | ordinance | IX | 1987 | not_current from 1988-02-28 | 1987-11-28 | 1987-11-28 | 5 | en |
+| 687 | Sind Local Government (Fifth Amendment) Ordinance, 1987 | ordinance | IX | 1987 | not_current from 1988-02-23 | 1987-11-28 | 1987-11-28 | 5 | en |
 | 688 | Sind Local Government (Fourth Amendment) Act, 1987 | act |  | 1987 | current | 1988-02-03 | 1988-02-03 | 43 | en |
-| 689 | Sind Local Government (Fourth Amendment) Ordinance, 1987 | ordinance | VIII | 1987 | not_current from 1988-02-05 | 1987-11-05 | 1987-11-05 | 96 | en |
-| 690 | Sind Local Government (Second Amendment) Ordinance, 1987 | ordinance | III | 1987 | not_current from 1987-07-09 | 1987-04-09 | 1987-04-09 | 6 | en |
+| 689 | Sind Local Government (Fourth Amendment) Ordinance, 1987 | ordinance | VIII | 1987 | not_current from 1988-02-03 | 1987-11-05 | 1987-11-05 | 96 | en |
+| 690 | Sind Local Government (Second Amendment) Ordinance, 1987 | ordinance | III | 1987 | not_current from 1987-06-03 | 1987-04-09 | 1987-04-09 | 6 | en |
 | 691 | Sind Local Government (Sixth Amendment) Act, 1987 | act | IX | 1987 | current | 1988-02-23 | 1988-02-23 | 6 | en |
-| 692 | Sind Local Government (Sixth Amendment) Ordinance, 1987 | ordinance | X | 1987 | not_current from 1988-03-31 | 1987-12-31 | 1987-12-31 | 5 | en |
+| 692 | Sind Local Government (Sixth Amendment) Ordinance, 1987 | ordinance | X | 1987 | not_current from 1988-02-23 | 1987-12-31 | 1987-12-31 | 5 | en |
 | 693 | Sind Local Government (Third Amendment) Act, 1987 | act | V | 1987 | current | 1988-01-30 | 1988-01-30 | 8 | en |
-| 694 | Sind Local Government (Third Amendment) Ordinance, 1987 | ordinance | V | 1987 | not_current from 1987-11-10 | 1987-08-10 | 1987-08-10 | 6 | en |
+| 694 | Sind Local Government (Third Amendment) Ordinance, 1987 | ordinance | V | 1987 | not_current from 1988-01-30 | 1987-08-10 | 1987-08-10 | 6 | en |
 | 695 | Sind Medical Colleges Ordinance, 1987 | ordinance | II | 1987 | not_current from 1987-06-03 |  |  | 21 | en |
 | 696 | Sind Parliamentary Secretaries (Salaries, Allowances and Privileges) (Amendment) Act, 1987 | act | VII | 1987 | current | 1988-01-07 |  | 19 | en |
-| 697 | Sind Parliamentary Secretaries (Salaries, Allowances and Privileges) (Amendment) Ordinance, 1987 | ordinance | VII | 1987 | not_current from 1988-01-06 | 1987-10-06 |  | 14 | en |
-| 698 | Sind Regional Plan Organization Employees (General Conditions of Service) Rules, 1987 | rules |  | 1987 | current |  |  | 165 | en |
-| 699 | Sind Regional Plan Organization Employees (General Conditions of Service) Rules, 1987 | rules |  | 1987 | current |  |  | 166 | en |
+| 697 | Sind Parliamentary Secretaries (Salaries, Allowances and Privileges) (Amendment) Ordinance, 1987 | ordinance | VII | 1987 | not_current from 1988-01-07 | 1987-10-06 |  | 14 | en |
+| 698 | Sind Regional Plan Organization Employees (General Conditions of Service) Rules, 1987 | rules |  | 1987 | current |  |  | 166 | en |
+| 699 | Sind Regional Plan Organization Employees (General Conditions of Service) Rules, 1987 | rules |  | 1987 | current |  |  | 165 | en |
 | 700 | Sind Small Industries Corporation (Amendment) Act, 1987 | act | III | 1987 | current | 1987-03-26 | 1987-03-26 | 5 | en |
 | 701 | Sind Urban Immovable Property Tax (Amendment) Act, 1987 | act | VIII | 1987 | current | 1987-12-10 | 1987-12-10 | 11 | en |
-| 702 | Sind Urban Immovable Property Tax (Amendment) Ordinance, 1987 | ordinance | VI | 1987 | not_current from 1987-11-20 | 1987-08-20 | 1987-08-20 | 8 | en |
+| 702 | Sind Urban Immovable Property Tax (Amendment) Ordinance, 1987 | ordinance | VI | 1987 | not_current from 1987-12-10 | 1987-08-20 | 1987-08-20 | 8 | en |
 | 703 | Sindh Katchi Abadi Authority Act, 1987 | act | II | 1987 | current |  |  | 74 | en |
 | 704 | Sindh Local Government (Second Amendment) Act, 1987 | act | VI | 1987 | current | 1987-06-03 | 1987-06-03 | 7 | en |
 | 705 | Sindh Medical Colleges Act, 1987 | act | V | 1987 | current |  |  | 22 | en |
@@ -715,7 +715,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 709 | Regional Plan Organization Employees (Efficiency and Discipline) Rules, 1988 | rules |  | 1988 | current | 1988-06-30 |  | 93 | en |
 | 710 | Sind Boards of Intermediate and Secondary Education (Amendment) Ordinance, 1988 | ordinance | IV | 1988 | not_current from 1988-11-30 | 1988-08-31 | 1988-08-31 | 5 | en |
 | 711 | Sind Civil Servants (Amendment) Act, 1988 | act | VIII | 1988 | current | 1989-02-09 | 1989-02-09 | 6 | en |
-| 712 | Sind Civil Servants (Amendment) Ordinance, 1988 | ordinance | VIII | 1988 | not_current from 1989-01-16 | 1988-10-16 | 1988-10-16 | 5 | en |
+| 712 | Sind Civil Servants (Amendment) Ordinance, 1988 | ordinance | VIII | 1988 | not_current from 1989-02-09 | 1988-10-16 | 1988-10-16 | 5 | en |
 | 713 | Sind Cooperative Housing Authority (Amendment) Ordinance, 1988 | ordinance | II | 1988 | not_current from 1988-09-27 | 1988-06-27 | 1988-06-27 | 7 | en |
 | 714 | Sind Darul Atfal (Supervision and Control) Rules, 1987 | rules |  | 1988 | current | 1988-01-13 |  | 281 | en |
 | 715 | Sind Industrial and Mineral Development Corporation Act, 1988 | act | VII | 1988 | current |  |  | 158 | en |
@@ -723,11 +723,11 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 717 | Sind Local Government (Fifth Amendment) Act, 1988 | act | IV | 1988 | current |  |  | 5 | en |
 | 718 | Sind Local Government (Fourth Amendment) Act, 1988 | act | III | 1988 | current | 1988-02-02 | 1988-02-02 | 74 | en |
 | 719 | Sind Local Government (Second Amendment) Act, 1988 | act | VII | 1988 | current | 1989-02-22 |  | 6 | en |
-| 720 | Sind Local Government (Second Amendment) Ordinance, 1988 | ordinance | VII | 1988 | not_current from 1988-12-29 | 1988-09-29 | 1988-09-29 | 5 | en |
+| 720 | Sind Local Government (Second Amendment) Ordinance, 1988 | ordinance | VII | 1988 | not_current from 1989-02-22 | 1988-09-29 | 1988-09-29 | 5 | en |
 | 721 | Sind Local Government (Sixth Amendment) Act, 1988 | act | V | 1988 | current | 1988-02-14 | 1988-02-14 | 6 | en |
 | 722 | Sind Local Government (Third Amendment) Act, 1988 | act | II | 1988 | current |  |  | 6 | en |
 | 723 | Sind Service Tribunals (Amendment) Act, 1988 | act | VI | 1988 | current | 1988-04-05 | 1988-04-05 | 5 | en |
-| 724 | Sind University of Sind (Amendment) Ordinance, 1988 | ordinance | V | 1988 | not_current from 1988-12-12 | 1988-09-12 | 1988-09-12 | 5 | en |
+| 724 | Sind University of Sind (Amendment) Ordinance, 1988 | ordinance | V | 1988 | not_current from 1989-02-22 | 1988-09-12 | 1988-09-12 | 5 | en |
 | 725 | Sindh Regional Plan Organization Employees (Efficiency and Discipline) Rules, 1988 | rules |  | 1988 | current |  |  | 91 | en |
 | 726 | Special Courts for Speedy Trials (Sind) Rules, 1988 | rules |  | 1988 | current | 1988-06-10 |  | 53 | en |
 | 727 | Tando Adam Municipal Committee Fire Brigade Staff (Over-Time) Rules, 1988 | rules |  | 1988 | current | 1988-02-18 |  | 21 | en |
@@ -755,21 +755,21 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 749 | Canal and Drainage (Extension to Rohri Canal Area) Ordinance, 1990 | ordinance | IV | 1990 | not_current from 1991-03-31 |  |  | 5 | en |
 | 750 | Land Preservation Act, 1990 | act |  | 1990 | current |  |  | 125 | en |
 | 751 | Sindh (Teaching, Promotion and Use of Sindhi Language) (Amendment) Act, 1990 | act | VIII | 1990 | current | 1990-12-23 |  | 6 | en |
-| 752 | Sindh (Teaching, Promotion and Use of Sindhi Language) (Amendment) Ordinance, 1990 | ordinance | VI | 1990 | not_current from 1991-01-23 | 1990-10-23 |  | 5 | en |
+| 752 | Sindh (Teaching, Promotion and Use of Sindhi Language) (Amendment) Ordinance, 1990 | ordinance | VI | 1990 | not_current from 1990-12-23 | 1990-10-23 |  | 5 | en |
 | 753 | Sindh Assembly Members (Salaries and Allowances) (Amendment) Act, 1990 | act | V | 1990 | current | 1990-07-16 | 1990-07-16 | 15 | en |
 | 754 | Sindh Auqaf (Employees Pension) Rules, 1990 | rules |  | 1990 | current | 1990-07-26 |  | 143 | en |
 | 755 | Sindh Buildings Control (Amendment) Ordinance, 1990 | ordinance | II | 1990 | not_current from 1990-08-29 | 1990-05-29 | 1990-05-29 | 8 | en |
 | 756 | Sindh Buildings Control (Second Amendment) Act, 1990 | act | VII | 1990 | current | 1990-12-23 |  | 9 | en |
-| 757 | Sindh Buildings Control (Second Amendment) Ordinance, 1990 | ordinance | V | 1990 | not_current from 1990-12-04 | 1990-09-04 | 1990-08-27 | 8 | en |
+| 757 | Sindh Buildings Control (Second Amendment) Ordinance, 1990 | ordinance | V | 1990 | not_current from 1990-12-23 | 1990-09-04 | 1990-08-27 | 8 | en |
 | 758 | Sindh Employees Special Allowance (Payment) (Amendment) Ordinance, 1990 | ordinance | VIII | 1990 | not_current from 1991-03-31 | 1990-12-31 |  | 11 | en |
 | 759 | Sindh Finance Act, 1990 | act | IV | 1990 | current |  | 1990-07-01 | 53 | en |
 | 760 | Sindh Institute of Urology and Transplantation Ordinance, 1990 | ordinance | III | 1990 | not_current from 1990-10-22 |  |  | 107 | en |
 | 761 | Sindh Public Service Commission (Functions) Rules, 1990 | rules |  | 1990 | current | 1990-08-04 |  | 42 | en |
 | 762 | Sindh Wildlife Protection (Amendment) Act, 1990 | act | VI | 1990 | current | 1990-07-17 | 1990-07-17 | 6 | en |
-| 763 | Sindh Wildlife Protection (Amendment) Ordinance, 1990 | ordinance | I | 1990 | not_current from 1990-08-10 | 1990-05-10 | 1990-05-10 | 5 | en |
+| 763 | Sindh Wildlife Protection (Amendment) Ordinance, 1990 | ordinance | I | 1990 | not_current from 1990-07-17 | 1990-05-10 | 1990-05-10 | 5 | en |
 | 764 | Video Film Dealer Licence Rules, 1990 | rules |  | 1990 | current |  |  | 45 | en |
 | 765 | Canal and Drainage (Extension to Rohri Canal Area) Act, 1991 | act | I | 1991 | current | 1991-04-02 | 1990-10-23 | 6 | en |
-| 766 | Canal and Drainage (Extension to Rohri Canal Area) Ordinance, 1991 | ordinance | I | 1991 | not_current from 1992-03-31 |  | 1990-10-23 | 5 | en |
+| 766 | Canal and Drainage (Extension to Rohri Canal Area) Ordinance, 1991 | ordinance | I | 1991 | not_current from 1990-10-23 |  | 1990-10-23 | 5 | en |
 | 767 | Establishment of the Office of Ombudsman for the Province of Sindh | act | V | 1991 | current |  |  | 169 | en |
 | 768 | Establishment of the Office of Ombudsman for the Province of Sindh Act, 1991 | act |  | 1991 | current |  |  | 172 | en |
 | 769 | Establishment of the Office of Ombudsman for the Province of Sindh Ordinance, 1991 | ordinance | IX | 1991 | not_current from 1992-03-31 |  | 1991-08-14 | 169 | en |
@@ -777,24 +777,24 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 771 | Hamdard University Karachi Ordinance, 1991 | ordinance | VI | 1991 | not_current from 1992-03-31 |  |  | 331 | en |
 | 772 | Sind Local Government (Second Amendment) Act, 1991 | act | X | 1991 | current | 1992-02-15 |  | 7 | en |
 | 773 | Sindh Civil Courts (Amendment) Act, 1991 | act | VII | 1991 | current | 1992-02-22 | 1992-02-22 | 9 | en |
-| 774 | Sindh Civil Courts (Amendment) Ordinance, 1991 | ordinance | VII | 1991 | not_current from 1991-09-29 | 1991-06-29 | 1991-06-29 | 8 | en |
+| 774 | Sindh Civil Courts (Amendment) Ordinance, 1991 | ordinance | VII | 1991 | not_current from 1992-02-22 | 1991-06-29 | 1991-06-29 | 8 | en |
 | 775 | Sindh Employees Special Allowance (Payment) (Amendment) Act, 1991 | act |  | 1991 | current | 1992-02-22 |  | 7 | en |
-| 776 | Sindh Employees Special Allowance (Payment) (Amendment) Ordinance, 1991 | ordinance | XI | 1991 | not_current from 1991-11-22 | 1991-08-22 |  | 7 | en |
+| 776 | Sindh Employees Special Allowance (Payment) (Amendment) Ordinance, 1991 | ordinance | XI | 1991 | not_current from 1992-02-22 | 1991-08-22 |  | 7 | en |
 | 777 | Sindh Enquiries and Anti-Corruption Act, 1991 | act |  | 1991 | current |  |  | 39 | en |
-| 778 | Sindh Enquiries and Anti-Corruption Ordinance, 1991 | ordinance | VIII | 1991 | not_current from 1992-03-31 |  |  | 39 | en |
+| 778 | Sindh Enquiries and Anti-Corruption Ordinance, 1991 | ordinance | VIII | 1991 | not_current from 1992-02-22 |  |  | 39 | en |
 | 779 | Sindh Finance (Amendment) Act, 1991 | act | V | 1991 | current | 1991-06-13 | 1991-06-13 | 12 | en |
-| 780 | Sindh Finance (Amendment) Ordinance, 1991 | ordinance | III | 1991 | not_current from 1991-05-26 | 1991-02-26 | 1991-02-26 | 11 | en |
+| 780 | Sindh Finance (Amendment) Ordinance, 1991 | ordinance | III | 1991 | not_current from 1991-06-13 | 1991-02-26 | 1991-02-26 | 11 | en |
 | 781 | Sindh Health Foundation Act, 1991 | act |  | 1991 | current |  |  | 40 | en |
 | 782 | Sindh Institute of Urology and Transplantation Act, 1991 | act | II | 1991 | current |  | 1990-10-22 | 137 | en |
 | 783 | Sindh Legal Practitioners and Bar Council Rules, 1991 | rules |  | 1991 | current |  |  | 196 | en |
 | 784 | Sindh Local Government (Amendment) Act, 1991 | act | IV | 1991 | current | 1991-06-13 | 1991-06-13 | 6 | en |
-| 785 | Sindh Local Government (Amendment) Ordinance, 1991 | ordinance | IV | 1991 | not_current from 1991-06-27 | 1991-03-27 | 1991-03-27 | 5 | en |
-| 786 | Sindh Local Government (Second Amendment) Ordinance, 1991 | ordinance | X | 1991 | not_current from 1991-11-12 | 1991-08-12 |  | 6 | en |
+| 785 | Sindh Local Government (Amendment) Ordinance, 1991 | ordinance | IV | 1991 | not_current from 1991-06-13 | 1991-03-27 | 1991-03-27 | 5 | en |
+| 786 | Sindh Local Government (Second Amendment) Ordinance, 1991 | ordinance | X | 1991 | not_current from 1992-02-15 | 1991-08-12 |  | 6 | en |
 | 787 | Sindh Ministers (Salaries, Allowances and Privileges) (Amendment) Act, 1991 | act | III | 1991 | current | 1991-06-05 | 1991-06-05 | 7 | en |
 | 788 | Sindh Service Tribunals (Amendment) Act, 1991 | act | VI | 1991 | current | 1991-06-13 | 1991-06-13 | 8 | en |
-| 789 | Sindh Service Tribunals (Amendment) Ordinance, 1991 | ordinance | II | 1991 | not_current from 1991-04-30 | 1991-01-30 | 1991-01-30 | 7 | en |
+| 789 | Sindh Service Tribunals (Amendment) Ordinance, 1991 | ordinance | II | 1991 | not_current from 1991-06-13 | 1991-01-30 | 1991-01-30 | 7 | en |
 | 790 | Land Acquisition (Sindh Amendment) Act, 1992 | act | VIII | 1992 | current | 1992-12-01 | 1992-12-01 | 10 | en |
-| 791 | Land Acquisition (Sindh Amendment) Ordinance, 1992 | ordinance | IV | 1992 | not_current from 1993-03-31 |  |  | 9 | en |
+| 791 | Land Acquisition (Sindh Amendment) Ordinance, 1992 | ordinance | IV | 1992 | not_current from 1992-12-01 |  |  | 9 | en |
 | 792 | Sindh Education Foundation Act, 1992 | act | VII | 1992 | current |  |  | 92 | en |
 | 793 | Sindh Education Foundation Ordinance, 1992 | ordinance | III | 1992 | not_current from 1992-12-01 |  |  | 91 | en |
 | 794 | Sindh Entertainments Duty (Amendment) Act, 1992 | act |  | 1992 | current | 1993-03-04 |  | 6 | en |
@@ -803,7 +803,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 797 | Sindh Local Government (Amendment) Ordinance, 1992 | ordinance | II | 1992 | not_current from 1992-07-18 | 1992-04-18 | 1992-04-18 | 6 | en |
 | 798 | Sindh Sports Board (Amendment) Ordinance, 1992 | ordinance | V | 1992 | not_current from 1993-03-23 | 1992-12-23 | 1992-12-23 | 7 | en |
 | 799 | Sindh Wildlife Protection (Amendment) Ordinance, 1992 | ordinance | VI | 1992 | not_current from 1993-03-31 | 1992-12-31 | 1992-12-31 | 7 | en |
-| 800 | Agricultural Produce Markets (Amendment) Ordinance, 1993 | ordinance | IV | 1993 | not_current from 1993-08-25 | 1993-05-25 | 1993-05-25 | 5 | en |
+| 800 | Agricultural Produce Markets (Amendment) Ordinance, 1993 | ordinance | IV | 1993 | not_current from 1994-02-20 | 1993-05-25 | 1993-05-25 | 5 | en |
 | 801 | Baqai University Ordinance, 1993 | ordinance |  | 1993 | not_current from 1994-03-31 |  |  | 372 | en |
 | 802 | Indus Valley School of Art and Architecture Karachi Ordinance, 1993 | ordinance | III | 1993 | not_current from 1994-03-31 |  |  | 224 | en |
 | 803 | Indus Valley School of Art Architecture Karachi Ordinance, 1993 | ordinance | IX | 1993 | not_current from 1994-03-31 |  | 1993-07-14 | 224 | en |
@@ -828,11 +828,11 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 822 | Sindh Judicial Academy Act, 1993 | act | XVIII | 1993 | current |  |  | 85 | en |
 | 823 | Sindh Judicial Academy Ordinance, 1993 | ordinance | XVIII | 1993 | not_current from 1994-03-07 |  |  | 90 | en |
 | 824 | Sindh Laws (Amending and Repealing) Act, 1993 | act |  | 1993 | current | 1994-02-20 | 1994-02-20 | 24 | en |
-| 825 | Sindh Laws (Amending and Repealing) Ordinance, 1993 | ordinance | XX | 1993 | not_current from 1994-02-25 | 1993-11-25 | 1993-11-25 | 23 | en |
+| 825 | Sindh Laws (Amending and Repealing) Ordinance, 1993 | ordinance | XX | 1993 | not_current from 1994-02-20 | 1993-11-25 | 1993-11-25 | 23 | en |
 | 826 | Sindh Sports Board (Amendment) Act, 1993 | act | XVI | 1993 | current | 1994-03-07 |  | 8 | en |
-| 827 | Sindh Sports Board (Amendment) Ordinance, 1993 | ordinance | V | 1993 | not_current from 1993-08-31 | 1993-05-31 | 1993-03-23 | 7 | en |
+| 827 | Sindh Sports Board (Amendment) Ordinance, 1993 | ordinance | V | 1993 | not_current from 1994-03-07 | 1993-05-31 | 1993-03-23 | 7 | en |
 | 828 | Sindh Wildlife Protection (Amendment) Act, 1993 | act |  | 1993 | current | 1994-02-20 |  | 8 | en |
-| 829 | Sindh Wildlife Protection (Amendment) Ordinance, 1993 | ordinance | VI | 1993 | not_current from 1993-10-04 | 1993-07-04 | 1993-03-31 | 7 | en |
+| 829 | Sindh Wildlife Protection (Amendment) Ordinance, 1993 | ordinance | VI | 1993 | not_current from 1994-02-02 | 1993-07-04 | 1993-03-31 | 7 | en |
 | 830 | Sir Syed University of Engineering and Technology Ordinance, 1993 | ordinance | XII | 1993 | not_current from 1994-03-31 |  |  | 327 | en |
 | 831 | Subordinate Judiciary Service Tribunal (Procedure) Rules, 1993 | rules |  | 1993 | current | 1993-10-20 |  | 60 | en |
 | 832 | Sugar Factories Control (Sindh Amendmen) Ordinance, 1993 | ordinance | XVII | 1993 | not_current from 1994-02-25 | 1993-11-25 | 1993-11-25 | 39 | en |
@@ -848,7 +848,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 842 | Institute of Business Administration Act, 1994 | act | XX | 1994 | current |  |  | 136 | en |
 | 843 | Institute of Business Administration Ordinance, 1994 | ordinance | VII | 1994 | not_current from 1994-08-17 |  |  | 117 | en |
 | 844 | Karachi Development Authority (Sind Amendment) Act, 1994 | act | XXIII | 1994 | current | 1994-10-04 |  | 6 | en |
-| 845 | Karachi Development Authority (Sindh Amendment) Ordinance, 1994 | ordinance | IV | 1994 | not_current from 1994-05-02 | 1994-02-02 | 1994-02-02 | 5 | en |
+| 845 | Karachi Development Authority (Sindh Amendment) Ordinance, 1994 | ordinance | IV | 1994 | not_current from 1994-10-04 | 1994-02-02 | 1994-02-02 | 5 | en |
 | 846 | Larkana Development Authority Act, 1994 | act |  | 1994 | current | 1994-08-23 | 1994-08-23 | 326 | en |
 | 847 | Larkana Development Authority Ordinance, 1994 | ordinance | VI | 1994 | not_current from 1995-03-31 |  |  | 320 | en |
 | 848 | Malir Development Authority Act. 1994 | act |  | 1994 | current | 1994-04-02 |  | 150 | en |
@@ -863,7 +863,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 857 | Sindh Civil Courts (Amendment) Ordinance, 1994 | ordinance | I | 1994 | not_current from 1994-04-01 | 1994-01-01 | 1994-01-01 | 5 | en |
 | 858 | Sindh Civil Servants (Regularization of Adhoc Apppointents) Act, 1994 | act | XIX | 1994 | current |  |  | 15 | en |
 | 859 | Sindh Coal Authority (Amendment) Act, 1994 | act | XXXIII | 1994 | current |  |  | 8 | en |
-| 860 | Sindh Coal Authority (Amendment) Ordinance, 1994 | ordinance | XIX | 1994 | not_current from 1995-01-18 | 1994-10-18 |  | 7 | en |
+| 860 | Sindh Coal Authority (Amendment) Ordinance, 1994 | ordinance | XIX | 1994 | not_current from 1994-01-01 | 1994-10-18 |  | 7 | en |
 | 861 | Sindh Coal Authority Act, 1994 | act | VI | 1994 | current | 1994-02-02 | 1993-10-28 | 85 | en |
 | 862 | Sindh Cultural Heritage (Perservation) Act, 1994 | act | XII | 1994 | current |  |  | 71 | en |
 | 863 | Sindh Development and Maintenance of Infrastructure Cess Rules, 1994 | rules |  | 1994 | current | 1994-08-22 |  | 39 | en |
@@ -874,7 +874,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 868 | Sindh Local Government (Amendment) Ordinance, 1994 | ordinance | VIII | 1994 | not_current from 1994-07-26 | 1994-04-26 | 1994-04-26 | 5 | en |
 | 869 | Sindh Local Government (Second Amendment) Ordinance, 1994 | ordinance | XV | 1994 | not_current from 1994-10-11 | 1994-07-11 | 1994-07-11 | 8 | en |
 | 870 | Sindh Local Government (Third Amendment) Act, 1994 | act | XXVI | 1994 | current | 1994-10-04 | 1994-10-04 | 58 | en |
-| 871 | Sindh Local Government (Third Amendment) Ordinance, 1994 | ordinance | XVI | 1994 | not_current from 1994-11-02 | 1994-08-02 | 1994-08-02 | 60 | en |
+| 871 | Sindh Local Government (Third Amendment) Ordinance, 1994 | ordinance | XVI | 1994 | not_current from 1994-10-04 | 1994-08-02 | 1994-08-02 | 60 | en |
 | 872 | Sindh Private Teachers Training Institutions (Registration and Control) Act, 1994 | act | XV | 1994 | current |  |  | 37 | en |
 | 873 | Sindh Private Teachers’ Training Institutions (Registration and Control) Ordinance, 1994 | ordinance | XIII | 1994 | not_current from 1995-03-31 |  |  | 36 | en |
 | 874 | Sindh Public Service Commission (Amendment) Act, 1994 | act | XIV | 1994 | current | 1994-07-25 | 1994-07-25 | 5 | en |
@@ -892,22 +892,22 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 886 | Badin Development Authority Act, 1995 | act | VII | 1995 | current |  |  | 81 | en |
 | 887 | Bilawal Institute of Historical Research Act, 1995 | act |  | 1995 | current |  |  | 91 | en |
 | 888 | Colonization of Government Lands (Sindh Amendment) Act, 1995 | act | VII | 1995 | current | 1996-02-01 | 1996-02-01 | 8 | en |
-| 889 | Colonization of Government Lands (Sindh Amendment) Ordinance, 1995 | ordinance | VII | 1995 | not_current from 1996-03-10 | 1995-12-10 | 1995-12-10 | 5 | en |
+| 889 | Colonization of Government Lands (Sindh Amendment) Ordinance, 1995 | ordinance | VII | 1995 | not_current from 1996-02-01 | 1995-12-10 | 1995-12-10 | 5 | en |
 | 890 | People’s Medical College and Hospital Nawabshah Act, 1995 | act | XIII | 1995 | not_current from 1998-06-20 |  |  | 121 | en |
 | 891 | People’s Medical College and Hospital Nawabshah Ordinance, 1995 | ordinance | V | 1995 | not_current from 1995-11-26 |  |  | 115 | en |
 | 892 | Shaheed Zulfikar Ali Bhutto Institute of Science and Technology Act, 1995 | act |  | 1995 | not_current from 2023-01-01 |  |  | 218 | en |
 | 893 | Sindh (Poultry Vaccine Centre) Act, 1995 | act | V | 1995 | current |  |  | 87 | en |
-| 894 | Sindh (Poultry Vaccine Centre) Ordinance, 1995 | ordinance | II | 1995 | not_current from 1996-03-31 |  |  | 86 | en |
+| 894 | Sindh (Poultry Vaccine Centre) Ordinance, 1995 | ordinance | II | 1995 | not_current from 1995-09-27 |  |  | 86 | en |
 | 895 | Sindh Bank Act, 1995 | act | XII | 1995 | current |  |  | 217 | en |
 | 896 | Sindh Bank Ordinance, 1995 | ordinance | VI | 1995 | not_current from 1996-03-31 |  |  | 207 | en |
-| 897 | Sindh Board of Intermediate and Secondary Education (Amendment) Ordinance, 1995 | ordinance | VIII | 1995 | not_current from 1996-03-10 | 1995-12-10 | 1995-12-10 | 14 | en |
+| 897 | Sindh Board of Intermediate and Secondary Education (Amendment) Ordinance, 1995 | ordinance | VIII | 1995 | not_current from 1996-01-22 | 1995-12-10 | 1995-12-10 | 14 | en |
 | 898 | Sindh Boards of Intermediate and Secondary Education (Amendment) Act, 1995 | act | VIII | 1995 | current | 1996-01-22 | 1996-01-22 | 16 | en |
 | 899 | Sindh Employees Special Allowance (Payment) (Amendment) Act, 1995 | act | VIII | 1995 | current | 1995-10-25 | 1995-10-25 | 6 | en |
-| 900 | Sindh Employees Special Allowance (Payment) (Amendment) Ordinance, 1995 | ordinance | IV | 1995 | not_current from 1995-11-09 | 1995-08-09 | 1995-08-09 | 5 | en |
+| 900 | Sindh Employees Special Allowance (Payment) (Amendment) Ordinance, 1995 | ordinance | IV | 1995 | not_current from 1995-10-25 | 1995-08-09 | 1995-08-09 | 5 | en |
 | 901 | Sindh Finance (Amendment) Act, 1995 | act | II | 1995 | current | 1995-06-22 |  | 9 | en |
-| 902 | Sindh Finance (Amendment) Ordinance, 1995 | ordinance | I | 1995 | not_current from 1995-05-19 | 1995-02-19 |  | 7 | en |
+| 902 | Sindh Finance (Amendment) Ordinance, 1995 | ordinance | I | 1995 | not_current from 1995-06-22 | 1995-02-19 |  | 7 | en |
 | 903 | Sindh Finance (Second Amendment) Act, 1995 | act | IX | 1995 | current | 1996-01-22 | 1996-01-22 | 6 | en |
-| 904 | Sindh Finance (Second Amendment) Ordinance, 1995 | ordinance | IX | 1995 | not_current from 1996-03-12 | 1995-12-12 | 1995-12-12 | 5 | en |
+| 904 | Sindh Finance (Second Amendment) Ordinance, 1995 | ordinance | IX | 1995 | not_current from 1996-01-22 | 1995-12-12 | 1995-12-12 | 5 | en |
 | 905 | Sindh Finance Act, 1995 | act | III | 1995 | current |  | 1995-07-01 | 38 | en |
 | 906 | Sindh Pure Food (Amendment) Act, 1995 | act | IV | 1995 | current | 1995-09-27 |  | 12 | en |
 | 907 | Sindh Registration of Godowns Act, 1995 | act | X | 1995 | current | 1996-01-15 | 1996-01-15 | 23 | en |
@@ -921,7 +921,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 915 | Isra University Ordinance, 1996 | ordinance | V | 1996 | not_current from 1997-03-31 |  |  | 303 | en |
 | 916 | Karachi Development Authority (Amendment) Ordinance, 1996 | ordinance | IX | 1996 | not_current from 1997-03-31 | 1996-12-31 | 1996-12-31 | 5 | en |
 | 917 | Karachi Fisheries Harbour Authority (Amendment) Act, 1996 | act | XVI | 1996 | current | 1996-07-16 | 1996-07-16 | 8 | en |
-| 918 | Karachi Fisheries Harbour Authority (Amendment) Ordinance, 1996 | ordinance | II | 1996 | not_current from 1996-08-19 | 1996-05-19 | 1996-05-19 | 7 | en |
+| 918 | Karachi Fisheries Harbour Authority (Amendment) Ordinance, 1996 | ordinance | II | 1996 | not_current from 1996-07-16 | 1996-05-19 | 1996-05-19 | 7 | en |
 | 919 | Karachi Water and Sewerage Board Act, 1996 | act | X | 1996 | not_current from 2023-01-01 |  |  | 187 | en |
 | 920 | People’s Medical College and Hospital Nawabshah (Amendment) Act, 1995 | act | VI | 1996 | current | 1996-02-26 | 1996-02-26 | 9 | en |
 | 921 | People’s Medical College and Hospital Nawabshah (Amendment) Act, 1996 | act | XVIII | 1996 | current | 1996-10-06 | 1996-10-06 | 8 | en |
@@ -972,7 +972,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 966 | Sindu Poultry Vaccine Centre (Pension) Regulation, 1997 | regulation | SO(ADMN)L&F/9-3/9 | 1997 | current | 1997-12-06 |  | 21 | en |
 | 967 | Stamp (Sindh Amendment) Ordinance, 1997 | ordinance | IX | 1997 | not_current from 1997-08-12 | 1997-05-12 | 1997-03-27 | 9 | en |
 | 968 | West Pakistan Family Courts (Sindh Amendment) Act, 1997 | act | II | 1997 | current | 1997-09-15 | 1997-09-15 | 11 | en |
-| 969 | West Pakistan Family Courts (Sindh Amendment) Ordinance, 1997 | ordinance | IV | 1997 | not_current from 1997-05-19 | 1997-02-19 | 1997-02-19 | 10 | en |
+| 969 | West Pakistan Family Courts (Sindh Amendment) Ordinance, 1997 | ordinance | IV | 1997 | not_current from 1997-09-15 | 1997-02-19 | 1997-02-19 | 10 | en |
 | 970 | Institute of Business Management Act, 1998 | act | II | 1998 | current |  |  | 157 | en |
 | 971 | Jinnah University for Women Act, 1998 | act | IV | 1998 | current |  |  | 333 | en |
 | 972 | Karachi Development Authority (Amendment) Ordinance, 1998 | ordinance | II | 1998 | not_current from 1998-05-07 | 1998-02-07 | 1998-03-31 | 5 | en |
@@ -1049,9 +1049,9 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1043 | Sindh Buildings Control (Amendment) Ordinance, 2001 | ordinance | XXXVII | 2001 | current | 2001-12-03 |  | 12 | en |
 | 1044 | Sindh Civil Servant (Assessment of Suitability of Appointments) (Repeal) Ordinance, 2001 | ordinance | XX | 2001 | current | 2001-06-20 | 2001-06-20 | 5 | en |
 | 1045 | Sindh Civil Servants (Amendment) Ordinance, 2001 | ordinance | XXI | 2001 | current | 2001-06-26 | 2001-06-26 | 5 | en |
-| 1046 | Sindh Civil Servants (Assessment of Suitability of Appointments) Ordinance, 2001 | ordinance | VII | 2001 | current |  |  | 14 | en |
+| 1046 | Sindh Civil Servants (Assessment of Suitability of Appointments) Ordinance, 2001 | ordinance | VII | 2001 | not_current from 2001-06-20 |  |  | 14 | en |
 | 1047 | Sindh Civil Servants (Second Amendment) Ordinance, 2001 | ordinance | XXXVIII | 2001 | current | 2001-12-08 | 2001-12-08 | 3 | en |
-| 1048 | Sindh Compulsory Primary Education Ordinance, 2001 | ordinance | XL | 2001 | current | 2001-12-26 |  | 31 | en |
+| 1048 | Sindh Compulsory Primary Education Ordinance, 2001 | ordinance | XL | 2001 | not_current from 2013-01-01 | 2001-12-26 |  | 31 | en |
 | 1049 | Sindh Councils (Conduct of Business) Rules, 2001 | rules |  | 2001 | current | 2001-12-05 |  | 59 | en |
 | 1050 | Sindh District Governments (Conduct of Business) Rules, 2001 | rules |  | 2001 | current | 2001-08-23 |  | 509 | en |
 | 1051 | Sindh Finance (Amendment) Ordinance. 2001 | ordinance | XII | 2001 | current | 2001-02-24 | 2001-02-24 | 12 | en |
@@ -1061,8 +1061,8 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1055 | Sindh Land Tax and Agricultural Income Tax (Amendment) Ordinance, 2001 | ordinance | XXX | 2001 | current | 2001-08-31 |  | 36 | en |
 | 1056 | Sindh Laws (Amendment) Ordinance, 2001 | ordinance | XXXVI | 2001 | current | 2001-11-28 |  | 121 | en |
 | 1057 | Sindh Local Government (Amendment) Ordinance, 2001 | ordinance | XXXI | 2001 | current | 2001-09-26 |  | 10 | en |
-| 1058 | Sindh Local Government (Local Fund Budget) Rules, 2001 | rules |  | 2001 | current |  |  | 10 | en |
-| 1059 | Sindh Local Government (Local Fund Budget) Rules, 2001 | rules |  | 2001 | current | 2001-12-05 |  | 10 | en |
+| 1058 | Sindh Local Government (Local Fund Budget) Rules, 2001 | rules |  | 2001 | current | 2001-12-05 |  | 10 | en |
+| 1059 | Sindh Local Government (Local Fund Budget) Rules, 2001 | rules |  | 2001 | current |  |  | 10 | en |
 | 1060 | Sindh Local Government (Property) Rules, 2001 | rules |  | 2001 | current | 2001-12-05 |  | 67 | en |
 | 1061 | Sindh Local Government (Second Amendment) Ordinance, 2001 | ordinance | XXXIV | 2001 | current | 2001-10-27 |  | 28 | en |
 | 1062 | Sindh Local Government (Taluka, Town Municipal Administration, Union Administration) Rules, 2001 | rules |  | 2001 | current | 2001-12-15 |  | 23 | en |
@@ -1091,7 +1091,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1085 | Mining Concession | act |  | 2002 | current |  |  | 1,147 | en |
 | 1086 | Newports Institute of Communications and Economics Ordinance, 2002 | ordinance | XVI | 2002 | current |  |  | 42 | en |
 | 1087 | Private Universities and Educational Institutes Laws (Amendment) Ordinance, 2002 | ordinance | XXXVII | 2002 | current | 2002-10-12 | 2002-10-12 | 74 | en |
-| 1088 | Sindh (Eradication and Curbing the Menace of Involuntary Donation of Forced Chanda) Ordinance, 2002 | ordinance | XLIX | 2002 | current |  |  | 15 | en |
+| 1088 | Sindh (Eradication and Curbing the Menace of Involuntary Donation of Forced Chanda) Ordinance, 2002 | ordinance | XLIX | 2002 | not_current from 2004-01-30 |  |  | 15 | en |
 | 1089 | Sindh Abkari (Amendment) Ordinance, 2002 | ordinance | XLIII | 2002 | current | 2002-10-31 | 2002-10-31 | 5 | en |
 | 1090 | Sindh Adhoc Public Accounts Committee (Composition and Functions) Ordinance, 2002 | ordinance | XXIX | 2002 | current | 2002-09-04 |  | 42 | en |
 | 1091 | Sindh Board of Technical Education (Amendment) Ordinance, 2002 | ordinance | XXXVI | 2002 | current | 2002-10-12 | 2002-10-12 | 5 | en |
@@ -1179,8 +1179,8 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1173 | Sida Election (Members) Regulation, 2004 | regulation |  | 2004 | current |  |  | 70 | en |
 | 1174 | Sindh (Fiscal Transfer) Rules, 2004 | rules |  | 2004 | current |  |  | 161 | en |
 | 1175 | Sindh Animals Slaughter Control (Amendment) Act, 2004 | act |  | 2004 | current | 2006-04-03 | 2006-04-03 | 6 | en |
-| 1176 | Sindh Animals Slaughter Control (Amendment) Ordinance, 2004 | ordinance | VI | 2004 | not_current from 2005-01-26 | 2004-10-26 |  | 5 | en |
-| 1177 | Sindh Boards of Intermediate and Secondary Education (Amendment) Ordinance, 2004 | ordinance | VII | 2004 | not_current from 2005-03-07 | 2004-12-07 | 2004-12-07 | 12 | en |
+| 1176 | Sindh Animals Slaughter Control (Amendment) Ordinance, 2004 | ordinance | VI | 2004 | not_current from 2006-04-03 | 2004-10-26 |  | 5 | en |
+| 1177 | Sindh Boards of Intermediate and Secondary Education (Amendment) Ordinance, 2004 | ordinance | VII | 2004 | not_current from 2005-07-06 | 2004-12-07 | 2004-12-07 | 12 | en |
 | 1178 | Sindh Civil Servants (Amendment) Act, 2004 | act |  | 2004 | current | 2005-07-28 | 2005-07-28 | 5 | en |
 | 1179 | Sindh Dow University of Health Sciences (Amendment) Ordinance, 2004 | ordinance | II | 2004 | not_current from 2005-03-31 |  |  | 20 | en |
 | 1180 | Sindh Farmers Organizations Financial Regulations, 2004 | act |  | 2004 | current |  |  | 69 | en |
@@ -1215,13 +1215,13 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1209 | Sindh Regional Plan Organization (Repeal) Ordinance, 2005 | ordinance | XVII | 2005 | not_current from 2006-03-22 | 2005-12-22 | 2005-12-22 | 4 | en |
 | 1210 | Sindh Transfusion of Safe Blood (Amendment) Ordinance, 2005 | ordinance | IX | 2005 | not_current from 2005-12-06 | 2005-09-06 | 2005-09-06 | 7 | en |
 | 1211 | Sindh Water Management (Amendment) Act, 2005 | act |  | 2005 | current | 2006-04-03 | 2006-04-03 | 11 | en |
-| 1212 | Sindh Water Management (Amendment) Ordinance, 2005 | ordinance | III | 2005 | not_current from 2006-03-31 |  |  | 9 | en |
+| 1212 | Sindh Water Management (Amendment) Ordinance, 2005 | ordinance | III | 2005 | not_current from 2006-04-03 |  |  | 9 | en |
 | 1213 | Societies Registration (Second Sindh Amendment) Ordinance, 2005 | ordinance | XVI | 2005 | not_current from 2006-03-14 | 2005-12-14 | 2005-12-14 | 13 | en |
 | 1214 | Societies Registration (Sindh Amendment) Ordinance, 2005 | ordinance | VII | 2005 | not_current from 2005-11-15 | 2005-08-15 | 2005-08-15 | 9 | en |
 | 1215 | THE SINDH PRIVATE EDUCATIONAL INSTITUTIONS (REGULATION & CONTROL) RULES, 2005. | rules |  | 2005 | current |  |  | 82 | en |
 | 1216 | Coastal Development Authority (Amendment) Act, 2006 | act | VIII | 2006 | current | 2006-12-22 |  | 33 | en |
 | 1217 | Gambat Institute of Medical Sciences Act, 2006 | act | V | 2006 | current |  |  | 127 | en |
-| 1218 | Indus Institute of Higher Education Act, 2006 | act |  | 2006 | current |  |  | 192 | en |
+| 1218 | Indus Institute of Higher Education Act, 2006 | act |  | 2006 | not_current from 2012-04-02 |  |  | 192 | en |
 | 1219 | Liaquat and Dow Medical and Health Sciences Universities (Amendment) Act, 2006 | act | VII | 2006 | current | 2006-12-22 | 2006-12-22 | 16 | en |
 | 1220 | NED University of Engineering and Technology (Amending) Act, 2006 | act | XVII | 2006 | current | 2006-12-27 |  | 4 | en |
 | 1221 | Sindh Finance Act, 2006 | act | IV | 2006 | current |  |  | 42 | en |
@@ -1271,7 +1271,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1265 | Shaheed Benazir Bhutto University, Shaheed Benazirabad Act, 2009 | act |  | 2009 | current |  |  | 571 | en |
 | 1266 | Sindh Criminal Prosecution Service (Constitution, Functions and Powers) Act, 2009 | act |  | 2009 | current |  |  | 102 | en |
 | 1267 | Sindh Finance (Amendment) Act, 2009 | act | III | 2009 | current | 2009-02-23 | 2009-02-23 | 7 | en |
-| 1268 | Sindh Finance Act, 2009 | act | VI | 2009 | current |  | 2009-07-01 | 37 | en |
+| 1268 | Sindh Finance Act, 2009 | act | VI | 2009 | current |  | 2009-07-01 | 36 | en |
 | 1269 | Sindh Institute of Medical Sciences, Karachi Act, 2009 | act | VII | 2009 | current |  |  | 197 | en |
 | 1270 | Sindh Katchi Abadis (Amendment) Act, 2009 | act |  | 2009 | current |  |  | 5 | en |
 | 1271 | Sindh Katchi Abadis Authority Law-Cost Housing Scheme Regulation, 2009 | regulation |  | 2009 | current | 2009-02-26 |  | 72 | en |
@@ -1290,20 +1290,20 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1284 | Land Acquisition (Sindh Amendment) Act, 2010 | act |  | 2010 | current | 2010-06-20 |  | 12 | en |
 | 1285 | Pakistan Institute of Management Act, 2010 | act |  | 2010 | current |  |  | 122 | en |
 | 1286 | Sindh Civil Courts (Amendment) Act, 2010 | act |  | 2010 | current | 2011-02-24 | 2011-02-24 | 7 | en |
-| 1287 | Sindh Finance Act, 2010 | act | XIII | 2010 | current |  | 2010-07-01 | 38 | en |
+| 1287 | Sindh Finance Act, 2010 | act | XIII | 2010 | current |  | 2010-07-01 | 35 | en |
 | 1288 | Sindh Government Servants Benevolent Fund (Amendment) Act, 2010 | act |  | 2010 | current |  |  | 6 | en |
 | 1289 | Sindh High Density Development Board Act, 2010 | act | X | 2010 | current |  |  | 23 | en |
 | 1290 | Sindh Local Government (Amendment) Act, 2010 | act | II | 2010 | current | 2010-02-17 | 2010-02-17 | 16 | en |
 | 1291 | Sindh Local Government (Fifth Amendment) Act, 2010 | act | XVII | 2010 | current | 2010-10-26 | 2010-10-26 | 6 | en |
-| 1292 | Sindh Local Government (Fifth Amendment) Ordinance, 2010 | ordinance | VIII | 2010 | not_current from 2011-02-19 | 2010-08-23 | 2010-08-23 | 5 | en |
+| 1292 | Sindh Local Government (Fifth Amendment) Ordinance, 2010 | ordinance | VIII | 2010 | not_current from 2010-10-26 | 2010-08-23 | 2010-08-23 | 5 | en |
 | 1293 | Sindh Local Government (Fourth Amendment) Act, 2010 | act | XII | 2010 | current | 2010-06-24 | 2010-06-24 | 8 | en |
-| 1294 | Sindh Local Government (Fourth Amendment) Ordinance, 2010 | ordinance | IV | 2010 | not_current from 2010-10-30 | 2010-05-03 | 2010-05-03 | 7 | en |
+| 1294 | Sindh Local Government (Fourth Amendment) Ordinance, 2010 | ordinance | IV | 2010 | not_current from 2010-06-24 | 2010-05-03 | 2010-05-03 | 7 | en |
 | 1295 | Sindh Local Government (Second Amendment) Act, 2010 | act | VI | 2010 | current | 2010-04-14 | 2010-04-14 | 8 | en |
 | 1296 | Sindh Local Government (Third Amendment) Act, 2010 | act | VII | 2010 | current | 2010-04-14 | 2010-04-14 | 10 | en |
-| 1297 | Sindh Local Government (Third Amendment) Ordinance, 2010 | ordinance | III | 2010 | not_current from 2010-06-22 | 2010-03-22 | 2010-03-22 | 9 | en |
+| 1297 | Sindh Local Government (Third Amendment) Ordinance, 2010 | ordinance | III | 2010 | not_current from 2010-04-14 | 2010-03-22 | 2010-03-22 | 9 | en |
 | 1298 | Sindh Public Procurement Rules, 2010 | rules |  | 2010 | current |  |  | 660 | en |
 | 1299 | Sindh Public Property (Removal of Encroachment) (Amendment) Act, 2010 | act | XVIII | 2010 | current | 2011-02-24 | 2011-02-24 | 8 | en |
-| 1300 | Sindh Public Property (Removal of Encroachment) (Amendment) Ordinance, 2010 | ordinance | IX | 2010 | not_current from 2011-06-01 | 2010-12-03 | 2010-12-03 | 7 | en |
+| 1300 | Sindh Public Property (Removal of Encroachment) (Amendment) Ordinance, 2010 | ordinance | IX | 2010 | not_current from 2011-02-24 | 2010-12-03 | 2010-12-03 | 7 | en |
 | 1301 | Sindh Public Property (Removal of Encroachment) Act, 2010 | act | XVIII | 2010 | current |  |  | 97 | en |
 | 1302 | Sindh Public Property (Removal of Encroachment) Ordinance, 2010 | ordinance | V | 2010 | not_current from 2011-06-29 |  |  | 97 | en |
 | 1303 | Sindh Public-Private Partnership Act, 2010 | act | V | 2010 | current |  |  | 125 | en |
@@ -1311,7 +1311,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1305 | Sindh Revenue Board Act, 2010 Sindh Act, 2010 | act | XI | 2010 | current |  |  | 111 | en |
 | 1306 | Sindh Technical Education and Vocational Training Authority (Amendment) Act, 2010 | act | VIII | 2010 | current | 2012-08-16 | 2012-08-16 | 6 | en |
 | 1307 | Sindh Wholesale Agricultural Produce Markets (Development and Regulation) Act, 2010 | act | XIV | 2010 | current |  |  | 79 | en |
-| 1308 | Sindh Zakat and Ushr Ordinance, 2010 | ordinance | X | 2010 | not_current from 2011-06-29 |  |  | 409 | en |
+| 1308 | Sindh Zakat and Ushr Ordinance, 2010 | ordinance | X | 2010 | not_current from 2011-06-29 |  |  | 400 | en |
 | 1309 | Zulfikarabad Development Authority Act, 2010 | act | XXI | 2010 | current |  |  | 141 | en |
 | 1310 | Zulfikarabad Development Authority Ordinance, 2010 | ordinance | VII | 2010 | not_current from 2011-06-29 |  |  | 141 | en |
 | 1311 | Benazir Bhutto Shaheed University at Lyari Karachi (Amendment) Act, 2011 | act | VIII | 2011 | current | 2011-02-24 | 2011-02-24 | 5 | en |
@@ -1330,7 +1330,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1324 | Sindh (Repeal of the Sindh Local Government Ordinance, 2001 and Revival of the Sindh Local Government Ordinance, 1979) Ordinance, 2011 | ordinance | V | 2011 | not_current from 2012-06-28 |  |  | 7 | en |
 | 1325 | Sindh Child Protection Authority Act, 2011 | act | XIV | 2011 | current |  |  | 140 | en |
 | 1326 | Sindh Civil Servants (Regularization of Absorption) Act, 2011 | act | XVII | 2011 | current | 2011-06-15 | 2011-06-15 | 13 | en |
-| 1327 | Sindh Civil Servants (Regularization of Absorption) Ordinance, 2011 | ordinance | III | 2011 | not_current from 2012-06-28 |  |  | 11 | en |
+| 1327 | Sindh Civil Servants (Regularization of Absorption) Ordinance, 2011 | ordinance | III | 2011 | not_current from 2011-06-15 |  |  | 11 | en |
 | 1328 | Sindh Criminal Prosecution Service (Constitution, Functions and Powers) (Amendment) Act, 2011 | act |  | 2011 | current | 2012-01-02 | 2012-01-02 | 13 | en |
 | 1329 | Sindh Criminal Prosecution Service (Constitution, Functions and Powers) (Amendment) Ordinance, 2011 | ordinance | II | 2011 | not_current from 2011-10-29 | 2011-05-02 | 2011-05-02 | 6 | en |
 | 1330 | Sindh Financial Management and Accountability Act, 2011 | act | XVIII | 2011 | not_current from 2021-05-19 |  |  | 44 | en |
@@ -1347,22 +1347,22 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1341 | Sindh Protection of Human Rights Act, 2011 | act | XIII | 2011 | current |  |  | 84 | en |
 | 1342 | Sindh Public Private Partnership (Amendment) Act, 2011 | act | IX | 2011 | current | 2011-04-06 | 2011-04-06 | 7 | en |
 | 1343 | Sindh Public Property (Removal of Encroachment) (Second Amendment) Act, 2011 | act |  | 2011 | current | 2012-02-06 | 2012-02-06 | 22 | en |
-| 1344 | Sindh Public Property (Removal of Encroachment) (Second Amendment) Ordinance, 2011 | ordinance | I | 2011 | not_current from 2011-10-17 | 2011-04-20 | 2011-04-20 | 20 | en |
+| 1344 | Sindh Public Property (Removal of Encroachment) (Second Amendment) Ordinance, 2011 | ordinance | I | 2011 | not_current from 2012-02-06 | 2011-04-20 | 2011-04-20 | 20 | en |
 | 1345 | Sindh Regulation and Control of Disposable Syringes Act, 2011 | act |  | 2011 | current | 2011-02-17 |  | 12 | en |
 | 1346 | Sindh Remand Home Rules, 2011 | rules |  | 2011 | current | 2011-03-15 |  | 69 | en |
 | 1347 | Sindh Sales Tax on Services (Amendment) Act, 2011 | act | XII | 2011 | current | 2012-01-27 | 2012-01-27 | 35 | en |
-| 1348 | Sindh Sales Tax on Services (Amendment) Ordinance, 2011 | ordinance | XIV | 2011 | not_current from 2012-04-29 | 2011-11-01 | 2011-11-01 | 37 | en |
-| 1349 | Sindh Sales Tax on Services Act, 2011 | act | XII | 2011 | current |  |  | 623 | en |
+| 1348 | Sindh Sales Tax on Services (Amendment) Ordinance, 2011 | ordinance | XIV | 2011 | not_current from 2012-01-27 | 2011-11-01 | 2011-11-01 | 37 | en |
+| 1349 | Sindh Sales Tax on Services Act, 2011 | act | XII | 2011 | current |  |  | 617 | en |
 | 1350 | Sindh Seed Corporation (Amendment) Act, 2011 | act |  | 2011 | current |  |  | 77 | en |
 | 1351 | Sindh Service Tribunals (Amendment) Act, 2011 | act |  | 2011 | current | 2012-02-16 | 2012-02-16 | 5 | en |
 | 1352 | Sindh Tourist Guides Act, 2011 | act | XIX | 2011 | current |  |  | 52 | en |
 | 1353 | Sindh Travel Agencies Act, 2011 | act | XV | 2011 | current |  |  | 76 | en |
 | 1354 | Sindh Wildlife Protection (Amendment) Ordinance, 2011 | ordinance | XII | 2011 | not_current from 2012-04-07 | 2011-10-10 | 2011-10-10 | 6 | en |
-| 1355 | Sindh Zakat and Ushr Act, 2011 | act | X | 2011 | current |  |  | 401 | en |
+| 1355 | Sindh Zakat and Ushr Act, 2011 | act | X | 2011 | current |  |  | 389 | en |
 | 1356 | Thar Coal and Energy Board Act, 2011 | act | XX | 2011 | current |  |  | 116 | en |
 | 1357 | University of Sufism and Modern Sciences at Bhitshah Act, 2011 | act |  | 2011 | current |  |  | 359 | en |
 | 1358 | Zulfikarabad Development Authority (Amendment) Act, 2011 | act | XXI | 2011 | current | 2011-07-06 | 2011-07-06 | 11 | en |
-| 1359 | Zulfikarabad Development Authority (Amendment) Ordinance, 2011 | ordinance | IV | 2011 | not_current from 2011-11-17 | 2011-05-21 | 2011-05-21 | 12 | en |
+| 1359 | Zulfikarabad Development Authority (Amendment) Ordinance, 2011 | ordinance | IV | 2011 | not_current from 2011-07-06 | 2011-05-21 | 2011-05-21 | 12 | en |
 | 1360 | Colonization of Government Lands (Sind Amendment) Act, 2012 | act | XI | 2012 | current | 2012-06-05 |  | 6 | en |
 | 1361 | Establishment of the Office of Ombudsman for the Province of Sindh (Amendment) Act, 2012 | act | IX | 2012 | current | 2012-04-02 | 2012-04-02 | 6 | en |
 | 1362 | Establishment of the Office of Ombudsman for the Province of Sindh (Amendment) Ordinance, 2012 | ordinance | II | 2012 | not_current from 2012-07-28 | 2012-01-30 | 2012-01-30 | 6 | en |
@@ -1448,7 +1448,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1442 | Sindh Local Councils (Election) Rules, 2013 | rules |  | 2013 | current |  |  | 438 | en |
 | 1443 | Sindh Local Government (Amendment) Act, 2013 | act | LIII | 2013 | current | 2013-11-02 | 2013-11-02 | 87 | en |
 | 1444 | Sindh Local Government (Second Amendment) Ordinance, 2013 | ordinance | XIV | 2013 | not_current from 2014-05-24 | 2013-11-25 | 2013-11-25 | 31 | en |
-| 1445 | Sindh Local Government (Third Amendment) Ordinance, 2013 | ordinance | XV | 2013 | not_current from 2014-06-11 | 2013-12-13 |  | 30 | en |
+| 1445 | Sindh Local Government (Third Amendment) Ordinance, 2013 | ordinance | XV | 2013 | not_current from 2014-10-28 | 2013-12-13 |  | 30 | en |
 | 1446 | Sindh Local Government Act, 2013 | act | XLII | 2013 | current |  |  | 1,503 | en |
 | 1447 | Sindh Mental Health Act, 2013 | act | L | 2013 | current |  |  | 318 | en |
 | 1448 | Sindh Mental Health Ordinance, 2013 | ordinance | IV | 2013 | not_current from 2014-06-29 |  |  | 332 | en |
@@ -1498,7 +1498,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1492 | Sindh Condominium Act, 2014 | act |  | 2014 | current |  |  | 79 | en |
 | 1493 | Sindh Consumer Protection Act, 2014 | act |  | 2014 | current |  |  | 183 | en |
 | 1494 | Sindh Criminal Prosecution Service (Constitution, Functions and Powers)(Amendment) Act, 2014 | act | XIV | 2014 | current | 2014-06-11 | 2014-06-11 | 9 | en |
-| 1495 | Sindh Differently Able Persons (Employment, Rehabilitation and Welfare) Act, 2014 | act |  | 2014 | current |  |  | 99 | en |
+| 1495 | Sindh Differently Able Persons (Employment, Rehabilitation and Welfare) Act, 2014 | act |  | 2014 | not_current from 2018-01-01 |  |  | 99 | en |
 | 1496 | Sindh Emergency Procurement Act, 2014 | act | II | 2014 | current |  |  | 9 | en |
 | 1497 | Sindh Employees’ Old-Age Benefits Act, 2014 | act |  | 2014 | current |  |  | 258 | en |
 | 1498 | Sindh Environmental Protection (Composition of Ofences and Payment of Amdinistrative Penalty) Rules, 2014 | rules |  | 2014 | current |  |  | 81 | en |
@@ -1565,7 +1565,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1559 | Sindh Differently Able Persons (Employment, Rehabilitation and Welfare) Act, 2015 | act | XVI | 2015 | current | 2015-03-16 | 2015-03-16 | 81 | en |
 | 1560 | Sindh Factories Act, 2015 | act |  | 2015 | current |  |  | 538 | en |
 | 1561 | Sindh Finance (Amendment) Act, 2015 | act | XXV | 2015 | current | 2015-05-18 | 2015-05-18 | 9 | en |
-| 1562 | Sindh Finance Act, 2015 | act | XXXVI | 2015 | current |  | 2015-07-01 | 258 | en |
+| 1562 | Sindh Finance Act, 2015 | act | XXXVI | 2015 | current |  | 2015-07-01 | 254 | en |
 | 1563 | Sindh Information of Temporary Residents Ordinance, 2015 | ordinance | I | 2015 | not_current from 2016-06-28 |  |  | 50 | en |
 | 1564 | Sindh Institute of Management and Technology Act, 2015 | act | XIV | 2015 | current |  |  | 231 | en |
 | 1565 | Sindh Insurance of Public Property Act, 2015 | act | XIII | 2015 | current |  |  | 34 | en |
@@ -1585,7 +1585,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1579 | Sindh Service Tribunals (Third Amendment) Act, 2015 | act | XXX | 2015 | current | 2015-06-04 | 2015-06-04 | 6 | en |
 | 1580 | Sindh Shops and Commercial Establishment Act, 2015 | act |  | 2015 | current |  |  | 191 | en |
 | 1581 | Sindh Sound System (Regulation) Act, 2015 | act | XXIII | 2015 | current | 2015-03-18 | 2015-03-18 | 43 | en |
-| 1582 | Sindh Soundsystem (Regulation) Ordinance, 2015 | ordinance | III | 2015 | not_current from 2016-06-28 |  |  | 41 | en |
+| 1582 | Sindh Soundsystem (Regulation) Ordinance, 2015 | ordinance | III | 2015 | not_current from 2015-03-18 |  |  | 41 | en |
 | 1583 | Sindh Terms of Employment (Standing Orders) Act, 2015 | act |  | 2015 | current |  |  | 210 | en |
 | 1584 | Sindh Universities and Institutes Laws(Amendment) Act, 2015 | act | V | 2015 | current | 2015-01-01 | 2015-01-01 | 17 | en |
 | 1585 | Sindh Workers’ Compensation Act, 2015 | act |  | 2015 | current |  |  | 342 | en |
@@ -1607,7 +1607,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1601 | Sindh Councils (Imposition, Assessment, Collection and Administration of Taxes, Rates, Toll and Fees) Rules, 2016 | rules |  | 2016 | current | 2016-05-06 |  | 47 | en |
 | 1602 | Sindh Employees’ Old-Age Benefits (Amendment) Act, 2016 | act | XXIII | 2016 | current | 2016-06-28 |  | 37 | en |
 | 1603 | Sindh Employees’ Social Security Act, 2016 | act | VI | 2016 | current |  |  | 385 | en |
-| 1604 | Sindh Finance Act, 2016 | act |  | 2016 | current | 2016-07-18 |  | 82 | en |
+| 1604 | Sindh Finance Act, 2016 | act |  | 2016 | current | 2016-07-18 |  | 76 | en |
 | 1605 | Sindh Hindus Marriage Act, 2016 | act | IX | 2016 | current |  |  | 40 | en |
 | 1606 | Sindh Local Council (Contract) Rules, 2016 | rules |  | 2016 | current | 2016-10-04 |  | 55 | en |
 | 1607 | Sindh Local Councils (Auctioning of Collection Rights) Rules, 2016 | rules |  | 2016 | current |  |  | 82 | en |
@@ -1768,7 +1768,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1762 | Sindh Board of Technical Education and the Board of Intermediate and Secondary Education (Amendment) Act, 2020 | act | XX | 2020 | current |  |  | 7 | en |
 | 1763 | Sindh Co-Operative Societies Act, 2020 | act | XXVIII | 2020 | current | 2020-09-22 | 2020-09-22 | 436 | en |
 | 1764 | Sindh Covid-19 Emergency Relief (Amendment) Act, 2020 | act | XVII | 2020 | current | 2020-08-05 | 2020-08-05 | 8 | en |
-| 1765 | Sindh Covid-19 Emergency Relief Act, 2020 | act | XII | 2020 | current |  |  | 70 | en |
+| 1765 | Sindh Covid-19 Emergency Relief Act, 2020 | act | XII | 2020 | current |  |  | 67 | en |
 | 1766 | Sindh Covid-19 Emergency Relief Ordinance, 2020 | ordinance | III | 2020 | not_current from 2020-07-15 |  |  | 52 | en |
 | 1767 | Sindh Finance (Amendment) Act, 2020 | act | XXIV | 2020 | current | 2020-09-03 | 2020-09-03 | 5 | en |
 | 1768 | Sindh Institute of Animal Health Employees (Appointment, Promotion & Transfer) Rules, 2020 | rules |  | 2020 | current |  |  | 130 | en |
@@ -1786,7 +1786,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1780 | The Constitution and Regulation of the Sindh Councils Unified Grades (Service) Rules, 2020 | rules |  | 2020 | current | 2020-02-20 |  | 212 | en |
 | 1781 | The Shaheed Allah Buksh Soomro University of Art, Design and Heritages Jamshoro Act, 2020 | act | XIV | 2020 | current |  |  | 546 | en |
 | 1782 | The Sindh Cooperative Societies Rules, 2020 | rules |  | 2020 | current | 2020-10-01 |  | 239 | en |
-| 1783 | The Sindh Epidemic Diseases (Amendment) Ordinance, 2020 | ordinance | LL | 2020 | not_current from 2021-06-29 |  |  | 7 | en |
+| 1783 | The Sindh Epidemic Diseases (Amendment) Ordinance, 2020 | ordinance | LL | 2020 | not_current from 2020-07-15 |  |  | 7 | en |
 | 1784 | The Sindh Letters of Administration and Succession Certificates Rules, 2020 | rules |  | 2020 | current |  |  | 52 | en |
 | 1785 | The Sindh Teaching Hospitals (Establishment of Management Board) Act, 2020 | act | XV | 2020 | current |  |  | 129 | en |
 | 1786 | Wildlife Protection, Preservation, Conservation and Management Act, 2020 | act | XXIII | 2020 | current |  |  | 471 | en |
@@ -1834,7 +1834,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1828 | Sindh Civil Servants (Amendment) Act, 2021 | act |  | 2021 | current | 2022-07-19 | 2022-07-19 | 5 | en |
 | 1829 | SINDH EDCATION FOUNDATION (EMPLOYEES GRATUITY RULES) 2021 | rules |  | 2021 | current |  |  | 19 | en |
 | 1830 | Sindh Factories (Second Amendment) Act, 2021 | act | XXXVIII | 2021 | current | 2021-12-17 | 2021-12-17 | 7 | en |
-| 1831 | Sindh Food Fortification Act, 2021 | act | XXXIII | 2021 | current |  |  | 163 | en |
+| 1831 | Sindh Food Fortification Act, 2021 | act | XXXIII | 2021 | current |  |  | 161 | en |
 | 1832 | Sindh Healthcare Service Providers and Facilities (Prevention of Violence and Damage to Property) Act, 2021 | act |  | 2021 | current | 2022-09-26 | 2022-09-26 | 86 | en |
 | 1833 | Sindh Industrial Relation Rules, 2021 | rules |  | 2021 | current | 2021-05-31 |  | 159 | en |
 | 1834 | Sindh Institute of Animal Health | act |  | 2021 | current |  |  | 6 | en |
@@ -1941,7 +1941,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1935 | Shaheed Benazir Bhutto Institute for Democracy and Federalism Act, 2024 | act |  | 2024 | current |  |  | 181 | en |
 | 1936 | Sindh Control of Narcotic Substances Act, 2024 | act | VIII | 2024 | current |  |  | 429 | en |
 | 1937 | The Registration (Sindh Amendment) Act, 2024 | act | I | 2024 | current |  |  | 91 | en |
-| 1938 | The Registration (Sindh Amendment) Ordinance, 2024 | ordinance | 1 | 2024 | not_current from 2025-06-29 |  |  | 76 | en |
+| 1938 | The Registration (Sindh Amendment) Ordinance, 2024 | ordinance | 1 | 2024 | not_current from 2024-01-01 |  |  | 76 | en |
 | 1939 | The Sindh Civil Servants (Amendment) Act, 2024 | act | VII | 2024 | current |  | 2024-07-01 | 18 | en |
 | 1940 | The Sindh Finance Act, 2024 | act | II | 2024 | current |  | 2024-07-01 | 125 | en |
 | 1941 | Urban Immovable Property Tax (Amendment) Act | act | IV | 2024 | current |  |  | 12 | en |
@@ -1972,7 +1972,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1966 | Sindh Civil Servants (Amendment) Act, 2025 | act | XXI | 2025 | current |  |  | 4 | en |
 | 1967 | Sindh Control of Narcotic Substances (Amendment) | act | XVII | 2025 | current |  |  | 42 | en |
 | 1968 | Sindh Control of Narcotic Substances (Amendment) Act, 2025 | act | XVII | 2025 | current |  |  | 47 | en |
-| 1969 | Sindh Finance Act, 2025 | act | XVI | 2025 | current |  | 2025-07-01 | 146 | en |
+| 1969 | Sindh Finance Act, 2025 | act | XVI | 2025 | current |  | 2025-07-01 | 143 | en |
 | 1970 | Sindh Public Procurement (Amendment) Act, 2025 | act | XX | 2025 | current |  |  | 9 | en |
 | 1971 | Sindh Public-Private Partnership (Amendment) Act, 2025 | act | XIV | 2025 | current |  |  | 4 | en |
 | 1972 | Sindh Revenue Board (Amendment) Act, 2025 | act | XXVI | 2025 | current |  |  | 24 | en |

@@ -80,6 +80,26 @@ def test_an_answer_without_its_short_answer_or_rule_is_incomplete():
     assert "no verified short_answer claim" in out.reasons
 
 
+def test_a_failed_note_on_a_law_nothing_shown_cites_goes_alone():
+    """D-472, live 2 Jan: "Can I be dismissed without notice?" lost four verified statements on two labour laws to one note on the
+    KP Assembly Secretariat Employees Act"""
+    from dataclasses import replace as rep
+    p = _packet()
+    law = lambda p, doc: rep(p, items=tuple(rep(i, facts=(*[f for f in i.facts if f[0] != "document_id"],       # noqa: E731
+                                                          ("document_id", doc(i)))) for i in p.items))
+    laws = {p.handle_of(i.key): n for n, i in enumerate(p.items, 1)}
+    d = _d({(0, 0): "whoever accepts any gratification shall be punished"})
+    used = {s["handle"] for b in d["blocks"][:2] for c in b["claims"] for s in c["support"]}
+    other = next(h for h in laws if h not in used)
+    q = law(p, lambda i: laws[p.handle_of(i.key)])
+    from types import SimpleNamespace as N
+    failed, kept = N(citations=(other,)), [N(citations=tuple(used))]
+    assert t4._stands_apart(failed, kept, q)
+    assert not t4._stands_apart(failed, kept, law(p, lambda i: 7))            # the same law: it may narrow what is shown
+    assert not t4._stands_apart(failed, kept, law(p, lambda i: None))         # not known: refuse, as before
+    assert not t4._stands_apart(N(citations=()), kept, q)
+
+
 def test_a_rejected_qualification_fails_the_whole_answer():
     d = _d({(0, 0): "whoever accepts any gratification shall be punished",
             (2, 0): "the offence needs the consent of the governor"}, kinds={2: "qualification"})

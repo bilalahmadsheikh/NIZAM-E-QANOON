@@ -1,0 +1,35 @@
+[
+ {
+  "document_id": 4379,
+  "page_no": 51,
+  "render": "tools/evidence/false-sections-2027-01-02/4379-p51.png",
+  "render_sha256": "18a8d26cf2e97408cdcf763f497c1cac08df419c86ccaa6a5cfe4dede1c8f996",
+  "match_text": "attain the age of \n \n18. B is entitled",
+  "before_text": "attain the age of \n \n18. B is entitled",
+  "after_text": "attain the age of 18. B is entitled",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 51 prints 'he sum of 5, 000 rupees and also bequeaths to him the sum of 5, 000 rupees if he shall attain the age of 18. B is entitled absolutely to one sum of 5, 000 rupees, and takes a contingent interest in another sum'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ },
+ {
+  "document_id": 4379,
+  "page_no": 60,
+  "render": "tools/evidence/false-sections-2027-01-02/4379-p60.png",
+  "render_sha256": "e3811309b08bafd69aac721387d1f12194faf97229a16a5920d73714c0c3af57",
+  "match_text": "attaining the age of \n18. On A",
+  "before_text": "attaining the age of \n18. On A",
+  "after_text": "attaining the age of 18. On A",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 60 prints '(ii) A bequeaths to B 100 rupees, to be paid to him upon his attaining the age of 18. On A’s death the legacy becomes vested in interest in B. (iii) A fund is bequeathed to A'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ },
+ {
+  "document_id": 4379,
+  "page_no": 60,
+  "render": "tools/evidence/false-sections-2027-01-02/4379-p60.png",
+  "render_sha256": "e3811309b08bafd69aac721387d1f12194faf97229a16a5920d73714c0c3af57",
+  "match_text": "die under the age of \n18. D has",
+  "before_text": "die under the age of \n18. D has",
+  "after_text": "die under the age of 18. D has",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 60 prints '(i) A legacy is bequeathed to D in case A, B and C shall all die under the age of 18. D has a contingent interest in the legacy until A, B and C all die under 18, or one of them at'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ }
+]

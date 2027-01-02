@@ -17,6 +17,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, computed_field
@@ -117,6 +118,8 @@ class UnitNode(BaseModel):
     operation: str | None
     # 0103: the law has gone at as_of and this unit stays law because the repeal expressly excepts it
     survives_repeal: bool = False
+    # D-487: this copy has a slip of the press here, and which other official text prints the words right
+    print_note: str | None = None
 
 
 class LawStatus(BaseModel):
@@ -292,6 +295,17 @@ class SectionPage(Meta):
     next_cursor: str | None
 
 
+class Withdrawn(BaseModel):
+    territory: str
+    law: str
+    law_id: UUID
+    provision_id: UUID | None
+
+
+class ChangedIn(Withdrawn):
+    effect: str
+
+
 class UnitText(Meta):
     """A unit with its served subtree, read through operative_provision (INV-5). Empty `nodes` with a
     `not_served` code means the unit is not law at `as_of` (in `territory`); the code says which record decides."""
@@ -302,6 +316,10 @@ class UnitText(Meta):
     truncated: bool
     not_served: str | None
     not_served_from: str | None
+    # D-496: the areas where a later Act has taken this unit out of the law, and that Act
+    withdrawn_in: list[Withdrawn] = []
+    # D-497: the areas whose own Act has changed this unit, which is shown as the federation prints it
+    changed_in: list[ChangedIn] = []
 
 
 class Cursor:
@@ -351,6 +369,9 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        # an answer holds a worker thread while it is made: more threads than answers and searches may hold (D-467)
+        import anyio
+        anyio.to_thread.current_default_thread_limiter().total_tokens = int(os.environ.get('NIZAM_THREADS', '120'))
         repo.open()
         if jrepo is not None:
             jrepo.open()
@@ -378,12 +399,16 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
             jrepo.close()
 
     app = FastAPI(title='Nizam Library — research preview', version='0.1.0', lifespan=lifespan)
+    if repository is None and os.environ.get('NIZAM_LIMITS', 'on') != 'off':      # D-467: inside CORS, so a browser can read a refusal
+        from nizam.api.limits import API, Limits
+        app.add_middleware(Limits, rules=API, proxies=os.environ.get('NIZAM_TRUSTED_PROXIES', ''),
+                           scale=float(os.environ.get('NIZAM_LIMITS_SCALE', '1')))
     # Explicit development origin. Never a wildcard public/authenticated policy.
     # DELETE, the management token header and Content-Disposition belong to the document factory (D-320)
     app.add_middleware(CORSMiddleware, allow_origins=['http://localhost:5173'],
                        allow_methods=['GET', 'POST', 'DELETE'],
                        allow_headers=['If-None-Match', 'Content-Type', 'X-Documents-Admin-Token'],
-                       expose_headers=['ETag', 'Content-Disposition'])
+                       expose_headers=['ETag', 'Content-Disposition', 'Retry-After'])
 
     if repository is None:                                # D-428: one line per request, kept 14 days
         from nizam.api.request_log import RequestLog
@@ -402,6 +427,12 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
         # Do not expose SQL, DSNs or source text through error messages.
         return JSONResponse(status_code=503, content={
             'detail': 'The library is temporarily unavailable. Please try again.'})
+
+    @app.exception_handler(RequestValidationError)
+    async def refused(request, exc):
+        # Where and why, never what was typed: pydantic's `input` and `ctx` hold it (docs/07 §8, D-494).
+        return JSONResponse(status_code=422, content={
+            'detail': [{key: error[key] for key in ('type', 'loc', 'msg')} for error in exc.errors()]})
 
     def resolved(value):
         return value or datetime.now(ZoneInfo('Asia/Karachi')).date()
@@ -501,16 +532,23 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
     @app.get('/v1/law/instruments/{instrument_id}/sections', response_model=SectionPage)
     def sections(instrument_id: UUID, as_of: date | None = None,
                  territory: Literal['', 'punjab', 'sindh', 'kp', 'balochistan', 'ict', 'ajk', 'gb'] = '',
+                 q: str = Query('', max_length=120),
                  limit: int = Query(40, ge=1, le=100), after: str | None = Query(None, max_length=2048)):
-        day = resolved(as_of)
-        index = repo.section_index(instrument_id, as_of=day, territory=territory or None)
+        """Every served section in printed order; with `q`, only those it names (a number or words, D-468) and `total`
+        counts those."""
+        day, q = resolved(as_of), q.strip()
+        index = (repo.find_sections(instrument_id, q, as_of=day, territory=territory or None) if q
+                 else repo.section_index(instrument_id, as_of=day, territory=territory or None))
         if not index:
             raise HTTPException(404, 'This revision is not available in the release view. Return to the library.')
-        scope = ['sections', str(instrument_id), day.isoformat(), territory]
+        scope = ['sections', str(instrument_id), day.isoformat(), territory] + ([q] if q else [])
         last = cursor.decode(after, scope)
         rows = index['sections']
-        # keyset on the printed ordinal: the next page starts after the last section the client holds
-        start = 0 if last is None else bisect.bisect_right([s['ordinal'] for s in rows], last)
+        # keyset on the printed ordinal: the next page starts after the last section the client holds. A find is not in
+        # printed order throughout, so its next page starts after that section's own place.
+        ordinals = [s['ordinal'] for s in rows]
+        start = (0 if last is None else (ordinals.index(last) + 1 if last in ordinals else len(rows)) if q
+                 else bisect.bisect_right(ordinals, last))
         page = rows[start:start + limit]
         more = start + limit < len(rows)
         return dict(instrument=index['instrument'], law=index['law'], territory=territory or None,
@@ -547,6 +585,13 @@ def create_app(repository=None, judgments=None, search=None, documents=None):
     if jrepo is not None:                       # precedent routes (docs/PRECEDENT-MODEL.md); absent in fake-repo tests
         from nizam.api import precedent
         precedent.register(app, jrepo, resolved)
+
+    if isinstance(repo, LibraryRead):           # time limits (docs/06 §7): read from the corpus
+        from nizam.api import court_fee, course, forum, limitation
+        limitation.register(app, repo, resolved)
+        court_fee.register(app, repo, resolved)     # the court fee (docs/06 §8, D-476)
+        forum.register(app, repo, resolved)         # which court or office (docs/06 §8, D-477)
+        course.register(app, repo, resolved)        # how a case goes, stage by stage (docs/06 §10, D-495)
 
     # the courtroom app's installer (D-421): a file, so on in every mode; says "not available" until one is configured
     from nizam.api import companion

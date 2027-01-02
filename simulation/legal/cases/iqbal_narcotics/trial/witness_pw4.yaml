@@ -1,0 +1,263 @@
+# PW-4 Inspector Javed Akhtar, the investigating officer (D-466). The State needs him for the accused's link with the van and for the
+# journey of the samples; what he did not ask, and whom, is the defence's case on knowledge (J-CAVITY, J-MALKHANA).
+witness: {id: witness_04, name: Inspector Javed Akhtar, called_as: PW-4}
+prefix: pw4
+facts:
+  - id: pw4.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, inspector, investigating, officer, posted, yourself, station, police]
+    text: "I am Javed Akhtar, Inspector. I investigated this case."
+  - id: pw4.collected
+    kind: perception
+    effect: prosecution
+    links: [record.recovery, record.analysis]
+    points: -1
+    finding: "The investigating officer produced the recovery memo, the register and the laboratory's report."
+    terms: [collected, evidence, did, investigation, steps, memo, report, register, statements, seized]
+    text: "I took the recovery memo, the register and the laboratory's report on the file, and I recorded the statements of the witnesses."
+  - id: pw4.five_weeks
+    kind: perception
+    effect: prosecution
+    links: [record.vehicle]
+    points: -2
+    finding: "The accused had been driving the same van for five weeks."
+    terms: [weeks, five, driving, driven, drove, long, van, since, charge, job]
+    text: "He had been driving that same van for five weeks. He kept it at night too."
+  - id: pw4.owner_never
+    kind: perception
+    effect: defence
+    links: [record.vehicle]
+    points: 2
+    finding: "The owner of the van was never questioned."
+    terms: [owner, mukhtar, haji, questioned, arrested, registered, statement, examined, found, search]
+    text: "The van belongs to Haji Mukhtar. I went to his address once. He was not there. I did not record his statement."
+  - id: pw4.plate_absent
+    kind: perception
+    effect: defence
+    links: [record.recovery]
+    points: 2
+    finding: "The metal plate and its screws are not before the Court, and the hidden space was not shown to anyone."
+    terms: [plate, metal, screws, cavity, space, photograph, produced, court, van, exhibit, shown]
+    text: "The plate and its screws are not on the file. I made no drawing of that space, and I have not brought the van to the Court."
+  - id: pw4.phone
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "Nothing in the accused's phone connects him with charas."
+    terms: [phone, mobile, calls, messages, call, data, contacts, telephone]
+    text: "I looked at the calls and the messages on his phone. There is nothing there about charas."
+  - id: pw4.depot_not_asked
+    kind: perception
+    effect: defence
+    links: [record.vehicle]
+    points: 2
+    finding: "The investigating officer never asked who loaded the van, or where."
+    terms: [loaded, load, loading, depot, loaders, godown, asked, where, goods, enquiry]
+    text: "He told me that the van was loaded at a depot. I did not go to that depot, and I did not question the people there."
+  - id: pw4.no_record
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "The accused has no previous case of any kind."
+    terms: [previous, record, criminal, history, case, cases, convicted, before, past]
+    text: "I checked his record. There is no case against him before this one."
+  - id: pw4.no_hands
+    kind: perception
+    effect: defence
+    links: [record.transit, record.custody]
+    points: 2
+    finding: "The investigating officer could not name the constable who took the samples to the laboratory, and that constable is not a witness."
+    terms: [constable, samples, carried, laboratory, sent, name, who, took, witness, statement]
+    text: "A constable took the samples to the laboratory. I have not written his name on the file, and he is not a witness here."
+  - id: pw4.confession_claim
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    terms: []
+    excluded_as: "what the accused is said to have admitted to the police"
+    excluded_by: QSO-38
+    text: "During the interrogation he admitted that he knew what was in the van."
+  - id: pw4.teastall_said
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.witnesses]
+    terms: []
+    excluded_as: "what the man at the tea stall told the officer"
+    text: "The man at the tea stall said that the same van used to stop there every week."
+  - id: pw4.knowledge_led
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    points: -2
+    finding: "In chief the investigating officer agreed, in answer to a leading question no one objected to, that the accused must have known."
+    terms: []
+    text: "Yes. He must have known."
+questions:
+  - id: pw4.chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "Inspector, you investigated this case?"
+    draws: "pw4.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: pw4.chief.steps
+    phase: chief
+    asked_by: prosecution
+    value: 3
+    text: "What evidence did you collect?"
+    draws: "pw4.collected"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question about what the officer himself did."
+    overruled: "Overruled. The question is open and relevant. The witness may answer."
+  - id: pw4.chief.weeks
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "For how long had the accused been driving this van?"
+    draws: "pw4.five_weeks"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on his charge of the van, from which knowledge may be argued."
+    overruled: "Overruled. How long he had the van is relevant. The witness may answer."
+  - id: pw4.chief.confession
+    phase: chief
+    asked_by: prosecution
+    text: "And what did the accused tell you when you questioned him in custody?"
+    draws: "pw4.confession_claim"
+    flaw: INADMISSIBLE
+    article: QSO-38
+    why: "A confession made to a police officer may not be proved against the accused at all (Article 38)."
+    sustained: "Sustained. You know very well, counsel, that no confession to a police officer may be proved in this Court."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "As my Lord pleases. I will move on."
+  - id: pw4.chief.must_have_known
+    phase: chief
+    asked_by: prosecution
+    text: "A man who drives a van for five weeks must know what is under its floor, mustn't he?"
+    draws: "pw4.knowledge_led"
+    rephrase_draws: "pw4.five_weeks"
+    flaw: LEADING
+    article: QSO-137
+    why: "It puts the State's argument on knowledge into the officer's mouth, in examination-in-chief."
+    sustained: "Sustained. That is your argument, Mr. Prosecutor. Keep it for your summing up. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "How long had he had this van with him?"
+  - id: pw4.chief.tea_stall
+    phase: chief
+    asked_by: prosecution
+    text: "What did the man at the tea stall tell you about this van?"
+    draws: "pw4.teastall_said"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "Whoever saw the van may come and say so. What he told the officer is not direct evidence (Article 71)."
+    sustained: "Sustained. Bring that man, if you have him."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw4.cross.owner
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Whose van is it, and what did he say when you questioned him?"
+    draws: "pw4.owner_never"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests the investigation on who had control of the van."
+    overruled: "Overruled. The owner of the van is a relevant matter. The witness will answer."
+  - id: pw4.cross.plate
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Show the Court the metal plate that covered this hidden space."
+    draws: "pw4.plate_absent"
+    flaw: NONE
+    article: QSO-133
+    why: "How the space was closed bears on whether a driver could know of it."
+    overruled: "Overruled. The hidden space is the heart of the case. The witness will answer."
+  - id: pw4.cross.loaded
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Who loaded this van that evening, and where?"
+    draws: "pw4.depot_not_asked"
+    flaw: NONE
+    article: QSO-133
+    why: "Others who had the van that evening bear on whose packets they were."
+    overruled: "Overruled. The witness will answer."
+  - id: pw4.cross.constable
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Name the constable who took the samples to the laboratory."
+    draws: "pw4.no_hands"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests the last link of custody."
+    overruled: "Overruled. The witness will answer."
+  - id: pw4.cross.phone
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "You went through his phone. What did you find there about charas?"
+    draws: "pw4.phone"
+    flaw: NONE
+    article: QSO-133
+    why: "It bears on his knowledge."
+    overruled: "Overruled. The witness will answer."
+  - id: pw4.cross.record
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "How many cases are there against him before this one?"
+    draws: "pw4.no_record"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests the investigation into the accused; he may show his good character."
+    overruled: "Overruled. The defence may show it. The witness will answer."
+  - id: pw4.cross.share
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "And what was your share, for letting the owner go?"
+    draws: "pw4.owner_never"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "An accusation of bribery with no ground laid for it: Article 144 forbids it, and Article 148 a question meant to insult."
+    sustained: "Sustained. That is a grave allegation with nothing behind it. You will not repeat it."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw4.re.charge
+    phase: re
+    asked_by: prosecution
+    text: "You were asked about the owner. In whose charge was the van when it was stopped?"
+    draws: "pw4.five_weeks"
+    flaw: NONE
+    article: QSO-133
+    why: "It explains a matter raised in cross-examination."
+    overruled: "Overruled. It arises from the cross-examination. The witness may answer."
+  - id: pw4.re.known
+    phase: re
+    asked_by: prosecution
+    text: "So, whoever owns it, the accused knew what he was carrying, didn't he?"
+    draws: "pw4.knowledge_led"
+    rephrase_draws: "pw4.five_weeks"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on the very point in dispute, in re-examination."
+    sustained: "Sustained. You may not lead your own witness. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "Who had been driving the van until that night?"
+draw:
+  low: {proper: 1, flawed: 2, court: 0}
+  medium: {proper: 1, flawed: 2, court: 0}
+  hard: {proper: 2, flawed: 3, court: 0}

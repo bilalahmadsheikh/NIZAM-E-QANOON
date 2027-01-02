@@ -1,0 +1,42 @@
+template_id: vakalatnama
+category: court_documents
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: Read it before you sign. An advocate can act in a court only by a written appointment that you have
+          signed, and it lasts until the case ends, unless the court allows it to be ended sooner.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/code-of-civil-procedure-1908-dated-15-02-2021-doc-1-1-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Civil Procedure 1908 (Punjab), Order III, rule 4.
+      office:
+        value: 'The court that hears the case: the advocate files it there.'
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/code-of-civil-procedure-1908-dated-15-02-2021-doc-1-1-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Civil Procedure 1908 (Punjab), Order III, rule 4(2).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Fill in the names exactly as they are in the case, and sign. Do not sign a blank form.
+      - text: The advocate accepts it by signing, puts the stamps it needs on it and files it in the court.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/code-of-civil-procedure-1908-dated-15-02-2021-doc-1-1-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Civil Procedure 1908 (Punjab), Order III, rule 4(2).
+      - text: Keep a copy, and a written record of the fee that was agreed and of each payment.
+      procedure_note: 'The bar association''s own printed form is often used instead. Read its terms: many let the
+        advocate compromise the case, which this one does not.'
+law:
+- document: 4490
+  unit: '4'
+  says: unless he has been appointed for the purpose by such person by a document in writing signed by such person
+- document: 4490
+  unit: '4'
+  says: determined with the leave of the Court by a writing signed by the client or the pleader
+open_questions:
+- Which court fee and bar welfare stamps does a vakalatnama bear in each court of Punjab?

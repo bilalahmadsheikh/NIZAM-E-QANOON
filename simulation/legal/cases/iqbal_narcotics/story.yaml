@@ -1,0 +1,49 @@
+# The prologue, the opening of court, the charge and the case file (D-466); same form as ahmed_appeal/story.yaml.
+# Every fact is in agreed_record.md; a provision is written {ID} and rendered from its record (INV-1).
+case_id: iqbal_narcotics
+court: "SPECIAL COURT (CONTROL OF NARCOTIC SUBSTANCES), ISLAMABAD"
+title: "THE STATE v. RASHID IQBAL"
+caption: "NARCOTICS TRIAL · TRAINING CASE · POSSESSION OF CHARAS"
+beats:
+  - kicker: "ISLAMABAD · 3 MARCH 2026"
+    text: "Islamabad. A little before ten at night. At a police picket on the Srinagar Highway, a white goods van is waved to the side of the road."
+  - kicker: "THE VAN"
+    text: "Under the floor, behind the driver's seat, there is a space that no one can see. In it lie ten packets, wrapped in brown tape. Twelve kilograms of charas."
+  - kicker: "THE DRIVER"
+    text: "Rashid Iqbal is paid to drive. The van belongs to another man, who has never been brought before the Court. Rashid says that he did not know what was under his feet."
+  - kicker: "THE PARCELS"
+    text: "The police seal ten small samples and send them to the laboratory. They arrive nine days later. In those nine days they pass through many hands, and not every hand is written down."
+  - kicker: "THE CHARGE"
+    text: "The charge is possession of charas, under {CNSA-9}. For this weight the least sentence is twenty years. The most is the whole of a man's life."
+  - kicker: "YOU ARE THE DEFENCE"
+    text: "Did he know? And what the laboratory tested, is it what was found? You are counsel for the defence. One missing link is enough."
+clerk: "Order! The court is in session. All rise."
+opening: "Please be seated. The State versus Rashid Iqbal. The accused is present, and so is his counsel. A charge has been framed under {CRPC-265D}."
+charge: "Rashid Iqbal, hear the charge. That on the third of March 2026, at about twenty minutes to ten in the evening, on the Srinagar Highway in Islamabad, you were found in possession of twelve kilograms of charas, hidden under the floor of the van you were driving: an offence punishable under {CNSA-9}. Do you plead guilty, or have you a defence to make?"
+plea: "I am not guilty, my lord. I claim trial."
+resumed: "Please be seated. The State versus Rashid Iqbal. The accused is present, and so is his counsel. The hearing resumes where it was left."
+plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Is the State ready? Defence counsel, the record is before you."
+briefing:
+  summary: "At about 9:40 p.m. on 3 March 2026 a police picket on the Srinagar Highway, Islamabad, stopped a white goods van driven by Rashid Iqbal. Ten packets of charas weighing twelve kilograms were taken from a closed space under its floor. He is charged with possession, an offence punishable under {CNSA-9}. He has pleaded not guilty. He says that he is a hired driver and did not know. Where possession of a narcotic is proved and not accounted for, {CNSA-29} allows the Court to presume the offence."
+  record:
+    - "Recovery: ten packets, twelve kilograms, from a closed space under the floor behind the driver's seat. He was alone in the van."
+    - "Samples: ten grams from each packet, sealed on the road as ten parcels. They reached the laboratory on 12 March, nine days later."
+    - "Laboratory: all ten samples are reported to be charas."
+    - "The van: registered to Haji Mukhtar, a goods transporter. Rashid Iqbal had driven it for five weeks."
+    - "The search: made by the police alone, at a public place, and not filmed."
+  disputes:
+    - "Did the accused know what was under the floor of a van that belongs to another man?"
+    - "Are the samples the laboratory tested the ones taken from the packets that night? Each hand they passed through must be proved."
+    - "No one from the public was asked to witness the search, though people were near. {CNSA-25} does not require it, but the Court may ask why."
+    - "The owner of the van was never examined."
+  witness: "Sub-Inspector Sadia Noor (PW-1) was in charge of the picket. She searched the van, took the samples and sealed them. The State examines her first; then the defence cross-examines her."
+  task: "You appear for the accused. Object when the State's questions break the rules of evidence, follow the parcels from hand to hand in cross-examination, and reply to the State's summing up. The judgment turns on what you draw out of the evidence and what you argue."
+roles:
+  prosecution:
+    beat: {kicker: "YOU ARE THE STATE", text: "You prosecute. The charas was in his van. Now prove that he knew, and that no one touched those parcels on the way."}
+    plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Mr. Prosecutor, your first witness."
+    task: "You appear for the State. Prove the recovery, every hand the parcels passed through, and what the laboratory found, without leading your own witnesses. Object when the defence breaks the rules of evidence, and sum up. The presumption in {CNSA-29} helps you only after possession is proved."
+  judge:
+    beat: {kicker: "YOU ARE THE JUDGE", text: "Drugs ruin lives. So do wrong convictions. Two counsel will argue before you. Follow the parcels, rule on the questions, and decide with reasons."}
+    plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Is the State ready?"
+    task: "You preside. Rule on objections, put the Court's own questions, put to the accused every circumstance you may use against him, hear both sides, and pronounce judgment with reasons. An appeal goes to the High Court under {CNSA-48}, and two Judges will read what you write."

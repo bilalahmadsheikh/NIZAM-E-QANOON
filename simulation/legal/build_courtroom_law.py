@@ -82,14 +82,11 @@ def case_no(text: str) -> str:
     return re.sub(r"(?i)(\bof (?:19|20)) (\d\d)\b", r"\1\2", text)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--as-of", default="2026-12-28")
-    parser.add_argument("--show", action="store_true", help="print each judgment paragraph whole, to be read")
-    args = parser.parse_args()
+def read_provisions(wanted: dict, as_of: str) -> list[dict]:
+    """Each provision asked for, whole, as it stood on the date; one the corpus does not hold ends the build."""
     provisions, missing = [], []
-    for instrument, (prefix, short, unit, labels) in WANTED.items():
-        found, record = read_sections(instrument, list(labels), args.as_of)
+    for instrument, (prefix, short, unit, labels) in wanted.items():
+        found, record = read_sections(instrument, list(labels), as_of)
         for label, printed in labels.items():
             item = found.get(label)
             text = _text(item["parts"]) if item else ""
@@ -99,24 +96,37 @@ def main() -> int:
             provisions.append({"id": f"{prefix}-{label.replace('-', '')}", "title": f"{short}, {unit} {printed}", "heading": item["heading"], "text": text,
                                "provision_id": item["provision_id"], "source_url": record["source_url"]})
     if missing:
-        print(f"no operative text as at {args.as_of}: {missing}", file=sys.stderr)
-        return 1
-    single = [ref for ref, _ in PARAGRAPHS.values() if isinstance(ref, str)]
-    pairs = [ref for ref, _ in PARAGRAPHS.values() if isinstance(ref, tuple)]
+        raise SystemExit(f"no operative text as at {as_of}: {missing}")
+    return provisions
+
+
+def read_paragraphs(paragraphs: dict, show: bool = False) -> list[dict]:
+    """Each judgment paragraph, whole, with its court, case number, date and citation from the record."""
+    single = [ref for ref, _ in paragraphs.values() if isinstance(ref, str)]
+    pairs = [ref for ref, _ in paragraphs.values() if isinstance(ref, tuple)]
     rows = psql(SQL.format(ids=",".join(f"'{i}'" for i in single),
-                           pairs=" or ".join(f"(p.judgment_id = '{j}' and p.printed_no = '{n}')" for j, n in pairs))) or []
+                           pairs=" or ".join(f"(p.judgment_id = '{j}' and p.printed_no = '{n}')" for j, n in pairs) or "false")) or []
     by_id = {row["paragraph_id"]: row for row in rows} | {(row["judgment_id"], row["no"]): row for row in rows}
     judgments = []
-    for key, (ref, point) in PARAGRAPHS.items():
+    for key, (ref, point) in paragraphs.items():
         row = by_id.get(ref)
         if row is None:
-            print(f"{key}: paragraph {ref} is not in a released judgment", file=sys.stderr)
-            return 1
-        judgments.append({"id": key, "point": point, "court": row["court"], "case_no": case_no(row["case_no"] or ""), "decided": row["decided"],
+            raise SystemExit(f"{key}: paragraph {ref} is not in a released judgment")
+        judgments.append({"id": key, "point": point, "court": row["court"], "case_no": case_no(row["case_no"] or ""), "parties": clean(row["parties"]), "decided": row["decided"],
                           "citation": row["reported"] or row["neutral"] or "", "paragraph": row["no"] or "", "text": clean(row["text"]),
                           "judgment_id": row["judgment_id"], "paragraph_id": row["paragraph_id"]})
-        if args.show:
-            print(f"\n=== {key} | {row['court']} | {row['decided']} | {clean(row['case_no'] or '')} | {row['reported']} | {row['neutral']}\n{clean(row['text'])}")
+        if show:
+            print(f"\n=== {key} | {row['court']} | {row['decided']} | {clean(row['case_no'] or '')} | {row['parties']} | {row['reported']} | {row['neutral']}\n{clean(row['text'])}")
+    return judgments
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--as-of", default="2026-12-28")
+    parser.add_argument("--show", action="store_true", help="print each judgment paragraph whole, to be read")
+    args = parser.parse_args()
+    provisions = read_provisions(WANTED, args.as_of)
+    judgments = [{key: value for key, value in item.items() if key != "parties"} for item in read_paragraphs(PARAGRAPHS, args.show)]
     document = {"source": "Nizam-e-Qanoon corpus (operative_provision, judgment_paragraph), read by simulation/legal/build_courtroom_law.py",
                 "as_of": args.as_of, "provisions": provisions, "judgments": judgments}
     OUT.write_text(yaml.safe_dump(document, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")

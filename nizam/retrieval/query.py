@@ -65,6 +65,34 @@ def sub_questions(text: str) -> list[str]:
     return [f"{context} {sentences[i]}".strip() for i in asked]
 
 
+# D-484: "What is a cognizable offence?", "Define decree", "Who is a holder in due course?", "What does wrongful gain mean?"
+_WHAT_IS = re.compile(r"^(?:(?:what(?:'s| is| are)|define|who is|explain)\s+(?:meant by\s+|(?:the\s+)?(?:meaning|definition) of\s+)?|what does\s+|"
+                      r"(?:meaning|definition) of\s+)(?:an?\s+|the\s+)?[\"'“‘]?(?P<term>[A-Za-z][A-Za-z' -]{1,50}?)[\"'”’]?(?:\s+mean)?"
+                      r"(?:\s+(?:in|under|according to|as per)\s+(?=[^?]*\b(?:law|act|code|order|ordinance|rules|constitution|pakistan|crpc|cpc|ppc|qso)\b)[^?]{2,80})?\s*[?.]?$", re.I)
+_DIFFERENCE = re.compile(r"^(?:what(?:'s| is| are)\s+(?:the\s+)?|explain\s+(?:the\s+)?|the\s+)?(?:main\s+)?(?:differences?|distinction) between\s+"
+                         r"(?:an?\s+|the\s+)?(?P<a>[A-Za-z][A-Za-z' -]{1,40}?)\s+and\s+(?:an?\s+|the\s+)?(?P<b>[A-Za-z][A-Za-z' -]{1,40}?)"
+                         r"(?P<where>\s+(?:in|under)\s+[^?]{3,80})?\s*[?.]?$", re.I)
+
+
+def defined_term(text: str) -> str | None:
+    """the word or words a question asks the meaning of, and nothing else, else None. What it names is only looked up among
+    the words the laws define, so "what is the punishment" finds nothing and changes nothing"""
+    m = _WHAT_IS.match(" ".join((text or "").replace("’", "'").split()))
+    return " ".join(m["term"].lower().split()) if m and len(m["term"].split()) <= 5 else None
+
+
+def two_terms(text: str) -> list[str]:
+    """"What is the difference between a void and a voidable contract?" -> what each is, asked apart; [] for any other
+    question. A single word takes the other's noun ("void and a voidable contract")"""
+    m = _DIFFERENCE.match(" ".join((text or "").replace("’", "'").split()))
+    if not m:
+        return []
+    a, b = m["a"].split(), m["b"].split()
+    if len(a) == 1 and len(b) == 2:                      # "void and a voidable contract": the noun belongs to both
+        a = [*a, b[-1]]
+    return [f"What is {'an' if t[0][0].lower() in 'aeiou' else 'a'} {' '.join(t)}{m['where'] or ''}?" for t in (a, b)]
+
+
 def search_parts(text: str) -> list[str]:
     """D-376: the text each question of a several-question text is SEARCHED with, when it asks more than one: the
     statements before the first question (shared by all), then that question's own statements since the question
@@ -73,7 +101,7 @@ def search_parts(text: str) -> list[str]:
     sentences = [s.strip() for s in _SENTENCE_END.split(" ".join((text or "").split())) if s.strip()]
     asked = [i for i, s in enumerate(sentences) if s.endswith(("?", "؟"))]
     if len(asked) < 2:
-        return []
+        return two_terms(text)                           # D-484
     shared = sentences[:asked[0]]
     out, prev = [], asked[0]
     for n, i in enumerate(asked):

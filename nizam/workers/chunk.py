@@ -93,6 +93,46 @@ def _embed_missing(cur, generation: dict, stats, apply: bool) -> None:
     stats["embedding seconds"] = round(time.time() - t)
 
 
+# D-461: a replay gives every unit a new id and so removes and rebuilds its chunks, most of them word for word the same.
+# A vector is a function of the passage alone (context prefix and span text), so an identical passage keeps its vector;
+# only changed passages are encoded again. The key is the sha256 of exactly those two parts.
+_PASSAGE_KEY = ("sha256(convert_to(c.context_prefix || E'\\x01' || "
+                "substr(v.text_normalised, c.char_start + 1, c.char_end - c.char_start), 'UTF8'))")
+
+
+def _keep_vectors(cur, stale: list) -> None:
+    """the vectors of the chunks about to be removed, by their passage (a temporary table, this transaction only)"""
+    cur.execute("CREATE TEMP TABLE kept_vector (key bytea PRIMARY KEY, embedding bit(1024), bits bit(4096), gpu int) "
+                "ON COMMIT DROP")
+    for i in range(0, len(stale), 20000):
+        cur.execute(f"""INSERT INTO kept_vector
+                        SELECT DISTINCT ON (1) {_PASSAGE_KEY}, c.embedding, e.bits, e.generation_id
+                          FROM chunk c JOIN provision_version v ON v.id = c.version_id
+                          LEFT JOIN chunk_embedding_gpu e ON e.chunk_id = c.id
+                         WHERE c.version_id = ANY(%s) AND (c.embedding IS NOT NULL OR e.bits IS NOT NULL)
+                         ORDER BY 1, (e.bits IS NULL), (c.embedding IS NULL)
+                            ON CONFLICT (key) DO NOTHING""", (stale[i:i + 20000],))
+
+
+def _carry_vectors(cur, generation, gpu_generation, stats) -> None:
+    """give each new chunk the kept vector of the identical passage; the active generations' only"""
+    if generation:
+        cur.execute(f"""UPDATE chunk t SET embedding = k.embedding
+                          FROM chunk c JOIN provision_version v ON v.id = c.version_id
+                          JOIN kept_vector k ON k.key = {_PASSAGE_KEY}
+                         WHERE t.id = c.id AND c.embedding IS NULL AND k.embedding IS NOT NULL""")
+        stats["vectors carried to identical passages"] = cur.rowcount
+    if gpu_generation:
+        cur.execute(f"""INSERT INTO chunk_embedding_gpu (chunk_id, generation_id, jurisdiction, bits)
+                        SELECT c.id, k.gpu, c.jurisdiction, k.bits
+                          FROM chunk c JOIN provision_version v ON v.id = c.version_id
+                          JOIN kept_vector k ON k.key = {_PASSAGE_KEY}
+                         WHERE k.gpu = %s
+                           AND NOT EXISTS (SELECT 1 FROM chunk_embedding_gpu e WHERE e.chunk_id = c.id)""",
+                    (gpu_generation[0],))
+        stats["GPU vectors carried to identical passages"] = cur.rowcount
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--apply", action="store_true")
@@ -133,6 +173,7 @@ def main() -> int:
         stats["versions chunked before"] = len(existing)
         stats["versions removed (left release, old chunker, or stale context)"] = len(stale)
         if stale and a.apply:
+            _keep_vectors(cur, stale)
             for i in range(0, len(stale), 20000):
                 cur.execute("DELETE FROM chunk WHERE version_id = ANY(%s)", (stale[i:i + 20000],))
         stale_set = set(stale)
@@ -158,6 +199,8 @@ def main() -> int:
                               "FROM STDIN") as cp:
                     for row in rows:
                         cp.write_row(row)
+        if stale and a.apply:
+            _carry_vectors(cur, generation, gpu_generation, stats)
         if generation:
             _embed_missing(cur, generation, stats, a.apply)
         if gpu_generation:      # ON DELETE CASCADE removed the vectors of chunks deleted above

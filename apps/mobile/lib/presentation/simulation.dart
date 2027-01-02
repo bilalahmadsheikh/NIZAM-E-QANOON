@@ -178,16 +178,72 @@ class _SimulationState extends ConsumerState<SimulationScreen> with WidgetsBindi
             Notice(_note!, icon: Icons.info_outline),
           ],
           const SizedBox(height: 24),
-          const Text('Stand as counsel in a 3D courtroom. Examine the witness, object when the other side oversteps and '
-              'hear the judge rule, put your case in closing, and hear a judgment that turns on how you fought it. '
-              'The law the court cites is read from the Nizam library.',
+          const Text('Examine the witness, object when the other side oversteps, and close your case. The judgment turns on how '
+              'you fought it, and the law it cites is read from the Nizam library.',
               style: TextStyle(fontSize: 15, height: 1.55)),
-          const SizedBox(height: 20),
-          Text('A practice hearing on a fictional case. Not legal advice.', style: theme.textTheme.bodySmall),
+          const SizedBox(height: 28),
+          _heading(context, 'Two trials to take'),
+          for (final (title, about) in _trials)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: theme.colorScheme.outline),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(title, style: const TextStyle(fontFamily: 'Spectral', fontSize: 18, height: 1.3)),
+                  const SizedBox(height: 4),
+                  Text(about, style: const TextStyle(fontSize: 14, height: 1.45)),
+                ]),
+              ),
+            ),
+          const SizedBox(height: 28),
+          _heading(context, 'Choose your part'),
+          for (final (icon, part, what) in _parts)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(icon, size: 22, color: theme.colorScheme.secondary),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: '$part. ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: what),
+                  ]), style: const TextStyle(fontSize: 14.5, height: 1.45)),
+                ),
+              ]),
+            ),
+          const SizedBox(height: 28),
+          _heading(context, 'As short or as long as you like'),
+          const SizedBox(height: 8),
+          const Text('One witness, two, or all four. The court speaks the mix of Urdu and English heard in Pakistani courts, or only '
+              'one of them if you choose. You can type or speak.', style: TextStyle(fontSize: 14.5, height: 1.5)),
+          const SizedBox(height: 24),
+          Text('The people and the cases are fictional. This is practice, not legal advice.', style: theme.textTheme.bodySmall),
         ],
       ),
     );
   }
+
+  /// The trials the courtroom holds, in its own words (simulation/legal/cases, D-466).
+  static const _trials = [
+    ('The State v. Ahmed Khan', 'Murder, Lahore. No one saw the stabbing: the case is a chain of circumstances and one '
+        'identification in the dark.'),
+    ('The State v. Rashid Iqbal', 'Narcotics. Parcels of charas under the floor of a van, and a driver who says he did not know.'),
+    ('The State v. Danish Saleem', 'Online blackmail, Lahore. A teacher\'s pictures on a false profile, and a number in a repair '
+        'boy\'s name.'),
+  ];
+  static const _parts = [
+    (Icons.shield_outlined, 'Defence counsel', 'Find the gaps in the evidence and keep your client safe from it.'),
+    (Icons.account_balance_outlined, 'State counsel', 'Prove the charge, and protect your witness.'),
+    (Icons.gavel_outlined, 'The Judge', 'Rule on objections, hear both sides, then decide and give your reasons.'),
+  ];
+
+  Widget _heading(BuildContext context, String text) => Semantics(
+      header: true, child: Text(text, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontFamily: 'Spectral')));
 
   List<Widget> _action(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;

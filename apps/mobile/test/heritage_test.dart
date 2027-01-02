@@ -140,6 +140,16 @@ Future<void> _openHeritage(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Every picture on the page decoded before it is photographed: the reference used to hold the courtroom or a blank by luck.
+Future<void> _pictures(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final e in find.byType(Image).evaluate()) {
+      await precacheImage((e.widget as Image).image, e);
+    }
+  });
+  await tester.pumpAndSettle();
+}
+
 void main() {
   test('every jurisdiction has a region, and every fact names where it was checked', () {
     expect(heritageRegions.map((r) => r.jurisdiction), _jurisdictions);
@@ -309,7 +319,7 @@ void main() {
 
   testWidgets('home: each jurisdiction tile carries its landmark and craft band', (tester) async {
     await _fonts();
-    tester.view.physicalSize = const Size(430, 2800); // both the documents card (D-322) and the Nomosphere intro (D-329) sit above the tiles
+    tester.view.physicalSize = const Size(430, 4600); // the starting points (D-465), documents, Nomosphere and popular laws sit above the tiles
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -323,6 +333,7 @@ void main() {
     // the craft of the day, keyed to the reader's date
     final (region, craft) = craftOfDay('2026-11-18');
     expect(find.text(craft.name), findsOneWidget);
+    await _pictures(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/discover_tall.png'));
     // ...opens its own region on the Heritage tab
     await tester.tap(find.text(craft.name));

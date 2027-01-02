@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../design/components.dart';
+import '../domain/dates.dart';
 import '../domain/documents_models.dart';
 import '../state/documents_state.dart';
 
@@ -13,7 +14,10 @@ const _sourceNames = {
   'news': 'News or guide site (unofficial)',
 };
 
-const _provinces = {'punjab': 'Punjab', 'sindh': 'Sindh', 'kp': 'Khyber Pakhtunkhwa', 'balochistan': 'Balochistan'};
+const _provinces = {
+  'punjab': 'Punjab', 'sindh': 'Sindh', 'kp': 'Khyber Pakhtunkhwa', 'balochistan': 'Balochistan',
+  'ict': 'Islamabad', 'ajk': 'Azad Kashmir', 'gb': 'Gilgit-Baltistan',
+};
 
 Future<void> openDocumentLink(BuildContext context, String url) async {
   final messenger = ScaffoldMessenger.of(context);
@@ -67,8 +71,14 @@ class _DocumentChecklistScreenState extends ConsumerState<DocumentChecklistScree
             children: [
               const Eyebrow('After you fill the form'),
               const SizedBox(height: 10),
+              Semantics(
+                header: true,
+                child: Text('Steps in ${_provinces[province] ?? province}', style: Theme.of(context).textTheme.titleLarge),
+              ),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
+                runSpacing: 4,
                 children: [
                   for (final e in _provinces.entries)
                     ChoiceChip(
@@ -85,8 +95,9 @@ class _DocumentChecklistScreenState extends ConsumerState<DocumentChecklistScree
                 error: (error, _) => LoadFailure(error, onRetry: () => ref.invalidate(documentChecklistProvider(query))),
                 data: (data) => data.covered
                     ? _steps(context, data)
-                    : const Notice(
-                        'This province is not yet covered for this document. Ask the office that will receive it.',
+                    : Notice(
+                        'The steps in ${_provinces[province] ?? province} are not held for this document yet. Ask the office that '
+                        'will receive it before you sign or pay.',
                         icon: Icons.map_outlined,
                       ),
               ),
@@ -181,34 +192,55 @@ class _DocumentChecklistScreenState extends ConsumerState<DocumentChecklistScree
 
 }
 
-/// Where a fact comes from: the site, what kind of source it is, and when it was last checked. Tapping opens it.
-class SourceLink extends StatelessWidget {
+/// Where a fact comes from: the site, what kind of source it is, and when it was last checked. Tapping the site opens it; what was
+/// read there, and its limits, are one tap away rather than under every step (D-468).
+class SourceLink extends StatefulWidget {
   final StepSource source;
   const SourceLink(this.source, {super.key});
+  @override
+  State<SourceLink> createState() => _SourceLinkState();
+}
+
+class _SourceLinkState extends State<SourceLink> {
+  bool open = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final source = widget.source;
     final host = Uri.tryParse(source.url)?.host ?? source.url;
-    return InkWell(
-      onTap: () => openDocumentLink(context, source.url),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Source: $host',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, decoration: TextDecoration.underline),
+    final checked = source.lastVerified == null ? 'date checked not recorded' : 'checked ${humanDate(source.lastVerified!)}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Expanded(
+            child: InkWell(
+              onTap: () => openDocumentLink(context, source.url),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(
+                      text: 'Source: $host',
+                      style: TextStyle(color: theme.colorScheme.primary, decoration: TextDecoration.underline),
+                    ),
+                    TextSpan(text: '\n${_sourceNames[source.type] ?? 'Source'}, $checked'),
+                  ]), style: theme.textTheme.bodySmall),
+                ),
+              ),
             ),
-            Text(
-              '${_sourceNames[source.type] ?? 'Source'}. Last verified ${source.lastVerified ?? 'unknown'}.',
-              style: theme.textTheme.bodySmall,
+          ),
+          if (source.note != null)
+            IconButton(
+              tooltip: open ? 'Hide what was read there' : 'What was read there',
+              icon: Icon(open ? Icons.expand_less : Icons.info_outline, size: 20),
+              onPressed: () => setState(() => open = !open),
             ),
-            if (source.note != null) Text(source.note!, style: theme.textTheme.bodySmall),
-          ],
-        ),
-      ),
+        ]),
+        if (open && source.note != null) Text(source.note!, style: theme.textTheme.bodySmall?.copyWith(height: 1.45)),
+      ],
     );
   }
 }

@@ -216,8 +216,10 @@ fi
 say "4a2. partial repeals: units (sections, sub-sections, Parts, Articles) a later law repeals or omits"
 if [ "$APPLY" = "1" ]; then
     .venv/bin/python tools/record_provision_repeals.py --apply | tail -1
+    .venv/bin/python tools/record_area_amendments.py --apply | tail -1      # D-497: what a province changed for itself
 else
     .venv/bin/python tools/record_provision_repeals.py | tail -1
+    .venv/bin/python tools/record_area_amendments.py | tail -1
 fi
 
 # ---------------------------------------------------------------- step 4b (0094, 0096-0098, 0102)

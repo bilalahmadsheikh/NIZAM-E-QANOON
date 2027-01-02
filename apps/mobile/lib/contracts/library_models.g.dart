@@ -203,7 +203,8 @@ class UnitNode {
   final String? text_language;
   final String? operation;
   final bool survives_repeal;
-  const UnitNode({required this.id, required this.parent_id, required this.kind, required this.label, required this.heading, required this.marginal_note, required this.depth, required this.first_page, required this.text_en, required this.text_ur, required this.text_language, required this.operation, required this.survives_repeal});
+  final String? print_note;
+  const UnitNode({required this.id, required this.parent_id, required this.kind, required this.label, required this.heading, required this.marginal_note, required this.depth, required this.first_page, required this.text_en, required this.text_ur, required this.text_language, required this.operation, required this.survives_repeal, required this.print_note});
   factory UnitNode.fromJson(Map<String, dynamic> json) => UnitNode(
     id: json['id'] as String,
     parent_id: json['parent_id'] == null ? null : json['parent_id'] as String,
@@ -218,6 +219,7 @@ class UnitNode {
     text_language: json['text_language'] == null ? null : json['text_language'] as String,
     operation: json['operation'] == null ? null : json['operation'] as String,
     survives_repeal: json['survives_repeal'] as bool,
+    print_note: json['print_note'] == null ? null : json['print_note'] as String,
   );
 }
 
@@ -243,6 +245,36 @@ class LawStatus {
   );
 }
 
+class Withdrawn {
+  final String territory;
+  final String law;
+  final String law_id;
+  final String? provision_id;
+  const Withdrawn({required this.territory, required this.law, required this.law_id, required this.provision_id});
+  factory Withdrawn.fromJson(Map<String, dynamic> json) => Withdrawn(
+    territory: json['territory'] as String,
+    law: json['law'] as String,
+    law_id: json['law_id'] as String,
+    provision_id: json['provision_id'] == null ? null : json['provision_id'] as String,
+  );
+}
+
+class ChangedIn {
+  final String territory;
+  final String law;
+  final String law_id;
+  final String? provision_id;
+  final String effect;
+  const ChangedIn({required this.territory, required this.law, required this.law_id, required this.provision_id, required this.effect});
+  factory ChangedIn.fromJson(Map<String, dynamic> json) => ChangedIn(
+    territory: json['territory'] as String,
+    law: json['law'] as String,
+    law_id: json['law_id'] as String,
+    provision_id: json['provision_id'] == null ? null : json['provision_id'] as String,
+    effect: json['effect'] as String,
+  );
+}
+
 class UnitText {
   final String as_of;
   final String mode;
@@ -254,7 +286,9 @@ class UnitText {
   final bool truncated;
   final String? not_served;
   final String? not_served_from;
-  const UnitText({required this.as_of, required this.mode, required this.notice, required this.item, required this.law, required this.territory, required this.nodes, required this.truncated, required this.not_served, required this.not_served_from});
+  final List<Withdrawn> withdrawn_in;
+  final List<ChangedIn> changed_in;
+  const UnitText({required this.as_of, required this.mode, required this.notice, required this.item, required this.law, required this.territory, required this.nodes, required this.truncated, required this.not_served, required this.not_served_from, required this.withdrawn_in, required this.changed_in});
   factory UnitText.fromJson(Map<String, dynamic> json) => UnitText(
     as_of: json['as_of'] as String,
     mode: json['mode'] as String,
@@ -266,6 +300,8 @@ class UnitText {
     truncated: json['truncated'] as bool,
     not_served: json['not_served'] == null ? null : json['not_served'] as String,
     not_served_from: json['not_served_from'] == null ? null : json['not_served_from'] as String,
+    withdrawn_in: (json['withdrawn_in'] as List? ?? const []).map((v) => Withdrawn.fromJson(v as Map<String, dynamic>)).toList(),
+    changed_in: (json['changed_in'] as List? ?? const []).map((v) => ChangedIn.fromJson(v as Map<String, dynamic>)).toList(),
   );
 }
 

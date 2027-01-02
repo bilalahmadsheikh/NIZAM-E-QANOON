@@ -1,0 +1,73 @@
+template_id: fir-application
+category: criminal_law
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'Information about a cognizable offence can also be given by word of mouth: the officer writes it
+          down, reads it back, and the informant signs it. A woman reporting an assault of the kinds section 154
+          lists is heard in the presence of a female officer, a female relative or another person she agrees to.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 154.
+      office:
+        value: The officer in charge of the police station where it happened, at its front desk.
+        source_url: https://punjabpolice.gov.pk/cms
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police Complaint Management System.
+      portal:
+        value:
+          name: Punjab Police public complaint form
+          url: https://cms.punjabpolice.gov.pk/PublicComplaint/Register
+        source_url: https://punjabpolice.gov.pk/cms
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police Complaint Management System.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Take two copies to the police station's front desk. The staff give an E-Tag to track it.
+        source_url: https://punjabpolice.gov.pk/cms
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police Complaint Management System.
+      - text: The substance of the information is entered in the book the station keeps, and you sign it. Ask for
+          the FIR number and a copy.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 154.
+      - text: If the station does not act, the Punjab Police complaint centre is 1787.
+        source_url: https://punjabpolice.gov.pk/cms
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police Complaint Management System.
+      - text: If a case is still not registered, a complaint can be made to the Sessions Judge as ex-officio Justice
+          of the Peace, who may issue directions to the police. There is a separate paper for that.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, sections 22-A(6) and 25.
+      procedure_note: 'Say only what you saw or know, and say when you are not sure: the first report is compared
+        with everything said later.'
+law:
+- document: 4501
+  unit: '154'
+  says: Every information relating to the commission of a cognizable offence if given orally to an officer in charge
+    of a police-station, shall be reduced to writing
+- document: 4501
+  unit: '154'
+  says: shall be signed by the person giving it
+- document: 4501
+  unit: '154'
+  says: shall be recorded by an investigating officer in presence of a female police officer or a female family
+    member
+- document: 4501
+  unit: 22A
+  says: registration of a criminal case
+open_questions: []

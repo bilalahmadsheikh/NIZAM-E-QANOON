@@ -1,0 +1,169 @@
+# State counsel's examination of PW-1 Hina Tariq, and the Court's own question (D-492).
+# Same form and rules as ahmed_appeal/examination.yaml: `flaw` is the objection that lies and `article` the provision that decides it.
+case_id: saleem_online
+version: 1.0.0
+witness: {id: witness_01, name: Hina Tariq, called_as: PW-1}
+call: "My Lord, the prosecution calls its first witness, Hina Tariq, PW-1."
+sworn: "Hina Tariq takes the oath and enters the witness box."
+cross_invitation: "Examination-in-chief is closed. Defence counsel, you may cross-examine."
+re_invitation: "Cross-examination is closed. Does the State wish to re-examine?"
+step_down: "The witness may step down. Counsel may make a closing submission."
+questions:
+  - id: chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "You are Hina Tariq, and you teach at a school in Lahore?"
+    draws: "witness.who"
+    flaw: NONE
+    article: QSO-137
+    why: "A leading question, but on an introductory and undisputed matter, which Article 137(2) permits."
+    overruled: "Overruled. The matter is introductory and undisputed; leading is permitted on it. The witness may answer."
+
+  - id: chief.what_found
+    phase: chief
+    asked_by: prosecution
+    text: "Tell the Court, in your own words, what you saw on the night of 6 May."
+    draws: "witness.what_seen"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question about what the witness herself saw."
+    overruled: "Overruled. That is an open question on a relevant fact. The witness may answer."
+
+  - id: chief.shop
+    phase: chief
+    asked_by: prosecution
+    text: "In the days before that, into whose hands had you given your phone?"
+    draws: "witness.gave_phone"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question; who had the phone is the first link between her photographs and the accused."
+    overruled: "Overruled. The question is open and relevant. The witness may answer."
+
+  - id: chief.was_him_leading
+    phase: chief
+    asked_by: prosecution
+    text: "And it was the accused who did all this to you, wasn't it?"
+    draws: "witness.was_him_led"
+    rephrase_draws: "witness.messages"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on who did it, the very point in dispute, in examination-in-chief (Articles 136 and 137(1))."
+    sustained: "Sustained. Who did this is the whole dispute; counsel will not put the answer into the witness's mouth. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What came to you from that profile afterwards?"
+
+  - id: chief.browsed_leading
+    phase: chief
+    asked_by: prosecution
+    text: "He was going through your photographs at the counter, wasn't he?"
+    draws: "witness.browsed_led"
+    rephrase_draws: "witness.gave_phone"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on what the accused did at the counter, a disputed matter, in examination-in-chief (Articles 136 and 137(1))."
+    sustained: "Sustained. Ask her what happened at the counter; do not tell her. Rephrase, Mr. Prosecutor."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What happened at the counter when you gave your phone?"
+
+  - id: chief.friend_hearsay
+    phase: chief
+    asked_by: prosecution
+    text: "What had your friend told you about the boys at that shop?"
+    draws: "witness.friend_said"
+    rephrase_draws: "witness.what_seen"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "It asks for what a friend said, not what she perceived; oral evidence must be direct (Article 71)."
+    sustained: "Sustained. The friend is not before the Court. The witness will speak to what she herself saw."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "Leaving aside what anyone told you, what did you yourself see on that profile?"
+
+  - id: chief.motive_speculation
+    phase: chief
+    asked_by: prosecution
+    text: "Why do you think the accused chose you?"
+    draws: "witness.motive_opinion"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "It asks the witness to guess at another person's reasons, and takes for granted that it was he (Article 71)."
+    sustained: "Sustained. The witness cannot speak to what was in another man's mind. Move on, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw the question, my Lord."
+
+  - id: chief.girls_irrelevant
+    phase: chief
+    asked_by: prosecution
+    text: "You teach girls of that age. What should be done with men who do such things?"
+    draws: "witness.girls_opinion"
+    flaw: IRRELEVANT
+    article: QSO-133
+    why: "Her view of such men bears on no fact in issue; examination must relate to relevant facts (Article 133(2))."
+    sustained: "Sustained. The Court feels for the witness, but punishment is not for her to decide. Confine yourself to relevant facts, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw the question, my Lord."
+
+  - id: chief.pictures_from
+    phase: chief
+    asked_by: prosecution
+    text: "Where had those photographs been until then?"
+    draws: "witness.photographs"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on where the photographs could have been taken from."
+    overruled: "Overruled. Where the photographs came from is relevant. The witness may answer."
+
+  - id: chief.court_question
+    phase: chief
+    asked_by: judge
+    text: "Before counsel continues: when you went back for your phone, who gave it to you?"
+    draws: "witness.others_counter"
+    flaw: NONE
+    article: QSO-161
+    why: "The Court may ask any question of a witness at any time, and no objection lies to it (Article 161)."
+    overruled: "Overruled. No objection lies to a question from the Court. The witness will answer."
+
+  - id: re.counter
+    phase: re
+    asked_by: prosecution
+    needs_cross_topic: record.counter
+    text: "You were asked in cross-examination about the counter. Explain to the Court who took the phone from you."
+    draws: "witness.gave_phone"
+    flaw: NONE
+    article: QSO-133
+    why: "Re-examination may explain a matter raised in cross-examination (Article 133(3))."
+    beyond_scope_why: "The cross-examination never reached the counter, so this is new matter in re-examination (Article 133(3))."
+    sustained: "Sustained. The counter was not raised in cross-examination; it cannot be opened now without the Court's leave."
+    overruled: "Overruled. Re-examination may explain what was raised in cross. The witness may answer."
+    withdraw: "I withdraw the question, my Lord."
+
+  - id: re.sure_leading
+    phase: re
+    asked_by: prosecution
+    text: "So there is no one else who could have done this, is there?"
+    draws: "witness.sure_led"
+    rephrase_draws: "witness.gave_phone"
+    flaw: LEADING
+    article: QSO-137
+    why: "A leading question on the very fact the Court must decide, in re-examination, where Article 137(1) bars it if objected to."
+    sustained: "Sustained. That is for the Court to decide, and you may not lead. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "Who was it that asked you for your passcode?"
+
+  - id: re.delay
+    phase: re
+    asked_by: prosecution
+    needs_cross_topic: record.complaint
+    text: "Tell the Court why you went to the Agency on the eleventh, and not sooner."
+    draws: "witness.four_days"
+    flaw: NONE
+    article: QSO-133
+    why: "Re-examination may explain a matter raised in cross-examination (Article 133(3))."
+    beyond_scope_why: "No one asked about the complaint in cross-examination, so this is new matter in re-examination (Article 133(3))."
+    sustained: "Sustained. That was not raised in cross-examination. Re-examination is confined to explaining what was."
+    overruled: "Overruled. The matter was raised in cross-examination. The witness may answer."
+    withdraw: "I withdraw the question, my Lord."
+draw:
+  low: {proper: 1, flawed: 2, court: 0}
+  medium: {proper: 1, flawed: 2, court: 1}
+  hard: {proper: 2, flawed: 3, court: 1}

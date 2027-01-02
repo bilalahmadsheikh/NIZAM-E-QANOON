@@ -998,6 +998,27 @@ m AS (
     ,(SELECT count(DISTINCT instrument_id) FROM instrument_facet WHERE facet = 'subject_matter')      AS fc_laws
     ,(SELECT count(DISTINCT judgment_id) FROM judgment_subject)                                        AS fc_judgments
 -- <<< A37 measures
+-- >>> A38 measures (D-482): names and candidates read from judgments point at provisions still held. A replay gives a law new
+--     ids; on 2 Jan 19 of 26 court names were left on retired ones and "pre-arrest bail" stopped finding CrPC s.498
+    ,(SELECT count(*) FROM provision_court_name)                                                       AS cn_names
+    ,(SELECT count(*) FROM provision_court_name n JOIN provision p ON p.id = n.provision_id WHERE NOT p.is_active)
+     + (SELECT count(*) FROM judicial_invalidation_candidate c JOIN provision p ON p.id = c.provision_id
+         WHERE NOT p.is_active)                                                                        AS cn_retired
+    ,(SELECT count(DISTINCT builder) FROM provision_court_name)                                        AS cn_builders
+-- <<< A38 measures
+-- >>> A39 measures (D-497): a section a province changed for itself is still a held one, and the change is that province's
+    ,(SELECT count(*) FROM v_provision_area_amendment_current)                                  AS aa_rows
+    ,(SELECT count(DISTINCT amended_instrument_id) FROM v_provision_area_amendment_current)     AS aa_laws
+    ,(SELECT count(*) FROM (SELECT DISTINCT ON (amended_observation_id, amended_expression_ordinal, amended_relative_path, territory,
+                                             amending_observation_id, amending_expression_ordinal, amending_relative_path, effect) id, assertion
+                           FROM provision_area_amendment
+                          ORDER BY amended_observation_id, amended_expression_ordinal, amended_relative_path, territory, amending_observation_id,
+                                   amending_expression_ordinal, amending_relative_path, effect, recorded_at DESC, id DESC) l
+    WHERE l.assertion = 'recorded' AND (SELECT count(*) FROM v_provision_area_amendment_current c WHERE c.id = l.id) <> 1) AS aa_unresolved
+    ,(SELECT count(*) FROM v_provision_area_amendment_current c JOIN instrument a ON a.id = c.amended_instrument_id
+                                                             JOIN instrument b ON b.id = c.amending_instrument_id
+    WHERE a.jurisdiction <> 'fed' OR b.jurisdiction::text <> c.territory OR b.kind <> 'act') AS aa_inconsistent
+-- <<< A39 measures
 )
 SELECT * FROM (
   SELECT 'C1' AS id, 'every acquired file becomes a blob'      AS criterion,
@@ -1293,6 +1314,16 @@ SELECT * FROM (
          ||' values outside their vocabulary; '||fc_outside||' rows outside the release; '||fc_builders||' builder(s)',
          '0 / 0; one builder',
          CASE WHEN fc_bad_value=0 AND fc_outside=0 AND fc_builders<=1 THEN 'PASS' ELSE 'FAIL' END
+    FROM m
+  UNION ALL SELECT 'A38','the courts'' names and struck-down candidates point at provisions still held',
+         cn_names||' names (reported); '||cn_retired||' rows on a retired provision; '||cn_builders||' builder(s)',
+         '0; one builder',
+         CASE WHEN cn_retired=0 AND cn_builders<=1 THEN 'PASS' ELSE 'FAIL' END
+    FROM m
+  UNION ALL SELECT 'A39','a section a province changed for itself is a held section, changed by that province''s own Act',
+         aa_rows||' changed units in '||aa_laws||' laws (reported); '||aa_unresolved||' unresolved; '||aa_inconsistent||' inconsistent',
+         '0 / 0; counts reported',
+         CASE WHEN aa_unresolved=0 AND aa_inconsistent=0 THEN 'PASS' ELSE 'FAIL' END
     FROM m
   UNION ALL SELECT 'A6','no overlapping law (enforced, not tested)',
          CASE WHEN excl_present=1 THEN 'EXCLUDE constraint present'

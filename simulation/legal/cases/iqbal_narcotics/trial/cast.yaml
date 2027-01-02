@@ -1,0 +1,36 @@
+# The trial's cast, its lengths and what changes from one hearing to the next (D-466); same form as ahmed_appeal/trial/cast.yaml.
+# The middle length follows the parcels: the officer who sealed them, then the one who kept them.
+case_id: iqbal_narcotics
+version: 1.0.0
+witnesses:
+  - {id: witness_01, file: witness_pw1.yaml, name: Sub-Inspector Sadia Noor, called_as: PW-1, side: prosecution, who: "the officer who searched the van", voice: female}
+  - {id: witness_02, file: trial/witness_pw2.yaml, name: Head Constable Nasir Abbas, called_as: PW-2, side: prosecution, who: "the moharrar, who keeps the police station's store", voice: male, look: officer}
+  - {id: witness_03, file: trial/witness_pw3.yaml, name: Dr. Waqar Hashmi, called_as: PW-3, side: prosecution, who: "the Government Analyst who tested the samples", voice: male}
+  - {id: witness_04, file: trial/witness_pw4.yaml, name: Inspector Javed Akhtar, called_as: PW-4, side: prosecution, who: "the investigating officer", voice: male}
+  - {id: witness_05, file: trial/witness_dw1.yaml, name: Gul Zaman, called_as: DW-1, side: defence, who: "a loader at the depot the van left from", voice: male}
+lengths:
+  short: {witnesses: [witness_01], defence_witness: false, card: "One witness: the officer who searched the van.", about: "One witness, the officer who searched the van. About ten minutes."}
+  medium: {witnesses: [witness_01, witness_02], defence_witness: true, card: "The officer who sealed the parcels, and the one who kept them.", about: "The officer who sealed the parcels and the one who kept them. About twenty-five minutes."}
+  long: {witnesses: [witness_01, witness_02, witness_03, witness_04], defence_witness: true, card: "Four witnesses, the analyst and the investigator too.", about: "The whole trial: four State witnesses, and your own if you call him. About an hour."}
+variables:
+  film:
+    none: "No photograph or film of the search was made, and the police papers do not say why."
+    photos: "The police took three photographs of the packets lying on the road. None shows the place they came from."
+  register:
+    blank: "The malkhana register shows the parcels coming in on 3 March. The column for who took the samples out, and when, is blank."
+    late: "The malkhana register's entry for the parcels is dated 5 March, two days after the seizure."
+  report:
+    bare: "The laboratory's report says the samples are charas. It does not say what tests were done."
+    full: "The laboratory's report names the tests done on each sample and gives their results."
+  prosecutor:
+    junior: "State counsel is new to narcotics work."
+    senior: "State counsel has twenty years of narcotics trials behind him."
+  bench:
+    patient: "The Judge is known to let counsel develop a point."
+    strict: "The Judge is known to have little patience for repetition or idle objections."
+  composure:
+    steady: "Sub-Inspector Sadia Noor is calm in the box."
+    guarded: "Sub-Inspector Sadia Noor is guarded, and answers a question that hurts the State only when pressed."
+  depot:
+    slip: "Gul Zaman, a loader at the depot, says the van was loaded and locked before the accused came for the keys. He has the depot's gate slip for that evening."
+    memory: "Gul Zaman, a loader at the depot, says the van was loaded and locked before the accused came for the keys. He has nothing in writing, and never told the police."

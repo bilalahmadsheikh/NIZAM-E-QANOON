@@ -63,7 +63,7 @@
     },
     {
       "key": "institute_name",
-      "label": "School",
+      "label": "School, college, university or board",
       "type": "text",
       "required": true,
       "validation": {

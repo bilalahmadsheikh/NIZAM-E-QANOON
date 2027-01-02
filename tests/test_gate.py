@@ -304,6 +304,11 @@ def test_one_unit_past_the_bundle_is_admitted_for_a_lay_term_and_never_makes_the
     assert [i.unit_id for i in out.items] == [f"u{i}" for i in range(1, 11)] + ["u12"]
     assert out.gate["late_unit"]["unit_id"] == "u12"
     assert out.gate["features"] == plain.gate["features"] and out.confidence == plain.confidence
+    # D-483: units holding the statute's words for a lay term, three at most, fewer when the bundle holds some
+    r.trace["rerank"]["lay_units"] = ["u12", "u14", "u17", "u19"]
+    assert [i.unit_id for i in G.gate(r, cal=CAL, territory_check=False).items][10:] == ["u12", "u14", "u17", "u19"]
+    r.trace["rerank"]["lay_units"] = ["u2", "u5", "u14", "u17"]
+    assert [i.unit_id for i in G.gate(r, cal=CAL, territory_check=False).items][10:] == ["u12", "u14"]
     weak = result([cand(i, -3.0 - i) for i in range(1, 15)])
-    weak.trace["rerank"] = {"late_lines": {"u12": "x"}}
+    weak.trace["rerank"] = {"late_lines": {"u12": "x"}, "lay_units": ["u12", "u13"]}
     assert isinstance(G.gate(weak, cal=CAL, territory_check=False), G.Abstention)

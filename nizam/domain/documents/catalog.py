@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +42,11 @@ class Template:
         return bool(self.meta.get("needs_lawyer", False))
 
     @property
+    def area(self) -> str | None:
+        """the one province or territory whose law the paper is written for; None for a paper good anywhere (D-473)"""
+        return self.meta.get("area")
+
+    @property
     def lawyer_notice(self) -> str | None:
         """Shown before the form, so the user knows the document is normally an advocate's work."""
         return LAWYER_NOTICE if self.needs_lawyer else None
@@ -75,6 +81,7 @@ class Catalog:
         self._lock = threading.Lock()
         self._signature: tuple | None = None
         self._templates: list[Template] = []
+        self._looked = float("-inf")
 
     @property
     def templates_dir(self) -> Path:
@@ -91,11 +98,18 @@ class Catalog:
         except OSError:
             return (str(path), None)
 
+    # looking at 88 files for a change took 0.4 s on a mounted drive, and one message to the assistant looks several times
+    LOOK_EVERY_S = 1.0
+
     def all(self) -> list[Template]:
+        with self._lock:
+            if time.monotonic() - self._looked < self.LOOK_EVERY_S:
+                return list(self._templates)
         paths = self._paths()
         signature = tuple(self._stamp(p) for p in paths)
         with self._lock:
             if signature == self._signature:
+                self._looked = time.monotonic()
                 return list(self._templates)
             found = []
             for meta_path in paths:
@@ -108,15 +122,27 @@ class Catalog:
                     continue
                 if template.docx.exists():
                     found.append(template)
-            self._signature, self._templates = signature, found
+            self._signature, self._templates, self._looked = signature, found, time.monotonic()
             return list(found)
 
-    def category_icon(self, category_id: str) -> str:
+    def changed(self) -> None:
+        """a template was installed, reviewed or removed here: look again at once"""
+        self._looked = float("-inf")
+
+    def _category_details(self) -> dict:
         try:
-            details = yaml.safe_load((self.data_dir / "categories.yaml").read_text(encoding="utf-8")) or {}
-            return str(details.get("categories", {}).get(category_id, {}).get("icon") or "folder")
+            details = (yaml.safe_load((self.data_dir / "categories.yaml").read_text(encoding="utf-8")) or {}).get("categories")
+            return details if isinstance(details, dict) else {}
         except (OSError, yaml.YAMLError, AttributeError):
-            return "folder"
+            return {}
+
+    def category_icon(self, category_id: str) -> str:
+        entry = self._category_details().get(category_id)
+        return str((entry.get("icon") if isinstance(entry, dict) else None) or "folder")
+
+    def category_order(self) -> dict[str, int]:
+        """the order categories.yaml lists them in (D-468); one it does not name comes after, by its id"""
+        return {str(key): n for n, key in enumerate(self._category_details())}
 
     def get(self, template_id: str) -> Template | None:
         # Looked up by comparison, never by building a path from the request.

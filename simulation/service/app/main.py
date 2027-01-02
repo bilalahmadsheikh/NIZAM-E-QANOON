@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import os
+import queue
+import secrets
 import threading
 from contextlib import asynccontextmanager
 from time import perf_counter
@@ -14,7 +16,8 @@ import binascii
 
 import yaml
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from .config import Settings
 from .llm import GoogleClient, KaggleTunnelClient, LLMClient, LLMUnavailable, LocalOnlyGuard, OllamaClient, ScriptedClient
@@ -24,6 +27,7 @@ from .models import AgentReply, AgentReplyData, Authority, CounselRequest, Couns
 from .monitoring import ExecutionMonitor
 from .packet import CasePacket, PacketError
 from .case_rag import CaseRag
+from .case_rules import rules_for, trial_cases
 from .counsel import CounselContext, arespond
 from .law_library import NOT_IN_CORPUS, LawLibraryRag, LawLibraryUnavailable, quote_statute
 from .translate import nllb_translator
@@ -34,8 +38,10 @@ from .drafting import DraftRequest, UnreadableFile, draft_case
 from .issues import IssueAssessor
 from .register import ArgumentRegister
 from .verdict import DecisionRules, VerdictWriter
+from .limits import COURT, Limits
 from .objections import ExaminationPlan, load_articles
-from .trial import TrialStore, create_trial_router
+from .owners import Owners
+from .trial import TrialStore, TrialStores, create_trial_router
 from .voice import LocalVoiceService, create_voice_router
 
 
@@ -211,25 +217,44 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
     else:
         client = OllamaClient(settings.ollama_url, settings.model, settings.request_timeout_seconds, expected_digest)
 
-    plan = ExaminationPlan.load(settings.packet_dir, load_articles(settings.evidence_articles))
-    trial_store = TrialStore(settings.trial_runtime_dir, packet, client, monitor, plan, library=LawLibraryRag(settings.law_library_url, 30))
+    law_library, trials = LawLibraryRag(settings.law_library_url, 30), {}
+    for case_id in trial_cases():   # every case with a trial written for it (D-466); the built-in one comes first
+        rules = rules_for(case_id)
+        folder = settings.packet_dir if case_id == packet.case_id else rules.folder
+        plan = ExaminationPlan.load(folder, load_articles(settings.evidence_articles, rules.law_files), rules.record_refs)
+        trials[case_id] = TrialStore(settings.trial_runtime_dir, client, monitor, plan, library=law_library, case_id=case_id)
+    trial_stores = TrialStores(trials)
+    trial_store = trial_stores.first
     voice_service = LocalVoiceService(settings, trial_store.tongue)
-    in_every_language = list(dict.fromkeys((part, trial_store.tongue.shown(text, language)) for language in ("mixed", "en", "ur") for part, text in trial_store.fixed_lines()))
+    fixed = {(case_id, language): [(part, trial_store.tongue.shown(text, language)) for part, text in store.fixed_lines()]
+             for case_id, store in trials.items() for language in ("mixed", "en", "ur")}
+    in_every_language = list(dict.fromkeys(line for lines in fixed.values() for line in lines))
     voice_service.keep(in_every_language)   # D-415: only the case file's own lines are ever kept as audio
 
+    to_make: queue.SimpleQueue[tuple[str, str] | None] = queue.SimpleQueue()   # the cases players have opened, each in its language
+
     def warm_voice() -> None:
+        """Every case's lines where a GPU speaks them; otherwise a case's own when a player opens it. This machine once spent
+        two hours of its processor and a gigabyte and a half on a case nobody had opened (D-475)."""
         monitor.record("voice.warm.started")
-        monitor.record("voice.warm.completed", **voice_service.warm(in_every_language))
+        monitor.record("voice.warm.completed", **voice_service.warm(in_every_language, far_only=True))
+        made: set[tuple[str, str]] = set()
+        while (opened := to_make.get()) is not None:
+            if opened in fixed and opened not in made:
+                made.add(opened)
+                monitor.record("voice.case.completed", case_id=opened[0], language=opened[1], **voice_service.warm(fixed[opened]))
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         if settings.voice_enabled and settings.voice_warm_on_start:
+            trial_stores.opened = lambda case_id, language: to_make.put((case_id, language))
             threading.Thread(target=warm_voice, name="voice-warm", daemon=True).start()
         application.state.packet = packet
         application.state.llm_client = client
         application.state.monitor = monitor
         monitor.record("service.ready", provider=client.provider, mode=client.mode, packet_version=packet.version)
         yield
+        to_make.put(None)
         voice_service.live.close()
         monitor.record("service.stopped")
 
@@ -238,9 +263,18 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         version="1.0.0",
         lifespan=lifespan,
     )
+    application.add_middleware(Owners)   # D-467: whose hearing it is
+    if os.getenv("NQ_LIMITS", "on").lower() != "off":
+        application.add_middleware(Limits, rules=COURT, proxies=os.getenv("NQ_TRUSTED_PROXIES", ""), scale=float(os.getenv("NQ_LIMITS_SCALE", "1")), plain=True)
     application.include_router(create_voice_router(voice_service, monitor))
-    application.include_router(create_trial_router(trial_store, monitor))
+    application.include_router(create_trial_router(trial_stores, monitor))
     application.state.trial_store = trial_store
+    application.state.trial_stores = trial_stores
+
+    @application.exception_handler(RequestValidationError)
+    async def refused(request: Request, exc: RequestValidationError):
+        # Where and why, never what was typed: a case somebody wrote is theirs (docs/07 §8, D-494).
+        return JSONResponse(status_code=422, content={"detail": [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]})
 
     @application.middleware("http")
     async def monitor_http(request: Request, call_next):
@@ -477,14 +511,14 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
             monitor.record("cases.build.rejected", error_count=len(exc.errors))
             raise HTTPException(422, {"errors": exc.errors})
         monitor.record("cases.created", case_id=meta.case_id, source=meta.source, real_case=meta.real_case, material_issues=meta.material_issues)
-        return meta.model_dump()
+        return meta.model_dump(exclude={"owner"})
 
     @application.get("/user-cases/{case_id}")
     async def read_case(case_id: str) -> dict[str, Any]:
         try: engine = library.engine(case_id)
         except CaseNotFound: raise HTTPException(404, "Case not found")
         if engine.meta is None: raise HTTPException(404, "Built-in cases are not user cases")
-        return engine.meta.model_dump()
+        return engine.meta.model_dump(exclude={"owner"})
 
     @application.delete("/user-cases/{case_id}")
     async def delete_case(case_id: str) -> dict[str, Any]:
@@ -503,8 +537,13 @@ def create_app(settings: Settings | None = None, llm_client: LLMClient | None = 
         return draft.model_dump()
 
     @application.get("/builder", response_class=HTMLResponse)
-    async def case_builder() -> str:
-        return (Path(__file__).parent / "static" / "case_builder.html").read_text(encoding="utf-8")
+    async def case_builder() -> HTMLResponse:
+        # the page runs its own script and nothing else's, talks to this service only, and no other site can frame it
+        nonce = secrets.token_urlsafe(16)
+        page = (Path(__file__).parent / "static" / "case_builder.html").read_text(encoding="utf-8").replace("<script>", f'<script nonce="{nonce}">')
+        return HTMLResponse(page, headers={
+            "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
 
     @application.post("/session/scorecard", response_model=Scorecard)
     async def scorecard(body: SessionRequest, request: Request) -> Scorecard:

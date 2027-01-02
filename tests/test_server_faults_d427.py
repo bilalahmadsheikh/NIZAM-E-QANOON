@@ -130,13 +130,15 @@ def test_one_line_per_request_with_no_body_and_no_full_address(tmp_path):
         r = c.post("/v1/answers", json={"q": "my husband beats me"})
         assert len(r.headers["x-request-id"]) == 16
         c.get("/v1/law/7?q=bail")
+        c.get("/v1/limitation/cases?q=my+brother+took+the+house")      # D-469: what happened to a person is not kept
     text = (tmp_path / FILE).read_text(encoding="utf-8")
-    assert "husband" not in text
-    a, b = [json.loads(x) for x in text.splitlines()]
+    assert "husband" not in text and "brother" not in text
+    a, b = [json.loads(x) for x in text.splitlines()][:2]
     assert a["status"] == 200 and a["id"] == r.headers["x-request-id"]
     assert b["route"] == "/v1/law/{x}" and b["query"] == "q=bail"
     assert masked("203.0.113.7") == "203.0.113.x" and masked("2001:db8:1:2::9") == "2001:db8:1::x"
-    assert {s["route"] for s in summary(text.splitlines())} == {"POST /v1/answers", "GET /v1/law/{x}"}
+    assert {s["route"] for s in summary(text.splitlines())} == {"POST /v1/answers", "GET /v1/law/{x}",
+                                                                 "GET /v1/limitation/cases"}
 
 
 # ---- saved questions and the API's login (needs the database) -------------------------------------------------------

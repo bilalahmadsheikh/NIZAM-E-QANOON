@@ -1,0 +1,67 @@
+template_id: special-power-of-attorney
+category: civil_law
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'Give only the powers that are needed. A power of attorney for selling or otherwise transferring
+          immovable property is another document: it must be registered, and it carries a different duty.'
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/registration-act-1908-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Registration Act 1908 (Punjab), section 17(1)(bb); Stamp Act 1899, Schedule I, Article 48.
+      attestation:
+        value: If the attorney will present documents for registration, it must be executed before and authenticated
+          by the Registrar or Sub-Registrar of the place where you live. If you live outside Pakistan, a notary
+          public, a court or the Pakistan consul does it. For other uses ask the office that will receive it whether
+          a notary's attestation is enough.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/registration-act-1908-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Registration Act 1908 (Punjab), section 33(1).
+      office:
+        value: null
+        source_url: null
+        last_verified: null
+        note: It is shown to each office where the attorney acts for you.
+      applicability:
+        filing:
+          value: depends
+          reason: The attorney shows it to each office where they act for you.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Write each power in plain words, with the property, office or case it is about.
+      - text: Print it on stamp paper of the right value and sign it before two witnesses, with the attorney.
+      - text: Have it authenticated as the attestation step says. Abroad, the Pakistan consulate does this.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/registration-act-1908-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Registration Act 1908 (Punjab), section 33(1)(c).
+      - text: Give the attorney the original, and keep a copy. To end it, write to the attorney and to every office
+          where it was used.
+      procedure_note: A general power of attorney covers everything and is easily misused; this one names what it
+        covers.
+      stamp_rule: punjab-power-of-attorney
+law:
+- document: 2863
+  unit: '2'
+  says: by the authority of the donor of the power
+- document: 4261
+  unit: '17'
+  says: an instrument which grants power to an attorney
+- document: 4261
+  unit: '33'
+  says: a power-of-attorney executed before and authenticated by the Registrar or Sub-Registrar within whose district
+    or sub-district the principal resides
+- document: 4261
+  unit: '33'
+  says: a power-of-attorney executed before and authenticated by a Notary Public, or any Court, Judge, Magistrate
+- document: 4331
+  unit: '48'
+  says: when executed for authorizing not more than ten persons
+open_questions:
+- Which offices accept a notarised power of attorney, and which ask for the Sub-Registrar's?

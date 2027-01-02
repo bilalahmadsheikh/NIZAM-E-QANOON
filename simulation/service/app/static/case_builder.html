@@ -97,6 +97,18 @@
   </section>
 </main>
 <script>
+// The courtroom app opens this page with the device's key after the #, which no browser sends to a server. It is taken out of
+// the address at once. Opened by itself, the page keeps a key of its own, so its cases are this browser's alone (D-467).
+const KEY = (() => {
+  const given = new URLSearchParams(location.hash.slice(1)).get("k");
+  if (given) { sessionStorage.setItem("k", given); history.replaceState(null, "", location.pathname); }
+  const kept = sessionStorage.getItem("k") || localStorage.getItem("k");
+  if (kept) return kept;
+  const made = [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem("k", made);
+  return made;
+})();
+const ask = (path, options = {}) => fetch(path, { ...options, headers: { ...(options.headers || {}), "X-Nomosphere-Device": KEY } });
 const $ = (id) => document.getElementById(id);
 let catalogue = { case_types: [], authorities: [] };
 
@@ -240,11 +252,11 @@ function problems(detail) {
 }
 
 async function loadCases() {
-  const cases = await (await fetch("/cases")).json();
+  const cases = await (await ask("/cases")).json();
   $("cases").replaceChildren(...cases.map((item) => el("li", {}, el("strong", {}, item.title), " ", el("code", {}, item.case_id), " ",
     item.builtin ? el("span", { class: "hint" }, "(built-in)") : el("span", {},
-      el("button", { type: "button", onclick: async () => fill((await (await fetch(`/user-cases/${item.case_id}`)).json()).form) }, "Copy into form"), " ",
-      el("button", { type: "button", onclick: async () => { if (confirm(`Delete "${item.title}" and its hearings?`)) { await fetch(`/user-cases/${item.case_id}`, { method: "DELETE" }); loadCases(); } } }, "Delete")))));
+      el("button", { type: "button", onclick: async () => fill((await (await ask(`/user-cases/${item.case_id}`)).json()).form) }, "Copy into form"), " ",
+      el("button", { type: "button", onclick: async () => { if (confirm(`Delete "${item.title}" and its hearings?`)) { await ask(`/user-cases/${item.case_id}`, { method: "DELETE" }); loadCases(); } } }, "Delete")))));
 }
 
 $("add_fact").onclick = () => addFact(); $("add_ground").onclick = () => addGround(); $("add_custom").onclick = () => addCustom();
@@ -256,14 +268,14 @@ $("draft").onclick = async () => {
   const bytes = new Uint8Array(await file.arrayBuffer()); let binary = "";
   for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
   say("ok", "Reading the file on this computer… With the local model this can take a few minutes.");
-  const response = await fetch("/user-cases/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: file.name, content_base64: btoa(binary) }) });
+  const response = await ask("/user-cases/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: file.name, content_base64: btoa(binary) }) });
   const body = await response.json();
   if (!response.ok) return say("error", "The file could not be drafted.", problems(body.detail));
   fill(body.form); say("ok", `Draft ready (${body.method === "model" ? "local model" : "from the file's headings"}). Check every field before creating the case.`, body.notes);
 };
 $("form").onsubmit = async (event) => {
   event.preventDefault();
-  const response = await fetch("/user-cases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
+  const response = await ask("/user-cases", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(collect()) });
   const body = await response.json();
   if (!response.ok) return say("error", "Please fix these before the case can be created:", problems(body.detail));
   say("ok", `Created "${body.title}" (${body.case_id}). Material issues: ${body.material_issues.join(", ")}.`, ["Open the courtroom app → Appeal Hearing → Choose Case to argue it."]);
@@ -271,7 +283,7 @@ $("form").onsubmit = async (event) => {
 };
 
 (async () => {
-  catalogue = await (await fetch("/user-cases/catalogue")).json();
+  catalogue = await (await ask("/user-cases/catalogue")).json();
   $("case_type").replaceChildren(...catalogue.case_types.map((item) => el("option", { value: item.id }, item.title)));
   fill({}); loadCases();
 })();

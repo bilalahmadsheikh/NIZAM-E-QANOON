@@ -89,7 +89,7 @@ Area: architecture · Status: standing
 - Where: docs/01; docs/08 §3.5.
 
 ### D-008 · 2026-08-28 · Retrieval and generation choices (ADR-2, ADR-4, ADR-5, ADR-6)
-Area: architecture · Status: standing (L3/L4 not yet built)
+Area: architecture · Status: standing (L3/L4 not yet built); ADR-4 narrowed by D-458
 - Decision:
   - Fine-tune the retriever and reranker; generation sits behind a provider port (ADR-2).
   - Retrieve across Urdu and English directly, not through a translation pipeline (ADR-4).
@@ -1171,6 +1171,633 @@ only
     bribery case belongs in the next golden set.
 - Where: nizam/retrieval/aliases.py (`_LAY_TABLE`, `lay_gloss`, the rishwat row), nizam/retrieval/query.py;
   tests/test_aliases.py.
+
+### D-498 · 2027-01-02 · The narcotics trial has its own recorded voices; a trial's lines are added to the pack, not rebuilt
+Area: L5 courtroom (voices) · Status: standing; adds to D-434, D-466 and D-475
+- The second trial's 1,201 new lines were performed on one Kaggle session in about five hours, by the same cast. 1,170 passed the check of what was said; the other 31 are left to the live voice, never
+  said wrongly. With the 494 lines it shares with the first trial, 1,664 of its 1,695 lines are recorded. The pack is now 2,943 lines, 296 minutes, 122 MB.
+- **Decision:** `build_pack.py --add` keeps every line already held and adds only new ones. Before, a second trial's build would have replaced the first's.
+- Found: `court_lines.py` had stopped working when the trials became folders of data (D-466); it reads the closings from the case's own folder again.
+- The third trial (online blackmail) needs 1,224 lines; its render is queued on the same account.
+- Where: `tools/voices/build_pack.py`, `tools/voices/court_lines.py`, docs/COURT-VOICES.md.
+
+### D-497 · 2027-01-02 · A section a province has changed for itself says so, with the province's Act
+Area: L1/L2 (new table, migration 0164), audit, L6, L7 · Status: standing; adds to D-496; docs/03b §1.1
+- Found while closing D-496: provinces have rewritten sections of the two Codes, the Registration, Stamp, Land Acquisition, Partnership, Drugs, Succession and Limitation Acts for themselves. The library holds both
+  the federal print and the province's Act, and showed the federal words for that province with nothing said.
+- **Decision:** the change is recorded, unit by unit, from the amending Act's own commands ("In the said Act, for section 96, the following shall be substituted"): changed, new units added after it, or removed (an
+  Article of a Schedule). No text is built and serving does not change. Read only from a province's own current **Act**, for a law held as one federal text and not in the province's own copy; never a Bill,
+  an Ordinance (it can lapse), a West Pakistan Act of 1955 to 1970, or a federal Act found on a province's portal. "The said Act" is the law the Act itself says it amends: a first draft took a law named in
+  passing for it and gave 32 wrong rows, caught by reading every row before recording.
+- 184 units in 23 laws, from 46 Acts: among them 20 sections of the Code of Civil Procedure in KP, and the Registration, Land Acquisition, Partnership and Stamp Acts in Sindh.
+- **Decision, what the reader sees:** under the section and beside a citation in an answer: "Changed in Khyber Pakhtunkhwa. These are the federal words; the change is in" and the Act, which opens at its own
+  section; or "adds more here". With an area chosen, that area's note alone; on a date before the Act, none (INV-5).
+- No guide page (fees, time limits, where to go, course of a case) quotes for a province a section that province has changed: checked over all 514 units they name.
+- Audit A39: every standing row is a held unit of a federal text, changed by that province's own Act. The recorder runs after every replay (step 4a2).
+- Where: `infra/postgres/migrations/0164_provision_area_amendment.sql`, `tools/record_area_amendments.py`, `nizam/storage/area_changes.py`, `tools/audit/criteria.sql`, `AreaNote` in
+  `apps/mobile/lib/presentation/statute_text.dart`; tests/test_area_amendments.py.
+
+### D-496 · 2027-01-02 · What an amending Act takes out of a law is read; a section one area has dropped says so
+Area: L1/L2 (repeals at unit level), L6, L7 · Status: standing; extends the unit repeals of migration 0102; docs/03b, docs/SCHEMA.md
+- Found with D-495: KP's 2020 amending Act deletes sections 100 to 103 of the Code of Civil Procedure (the second appeal), and the library went on serving them for KP. The recorder read only a law that
+  names the other law in the same sentence. An amending Act names it once, "hereinafter referred to as the said Act", and then says "In the said Act, sections 100, 101, 102 and 103 shall be deleted".
+- **Decision:** that form is read, under the rules already in force: a plain list of whole units, one law matched, each unit held once and still printed as law. "The said Act" is the nearest law named before
+  it; if none is named, nothing is read. A clause that puts other words in the unit's place is not a removal. **Only an Act is read this way:** an amending Ordinance can lapse and the section then stands again.
+- 47 such clauses are held. 13 rows recorded in 8 laws, each read by hand against the amending law: the four sections for KP; the rest within one place (Sindh Finance Acts 1996 and 2010, Sind Local
+  Government Ordinance 1979, AJK Electoral Rolls Ordinance 1970, two Balochistan laws among them). The Peshawar High Court's judgments confirm that the 2020 Act repealed the 2019 one and deleted the four
+  sections, and a search found no later Act that restores them.
+- **Decision, what the reader sees:** a section still law elsewhere carries one line, "Not law in Khyber Pakhtunkhwa. It was taken out there by" and the Act, which opens at its own section; in the reader and
+  beside the citation under an answer. With KP chosen the section is not served, and the page gives the reason. All of it from records (`withdrawn_in`).
+- The contract generator now accepts a list an older server leaves out, so an updated app still opens on it.
+- Acts that change words inside a section for one province: D-497.
+- Where: `tools/record_provision_repeals.py`, `nizam/storage/area_changes.py`, `library_read.py`, `nizam/api/library.py`, `answers.py`, `apps/mobile/lib/presentation/statute_text.dart`, `reader.dart`,
+  `answer_view.dart`; tests/test_provision_repeal.py, test_provision_repeal_serving.py, test_answers_api.py, apps/mobile/test/statute_text_test.dart.
+
+### D-495 · 2027-01-02 · How a case goes, from the report or the claim to the appeal, each stage in the area's own law
+Area: L5 (procedure guides), L6, L7 · Status: standing; adds to D-477 to D-479 and D-490; docs/06 §10
+- Found: "What happens after an FIR is registered?" is one of the questions the home page offers, and it gets no answer (D-493): the steps are spread over a Chapter and no one section holds them.
+  FIR, bail and trial is among the largest groups a helpline hears (docs/DEMAND-RESEARCH.md §1).
+- **Decision:** two courses, criminal and civil, in `nizam/domain/course/course.yaml`. Each stage is one plain line with no number in it, and the law's own words below it, cut from the record on the date
+  asked, with its citation. A stage the area's law does not print is left out. In a criminal case the reader chooses the Court of Session or a Magistrate, since each does the stage under its own section.
+- **Decision, areas:** an area whose own Act changed the Code is given that Act's words, never the federal print's. Read for this: KP's 2020 Act (which civil court takes a claim of what value, the time to
+  answer, issues, commissions, arguments, the appeal, and **no second appeal**), Punjab's own print (the right to defend closes; no separate application to enforce a decree), Sindh 2018 (mediation),
+  Balochistan 2010 and 2019. Balochistan's costs Act of 2026 is not used: it starts on a date still to be notified. AJK and Gilgit-Baltistan: not held, and said on the page.
+- The where-to-go page now names, in KP, the Civil Judge or the District Judge by the value of the claim, from section 3 of that Act; it had sent the reader to the filing counter. Six of its troubles link to the course.
+- An answer, or a question that got none, links the course when the question asks how a case goes on (`courses`). Of 1,222 texts in the golden sets none is linked; of the 90 offered questions, the FIR one.
+- In the app the law's words are open for students, lawyers and judges and a tap away for everyone else.
+- Not done: a family, rent, labour, narcotics or terrorism case, whose own Acts set their steps (the page says so); review by a lawyer, as docs/06 §10 asks for a guide.
+- Where: `nizam/domain/course/`, `nizam/api/course.py`, `nizam/api/answers.py`, `nizam/domain/forum/forum.yaml`, `apps/mobile/lib/presentation/course.dart`; tests/test_course.py, test_course_db.py,
+  apps/mobile/test/course_test.dart.
+
+### D-494 · 2027-01-02 · A refused request is not read back to its sender
+Area: L6, L5 courtroom (docs/07 §8, docs/11) · Status: standing
+- **Decision:** a request the server cannot accept is answered with where the fault is and why. It no longer carries the words that were sent. docs/07 §8 says a problem's details never include the query, and the
+  document routes already kept to it; every other route of the API, and the courtroom, echoed the whole value.
+- Where: `nizam/api/library.py`, `simulation/service/app/main.py`; tests/test_library_api.py, simulation/service/tests/test_api.py.
+
+### D-493 · 2027-01-02 · The offered questions asked live: two everyday problems found, two strict checks eased
+Area: L3 (docs/04 §2.1), L4 (T0, T1), serving script · Status: standing; `nizam.t0/10`, `nizam.t1/17`; adds to D-424, D-457, D-483
+- Found: of the home page's 91 offered questions, 42 were asked live before the GPU sessions ended; 37 were answered, 3 abstained and 2 were refused by the checks.
+- **Decision, search words:** a brother or sister kept out of the family house is a co-owner, and the statutes' words are "partition" and "immovable property"; a deposit not returned is "advance
+  rent" and "security", before a Rent Tribunal. Two rows, as D-483's. "My brothers refuse to give me my share of the house" now gets an answer (the suit for partition, and who decides a disputed share).
+  The deposit question is answered for Punjab; with no area chosen it was not asked again, the sessions having ended.
+- **Decision, checks:** "extends to causing death in two situations: ...; and ..." counts the writer's own list and is no number the law must state, only where the list holds that many. A quotation found
+  word for word in the other official print of the same Act, its name differing in capitals or punctuation alone, cites that print.
+- **Measured:** 497 stored live replies: 382 → 383 verified, none lost. No offered or golden question but the two above uses the new search words.
+- **Left as it is:** "What happens after an FIR is registered?" abstains. The steps are spread over Chapter XIV of the Code and no one section answers it; the gate is not moved for it (INV-2).
+- **Script:** `./nz api restart` stopped waiting after 10 seconds, so an answer being written left the old process alive and nothing started. The server now gives such answers 15 seconds and the script 20.
+- Where: `nizam/retrieval/aliases.py`, `nizam/generation/t0.py` (`mend_quotes`), `t1.py` (`_without_own_count`), `nz`; tests/test_aliases.py, test_quote_mending.py,
+  test_generation_d373_checks.py.
+
+### D-492 · 2027-01-02 · A third trial in Nomosphere: online blackmail (owner)
+Area: L5 courtroom, L7 · Status: standing; played in a built player 2 Jan; no recorded voices, and no lawyer has read the case
+- **Decision:** the third trial is **The State v. Danish Saleem**. A teacher leaves her phone at a repair shop; four days later a false profile carries her photographs and asks her for money. The
+  number behind it is in a repair boy's name, and the phone it was opened on lay in a drawer three people used. It is fictional. Charged under sections 20 and 24 of the Prevention of Electronic Crimes
+  Act, 2016; the sentences are one and three years, inside the Act's own range, with compensation under section 45.
+- **What it turns on** is what the High Courts' recent judgments on phones and screenshots turn on: what is found on a device does not prove who used it, and a phone sent for examination unsealed leaves
+  room for doubt. Law and judgments are read from the corpus by a builder; paragraphs that name a complainant were left out.
+- **It has no gap that decides it alone.** In the narcotics trial one missing link acquits, because the Supreme Court has said so of narcotics. No judgment we hold says so of a phone, so here an unsealed
+  phone weighs and does not settle.
+- **The complainant:** her photographs are ordinary wedding pictures. The Court stops insulting questions about her, and every ending, acquittal included, records that she was wronged.
+- **The scripted arguments** the difficulty replay uses moved from the tool into each case's `trial/balance.yaml`, so the tool names no case either.
+- Why: blackmail with pictures is among what people bring most to legal helplines (docs/DEMAND-RESEARCH.md), and the owner asked for more storylines drawn from Pakistani case law.
+- Measured: 24 scripted hearings for each length and level as defence: a careful player wins all at the two easier levels and 67-71% at the hardest, an idle one none. 548 lines are written in Urdu and in
+  the bilingual register; none falls back to English in 72 whole hearings. Played in the Windows player, short as defence and long as the Judge; EditMode 82 and PlayMode 51 tests pass.
+- Where: `simulation/legal/cases/saleem_online/`, `simulation/legal/build_online_law.py`, `simulation/evaluation/trial_balance.py`, `apps/mobile/lib/presentation/simulation.dart`,
+  `simulation/LIVE-TRIAL.md`; `simulation/service/tests/test_trial_cases.py`.
+
+### D-491 · 2027-01-02 · Three strict readings that lost two sound answers, and a segmenter that forgot to put its rules away
+Area: L4 (T0, T1), L1 (segmenter) · Status: standing; `nizam.t1/16`, `nizam.t0/9`
+- Found: two questions in six asked live got no answer. Both replies were right.
+  - "When can an ex parte decree be set aside and within what time?": "a defendant may apply ... within thirty days" was refused, since the Limitation Act's row reads "By a defendant, for an order to
+    set aside a decree passed ex parte" and never says "may".
+  - "I bought a plot but the seller will not transfer it": a claim was refused for leaving out "(except as otherwise provided by this Chapter)". After a comma those words were already read as
+    boilerplate (D-349); in brackets they were not. Another claim's quotation had stopped inside a word.
+- **Decision:** a row of the Limitation Act supports "may apply", "may appeal" or "may sue" beside the time it gives, and no other permission. The bracketed saving is read as the unbracketed one. A
+  quotation that stops inside a word is carried to the end of it from the record; one that starts inside a word is refused as before.
+- **Measured:** 449 stored live replies: 335 → 337 verified, none lost. Golden dev, with each packet's own versions taken as current: 258 and 258 of 268. (Graded against today's corpus it reads 204,
+  because 136 of its packets cite versions of laws read again in D-459. A stored packet measures the checks only when its own versions count as live.)
+- **The segmenter:** a law refused part-way left its rule profile active, so the next law built in the same process was read by the wrong rules. The build commands stop at a refusal, so no release is
+  known to be touched; it showed as five tests failing in one order and passing in another. Each build now runs in a context of its own.
+- Where: `nizam/generation/t0.py` (`whole_words`), `t1.py`, `draft.py`, `nizam/corpus/segment.py`; tests/test_generation_d373_checks.py, test_segment_d459_numbers.py.
+
+### D-490 · 2027-01-02 · A question that gets no answer still links where to go and how long there is
+Area: L6 (docs/07, docs/13 §5) · Status: standing
+- The links of D-474 and D-477 came only under an answer. They are read in the question, and their pages speak from the law's own words, so they never depended on the answer.
+- **Decision:** they are given when the library holds no sufficient answer and when an answer fails its checks. Not for another country's law or a person's records, where nothing was searched.
+- Where: `nizam/api/answers.py` (`pages_about`); tests/test_answers_api.py.
+
+### D-489 · 2027-01-02 · A number the writer copied from the law it cites is taken out of the claim, and the claim is kept
+Area: L4 (T0, docs/05) · Status: standing; `nizam.t0/9`; goes further than D-485
+- Found: a lawyer asked what is payable when a worker dies of the injury. The Act says "the amount shown in the second column of Schedule IV". The writer said the same, "Schedule IV" and all, in the
+  short answer and both rules. INV-1 lets no claim print a reference, so nothing was left and the answer failed.
+- **Decision:** where every reference in a claim stands in the words of a provision it cites, it is said without its number: "the schedule the provision names", or "the schedule cited" when the
+  claim cites it. The number stays in the quotation and the citation, which are the record's (INV-1). Every check then runs on the claim. A statement of what was not found may name one that any law in
+  the packet prints. A reference the cited words do not print still refuses the reply; a claim with a list of references, or more than two, goes alone as D-485 has it.
+- **Measured:** 438 stored live replies: three are touched, one refused → verified, none lost; the other two keep a claim D-485 left out. Asked again live: the amount, Rs. 4,00,000, from the
+  Schedule of Punjab's copy.
+- Where: `nizam/generation/t0.py` (`mend_references`), `draft.py`, `record.py`; tests/test_judgment_drop.py.
+
+### D-488 · 2027-01-02 · A person hurt or killed at work is told where to claim and how long there is
+Area: L5 (docs/06 §7, §8, §10) · Status: standing
+- Found: asked about a hand lost to a factory machine, the answer was right, but it offered neither the place to go nor the time there is. Both are printed in the compensation Acts.
+- **Decision:** "Hurt or killed at work" is a trouble of the where-to-go page and a situation of the time-limit page, under answers that are plainly about it, in English, Roman Urdu and Urdu.
+  The place is the Commissioner for the area of the accident, where the employer does not agree to pay. The time is read from each Act: three years from the accident or the death in Punjab,
+  Sindh, Khyber Pakhtunkhwa and Islamabad, five in Balochistan; sixty days for an appeal. The steps (written notice to the employer, the medical examination, who may apply) are read the same way.
+- Punjab's carries the Labour Code note: section 435 of the Code repeals this Act from a date not held here.
+- AJK and GB are told the law held names nobody. AJK's 2006 Act amends the 1923 Act, but AJK's own print of the 1923 Act is not held, and another area's text is not lent.
+- **Measured:** every entry is found in its law; of 736 questions in the app and the golden sets, the link appears under the one about an injury at work.
+- Looked at and left: an answer on unstamped documents whose claim about proviso (a) was refused. The claim could be read as admitting promissory notes, which the proviso excludes, so the refusal
+  was right, and the proviso already stands whole under the answer in the law's words (D-424).
+- Where: `nizam/domain/forum/forum.yaml`, `steps.yaml`, `related.py`, `nizam/domain/limitation/cases.yaml`, `related.py`; tests/test_forum.py, test_forum_db.py, test_limitation_db.py,
+  test_limitation_related.py.
+
+### D-487 · 2027-01-02 · A slip of the press in an official copy is told beside the text, never corrected in it
+Area: L1/L2 (docs/02, serving), L3, L4, L6, L7 · Status: standing
+- Found: asked what separates two kinds of murder, an answer said qatl-i-amd carries "death in lieu of imprisonment for life". Pakistan Code prints PPC s.302(b) as "punished with death FOR
+  imprisonment for life". The Punjab Prisons Rules, setting out the same clause, print "death or imprisonment for life", as do 74 passages of judgments (5 copy the slip).
+  Comparing 746 laws held in more than one copy, word by word, gave 2,412 one-word differences. Most are small, or amendments one copy lacks. Some reverse the law: Punjab's copy
+  of the Anti-Terrorism Act has "for a term less than one year" where the federal copy has "not less than"; its Workmen's Compensation Act has "TO suit for damages shall be maintainable" for "no suit";
+  the federal Standing Orders have "ON employer shall terminate" for "no employer".
+- **Decision:** the corpus keeps serving each copy word for word. A short list (`nizam/storage/printed_slips.yaml`, 21 entries, each read) says where a copy's slip changes what the law seems
+  to say, and which other official text held here prints the words right. The reader sees it under the clause ("Printing slip. This copy prints ...; ... prints ... That is a slip of the press, not a difference in the law."), in the law reader, in an
+  answer's sources; the writer sees it with the section. The other text's citation comes from its record (INV-1).
+- **A claim that copied a slip** has those words put right from the other text before the checks, and the record says so. A quotation is never touched.
+- An entry speaks only beside words that hold the slip, so an older text at an older date has none (INV-5); a test checks every entry against the corpus. A difference made by an
+  amendment is not a slip and never goes on the list.
+- Left: about 130 small differences in the main codes ("of" for "or") are not listed, since the meaning is plain. A court's own copy should be read before a print is quoted in a filing.
+- Where: `nizam/storage/printed_slips.py`, `evidence_read.py`, `library_read.py`, `nizam/retrieval/assembly.py`, `nizam/generation/t0.py` (`mend_slips`), `draft.py`, `nizam/api/library.py`,
+  `answers.py`; `apps/mobile/lib/presentation/statute_text.dart`, `answer_view.dart`; tests/test_printed_slips.py, `apps/mobile/test/statute_text_test.dart`.
+
+### D-486 · 2027-01-02 · "Intent only to cause harm", beside a greater intent, limits nothing
+Area: L4 (T1) · Status: standing; `nizam.t1/15`
+- Found: the app offered students "the difference between culpable homicide and murder in the Pakistan Penal Code". The Code no longer has those offences; its words are qatl-i-amd and qatl
+  shibh-i-amd. Asked with its own words, the answer was right and was refused: T1 read "involves intent only to cause harm" as a limit the law does not state.
+- **Decision:** the offered question uses the Code's words. In a claim that sets two things side by side, "only" next to the intent of an act is not read as a limit, where the sources define
+  the act by its intent. Every other "only", "solely" or "exclusively" still needs its source.
+- **Measured:** of every stored live reply, one is touched: that one, refused → verified.
+- Where: `nizam/generation/t1.py` (`_without_lesser_intent`), `record.py`, `apps/mobile/lib/domain/starting_points.dart`; tests/test_generation_d306_checks.py.
+
+### D-485 · 2027-01-02 · A copied "Part I" no longer refuses an answer; what a court said, filed as the law's, is shown with its case
+Area: L4 (docs/05 §T0) · Status: standing; adds to D-457; `nizam.t0/8`
+- Found: "My wife left and took my daughter. How can I see my child?" was refused whole. Seven statements were right; one said "matters listed in Part I of the Schedule", as the Family
+  Courts Act's own section does, and a reference of the writer's own refuses the reply. "Can I keep my children?" was answered without its substance: five sentences quoted word for
+  word from a judgment (a son until seven, a daughter until puberty) had been filed as rules, and a rule may cite provisions only, so all five were withheld.
+- **Decision:** (a) a law claim whose every reference stands in the words of a provision it cites is left out alone. It is still never shown: INV-1 is unchanged, and a reference the cited
+  words do not hold refuses the reply as before. (b) A rule or qualification claim that rests on a judgment's quoted paragraphs alone is moved, unchanged, to the interpretation
+  block, where the app shows it under its case. The record keeps what was moved. A claim with no quotation, or with a section beside the judgment, is not moved.
+- **Measured on stored replies:** of 28 that T0 had refused, 10 → 11 verified; of 423 replies, 9 had such a claim and none was lost. **Live:** both questions are answered.
+- An English answer to a question in Urdu or Roman Urdu is asked for English headings; "in the person's own words" had given Roman Urdu ones, one garbled. An English question's prompt
+  does not change by a letter.
+- Where: `nizam/generation/t0.py` (`_copied_reference`, `refile`), `draft.py`, `reply.py` (`_policy`), `record.py`; docs/05 §T0; tests/test_judgment_drop.py, tests/test_reply.py.
+
+### D-484 · 2027-01-02 · A question that asks what a word means goes to the section that defines it
+Area: L3 (docs/04 §3) · Status: standing; `NIZAM_DEFINED_TERMS` (on; `off` is the ablation arm)
+- Found, asking as a student: "What is a cognizable offence?" was declined. CrPC s.4 is a list of some twenty meanings, and no search by words or by sense put it near the question.
+- **Decision:** a question that asks only for a meaning is looked up among the terms the laws themselves define (D-108's table): up to three sections, of laws in force in the reader's places,
+  the law the courts cite most first. They are candidates: the reranker reads the defining line, and the same gate decides. A term no law defines changes nothing.
+  "What is the difference between X and Y?" is searched as two questions, each through its own gate, as D-376 does for two questions.
+- **The Evidence Order never says "dying declaration" or "hearsay".** Two rows of everyday words (D-455's table) give its own: a statement of a person who is dead, and oral evidence must be
+  direct. Both questions now find the right Article first and are still declined (.27 → .61 and about .57 against .663): the reader is offered the Articles, not an answer.
+- **Measured (live models), 38 student questions:** 28 → 32 pass, none lost. "Summons case" and "warrant case" stay declined, and rightly:
+  Pakistan's Code has omitted both definitions, so an answer would have been India's law. Golden dev has two questions of this form; both passed before.
+- Where: `nizam/retrieval/query.py` (`defined_term`, `two_terms`), `lexical.py`, `rerank.py`, `aliases.py`, `nizam/storage/unit_search.py` (`defined_units`); tests/test_defined_terms.py,
+  tests/test_aliases.py.
+
+### D-483 · 2027-01-02 · Custody and contract questions in a person's own words
+Area: L3 (docs/04 §2.1), L4 (T1), L5 · Status: standing; adds to D-109 and D-425
+- Found: "My husband divorced me. Can I keep my children?" found the divorce laws and not the Guardians and Wards Act; "What is a voidable contract?" was declined at .411.
+- **Decision:** two rows of everyday words (custody of a child; void and voidable agreements). Where such a row's words are in the question, and after the gate has passed on its own
+  features, up to three more sections ranked 11 to 30 join the bundle if their text holds three quarters of the statute's words. They never enter the gate's features, so they cannot
+  make a question pass. A judgment that reads one of them counts as one that applies the law found.
+- **The link beneath the answer:** "keep my children", "see my child" and their Urdu and Roman Urdu forms open the Family Court page; school, passport and jail questions do not. Of
+  736 offered and golden questions, 16 link that page; all were read and fit.
+- **Measured:** golden dev's custody case wrong → right; "What is a voidable contract?" .411 → .958. Questions without those words are untouched: their text to the reranker is the same.
+- Where: `nizam/retrieval/aliases.py` (`lay_words`, `holds_lay_words`), `rerank.py`, `gate.py` (`_lay_items`), `nizam/generation/t1.py`, `nizam/domain/forum/related.py`; tests/test_gate.py,
+  test_aliases.py, test_forum.py.
+
+### D-482 · 2027-01-02 · The courts' names follow a law when it is read again, and the audit says when they do not
+Area: L1/L2, audit · Status: standing; repairs a gap D-459 left, adds criterion A38
+- Found: asked live "can a person ask the court for bail before arrest", the answer never named CrPC s.498. The table of names the courts use (D-420) pointed at provisions D-459 had
+  retired: 19 of its 26 names no longer found anything, "pre-arrest bail", "private complaint" and "quo warranto" among them.
+- Done: both tables read from the judgments are built again (the same 26 names; 141 struck-down candidates, 25 of which had pointed at retired rows; none of those is served).
+  Asked again: s.498 leads, then who may not be given it (s.498-A), then the anti-terrorism courts. "What are the conditions for pre-arrest bail?", declined since D-459, is answered.
+- **Decision:** `./nz audit` gains A38: a court's name or a struck-down candidate on a retired provision fails. The step was already in the repair script; a partial run skipped it, and
+  nothing said so. Every other table that points at a provision was checked the same day: links, definitions, facets and judgments' citations are whole; the evidence tables hold retired
+  rows on purpose.
+- Where: `tools/audit/criteria.sql`, `docs/CORPUS-CRITERIA.md`.
+
+### D-481 · 2027-01-02 · Who may pass an order, and who may ask for it; two links where one was too few
+Area: L4 (T1), L5 · Status: standing; `nizam.t1/14`
+- Found: "My landlord will not return my security deposit" was refused twice. Its drafts were right: the Rent Tribunal can pass a final order on the security, and the tenant can apply to
+  it. T1 found no "may" in the definition they cited.
+- **Decision:** (a) a source that speaks of "a final order passed by a Rent Tribunal" says that Tribunal can pass one; only that power, of that body, is read from it. (b) A short answer
+  may say who can apply to which body when a rule claim of the same law, standing beside it, says the same of the same person and body. The short answer then cites that section too.
+  Any other "may" or "can" still needs its own source.
+- **Measured:** every stored live reply graded again, 300 → 302 of 412 verified, none lost. Golden dev's stored replies: nothing changes. Live: answered.
+- **Links beneath an answer (D-477):** up to two, not one. "My brothers will not give me my share" shows dividing a house and, since the asker may be a woman, the law for women kept out of
+  property. A landlord's deposit, eviction or notice links the rent page. Of 736 offered and golden questions, each with two links or a rent link was read; all fit.
+- Where: `nizam/generation/t1.py`, `record.py`, `nizam/domain/forum/related.py`; tests/test_generation_g1_t1.py, tests/test_forum.py.
+
+### D-480 · 2027-01-02 · My dates: hearings and last days, kept on the phone only
+Area: L7, privacy · Status: standing; its Android code compiles (Kotlin 1.8.22, android-35), not yet run on a phone
+- Decision: the app keeps the reader's own dates, a hearing or a last day to file, with a few words, the court and what to bring. They are written to the phone's private storage,
+  encrypted with a key the phone's keystore holds (docs/08 §8.4, `flutter_secure_storage` 9.2.4), and to nowhere else. No request carries one; a test holds that.
+  - **No account is asked for.** docs/13 §12 lets only a signed-in reader save a matter, because a saved matter there is on our server. Nothing here leaves the phone, and no account exists yet.
+  - The page says what this costs: the dates go if the app is removed. If a phone cannot keep or read them, the page says so and never shows a date as kept; it empties nothing by itself.
+  - After a hearing, "Set the next date" carries the case and the court forward and leaves the past hearing as it was.
+  - The last day worked out on the time-limits page can be kept in one tap. The day kept is the one that stands even if what the reader added is not proved (D-469).
+  - Reminding is left to the phone's own calendar, opened with the day filled in; the reader saves it there. The app asks for no calendar or notification permission.
+  - The home page shows the kind of date and how near it is, never the case, since others see that screen.
+- Why: the High Courts in Lahore, Peshawar and Sindh publish cause lists and case tools, and paid diaries exist for lawyers; a person with one case has none of that, and learns of the next
+  date once, aloud, in court. A missed hearing can cost the case.
+- Not done: no cause list is read, so a changed date is not noticed; the page tells the reader to check the court's own list the day before. Screenshots are not blocked (docs/08 §8.4
+  asks for it on draft and matter screens): a family may need to send one on. The document form does not block them either. For the owner to decide.
+- Where: `apps/mobile/lib/domain/diary.dart`, `data/diary_store.dart`, `state/diary_state.dart`, `presentation/diary.dart`, `MainActivity.kt` (`pk.nizam/calendar`); `test/diary_test.dart`.
+
+### D-479 · 2027-01-02 · Where to go for an arrest, a lost job and a house owned together
+Area: L5 (forum, procedure guides), L7 · Status: standing; adds three troubles to D-477 and their steps to D-478
+- Decision: three troubles are added, each with its places and steps read from the record: someone has been arrested (the court the case is before, the Court of Session or the High
+  Court for bail; the High Court, or a Sessions Judge it has empowered, when somebody is held unlawfully); dismissed or wronged at work (a worker: the Labour Court, or the
+  Commission in Islamabad and AJK, after a written grievance to the employer; a civil servant: the Service Tribunal of the area, after the department); dividing a house or land
+  owned together (the civil court for a house, shop or plot; the Revenue Officer for farm land whose share is recorded).
+  - A worker and a civil servant go to different places on different clocks, so the page says which is which before it names a court.
+  - Punjab's standing orders and Industrial Relations Act are in the list of laws its Labour Code repeals from a notified date (s.435), so the same note stands beside them as for wages.
+  - Their links beneath answers: 21 of the app's 89 offered questions now carry one and 48 of the 642 golden ones, each new one read. "When is a suit dismissed" and "may bail be
+    cancelled" carry none.
+- Why: by the helpline's count (docs/DEMAND-RESEARCH.md §1) FIR, bail and trial (2,425), partition (2,321) and service and employment (1,816) are three of the five largest troubles,
+  and the page had only the FIR.
+- Not held, and said on the page: farm land in Islamabad and AJK, all three in Gilgit-Baltistan, and arrest and shared property in AJK.
+- Where: `nizam/domain/forum/` (`forum.yaml`, `steps.yaml`, `related.py`), `apps/mobile/lib/domain/starting_points.dart` (the lawyer's bail tile); `tests/test_forum.py`, `tests/test_forum_db.py`.
+
+### D-478 · 2027-01-02 · Step by step: what the law asks for first, what happens next, and where a decision is taken after
+Area: L5 (procedure guides), L6, L7 · Status: standing; the statutory part of docs/06 §10, on the where-to-go page of D-477
+- Decision: under the court or office, the page shows the steps the area's law prints, in order: before filing, what the court or office does, and where to go
+  against its decision. Fourteen of the seventeen troubles have steps (`steps.yaml`, 156 wordings in the laws of seven areas).
+  - Each step is one plain line and the law's own words under it, cut from the record on the date asked, with its citation. Our line holds no number: how many days there
+    are is read only in the law's words, so a changed period cannot leave an old one standing on the page. A test refuses a number in our line.
+  - A step the area's law does not print, or no longer prints, is left out; the others stand. No step is shown where no place is.
+  - Only what a statute prints is here. How a filing counter works, forms and office hours are not in the corpus, and are not guessed (docs/06 §10, "Local practice").
+- Why: 27% of a helpline's callers had not acted on advice that was right, for want of step-by-step guidance (docs/DEMAND-RESEARCH.md §2). Some steps lose the case if missed:
+  in Punjab and Sindh a consumer court takes no claim without a written notice first; in KP and Balochistan the complaint is due in ten days.
+- Not done: steps for a civil suit for money, online harm and a writ (their steps are in rules and orders, or not in the law held); the rent appeal in Balochistan, whose scan is
+  garbled there; expert review of the table, as docs/06 §10 asks for a guide.
+- Where: `nizam/domain/forum/steps.yaml`, `service.py`, `nizam/api/forum.py` (`steps`), `apps/mobile/lib/presentation/where_to_go.dart`; `tests/test_forum.py`, `tests/test_forum_db.py`,
+  `apps/mobile/test/where_to_go_test.dart`; docs/06 §10.
+
+### D-477 · 2027-01-02 · Where to go: the court or office the law names, in the law's own words
+Area: L5 calculators (forum), L6, L7 · Status: standing; builds the forum row of docs/06 §8 for seventeen troubles
+- Decision: the reader says what happened (seventeen troubles in five groups, English and Urdu) and where, and is shown the court or office with the words of the law
+  that send them there, its citation, and links to the time limit, the fee and the paper for it.
+  - A table (`forum.yaml`) names the unit and the words. The words shown are cut from the record on the date asked. A place is given only while its unit is in
+    force and prints them, and, where the law says only "the Court" or "the Authority", only while its definition prints who that is.
+  - An area whose law held names nobody is told so; no other area's court is lent to it. A federal print serving a province is marked as one.
+  - Said beside the place: Punjab's consumer claims go to district judges since 2025 (s.26 as amended); Punjab's violence Act starts area by area; the Punjab
+    Labour Code 2026 repeals the wages Act from a date whose notice is not held.
+  - An answer links the page its question is plainly about, as D-474 does for time (`related.py`, rules, three scripts): 18 of the app's 96 offered
+    questions and 39 of the 642 golden ones, each read; one wrong link found and its rule closed.
+  - Place, time and cost stand together on Discover's "Before you file" card. What is chosen is not written to the request log.
+- Why: a case in the wrong place loses its time and its fee, and "where do I go" is what people ask before "what is the law". No model chooses a forum (D-INV-4).
+- Found on the way: the corpus serves the Balochistan Freedom of Information Act 2005 as current; it was replaced by the Right to Information Act 2021, not held
+  (open question below). It is left off the page.
+- Where: `nizam/domain/forum/`, `nizam/domain/law_words.py` (shared with D-476), `nizam/api/forum.py` (`/v1/forum/troubles`, `/v1/forum`),
+  `apps/mobile/lib/presentation/where_to_go.dart` (`/where`); `tests/test_forum.py`, `tests/test_forum_db.py` (every wording against the corpus),
+  `apps/mobile/test/where_to_go_test.dart`; docs/06 §8.
+
+### D-476 · 2027-01-02 · The court fee, read out of the law on the date asked, or said not to be settled
+Area: L5 calculators, L6, L7 · Status: standing; builds the court-fee row of docs/06 §8
+- Decision: a page says what it costs to file. The reader chooses the area and what is filed (a criminal case, a family case, a claim, getting back a place,
+  a fixed-fee paper) and, for a claim, its amount.
+  - Each figure is read out of the words printed in the unit in force on the date (`fees.yaml` names the unit and the words). If a later text drops those
+    words, no figure is given; an old one is never served. Every line carries its citation.
+  - Given: no fee in a criminal case, or in a civil one up to Rs 25,000, in Punjab, KP, Sindh and AJK; 7.5% up to Rs 15,000 for a larger claim in Punjab
+    and KP (KP at least Rs 500), half of it to get back possession; a family suit, Rs 15 (KP Re 1, AJK none).
+  - Not given, and said so: a larger claim in Sindh, Balochistan, Islamabad, AJK and Gilgit-Baltistan, and fixed fees everywhere.
+  - Process fees, stamps and a lawyer's fee are named as separate and not added in. What is typed is not kept in the request log's address: it is a POST.
+- Why: cost is among the first things people ask about going to court, and the true answer is often "nothing" or "fifteen rupees". Fees are provincial and
+  move often: Punjab's fixed fees were reported cut in September 2024 and again in August 2025 by instruments the corpus does not hold, so the
+  print that is held would mislead.
+- Where: `nizam/domain/court_fee/`, `nizam/api/court_fee.py` (`/v1/court-fee/kinds`, `/v1/court-fee`), `apps/mobile/lib/presentation/court_fee.dart`
+  (`/fees`; reached from Discover, the starting points and the time-limits page); `tests/test_court_fee.py`, `tests/test_court_fee_db.py`,
+  `apps/mobile/test/court_fee_test.dart`; docs/06 §8.
+
+### D-475 · 2027-01-02 · The courtroom makes voices ahead only for the case somebody opens
+Area: L5 courtroom, operations · Status: standing; narrows D-415
+- Decision: at start-up every case's fixed lines are made ahead only while a GPU session speaks them. Otherwise they are made when a player opens a case
+  (its story or a new hearing), for that case, in the language chosen. A line somebody is waiting for still comes first, and a line in the recorded pack
+  is never made.
+- Why: the second trial (D-466) has no recorded pack. With no speech session connected, one start of the courtroom spent two hours of this laptop's
+  processor and 1.6 GB of memory on its lines in three languages with nobody playing. Beside an audit that filled the 6 GB WSL has and its 8 GB of swap,
+  and nothing in it answered for twenty minutes.
+- Where: `simulation/service/app/main.py`, `voice.py` (`far_only`), `trial.py` (`TrialStores.opened`); `simulation/service/tests/test_voice_cast.py`.
+
+### D-474 · 2027-01-02 · An answer offers the time there is to file
+Area: L5 limitation, L6, L7 · Status: standing; adds to D-469
+- Decision: beneath an answer the app links the time-limit page its question is plainly about: unpaid wages, a bounced cheque, a rent order to appeal, and
+  fifteen more. Rules choose it, in English, Roman Urdu and Urdu, from the reader's words, then their English reading, then the question a follow-up
+  continues. It is a link: no period is stated and no case chosen (LIM-0). At most two; none under a declined question. Where a page is written for the other
+  side (a landlord's claim, a lender's), it is not offered to the tenant or the borrower.
+- Why: a claim brought late fails whatever its merits, and a reader who asks "what can I do" does not know to ask how long they have. Over the 642
+  golden-set questions it speaks on 39, over the app's own 95 on 7; each was read, and the loose ones of a first version (19) were removed by rule.
+- Where: `nizam/domain/limitation/related.py`, `nizam/api/answers.py` (`time_limits_about`), document_assistant.dart (`RelatedTimeLimits`);
+  `tests/test_limitation_related.py`.
+
+### D-473 · 2027-01-02 · A paper written for one area's law is not filled for another, and "Rs 350,000" is a person's own number
+Area: L5 document assistant, L6, L7 · Status: standing; adds to D-462
+- Decision:
+  - A template may say which area's law it is written for (`area` in `template.json`; four papers do, all Punjab's: the tenancy agreement, the heirs'
+    authorisation, the request to a Punjab body, the Punjab Ombudsman complaint). When every place the message names is in one other area the paper is
+    not begun; the reply (`status: elsewhere`) says whose law it is written for and that there is none of its kind for theirs. "I live in Karachi, the
+    flat is in Lahore" begins it.
+  - A number copied without its commas is the message's own.
+- Why: asked live for "a rent agreement for my flat in Karachi", the assistant filled Punjab's, with Punjab's registration steps. A cheque of Rs 350,000
+  was asked for again after the person had written it.
+- Where: `nizam/domain/documents/assist.py` (`elsewhere`), `catalog.py`, `nizam/api/documents.py`, `nizam/generation/form_values.py`,
+  `tools/papers/build.py`, document_assistant.dart; `tests/test_document_assist.py`.
+
+### D-472 · 2027-01-02 · Three ordinary questions that lost their answers to one line
+Area: L3 scope, L4 checks · Status: standing; adds to D-457, D-458, D-460 · t1/13, t4/3
+- Decision:
+  - **An exception quoted from its first word is stated** (T1). "Unless he can establish ..." beside the punishment for a dishonoured cheque was not
+    matched, because the matcher looked only after the word "unless"; the punishment was refused and no rule was left. A quote of the marker alone still
+    says nothing.
+  - **A failed note about a law that no shown statement cites is left out alone, and told** (T4). One bad note on the KP Assembly Secretariat Employees
+    Act cost "Can I be dismissed without notice?" four verified statements on two labour laws. A note on a law that is cited, or on one whose record is
+    not known, still refuses the whole answer: it may narrow what is shown (docs/05 §7).
+  - **The scope rules know "UAE mein chori ki saza"** in Roman Urdu. They had relied on the English reading (D-458), and the model returned none, so
+    Pakistan's law of theft was searched. The pattern is narrow: "Dubai mein mera shohar hai, us ke khilaf qanoon kya hai?" is still searched.
+- Measured: every stored live reply graded again, 291 verified before and 295 after, none lost, the four read by hand. 134 stored golden-dev replies: 105
+  before, 107 after, none lost.
+- Where: `nizam/generation/t1.py` (`condition_disclosed`), `t4.py` (`_stands_apart`), `nizam/retrieval/scope.py`;
+  `tests/test_generation_d384_checks.py`, `tests/test_generation_g2_t4.py`, `tests/test_scope.py`.
+
+### D-471 · 2027-01-02 · A question every search declined is asked once more in a statute's words, at the same pass mark
+Area: L3, L4 (docs/04 §2.1) · Status: standing; `NIZAM_LAW_WORDS` (on; `off` is the ablation arm); `nizam.law_reading/1`
+- Found: of 89 questions the app itself offers its readers, 10 were declined though the sections are held. A reader says "how can a wife get khula"; an Act says "a decree for
+  dissolution of marriage on the ground of khula".
+- **Decision:** when the gate has declined every search for want of evidence, the writer's model says the question again in the words a statute would use. The text is checked by D-458's
+  rules (no law named, no number added), searched, and passed or declined by the same gate at the same pass mark. The pass mark does not move and nothing is answered without it (INV-2);
+  the reader is shown the words that were searched, and the record keeps them with the prompt's hash (INV-3). One reading, never a second; none for a follow-up. It may be empty: a
+  question no statute could answer is then declined as before.
+- **Measured (live models):** golden dev, answerable: passed 238 → 243 of 245, passed with the right law 233 → 237. Offered questions 79 → 84 of 89. Golden dev's unanswerable questions: 2 of 29
+  passed wrongly, before and after. Twenty harder ones written for this, which no statute answers ("how do I train my landlord's dog?"): 12 → 13 of 20 passed.
+  That set is the gate's known weakness, not this step's: twelve pass as first asked.
+- Costs one short call (about 2 s) and one more search, only for a question that would have been declined.
+- Where: `nizam/generation/reading.py` (`law_reading`), `nizam/retrieval/gate.py` (`other_words`), `nizam/api/answers.py`; `evals/law_reading.py`.
+
+### D-470 · 2027-01-02 · One slow status read no longer makes a whole answer "the models are down"
+Area: L4, live operation · Status: standing; the longer wait at the server applies from the next writer session
+- Decision:
+  - Before an answer is written the API asks the writer's server which model and which adapters it holds. Each of these two short reads is now asked up to
+    three times, three seconds apart, when the connection fails or the server says it is busy. A refusal (a wrong token) is still final at once.
+  - The session's proxy waits 30 s for the adapter list, not 10.
+- Why: on 2 Jan, with three questions at work, "At what rate is zakat deducted from a savings account?" was refused after 69 s as the models being
+  down. They were not. llama-server reads out its adapter list only between two batches of work, and a long prompt held it past the proxy's 10 s.
+- Where: `nizam/generation/providers/openai_compat.py` (`_status`), `serve_qwen4.py`; `tests/test_generation_g2_provider.py`. The decision of D-364 is
+  unchanged: a server that stays down is down, and nothing stands in for it.
+
+### D-469 · 2027-01-02 · The time there is to file, and its last day, worked out from the law's own words (owner)
+Area: L5 limitation, L6, L7 · Status: standing; docs/06 §7 built but for the court calendar and contested facts (below)
+- Decision:
+  - **The reader chooses the case; the service never does** (LIM-0). Home opens "How long is there to file?": 31 situations in seven groups, English and
+    Urdu, or the reader's own words. Each leads to the rows of the law it could be, shortest time first, in the law's words, each a link to its text.
+  - **Every period is read from the corpus at the date asked**, never typed into code (INV-1, INV-5). The Limitation Act's First Schedule is read from the
+    federal print, and from Punjab's own for Punjab. About 60 periods in special laws (wages, consumers, rent, family, service, labour, tax and others)
+    are named in `cases.yaml` by document, unit and a fragment of the printed words; a fragment the law no longer holds withdraws the entry.
+  - **A special law's own time governs** (s.29(2)), and the general Act's acknowledgment and disability rules are not offered with it.
+  - **The date shows its working**: the day left out (s.12), the time for a copy, an acknowledgment (s.19), disability (ss.6, 8), a case first filed in the
+    wrong court (s.14), each with its section. It says what it would be without what the reader added, and what else can move it. Nothing a judge must
+    find (sufficient cause, fraud, good faith) is decided: it is named, with its section.
+  - **Where the print cannot be relied on, no date is given.** Article 183 prints two periods. Article 154, a criminal appeal to a court below the High
+    Court, says "Thirty years" in both official prints, beside thirty days for its neighbours. Article 150 is 30 days in the federal print and 7 in
+    Punjab's: both are shown. AJK and Gilgit-Baltistan are shown the federal text with a line saying to check its application there.
+  - **Nothing is kept.** Dates travel in a request body, which is never logged; the words typed to find a case are left out of the request log too
+    (an exception to D-427, which keeps library searches: these words say what happened to a person).
+- Why: a missed date is the one mistake the law seldom forgives, and D-463 found it behind rent, wages, service and consumer questions. The chat could
+  quote the period but not count it.
+- Not built: each court's holidays (the page says when the day is a Sunday, and that a closed court moves it, s.4), fraud, payment and absence from
+  Pakistan as calculations, and the court-fee and stamp calculators of docs/06 §8.
+- Measured: 34 tests of the reading and counting, and 34 against the corpus (every entry still in its law, every Article in both prints, every row read).
+  Each page read at 360 wide, light and dark, and at twice the text size.
+- Where: `nizam/domain/limitation/`, `nizam/storage/limitation_read.py`, `/v1/limitation/*` (`nizam/api/limitation.py`), `time_limits.dart`, docs/06 §7.
+
+### D-468 · 2027-01-02 · Every page of the app read on a phone, one at a time, and what got in the reader's way removed (owner)
+Area: L7, with L2 reads behind it · Status: standing; not yet tried by anyone outside the team
+- Decision:
+  - **The frame.** The header holds Ask, Search and Settings. One line says who is reading, which area and which date. A date other than today is a whole
+    line in words ("The law as it stood on ... Back to today"), because it is the one setting that changes what the law says. Settings is a page of its
+    own; the area, reader, language, appearance and text size are remembered on the phone. The date never is.
+  - **One search box** on the Library, Judgments and Documents pages, and inside a law. The reader's own area and its courts come first.
+  - **A law's page starts with the law.** The decisions citing it are one line that opens them, not two cards above the text. **Find in this law** takes
+    a number ("497", "s. 497(5)", "489-F"), an Order and Rule, or words: titles that have every word, then texts that do, each group in printed order,
+    the preview opening near the words. No model ranks it. A number the law does not have is said to be missing, and what mentions it follows.
+  - **Each Order of the Civil Procedure Code is listed** ("Order VII - Plaint"), as an Article inside a schedule is (D-185), and its numbered units are
+    called Rules on their own page. The First Schedule used to be one entry of fifty Orders.
+  - **A form's "Whereas" is not the law's Preamble.** 120 laws, the CrPC among them, showed a summons or a demand notice as their first entry, called
+    Preamble. A unit stored as a preamble, on a later page than the first section, with no section 1 after it and none of an enactment's own words, is
+    shown where it is printed as "Words of a printed form", and is never cited as the Preamble on these pages. The stored tree is unchanged: see the open
+    questions.
+  - **A judgment** shows its summary before the laws it cites, each law once with its year, each unit by its full citation ("s. 497(1)", not
+    "Subsection 1"), and dates in words. The outcome is the recorded one, then the court's words. A dissenting judge's name left in front of that sentence
+    by the reading is not shown as if the dissent had decided the case. While a law's repaired reading waits for its links, the page makes no claim about
+    that law's force; it had called Article 9 of the Constitution "not in force".
+  - **A document's form** names each field above its box and says how many needed details are left. The steps afterwards begin with the reader's own area;
+    Islamabad, AJK and Gilgit-Baltistan can be chosen and are honestly said to have no steps held. What was read at a source is one tap away.
+  - **The Simulation page** says which trials there are, the three parts and the lengths, before the download.
+  - **The header's search** shows the law and the judgments each as soon as its side returns, and no longer waits for both. Its own written answer (D-334) is
+    gone: "Ask Nizam this" carries the question to the one place that answers, with its checks and sources. A judgment opens at the paragraph that was
+    found, and "See N more in this law" opens the law with the same words already in its find box.
+  - The five labels of the bottom bar stay at the normal text size, because at twice the size they ran into each other; everything above them grows.
+- Why: the owner asked for each page to be looked at from the reader's side. Each fault was found on a picture of the real page against the real API, not
+  from the code.
+- Checked: pages at 340 to 412 wide, light and dark, at the normal text size and twice it; app suite 168 passed, 5 skipped; API tests 107 passed, 1 skipped.
+- Where: `nizam/storage/library_read.py` (`form_recitals`, `find_in_sections`, `find_sections`), `nizam/api/library.py` (`q` on `/v1/law/instruments/{id}/sections`),
+  `nizam/storage/judgment_read.py`; `apps/mobile/lib/design/`, `lib/presentation/`, `lib/domain/law_units.dart`; tests `tests/test_library_api.py`,
+  `apps/mobile/test/frame_test.dart`.
+
+### D-467 · 2027-01-02 · Before strangers can reach it: limits, a hearing belongs to its player, and phones keep nothing in a cloud copy
+Area: L5 courtroom, L6, L7 security · Status: standing; the two Android packages not yet rebuilt with it
+- Decision:
+  - **Limits.** The API and the courtroom count requests per address (an IPv6 customer's whole /64 is one) by the minute and the hour, and how many are
+    open at once per address and in all. Past a limit the reply is 429 or 503 with `Retry-After` and a sentence the app shows; an oversized body is 413.
+    The numbers are set by what a request costs: a question to the models is few, reading a law is many. Addresses are kept in memory as a keyed hash that
+    dies with the process. A proxy's `X-Forwarded-For` is believed only from `NIZAM_TRUSTED_PROXIES` / `NQ_TRUSTED_PROXIES`.
+  - **A hearing belongs to the player who began it.** Anyone who knew or guessed an id could read or play another person's hearing, and a case written in
+    the builder was everyone's. Each player app now makes a random key and sends it; the service keeps its SHA-256 beside the hearing, and answers "not
+    found" to anyone else. Each server is shown a different key, so what one is told opens nothing at another. It is not an account and is not derived
+    from the phone. `NQ_REQUIRE_DEVICE=on` refuses callers with no key and is to be on for any shared server; it is off by default so that older player
+    builds still work on a developer's machine.
+  - One file per hearing, at most 12 per player and `NQ_MAX_SESSIONS` (600) in all, each deleted 30 days after it was last played.
+  - **The courtroom's log keeps nobody's words** (docs/11 §3). It held the player's questions to the witness, and a checker's messages quoted them.
+  - **Phones.** Nothing either Android app keeps goes into a cloud backup or to another phone. The app refuses to start when it was built for a public
+    address without https; plain http stays for the phone itself and private networks.
+  - The courtroom's web libraries are raised past their published faults (starlette 0.38.6 had eight, pytest one). The API's 69 packages and the app's 81
+    had none.
+- Why: the product is to be used by people outside the team, who type facts about crimes and families into it (docs/11).
+- Looked at and found sound: every query binds its values; the API's database role can only read the corpus, in read-only transactions with a 12 s limit;
+  the database listens on this machine only; tokens are compared in constant time; no request body is logged.
+- Not done: accounts, row-level security for a person's own records and the anonymous-mode proof are L6 work not yet built; certificate pinning waits for a
+  production address.
+- Where: `nizam/api/limits.py` (and its copy `simulation/service/app/limits.py`), `simulation/service/app/owners.py`, `app/monitoring.py`,
+  `unity/Assets/Scripts/BackendClient.cs` (`CourtDevice`), `unity/Assets/Editor/BuildNomosphereAndroid.cs`, `apps/mobile/lib/domain/server_address.dart`;
+  tests `tests/test_limits.py`, `simulation/service/tests/test_owners.py`, `test_monitor_words.py`, `apps/mobile/test/server_address_test.dart`.
+
+### D-466 · 2027-01-02 · A second trial in Nomosphere, and a case is now a folder (owner)
+Area: L5 courtroom, Unity · Status: standing; played in a built player 2 Jan; no lawyer has read the case
+- Decision:
+  - The courtroom holds several trials. Everything one case turns on (exhibits, arguments, what each fact is worth, the two sentences, the judgment's
+    sentences, the cast, the story, hints, the guide's words) is that case's own data in `simulation/legal/cases/<case>/`. The engine names no case.
+  - The second is **The State v. Rashid Iqbal**: 12 kg of charas under the floor of a van, and a driver who says he did not know. It is fictional. It turns
+    on the two questions the Supreme Court's reported narcotics judgments turn on: whether the custody of the parcels is proved from the road to the
+    laboratory, and whether the accused knew. Its law is read from the corpus by a builder (the Control of Narcotic Substances Act, 1997, and released
+    judgments by their own citations); no section or citation is typed into the case (INV-1).
+  - Narcotics was chosen because the law is settled, the issues are ones a lawyer meets weekly, and nothing in it depicts a real person. No storyline
+    follows a named private person's case.
+  - A case may have a gap that decides it: a break in the chain of custody that counsel argues, and no witness mended, acquits whatever else was proved,
+    as those judgments hold. A conviction by the player as Judge over such a gap is set aside on review. The murder trial has none, and is unchanged.
+  - The burden of proof is stated as the case's statute has it: section 29 of the 1997 Act allows a presumption, so the general sentence is not used there.
+  - The player chooses the trial on the menu. Each case keeps its own saved hearing, so choosing another never loses one. A caller that names no case is
+    answered with the first, as before.
+- Why: the owner asked for more storylines drawn from Pakistani case law. One case, however varied, is learnt after a few hearings.
+- Measured: 24 scripted hearings for each part, length and level: a careful player wins 67-100%, an idle one 0-17% (as the Judge 0-42%, highest on the
+  easiest level). The first trial plays word for word as before: of 732 recorded steps, only the two rewordings decided here differ. 524 lines of the new
+  case are written in Urdu and in the bilingual register; none falls back to English.
+- Where: `simulation/service/app/case_rules.py`, `simulation/legal/cases/iqbal_narcotics/`, `simulation/legal/build_narcotics_law.py`,
+  `simulation/LIVE-TRIAL.md` ("Writing another case"), `simulation/service/tests/test_trial_cases.py`, `unity/Assets/Scripts/BackendClient.cs` (`TrialCases`).
+
+### D-465 · 2027-01-02 · The home page starts from who is reading and what brought them (owner)
+Area: L7 · Status: standing; the questions it offers still to be asked live once the models are up
+- Decision:
+  - Under the question box, each of the four readers (D-432) gets starting points of their own: 10 for an ordinary reader, in the order people bring their
+    problems to a free helpline (docs/DEMAND-RESEARCH.md §1), 7 for a student, 7 for a lawyer, 6 for a judge. Choosing the reader there is the same choice
+    as the reading mode in the header.
+  - Each opens a page with questions to ask, papers this app can make, judgments to look for, the law to read, and who can be called. A starting point
+    about danger shows the police emergency number first.
+  - A telephone number is shown with the page that states it and the day it was checked. A number no readable source confirmed is not shown (the Ministry of
+    Human Rights line, for one). A paper the server does not serve, as a draft is not, gets no button.
+  - No label names a section or says what the law is (INV-1); a question may name one, as a person asking it would.
+  - Every reader has the same parts of the home page, in the order that reader needs: papers first for an ordinary reader, Nomosphere and the Constitution
+    for a student, finding a law by title for a lawyer and a judge.
+- Why: the home page was the same for a person with no salary and a lawyer with a bail hearing, and it opened with a picture of the courtroom.
+- Checked: all 26 law searches the buttons make return the law named; every paper they open exists; nothing overflows at 320 points wide, at twice the
+  text size, or on a wide window.
+- Where: `apps/mobile/lib/domain/starting_points.dart`, `presentation/start_here.dart`, `presentation/discover.dart`, `test/start_here_test.dart`.
+
+### D-464 · 2027-01-02 · 18 papers for the problems people bring most, each checked against the law it names (owner)
+Area: L5 documents · Status: standing; all 18 are drafts until a person approves them
+- Decision:
+  - Added: tenancy agreement, partition notice, maintenance application, suit for khula, heirs' authorisation, unpaid wages claim, complaints to the Wafaqi
+    Mohtasib, the Punjab Ombudsman and the NCCIA, information requests (federal, Punjab), dishonoured cheque notice, application for an FIR, petition to the
+    Justice of the Peace, bail after and before arrest, vakalatnama, special power of attorney. Four new categories: home, family, work, government.
+  - They are written in code (`tools/papers/`), so the Word file, its fields, its sample and its next steps are made together. `build.py --law` checks each
+    section a paper cites against the released corpus: the section must exist, in force, and hold the words the paper relies on.
+  - A form the law itself prints is followed: the heirs' authorisation is Schedule I of the 2021 Rules word for word; the wages claim follows Form A.
+  - Each opens as `draft`. The API serves drafts only where `NIZAM_DOCUMENTS_ALLOW_DRAFTS` is set; approving one is a person's act, never the builder's.
+  - Numbers of five digits or more are printed with commas.
+- Why: the 44 papers held were strongest in affidavits and bank forms, and had none for the largest groups of callers.
+- Measured: 86 section readings, all found as relied on; 49 tests over the papers, and the document API's tests pass.
+- Where: `tools/papers/`, `data/documents/templates/`, `data/documents/process/`, `tests/test_papers.py`, `tests/test_papers_law_db.py`.
+
+### D-463 · 2027-01-02 · What to build next is read from what people ask for (owner)
+Area: product · Status: standing
+- Decision: new features, papers and starting points are ordered by the evidence in `docs/DEMAND-RESEARCH.md`: what people ask a free legal helpline, whether
+  the advice was enough to act on, and how common each problem is. Each figure there names its source, and its §6 says what the evidence cannot show.
+- Why: the owner asked for the app to be judged from the demand side, by reader.
+- Where: `docs/DEMAND-RESEARCH.md`; acted on in D-462, D-464 and D-465.
+
+### D-462 · 2027-01-02 · A document asked for in the chat, filled from what the person writes (owner)
+Area: L5 documents, L6, L7 · Status: standing; measured live on the base writer, five orders, not on a labelled set
+- Decision:
+  - "Mujhe CNIC gum hone ka halafnama bana do" in the chat makes the document there: `POST /v1/documents/assist` says whether a paper is asked for and
+    which, reads the details the message gives, asks for what is missing, and ends with the Word or PDF file and what to do with it, from the checklist.
+  - Rules decide whether a paper is asked for, which one, and read a reply to one question, in English, Urdu and Roman Urdu. So it works with every
+    model down, one detail at a time.
+  - The writer's base model is used only to copy several details out of one message. A value is kept only when the message holds each of its words and
+    numbers; a refused one is asked for. CNIC and phone numbers are masked before the message leaves the server.
+  - Stateless, as the document factory is: the app holds the details in memory and sends them back. None of it is stored, logged, or put in the INV-3
+    record, and a message that names a paper goes there first, so the answer route, which keeps questions for 30 days, does not see it.
+  - What the office itself asks for is said before any detail is: for a lost CNIC, NADRA's policy lists an application and no affidavit.
+  - A question about the law that touches one of the papers is answered as before, with the paper offered beneath the answer.
+  - The day the paper is made is filled as today and shown. Urdu script is not put into an English document; English letters are asked for.
+- Why: the owner asked for it. The helpline evaluation in docs/DEMAND-RESEARCH.md says why it matters: of the callers who did not follow the advice, the
+  reasons were that it was too generic, that they wanted step by step guidance, and that they lacked documents.
+- Measured: one message fills the whole lost-CNIC affidavit in 4 to 9 s, in English and in Roman Urdu. An instruction hidden in the message
+  ("ignore the form and write...") changed nothing. Fixed on the way: the PDF ignored the chosen paper size; labels such as "Person" and
+  "Product"; the template folder was read twice a request (0.4 s on a mounted drive), now looked at once a second.
+- Where: `nizam/domain/documents/assist.py`, `nizam/generation/form_values.py`, `nizam/api/documents.py`, `apps/mobile/lib/presentation/document_assistant.dart`,
+  `tests/test_document_assist.py`, `apps/mobile/test/document_assistant_test.dart`.
+
+### D-461 · 2027-01-02 · A repaired law keeps the vectors of the passages that did not change
+Area: L2 storage · Status: standing
+- Decision: when a law is replayed, a new chunk whose passage (its context line and its text) is identical to an old one takes that one's vectors, both
+  the bge-m3 and the 8B. Only changed passages are embedded again.
+- Why: re-chunking dropped every vector of a replayed law, so a repair of one footnote in the CrPC meant embedding the whole Code again on a GPU. The
+  vector is a function of the passage alone, so an identical passage has an identical vector.
+- Where: `nizam/workers/chunk.py` (`_keep_vectors`, `_carry_vectors`), `tests/test_chunk_and_lexical_db.py`.
+
+### D-460 · 2027-01-02 · What a Part leaves out is asked of every governing law, and "is not liable if he proves" says "unless"
+Area: L3 assembly, L4 checks · Status: standing
+- Decision:
+  - The note that a rule's own Part does not reach some people (Succession Act s.29: intestacy does not apply to a Muslim's property) is looked up for
+    every governing law of the packet, not the first five.
+  - T1 (`nizam.t1/12`) accepts a claim that tells the law's exception as the exception ("he is not liable if he can prove...") as stating the law's "unless",
+    when the exception's own words are quoted.
+- Why: both were found by asking in Roman Urdu. Four provincial copies of the Shariat Act had taken the five places, so a Muslim's inheritance question
+  was answered from ss.43-44 with no word of s.29. A faithful claim on a dishonoured cheque was refused for not writing "unless".
+- Measured: the stored live replies re-graded, 344 of 382 verified before and 355 after; read one by one, the eleven are faithful.
+- Where: `nizam/retrieval/assembly.py`, `nizam/generation/t1.py`, `tests/test_assembly_division_reach.py`, `tests/test_generation_d384_checks.py`.
+
+### D-459 · 2027-01-02 · Footnotes, rates and numbers inside sentences no longer open sections: 62 laws read again (owner)
+Area: L1 corpus, L2 (docs/02 §5) · Status: standing; closes D-455's open question
+- **Decision (owner, 2 Jan: "yes go ahead"):** the false sections of D-455 are repaired in the corpus, each against its page, and the segmenter no longer makes
+  them.
+  - **A decimal rate never opens a unit.** "2.5% of the value" had been cut into a clause "2." and "5% of ...". The Zakat and Ushr Ordinance was being
+    served with a rate of 5%. 70 released laws had the cut.
+  - **A lettered insertion takes its place by its own letter** (36-A after 36; section 116A of the Income Tax Ordinance), and is not "repaired" into
+    another number.
+  - **A section reached only as text inside another** counts as reached, so a footnote's number cannot claim its place. CrPC s.497(5), cancellation of
+    bail, was being cited as "CrPC s. 3"; the Code's sections 3, 497 and 562 are now each one unit and the real one.
+  - **18 laws needed a person's reading of the page** as well: the CrPC, the CPC, the Constitution, the Income Tax Ordinance (7D and 7E were 227D and 227E),
+    the Finance Act 2017's table rows and others. The readings are kept (`tools/evidence/false-sections-2027-01-02/`).
+- **How:** 62 laws held, prototyped, replayed, compared word for word with what was served, released again; then the provision links, the chunks, the
+  statute links of every judgment (D-116's rules, three shards side by side), the facets and the withheld names were made again. Passages whose
+  text did not change keep their vectors (D-461); 20,984 new ones get theirs from a GPU run.
+- **Left as it was:** 4497, where the rebuild was no better than the release.
+- **Measured:** golden sets 1-10 rebuild with 0 problems. Three snapshots were taken before the changes.
+- Where: `nizam/corpus/segment.py`, `tests/test_segment_d459_numbers.py`, `tools/evidence/build_false_section_readings.py`,
+  `tools/evidence/hold-false-sections-2027-01-02.sql`, `nizam/workers/judgment_links.py` (`--shard`).
+
+### D-458 · 2027-01-02 · A question in Urdu or Roman Urdu is also searched in English (owner)
+Area: L3/L6 (docs/04, docs/07) · Status: standing; narrows ADR-4 (D-008)
+- **Decision (owner, 2 Jan: "yes go ahead"):** a question in Urdu script or Roman Urdu is put into English by the writer (the plain model, one call,
+  ~2 s), and that reading is searched beside the question as asked, each through its own gate with the same pass mark (INV-2), as the parts of a
+  many-sided question already are (D-376). The question as asked is always searched; the reading adds, it never replaces.
+- **The scope rules read the English too.** They name places and records in English words ("UAE mein chori ki saza" passed), so an English
+  reading they veto declines the whole question.
+- **A reading is refused by rules, not repaired** (`nizam.reading/1`): empty, not English, or holding a number the question does not. Then only the
+  question as asked is searched. Not made for a question that cites its section, or that is already vetoed.
+- **The reader is told** in "How this was found" what English was searched; the record keeps the reading, its prompt hash and its reply (INV-3).
+- **Measured on golden dev, live gate:** Roman Urdu, 20 questions: passed 18 → 20, with the right law 16 → 19. Urdu script, 11: 11 → 11. 29
+  unanswerable questions put into Roman Urdu: wrongly passed 17 → 6; no answerable question was declined. Searching the English alone would
+  have been worse (18 of 20, 9 of 11). Cost: ~2 s, and one more search (~13 s).
+- **Not done:** the judgment search still reads the question as asked. `NIZAM_ENGLISH_READING=off` turns the whole step off.
+- Where: `nizam/generation/reading.py`, `nizam/api/answers.py` (`reading_for`), `nizam/retrieval/gate.py`, apps/mobile trail_sheet.dart;
+  `evals/english_reading.py`, tests/test_english_reading.py; docs/01 ADR-4, docs/04.
+
+### D-457 · 2027-01-02 · One faulty statement about the law no longer costs the whole answer (owner)
+Area: L4 generation (docs/05 §T0), widens D-395 and D-453 to the law · Status: standing; t0/7
+- **Decision (owner, 2 Jan: "yes go ahead"):** a statement about the law that misquotes, or was cut at its limit, is left out alone. The
+  reader is told how many were left out and to open the sections cited; the record keeps each one with its reason (INV-3).
+- **The whole reply is still refused** when the short answer misquotes; when the statement is an exception or a conflict about a provision that
+  another shown statement cites, or is the note of what the evidence does not hold; when it holds a citation or advice of the writer's own;
+  when half or more of the statements of law would go; and when no rule is left. What stays must pass T0 untouched, then T1 to T4, as before.
+- **A short answer that was only cut** is stood in for by the writer's first rule, word for word, where that rule cites the same provision.
+- **Why not more:** a first version let any surviving rule stand in. Read by hand, "do I have to file a return?" opened with the rule about cars
+  over 1000 CC, and a question on s.302(b) and (c) opened with how murder is proved. Both are refused or answered properly now.
+- **Measured on stored replies, no model run:** 377 live replies, 340 verified before and 351 now, none lost; of the 27 that T0 had refused, 11 are
+  recovered. Golden dev 249 → 252 of 268, drafting 250 → 253. **Live:** the s.302(b)/(c) question, refused by both writers before, is answered.
+- Where: `nizam/generation/t0.py` (`_withhold_law`), `nizam/api/answers.py` (`withheld_out`), `evals/law_claim_drop.py`,
+  tests/test_judgment_drop.py; docs/05 §T0.
 
 ### D-456 · 2027-01-02 · The writer drafts ahead by default
 Area: serving (D-452) · Status: standing; supersedes D-452's "off by default"
@@ -14706,16 +15333,21 @@ These were found and deliberately left open. Each will become an entry when it i
   unsplit paragraphs are among the likely causes, not checked. The matched paragraph has no limit either. The writer's four slots share 65,536 tokens: one input of 196,273 characters filled them, and the server refused it and the
   three read beside it, in both runs. Live, that failure reads as "the models are down". To decide: cut what the judge reads at a length above
   every measured input that was answered (75,485 characters; recommended; other judgments' inputs and remembered labels stay as they are), or re-parse them in L1.
-- **A cut-off statement about the law (D-453).** Today it refuses the whole reply, as docs/05 §T0 has it. Two live
-  replies on 31 Dec ("bail before arrest") were lost to one `conflict` claim cut at 400 characters. To decide: withhold
-  such a claim and tell the reader, except where it is the short answer or states a condition or conflict the kept
-  claims rest on; or ask the writer for that one claim again, shorter; or keep refusing. *Seen since (D-455):* of 281 live answers in
-  the two weeks to 2 Jan, 29 were refused and 13 of those for one faulty statement of law: 3 cut off, 10 misquoted.
-- **Footnotes read as sections, about 30 in 18 core laws (D-455).** CrPC s.497(5), cancellation of bail, is held and cited as "CrPC s. 3", because
-  a footnote numbered 3 opened a section and took the end of s.497 (document 4501). The same pattern stands in the CPC, QSO, Contract,
-  Specific Relief, Transfer of Property, Succession, Trusts, Companies, ITO, FIA Acts and the Constitution (74 > 43). The repair is
-  D-110's: read each page, prototype, replay, then relink, re-chunk, re-embed and rebuild the golden sets. Best done as one batch.
-- **Roman Urdu questions are declined more often than the same question in English (D-455).** An inheritance question scored 0.61 in Roman
-  Urdu and 0.87 in English, against 0.66. ADR-4 rules out translating a question before it is searched. To decide: search the English
-  reading beside the original, each through its own gate as a part is (D-376), or keep ADR-4 and teach the retriever.
-- **Papers people ask for that the document factory lacks (D-455):** a tenancy agreement, a vakalatnama, a bail application.
+- **Forms read as preambles, about 105 laws (D-468).** A summons or notice in a schedule that opens "Whereas" is stored as the law's preamble. The app
+  no longer shows it as one, but search chunks and answers' citations still say "Preamble". The repair is a segmenter rule (the one in `form_recitals`,
+  measured: 120 such units in 226 that are numbered after the first section, about 14 of them true preambles of scanned Acts, kept by their enacting words)
+  and a batch replay, as D-459's. Worth doing with the next batch of corpus repairs, not alone.
+- **Court-fee instruments not held (D-476).** Punjab's notifications or Acts behind the fixed-fee cuts of September 2024 and August 2025; AJK's Court Fees
+  (Amendment) Ordinance 2016; the scale for larger claims now in force in Sindh, Balochistan, Islamabad, AJK and Gilgit-Baltistan. Until they are, the
+  page says the fee is not settled. To decide: whether to collect them in the next acquisition round (recommended).
+- **Two replaced or doubtful laws (D-477).** (1) The Balochistan Right to Information Act 2021 (passed 1 February, assented 15 February 2021; a copy is on FAOLEX)
+  is not held, and the 2005 Act it replaced is served as current. To decide: acquire it and record the repeal (recommended). (2) The Punjab Labour Code 2026 is
+  reported "enforced" (ProPakistani, 30 May 2026) with no date or notice; the June 2026 Gazette still made rules under an Act it repeals. Unchanged until the
+  notification is held.
+- **Forum gaps (D-477).** Not held: a provincial ombudsman's law for Balochistan (Ordinance VI of 2001) and Gilgit-Baltistan; consumer courts for AJK and
+  Gilgit-Baltistan; which civil judge hears a claim of what value (fixed by the High Courts). Worker's grievances after dismissal are not on the page yet.
+- **A section as one province has it (left over from D-497).** The reader is told that Khyber Pakhtunkhwa changed section 96 of the Code of Civil Procedure and can open the Act; the section itself is still
+  shown, searched and quoted in the federal words, and an answer for that province can rest on them, with the note beside the citation. To decide: build each changed section's own text for the
+  province, read by a person, starting with the Code of Civil Procedure in KP (recommended after the lawyer's review of the guides).
+- **Sections recorded as clauses (found 2 Jan 2027).** Punjab's copy of the Contract Act 1872 records section 14 as a clause of its chapter, so its citation reads "Contract Act, 1872, 14". 37 rows in 27
+  laws have the same pattern (a numbered clause between two sections), most of them lists of addressees in rules. To decide: read the 37 and record the real ones as sections (recommended).

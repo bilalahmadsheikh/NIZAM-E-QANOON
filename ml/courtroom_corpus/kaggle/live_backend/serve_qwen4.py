@@ -268,7 +268,7 @@ def models() -> dict:
 @app.get("/lora-adapters", dependencies=[Depends(require_token)])
 def lora_adapters() -> list:
     try:
-        return llama("/lora-adapters", timeout=10)
+        return llama("/lora-adapters", timeout=30)   # D-470: answered between two batches; a long prompt held it past 10 s
     except (urllib.error.URLError, OSError) as exc:
         raise HTTPException(503, f"llama-server unavailable: {exc}")
 

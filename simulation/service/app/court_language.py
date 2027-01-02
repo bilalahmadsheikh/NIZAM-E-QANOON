@@ -22,6 +22,7 @@ captions (`in_roman`).
 from __future__ import annotations
 
 import re
+from copy import copy
 from functools import lru_cache
 from pathlib import Path
 
@@ -32,10 +33,12 @@ from .speech_chunks import sentences
 LANGUAGES = ("mixed", "ur", "en")
 DEFAULT = "mixed"
 
-_LAW = re.compile(r"\b(?P<kind>section|Article) (?P<number>\d{1,3}(?:-?[A-Z]{1,2})?(?:\(\w{1,4}\))*),? (?:of the |, )?(?P<law>Pakistan Penal Code, 1860|Code of Criminal Procedure, 1898|Qanun-e-Shahadat Order, 1984)")
+_LAW = re.compile(r"\b(?P<kind>section|Article) (?P<number>\d{1,3}(?:-?[A-Z]{1,2})?(?:\(\w{1,4}\))*),? (?:of the |, )?(?P<law>Pakistan Penal Code, 1860|Code of Criminal Procedure, 1898|Qanun-e-Shahadat Order, 1984|Control of Narcotic Substances Act, 1997|Prevention of Electronic Crimes Act, 2016)")
 _CASE = re.compile(r"\(([^()]*(?:\([^()]*\)[^()]*)*\bdecided \d{1,2} [A-Z][a-z]+ \d{4})\)")
 _SHORT = {"Pakistan Penal Code, 1860": ("PPC", "taazeerat-e-Pakistan"), "Code of Criminal Procedure, 1898": ("CrPC", "zabta-e-faujdari"),
-          "Qanun-e-Shahadat Order, 1984": ("Qanoon-e-Shahadat", "qanoon-e-shahadat")}
+          "Qanun-e-Shahadat Order, 1984": ("Qanoon-e-Shahadat", "qanoon-e-shahadat"),
+          "Control of Narcotic Substances Act, 1997": ("CNSA", "insdaad-e-manshiyat act"),
+          "Prevention of Electronic Crimes Act, 2016": ("PECA", "insdaad-e-electronic jaraim act")}
 _MARK = re.compile(r"([§©])(\d)")
 _RUN = re.compile(r"\{([^{}]*)\}")
 _WORD = re.compile(r"[A-Za-z]+(?:['’\-][A-Za-z]+)*")
@@ -70,10 +73,12 @@ def _cited(name: str, text: str, language: str) -> str:
 
 
 class CourtLanguage:
-    def __init__(self, lines: Path | None, words: Path) -> None:
+    def __init__(self, lines: Path | list[Path] | None, words: Path, speakers: dict[str, str] | None = None) -> None:
+        self.speakers = SPEAKERS | (speakers or {})   # who each part is in this case, for a line a model puts into Urdu
         self.lines: dict[str, dict[str, str]] = {}
-        for item in (yaml.safe_load(lines.read_text(encoding="utf-8")) if lines and lines.is_file() else []):
-            self.lines[item["en"]] = {"mixed": item["mixed"], "ur": item.get("ur", item["mixed"])}
+        for path in [lines] if isinstance(lines, Path) else lines or []:   # a line two cases share is written once, in the first of them
+            for item in yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else []:
+                self.lines.setdefault(item["en"], {"mixed": item["mixed"], "ur": item.get("ur", item["mixed"])})
         self.sounds: dict[str, str] = {}
         self.script: dict[str, str] = {}
         self.roman: dict[str, str] = {}
@@ -93,6 +98,12 @@ class CourtLanguage:
         for renderings in self.lines.values():
             for text in renderings.values():
                 self._keep(text)
+
+    def told_of(self, speakers: dict[str, str]) -> "CourtLanguage":
+        """The same book, and the same captions kept, for a court where these people speak."""
+        other = copy(self)
+        other.speakers = SPEAKERS | speakers
+        return other
 
     def _keep(self, marked: str) -> None:
         self._marked.setdefault(_RUN.sub(r"\1", marked), marked)
@@ -404,9 +415,7 @@ def story_in(story, tongue: CourtLanguage, language: str):
 
 
 # ---- a line nobody wrote beforehand ---------------------------------------------------------------------------------------
-SPEAKERS = {"witness_01": "Sana Tariq, a woman, a school teacher, a neighbour in the witness box", "witness_02": "Kamran Hussain, a man, a shopkeeper, the brother of the dead man",
-            "witness_03": "a doctor, a man", "witness_04": "a police inspector, a man", "witness_05": "a pharmacist, a man, the accused's friend", "judge_01": "the Judge, a man",
-            "prosecutor_01": "State counsel, a man", "defence_01": "defence counsel, a woman", "accused_01": "the accused, a man"}
+SPEAKERS = {"judge_01": "the Judge, a man", "prosecutor_01": "State counsel, a man", "defence_01": "defence counsel, a woman", "accused_01": "the accused, a man"}
 STYLES = {"mixed": "the everyday mix of a Lahore courtroom: Urdu sentences with the English words lawyers really use (objection, sustained, statement, evidence, record, cross, leading question, my Lord); a witness speaks plain Urdu with only common English words",
           "ur": "court Urdu throughout: aitraaz, gawah, bayan, shahadat, istighasa, safai, jirah, janab-e-wala; an English word only where Urdu has none"}
 
@@ -430,7 +439,7 @@ async def say_in_court(client, system: str, lines: list[tuple[str, str]], langua
 
     if language not in STYLES or not lines or client.mode != "live":
         return {}
-    payload = {"task": "say_in_court", "style": STYLES[language], "lines": [{"n": number, "speaker": SPEAKERS.get(part, "counsel"), "text": text} for number, (part, text) in enumerate(lines, 1)],
+    payload = {"task": "say_in_court", "style": STYLES[language], "lines": [{"n": number, "speaker": tongue.speakers.get(part, "counsel"), "text": text} for number, (part, text) in enumerate(lines, 1)],
                "generation": {**RENDER_GENERATION, "num_predict": min(3000, 200 + 2 * sum(len(text) for _, text in lines))},
                "mandatory_action": f"Return sentences: exactly {len(lines)} items, one for each numbered line, in the same order."}
     if terms := court_terms([text for _, text in lines]):

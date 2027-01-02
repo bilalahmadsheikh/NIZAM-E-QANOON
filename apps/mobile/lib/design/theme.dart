@@ -59,6 +59,12 @@ abstract final class Stamp {
         foregroundColor: scheme.onSurface,
         scrolledUnderElevation: 0,
       ),
+      // D-468: five labels fit the bar on a 360 dp phone without touching its edge
+      navigationBarTheme: NavigationBarThemeData(
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontFamily: 'Karla', fontSize: 11, letterSpacing: 0, color: scheme.onSurface,
+            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w400)),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 52),

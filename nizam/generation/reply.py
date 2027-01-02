@@ -756,6 +756,16 @@ def place_name(territory: str | None) -> str:
         territory or "", "Pakistan (federal law, and every province where no place was chosen)")
 
 
+def _policy(question: str, reading_level: str) -> str:
+    """D-485: "a heading in the person's own words" gave an English answer Roman Urdu headings, one of them garbled
+    ("lisout (exception)"); for a question in Urdu or Roman Urdu the headings are asked for in English, like the rest. The prompt
+    of an English question does not change by a letter"""
+    from nizam.retrieval.aliases import is_urdu
+    out = policy_for(reading_level)
+    return out.replace("a heading in the person's own words (", "a heading in everyday ENGLISH words, never in Urdu or Roman Urdu (") \
+        if is_urdu(question or "") else out
+
+
 def messages(answer, packet, limits: tuple, reading_level: str = "citizen") -> tuple:
     claims = []
     for b in answer.blocks:
@@ -769,7 +779,7 @@ def messages(answer, packet, limits: tuple, reading_level: str = "citizen") -> t
     facts = [dict(id=str(f[0]), question=str(f[1])) for f in _facts(answer, packet)]
     data = dict(QUESTION=packet.question, SCOPE=dict(place=place_name(packet.territory), date=str(packet.as_of)),
                 CLAIMS=claims, LIMITS=lims, NOT_FOUND=not_found, QUESTIONS=facts)
-    return (dict(role="system", content=policy_for(reading_level)),
+    return (dict(role="system", content=_policy(packet.question, reading_level)),
             dict(role="user", content="DATA:\n" + json.dumps(data, ensure_ascii=False, indent=1)))
 
 

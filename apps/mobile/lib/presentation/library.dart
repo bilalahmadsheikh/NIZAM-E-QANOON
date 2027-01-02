@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart' as law;
 import '../design/components.dart';
+import '../design/search_box.dart';
 import '../design/status_banner.dart';
+import '../domain/dates.dart';
 import '../domain/law_status.dart';
 import '../domain/law_units.dart';
 import '../state/library_state.dart';
@@ -147,14 +149,30 @@ class ChildrenList extends ConsumerWidget {
 /// printed structure (Parts, Chapters) to walk down level by level.
 class InstrumentScreen extends ConsumerStatefulWidget {
   final String id;
-  const InstrumentScreen({super.key, required this.id});
+  /// what to find in it at once: the rest of a subject's matching sections, from the Library (D-468)
+  final String find;
+  const InstrumentScreen({super.key, required this.id, this.find = ''});
   @override
   ConsumerState<InstrumentScreen> createState() => _InstrumentScreenState();
 }
 
 class _InstrumentScreenState extends ConsumerState<InstrumentScreen> {
   bool structure = false;
+  late String find = widget.find.trim();
+  late final words = TextEditingController(text: find);
   String get id => widget.id;
+
+  @override
+  void dispose() {
+    words.dispose();
+    super.dispose();
+  }
+
+  void _find(String q) {
+    words.text = q.trim();
+    FocusScope.of(context).unfocus();
+    setState(() => find = q.trim());
+  }
 
   @override
   Widget build(BuildContext context) => LibraryScaffold(
@@ -165,7 +183,7 @@ class _InstrumentScreenState extends ConsumerState<InstrumentScreen> {
         cacheExtent: 1600,
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
             sliver: SliverToBoxAdapter(
               child: ref
                   .watch(instrumentProvider(id))
@@ -176,68 +194,72 @@ class _InstrumentScreenState extends ConsumerState<InstrumentScreen> {
                           e,
                           onRetry: () => ref.invalidate(instrumentProvider(id)),
                         ),
-                    data: (result) {
-                      final item = result.item;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Eyebrow(
-                            '${jurisdictionName(item.jurisdiction)} · ${item.kind}',
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            item.title ?? 'Untitled source record',
-                            style: Theme.of(context).textTheme.headlineMedium,
-                          ),
-                          const SizedBox(height: 24),
-                          StatusBanner(instrumentWording(item)),
-                          const SizedBox(height: 24),
-                          // the decisions citing any section of this law, the newest two and a way to all (D-184):
-                          // above the section list, which is long and lazy, so it is never out of reach
-                          CitingSection(scope: 'instrument', id: item.id, noun: 'law', compact: true),
-                          const SizedBox(height: 24),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  switch (ref.watch(sectionsHeadProvider(id))?.total) {
-                                    null => captionCase(unitsNoun(item.kind, 2).toUpperCase()),
-                                    final n => '$n ${unitsNoun(item.kind, n)} served on ${result.as_of}',
-                                  },
-                                  style: Theme.of(context).textTheme.titleLarge,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          SegmentedButton<bool>(
-                            segments: [
-                              ButtonSegment(
-                                  value: false,
-                                  icon: const Icon(Icons.view_agenda_outlined),
-                                  label: Text(captionCase(unitsNoun(item.kind, 2).toUpperCase()))),
-                              const ButtonSegment(
-                                  value: true, icon: Icon(Icons.account_tree_outlined), label: Text('Structure')),
-                            ],
-                            selected: {structure},
-                            onSelectionChanged: (s) => setState(() => structure = s.first),
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-                      );
-                    },
+                    data: (result) => _head(context, result.item, result.as_of),
                   ),
             ),
           ),
           if (ref.watch(instrumentProvider(id)).valueOrNull case final result?)
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 120),
-              sliver: structure
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+              sliver: structure && find.isEmpty
                   ? ChildrenList(instrument: result.item.id, instrumentKind: result.item.kind)
-                  : SectionList(instrument: result.item.id, instrumentKind: result.item.kind),
+                  : SectionList(instrument: result.item.id, instrumentKind: result.item.kind, find: find),
             ),
         ],
       ),
     ),
   );
+
+  /// What the law is and where it stands, then the way in: a find box and the list. The decisions that cite it are one line, so
+  /// the law itself starts on the first screen (D-468).
+  Widget _head(BuildContext context, law.Instrument item, String asOf) {
+    final head = ref.watch(sectionsHeadProvider((law: id, find: find)));
+    final constitution = item.kind == 'constitution';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Eyebrow('${jurisdictionName(item.jurisdiction)} · ${item.kind}'),
+        const SizedBox(height: 10),
+        Text(item.title ?? 'Untitled source record', style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 16),
+        StatusBanner(instrumentWording(item), compact: true),
+        const SizedBox(height: 8),
+        CitedByLine(id: item.id),
+        const SizedBox(height: 8),
+        SearchBox(
+          controller: words,
+          hint: constitution ? 'Article number, or words' : 'Section number, or words',
+          asked: find,
+          onSearch: _find,
+        ),
+        const SizedBox(height: 16),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            switch (head?.total) {
+              null => find.isEmpty ? captionCase(unitsNoun(item.kind, 2).toUpperCase()) : 'Looking for “$find”',
+              final n when find.isNotEmpty => foundHeading(find, item.kind, n, head!.items.firstOrNull?.label),
+              final n => '$n ${unitsNoun(item.kind, n)}, as on ${humanDate(asOf)}',
+            },
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        if (find.isEmpty) ...[
+          const SizedBox(height: 12),
+          // two short words side by side: past this size they break mid-word on a phone
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.view_agenda_outlined),
+                  label: Text('All ${unitsNoun(item.kind, 2)}')),
+              const ButtonSegment(value: true, icon: Icon(Icons.account_tree_outlined), label: Text('By part')),
+            ],
+            selected: {structure},
+            onSelectionChanged: (s) => setState(() => structure = s.first),
+          )),
+        ],
+      ],
+    );
+  }
 }

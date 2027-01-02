@@ -32,11 +32,45 @@ namespace NizamEQanoon.Unity
     {
         public const string RoleKey = "NizamEQanoon.Role", LengthKey = "NizamEQanoon.Length";
         public static readonly string[] Roles = { "defence", "prosecution", "judge" }, Lengths = { "short", "medium", "long" };
-        public string difficulty = "medium", role = "defence", length = "short";
+        public string difficulty = "medium", role = "defence", length = "short", case_id = TrialCases.First;
         public static string SelectedRole => Known(PlayerPrefs.GetString(RoleKey, Roles[0]), Roles);
         public static string SelectedLength => Known(PlayerPrefs.GetString(LengthKey, Lengths[0]), Lengths);
-        public static TrialSetup Selected() => new TrialSetup { difficulty = CourtroomPresentation.SelectedDifficulty, role = SelectedRole, length = SelectedLength };
+        public static TrialSetup Selected() => new TrialSetup { difficulty = CourtroomPresentation.SelectedDifficulty, role = SelectedRole, length = SelectedLength, case_id = TrialCases.Selected.id };
         private static string Known(string value, string[] all) => Array.IndexOf(all, value) >= 0 ? value : all[0];
+    }
+
+    /// <summary>The trial chosen on the menu (D-466). It is kept as the service described it, so the menu, the people and the guide
+    /// are that case's before the service answers. Each case keeps its own saved hearing: choosing another never loses one.</summary>
+    public static class TrialCases
+    {
+        public const string Key = "NizamEQanoon.TrialCase", First = "ahmed_appeal", Session = "NizamEQanoon.TrialSession";
+        private static readonly TrialCaseInfo builtIn = new TrialCaseInfo
+        {
+            id = First, title = "The State v. Ahmed Khan", about = "Murder, Lahore. No one saw the stabbing: the case is a chain of circumstances and one identification in the dark.", accused = "Ahmed Khan",
+            lengths = new[] { new TrialLengthLine { id = "short", line = "One witness: the neighbour at the gate." }, new TrialLengthLine { id = "medium", line = "The neighbour and the investigating officer." }, new TrialLengthLine { id = "long", line = "Four witnesses, the doctor and the brother too." } },
+            charge = new TrialCharge { id = "PPC-302", label = "302(b) PPC" },
+            guide = new TrialGuide { leans_on = "one identification", ask_about = "the identification", exhibit_point = "a call record that covers a wide area proves less than it seems to" }
+        };
+        private static string read; private static TrialCaseInfo chosen;
+        public static TrialCaseInfo Selected
+        {
+            get
+            {
+                var kept = PlayerPrefs.GetString(Key, string.Empty);
+                if (chosen != null && kept == read) return chosen;
+                read = kept; chosen = builtIn;
+                if (kept.Length == 0) return chosen;
+                try { var info = JsonUtility.FromJson<TrialCaseInfo>(kept); if (Playable(info)) chosen = info; }
+                catch (ArgumentException) { } // not a case: the built-in one is heard
+                return chosen;
+            }
+        }
+        public static bool Playable(TrialCaseInfo info) => info != null && !string.IsNullOrEmpty(info.id) && !string.IsNullOrEmpty(info.title);
+        public static void Choose(TrialCaseInfo info) { if (!Playable(info)) return; PlayerPrefs.SetString(Key, JsonUtility.ToJson(info)); PlayerPrefs.Save(); }
+        /// <summary>Where this case's saved hearing is kept. The first case's keys are the ones a device already holds.</summary>
+        public static string SessionKey => Of(Session);
+        public static string SetupKey => Of("NizamEQanoon.TrialSessionSetup");
+        private static string Of(string key) => Selected.id == First ? key : key + "." + Selected.id;
     }
 
     /// <summary>What the court speaks (D-435): Urdu and English mixed, as Pakistani courts do, unless the player asks for one of them.</summary>
@@ -49,6 +83,39 @@ namespace NizamEQanoon.Unity
         public static event Action Changed;
         /// <summary>Every request about a hearing says which language to answer in; the hearing itself does not depend on it.</summary>
         public static void On(UnityWebRequest request) => request.SetRequestHeader("X-Court-Language", Selected);
+    }
+
+    /// <summary>This device's own key (D-467): made here once, kept here, and sent with every request, so the service shows a player
+    /// their own hearings, diaries and practice cases and nobody else's. It names nobody, and the service keeps only its hash.</summary>
+    public static class CourtDevice
+    {
+        private const string PrefsKey = "NizamEQanoon.DeviceKey";
+        private static string key;
+        /// <summary>The key as one server sees it. Any app on the phone can open this one with a server address of its own, so each
+        /// server is given a different key: what one is told opens nothing at another. Machines on this network count as one.</summary>
+        public static string KeyFor(string address)
+        {
+            var at = new Uri(address); var host = at.Host;
+            var near = at.IsLoopback || System.Net.IPAddress.TryParse(host, out var ip) && ip.GetAddressBytes() is var b && b.Length == 4 && (b[0] == 10 || b[0] == 172 && b[1] >= 16 && b[1] <= 31 || b[0] == 192 && b[1] == 168);
+            using (var hash = new System.Security.Cryptography.HMACSHA256(Encoding.ASCII.GetBytes(Key)))
+                return Hex(hash.ComputeHash(Encoding.UTF8.GetBytes(near ? "near" : host.ToLowerInvariant())));
+        }
+        private static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", string.Empty).ToLowerInvariant();
+        private static string Key
+        {
+            get
+            {
+                if (key != null) return key;
+                var kept = PlayerPrefs.GetString(PrefsKey, string.Empty);
+                if (kept.Length == 64) return key = kept;
+                var bytes = new byte[32];
+                using (var random = System.Security.Cryptography.RandomNumberGenerator.Create()) random.GetBytes(bytes);
+                key = Hex(bytes);
+                PlayerPrefs.SetString(PrefsKey, key); PlayerPrefs.Save();
+                return key;
+            }
+        }
+        public static UnityWebRequest Mine(UnityWebRequest request) { request.SetRequestHeader("X-Nomosphere-Device", KeyFor(request.url)); return request; }
     }
 
     public sealed class BackendClient : ICourtroomBackend, ITrialBackend, ICaseDiaryBackend, ICaseLibraryBackend
@@ -81,7 +148,7 @@ namespace NizamEQanoon.Unity
 
         public IEnumerator LoadCase(Action<CaseSummary> success, Action<string> failure)
         {
-            using (var request = UnityWebRequest.Get($"{baseUrl}/cases/{CaseId}"))
+            using (var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/cases/{CaseId}")))
             {
                 Debug.Log($"Courtroom API GET {request.url}");
                 request.timeout = 90;
@@ -95,7 +162,7 @@ namespace NizamEQanoon.Unity
 
         public IEnumerator GetAuthority(string authorityId, Action<AuthorityInfo> success, Action<string> failure)
         {
-            using (var request = UnityWebRequest.Get($"{baseUrl}/cases/{CaseId}/authorities/{UnityWebRequest.EscapeURL(authorityId)}"))
+            using (var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/cases/{CaseId}/authorities/{UnityWebRequest.EscapeURL(authorityId)}")))
             {
                 request.timeout = 90;
                 yield return request.SendWebRequest();
@@ -107,7 +174,7 @@ namespace NizamEQanoon.Unity
 
         public IEnumerator Respond(RespondRequest body, Action<AgentReply> success, Action<string> failure)
         {
-            var request = new UnityWebRequest($"{baseUrl}/session/respond", UnityWebRequest.kHttpVerbPOST);
+            var request = CourtDevice.Mine(new UnityWebRequest($"{baseUrl}/session/respond", UnityWebRequest.kHttpVerbPOST));
             request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(body)));
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "application/json");
@@ -141,7 +208,7 @@ namespace NizamEQanoon.Unity
 
         public IEnumerator GetScorecard(RespondRequest body, Action<Scorecard> success, Action<string> failure)
         {
-            using var request = new UnityWebRequest($"{baseUrl}/session/scorecard", UnityWebRequest.kHttpVerbPOST);
+            using var request = CourtDevice.Mine(new UnityWebRequest($"{baseUrl}/session/scorecard", UnityWebRequest.kHttpVerbPOST));
             request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(body)));
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "application/json");
@@ -162,7 +229,7 @@ namespace NizamEQanoon.Unity
 
         public IEnumerator GetPracticeHistory(Action<PracticeHistory> success, Action<string> failure)
         {
-            using var request = UnityWebRequest.Get($"{baseUrl}/sessions/history");
+            using var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/sessions/history"));
             request.timeout = 15;
             yield return request.SendWebRequest();
             if (request.result != UnityWebRequest.Result.Success) { failure(ErrorDetail(request)); yield break; }
@@ -173,7 +240,7 @@ namespace NizamEQanoon.Unity
         /// <summary>The trial's prologue and opening of court (D-412), before any session exists.</summary>
         public IEnumerator GetTrialStory(Action<TrialStory> success, Action<string> failure)
         {
-            using var request = UnityWebRequest.Get($"{baseUrl}/sessions/story?role={TrialSetup.SelectedRole}"); CourtLanguage.On(request);
+            using var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/sessions/story?role={TrialSetup.SelectedRole}&case={UnityWebRequest.EscapeURL(TrialCases.Selected.id)}")); CourtLanguage.On(request);
             request.timeout = 15;
             yield return request.SendWebRequest();
             if (request.result != UnityWebRequest.Result.Success) { failure(ErrorDetail(request)); yield break; }
@@ -181,9 +248,22 @@ namespace NizamEQanoon.Unity
             catch (Exception exception) { failure($"Invalid story: {exception.Message}"); }
         }
 
+        /// <summary>The trials there are to choose from (D-466).</summary>
+        public IEnumerator ListTrialCases(Action<TrialCaseInfo[]> success, Action<string> failure)
+        {
+            using var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/sessions/cases"));
+            request.timeout = 15;
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success) { failure(ErrorDetail(request)); yield break; }
+            TrialCaseInfo[] cases = null;
+            try { cases = JsonUtility.FromJson<TrialCaseList>(request.downloadHandler.text)?.cases; }
+            catch (Exception exception) { failure(exception.Message); yield break; }
+            success(Array.FindAll(cases ?? Array.Empty<TrialCaseInfo>(), TrialCases.Playable));
+        }
+
         public IEnumerator LoadTrial(string sessionId, Action<TrialState> success, Action<string> failure)
         {
-            using (var request = UnityWebRequest.Get($"{baseUrl}/sessions/{sessionId}"))
+            using (var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/sessions/{sessionId}")))
             {
                 CourtLanguage.On(request);
                 request.timeout = 90;
@@ -201,7 +281,7 @@ namespace NizamEQanoon.Unity
 
         private IEnumerator SendTrial(string url, string method, string body, Action<TrialState> success, Action<string> failure)
         {
-            using (var request = new UnityWebRequest(url, method))
+            using (var request = CourtDevice.Mine(new UnityWebRequest(url, method)))
             {
                 request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body)); request.downloadHandler = new DownloadHandlerBuffer(); request.SetRequestHeader("Content-Type", "application/json"); CourtLanguage.On(request);
                 request.timeout = 90;
@@ -220,11 +300,11 @@ namespace NizamEQanoon.Unity
             SendJson($"{baseUrl}/diaries", UnityWebRequest.kHttpVerbPOST, JsonUtility.ToJson(new CreateDiaryBody { user_side = userSide, case_id = CaseId }), 30, success, failure, null);
 
         // ---- case library ------------------------------------------------------------------------------------------
-        public string BuilderUrl => $"{baseUrl}/builder";
+        public string BuilderUrl => $"{baseUrl}/builder#k={CourtDevice.KeyFor(baseUrl)}"; // after the #: the browser keeps it and sends it to no one but this service
 
         public IEnumerator ListCases(Action<CaseListingData[]> success, Action<string> failure)
         {
-            using (var request = UnityWebRequest.Get($"{baseUrl}/cases"))
+            using (var request = CourtDevice.Mine(UnityWebRequest.Get($"{baseUrl}/cases")))
             {
                 request.timeout = 30;
                 yield return request.SendWebRequest();
@@ -262,7 +342,7 @@ namespace NizamEQanoon.Unity
 
         private IEnumerator SendJson<T>(string url, string method, string body, int timeout, Action<T> success, Action<string> failure, Action notFound)
         {
-            using (var request = new UnityWebRequest(url, method))
+            using (var request = CourtDevice.Mine(new UnityWebRequest(url, method)))
             {
                 if (body != null) { request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body)); request.SetRequestHeader("Content-Type", "application/json"); }
                 request.downloadHandler = new DownloadHandlerBuffer();

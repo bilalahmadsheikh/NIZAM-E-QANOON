@@ -27,6 +27,8 @@ from psycopg_pool import ConnectionPool
 from nizam.storage import law_names, unit_search
 from nizam.storage.db import dsn, pool_limits
 from nizam.storage.lexical import Filters
+from nizam.storage.printed_slips import notes_for
+from nizam.storage.area_changes import area_changes
 from nizam.storage.standing import standing_at
 
 # The instrument-level as_of gate (0064). A plain instrument has no row in
@@ -297,7 +299,7 @@ class LibraryRead:
     # 'INTRODUCTORY') has no heading, so lists showed it as 'Part I' alone. Its caption is its heading, else that
     # short served text -- the rule the law page's chapter groups already follow (D-065). Read through
     # operative_provision as at the date (INV-5), with the instrument and paths as values (see unit text below).
-    CAPTION_KINDS = ('part', 'chapter', 'division', 'title', 'schedule', 'annexure', 'appendix')
+    CAPTION_KINDS = ('part', 'chapter', 'division', 'title', 'schedule', 'annexure', 'appendix', 'order')
     CAPTION_CHARS = 120
 
     def _add_captions(self, conn, instrument_id: UUID, rows: list[dict], as_of: date):
@@ -335,6 +337,8 @@ class LibraryRead:
                                              resolve_current=True)
         if not row['instrument']:
             return None
+        if row['kind'] == 'preamble':
+            row['kind'] = self._preamble_kind(conn, row)
         # Same-snapshot release check above is mandatory. Separating it
         # avoids expanding the expensive release proof twice in one join.
         # The segmenter writes every expression's text to text_en; an Urdu or Sindhi expression (instrument
@@ -361,8 +365,25 @@ class LibraryRead:
                AND a.path @> p.path AND a.id<>p.id
              ORDER BY nlevel(a.path)
         """, (provision_id,)).fetchall()
+        # an Order's own numbered units are its Rules (D-455): 'Rule 11', never 'Clause 11'
+        if row['kind'] == 'clause' and row['ancestors'] and row['ancestors'][-1]['kind'] == 'order' \
+                and re.match(r'\d', row['label'] or ''):
+            row['kind'] = 'rule'
         self._add_captions(conn, row['instrument_id'], row['ancestors'], as_of)
         return row
+
+    @staticmethod
+    def _preamble_kind(conn, row) -> str:
+        """'recital' when this 'preamble' is a printed form's words (`form_recitals`), else 'preamble'"""
+        units = conn.execute("""
+            SELECT p.path::text AS path, p.kind::text AS kind, p.label, p.ordinal, p.first_page,
+                   CASE WHEN p.kind = 'preamble' THEN (SELECT coalesce(v.text_ur, v.text_en) FROM provision_version v
+                         WHERE v.provision_id = p.id ORDER BY lower(v.validity) DESC LIMIT 1) END AS text
+              FROM provision p
+             WHERE p.instrument_id = %s AND p.is_active AND p.kind IN ('preamble', 'section', 'article')
+        """, (row['instrument_id'],)).fetchall()
+        here = next((u['path'] for u in units if u['kind'] == 'preamble' and u['ordinal'] == row['ordinal']), None)
+        return 'recital' if here in form_recitals(units, {u['path']: u['text'] for u in units}) else 'preamble'
 
     def provision(self, provision_id: UUID, *, as_of: date):
         with self.transaction() as conn:
@@ -415,6 +436,8 @@ class LibraryRead:
              ORDER BY ordinal, path
              LIMIT %(limit)s
         """, dict(instrument=head['instrument_id'], root=root['path'], limit=self.UNIT_NODE_LIMIT + 1)).fetchall()
+        slips = notes_for(conn.cursor(), {r['id']: r['text_en'] for r in rows})             # D-487: a slip of the press is told, never corrected
+        rows = [dict(r, print_note=slips.get(str(r['id']))) for r in rows]
         law = self._law_status(conn, head['instrument_id'])
         not_served, not_served_from = None, None
         # a heading-only unit (a section whose words are all in its sub-sections) has no version of its own: it is
@@ -424,7 +447,9 @@ class LibraryRead:
         law = self._law_at(law, head.get('instrument') or {}, as_of)
         return dict(item=head, law=law, nodes=rows[:self.UNIT_NODE_LIMIT],
                     truncated=len(rows) > self.UNIT_NODE_LIMIT,
-                    not_served=not_served, not_served_from=not_served_from)
+                    not_served=not_served, not_served_from=not_served_from,
+                    **(area_changes(conn, [provision_id], as_of, territory).get(str(provision_id))
+                       or {'withdrawn_in': [], 'changed_in': []}))
 
     @staticmethod
     def _why_not_served(conn, head, root_path, law, as_of: date, territory: str | None):
@@ -526,6 +551,11 @@ class LibraryRead:
                     tree[path]['kind'] == 'article' and all(tree[a]['kind'] in self.SCHEDULE_KINDS
                                                             for a in listed_above))):
                 section_paths.add(path)
+            # ... and each Order of the Civil Procedure Code's First Schedule: 'Order VII' is what a lawyer opens, not a
+            # schedule of fifty of them (D-468)
+            elif tree[path]['kind'] == 'order' and _ORDER_LABEL.match(tree[path]['label'] or '') and listed_above and all(
+                    tree[a]['kind'] in self.SCHEDULE_KINDS for a in listed_above):
+                section_paths.add(path)
         # pass 2: each served row's words go to its innermost listed unit, in printed order, until the preview is
         # long enough (without Articles in a schedule, the innermost listed unit is the only one)
         words: dict[str, list[str]] = {}
@@ -539,6 +569,8 @@ class LibraryRead:
             lab = r['label'] if r['path'] != owner and r['kind'] in ('subsection', 'clause') else None
             bucket.append((f'({lab}) ' if lab else '') + ' '.join(r['text'].split()))
         sections, by_path = [], {}
+        for path in form_recitals([tree[p] for p in section_paths], {p: (served.get(p) or {}).get('text') for p in section_paths}):
+            tree[path]['kind'] = 'recital'
         for path in sorted(section_paths, key=lambda p: (tree[p]['kind'] != 'preamble', tree[p]['ordinal'], p)):
             node = tree[path]
             group = next((tree[a] for a in reversed(self._prefixes(path)[:-1])
@@ -563,8 +595,13 @@ class LibraryRead:
                               if a in tree and tree[a]['kind'] in self.SCHEDULE_KINDS), None)
                 if sched and len(path) > len(sched['path']) and group['path'].startswith(sched['path'] + '.'):
                     group_name = f"{sched['label']} · {group_name}"
+            heading = node['heading'] or node['marginal_note']
+            if node['kind'] == 'order' and not heading:     # its title is stored as its own words ('Plaint')
+                own = ' '.join((served.get(path, {}).get('text') or '').split())
+                if 0 < len(own) <= 120:
+                    heading, preview = own, preview.removeprefix(own).strip()
             item = dict(id=node['id'], kind=node['kind'], label=node['label'],
-                        heading=node['heading'] or node['marginal_note'], ordinal=node['ordinal'],
+                        heading=heading, ordinal=node['ordinal'],
                         first_page=node['first_page'],
                         preview=preview[:self.PREVIEW_CHARS] + ('…' if len(preview) > self.PREVIEW_CHARS else ''),
                         group=group_name,
@@ -633,6 +670,103 @@ class LibraryRead:
         with self.transaction() as conn:
             return self._section_index(conn, instrument_id, as_of=as_of, territory=territory)
 
+    def find_sections(self, instrument_id: UUID, q: str, *, as_of: date, territory: str | None = None):
+        """The law's section index cut down to what `q` names (`find_in_sections`), None when the law is not released.
+        The words are the served ones at `as_of` (INV-5), kept beside the index for its ten minutes."""
+        with self.transaction() as conn:
+            index = self._section_index(conn, instrument_id, as_of=as_of, territory=territory)
+            if index is None:
+                return None
+            key = ('words', str(instrument_id), as_of.isoformat(), territory or '')
+            conn.execute("SELECT set_config('nzq.as_of', %s, true), set_config('nzq.territory', %s, true)",
+                         (as_of.isoformat(), territory or ''))
+            if (words := self._cached(key)) is None:
+                rows = conn.execute("""
+                    SELECT path::text AS path,
+                           replace(CASE WHEN text_language IN ('ur', 'sd') THEN text_ur ELSE text_en END, chr(173), '-') AS text
+                      FROM operative_provision WHERE instrument_id = %s ORDER BY ordinal, path
+                """, (instrument_id,)).fetchall()
+                listed = {r['path']: r['id'] for r in conn.execute("SELECT id, path::text AS path FROM provision WHERE "
+                          "instrument_id = %s AND id = ANY(%s::uuid[])",
+                          (instrument_id, [s['id'] for s in index['sections']])).fetchall()}
+                held: dict = {}
+                for r in rows:
+                    owner = next((a for a in reversed(self._prefixes(r['path'])) if a in listed), None)
+                    if owner and r['text']:
+                        held.setdefault(listed[owner], []).append(' '.join(r['text'].split()))
+                words = {k: ' '.join(v) for k, v in held.items()}
+                self._remember(key, words)
+            if rule := self._rule_in(conn, instrument_id, index['sections'], q):
+                return dict(index, sections=rule)
+        return dict(index, sections=find_in_sections(index['sections'], q, words, self.PREVIEW_CHARS))
+
+
+    @staticmethod
+    def _rule_in(conn, instrument_id: UUID, sections: list[dict], q: str) -> list[dict]:
+        """[the Rule 'Order VII Rule 11' names, then its Order], from a law that prints Orders; [] otherwise"""
+        at = law_names.order_and_rule(q)
+        order = at and next((s for s in sections if s['kind'] == 'order' and s['label'] == at[0]), None)
+        if not order:
+            return []
+        row = next((r for r in conn.execute("""
+            SELECT provision_id AS id, label, coalesce(heading, marginal_note) AS heading, ordinal, first_page,
+                   replace(text_en, chr(173), '-') AS text, survives_repeal
+              FROM operative_provision
+             WHERE instrument_id = %s AND parent_id = %s AND provision_kind IN ('clause', 'section') ORDER BY ordinal
+        """, (instrument_id, order['id'])).fetchall() if _bare(r['label']) == _bare(at[1])), None)
+        if not row:
+            return [order]
+        text = ' '.join((row['text'] or '').split())
+        return [dict(order, id=row['id'], kind='rule', label=f"{order['label']}, {row['label']}", heading=row['heading'],
+                     ordinal=row['ordinal'], first_page=row['first_page'], survives_repeal=bool(row['survives_repeal']),
+                     preview=text[:LibraryRead.PREVIEW_CHARS] + ('…' if len(text) > LibraryRead.PREVIEW_CHARS else ''),
+                     citation=f"{order['citation']}, Rule {row['label']}" if order['citation'] else None), order]
+
+
+_ORDER_LABEL = re.compile(r'^ORDER [IVXL]+(?:-?[A-Z])?$')
+_ORDER_ASKED = re.compile(r'(?i)^(?:order|o\.?)\s*([ivxl]{1,7}|\d{1,2})(?:\s*-?\s*([a-z]))?$')
+_UNIT_ASKED = re.compile(r'(?i)^(?:(?:sections?|sec|s|ss|articles?|art|rules?|r|regulations?|reg|دفعہ|آرٹیکل)\b\.?\s*)?'
+                         r'(\d+(?:\s*-?\s*[a-z]{1,3})?)(?:\s*\([^)]*\))*$')
+_TO_WESTERN = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+
+
+def _bare(label: str | None) -> str:
+    return re.sub(r'[^0-9a-z]', '', (label or '').lower())
+
+
+def find_in_sections(sections: list[dict], q: str, words: dict, chars: int = 300) -> list[dict]:
+    """The sections of one law that `q` names (D-468): a number ('497', 's. 497(5)', '489-F') finds that section, then
+    its lettered neighbours (497A); words find sections whose title has every one of them, then those whose text has, the
+    preview then starting near the words. Each group in printed order; nothing is ranked by a model."""
+    asked = ' '.join(q.translate(_TO_WESTERN).split())
+    if not asked:
+        return sections
+    if m := _ORDER_ASKED.match(asked):
+        number = law_names._roman(int(m.group(1))) if m.group(1).isdigit() else m.group(1).upper()
+        want = _bare(f"ORDER {number}{m.group(2) or ''}")
+        if exact := [s for s in sections if s['kind'] == 'order' and _bare(s['label']) == want]:
+            return exact
+    if m := _UNIT_ASKED.match(asked):
+        want = _bare(m.group(1))
+        exact = [s for s in sections if _bare(s['label']) == want]
+        near = [s for s in sections if re.fullmatch(re.escape(want) + r'[a-z]+', _bare(s['label']))] if want.isdigit() else []
+        if exact or near:
+            return exact + near
+    terms = [re.compile(r'(?i)(?<!\w)' + re.escape(t)) for t in re.findall(r"[\w']+", asked)]
+    if not terms:
+        return []
+    titled, printed = [], []
+    for s in sections:
+        title, text = s.get('heading') or '', words.get(s['id']) or ''
+        if all(t.search(title) for t in terms):
+            titled.append(s)
+        elif all(t.search(title) or t.search(text) for t in terms):
+            at = min((m.start() for t in terms if (m := t.search(text))), default=0)
+            start = 0 if at < 80 else text.rfind(' ', 0, at - 60) + 1
+            cut = text[start:start + chars]
+            printed.append(dict(s, preview=('…' if start else '') + cut + ('…' if start + chars < len(text) else '')))
+    return titled + printed
+
 
 def neighbours_in(items: list[dict], provision_id) -> dict:
     """`provision_id`'s neighbours in a section index (printed order); no neighbours when it is not listed."""
@@ -641,6 +775,26 @@ def neighbours_in(items: list[dict], provision_id) -> dict:
         return dict(previous=None, next=None, position=None, total=len(items))
     return dict(previous=items[at - 1] if at > 0 else None, next=items[at + 1] if at + 1 < len(items) else None,
                 position=at + 1, total=len(items))
+
+
+# words only an enactment's own preamble uses
+_ENACTING = re.compile(r'(?i)\benacted\b|promulgat|powers\s+conferred|\bexpedient\b')
+
+
+def form_recitals(units: list[dict], words: dict[str, str | None]) -> set[str]:
+    """The paths of 'preamble' units that are not the law's preamble but the recital of a form printed in it
+    (D-468): a summons in the Code of Criminal Procedure's Schedule V opens 'WHEREAS your attendance is necessary', and the
+    segmenter stored it as the preamble. A preamble precedes the enacting text, so one that starts on a later page
+    than the law's first section, with no section 1 after it, and that has none of an enactment's own words, is a
+    form's. Shown at its printed place under its own name; the stored tree is unchanged."""
+    numbered = sorted((u for u in units if u['kind'] in ('section', 'article')), key=lambda u: u['ordinal'])
+    if not numbered or numbered[0]['first_page'] is None:
+        return set()
+    return {u['path'] for u in units
+            if u['kind'] == 'preamble' and (words.get(u['path']) or '').strip()
+            and u['ordinal'] > numbered[0]['ordinal'] and (u['first_page'] or 0) > numbered[0]['first_page']
+            and not any(n['label'] == '1' and n['ordinal'] > u['ordinal'] for n in numbered)
+            and not _ENACTING.search(words[u['path']])}
 
 
 _CITE_KIND = {'section': 's.', 'article': 'Art.', 'rule': 'r.', 'regulation': 'reg.', 'schedule': 'Schedule'}
@@ -652,13 +806,17 @@ def render_citation(title: str | None, year: int | None, kind: str, label: str |
     only when the stored title does not already print it. Returns None without a title or label -- never guessed.
     A constitution numbers Articles: the segmenter stores its numbered units as `section`, and the instrument's
     stored kind (`constitution`) decides the word (DECISION-LOG D-070)."""
-    if not title or not (label or kind in ('preamble', 'notification')):
+    if not title or not (label or kind in ('preamble', 'notification', 'recital')):
         return None
     name = title.strip().rstrip('.')
     if year and str(year) not in name:
         name = f'{name}, {year}'
     if kind == 'preamble':
         return f"{name}, Preamble"
+    if kind == 'order':                     # 'ORDER VII' as printed
+        return f"{name}, Order {re.sub(r'(?i)^order ', '', label)}"
+    if kind == 'recital':                   # D-468: a printed form's opening words, never cited as the preamble
+        return f"{name}, words of a printed form"
     if kind == 'notification':              # D-115: the notification is the unit; its heading names it
         return f"{name}, Notification"
     if kind == 'section' and instrument_kind == 'constitution':

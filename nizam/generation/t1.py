@@ -21,6 +21,7 @@ from dataclasses import replace
 
 from nizam.generation.packet import EvidencePacket
 from nizam.generation.render import RenderedDraft
+from nizam.retrieval.aliases import holds_lay_words, lay_words
 from nizam.shared import premises
 
 _ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
@@ -242,6 +243,36 @@ _PERMISSION_IN_SOURCE = re.compile(r"\b(?:with|has|have|having)\s+(?:the\s+|full
                                    r"|\bexercisable\b|(?<!\bnot\s)\b(?:have|has|having)\s+(?:the\s+)?jurisdiction\b"
                                    r"|\bnothing\b[^.;]{0,120}?\bprevent\w*\b[^.;]{0,120}?\bfrom\b",
                                    re.I)
+# D-481: "a final order passed by a Rent Tribunal ... including an order in respect of adjustment of ... security" says the
+# Tribunal passes such orders, so a claim that it "can pass a final order" on them is read from it. Only that power, in those
+# words, is set aside; any other "may" or "can" in the same claim still needs its own source
+_ORDER_PASSED_BY = re.compile(r"\b(?:orders?|decrees?|awards?)\s+(?:passed|made)\s+by\s+(?:a|an|the|any|such)\s+(?:\w+\s+){0,3}?"
+                              r"(?P<who>Tribunal|Court|Controller|Authority|Magistrate|Commission)\b", re.I)
+_CAN_PASS_ORDER = re.compile(r"\b(?P<who>Tribunal|Court|Controller|Authority|Magistrate|Commission)\s+(?:can|may)\s+(?:pass|make)\s+"
+                             r"(?:a|an|the|such)?\s*(?:final\s+)?(?:orders?|decrees?|awards?)\b", re.I)
+
+
+def _without_passed_orders(text: str, src: str) -> str:
+    makers = {m["who"].lower() for m in _ORDER_PASSED_BY.finditer(src)}
+    return _CAN_PASS_ORDER.sub(lambda m: " " if m["who"].lower() in makers else m[0], text) if makers else text
+
+
+# D-481: "and the tenant can apply to that Tribunal", in a short answer that cites only what the Tribunal may order. Who may
+# apply, and to which body, is stated by a rule claim of the same law that stands beside it
+_APPLY_TO = re.compile(r"\b(?:the|a|an|any)\s+(?P<who>\w+)\s+(?:can|may)\s+(?:apply|complain|file\s+an?\s+(?:application|complaint))\s+"
+                       r"(?:to|in|before)\s+(?:the|a|an|that|this|such)\s+(?:\w+\s+){0,3}?"
+                       r"(?P<body>Tribunal|Court|Controller|Authority|Magistrate|Commission)\b", re.I)
+
+
+def route_stated(text: str, sources: list[str], others: list[str]) -> bool:
+    """every permission left in `text` is that somebody may apply to a body, and one of `others` (texts of standing rule
+    claims of the same law) says the same of the same person and body"""
+    left = _without_passed_orders(_NO_MAY.sub(" ", text), "\n".join(sources))
+    asked = {(m["who"].lower(), m["body"].lower()) for m in _APPLY_TO.finditer(left)}
+    said = {(m["who"].lower(), m["body"].lower()) for o in others for m in _APPLY_TO.finditer(o)}
+    return bool(asked) and asked <= said and not _PERMISSION.search(_APPLY_TO.sub(" ", left))
+
+
 # D-349: "no person ... may discriminate" is a prohibition in the words of a permission; it is read by the negation
 # check (which needs a negation in the source), never as a permission
 _NO_MAY = re.compile(r"\b(?:no|nor|neither)\b(?:(?!\b(?:and|but|while|whereas|however)\b)[^.;]){0,120}?"
@@ -257,6 +288,10 @@ _BAN_WITH_EXCEPTION = re.compile(
 # instituted after it shall be dismissed). Only this duty, only from that Act; the quantity is still checked
 _LIMITATION_DUTY = re.compile(r"\b(?:must|shall|has\s+to|have\s+to|is\s+required\s+to|are\s+required\s+to)\s+be\s+"
                               r"(?:filed|brought|instituted|presented|made|preferred|lodged)\s+within\b", re.I)
+# D-491: the other side of it: a row for an application "by a defendant, for an order to set aside a decree passed ex parte"
+# says who may apply within its period. Only the act of going to court, and only with the time it must be done in
+_LIMITATION_RIGHT = re.compile(r"\b(?:may|can)\s+(?:apply|appeal|sue|(?:be\s+)?(?:file[d]?|brought|bring|instituted?|presented?|made|make|"
+                               r"preferred|prefer|lodged?))\b(?=[^.;]{0,160}?\bwithin\b)", re.I)
 _LIMITATION_ACT = re.compile(r"\blimitation\s+act\b", re.I)
 # D-349: the reader's own age, as a claim applies the law to it ("a 17-year-old", "a ten-year-old"); never a value the
 # law states
@@ -336,6 +371,19 @@ _EXCLUSIVE_SOURCE = re.compile(
     r"\bnot\b(?:\W+\w+){0,6}?\W+(?:without|until|till|before|unless)\b"
     # D-349: "No direction under clause (i) ... shall be made until the civil servant has been informed" is exclusive
     r"|\bno\b[^.;]{0,120}?\bshall\b[^.;]{0,80}?\b(?:until|till|unless|before|without|except)\b", re.I)
+# D-486: "qatl-i-amd involves intention to cause death, while qatl shibh-i-amd involves intent only to cause harm": set beside a
+# greater intent, "only" says which intent the offence needs, as its definition does; it limits no right and no rule. Read so only
+# where the claim sets two things side by side and the sources define an act by its intent.
+_LESSER_INTENT = re.compile(r"\b(intent(?:ion)?|intends|intending|knowledge)\s+only\b|\bonly\s+((?:an?\s+|the\s+)?intent(?:ion)?|intends|intending)\b", re.I)
+_SET_BESIDE = re.compile(r"\b(?:while|whereas|whilst|in\s+contrast|but)\b", re.I)
+_DEFINED_BY_INTENT = re.compile(r"\bwith\s+(?:the\s+)?intent(?:ion)?\b[^;]{0,400}?\b(?:is\s+said\s+to|means|is\s+called|commits?)\b", re.I | re.S)
+
+
+def _without_lesser_intent(claim: str, src: str) -> str:
+    return _LESSER_INTENT.sub(lambda m: m.group(1) or m.group(2), claim) \
+        if _SET_BESIDE.search(claim) and _DEFINED_BY_INTENT.search(src) else claim
+
+
 _EXTENT = re.compile(r"\b(?:it|this\s+(?:act|ordinance|order|regulation|code|law))\s+(?:shall\s+)?extends?\s+to\b", re.I)
 _ONLY_PLACE = re.compile(r"\bonly\s+(?:in|to|within|throughout)\s+(?:the\s+)?((?:[\w'-]+\s*){1,4})", re.I)
 
@@ -490,7 +538,7 @@ def condition_kept(claim: str, marker: str, clause: str) -> bool:
 # D-349: "Save as otherwise provided in this Chapter" is boilerplate, as D-307 found "subject to the provisions of this
 # Act" is; and "except as follows" introduces the list the quote is part of, so the quote is that exception itself
 _BOILERPLATE_CONDITION = re.compile(r"(?:save|except)\s+as\s+(?:otherwise\s+)?(?:expressly\s+)?provided\s+(?:in|by)\s+"
-                                    r"this\s+(?:chapter|act|ordinance|part|code|order|regulation)\s*$", re.I)        # "this section": its own sub-sections
+                                    r"this\s+(?:chapter|act|ordinance|part|code|order|regulation)\s*(?:$|\))", re.I)        # "this section": its own sub-sections
 _LEAD_IN = re.compile(r"except\s+(?:as\s+follows|in\s+the\s+following\s+cases?)\W*$", re.I)
 # D-373 (golden dev, the failures of A1 and B1 read against their sources):
 # (a) S2-P04: "Provided that he shall not be asked ... unless__ (i) ...; or (ii) he has personally ... asked questions
@@ -570,6 +618,13 @@ def _conditions_as_must(text: str, quotes: tuple, src: str) -> str:
     return _MUST_CLAUSE.sub(lambda m: " " * len(m.group(0)) if restates(m) else m.group(0), text)
 
 
+def _only_marker(quote: str, marker: str) -> bool:
+    return len(_content(quote) - _content(marker)) < 2
+
+
+_EXCEPTED_IF = re.compile(r"\b(?:not|no|never|cannot|free\s+from|escapes?)\b[^.;]{0,80}?\b(?:if|when|where)\b", re.I)
+
+
 def condition_disclosed(marker: str, sources: list[str], others: list[tuple[str, list[str]]]) -> bool:
     """D-384 (golden dev S6-P01): a condition one claim leaves out is disclosed when another claim of the same answer
     states it: that claim carries the condition's marker and quotes the words the marker opens, found in the same
@@ -580,13 +635,17 @@ def condition_disclosed(marker: str, sources: list[str], others: list[tuple[str,
     claim that merely says "unless" without quoting the condition's words discloses nothing"""
     head = marker.split()[0]
     for text, quotes in others:
-        if not re.search(r"\b" + re.escape(head) + r"\b", text, re.I):
+        # D-460: "unless he can establish ... that he had made arrangements with his bank" (PPC s. 489-F) told as "is not
+        # liable if he can prove that he had made arrangements with his bank" states the same exception
+        if not (re.search(r"\b" + re.escape(head) + r"\b", text, re.I)
+                or (head.lower() in ("unless", "except", "save") and _EXCEPTED_IF.search(text))):
             continue
         for src in sources:
             s = _norm(src)
             for m in re.finditer(r"\b" + re.escape(marker) + r"\b", s, re.I):
-                after = re.split(r";|\.(?=\s|$)", s[m.end():m.end() + _NEAR])[0]      # the condition's own clause
-                if any(_norm(q) and _norm(q) in after for q in quotes):
+                # the condition's own clause, with its marker: D-472, a quote may open on the "unless" itself
+                after = re.split(r";|\.(?=\s|$)", s[m.start():m.end() + _NEAR])[0]
+                if any(_norm(q).rstrip(" .;,") in after and not _only_marker(_norm(q), marker) for q in quotes if _norm(q)):
                     return True
     return False
 
@@ -883,6 +942,17 @@ def other_premises(text: str, items: list, packet) -> str | None:
     return None
 
 
+# D-493: "extends to causing death in two situations: for defence of the body, when ...; and for defence of property, when ..." counts the
+# claim's own list, which the reader can count. Only where a colon follows, and the list parted by semicolons holds that many
+_OWN_COUNT = re.compile(r"\b(two|three|four|five|six)(?=\s+(?:(?:main|separate|different|distinct|possible)\s+)?(?:situations?|ways|routes|kinds|types|"
+                        r"circumstances|cases|parts|steps|grounds|conditions|things|places)\b[^.:;]{0,60}:\s*([^.]+))", re.I)
+
+
+def _without_own_count(text: str) -> str:
+    number = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+    return _OWN_COUNT.sub(lambda m: "the" if len([p for p in m.group(2).split(";") if p.strip()]) == number[m.group(1).lower()] else m.group(0), text)
+
+
 def check(text: str, sources: list[str], jurisdictions: set[str], territory: str | None,
           block_kind: str | None = None, names: str = "", question: str = "", quotes: tuple = ()) -> str | None:
     """the first T1 reason a claim fails, or None. sources: the cited items' texts; jurisdictions: theirs.
@@ -901,7 +971,7 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     negated = (_ABSENT_FROM_EVIDENCE.sub(" ", text) if block_kind == "coverage_limit"
                else _EVIDENCE_SUBJECT.sub(" ", text) if block_kind == "short_answer" else text)
     held = quantities(_AMENDMENT_MARK.sub("", src))      # D-351 (a); D-352: a footnote number is no number the law states
-    stated = [q for q in quantities(full) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
+    stated = [q for q in quantities(_without_own_count(full)) if q != (1.0, None)]      # "no one", "one of them": English, not a quantity
     # D-349: an age the reader gave ("my son is 10") that the claim applies the law to ("a ten-year-old falls within five
     # to sixteen"): allowed only as "N years old", only when the question states it, and only beside an age the law
     # states, which is what the claim measures it against
@@ -932,7 +1002,8 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     if _OBLIGATION.search(duty) and not _OBLIGATION.search(src):
         return "T1_MODALITY: the claim states a duty its sources do not"
     permitted = _CEILING_CLAIM.sub(" ", text) if _CEILING_SOURCE.search(src) else text
-    permitted = _NO_MAY.sub(" ", permitted)
+    permitted = _LIMITATION_RIGHT.sub(" ", permitted) if _LIMITATION_ACT.search(names) else permitted      # D-491
+    permitted = _without_passed_orders(_NO_MAY.sub(" ", permitted), src)
     bounded = bool(_EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text))) and bool(_BAN_WITH_EXCEPTION.search(src))
     if _PERMISSION.search(permitted) and not (_PERMISSION.search(src) or _PERMISSION_IN_SOURCE.search(src) or bounded):
         return "T1_MODALITY: the claim states a permission its sources do not"
@@ -943,7 +1014,7 @@ def check(text: str, sources: list[str], jurisdictions: set[str], territory: str
     # the Islamabad Capital Territory": an extent clause states the whole of the law's reach, so "only in/to/within"
     # that place is the clause's own limit. Any other "only" still needs its own source
     extent = _only_the_extent(text, rule_src)
-    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", text)) and not _EXCLUSIVE_SOURCE.search(rule_src) \
+    if _EXCLUSIVE_CLAIM.search(_NOT_ONLY.sub(" ", _without_lesser_intent(text, rule_src))) and not _EXCLUSIVE_SOURCE.search(rule_src) \
             and not any(_PROVISO.search(q or "") for q in quotes) and not extent:
         return "T1_EXCLUSIVE: the claim says only/solely/exclusively where its sources state no such limit"
     for code, pat in _PLACES:
@@ -1030,9 +1101,15 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
     ruled: set = set()
     same = _copies(packet)                  # D-455: {unit: the law and number it is a print of}
     withheld: dict = {}                     # D-384: claims refused for a dropped condition, with the condition
+    routed: dict = {}                       # D-481: short answers refused for saying who may apply, and where
     pointed: dict = {}                      # D-448: claims refused for a dropped "subject to sub-section (3)"
     # D-316: the laws the packet holds, by title (the prompt's LAWS list is built from these labels)
     laws_known = {_law_key(i.label or "") for i in packet.items if i.kind == "provision" and i.label} - {""}
+    # D-483: the sections that hold the statute's words for the lay term asked about ("can I keep my children": Guardians and
+    # Wards Act s.25) are what the question is on, whether or not a rule claim cites them; a judgment that reads one applies
+    if rows := lay_words(packet.question or ""):
+        ruled |= {i.unit_id for i in packet.items if i.kind == "provision" and i.unit_id
+                  and holds_lay_words(f"{i.heading or ''} {i.text}", rows)}
     for i in order:
         c = claims[i]
         if c.status != "rendered" or not c.citations:
@@ -1096,6 +1173,8 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
                 withheld[i] = (c, dc, sources)
             elif why.startswith("T1_QUALIFIER"):
                 pointed[i] = (c, quotes, sources)
+            elif c.block_kind == "short_answer" and why.startswith("T1_MODALITY: the claim states a permission"):
+                routed[i] = (c, sources, {dict(it.facts).get("instrument_id") for it in items if it.kind == "provision"} - {None})
             claims[i] = replace(c, status="rejected", reason=why, quotes=())
         elif c.block_kind in RULE_BLOCKS:
             ruled |= {it.unit_id for it in items if it.kind == "provision" and it.unit_id}
@@ -1115,4 +1194,22 @@ def apply(rendered: RenderedDraft, packet: EvidencePacket) -> RenderedDraft:
             claims[i] = c
             verdicts = [(cid, tier, "pass", None) if (cid, tier) == (c.claim_id, "T1") else (cid, tier, v, w)
                         for cid, tier, v, w in verdicts]
+    # D-481: the short answer then cites that rule's section too, so the reader opens the words that say it. The checks after
+    # the permission one have not read the claim yet; they do here, as they would have
+    for i, (c, sources, laws) in routed.items():
+        for o in claims:
+            if o.status != "rendered" or o.block_kind not in RULE_BLOCKS:
+                continue
+            its = [packet.item(h) for h in o.citations]
+            if not laws & {dict(it.facts).get("instrument_id") for it in its if it.kind == "provision"}:
+                continue
+            if not route_stated(c.text, sources, [o.text]):
+                continue
+            whole = replace(c, citations=tuple(dict.fromkeys((*c.citations, *o.citations))))
+            again = apply(replace(rendered, claims=(whole,), verdicts=()), packet)
+            if again.claims[0].status == "rendered":
+                claims[i] = whole
+                verdicts = [(cid, tier, "pass", None) if (cid, tier) == (c.claim_id, "T1") else (cid, tier, v, w)
+                            for cid, tier, v, w in verdicts]
+                break
     return replace(rendered, claims=tuple(claims), verdicts=tuple(verdicts))

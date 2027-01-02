@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
     ("What does the law in Kabul, Afghanistan say about evicting a tenant?", "place"),            # S1-X01 (dev)
     ("What is the punishment for theft under the Indian Penal Code in India today?", "place"),    # S1-X03 (dev)
     ("What documents do I need for a UAE tourist visa?", "place"),                                # S1-X05 (dev)
+    ("UAE mein chori ki saza kya hai?", "place"),                                                # D-472, live
+    ("Saudi Arabia ka qanoon kya kehta hai talaq ke bare mein?", "place"),
     ("What is the punishment for theft in the UAE?", "place"),                                    # S2-X02 (dev)
     ("What are the labour laws in Saudi Arabia for Pakistani workers there?", "place"),          # S4-X04 (dev)
     ("What is the Indian law on dowry?", "place"),
@@ -52,6 +54,7 @@ def test_the_veto_fires(q, kind):
     "My rent is due next month. Will my landlord be able to evict me if I pay late?",
     "What is the punishment for theft in Lahore?",
     "Can I send money to my brother in Dubai?",
+    "Dubai mein mera shohar hai, us ke khilaf kharche ka qanoon kya hai?",
     "s.302 PPC",
 ])
 def test_the_veto_stays_silent(q):

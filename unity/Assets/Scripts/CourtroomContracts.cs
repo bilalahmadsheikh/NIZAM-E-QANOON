@@ -103,10 +103,10 @@ namespace NizamEQanoon.Unity
     [Serializable] public class TrialEvidence { public string id; public string title; public string kind; public string summary; public string metadata_text; public bool inspected; public bool presented; }
     [Serializable] public class TrialObjective { public string id; public string text; public bool complete; }
     [Serializable] public class TrialPerformanceMetric { public string category; public int score; }
-    [Serializable] public class TrialActionOption { public string type; public string label; public string[] subtypes; public bool enabled = true; public string note; public TrialQuestion[] choices; }
+    [Serializable] public class TrialActionOption { public string type; public string label; public string[] subtypes; public string[] subtype_labels; public bool enabled = true; public string note; public TrialQuestion[] choices; }
     [Serializable] public class CustomExhibit { public string filename; public string caption; }
     [Serializable] public class AuthorityInfo { public string id; public string title; public string citation; public string proposition; }
-    [Serializable] public class TrialState { public string session_id; public string stage; public string current_turn; public string witness_state; public string difficulty; public TrialActionOption[] available_actions; public TrialObjective[] objectives; public TrialEvidence[] evidence; public TrialPerformanceMetric[] performance; public TrialEvent[] events; public TrialEvent[] history; public bool history_truncated; public TrialEvent feedback; public int score; public bool witness_flagged; public string witness_flag_reason; public CustomExhibit[] custom_exhibits; public string examination_phase; public TrialPendingQuestion pending_question; public TrialObjectionEntry[] objection_record; public TrialJudgment judgment; public TrialStory story;
+    [Serializable] public class TrialState { public string session_id; public string case_id; public string stage; public string current_turn; public string witness_state; public string difficulty; public TrialActionOption[] available_actions; public TrialObjective[] objectives; public TrialEvidence[] evidence; public TrialPerformanceMetric[] performance; public TrialEvent[] events; public TrialEvent[] history; public bool history_truncated; public TrialEvent feedback; public int score; public bool witness_flagged; public string witness_flag_reason; public CustomExhibit[] custom_exhibits; public string examination_phase; public TrialPendingQuestion pending_question; public TrialObjectionEntry[] objection_record; public TrialJudgment judgment; public TrialStory story;
         // The wider trial (D-429): the player's role, the length, who is called, the law named, and what the file suggests asking.
         public string role; public string length; public string witness_id; public TrialCastMember[] cast; public TrialVariable[] variables; public TrialRulingRequest ruling_request;
         public TrialQuestion[] suggestions; public LawCardData[] law_cards; public TrialLastQuestion last_question; public int warnings; public TrialAppeal appeal;
@@ -132,7 +132,7 @@ namespace NizamEQanoon.Unity
     [Serializable] public class TrialHint { public string id; public string title; public string text; public LawCardData[] law; public TrialQuestion question; public bool HasQuestion => question != null && !string.IsNullOrEmpty(question.id); }
     [Serializable] public class HintSheetData { public TrialHint[] hints; public bool by_model; }
     // The trial's judgment (D-412): acquittal, life or death, what decided it, and every authority as its record holds it.
-    [Serializable] public class TrialJudgment { public string outcome; public string headline; public string order; public string[] paragraphs; public TrialJudgmentFinding[] findings; public string[] angles; public string[] angle_labels; public int doubt; public int acquit_at; public int life_at; public TrialJudgmentAuthority[] authorities;
+    [Serializable] public class TrialJudgment { public string outcome; public string headline; public string order; public string[] paragraphs; public TrialJudgmentFinding[] findings; public string[] angles; public string[] angle_labels; public int doubt; public int acquit_at; public int life_at; public string lighter; public string graver; public TrialJudgmentAuthority[] authorities;
         public bool IsGiven => !string.IsNullOrEmpty(outcome); }
     [Serializable] public class TrialJudgmentFinding { public string text; public string effect; public int points; public string source; }
     [Serializable] public class TrialJudgmentAuthority { public string id; public string title; public string detail; public string text; public string record_id; }
@@ -141,6 +141,15 @@ namespace NizamEQanoon.Unity
         public string charge; public string plea; public string plea_recorded; // D-414: CrPC ss.265-D, 265-E
         public TrialBriefing briefing; public string resumed; // D-414: the trial's case file; a saved hearing's opening
         public bool IsTold => beats != null && beats.Length > 0; }
+    // A trial there is to choose (D-466), as its own case file describes it: GET /sessions/cases.
+    [Serializable] public class TrialCaseInfo { public string id; public string title; public string about; public string caption; public string court; public string accused; public TrialLengthLine[] lengths; public TrialLook[] looks; public TrialGuide guide; public TrialCharge charge;
+        public string LineFor(string length) => Array.Find(lengths ?? Array.Empty<TrialLengthLine>(), item => item.id == length)?.line ?? string.Empty;
+        public string LookOf(string witness) => Array.Find(looks ?? Array.Empty<TrialLook>(), item => item.id == witness)?.look; }
+    [Serializable] public class TrialLengthLine { public string id; public string line; }
+    [Serializable] public class TrialLook { public string id; public string look; }
+    [Serializable] public class TrialCharge { public string id; public string label; }
+    [Serializable] public class TrialGuide { public string leans_on; public string ask_about; public string exhibit_point; }
+    [Serializable] public class TrialCaseList { public TrialCaseInfo[] cases; }
     [Serializable] public class TrialStoryBeat { public string kicker; public string text; }
     [Serializable] public class TrialBriefing { public string summary; public string[] record; public string[] disputes; public string witness; public string task; }
 }

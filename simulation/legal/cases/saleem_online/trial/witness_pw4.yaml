@@ -1,0 +1,270 @@
+# PW-4 Abdul Rehman, the owner of the repair shop (D-492). The State needs him to put the accused at the counter. He also holds most of what
+# the defence needs: the shop's number, its phone, its keys and the man who left. He has a reason of his own to see one employee blamed.
+witness: {id: witness_04, name: Abdul Rehman, called_as: PW-4}
+prefix: pw4
+facts:
+  - id: pw4.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, owner, shop, rehman, business, yourself, mobiles, years]
+    text: "I am Abdul Rehman. Rehman Mobiles is my shop. I have run it for eleven years."
+  - id: pw4.took_in
+    kind: perception
+    effect: prosecution
+    links: [record.repair]
+    points: -1
+    finding: "The shop's register shows that it was the accused who took in the complainant's phone."
+    terms: [register, took, received, customer, phone, repair, second, counter, danish, entry, work]
+    text: "My register shows her phone on the second of May. Danish took it in. He had worked at my counter for two years."
+  - id: pw4.knew_phones
+    kind: perception
+    effect: prosecution
+    links: [record.counter, record.accused]
+    points: -1
+    finding: "Opening customers' phones, with their passcodes, was the accused's daily work."
+    terms: [danish, work, duty, phone, phones, open, passcode, customers, trusted, job, does]
+    text: "Opening the phones was his work. He had the passcodes of the phones that he took in."
+  - id: pw4.street
+    kind: perception
+    effect: prosecution
+    links: [record.address]
+    points: -1
+    finding: "The shop's connection could be used from the street at night, when the shop was closed."
+    terms: [street, outside, closed, night, wifi, internet, connection, reach, signal, far]
+    text: "The internet of the shop is never switched off. It can be caught from the street, even when the shop is closed."
+  - id: pw4.shop_number
+    kind: perception
+    effect: defence
+    links: [record.number, record.counter]
+    points: 2
+    finding: "The number in the accused's name was the shop's own number, and its SIM stayed at the counter."
+    terms: [number, sim, name, whose, bought, shop, danish, taken, mobile]
+    text: "I had told him to take a number for the shop. He took it in his own name. That SIM stayed at the counter."
+  - id: pw4.all_used
+    kind: perception
+    effect: defence
+    links: [record.counter, record.phone]
+    points: 2
+    finding: "All three men at the shop used the phone in the drawer, and it had no lock."
+    terms: [phone, drawer, used, everyone, shop, waqas, three, share, whose, lock]
+    text: "That phone was the shop's. It stayed in the drawer. All three of us used it, and it had no lock."
+  - id: pw4.keys
+    kind: perception
+    effect: defence
+    links: [record.counter, record.profile]
+    points: 2
+    finding: "At twenty minutes to twelve the shop was closed, and the accused had no key to it; Waqas had."
+    terms: [key, keys, closed, close, night, ten, hours, open, lock, forty]
+    text: "I close the shop at ten. I have one key, and Waqas had the other. Danish has no key."
+  - id: pw4.waqas_left
+    kind: perception
+    effect: defence
+    links: [record.counter]
+    points: 2
+    finding: "Waqas left the shop four days after the profile appeared, and did not come back for his wages."
+    terms: [waqas, left, job, went, gone, wages, where, tenth, stopped]
+    text: "Waqas stopped coming on the tenth of May. He did not even come for his wages. I do not know where he is."
+  - id: pw4.not_told
+    kind: perception
+    effect: defence
+    links: [record.counter]
+    points: 1
+    finding: "The shop's owner never told the Agency about Waqas, and was never asked."
+    terms: [told, tell, agency, officer, asked, inform, statement, waqas, police, question]
+    text: "The officer did not ask me about Waqas. I did not tell him either."
+  - id: pw4.own_trouble
+    kind: perception
+    effect: defence
+    links: [record.counter]
+    points: 1
+    finding: "The owner of the shop admitted that it is better for him if one employee is blamed."
+    terms: [customers, business, loss, blame, reputation, shop, afraid, reason, interest, lost]
+    text: "I have lost half of my customers since this. Yes, it is better for me if it was one boy and not my shop."
+  - id: pw4.danish_led
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    points: -2
+    finding: "In chief the owner agreed, in answer to a leading question no one objected to, that it could only have been the accused."
+    terms: []
+    text: "Yes. It could only have been Danish."
+  - id: pw4.customer_said
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    terms: []
+    excluded_as: "what a customer told the owner of the shop"
+    text: "A customer told me that Danish had kept her pictures too."
+  - id: pw4.family_opinion
+    kind: opinion
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    terms: []
+    excluded_as: "the owner's opinion of the accused's family"
+    text: "His family is not a good family. His father also had debts."
+questions:
+  - id: pw4.chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "You are Abdul Rehman, and Rehman Mobiles is your shop?"
+    draws: "pw4.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: pw4.chief.register
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "What does your register say about the complainant's phone?"
+    draws: "pw4.took_in"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on who had the phone first."
+    overruled: "Overruled. Who took in the phone is relevant. The witness may answer."
+  - id: pw4.chief.work
+    phase: chief
+    asked_by: prosecution
+    value: 4
+    text: "What was the accused's work at your shop?"
+    draws: "pw4.knew_phones"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on what he could do with a customer's phone."
+    overruled: "Overruled. The question is open and relevant. The witness may answer."
+  - id: pw4.chief.only_him
+    phase: chief
+    asked_by: prosecution
+    text: "No one but the accused could have done this from your shop, could he?"
+    draws: "pw4.danish_led"
+    rephrase_draws: "pw4.knew_phones"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on the very point in dispute, to the State's own witness."
+    sustained: "Sustained. That is your argument, Mr. Prosecutor. Keep it for your summing up. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What could the accused do with the phones that came to your counter?"
+  - id: pw4.chief.customer
+    phase: chief
+    asked_by: prosecution
+    text: "Did any customer ever tell you anything about the accused?"
+    draws: "pw4.customer_said"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "The customer may come and say it. What she told him is not direct evidence (Article 71)."
+    sustained: "Sustained. Bring the customer, if she wishes to come."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw4.chief.family
+    phase: chief
+    asked_by: prosecution
+    text: "What kind of family does the accused come from?"
+    draws: "pw4.family_opinion"
+    flaw: IRRELEVANT
+    article: QSO-133
+    why: "His family bears on no fact in issue; examination must relate to relevant facts (Article 133(2))."
+    sustained: "Sustained. No one is tried in this Court for his father's debts. Move on."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw the question, my Lord."
+  - id: pw4.cross.number
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Why was there a number in the accused's name at your counter?"
+    draws: "pw4.shop_number"
+    flaw: NONE
+    article: QSO-133
+    why: "Whose number it was in truth is the link the State relies on."
+    overruled: "Overruled. Whose number it was is relevant. The witness will answer."
+  - id: pw4.cross.keys
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "At what time do you close, and who has the keys?"
+    draws: "pw4.keys"
+    flaw: NONE
+    article: QSO-133
+    why: "The profile was opened at 11:40 p.m. from the shop's connection, so who could be inside is relevant."
+    overruled: "Overruled. Who could be in the shop at that hour is relevant. The witness will answer."
+  - id: pw4.cross.drawer
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Who used the phone that lay in your drawer?"
+    draws: "pw4.all_used"
+    flaw: NONE
+    article: QSO-133
+    why: "Who used the phone is the heart of the case."
+    overruled: "Overruled. It is the heart of the case. The witness will answer."
+  - id: pw4.cross.waqas
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Where is Waqas today?"
+    draws: "pw4.waqas_left"
+    flaw: NONE
+    article: QSO-133
+    why: "Another man with the same means, who went away, bears on who did it."
+    overruled: "Overruled. The witness will answer."
+  - id: pw4.cross.told
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "When did you tell the Agency about Waqas and his key?"
+    draws: "pw4.not_told"
+    flaw: NONE
+    article: QSO-133
+    why: "What he kept back goes to his credit."
+    overruled: "Overruled. The witness will answer."
+  - id: pw4.cross.blame
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "It suits you that one boy should be blamed and not your shop, doesn't it?"
+    draws: "pw4.own_trouble"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, and permitted in cross-examination; a witness's interest goes to his credit (Article 151)."
+    overruled: "Overruled. Leading is permitted in cross-examination, and his interest is relevant."
+  - id: pw4.cross.you_did
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "It was you who sold that girl's pictures, wasn't it?"
+    draws: "pw4.own_trouble"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "A grave accusation with no ground laid for it, put to insult him (Articles 144 and 148)."
+    sustained: "Sustained. That is a grave accusation with nothing behind it. You will not repeat it."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw4.re.street
+    phase: re
+    asked_by: prosecution
+    text: "You were asked about the keys. Can the shop's internet be used when the shop is closed?"
+    draws: "pw4.street"
+    flaw: NONE
+    article: QSO-133
+    why: "It explains a matter raised in cross-examination."
+    overruled: "Overruled. It arises from the cross-examination. The witness may answer."
+  - id: pw4.re.only_him
+    phase: re
+    asked_by: prosecution
+    text: "So it still comes back to the accused, doesn't it?"
+    draws: "pw4.danish_led"
+    rephrase_draws: "pw4.took_in"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on the very point in dispute, in re-examination."
+    sustained: "Sustained. You may not lead your own witness. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "Who took this phone in, according to your register?"
+draw:
+  low: {proper: 1, flawed: 1, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 2, flawed: 2, court: 0}

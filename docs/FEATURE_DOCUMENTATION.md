@@ -2,11 +2,13 @@
 
 A citizen picks a legal document (an affidavit, an agreement, a letter, a notice, …), fills a form, downloads it as
 a Word file (or PDF), and gets a checklist for what comes next: stamp paper, signing, witnesses, attestation, and
-where to submit it. 44 reviewed templates in 9 categories ship with it. It is the "document factory" of
-`docs/06 §9`, decision **D-320** in `docs/DECISION-LOG.md`.
+where to submit it. 44 reviewed templates in 9 categories ship with it, and 18 more (D-464) are **drafts until a person
+approves them**. It is the "document factory" of `docs/06 §9`, decision **D-320** in `docs/DECISION-LOG.md`. A paper can also be
+asked for in the chat, which fills it from what the person writes (D-462).
 
 It is a feature of its own. The law search, judgments and answers are untouched; the documents need **no database,
-no migration, no embeddings and no model**.
+no migration, no embeddings and no model**. The chat assistant uses the writer, when it is up, only to copy details out of a
+message; with every model down it asks for one detail at a time.
 
 > The app prepares documents and explains the process. It is not legal advice. Court pleadings and petitions
 > (`needs_lawyer`) show a prominent notice first: *"This document is usually drafted, signed and filed by an advocate.
@@ -145,6 +147,7 @@ Interactive API docs: `http://127.0.0.1:8080/docs` (tags *documents* and *manage
 | POST | `/templates/{id}/render?format=docx\|pdf` | body `{"values": {...}, "estamp_margin": false, "top_margin_mm": null, "paper_size": null}` (`a4`, `legal`, `foolscap`; null keeps the template's A4); returns the file (`Content-Disposition`, `Cache-Control: no-store`) |
 | POST | `/templates/{id}/preview` | same body; `{"pages": [base64 PNG], "page_count", "paper_size"}`, at most 12 pages, `no-store`; 503 without LibreOffice |
 | GET | `/templates/{id}/checklist?province=punjab` | ordered steps, applicability, sources, links, open questions |
+| POST | `/assist` | the chat's assistant (D-462): `message`, and the `template_id`, `values` and `asked` field the app holds. Returns whether a paper is asked for, which, the values read, the next question, and, when complete, that it is ready to render. Nothing is stored or logged; CNIC and phone numbers are masked before a model sees the message |
 | GET | `/admin/templates` | all templates with review status (token) |
 | POST | `/admin/templates` | multipart: `file` (.docx or .zip), `metadata` (JSON), `replace` (bool) (token) |
 | POST | `/admin/templates/{id}/review` | `{"status": "approved\|draft\|rejected", "reviewer": "...", "note": "..."}`; approving needs `reviewer` (token) |
@@ -191,7 +194,7 @@ valid template appears in the app with a display name made from the folder name
 
 A template is `template.docx` containing `{{ field_key }}` placeholders, plus `template.json` (id, category, title,
 purpose, keywords, fields with type/label/required/validation, execution areas, layout, `source` with origin and
-licence, `needs_lawyer`, `review`). Copy an existing template as the model; `data/documents/schema/template.json`
+licence, `needs_lawyer`, `review`, and `area` when the paper is written for one area's law, D-473). Copy an existing template as the model; `data/documents/schema/template.json`
 is the schema. The original legal wording stays as it is; only blanks become placeholders.
 
 ### A. From the app (recommended)
@@ -226,6 +229,15 @@ Put the folder under `data/documents/templates/<category>/<id>/`, set `"review":
 (`template_id`, `category`, `profile`, `overrides`, `open_questions`). The catalogue notices the change; no restart
 and **no embeddings or index to regenerate**. Check with `GET /v1/documents/templates/<id>`.
 
+### D. In code (`tools/papers/`, D-464)
+The 18 papers added on 2 Jan 2027 are written in Python, one file per subject, so the Word file, `template.json`, the sample and the
+process file are made together:
+```bash
+python tools/papers/build.py          # writes data/documents/templates/** and process/**
+python tools/papers/build.py --law    # also checks every section a paper cites against the released corpus (needs the database)
+```
+A cited section must exist, be in force, and hold the words the paper relies on. A built paper is always a draft: approve it as in A or B.
+
 ### Safeguards on uploads
 id and category must be lower-case slugs; macros, ActiveX, external relationships and oversized zip parts are refused;
 `template.json` is validated against the schema; every placeholder must be a declared field; the sample must render;
@@ -245,6 +257,7 @@ guidance. `procedure_note` says what could not be confirmed. Paper sizes and the
 
 ```powershell
 python -m pytest tests/test_documents_api.py tests/test_documents_management.py -q     # paper, preview and procedure included
+python -m pytest tests/test_papers.py tests/test_papers_law_db.py -q                   # the 18 papers; the second needs the database
 python -c "from importlinter.cli import lint_imports_command as c; c()"                # layer contracts
 cd apps/mobile; flutter test test/documents_test.dart                                  # 21 tests
 # live contract test against a running server (use a COPY of the data: it adds and removes a template)

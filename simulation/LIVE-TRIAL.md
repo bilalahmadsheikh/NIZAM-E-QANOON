@@ -67,6 +67,40 @@ place (D-364). A hint says what the law allows; it does not tell the player what
 
 These are scripted players; no person has been measured yet.
 
+The second case, over 24 games each: careful defence 75-100%, careful State counsel 67-100%, careful Judge 79-100%; idle 0%, 0-17% and 0-42%.
+
+## The cases
+
+| Case | What it turns on |
+|---|---|
+| The State v. Ahmed Khan | Murder, Lahore. A chain of circumstances and one identification in the dark |
+| The State v. Rashid Iqbal (D-466) | Narcotics, Islamabad. Whether the parcels can be followed from the road to the laboratory, and whether the driver knew |
+| The State v. Danish Saleem (D-492) | Online blackmail, Lahore. A number, a shop's internet and a phone three people used: whose hand was it |
+
+All are fictional. `GET /sessions/cases` lists them, `POST /sessions {case_id}` begins one, `?case=` picks the story and options.
+
+## Writing another case
+
+A case is a folder, `legal/cases/<case>/`; no code names it.
+
+| File | Holds |
+|---|---|
+| `agreed_record.md`, `overview.md` | What is on the file, each passage with its id |
+| `story.yaml` | The prologue, the opening of court, the charge and plea, the case file |
+| `witness_pw1.yaml`, `trial/witness_*.yaml`, `trial/pw1_cross.yaml` | Each witness's fixed account: what they know, what each fact is worth, the questions counsel plans |
+| `trial/cast.yaml` | The witnesses, the three lengths (`card` is the line on the menu, 62 letters at most), what varies from one hearing to the next |
+| `trial/rules.yaml` | Exhibits, arguments, thresholds, sentences, the judgment's wording, `guide`, `charged_under`, an optional deciding `gap` |
+| `trial/balance.yaml` | What a careful, ordinary or idle player argues when the hearing is played by the script |
+| `trial/hints.yaml`, `statement_342.yaml`, `examination.yaml` | Advice, the accused's examination, objections |
+| `spoken.yaml` | Every line in Urdu and in the bilingual register |
+
+1. Read the law first. Every section and judgment goes into an evidence file by a builder that copies it from the corpus
+   (`build_narcotics_law.py`, `build_online_law.py`), and is written `{ID}` everywhere else.
+2. Play it: `python -m evaluation.trial_balance --case <case> --games 24`. Move the thresholds until a careful player usually
+   wins, an ordinary one sometimes, an idle one almost never.
+3. Run `test_trial_cases.py` and `test_court_language.py`. They read every case there is, and fail on a fact, exhibit or
+   line that is missing.
+
 ## Playing it
 
 The bar at the foot right holds the objections (F1 to F7) or the rulings (F1 to F4). V changes the view (director, third

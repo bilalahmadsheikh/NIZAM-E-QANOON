@@ -90,7 +90,7 @@ def test_a_quote_that_cuts_a_word_is_rejected(span, ok):
 
 def test_a_quoted_part_word_is_located_and_still_refused_as_a_cut_word():
     d = _reply()
-    d["blocks"][1]["claims"][0]["support"][0]["quote"] = "being or expecting to be a publ"     # "publ|ic"
+    d["blocks"][1]["claims"][0]["support"][0]["quote"] = "eing or expecting to be a public"     # "b|eing": a start is never guessed (D-491 carries an end to its word)
     r = render(_draft(d), _packet(), FakeReader())
     assert {c.claim_id: c for c in r.claims}["C2"].reason.startswith("QUOTE_SPLITS_A_WORD")
 

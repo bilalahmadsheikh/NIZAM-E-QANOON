@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from hashlib import sha256
 from hmac import new
 import threading
@@ -14,6 +15,24 @@ from uuid import uuid4
 
 
 _request_id: ContextVar[str | None] = ContextVar("courtroom_request_id", default=None)
+
+_SAID = ("question", "explanation")  # what a person said in court, and a model's remarks that repeat it
+_INPUT = re.compile(r"input_value=.*?(?=, input_type=|\n|$)", re.S)
+_QUOTED = re.compile(r"(['\"“])(?:(?!\1|”).){40,}(?:\1|”)", re.S)
+
+
+def without_words(details: dict[str, object]) -> dict[str, object]:
+    """The entry with nobody's words in it (D-467, docs/11 §3): a log keeps how long a thing was, never what it said. An error
+    keeps its kind and place; a checker's message also quotes the input it refused, which is cut."""
+    kept: dict[str, object] = {}
+    for key, value in details.items():
+        if key in _SAID:
+            kept[f"{key}_length"] = len(str(value or ""))
+        elif key in ("error", "violation", "reason") and isinstance(value, str):
+            kept[key] = _QUOTED.sub("[not kept]", _INPUT.sub("input_value=[not kept]", value))[:600]
+        else:
+            kept[key] = value
+    return kept
 
 
 class ExecutionMonitor:
@@ -42,7 +61,7 @@ class ExecutionMonitor:
                 "event": event,
                 "request_id": _request_id.get(),
                 "previous_hash": self._previous_hash,
-                **details,
+                **without_words(details),
             }
             canonical = json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
             entry["entry_hash"] = sha256(canonical.encode("utf-8")).hexdigest()

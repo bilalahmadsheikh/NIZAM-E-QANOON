@@ -1,0 +1,108 @@
+# The hints of this case (D-466): which laws can be used now, and what for. Same form and same rule as ahmed_appeal/trial/hints.yaml:
+# a hint says what the law allows and what it is good for, and its laws are shown from their records.
+case_id: iqbal_narcotics
+version: 1.0.0
+hints:
+  # ---- defence -----------------------------------------------------------------------------------------------
+  - {id: d.two_questions, roles: [defence], at: [preparation], law: [J-ONELINK, J-CAVITY, CNSA-9],
+     title: "Two questions decide this case", text: "Did he know what was under the floor? And is what the laboratory tested what was found on the road? A real doubt on either one is enough."}
+  - {id: d.presumption, roles: [defence], at: [preparation, closing], law: [CNSA-29, J-CAVITY],
+     title: "The presumption comes second", text: "The law allows the Court to presume the offence only once possession is proved. A possession he did not know of is what the defence can dispute."}
+  - {id: d.leading, roles: [defence], at: [preparation], law: [QSO-137, J-LEADING],
+     title: "Silence lets it in", text: "A leading question to the State's own witness is barred only if you object, and only in time. What he knew is the matter most likely to be slipped in that way."}
+  - {id: d.first_link, roles: [defence], at: [cross], witness: witness_01, lacks: [witness.handed_over], law: [J-LINKS, J-ONELINK], ask: cross.handed,
+     title: "The first link", text: "Custody begins at the roadside. The Supreme Court has looked for the name of the person who took the parcels from there, and a receipt."}
+  - {id: d.hidden, roles: [defence], at: [cross], witness: witness_01, lacks: [witness.cavity_closed], law: [J-CAVITY], ask: cross.plate,
+     title: "What a driver could see", text: "Possession has to be conscious. How the space was closed, and what could be seen from the seat, is the nearest thing to proof of his mind."}
+  - {id: d.film, roles: [defence], at: [cross], witness: witness_01, when: {film: none}, lacks: [witness.no_film], law: [J-FILM, J-PHONES, QSO-164], ask: cross.film,
+     title: "A camera in every pocket", text: "The Supreme Court has asked why the police do not film a search when every one of them carries a phone."}
+  - {id: d.photos, roles: [defence], at: [cross], witness: witness_01, when: {film: photos}, lacks: [witness.photos], law: [J-FILM, QSO-164], ask: cross.photographs,
+     title: "What do the photographs show?", text: "A photograph of packets on a road proves packets on a road. Where they came from is another matter."}
+  - {id: d.public, roles: [defence], at: [cross], witness: witness_01, lacks: [witness.no_private], law: [CNSA-25, J-PUBLIC], ask: cross.public,
+     title: "No one from the public", text: "The Act does not require private witnesses to a search. At a public place their absence still goes to weight, above all when the custody is weak as well."}
+  - {id: d.improve, roles: [defence], at: [cross], witness: witness_01, has: [witness.nervous_led], lacks: [witness.fir_silent], law: [J-IMPROVE, QSO-140], ask: cross.fir,
+     title: "She has just added something", text: "In chief she said that he was sweating. Her own written complaint says nothing of it. Her attention can be drawn to what she wrote."}
+  - {id: d.calm, roles: [defence], at: [cross], witness: witness_01, lacks: [witness.calm], law: [QSO-138, J-CAVITY], ask: cross.behaviour,
+     title: "How he behaved", text: "A man who stops, hands over his papers and does not run has not acted like one with something to hide. In cross-examination you may lead."}
+  - {id: d.who_brought, roles: [defence], at: [cross], witness: witness_02, lacks: [pw2.who_brought], law: [J-HANDED, J-MALKHANA], ask: pw2.cross.brought,
+     title: "From whose hands?", text: "The officer says one thing about who took the parcels. The keeper of the store may say another, or nothing. Either way the link is his to prove."}
+  - {id: d.blank, roles: [defence], at: [cross], witness: witness_02, when: {register: blank}, lacks: [pw2.out_blank], law: [J-ROADCERT, J-DAYS], ask: pw2.cross.blank,
+     title: "The column no one filled in", text: "The register is there to show who took a parcel out, and when. This one does not."}
+  - {id: d.late, roles: [defence], at: [cross], witness: witness_02, when: {register: late}, lacks: [pw2.late_entry], law: [J-DAYS, J-ONELINK], ask: pw2.cross.late,
+     title: "Two days with no entry", text: "The entry is dated two days after the seizure. Where the parcels were until then is for the State to show."}
+  - {id: d.road, roles: [defence], at: [cross], witness: witness_02, lacks: [pw2.road_certificate], law: [J-ROADCERT], ask: pw2.cross.road,
+     title: "The journey's paper", text: "A road certificate is the usual written proof that samples travelled. The Supreme Court has noted when there was none."}
+  - {id: d.tests, roles: [defence], at: [cross], witness: witness_03, when: {report: bare}, lacks: [pw3.tests_missing], law: [CNSA-36, J-PROTOCOL], ask: pw3.cross.tests,
+     title: "A conclusion without its tests", text: "An analyst's report is conclusive unless rebutted. The Supreme Court has said that a report which leaves out its tests and their results cannot be treated so."}
+  - {id: d.analyst, roles: [defence], at: [cross], witness: witness_03, lacks: [pw3.carrier_unknown], law: [J-ONELINK, QSO-59], ask: pw3.cross.carrier,
+     title: "The last link", text: "He can say what the samples are. Who brought them, and what happened to them before that, he may not know."}
+  - {id: d.owner, roles: [defence], at: [cross], witness: witness_04, lacks: [pw4.owner_never], law: [J-CAVITY], ask: pw4.cross.owner,
+     title: "Whose van is it?", text: "Someone had that space made. If the police never questioned the owner, the Court is asked to guess which man it was."}
+  - {id: d.plate, roles: [defence], at: [cross], witness: witness_04, lacks: [pw4.plate_absent], law: [J-CAVITY], ask: pw4.cross.plate,
+     title: "Where is the plate?", text: "The Supreme Court has given weight to a hidden space that was never shown to the trial Court."}
+  - {id: d.messenger, roles: [defence], at: [cross], witness: witness_04, lacks: [pw4.no_hands], law: [J-MALKHANA, J-GIVENUP], ask: pw4.cross.constable,
+     title: "The constable who is not here", text: "Only the person who carried the samples can prove the journey."}
+  - {id: d.k, roles: [defence], at: [cross, defence_evidence], law: [CRPC-265K, J-265K], move: true,
+     title: "Acquittal without waiting", text: "The Court may acquit at any stage if there is no probability of conviction. Courts use the power sparingly, and asking too early tells the Judge you have little else."}
+  - {id: d.depot_slip, roles: [defence], at: [defence_evidence], when: {depot: slip}, law: [CNSA-29, CRPC-265G],
+     title: "A witness who explains the van", text: "If possession is held proved, the accused has to account for it. This witness saw the van loaded before he came, and has a gate slip. Calling a witness gives the State the last word."}
+  - {id: d.depot_memory, roles: [defence], at: [defence_evidence], when: {depot: memory}, law: [CNSA-29, CRPC-265G],
+     title: "A friend with nothing in writing", text: "He would say the van was loaded before the accused came. He has no paper, and he never told the police. Calling him also gives the State the last word."}
+  - {id: d.own_witness, roles: [defence], at: [chief], witness: witness_05, law: [QSO-136, QSO-137],
+     title: "He is your witness now", text: "The rule against leading binds you with your own witness, just as it bound the State with theirs."}
+  - {id: d.close_custody, roles: [defence], at: [closing], has: [witness.handed_over, pw2.who_brought, pw2.out_blank, pw2.late_entry, pw4.no_hands], law: [J-ONELINK, J-HANDED, SC-CUSTODY-2026],
+     title: "The missing link", text: "The Court acts on what is argued. The record already holds a gap in the custody of the parcels, and the Supreme Court has said that one is enough."}
+  - {id: d.close_knowledge, roles: [defence], at: [closing], has: [witness.cavity_closed, witness.calm, pw4.plate_absent, pw4.phone, dw1.saw_loaded], law: [J-CAVITY, SC-POSSESSION-2026],
+     title: "He did not know", text: "A hidden space, another man's van and a driver who did nothing suspicious: that is an argument against conscious possession."}
+  - {id: d.close_withheld, roles: [defence], at: [closing], given_up: true, law: [QSO-129, J-WITHHELD, J-GIVENUP],
+     title: "The witness they gave up", text: "The Court may presume that evidence which could be produced and is not would have gone against the party withholding it."}
+  - {id: d.close_mercy, roles: [defence], at: [closing], law: [CNSA-9],
+     title: "If the Court convicts", text: "For ten kilograms or more of charas the law allows anything from twenty years to life. A word on sentence may be the difference, though it says nothing for innocence."}
+  # ---- prosecution -------------------------------------------------------------------------------------------
+  - {id: p.possession, roles: [prosecution], at: [preparation], law: [CNSA-29, J-PRESUME],
+     title: "Prove possession first", text: "The Act helps you with a presumption, but only after the recovery and the custody are proved. Each witness you call holds a link."}
+  - {id: p.open, roles: [prosecution], at: [chief], law: [QSO-136, QSO-137],
+     title: "Open questions", text: "You may not put the answer into your own witness's mouth on a disputed matter. Who, what, when and where are safe; \"didn't he\" is not."}
+  - {id: p.samples, roles: [prosecution], at: [chief], witness: witness_01, lacks: [witness.samples], law: [J-PRESUME, CNSA-21], ask: chief.samples_each,
+     title: "A sample from every packet", text: "The courts look for an officer of the right rank, a sample from each packet, and seals put on at the spot. She can prove all three."}
+  - {id: p.seals, roles: [prosecution], at: [chief], witness: witness_02, lacks: [pw2.seals], law: [J-HANDED, J-ONELINK], ask: pw2.chief.seals,
+     title: "The seals", text: "Whole seals are your best answer to a gap in the register."}
+  - {id: p.weeks, roles: [prosecution], at: [chief], witness: witness_04, lacks: [pw4.five_weeks], law: [J-DRIVER], ask: pw4.chief.weeks,
+     title: "How long he had the van", text: "The courts have held the driver in charge of a vehicle to answer for what it carries. How long it was with him makes that stronger."}
+  - {id: p.direct, roles: [prosecution], at: [chief], law: [QSO-71],
+     title: "Only what the witness saw", text: "Oral evidence must be direct. What an informer or a tea seller said will be struck out, and the Judge will remember who asked for it."}
+  - {id: p.confession, roles: [prosecution], at: [chief], witness: witness_04, law: [QSO-38, QSO-39],
+     title: "Leave the confession alone", text: "Nothing the accused is said to have admitted to the police can be proved against him."}
+  - {id: p.re, roles: [prosecution], at: [re], law: [QSO-133],
+     title: "Repair, and nothing new", text: "Re-examination explains what the cross-examination raised. A new subject needs the Court's leave."}
+  - {id: p.giveup, roles: [prosecution], at: [between], law: [QSO-129, J-GIVENUP],
+     title: "Giving up a witness", text: "A witness you do not call cannot be broken in cross-examination. But in a narcotics case each one may hold a link, and the Court may presume the worst."}
+  - {id: p.object, roles: [prosecution], at: [cross], law: [QSO-138, QSO-148, QSO-144],
+     title: "What the defence may not do", text: "Counsel may lead your witness, so that objection will fail. Hearsay, guesses and insults are still open to objection."}
+  - {id: p.loader, roles: [prosecution], at: [cross], witness: witness_05, lacks: [dw1.never_told], law: [QSO-141, QSO-151], ask: dw1.cross.silent,
+     title: "Why is the Court hearing this only now?", text: "A friend who kept silent while the accused was in custody can be asked why. His interest goes to his credit."}
+  - {id: p.close_driver, roles: [prosecution], at: [closing], law: [J-DRIVER, CNSA-29],
+     title: "The man at the wheel", text: "He was alone, and the van was in his charge. The argument is that possession is proved and that he has not accounted for it."}
+  - {id: p.close_police, roles: [prosecution], at: [closing], law: [J-POLICE, CNSA-25],
+     title: "Police officers are witnesses too", text: "The Act does not require private witnesses, and the Supreme Court has acted on the word of officers whom cross-examination did not shake."}
+  - {id: p.close_quantity, roles: [prosecution], at: [closing], law: [J-QUANTITY],
+     title: "Twelve kilograms", text: "The courts have doubted that a quantity like this could be planted. It is an argument, and it does not mend a broken chain of custody."}
+  - {id: p.close_loader, roles: [prosecution], at: [closing], has: [dw1.friend, dw1.never_told, dw1.no_writing, dw1.slip_silent], law: [QSO-151, CNSA-29],
+     title: "The late witness", text: "What the defence witness conceded can be put to the Court as a friend's story, told too late."}
+  # ---- judge -------------------------------------------------------------------------------------------------
+  - {id: j.rule, roles: [judge], at: [preparation, chief, re], law: [QSO-131, QSO-137, QSO-71],
+     title: "Two questions for every objection", text: "Is it about the form of the question, or about evidence the law shuts out? Form is for the parties to object to. The other kind stays out even if no one objects."}
+  - {id: j.cross, roles: [judge], at: [cross], law: [QSO-138, QSO-143, QSO-148],
+     title: "Cross-examination is wider", text: "Counsel may lead, and may go beyond what was said in chief. Counsel may not insult, or ask for hearsay."}
+  - {id: j.parcels, roles: [judge], at: [cross, re], law: [QSO-161, J-LINKS],
+     title: "Follow the parcels", text: "A Judge may put any question at any time. If neither side has asked whose hands the parcels passed through, the Court may."}
+  - {id: j.342, roles: [judge], at: [statement], law: [CRPC-342, J-342],
+     title: "Put everything to him", text: "A circumstance the accused was never asked to explain cannot be used against him."}
+  - {id: j.presumption, roles: [judge], at: [judgment], law: [CNSA-29, J-CAVITY, J-PRESUME],
+     title: "Possession, then presumption", text: "The Act allows a presumption where possession is proved and not accounted for. The first question is whether he knowingly had the charas at all."}
+  - {id: j.reasons, roles: [judge], at: [judgment], law: [CRPC-367, J-DOUBT, J-ONELINK],
+     title: "Points, decision, reasons", text: "A judgment names the points for decision, decides them, and says why. Custody and knowledge are two separate points here."}
+  - {id: j.sentence, roles: [judge], at: [judgment], law: [CNSA-9, CNSA-48],
+     title: "Twenty years or life", text: "For this quantity the law leaves the Court no less than twenty years. Where the record has gaps, the lesser sentence can be reasoned. Two Judges of the High Court would hear an appeal."}
+  - {id: j.excluded, roles: [judge], at: [judgment], law: [QSO-71, QSO-38],
+     title: "Leave out what the law leaves out", text: "Some answers on the list were hearsay, opinion or worse. A judgment that leans on them will be read by a higher court."}

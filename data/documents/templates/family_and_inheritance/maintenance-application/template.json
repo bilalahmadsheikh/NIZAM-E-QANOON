@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "id": "maintenance-application",
+  "category": "family_and_inheritance",
+  "language": "en",
+  "title": "Application to the Chairman for Maintenance (Wife or Child)",
+  "purpose": "Application to the Chairman of the Union Council for a certificate fixing the maintenance a husband or father must pay, under section 9 of the Muslim Family Laws Ordinance 1961",
+  "keywords": [
+    "maintenance",
+    "nan nafqa",
+    "nafqa",
+    "kharcha",
+    "husband not paying",
+    "child maintenance",
+    "children expenses",
+    "union council",
+    "arbitration council",
+    "wife",
+    "father"
+  ],
+  "source": {
+    "file": "tools/papers (maintenance-application)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "c5d156707bb645f9e50d74c628f9d82b6c5a67bd1dc7cf7ff7ba438538fa85a2"
+  },
+  "document_kind": "application_or_letter",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "application_date",
+      "label": "Date of the application",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "union_council",
+      "label": "Union Council and its city",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "applicant_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "applicant_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "applicant_is",
+      "label": "You apply as",
+      "type": "text",
+      "required": true,
+      "help": "Wife, mother of the child, or grandmother of the child",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "respondent_name",
+      "label": "The husband's or father's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "respondent_parent",
+      "label": "The husband's or father's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "respondent_cnic",
+      "label": "The husband's or father's CNIC number",
+      "type": "cnic",
+      "required": false,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "respondent_address",
+      "label": "The husband's or father's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "marriage_date",
+      "label": "Date of the marriage",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "children",
+      "label": "Children: names and ages",
+      "type": "multiline",
+      "required": false,
+      "help": "One on each line",
+      "validation": {
+        "max_length": 1000
+      }
+    },
+    {
+      "key": "since_when",
+      "label": "Since when has nothing, or not enough, been paid",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "facts",
+      "label": "What happened",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "his_income",
+      "label": "What you know of his work and income",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "monthly_amount",
+      "label": "The amount you ask for each month, in rupees",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1
+      }
+    },
+    {
+      "key": "amount_covers",
+      "label": "What that amount is for",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 400
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

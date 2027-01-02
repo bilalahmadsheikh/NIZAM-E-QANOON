@@ -118,6 +118,28 @@ class DocumentsRepository {
         _json(await _read(_uri('/templates/${Uri.encodeComponent(id)}/checklist', {'province': province}))) as Json,
       );
 
+  /// One message to the document assistant (D-462): is a document asked for, which, and what does this message fill?
+  Future<DocumentAssist> assist(String message, {String? templateId, DocumentAssist? so, Duration? timeout}) async {
+    final response = await _send(
+      () => _client.post(
+        _uri('/assist'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'message': message,
+          if (templateId != null) 'template_id': templateId,
+          if (so != null) ...{
+            'values': so.values,
+            'asked': [for (final f in so.ask) f.key],
+            'skipped': so.skipped,
+          },
+        }),
+      ),
+      timeout: timeout ?? const Duration(seconds: 40),
+    );
+    if (response.statusCode != 200) throw _failure(response);
+    return DocumentAssist.fromJson(_json(response) as Json);
+  }
+
   /// Fills a template and returns the file. The values are sent once, in the body, and kept nowhere.
   Future<Uint8List> render(
     String id,

@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "id": "dishonoured-cheque-notice",
+  "category": "criminal_law",
+  "language": "en",
+  "title": "Notice of a Dishonoured Cheque",
+  "purpose": "Notice to the person who gave a cheque that the bank has returned unpaid, holding them liable and asking for the money",
+  "keywords": [
+    "cheque bounce",
+    "bounced cheque",
+    "dishonoured cheque",
+    "489-f",
+    "cheque returned",
+    "recover money",
+    "unpaid cheque",
+    "check bounce"
+  ],
+  "source": {
+    "file": "tools/papers (dishonoured-cheque-notice)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "7df37c5f019a6b9fded03fb74465fe46d6e38a9f79d862178f86214a19ec6954"
+  },
+  "document_kind": "legal_notice",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "notice_date",
+      "label": "Date of the notice",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "drawer_name",
+      "label": "The cheque giver's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "drawer_parent",
+      "label": "The cheque giver's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "drawer_cnic",
+      "label": "The cheque giver's CNIC number",
+      "type": "cnic",
+      "required": false,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "drawer_address",
+      "label": "The cheque giver's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "holder_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "holder_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "holder_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "holder_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "holder_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "cheque_number",
+      "label": "Cheque number",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "cheque_date",
+      "label": "Date on the cheque",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "cheque_amount",
+      "label": "Amount of the cheque, in rupees",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1
+      }
+    },
+    {
+      "key": "cheque_bank",
+      "label": "Bank and branch of the cheque",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "given_for",
+      "label": "What the cheque was given for",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "return_date",
+      "label": "Date the bank returned it",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "return_reason",
+      "label": "Reason on the bank's return memo",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "pay_within_days",
+      "label": "Days you give to pay",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 180
+      }
+    },
+    {
+      "key": "pay_how",
+      "label": "How the money is to be paid",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

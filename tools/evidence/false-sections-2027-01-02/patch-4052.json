@@ -1,0 +1,35 @@
+[
+ {
+  "document_id": 4052,
+  "page_no": 27,
+  "render": "tools/evidence/false-sections-2027-01-02/4052-p27.png",
+  "render_sha256": "08f5e0bdb992494e4ffc6ccfe764314a4afadd307c54a9b92ee7a5d63ca0ab87",
+  "match_text": "Registration Act\n37. B",
+  "before_text": "Registration Act\n37. B",
+  "after_text": "Registration Act 37. B",
+  "defect": "a footnote mark inside the text opened a false section",
+  "observed": "Page 27 prints 'dated the 1st October, 1876, and procures the lease to be registered under the 36[****] Registration Act 37. B may obtain the cancellation of this lease.'. The number before the stop is a footnote mark; no section opens there."
+ },
+ {
+  "document_id": 4052,
+  "page_no": 32,
+  "render": "tools/evidence/false-sections-2027-01-02/4052-p32.png",
+  "render_sha256": "df8dd825608fc5ba462e405c760c793ce5d86c5f2c5283fb4a79352cc41e3417",
+  "match_text": "43. A works his mine",
+  "before_text": "43. A works his mine",
+  "after_text": ". A works his mine",
+  "defect": "a footnote mark inside the text opened a false section",
+  "observed": "Page 32 prints '43. A works his mine so as to extend under B's mine and threatens to remove certain pillars which help to sup'. The number before the stop is a footnote mark; no section opens there."
+ },
+ {
+  "document_id": 4052,
+  "page_no": 33,
+  "render": "tools/evidence/false-sections-2027-01-02/4052-p33.png",
+  "render_sha256": "3524465f89646be4e0ab81d65ac21e9405f2eac8f9585d0b80eb595b7d63b6b2",
+  "match_text": "45. The Court may grant an",
+  "before_text": "45. The Court may grant an",
+  "after_text": ". The Court may grant an",
+  "defect": "a footnote mark inside the text opened a false section",
+  "observed": "Page 33 prints '45. The Court may grant an injunction to restrain the publication, even though it may be shown not to be injurious'. The number before the stop is a footnote mark; no section opens there."
+ }
+]

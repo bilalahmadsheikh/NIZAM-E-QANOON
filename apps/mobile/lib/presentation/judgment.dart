@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart';
 import '../design/components.dart';
+import '../domain/dates.dart';
 import '../domain/disclaimers.dart';
 import '../domain/law_units.dart';
 import '../state/library_state.dart';
@@ -42,13 +43,14 @@ class JudgmentScreen extends ConsumerWidget {
                 ),
               ),
               if (page != null) ...[
+                // what it decided, then the laws it turned on, then its text (D-468)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  sliver: SliverToBoxAdapter(child: JudgmentSummarySection(id: id)),
+                ),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                   sliver: SliverToBoxAdapter(child: _LawsCited(items: page.statutes_cited)),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-                  sliver: SliverToBoxAdapter(child: JudgmentSummarySection(id: id)),
                 ),
                 const SliverPadding(
                   padding: EdgeInsets.fromLTRB(24, 28, 24, 12),
@@ -123,10 +125,13 @@ class _Head extends StatelessWidget {
       ('Decided', decidedWording(decidedOn: j.decided_on, undated: j.undated, noLaterThan: j.decided_no_later_than)
           .replaceFirst('Decided ', '')),
       if (j.undated && j.undated_reason != null) ('Why no date', j.undated_reason!),
-      if (j.hearing_on != null) ('Heard', j.hearing_on!),
+      if (j.hearing_on != null) ('Heard', humanDate(j.hearing_on!)),
       if (j.bench_printed.isNotEmpty) ('Bench', j.bench_printed.join('\n')),
       if (j.disposition_printed != null || j.disposition != null)
-        ('Outcome', j.disposition_printed ?? _human(j.disposition!)),
+        ('Outcome', [
+          if (j.disposition != null) _human(j.disposition!),
+          if (j.disposition_printed != null) outcomeWords(j.disposition_printed!),
+        ].join('\n')),
       if (j.neutral_citation != null) ('Neutral citation', j.neutral_citation!),
       if (j.reported_flag == true) ('Reported', 'Marked for reporting by the court'),
     ];
@@ -137,7 +142,10 @@ class _Head extends StatelessWidget {
         Eyebrow([j.court_name, if (j.case_type_name != null) j.case_type_name!].join(' · ')),
         const SizedBox(height: 12),
         Text('\u2068${j.parties_display ?? j.case_no_printed ?? 'Judgment'}\u2069',
-            style: Theme.of(context).textTheme.headlineMedium),
+            // a company's name with its whole address fills a screen at the heading's size
+            style: (j.parties_display ?? '').length > 60
+                ? const TextStyle(fontFamily: 'Spectral', fontSize: 22, height: 1.3)
+                : Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 10),
         Text('\u2068${page.citation}\u2069', style: TextStyle(fontSize: 14, height: 1.45, color: scheme.secondary)),
         const SizedBox(height: 18),
@@ -226,10 +234,10 @@ class _LawsCitedState extends State<_LawsCited> {
     }
     final byLaw = <String, List<CitedProvision>>{};
     for (final c in widget.items) {
-      byLaw.putIfAbsent('${c.law_title ?? 'A law'}${c.law_year == null ? '' : ', ${c.law_year}'}', () => []).add(c);
+      byLaw.putIfAbsent(lawName(c.law_title, c.law_year), () => []).add(c);
     }
     final laws = byLaw.entries.toList();
-    final shown = all ? laws : laws.take(6).toList();
+    final shown = all ? laws : laws.take(3).toList();
     final changed = widget.items.any((c) => c.status_now != 'same_text');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,8 +274,12 @@ class _UnitChip extends StatelessWidget {
   const _UnitChip({required this.item});
   @override
   Widget build(BuildContext context) {
+    // the unit as its citation names it, 's. 497(1)': a sub-section's own label, '1', says nothing without its section
+    final law = '${lawName(item.law_title, item.law_year)}, ';
     final noun = unitNoun(item.law_kind ?? '', item.kind ?? 'section');
-    final label = item.label == null ? noun : '$noun ${item.label}';
+    final label = item.citation.startsWith(law)
+        ? item.citation.substring(law.length)
+        : item.label == null ? noun : '$noun ${item.label}';
     final mark = switch (item.status_now) {
       'amended_since' => (Icons.edit_note, 'amended since'),
       'not_operative' => (Icons.do_not_disturb_on_outlined, 'not in force on the chosen date'),
@@ -424,7 +436,7 @@ class _InThisCase extends StatelessWidget {
                 child: Text(
                   'Heard from ${b.court_below ?? 'the court below'}'
                   '${b.case_below == null ? '' : ', ${b.case_below}'}'
-                  '${b.decided_below == null ? '' : ', decided ${b.decided_below}'}'
+                  '${b.decided_below == null ? '' : ', decided ${humanDate(b.decided_below!)}'}'
                   '${b.outcome != null ? '. Outcome: ${_human(b.outcome!)}.' : b.outcome_withheld ? '. What this judgment did to that decision awaits a lawyer’s review.' : '.'}',
                   style: const TextStyle(fontSize: 14, height: 1.45),
                 ),
@@ -463,7 +475,7 @@ class _History extends ConsumerWidget {
                         : [
                             if (x.outcome != null) _human(x.outcome!),
                             if (x.source == 'court_record') 'as recorded by the court',
-                            if (x.citation == null && x.decided_on != null) 'decided ${x.decided_on}',
+                            if (x.citation == null && x.decided_on != null) 'decided ${humanDate(x.decided_on!)}',
                           ].join(' · '),
                     style: const TextStyle(fontSize: 12),
                   ),

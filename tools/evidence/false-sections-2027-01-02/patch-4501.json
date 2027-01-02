@@ -1,0 +1,49 @@
+[
+ {
+  "document_id": 4501,
+  "page_no": 189,
+  "render": "tools/evidence/false-sections-2027-01-02/4501-p189.png",
+  "render_sha256": "22e07634dac13e9c990f1e1864a496f4a39b49dee1a7611a9a39ca11f63beaa8",
+  "match_text": "years of age is convicted of an offence punishable",
+  "before_text": "9 10[562. Power",
+  "after_text": "10[562. Power",
+  "defect": "a footnote mark inside the text opened a false section",
+  "observed": "Page 189 prints '9 10[562. Power of Court to release certain convicted offenders on probation of good conduct'. The number before the stop is a footnote mark; no section opens there."
+ },
+ {
+  "document_id": 4501,
+  "page_no": 139,
+  "render": "tools/evidence/false-sections-2027-01-02/4501-p139.png",
+  "render_sha256": "9cab1668d8f2bea9726cb24166fea9b5f78420890b00242f47d6ef3adf109243",
+  "match_text": "under section \n562. Where",
+  "before_text": "under section \n562. Where",
+  "after_text": "under section 562. Where",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 139 prints '2[380. Procedure in cases submitted by Magistrate not empowered to act under section 562. Where proceedings are submitted to a Magistrate of the first class 3[***] as provided by sectio'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ },
+ {
+  "document_id": 4501,
+  "page_no": 167,
+  "render": "tools/evidence/false-sections-2027-01-02/4501-p167.png",
+  "render_sha256": "5659ab7c275091ee128176e6676e5a8332099d53c75ab300217fa984d1c6d79a",
+  "source_apparatus_blocks": [
+   921893
+  ],
+  "match_text": "1Proviso ins. by the Code of Criminal Procedure (Amdt.) Act,",
+  "before_text": "1Proviso ins. by the Code of Criminal Procedure (Amdt.) Act,",
+  "after_text": "1Proviso ins. by the Code of Criminal Procedure (Amdt.) Act,",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 167 prints '1Proviso ins. by the Code of Criminal Procedure (Amdt.) Act, 1923 (XVIII of 1923), s. 135. 2Subs. ibid., s. 136, for “the offence of which he is accused”. 3Subs. by the Criminal Procedure (Amdt.) Act, 1974 (XXV of 1974),' as a footnote below the page rule (block 921893). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4501,
+  "page_no": 190,
+  "render": "tools/evidence/false-sections-2027-01-02/4501-p190.png",
+  "render_sha256": "7eddc144bd2b205a8a514f611c9e7f70e81dc11eb67e657c1c581b2f78027ae1",
+  "match_text": "3.4[(1A) Conviction",
+  "before_text": "3.4[(1A) Conviction",
+  "after_text": "4[(1A) Conviction",
+  "defect": "a footnote mark inside the text opened a false section",
+  "observed": "Page 190 prints '3.4[(1A) Conviction and release with admonition. In any case in which a person is convicted of theft, theft'. The number before the stop is a footnote mark; no section opens there."
+ }
+]

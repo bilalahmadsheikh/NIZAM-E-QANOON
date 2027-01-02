@@ -29,7 +29,7 @@
   "fields": [
     {
       "key": "police_station_name",
-      "label": "Police station",
+      "label": "Name of the police station",
       "type": "text",
       "required": true,
       "validation": {

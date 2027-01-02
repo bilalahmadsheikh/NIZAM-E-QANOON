@@ -1,0 +1,60 @@
+template_id: dishonoured-cheque-notice
+category: criminal_law
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'Send it at once. The Act asks for notice within a reasonable time after the cheque is returned:
+          where the two of you live in different places, by the next post or the day after; where you live in the
+          same place, in time to arrive the day after.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator2bbb145adb573172ec68151f4e70dfb5.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Negotiable Instruments Act 1881, sections 94 and 106.
+      applicability:
+        filing:
+          value: not_required
+          reason: It is sent to the person who gave the cheque; nothing is filed.
+      office:
+        value: null
+        source_url: null
+        last_verified: null
+        note: It is sent to the person who gave the cheque, not filed.
+      procedure:
+      - text: Get the bank's written return memo with its reason and date.
+      - text: Send the notice to the person's place of business, or to the home if there is none. It may go by post;
+          if it is properly addressed and then lost in the post, it is still good notice.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator2bbb145adb573172ec68151f4e70dfb5.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Negotiable Instruments Act 1881, section 94.
+      - text: Keep the original cheque, the memo, a copy of the notice and the postal receipt.
+      - text: 'If it is not paid, the law gives two roads: a civil suit on the cheque, and information to the police
+          under section 489-F of the Pakistan Penal Code, where the cheque was given dishonestly for a loan or an
+          obligation. The punishment is up to three years, a fine, or both.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administratord5622ea3f15bfa00b17d2cf7770a8434.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Pakistan Penal Code 1860, section 489-F.
+      procedure_note: Section 489-F does not ask for this notice first. The civil claim on the cheque rests on due
+        notice of dishonour.
+law:
+- document: 4192
+  unit: '30'
+  says: in the case of dishonour by the drawee he will compensate the holder
+- document: 4192
+  unit: '93'
+  says: must give notice that the instrument has been so dishonoured
+- document: 4192
+  unit: '94'
+  says: it must be given within a reasonable time after dishonour
+- document: 4192
+  unit: '106'
+  says: on the day next after the day of dishonour
+- document: 4441
+  unit: 489F
+  says: Whoever dishonestly issues a cheque towards re-payment of a loan or fulfillment of an obligation which is
+    dishonoured on presentation
+open_questions:
+- Which summary procedure and limitation period apply to a suit on a cheque in the plaintiff's district?

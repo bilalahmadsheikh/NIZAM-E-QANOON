@@ -1,0 +1,53 @@
+template_id: punjab-ombudsman-complaint
+category: government_and_information
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: A complaint is made within three months of the day you first came to know of the matter, though the
+          Ombudsman can accept a later one for special circumstances. It cannot be anonymous, cannot be about a
+          matter already before a court, and cannot be about your own service in that department.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_OFFICE_OF_THE_OMBUDSMAN_ACT_1997.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Office of the Ombudsman Act 1997, sections 9(1), 9(2) and 10(1) to (3).
+      office:
+        value: The office of the Ombudsman Punjab. It can be lodged in person or sent by any other means of communication.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_OFFICE_OF_THE_OMBUDSMAN_ACT_1997.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Office of the Ombudsman Act 1997, section 10(1).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Ask the department in writing first, and keep a copy with the date.
+      - text: Write the complaint, affirm it and sign it. The form does this at its end.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_OFFICE_OF_THE_OMBUDSMAN_ACT_1997.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Office of the Ombudsman Act 1997, section 10(1).
+      - text: Hand it in at the Ombudsman's office or send it.
+      - text: The Ombudsman sends the head of the department a notice to answer. If there is no answer within thirty
+          days, the investigation can go on without it.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_OFFICE_OF_THE_OMBUDSMAN_ACT_1997.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Office of the Ombudsman Act 1997, section 10(4).
+      procedure_note: For a federal body such as NADRA or an electricity company, use the complaint to the Wafaqi
+        Mohtasib instead.
+law:
+- document: 6330
+  unit: '10'
+  says: A complaint shall be made on solemn affirmation or oath and in writing addressed to the Ombudsman by the
+    person aggrieved
+- document: 6330
+  unit: '10'
+  says: not later than three months from the day on which the person aggrieved first had the notice of the matter
+- document: 6330
+  unit: '9'
+  says: sub judice before a Court of competent jurisdiction
+open_questions:
+- Which regional offices does the Ombudsman Punjab have, and what is its online address for complaints?

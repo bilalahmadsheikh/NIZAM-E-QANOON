@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "id": "cybercrime-complaint",
+  "category": "criminal_law",
+  "language": "en",
+  "title": "Cybercrime Complaint to the NCCIA",
+  "purpose": "Complaint to the National Cyber Crime Investigation Agency about blackmail, harassment, a fake account, leaked pictures, a hacked account or online fraud",
+  "keywords": [
+    "cybercrime",
+    "online harassment",
+    "blackmail",
+    "fake account",
+    "fake id",
+    "leaked pictures",
+    "hacked account",
+    "online fraud",
+    "fia cyber crime",
+    "nccia",
+    "whatsapp",
+    "facebook",
+    "photos",
+    "threat online"
+  ],
+  "source": {
+    "file": "tools/papers (cybercrime-complaint)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "53a59660559a95bff0066fa0e87f1148d23ec9c5851c572eee6f76df4cd62720"
+  },
+  "document_kind": "complaint",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "nccia_office",
+      "label": "City of the NCCIA office",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "complaint_date",
+      "label": "Date of the complaint",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "complainant_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "complainant_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "complainant_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "complainant_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "complainant_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "complainant_email",
+      "label": "Your email address",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "matter",
+      "label": "What the complaint is about, in a few words",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "platform",
+      "label": "Where it happened: app or site, links, account names, phone numbers",
+      "type": "multiline",
+      "required": true,
+      "help": "Copy each link and account name exactly",
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "incident_dates",
+      "label": "When it happened",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "facts",
+      "label": "What happened, in order",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "suspect",
+      "label": "Who you think did it, and why, if you know",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "money_lost",
+      "label": "Money lost and how it was paid, if any",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "evidence",
+      "label": "Evidence you have kept",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "relief",
+      "label": "What you ask for",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

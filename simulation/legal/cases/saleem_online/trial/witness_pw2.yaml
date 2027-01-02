@@ -1,0 +1,322 @@
+# PW-2 Sub-Inspector Bilal Raza of the National Cyber Crime Investigation Agency (D-492). He followed the number and the internet address
+# to the shop and took the phone from its counter. What he did not do is what the High Courts have asked about: whether the phone was sealed,
+# whether a SIM was in it (J-UNSEALED, J-SIM-LINK), and who else used it.
+witness: {id: witness_02, name: Sub-Inspector Bilal Raza, called_as: PW-2}
+prefix: pw2
+facts:
+  - id: pw2.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, officer, agency, posted, rank, yourself, investigated, police]
+    text: "I am Sub-Inspector Bilal Raza of the National Cyber Crime Investigation Agency. I investigated this complaint."
+  - id: pw2.number
+    kind: perception
+    effect: prosecution
+    links: [record.number]
+    points: -2
+    finding: "The false profile was opened with a mobile number issued in the name of the accused."
+    terms: [number, mobile, sim, issued, registered, record, profile, opened, whose, network]
+    text: "I asked the company for the record of that profile. It was opened with a mobile number, and that number is in the name of the accused."
+  - id: pw2.address
+    kind: perception
+    effect: prosecution
+    links: [record.address]
+    points: -1
+    finding: "The profile was opened from the internet connection of the shop where the accused works."
+    terms: [address, internet, connection, wifi, shop, traced, network, where, location]
+    text: "The internet address belongs to the connection at Rehman Mobiles. That is the shop where the accused works."
+  - id: pw2.seized
+    kind: perception
+    effect: prosecution
+    links: [record.phone]
+    points: -1
+    finding: "The phone was taken under the Court's warrant from the counter where the accused stood."
+    terms: [seized, took, phone, warrant, counter, recovered, nineteenth, shop, recovery]
+    text: "On the nineteenth of May I went to the shop with the Court's warrant. I took a phone from the counter. The accused was standing there."
+  - id: pw2.from_drawer
+    kind: perception
+    effect: defence
+    links: [record.phone, record.counter]
+    points: 2
+    finding: "The phone lay in a shared drawer; the officer never asked whose it was."
+    terms: [drawer, counter, hand, pocket, whose, owner, belonged, possession, exactly, where, found]
+    text: "It was in the drawer of the counter. It was not in his hand or in his pocket. I did not ask whose phone it was."
+  - id: pw2.unsealed
+    when: {sealing: unsealed}
+    kind: perception
+    effect: defence
+    links: [record.phone]
+    points: 2
+    finding: "The phone went to the laboratory in an envelope that was not sealed."
+    terms: [seal, sealed, envelope, packed, parcel, laboratory, sent, condition, open]
+    text: "I put it in an envelope and sent it to the laboratory. I did not seal the envelope."
+  - id: pw2.sealed_late
+    when: {sealing: late}
+    kind: perception
+    effect: defence
+    links: [record.phone]
+    points: 2
+    finding: "The phone lay without a seal in the officer's room for ten days."
+    terms: [seal, sealed, envelope, packed, parcel, laboratory, sent, condition, date]
+    text: "I sealed it on the twenty-ninth of May, when I sent it. Until then it was in my office, without a seal."
+  - id: pw2.sim_unchecked
+    kind: perception
+    effect: defence
+    links: [record.phone, record.number]
+    points: 2
+    finding: "The officer never checked whether the SIM that opened the profile was in the phone."
+    terms: [sim, card, inside, slot, checked, number, phone, empty, check, memo]
+    text: "I did not look to see whether there was a SIM in that phone. I have not written anything about it."
+  - id: pw2.shared_address
+    kind: perception
+    effect: defence
+    links: [record.address, record.counter]
+    points: 1
+    finding: "The internet address points to the shop, and not to any one person in it."
+    terms: [address, internet, connection, everyone, password, share, wifi, person, which, who, used]
+    text: "Everyone on that connection has the same internet address. It does not tell us which person it was."
+  - id: pw2.other_man
+    kind: perception
+    effect: defence
+    links: [record.counter]
+    points: 2
+    finding: "The other repairman, Waqas, was never found or questioned."
+    terms: [waqas, other, repairman, another, employee, questioned, statement, left, asked, staff]
+    text: "There was another repairman, called Waqas. He had left the job by then. I did not look for him, and I did not record his statement."
+  - id: pw2.own_phone
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "Nothing on the accused's own phone joins him to the complainant."
+    terms: [own, personal, accused, phone, his, searched, found, nothing]
+    text: "I looked at the accused's own phone too. There was nothing in it about her."
+  - id: pw2.no_record
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "The accused has no previous case of any kind."
+    terms: [previous, record, criminal, history, case, cases, convicted, before]
+    text: "There is no case against him before this one."
+  - id: pw2.confession_claim
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    terms: []
+    excluded_as: "what the accused is said to have admitted to the Agency's officer"
+    excluded_by: QSO-38
+    text: "When I questioned him, he said that he had made the profile."
+  - id: pw2.neighbour_said
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    terms: []
+    excluded_as: "what a shopkeeper told the officer"
+    text: "The shopkeeper next door told me that the accused used to show people's pictures to his friends."
+  - id: pw2.his_hand_led
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.accused, record.number]
+    points: -2
+    finding: "In chief the officer agreed, in answer to a leading question no one objected to, that it was the accused who opened the profile."
+    terms: []
+    text: "Yes. It was he who opened it."
+questions:
+  - id: pw2.chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "You are Sub-Inspector Bilal Raza, and you investigated this complaint?"
+    draws: "pw2.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: pw2.chief.number
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "What did you learn about the number that opened this profile?"
+    draws: "pw2.number"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on the link between the profile and the accused."
+    overruled: "Overruled. The number is relevant. The witness may answer."
+  - id: pw2.chief.address
+    phase: chief
+    asked_by: prosecution
+    value: 4
+    text: "From where was the profile opened?"
+    draws: "pw2.address"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on a relevant fact."
+    overruled: "Overruled. The witness may answer."
+  - id: pw2.chief.seizure
+    phase: chief
+    asked_by: prosecution
+    value: 4
+    text: "What did you do on the nineteenth of May?"
+    draws: "pw2.seized"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question about the officer's own acts."
+    overruled: "Overruled. The question is open and relevant. The witness may answer."
+  - id: pw2.chief.his_hand
+    phase: chief
+    asked_by: prosecution
+    text: "So it was the accused, and no one else, who opened that profile, wasn't it?"
+    draws: "pw2.his_hand_led"
+    rephrase_draws: "pw2.number"
+    flaw: LEADING
+    article: QSO-137
+    why: "It puts the State's whole case into the officer's mouth, in examination-in-chief."
+    sustained: "Sustained. That is the question this Court must answer, not the officer. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "In whose name was that number issued?"
+  - id: pw2.chief.confession
+    phase: chief
+    asked_by: prosecution
+    text: "And what did the accused tell you when you questioned him?"
+    draws: "pw2.confession_claim"
+    flaw: INADMISSIBLE
+    article: QSO-38
+    why: "A confession made to a police officer may not be proved against the accused at all (Article 38), and the Act treats the Agency's officers as police officers."
+    sustained: "Sustained. An officer of the Agency stands where a police officer stands. No confession to him may be proved in this Court."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "As my Lord pleases. I will move on."
+  - id: pw2.chief.neighbour
+    phase: chief
+    asked_by: prosecution
+    text: "What did the shopkeeper next door tell you about the accused?"
+    draws: "pw2.neighbour_said"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "Whoever saw it may come and say so. What he told the officer is not direct evidence (Article 71)."
+    sustained: "Sustained. Bring that shopkeeper, if you have him."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw2.cross.drawer
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Where exactly was this phone, and whose was it?"
+    draws: "pw2.from_drawer"
+    flaw: NONE
+    article: QSO-133
+    why: "Who had the phone in their control is the link the State must prove."
+    overruled: "Overruled. Whose phone it was is relevant. The witness will answer."
+  - id: pw2.cross.seal
+    when: {sealing: unsealed}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Show the Court where your memo says that this phone was sealed."
+    draws: "pw2.unsealed"
+    flaw: NONE
+    article: QSO-133
+    why: "A phone that is not sealed may be written to before it is examined, so it goes to the weight of the report."
+    overruled: "Overruled. How the phone was kept is relevant. The witness will answer."
+  - id: pw2.cross.seal_date
+    when: {sealing: late}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "On what date did you put a seal on this phone?"
+    draws: "pw2.sealed_late"
+    flaw: NONE
+    article: QSO-133
+    why: "A phone that is not sealed may be written to before it is examined, so it goes to the weight of the report."
+    overruled: "Overruled. How the phone was kept is relevant. The witness will answer."
+  - id: pw2.cross.sim
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Which SIM was in that phone when you took it?"
+    draws: "pw2.sim_unchecked"
+    flaw: NONE
+    article: QSO-133
+    why: "The SIM is what would join the number to the phone."
+    overruled: "Overruled. It is the link between the number and the phone. The witness will answer."
+  - id: pw2.cross.waqas
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Who else worked at that counter, and what did he say when you questioned him?"
+    draws: "pw2.other_man"
+    flaw: NONE
+    article: QSO-133
+    why: "Others who could have used the phone bear on who did it."
+    overruled: "Overruled. The witness will answer."
+  - id: pw2.cross.address
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "This internet address is the same for everyone in that shop. You agree?"
+    draws: "pw2.shared_address"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, and permitted in cross-examination."
+    overruled: "Overruled. Leading is permitted in cross-examination."
+  - id: pw2.cross.own_phone
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "What did you find about her on his own phone?"
+    draws: "pw2.own_phone"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests whether anything of his own joins him to her."
+    overruled: "Overruled. The witness will answer."
+  - id: pw2.cross.record
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "How many cases were there against him before this one?"
+    draws: "pw2.no_record"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests the investigation into the accused; he may show his good character."
+    overruled: "Overruled. The defence may show it. The witness will answer."
+  - id: pw2.cross.easy
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "You took the easiest man and went home, didn't you?"
+    draws: "pw2.other_man"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "It is put to insult the witness, not to draw out a fact (Article 148)."
+    sustained: "Sustained. Ask him what he did and did not do. Leave the rest for your argument."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw2.re.number
+    phase: re
+    asked_by: prosecution
+    text: "You were asked about the others at the shop. In whose name was the number?"
+    draws: "pw2.number"
+    flaw: NONE
+    article: QSO-133
+    why: "It explains a matter raised in cross-examination."
+    overruled: "Overruled. It arises from the cross-examination. The witness may answer."
+  - id: pw2.re.his_hand
+    phase: re
+    asked_by: prosecution
+    text: "So, whoever else was there, it was the accused who did this, wasn't it?"
+    draws: "pw2.his_hand_led"
+    rephrase_draws: "pw2.number"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on the very point in dispute, in re-examination."
+    sustained: "Sustained. You may not lead your own witness. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What does the company's record say about the number?"
+draw:
+  low: {proper: 1, flawed: 1, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 2, flawed: 2, court: 0}

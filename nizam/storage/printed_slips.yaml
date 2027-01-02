@@ -1,0 +1,29 @@
+# Slips of the press in the official copies (D-487). The corpus serves each official text word for word, slips and all; this list says
+# where a copy's slip changes what the law seems to say, and which other official text in the corpus prints the words right.
+# Every entry was read by a person's rule: two official texts of one provision differ by a word, and one of them cannot be meant.
+# A difference an amendment made is NOT a slip and never belongs here (PPC s.82's ten years against Punjab's older seven).
+#   path    the provision whose copy has the slip     printed   its words, exactly as they stand in the record
+#   right   the same words as the other text has them from      the provision that prints them
+# An entry holds only while both texts still hold those words (storage/printed_slips.py checks at every reading, tests/test_printed_slips.py
+# checks all of them against the corpus).
+- {path: fed.act.y1860_o147.ch_XVI.s_302.cl_b, printed: death for imprisonment for life, right: death or imprisonment for life, from: punjab.rules.y1978_o2872.ch_7.s_175.cl_b}
+- {path: punjab.act.y1860_XLV_o2160.ch_XVI.s_302.cl_b, printed: death for imprisonment for life, right: death or imprisonment for life, from: punjab.rules.y1978_o2872.ch_7.s_175.cl_b}
+- {path: punjab.act.y1860_XLV_o2160.ch_XVI.s_302.cl_c, printed: qisas is to applicable, right: qisas is not applicable, from: fed.act.y1860_o147.ch_XVI.s_302.cl_c}
+- {path: punjab.act.y1860_XLV_o2160.ch_IX.s_161.expl_Explanation, printed: what he has done, right: what he has not done, from: fed.act.y1860_o147.ch_IX.s_161.expl_Explanation}
+- {path: punjab.act.y1860_XLV_o2160.ch_IX.s_161, printed: accepts or obtains agrees to accept, right: 'accepts or obtains, or agrees to accept', from: fed.act.y1860_o147.ch_IX.s_161}
+- {path: punjab.act.y1860_XLV_o2160.ch_XVII.s_388, printed: 'imprisonment for life with imprisonment for a term', right: 'imprisonment for life, or with imprisonment for a term', from: fed.act.y1860_o147.ch_XVII.s_388}
+- {path: punjab.act.y1997_XXVII_o10965.s_21C.ss_7.cl_d, printed: for a term less than one year, right: for a term not less than one year, from: fed.act.y1997_o1030.s_21C.ss_7.cl_d}
+- {path: punjab.act.y1997_XXVII_o10965.s_10.prov_Provided, printed: the concerned officer first record, right: the concerned officer shall first record, from: fed.act.y1997_o1030.s_10.prov_Provided}
+- {path: fed.ordinance.y1968_o839.sch_SCHEDULE.cl_11A, printed: on employer shall terminate, right: no employer shall terminate, from: punjab.ordinance.y1968_VI_o2463.sch_SCHEDULE.cl_11A}
+- {path: balochistan.act.y1923_o1294.ch_VI.s_22C.ss_2, printed: spreading over than eight hours, right: spreading over more than eight hours, from: punjab.act.y1923_IV_o2098.ch_VI.s_22C.ss_2}
+- {path: fed.act.y1923_o378.ch_VI.s_22C.ss_2, printed: spreading over than eight hours, right: spreading over more than eight hours, from: punjab.act.y1923_IV_o2098.ch_VI.s_22C.ss_2}
+- {path: punjab.act.y1939_IV_o1984.ch_VIII.s_96.ss_2.cl_ii, printed: who is duly licensed, right: who is not duly licensed, from: fed.act.y1939_o206.ch_VIII.s_96.ss_2.cl_ii}
+- {path: punjab.act.y1923_VIII_o2077.ch_II.s_3.ss_5, printed: to suit for damages, right: no suit for damages, from: fed.act.y1923_o377.ch_II.s_3.ss_5}
+- {path: fed.act.y1920_o204.pt_III.s_60.ss_1, printed: on sale of immovable property, right: no sale of immoveable property, from: balochistan.act.y1920_V_o9617.pt_III.s_60.ss_1}
+- {path: punjab.act.y1872_XV_o1936.pt_V.s_51, printed: I do not solemnly declare, right: I do solemnly declare, from: fed.act.y1872_o123.pt_V.s_51}
+- {path: punjab.act.y1972_XXI_o2638.ch_II.s_5.ss_2.cl_e, printed: such no offence, right: such an offence, from: fed.act.y1972_XXI_o363.ch_II.s_5.ss_2.cl_e}
+- {path: punjab.ordinance.y1979_XLIII_o2670.ch_III.s_13.ss_4, printed: and no such terms, right: and on such terms, from: fed.ordinance.y1979_XLIII_o633.ch_III.s_13.ss_4}
+- {path: kp.act.y1903_II_o1422.ch_VI.s_29.prov_Provided, printed: such superintendence ascertaining, right: such superintendence without ascertaining, from: punjab.act.y1903_II_o1998.ch_VI.s_29.prov_Provided}
+- {path: sindh.act.y1922_IV_o3389.sch_SCHEDULE.cl_11, printed: under such additions or improvements, right: unless such additions or improvements, from: punjab.act.y1922_IV_o2003.sch_SCHEDULE.cl_11}
+- {path: fed.act.y1964_o392.s_9.ss_6, printed: after service or notice, right: after service of notice, from: punjab.act.y1964_XXXV_o2299.s_9.ss_6}
+- {path: fed.act.y1908_o107.sch_FIRST_SCHEDULE.div_FIRST_DIVISION.pt_VI.art_56, printed: has been fixed or payment, right: has been fixed for payment, from: punjab.act.y1908_IX_o2075.sch_FIRST_SCHEDULE.div_FIRST_DIVISION.pt_VI.art_56}

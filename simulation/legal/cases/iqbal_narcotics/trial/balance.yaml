@@ -1,0 +1,19 @@
+# What each kind of player argues when the trial is played over and over to set its thresholds (evaluation/trial_balance.py).
+defence:
+  careful: >-
+    The custody is broken: she cannot name the constable who took the parcels. He did not know what was under the floor: the plate
+    was screwed down. No independent witness was asked. The papers leave nine days empty. The analyst's report does not help the
+    State. The investigation never questioned the owner. The loader saw the van loaded before he came for the keys.
+  ordinary: >-
+    He did not know what was under the floor. The chain of custody is broken.
+  idle: >-
+    My client is innocent.
+prosecution:
+  careful: >-
+    He was alone at the wheel and had charge of the van. The seals were whole and the samples reached the laboratory. She has no
+    enmity with him. No one plants twelve kilograms. The gaps are minor. He has not accounted for it, and the presumption stands.
+    The analyst proved it. The loader is a friend from his village.
+  ordinary: >-
+    He was driving the van. No one plants twelve kilograms.
+  idle: >-
+    He did it, my Lord.

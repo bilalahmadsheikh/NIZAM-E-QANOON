@@ -51,6 +51,13 @@ List<TrailLine> trailLines(Map<String, dynamic> reply) {
     out.add(const TrailLine('Asked as a follow-up: the earlier question and the facts you gave were searched with it; '
         'nothing from the earlier answer was used.'));
   }
+  // D-458: the English an Urdu or Roman Urdu question was also searched as, so the reader can see it was understood
+  if ('${t['searched_in_english'] ?? ''}'.isNotEmpty) {
+    out.add(TrailLine('Also searched in English, as: “${t['searched_in_english']}”'));
+  }
+  if ('${t['searched_in_law_words'] ?? ''}'.isNotEmpty) {
+    out.add(TrailLine('Searched again in words a law would use: “${t['searched_in_law_words']}”'));
+  }
   if (t['route'] == 'precedent') {
     final why = switch ('${t['route_why']}') {
       'case' => 'the question names a case',
@@ -101,6 +108,7 @@ List<TrailLine> trailLines(Map<String, dynamic> reply) {
     String sec(Object? ms) => ms is num ? '${(ms / 1000).toStringAsFixed(1)} s' : '—';
     out.add(const TrailLine('Time taken', heading: true));
     out.add(TrailLine([
+      if (tm.containsKey('reading')) 'putting it into English ${sec(tm['reading'])}',
       'searching the law ${sec(tm['retrieve'])}',
       'the judgments ${sec(tm['precedent'])}',
       if (tm.containsKey('write_and_check')) 'writing and checking ${sec(tm['write_and_check'])}',

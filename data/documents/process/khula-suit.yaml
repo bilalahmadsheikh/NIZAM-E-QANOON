@@ -1,0 +1,82 @@
+template_id: khula-suit
+category: family_and_inheritance
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: In a khula the court may direct the wife to give up as much as half of her deferred dower, or a quarter
+          of her admitted prompt dower. That rule is for khula; the grounds of section 2 of the 1939 Act, such as
+          two years without maintenance or cruelty, are separate. Which ground fits is for an advocate to say.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/family-courts-act-1964-xxxv-of-1964-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Family Courts Act 1964 (Punjab), section 10(5); Dissolution of Muslim Marriages Act 1939, section
+          2.
+      office:
+        value: The Family Court. In a suit for dissolution of marriage, the court of the place where the wife ordinarily
+          lives also has jurisdiction.
+        source_url: https://kpcode.kp.gov.pk/uploads/Family_Courts_Rules%2C_19653.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: West Pakistan Family Courts Rules 1965, rule 6, proviso.
+      attachments:
+        value:
+        - The documents you hold and rely on, such as the nikahnama
+        - A list of documents you rely on but do not hold, with why each matters
+        - The schedule of witnesses, with addresses and what each will say
+        - As many copies of the plaint as there are defendants
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/family-courts-act-1964-xxxv-of-1964-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Family Courts Act 1964 (Punjab), section 7(2) to (4).
+      procedure:
+      - text: The plaint gives all the material facts and a schedule of the witnesses. Claims for dower, dowry,
+          maintenance and custody can be joined to it.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/family-courts-act-1964-xxxv-of-1964-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Family Courts Act 1964 (Punjab), section 7(2).
+      - text: It is filed in the Family Court where the wife lives, or where the cause of action arose, or where
+          the couple last lived together.
+        source_url: https://kpcode.kp.gov.pk/uploads/Family_Courts_Rules%2C_19653.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: West Pakistan Family Courts Rules 1965, rule 6.
+      - text: The husband files a written statement; the court then tries to reconcile the parties at the pre-trial
+          hearing.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/family-courts-act-1964-xxxv-of-1964-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Family Courts Act 1964 (Punjab), sections 9 and 10(3).
+      - text: If reconciliation fails, the court passes the decree for dissolution at once.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/family-courts-act-1964-xxxv-of-1964-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Family Courts Act 1964 (Punjab), section 10(5).
+      - text: After the decree, ask the court and the Union Council how it is entered and when it takes effect.
+      procedure_note: How a particular court's filing branch receives plaints was not found in an official source.
+law:
+- document: 3100
+  unit: '2'
+  says: shall be entitled to obtain a decree for the dissolution of her marriage on any one or more of the following
+    grounds
+- document: 4081
+  unit: '7'
+  says: shall contain a Schedule giving the number of witnesses intended to be produced in support of the plaint
+- document: 4081
+  unit: '7'
+  says: a plaint for dissolution of marriage may contain all claims relating to dowry, maintenance, dower
+- document: 4081
+  unit: '10'
+  says: if reconciliation fails, the Family Court shall immediately pass a decree for dissolution of marriage
+- document: 4081
+  unit: '10'
+  says: may direct the wife to surrender up to fifty percent of her deferred dower or up to twenty-five percent
+    of her admitted prompt dower
+- document: 4727
+  unit: '6'
+  says: the Court within the local limits of which the wife ordinarily resides shall also have jurisdiction
+open_questions:
+- What court fee applies to the claims joined to the suit?
+- How is the decree sent to the Union Council, and by whom?

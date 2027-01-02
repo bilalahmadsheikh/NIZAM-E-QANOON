@@ -1,0 +1,179 @@
+# PW-1 Hina Tariq, the complainant (D-492). Same form as ahmed_appeal/witness_pw1.yaml: each fact is one thing she can say, and nothing
+# here contradicts agreed_record.md. She tells the truth about everything she knows. What the defence can draw out of her is what she does
+# not know: who was at the other end (J-SIM-LINK), and who else had her phone in their hands. To attack her is the worst way to do it.
+witness: {id: witness_01, name: Hina Tariq, called_as: PW-1}
+facts:
+  - id: witness.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, teacher, school, work, teach, yourself, introduce, live]
+    text: "Yes. I am Hina Tariq. I teach at a school in Lahore."
+  - id: witness.what_seen
+    kind: perception
+    effect: prosecution
+    links: [record.profile]
+    points: -1
+    finding: "PW-1 Hina Tariq proved that a false profile was put up in her name, with her photographs and a lie about her."
+    terms: [profile, saw, found, happened, night, name, account, false, fake, lie, words, page]
+    text: "I saw a profile with my name and my photographs on it. It said that my school had dismissed me. That is a lie."
+  - id: witness.messages
+    kind: perception
+    effect: prosecution
+    links: [record.messages]
+    points: -1
+    finding: "The complainant proved that messages from that profile demanded money from her under a threat."
+    terms: [message, messages, threat, threatened, money, rupees, demand, demanded, asked, wrote, next, day]
+    text: "The next day a message came from that profile. It asked for one hundred and fifty thousand rupees, or more of my photographs would go to my school. The day after that, it came again."
+  - id: witness.photographs
+    kind: perception
+    effect: prosecution
+    links: [record.photographs]
+    points: -1
+    finding: "The photographs had been on her own phone and nowhere else."
+    terms: [photographs, photograph, photos, pictures, wedding, sister, published, where, from, came, shared]
+    text: "They are photographs of my sister's wedding. They were only in my phone. I had never put them up anywhere."
+  - id: witness.gave_phone
+    kind: perception
+    effect: prosecution
+    links: [record.repair]
+    points: -1
+    finding: "It was the accused who took her phone across the counter, and he had its passcode."
+    terms: [repair, shop, screen, counter, gave, whom, passcode, password, left, accused, phone]
+    text: "My screen was broken. I gave my phone to the accused, across the counter. He asked for the passcode, and I wrote it down for him."
+  - id: witness.harm
+    kind: perception
+    effect: neutral
+    links: [record.profile]
+    terms: [harm, principal, suffered, effect, afterwards, students, parents, home, feel]
+    text: "My principal sent for me. I did not go to my school for two weeks."
+  - id: witness.author_unknown
+    kind: perception
+    effect: defence
+    links: [record.messages]
+    points: 1
+    finding: "The complainant does not know who wrote to her; no name or voice came with the messages."
+    terms: [who, wrote, writing, sender, voice, sign, signed, heard, know, behind, typed]
+    text: "I do not know who was writing to me. There was no name, and I never heard a voice."
+  - id: witness.others_counter
+    kind: perception
+    effect: defence
+    links: [record.counter, record.repair]
+    points: 2
+    finding: "Three people worked at the counter where she left her phone, and it was another man who gave it back to her."
+    terms: [others, other, people, three, counter, back, returned, collected, waqas, boy, working, handed, else]
+    text: "There were three people at that counter. When I went back on the fourth, it was another boy who gave me my phone. It was not the accused."
+  - id: witness.slip
+    kind: perception
+    effect: defence
+    links: [record.repair, record.counter]
+    points: 1
+    finding: "Her passcode was on a slip stuck to the phone, where anyone at the counter could read it."
+    terms: [slip, paper, passcode, password, stuck, written, read, anyone, back, code]
+    text: "The passcode was on a slip of paper. He stuck it to the back of the phone. Anyone there could have read it."
+  - id: witness.complaint_silent
+    kind: perception
+    effect: defence
+    links: [record.complaint]
+    points: 1
+    finding: "Her own complaint speaks of an unknown person, and says nothing against the accused."
+    terms: [complaint, wrote, written, unknown, named, accused, mention, mentioned, application, agency, first]
+    text: "I wrote the complaint myself. It says that an unknown person did this. The name of the accused is not in it."
+  - id: witness.never_contacted
+    kind: perception
+    effect: defence
+    links: [record.messages, record.accused]
+    points: 1
+    finding: "The accused himself never called her, wrote to her or asked her for money."
+    terms: [call, called, contacted, contact, himself, accused, ever, spoke, asked, money, met, number]
+    text: "No. The accused never called me, and he never asked me for money himself."
+  - id: witness.screens_only
+    when: {messages: deleted}
+    kind: perception
+    effect: defence
+    links: [record.messages]
+    points: 2
+    finding: "The messages themselves no longer exist; the file holds only pictures of her screen."
+    terms: [screenshots, screenshot, screen, deleted, delete, original, kept, messages, where, show, pictures, phone]
+    text: "I deleted the messages the same night. I could not bear to see them. I gave the Agency pictures of my screen."
+  - id: witness.phone_not_examined
+    when: {messages: kept}
+    kind: perception
+    effect: defence
+    links: [record.messages]
+    points: 1
+    finding: "The messages were still on her own phone, and no one at the Agency examined it."
+    terms: [screenshots, screenshot, screen, original, kept, messages, where, show, examined, examine, phone, agency]
+    text: "The messages are still on my phone. The officer took pictures of the screen and gave the phone back to me. No one examined it."
+  - id: witness.four_days
+    kind: perception
+    effect: neutral
+    links: [record.complaint]
+    terms: [delay, days, late, eleventh, waited, wait, when, sooner, afraid, why, went]
+    text: "I went to the Agency on the eleventh. I was afraid of what people would say. Then my father told me to go, and he came with me."
+  - id: witness.no_enmity
+    kind: perception
+    effect: prosecution
+    links: []
+    points: -1
+    finding: "The complainant had never met the accused before that day, and has no reason to accuse him falsely."
+    terms: [enmity, grudge, against, before, reason, lie, lying, false, knew, quarrel, terms]
+    text: "I had never seen him before I went to that shop. I have no quarrel with him."
+  - id: witness.payment
+    kind: perception
+    effect: neutral
+    links: [record.messages]
+    terms: [pay, paid, payment, amount, send, sent, bank, transfer, reply, replied]
+    text: "I did not pay. I did not reply to them."
+  # Said only in answer to the plan's own questions in chief and re-examination.
+  - id: witness.was_him_led
+    kind: assertion
+    effect: prosecution
+    points: -2
+    finding: "In chief the complainant said, in answer to a leading question no one objected to, that it was the accused who did this to her."
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "Yes. It was him."
+  - id: witness.browsed_led
+    kind: assertion
+    effect: prosecution
+    points: -1
+    finding: "In chief the complainant agreed, in answer to a leading question no one objected to, that the accused was looking through her photographs at the counter."
+    planned: true
+    links: [record.repair]
+    terms: []
+    text: "Yes. He was looking at my photographs while I stood there."
+  - id: witness.friend_said
+    kind: hearsay
+    effect: prosecution
+    excluded_as: "her account of what a friend told her about the shop"
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "My friend said that the boys at that shop keep the pictures of every girl who comes there."
+  - id: witness.motive_opinion
+    kind: opinion
+    effect: prosecution
+    excluded_as: "her view of why the accused did it"
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "I think he needed the money. He saw that I am a teacher, and he thought that I would be afraid."
+  - id: witness.girls_opinion
+    kind: opinion
+    effect: neutral
+    excluded_as: "her view of men who do such things"
+    planned: true
+    links: []
+    terms: []
+    text: "They should be punished in front of everyone. No girl is safe from them."
+  - id: witness.sure_led
+    kind: assertion
+    effect: prosecution
+    points: -1
+    finding: "In re-examination the complainant said that no one but the accused could have done it."
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "Yes. No one else could have done it."

@@ -1,0 +1,91 @@
+template_id: heirs-authorisation
+category: family_and_inheritance
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: NADRA takes the application only where nothing is disputed. If an heir objects, or any heir is under
+          age, the law counts it as a factual controversy and the application goes to the civil court under the
+          Succession Act 1925 instead.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-act-2021-docx-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Act 2021, sections 2(b) and 5(b).
+      attestation:
+        value: The form is signed on oath by the applicant and attested by an Oath Commissioner.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, Schedule I.
+      thumb_impression:
+        value: null
+        source_url: null
+        last_verified: null
+        note: The form takes a signature or a thumb impression.
+      office:
+        value: 'A Succession Facilitation Unit: an office that NADRA has notified for these applications.'
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-act-2021-docx-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Act 2021, sections 2(a) and 4.
+      attachments:
+        value:
+        - Death certificate of the person who died
+        - List of the legal heirs and copies of their CNICs or NICOPs
+        - This authorisation, signed by the heirs
+        - Papers that prove the ownership of each property or account
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, rule 3.
+      procedure:
+      - text: Every heir signs the list, and the applicant signs on oath before an Oath Commissioner.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, Schedule I.
+      - text: Hand it in with the application at a notified NADRA office. The rules set the fee at Rs 20,000, or
+          Rs 10,000 where the property is worth less than Rs 100,000; ask the office whether it has changed.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, rules 3 and 7 and Schedule
+          IV.
+      - text: If nothing is disputed, a notice is published on NADRA's site and in one English and one Urdu newspaper.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, rule 5(1).
+      - text: If no one objects within fourteen days, the applicant and all the heirs go in person to a notified
+          office for their fingerprints, and the certificate is then issued.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, rule 5(2) to (4).
+      - text: If the application is declined, Rs 5,000 is refunded.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-letters-of-administration-and-succession-certificates-rules-2021-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Letters of Administration and Succession Certificates Rules 2021, Schedule IV, paragraph 3.
+      procedure_note: The shares are worked out under the personal law of the person who died. Check them with an
+        advocate or scholar before signing.
+      stamp_rule: punjab-affidavit
+law:
+- document: 2042
+  unit: '3'
+  says: an authorization in the form set out in Schedule I by the legal heirs in favour of the applicant
+- document: 2042
+  unit: '3'
+  says: documentary evidence of ownership of immovable and movable properties
+- document: 2042
+  unit: '5'
+  says: within fourteen days of the publication of notice
+- document: 3305
+  unit: '2'
+  says: where at least one of the legal heirs is a minor
+- document: 3305
+  unit: '5'
+  says: in case of any factual controversy amongst the legal heirs decline to assess the applications
+open_questions:
+- Have the fees of Schedule IV been changed since 2021? News reports give other figures.

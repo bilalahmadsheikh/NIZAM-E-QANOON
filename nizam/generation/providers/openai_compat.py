@@ -63,6 +63,9 @@ SERVER_SAID_CHARS = 200
 # D-388/D-399: a transport cut is resent only this long after the request began (the relay's RESEND_S), after a pause
 RESEND_S = 90.0
 RESEND_PAUSE_S = 3.0
+# D-470: what the server holds (its model, its adapters) is a short read, but llama-server answers the adapter list only
+# between two batches of work, so beside a long prompt one read can fail while the writer is well. Asked this many times.
+STATUS_READS = 3
 
 
 def server_said(r: httpx.Response) -> str:
@@ -115,12 +118,28 @@ class OpenAICompatProvider:
         self._served: bool | None = None
         self._adapter_id: int | None = None
 
+    def _status(self, path: str) -> httpx.Response:
+        """a read of what the server holds, asked again when the transport fails or the server is busy (5xx, 429); any
+        other refusal (a wrong token, a wrong path) is final at once"""
+        for left in range(STATUS_READS - 1, -1, -1):
+            try:
+                r = self._client.get(path)
+                if left and (r.status_code >= 500 or r.status_code == 429):
+                    time.sleep(RESEND_PAUSE_S)
+                    continue
+                r.raise_for_status()
+                return r
+            except httpx.TransportError:
+                if not left:
+                    raise
+                time.sleep(RESEND_PAUSE_S)
+        raise AssertionError("unreachable")
+
     def _check_served(self) -> ProviderFailure | None:
         if self._served:
             return None
         try:
-            r = self._client.get("/v1/models")
-            r.raise_for_status()
+            r = self._status("/v1/models")
             ids = [m.get("id") for m in (r.json().get("data") or [])]
         except (httpx.HTTPError, ValueError) as e:
             return ProviderFailure("PROVIDER_UNAVAILABLE", f"model list unreadable: {type(e).__name__}")
@@ -128,8 +147,7 @@ class OpenAICompatProvider:
             return ProviderFailure("MODEL_NOT_PINNED", f"the server serves {ids}, not {self.model!r}")
         if self.adapter is not None:
             try:
-                r = self._client.get("/lora-adapters")
-                r.raise_for_status()
+                r = self._status("/lora-adapters")
                 held = [(a.get("id"), str(a.get("path") or "").replace("\\", "/").rsplit("/", 1)[-1]) for a in r.json()]
             except (httpx.HTTPError, ValueError, AttributeError, TypeError) as e:
                 return ProviderFailure("PROVIDER_UNAVAILABLE", f"adapter list unreadable: {type(e).__name__}")

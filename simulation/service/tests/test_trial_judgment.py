@@ -7,7 +7,10 @@ from fastapi.testclient import TestClient
 
 from service.app.config import Settings
 from service.app.main import create_app
-from service.app.trial_judgment import ANGLES, cue_angles, split_sentences
+from service.app.case_rules import rules_for
+from service.app.trial_judgment import cue_angles, split_sentences
+
+ANGLES = rules_for("ahmed_appeal").angles
 
 LAW = Path(__file__).resolve().parents[2] / "legal" / "sentencing" / "murder_trial.yaml"
 CASE = Path(__file__).resolve().parents[2] / "legal" / "cases" / "ahmed_appeal"
@@ -123,8 +126,8 @@ def test_every_authority_the_judgment_names_is_a_record_and_its_text_is_the_reco
     law = yaml.safe_load(LAW.read_text(encoding="utf-8"))
     held = {item["id"] for item in law["provisions"]}
     cited = set()  # every {ID} the hearing's scripted lines render, and every section the judgment cites
-    for name in ("story.yaml", "statement_342.yaml"):
-        cited |= set(re.findall(r"\{((?:PPC|CRPC)-[A-Z0-9]+)\}", (CASE / name).read_text(encoding="utf-8")))
+    for name in ("story.yaml", "statement_342.yaml", "trial/rules.yaml"):
+        cited |= set(re.findall(r"\{((?:PPC|CRPC)-[A-Z0-9]+)(?:\([^)]*\))*\}", (CASE / name).read_text(encoding="utf-8")))
     cited |= set(re.findall(r"cite\('((?:PPC|CRPC)-[A-Z0-9]+)'", (APP / "trial_judgment.py").read_text(encoding="utf-8")))
     assert {"PPC-302", "CRPC-265H", "CRPC-342"} <= cited and cited <= held
     for item in law["provisions"]:
@@ -136,7 +139,7 @@ def test_every_authority_the_judgment_names_is_a_record_and_its_text_is_the_reco
 
 def test_the_scripted_reading_finds_angles_by_sentence():
     sentences = split_sentences(IDENTIFICATION_CLOSING + " The knife was found in a shared storeroom.")
-    found = cue_angles(sentences)
+    found = cue_angles(sentences, ANGLES)
     assert found["identification"][0] == 1 and found["recovery"] == [len(sentences)]
     assert set(found) <= set(ANGLES)
 

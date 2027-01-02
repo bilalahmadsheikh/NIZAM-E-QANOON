@@ -1,0 +1,58 @@
+[
+ {
+  "document_id": 4463,
+  "page_no": 19,
+  "render": "tools/evidence/false-sections-2027-01-02/4463-p19.png",
+  "render_sha256": "bcefe2f80f6592446e19872c529782fde13e408cb46ae16037fc783932061ae4",
+  "source_apparatus_blocks": [
+   828079
+  ],
+  "match_text": "1S.24A ins. by the Code of Civil Procedure (Amdt.) Ordinance",
+  "before_text": "1S.24A ins. by the Code of Civil Procedure (Amdt.) Ordinance",
+  "after_text": "1S.24A ins. by the Code of Civil Procedure (Amdt.) Ordinance",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 19 prints '1S.24A ins. by the Code of Civil Procedure (Amdt.) Ordinance, No. XLIV of 1962, s.7.' as a footnote below the page rule (block 828079). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4463,
+  "page_no": 20,
+  "render": "tools/evidence/false-sections-2027-01-02/4463-p20.png",
+  "render_sha256": "ca1cffb8480358dd837e84fa141451a866000968ae2e679c2cd656d36834a336",
+  "source_apparatus_blocks": [
+   828092
+  ],
+  "match_text": "1S. 25 was amended by Adaptation Order, 1937.",
+  "before_text": "1S. 25 was amended by Adaptation Order, 1937.",
+  "after_text": "1S. 25 was amended by Adaptation Order, 1937.",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 20 prints '1S. 25 was amended by Adaptation Order, 1937. 2Subs. and Omitted by Act No. XIX of 2023, s.3. 3Provisions of s.29 have been applied to__ (i)the Civil Courts in the Federation of Malaya in so far as the Chief Commissioner' as a footnote below the page rule (block 828092). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4463,
+  "page_no": 25,
+  "render": "tools/evidence/false-sections-2027-01-02/4463-p25.png",
+  "render_sha256": "552ea788dde4c19efa6233eed598c138fc460c34ea62bfa70b3bd64693be41d0",
+  "source_apparatus_blocks": [
+   828172
+  ],
+  "match_text": "1S. 42 renumbered as sub-section (1) of that section by the ",
+  "before_text": "1S. 42 renumbered as sub-section (1) of that section by the ",
+  "after_text": "1S. 42 renumbered as sub-section (1) of that section by the ",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 25 prints '1S. 42 renumbered as sub-section (1) of that section by the Code of civil Procedure (Amdt.) Ordinance, No. XLIV of 1962, s. 10. 2Sub-section (2) added ibid. 3Amended by Adaptation Order, 1949 and the Central Laws (Statut' as a footnote below the page rule (block 828172). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4463,
+  "page_no": 26,
+  "render": "tools/evidence/false-sections-2027-01-02/4463-p26.png",
+  "render_sha256": "c81cf39de8125a9ac53f92afd46839131ce63f40f8a972a58f1590ab29ddac2d",
+  "source_apparatus_blocks": [
+   828184
+  ],
+  "match_text": "1S. 44A ins. by the Code of Civil Procedure (Amdt.) Act No. ",
+  "before_text": "1S. 44A ins. by the Code of Civil Procedure (Amdt.) Act No. ",
+  "after_text": "1S. 44A ins. by the Code of Civil Procedure (Amdt.) Act No. ",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 26 prints '1S. 44A ins. by the Code of Civil Procedure (Amdt.) Act No. VIII of 1937. s. 2. 2Subs. by the Central Laws (Statute Reform) Ordinance, No. XXI of 1960, s. 3 and 2nd Sch. (w. e. f the 14th October, 1955). 3Subs. by the Ci' as a footnote below the page rule (block 828184). It is an amendment or reference note, not law text."
+ }
+]

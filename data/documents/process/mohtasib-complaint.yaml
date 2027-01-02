@@ -1,0 +1,248 @@
+template_id: mohtasib-complaint
+category: government_and_information
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: A complaint is made within three months of the day you first came to know of the matter, though the
+          Mohtasib can accept a later one for special circumstances. It cannot be anonymous, cannot be about a matter
+          already before a court, and cannot be about your own service in that department.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Articles 9(1), 9(2) and 10(1)
+          to (3).
+      office:
+        value: The Wafaqi Mohtasib's head office or a regional office. It can be lodged in person or sent by any
+          other means of communication.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      portal:
+        value:
+          name: Wafaqi Mohtasib
+          url: https://mohtasib.gov.pk/
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Ask the department in writing first, and keep a copy with the date.
+      - text: Write the complaint, affirm it and sign it. The form does this at its end.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      - text: Hand it in, post it or lodge it online. The helpline is 1055, and the office says there is no fee
+          and no lawyer is needed.
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      - text: The Mohtasib sends the head of the department a notice to answer. If there is no answer within thirty
+          days, the investigation can go on without it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(4).
+      - text: You may appear in person or be represented.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(6).
+      procedure_note: For a department of the Punjab Government, use the complaint to the Punjab Ombudsman instead.
+    sindh:
+      advisory:
+        value: A complaint is made within three months of the day you first came to know of the matter, though the
+          Mohtasib can accept a later one for special circumstances. It cannot be anonymous, cannot be about a matter
+          already before a court, and cannot be about your own service in that department.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Articles 9(1), 9(2) and 10(1)
+          to (3).
+      office:
+        value: The Wafaqi Mohtasib's head office or a regional office. It can be lodged in person or sent by any
+          other means of communication.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      portal:
+        value:
+          name: Wafaqi Mohtasib
+          url: https://mohtasib.gov.pk/
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Ask the department in writing first, and keep a copy with the date.
+      - text: Write the complaint, affirm it and sign it. The form does this at its end.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      - text: Hand it in, post it or lodge it online. The helpline is 1055, and the office says there is no fee
+          and no lawyer is needed.
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      - text: The Mohtasib sends the head of the department a notice to answer. If there is no answer within thirty
+          days, the investigation can go on without it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(4).
+      - text: You may appear in person or be represented.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(6).
+      procedure_note: For a department of the Punjab Government, use the complaint to the Punjab Ombudsman instead.
+    kp:
+      advisory:
+        value: A complaint is made within three months of the day you first came to know of the matter, though the
+          Mohtasib can accept a later one for special circumstances. It cannot be anonymous, cannot be about a matter
+          already before a court, and cannot be about your own service in that department.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Articles 9(1), 9(2) and 10(1)
+          to (3).
+      office:
+        value: The Wafaqi Mohtasib's head office or a regional office. It can be lodged in person or sent by any
+          other means of communication.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      portal:
+        value:
+          name: Wafaqi Mohtasib
+          url: https://mohtasib.gov.pk/
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Ask the department in writing first, and keep a copy with the date.
+      - text: Write the complaint, affirm it and sign it. The form does this at its end.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      - text: Hand it in, post it or lodge it online. The helpline is 1055, and the office says there is no fee
+          and no lawyer is needed.
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      - text: The Mohtasib sends the head of the department a notice to answer. If there is no answer within thirty
+          days, the investigation can go on without it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(4).
+      - text: You may appear in person or be represented.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(6).
+      procedure_note: For a department of the Punjab Government, use the complaint to the Punjab Ombudsman instead.
+    balochistan:
+      advisory:
+        value: A complaint is made within three months of the day you first came to know of the matter, though the
+          Mohtasib can accept a later one for special circumstances. It cannot be anonymous, cannot be about a matter
+          already before a court, and cannot be about your own service in that department.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Articles 9(1), 9(2) and 10(1)
+          to (3).
+      office:
+        value: The Wafaqi Mohtasib's head office or a regional office. It can be lodged in person or sent by any
+          other means of communication.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      portal:
+        value:
+          name: Wafaqi Mohtasib
+          url: https://mohtasib.gov.pk/
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Ask the department in writing first, and keep a copy with the date.
+      - text: Write the complaint, affirm it and sign it. The form does this at its end.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(1).
+      - text: Hand it in, post it or lodge it online. The helpline is 1055, and the office says there is no fee
+          and no lawyer is needed.
+        source_url: https://mohtasib.gov.pk/
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Wafaqi Mohtasib''s site, read through a search result: the site itself did not open on 2 January
+          2027.'
+      - text: The Mohtasib sends the head of the department a notice to answer. If there is no answer within thirty
+          days, the investigation can go on without it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(4).
+      - text: You may appear in person or be represented.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator012621ac4e2ae2f63a4871b5325c9e60.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Establishment of the Office of Wafaqi Mohtasib (Ombudsman) Order 1983, Article 10(6).
+      procedure_note: For a department of the Punjab Government, use the complaint to the Punjab Ombudsman instead.
+law:
+- document: 3477
+  unit: '10'
+  says: A complaint shall be made on solemn affirmation or oath and in writing addressed to the Mohtasib by the
+    person aggrieved
+- document: 3477
+  unit: '10'
+  says: No anonymous or pseudonymous complaints shall be entertained
+- document: 3477
+  unit: '10'
+  says: not later than three months from the day on which the person aggrieved first had the notice of the matter
+- document: 3477
+  unit: '9'
+  says: sub judice before a Court of competent jurisdiction
+- document: 3477
+  unit: '9'
+  says: in respect of any personal grievance relating to his service
+open_questions:
+- Do the electricity companies still fall under the Mohtasib for billing disputes, or must NEPRA be asked first?

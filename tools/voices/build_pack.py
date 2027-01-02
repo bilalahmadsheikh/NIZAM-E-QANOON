@@ -121,16 +121,20 @@ def main() -> None:
     parser.add_argument("--voices", type=Path, required=True, help="voices.json: {part: {described, chosen}}")
     parser.add_argument("--speaker", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--add", action="store_true", help="keep every line the pack already has and add only the new ones (another trial's)")
     parser.add_argument("--accept", type=Path, help="keys passed by a second listening (listen_again.py), one a line")
     args = parser.parse_args()
     wanted = {line["key"]: line for line in json.loads(args.lines.read_text(encoding="utf-8"))}
     accepted = {row.split()[0] for row in args.accept.read_text(encoding="utf-8").splitlines() if row.strip()} if args.accept else set()
     best = choose(args.render, wanted, accepted)
     lines, total, levels = {}, 0.0, defaultdict(list)
-    if (args.out / "lines").exists():
+    held = json.loads((args.out / "manifest.json").read_text(encoding="utf-8"))["lines"] if args.add else {}
+    if not args.add and (args.out / "lines").exists():
         shutil.rmtree(args.out / "lines")
-    (args.out / "lines").mkdir(parents=True)
+    (args.out / "lines").mkdir(parents=True, exist_ok=args.add)
     for key, (take, audio) in sorted(best.items()):
+        if key in held:
+            continue
         samples = tighten(read(audio, 48000), 48000, PAUSE.get(wanted[key]["moment"], .8))
         level = loudness(samples, 48000)
         samples = samples * 10 ** ((LEVEL - level) * EVEN / 20)
@@ -148,11 +152,11 @@ def main() -> None:
     for part, voice in voices.items():
         vector = encoder.run(None, {"audio16k": read(args.refs / f"{part}.wav", 16000)[None]})[0][0]
         voice["speaker"] = [round(float(value), 5) for value in vector]
-    manifest = {"made_with": "openbmb/VoxCPM2 (Apache-2.0); voices designed from the descriptions below, none a real person's", "voices": voices, "lines": lines}
+    manifest = {"made_with": "openbmb/VoxCPM2 (Apache-2.0); voices designed from the descriptions below, none a real person's", "voices": voices, "lines": {**held, **lines}}
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-    missing = [line for key, line in wanted.items() if key not in best]
+    missing = [line for key, line in wanted.items() if key not in best and key not in held]
     size = sum(path.stat().st_size for path in (args.out / "lines").iterdir()) / 1e6
-    print(f"{len(lines)} of {len(wanted)} lines, {total / 60:.1f} minutes, {size:.1f} MB; left out", Counter(line["part"] for line in missing))
+    print(f"{len(held)} kept; {len(lines)} of {len(wanted)} lines, {total / 60:.1f} minutes, {size:.1f} MB; left out", Counter(line["part"] for line in missing))
     for line in missing[:40]:
         print("  not recorded:", line["part"], "|", line["text"][:110])
 

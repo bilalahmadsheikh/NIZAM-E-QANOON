@@ -30,7 +30,7 @@ A layer may call **only the layer immediately below it**, plus the shared infere
 - **ADR-1a** hosting is a four-stage ladder; lexical search sits behind `ILexicalSearch` so the host stays swappable.
 - **ADR-1d** vectors stored binary-quantised as `bit(1024)`; precision recovered by the cross-encoder reading text.
 - **ADR-2** fine-tune the retriever and reranker, not the answer model. Generation goes through a provider port.
-- **ADR-4** direct cross-lingual retrieval — no translate-search-translate pipeline.
+- **ADR-4** direct cross-lingual retrieval — no translate-search-translate pipeline. Narrowed by D-458: an Urdu or Roman Urdu question is also searched in English, beside the original, through its own gate.
 - **ADR-6** attributed generation with a **measured** faithfulness rate. Never claim "zero hallucination".
 - **ADR-7** bitemporal provisions; the GiST exclusion constraint is the enforcement.
 - **ADR-10** provision is the canonical citable unit; chunks are derived.

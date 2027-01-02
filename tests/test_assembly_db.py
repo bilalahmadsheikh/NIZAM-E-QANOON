@@ -99,6 +99,9 @@ def test_a_constitution_is_cited_by_article(db):
     (art,) = _one(db, """SELECT p.id::text FROM provision p JOIN instrument i ON i.id = p.instrument_id
                           WHERE i.is_active AND i.duplicate_of IS NULL AND i.kind = 'constitution'
                             AND i.jurisdiction = 'fed' AND p.is_active AND p.kind = 'section' AND p.label = '25'
+                            AND EXISTS (SELECT 1 FROM provision c JOIN provision_version v ON v.provision_id = c.id
+                                         WHERE c.instrument_id = i.id AND c.path <@ p.path
+                                           AND v.validity @> DATE '2026-11-16')      -- not the text as it stood before (doc 4434)
                           LIMIT 1""")
     out = assemble(_ctx([art], Filters(as_of=AS_OF)))
     _check_packet(db, out, [art])
@@ -112,6 +115,9 @@ def test_a_chapter_definition_stays_in_its_chapter(db):
     (art,) = _one(db, """SELECT p.id::text FROM provision p JOIN instrument i ON i.id = p.instrument_id
                           WHERE i.is_active AND i.duplicate_of IS NULL AND i.kind = 'constitution'
                             AND i.jurisdiction = 'fed' AND p.is_active AND p.kind = 'section' AND p.label = '192'
+                            AND EXISTS (SELECT 1 FROM provision c JOIN provision_version v ON v.provision_id = c.id
+                                         WHERE c.instrument_id = i.id AND c.path <@ p.path
+                                           AND v.validity @> DATE '2026-11-16')      -- not the text as it stood before (doc 4434)
                           LIMIT 1""")
     out = assemble(_ctx([art], Filters(as_of=AS_OF)))
     _check_packet(db, out, [art])

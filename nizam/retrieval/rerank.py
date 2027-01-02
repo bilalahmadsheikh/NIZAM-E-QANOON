@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 from dataclasses import replace
 
@@ -77,6 +78,12 @@ def _mark(r: LexicalResult, mode: str, reason: str) -> None:
     r.trace.setdefault("degraded_stages", []).append({"mode": mode, "reason": reason})
 
 
+def _late(r: LexicalResult) -> list[tuple[str, ...]]:
+    """the words whose line is read past the cut: a lay term's statute words (D-455), and a defined word asked about (D-484)"""
+    term = ((r.trace or {}).get("defined_term") or {}).get("term")
+    return _aliases.lay_lines(r.spec.text) + ([tuple(re.findall(r"[a-z]+", term))] if term else [])
+
+
 def rerank(r: LexicalResult, reranker=None, connect_fn=None, within=None) -> LexicalResult:
     """`r` reordered by the reranker (injected, or the profile's), marked if it could not run. `within` overrides
     the device's within-law plan (WITHIN_LAW, D-238): False turns it off, (laws, per_law) sets it."""
@@ -110,7 +117,7 @@ def rerank(r: LexicalResult, reranker=None, connect_fn=None, within=None) -> Lex
     head, tail = r.candidates[:depth], r.candidates[depth:]
     kwargs = {"connect_fn": connect_fn} if connect_fn else {}
     names = None
-    late, shown = _aliases.lay_lines(r.spec.text), {}      # D-455: a lay term's statute words past the cut are read too
+    late, shown = _late(r), {}                             # D-455: a lay term's statute words past the cut are read too
     with unit_search.session(r.filters, **kwargs) as s:
         if court_names_on():
             names = s.court_names([c.unit_id for c in head])
@@ -139,6 +146,8 @@ def rerank(r: LexicalResult, reranker=None, connect_fn=None, within=None) -> Lex
         r.trace["rerank"]["court_names"] = names
     if shown:                                             # INV-3: the later lines it read, as read
         r.trace["rerank"]["late_lines"] = shown
+    if rows := _aliases.lay_words(r.spec.text):           # D-483: read by the gate's further units, never by a score
+        r.trace["rerank"]["lay_units"] = [c.unit_id for c in head if _aliases.holds_lay_words(texts[c.unit_id], rows)]
     plan = WITHIN_LAW.get(info.device) if within is None else (within or None)
     if plan:
         _within_law(r, rr, plan, chars, connect_fn, kwargs)
@@ -157,7 +166,7 @@ def _within_law(r: LexicalResult, rr, plan: tuple, chars: int, connect_fn, kwarg
         return
     with unit_search.session(r.filters, **kwargs) as s:
         names = s.court_names([c.unit_id for c in extra]) if court_names_on() else None
-        late, shown = _aliases.lay_lines(r.spec.text), {}
+        late, shown = _late(r), {}
         texts = s.unit_passages([(c.unit_id, c.version_id) for c in extra], max_chars=chars,
                                 **({"names": names} if names is not None else {}),
                                 **({"late": late, "shown": shown} if late else {}))
@@ -165,6 +174,8 @@ def _within_law(r: LexicalResult, rr, plan: tuple, chars: int, connect_fn, kwarg
         tr["late_lines"] = shown
     if names:
         tr["court_names"] = names
+    if rows := _aliases.lay_words(r.spec.text):
+        tr["lay_units"] = [c.unit_id for c in extra if _aliases.holds_lay_words(texts[c.unit_id], rows)]
     try:
         scores = rr.score(r.spec.text, [texts[c.unit_id] for c in extra])
     except (OSError, ValueError) as exc:

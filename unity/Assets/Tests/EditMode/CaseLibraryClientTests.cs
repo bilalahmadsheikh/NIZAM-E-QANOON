@@ -15,6 +15,45 @@ namespace NizamEQanoon.Unity.Tests
             + "\"issues\":[{\"id\":\"identification\",\"question\":\"Is the parade identification safe?\"},{\"id\":\"motive\",\"question\":\"Was there a motive?\"},{\"id\":\"relief\",\"question\":\"Which disposition?\"}],"
             + "\"authorities\":[],\"reviewer_approved\":false,\"builtin\":false,\"review_status\":\"Unreviewed practice case built by the user: practice only.\",\"material_issues\":[\"identification\"]}";
 
+        // The shape GET /sessions/cases returns (service/app/trial.py), one case of it.
+        private const string TrialListJson = "{\"cases\":[{\"id\":\"iqbal_narcotics\",\"title\":\"The State v. Rashid Iqbal\",\"about\":\"Narcotics, Islamabad.\",\"caption\":\"Sessions Case\",\"court\":\"SPECIAL COURT\",\"accused\":\"Rashid Iqbal\","
+            + "\"charge\":{\"id\":\"CNSA-9\",\"label\":\"9(1) CNSA\"},\"guide\":{\"leans_on\":\"one search\",\"ask_about\":\"the seals\",\"exhibit_point\":\"a memo proves little\"},"
+            + "\"lengths\":[{\"id\":\"short\",\"line\":\"One witness.\"},{\"id\":\"medium\",\"line\":\"Two.\"},{\"id\":\"long\",\"line\":\"Four.\"}],\"looks\":[{\"id\":\"witness_02\",\"look\":\"officer\"}]}]}";
+
+        [Test]
+        public void TheChosenTrialIsKeptWithItsPeopleAndItsOwnSavedHearing()
+        {
+            var had = PlayerPrefs.HasKey(TrialCases.Key); var kept = PlayerPrefs.GetString(TrialCases.Key, "");
+            try
+            {
+                PlayerPrefs.DeleteKey(TrialCases.Key);
+                Assert.AreEqual(TrialCases.First, TrialCases.Selected.id); Assert.AreEqual("Ahmed Khan", TrialCases.Selected.accused);
+                Assert.AreEqual("NizamEQanoon.TrialSession", TrialCases.SessionKey, "a hearing saved before there was a choice is still found");
+                TrialCases.Choose(JsonUtility.FromJson<TrialCaseList>(TrialListJson).cases[0]);
+                Assert.AreEqual("iqbal_narcotics", TrialSetup.Selected().case_id);
+                Assert.AreEqual("Two.", TrialCases.Selected.LineFor("medium")); Assert.AreEqual("CNSA-9", TrialCases.Selected.charge.id);
+                Assert.AreEqual("officer", TrialCases.Selected.LookOf("witness_02")); Assert.IsNull(TrialCases.Selected.LookOf("witness_05"));
+                Assert.AreNotEqual("NizamEQanoon.TrialSession", TrialCases.SessionKey); Assert.AreNotEqual("NizamEQanoon.TrialSessionSetup", TrialCases.SetupKey);
+                StringAssert.Contains("CURRENT", CourtroomPresentation.TrialChoiceLabel(TrialCases.Selected, "iqbal_narcotics"));
+                PlayerPrefs.SetString(TrialCases.Key, "not a case"); Assert.AreEqual(TrialCases.First, TrialCases.Selected.id);
+                TrialCases.Choose(new TrialCaseInfo { id = "nameless" }); Assert.AreEqual(TrialCases.First, TrialCases.Selected.id, "a case without a name is never chosen");
+            }
+            finally { if (had) PlayerPrefs.SetString(TrialCases.Key, kept); else PlayerPrefs.DeleteKey(TrialCases.Key); }
+        }
+
+        [Test]
+        public void EachServerIsGivenItsOwnKeyAndThisNetworkCountsAsOne()
+        {
+            var ours = CourtDevice.KeyFor("https://court.example.pk/sessions");
+            StringAssert.IsMatch("^[0-9a-f]{64}$", ours); // what the service accepts (app/owners.py)
+            Assert.AreEqual(ours, CourtDevice.KeyFor("https://COURT.example.pk:443/diaries"));
+            Assert.AreNotEqual(ours, CourtDevice.KeyFor("https://court.example.pk.evil.com/sessions"));
+            var near = CourtDevice.KeyFor("http://127.0.0.1:8100");
+            Assert.AreEqual(near, CourtDevice.KeyFor("http://172.22.238.56:8100")); // the development address changes at every start
+            Assert.AreEqual(near, CourtDevice.KeyFor("http://10.0.2.2:8100"));
+            Assert.AreNotEqual(near, ours); Assert.AreNotEqual(near, CourtDevice.KeyFor("http://8.8.8.8:8100"));
+        }
+
         [Test]
         public void TheCaseListIsReadFromTheTopLevelArray()
         {

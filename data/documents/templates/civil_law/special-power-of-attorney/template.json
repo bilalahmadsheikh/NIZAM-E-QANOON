@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "id": "special-power-of-attorney",
+  "category": "civil_law",
+  "language": "en",
+  "title": "Special Power of Attorney (Not for Selling Land)",
+  "purpose": "Authority to another person to do named things for you, such as attending an office, receiving papers, looking after a house or following a case; not for selling or gifting land or a house",
+  "keywords": [
+    "power of attorney",
+    "mukhtar nama",
+    "mukhtarnama",
+    "special power",
+    "authorise someone",
+    "overseas pakistani",
+    "act on my behalf",
+    "attorney",
+    "authority letter"
+  ],
+  "source": {
+    "file": "tools/papers (special-power-of-attorney)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "90da9ff9a0309ac13677d28fedb45c5c9ba948358fc52a969dc36699996ec3da"
+  },
+  "document_kind": "declaration_undertaking",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "principal_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "principal_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "principal_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "principal_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "principal_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "attorney_name",
+      "label": "The attorney's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "attorney_parent",
+      "label": "The attorney's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "attorney_cnic",
+      "label": "The attorney's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "attorney_address",
+      "label": "The attorney's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "attorney_phone",
+      "label": "The attorney's phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "relation",
+      "label": "The attorney's relation to you",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "reason",
+      "label": "Why you need someone to act",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "powers",
+      "label": "What the attorney may do: each thing on its own line",
+      "type": "multiline",
+      "required": true,
+      "help": "Name the property, office or case. What is not written is not given",
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "not_allowed",
+      "label": "What the attorney may not do",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "start_date",
+      "label": "From",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "end_date",
+      "label": "Until",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "witness_1",
+      "label": "First witness: name and CNIC number",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "witness_2",
+      "label": "Second witness: name and CNIC number",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 2,
+    "thumb_impression_space": false,
+    "witness_spaces": 2,
+    "attestation_block_printed": true
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

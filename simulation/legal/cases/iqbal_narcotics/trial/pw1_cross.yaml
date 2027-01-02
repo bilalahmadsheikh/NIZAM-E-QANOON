@@ -1,0 +1,175 @@
+# What defence counsel puts to PW-1 Sub-Inspector Sadia Noor when the defence is not the player's, and what the State may ask her in chief
+# when the prosecution is the player's (D-466). Same form as ../examination.yaml.
+questions:
+  - id: cross.handed
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "You sealed the parcels on the road. Into whose hands did you give them?"
+    draws: "witness.handed_over"
+    flaw: NONE
+    article: QSO-133
+    why: "Safe custody begins at the place of seizure, so who took the parcels from there is relevant."
+    overruled: "Overruled. Who took the parcels is relevant. The witness will answer."
+  - id: cross.plate
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "From the driver's seat, no one could have seen that there was anything under the floor. Is that not so?"
+    draws: "witness.cavity_closed"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, but this is cross-examination, where Article 138 allows it."
+    overruled: "Overruled. Leading questions may be asked in cross-examination."
+  - id: cross.film
+    when: {film: none}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "There were phones in every pocket at that picket. Where is the video of this search?"
+    draws: "witness.no_film"
+    flaw: NONE
+    article: QSO-164
+    why: "Article 164 lets the Court receive evidence made by modern devices; why there is none goes to the weight of the recovery."
+    overruled: "Overruled. Why the search was not recorded is relevant. The witness will answer."
+  - id: cross.photographs
+    when: {film: photos}
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Show the Court which of these three photographs shows the place the packets came from."
+    draws: "witness.photos"
+    flaw: NONE
+    article: QSO-164
+    why: "It tests what the photographs prove."
+    overruled: "Overruled. What the photographs show is relevant. The witness will answer."
+  - id: cross.public
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "There was a toll plaza in front of you and a tea stall beside you. Whom did you ask to witness this search?"
+    draws: "witness.no_private"
+    flaw: NONE
+    article: QSO-133
+    why: "Section 25 of the Act leaves out section 103 of the Code, so this is no breach by itself; it still goes to weight."
+    overruled: "Overruled. It is not required by the Act, but it goes to weight. The witness will answer."
+  - id: cross.behaviour
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "When you signalled, he stopped, and he gave you his papers?"
+    draws: "witness.calm"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, and permitted in cross-examination; his conduct bears on his knowledge."
+    overruled: "Overruled. Leading is permitted in cross-examination, and his conduct is relevant."
+  - id: cross.fir
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "Show the Court where in the FIR you wrote that he was nervous."
+    draws: "witness.fir_silent"
+    flaw: NONE
+    article: QSO-140
+    why: "It calls her attention to her own earlier writing (Article 140)."
+    overruled: "Overruled. Her attention may be drawn to what she wrote. She will answer."
+  - id: cross.owner
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "In whose name was this van registered?"
+    draws: "witness.owner_other"
+    flaw: NONE
+    article: QSO-133
+    why: "It bears on who had control of the van."
+    overruled: "Overruled. The witness will answer."
+  - id: cross.person
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "What did you find on his person?"
+    draws: "witness.nothing_on_him"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests whether anything but the van connects him with the packets."
+    overruled: "Overruled. The witness will answer."
+  - id: cross.seal
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "And after you had sealed the parcels, where did the seal go?"
+    draws: "witness.seal_kept"
+    flaw: NONE
+    article: QSO-133
+    why: "Whoever holds the seal could seal a parcel again, so it goes to safe custody."
+    overruled: "Overruled. The witness will answer."
+  - id: cross.constables_say
+    phase: cross
+    asked_by: defence
+    value: 1
+    text: "Did your constables not tell you that the packets were found in another vehicle?"
+    draws: "witness.what_seen"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "What a constable saw is for that constable to say (Article 71). The rule binds both sides."
+    sustained: "Sustained. Call the constable, if you have one who says so."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I will not press it, my Lord."
+  - id: cross.why_owner
+    phase: cross
+    asked_by: defence
+    value: 1
+    text: "Why do you think the owner of the van has run away?"
+    draws: "witness.owner_other"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "She cannot speak to another person's reasons (Article 71)."
+    sustained: "Sustained. She cannot know another man's reasons. Ask the investigating officer what he did."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I shall ask him, my Lord."
+  - id: cross.liar
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "You planted these packets to win a promotion, didn't you, Sub-Inspector?"
+    draws: "witness.no_enmity"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "A grave accusation with no ground laid for it, put to insult her (Articles 144 and 148)."
+    sustained: "Sustained. That is a grave accusation with nothing behind it. Put a proper question."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+# What State counsel may also ask her in chief when the prosecution is the player's.
+  - id: chief.who_drove
+    phase: chief
+    asked_by: prosecution
+    order: player
+    value: 4
+    text: "Who was in the van when you stopped it?"
+    draws: "witness.driver"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on who had charge of the van."
+    overruled: "Overruled. The witness may answer."
+  - id: chief.samples_each
+    phase: chief
+    asked_by: prosecution
+    order: player
+    value: 4
+    text: "From which of the packets did you take samples, and what did you do with them?"
+    draws: "witness.samples"
+    flaw: NONE
+    article: QSO-133
+    why: "A sample from every packet, sealed on the spot, is the first link the State must prove."
+    overruled: "Overruled. The witness may answer."
+  - id: chief.no_enmity
+    phase: chief
+    asked_by: prosecution
+    order: player
+    value: 3
+    text: "Did you know the accused before that night?"
+    draws: "witness.no_enmity"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question that bears on whether she has a reason to accuse him."
+    overruled: "Overruled. The witness may answer."

@@ -28,6 +28,8 @@ def parse_value(schema, value):
     if '$ref' in schema:
         return f"{dart_type(schema)}.fromJson({value} as Map<String, dynamic>)"
     if schema.get('type') == 'array':
+        if schema.get('default') == []:                      # a list added later: an older server leaves it out
+            return f"({value} as List? ?? const []).map((v) => {parse_value(schema['items'], 'v')}).toList()"
         return f"({value} as List).map((v) => {parse_value(schema['items'], 'v')}).toList()"
     return f"{value} as {dart_type(schema)}"
 
@@ -38,7 +40,7 @@ def main():
     args = ap.parse_args()
     spec = create_app().openapi()
     names = ['Instrument', 'Node', 'Ancestor', 'Provision', 'InstrumentPage', 'NodePage', 'InstrumentResult',
-             'ProvisionResult', 'UnitNode', 'LawStatus', 'UnitText', 'SectionItem', 'SectionPage', 'CollectionItem', 'CollectionPage',
+             'ProvisionResult', 'UnitNode', 'LawStatus', 'Withdrawn', 'ChangedIn', 'UnitText', 'SectionItem', 'SectionPage', 'CollectionItem', 'CollectionPage',
              'FamilyItem', 'FamilyGroup', 'ConstitutionPage', 'Neighbours', 'SubjectUnit', 'SubjectHit', 'SubjectPage',
              'HeritageLaw', 'HeritageRegion', 'HeritageUnit', 'HeritageQuestion', 'HeritageMakers', 'HeritagePage',
              'SearchScope', 'SearchMode', 'ScopeNotice', 'LawHit', 'SearchPage', 'ResolvedCitation', 'CitationPage',

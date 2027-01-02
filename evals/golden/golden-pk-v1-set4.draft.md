@@ -2,7 +2,7 @@
 
 Set 4: work, money, business, rights and regulation — labour across provinces, tax and company filings, IP, banking, ombudsmen, constitutional rights, and Rules.
 
-Corpus revision f1be6ff. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
+Corpus revision bff2e62. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## S4-C01 · citizen · punjab/punjab · as of 2026-11-16 · expect **answer**
@@ -148,7 +148,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I am salaried in Karachi. Do I have to file an income tax return?
 
 - *Proposition:* A return is required from, among others, every company, every person whose taxable income exceeds the maximum amount not chargeable to tax, and persons charged to tax in either of the two preceding tax years, as section 114 lists.
-- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 114 (current: owner_presumption_in_force; served in sindh) · `afb0bd30-2c90-49ea-89f1-4702d931121d` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
+- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 114 (current: owner_presumption_in_force; served in sindh) · `693b8e1a-d1f3-4bc9-ac4c-4aece80cecc0` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
   > Return of income Subject to this Ordinance, the following persons are required to furnish a return of income for a tax year, namely:– every company;] every person (other than a company) whose taxable income for the year exceeds the maximum amount that is not c
 
 ## S4-C18 · citizen · fed/ict · as of 2026-11-16 · expect **answer**
@@ -180,7 +180,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Due date for a company's income tax return
 
 - *Proposition:* A company whose tax year ends between 1 January and 30 June files by 31 December following; otherwise by 30 September following the end of the tax year.
-- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 118 (current: owner_presumption_in_force; served in punjab) · `13c9206a-def5-4258-91b5-65e48206197f` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
+- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 118 (current: owner_presumption_in_force; served in punjab) · `94c47ced-d35a-4f41-8c33-4c942f944275` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
   > Method of furnishing returns and other documents A return of income under section 114, 1[ ] 2[ ] 3[,] a wealth statement under section 116 4[or a foreign income and assets statement under 116A, if applicable] shall be furnished in the prescribed manner. A retu
 
 ## S4-P02 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -188,7 +188,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** What must be filed to incorporate a company?
 
 - *Proposition:* An application on the specified form is filed with the registrar with a declaration of compliance and the memorandum of association signed by all subscribers, among the other documents section 16 lists.
-- **Necessary (grade 3)** — Companies Act, 2017, s./art. 16 (current: owner_presumption_in_force; served in sindh) · `3018e31a-788e-48a2-9f61-be5f23565ff4` · [source](https://pakistancode.gov.pk/pdffiles/administrator89de324eeaa53c96ff701820d2e007e4.pdf)
+- **Necessary (grade 3)** — Companies Act, 2017, s./art. 16 (current: owner_presumption_in_force; served in sindh) · `33ab0dd1-65f8-47f4-b9d9-cf5581139012` · [source](https://pakistancode.gov.pk/pdffiles/administrator89de324eeaa53c96ff701820d2e007e4.pdf)
   > Registration of memorandum and articles. (1) There shall be filed with the registrar an application on the specified form containing the following information and documents for incorporation of a company, namely:— a declaration on the specified form, by an aut
 
 ## S4-P03 · professional · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -252,7 +252,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Constitutional right to information
 
 - *Proposition:* Every citizen has the right of access to information in all matters of public importance, subject to regulation and reasonable restrictions imposed by law.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 19A (current: owner_presumption_in_force; served in punjab) · `233f2245-e5c4-4446-9043-831a49bdc35e` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 19A (current: owner_presumption_in_force; served in punjab) · `0232a38d-16d6-47c6-8983-f49de1956d82` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Right to information Every citizen shall have the right to have access to information in all matters of public importance subject to regulation and reasonable restrictions imposed by law.]
 - **Relevant (grade 1)** — Punjab Transparency and Right to Information Act, 2013, s./art. 10 (current: commenced_on_established; served in punjab) · `3b13bfee-e59b-4086-bc1e-def7ce562f44` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf)
   > Application procedure – (1) An applicant may make an application to a public information officer on an information request form or on plain paper and the public information officer shall acknowledge receipt of the application. A public body shall make easily a
@@ -262,7 +262,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Equality before law and the bar on sex discrimination
 
 - *Proposition:* All citizens are equal before law and entitled to equal protection; there is no discrimination on the basis of sex, but the State may make special provision for women and children.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 25 (current: owner_presumption_in_force; served in sindh) · `81e3c088-2744-4b30-8d26-46803a996707` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 25 (current: owner_presumption_in_force; served in sindh) · `a03cf692-5690-40ac-9a05-831f4d26a4e7` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Equality of citizens All citizens are equal before law and are entitled to equal protection of law. There shall be no discrimination on the basis of sex 1[*]. Nothing in this Article shall prevent the State from making any special provision for the protection 
 
 ## S4-P12 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -352,7 +352,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** کیا مجھے انکم ٹیکس ریٹرن جمع کروانا ضروری ہے؟
 
 - *Proposition:* Section 114 lists who must file, including every person whose taxable income exceeds the untaxed maximum.
-- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 114 (current: owner_presumption_in_force; served in punjab) · `afb0bd30-2c90-49ea-89f1-4702d931121d` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
+- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 114 (current: owner_presumption_in_force; served in punjab) · `693b8e1a-d1f3-4bc9-ac4c-4aece80cecc0` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
   > Return of income Subject to this Ordinance, the following persons are required to furnish a return of income for a tax year, namely:– every company;] every person (other than a company) whose taxable income for the year exceeds the maximum amount that is not c
 
 ## S4-U03 · urdu · punjab/punjab · as of 2026-11-16 · expect **answer**

@@ -1,0 +1,247 @@
+# PW-2 Head Constable Nasir Abbas, the moharrar (D-466). He holds the second and third links of custody: who brought the parcels in,
+# and who took the samples out. What he cannot say is what the Supreme Court found missing in 2026 (J-MALKHANA, J-HANDED, J-ROADCERT).
+witness: {id: witness_02, name: Head Constable Nasir Abbas, called_as: PW-2}
+prefix: pw2
+facts:
+  - id: pw2.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, moharrar, head, constable, posted, duty, yourself, station, store]
+    text: "I am Nasir Abbas, Head Constable. I was the moharrar of the police station. I keep the malkhana."
+  - id: pw2.received
+    kind: perception
+    effect: prosecution
+    links: [record.custody]
+    points: -1
+    finding: "The moharrar proved that eleven sealed parcels were received in the malkhana and locked there."
+    terms: [received, got, parcels, sealed, deposit, deposited, malkhana, locked, kept, eleven]
+    text: "I received eleven sealed parcels and locked them in the malkhana. The key stays with me."
+  - id: pw2.who_brought
+    kind: perception
+    effect: defence
+    links: [record.custody]
+    points: 2
+    finding: "The moharrar could not say who brought the parcels to him."
+    terms: [brought, gave, whom, constable, name, handed, delivered, who, from]
+    text: "A constable brought them. I did not write his name, and I cannot tell you now who he was."
+  - id: pw2.out_blank
+    when: {register: blank}
+    kind: perception
+    effect: defence
+    links: [record.custody, record.transit]
+    points: 3
+    finding: "The malkhana register does not show who took the samples out, or on what day."
+    terms: [register, entry, column, blank, wrote, written, out, record, date, signed, took]
+    text: "The column for taking out is blank. It should have been filled in. I cannot say from the register who took the samples, or on which day."
+  - id: pw2.late_entry
+    when: {register: late}
+    kind: perception
+    effect: defence
+    links: [record.custody]
+    points: 3
+    finding: "The entry for the parcels in the malkhana register is dated two days after the seizure."
+    terms: [register, entry, date, dated, fifth, wrote, written, late, record, days]
+    text: "The entry is dated the fifth of March. I wrote it on that day. The parcels were with me from the third, but the register does not say so."
+  - id: pw2.road_certificate
+    kind: perception
+    effect: defence
+    links: [record.transit]
+    points: 1
+    finding: "No road certificate for the journey to the laboratory is on the record."
+    terms: [road, certificate, receipt, document, paper, laboratory, journey, sent, dispatch, travel]
+    text: "A road certificate is made when parcels leave. I have not brought it, and I do not see it on the file."
+  - id: pw2.nine_days
+    kind: perception
+    effect: defence
+    links: [record.transit]
+    points: 1
+    finding: "The moharrar gave no reason why the samples were not sent for nine days."
+    terms: [nine, days, delay, why, late, sent, laboratory, twelfth, reason, waited]
+    text: "They reached the laboratory on the twelfth. No one told me why they were not sent earlier."
+  - id: pw2.access
+    kind: perception
+    effect: defence
+    links: [record.custody]
+    points: 1
+    finding: "When the moharrar was off duty, the key of the malkhana was with another officer, who was not examined."
+    terms: [key, access, duty, leave, absent, another, officer, open, lock, shift, night]
+    text: "When I am off duty, the key is with the officer who relieves me. I was off duty for two of those days."
+  - id: pw2.seals
+    kind: perception
+    effect: prosecution
+    links: [record.samples, record.custody]
+    points: -2
+    finding: "The moharrar said that the seals were whole when he received the parcels."
+    terms: [seals, seal, intact, whole, broken, condition, opened, damaged]
+    text: "The seals were whole when I received the parcels. I did not open any of them."
+  - id: pw2.safe_led
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.custody]
+    points: -2
+    finding: "In chief the moharrar agreed, in answer to a leading question no one objected to, that no one could have touched the parcels."
+    terms: []
+    text: "Yes. No one could have touched them."
+  - id: pw2.constable_said
+    kind: hearsay
+    effect: prosecution
+    planned: true
+    links: [record.transit]
+    excluded_as: "what a constable told the moharrar about the journey to the laboratory"
+    terms: []
+    text: "The constable told me that he went straight to the laboratory and gave them in himself."
+questions:
+  - id: pw2.chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "You are Head Constable Nasir Abbas, and in March 2026 you were the moharrar of the police station?"
+    draws: "pw2.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: pw2.chief.received
+    phase: chief
+    asked_by: prosecution
+    value: 4
+    text: "What did you receive on the night of 3 March, and what did you do with it?"
+    draws: "pw2.received"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question about his own acts; the store is the second link of custody."
+    overruled: "Overruled. The question is open and relevant. The witness may answer."
+  - id: pw2.chief.seals
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "In what condition were the seals when the parcels came to you?"
+    draws: "pw2.seals"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on whether the parcels had been touched."
+    overruled: "Overruled. The condition of the seals is relevant. The witness may answer."
+  - id: pw2.chief.safe
+    phase: chief
+    asked_by: prosecution
+    text: "So no one could have touched those parcels while they were with you, could they?"
+    draws: "pw2.safe_led"
+    rephrase_draws: "pw2.received"
+    flaw: LEADING
+    article: QSO-137
+    why: "Safe custody is what the State has to prove, and the question hands the witness the answer in examination-in-chief."
+    sustained: "Sustained. Safe custody is for you to prove, Mr. Prosecutor, and not for you to suggest. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "Where were the parcels kept, and who had the key?"
+  - id: pw2.chief.journey
+    phase: chief
+    asked_by: prosecution
+    text: "What did the constable tell you about his journey to the laboratory?"
+    draws: "pw2.constable_said"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "The constable can come and say it. What he told the moharrar is not direct evidence (Article 71)."
+    sustained: "Sustained. Bring the constable. The journey is his to prove."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw the question, my Lord."
+  - id: pw2.cross.brought
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Who brought these parcels to you from the highway?"
+    draws: "pw2.who_brought"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests the link between the roadside and the store."
+    overruled: "Overruled. The question is relevant. The witness will answer."
+  - id: pw2.cross.blank
+    when: {register: blank}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Open your register. Who took the samples out of the malkhana, and on what date?"
+    draws: "pw2.out_blank"
+    flaw: NONE
+    article: QSO-133
+    why: "The register is the record of custody, and what it leaves out is relevant."
+    overruled: "Overruled. The register is the best record of custody. The witness will answer."
+  - id: pw2.cross.late
+    when: {register: late}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Read to the Court the date on which you wrote this entry."
+    draws: "pw2.late_entry"
+    flaw: NONE
+    article: QSO-133
+    why: "An entry made two days later tests where the parcels were until then."
+    overruled: "Overruled. The date of the entry is relevant. The witness will answer."
+  - id: pw2.cross.days
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "The laboratory is in this same city. Why did the samples take nine days to reach it?"
+    draws: "pw2.nine_days"
+    flaw: NONE
+    article: QSO-133
+    why: "Delay in sending the samples calls for an explanation."
+    overruled: "Overruled. The delay is relevant. The witness will answer."
+  - id: pw2.cross.road
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "Where is the road certificate for that journey?"
+    draws: "pw2.road_certificate"
+    flaw: NONE
+    article: QSO-133
+    why: "The certificate is the written proof of who carried the samples."
+    overruled: "Overruled. The witness will answer."
+  - id: pw2.cross.key
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "Were you on duty every hour of those nine days?"
+    draws: "pw2.access"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests who else could reach the parcels."
+    overruled: "Overruled. The witness will answer."
+  - id: pw2.cross.sold
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "How many times have you sold charas out of that malkhana?"
+    draws: "pw2.access"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "An accusation of crime with no ground laid for it, put to insult (Articles 144 and 148)."
+    sustained: "Sustained. You have no basis for that. Put a proper question, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw2.re.seals
+    phase: re
+    asked_by: prosecution
+    text: "You were asked who else could reach the parcels. In what condition were the seals when they came to you?"
+    draws: "pw2.seals"
+    flaw: NONE
+    article: QSO-133
+    why: "It explains a matter raised in cross-examination."
+    overruled: "Overruled. It arises from the cross-examination. The witness may answer."
+  - id: pw2.re.safe
+    phase: re
+    asked_by: prosecution
+    text: "But the parcels were perfectly safe with you all along, weren't they?"
+    draws: "pw2.safe_led"
+    rephrase_draws: "pw2.received"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on a disputed matter in re-examination."
+    sustained: "Sustained. Do not lead him. Rephrase."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "Where did you keep the parcels?"
+draw:
+  low: {proper: 1, flawed: 1, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 2, flawed: 2, court: 0}

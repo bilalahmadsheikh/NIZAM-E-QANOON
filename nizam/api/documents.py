@@ -6,6 +6,7 @@
     GET    /v1/documents/templates/{id}                 form fields, validation rules, printed signing areas
     POST   /v1/documents/templates/{id}/render?format   the filled .docx (or .pdf); nothing is stored or logged
     GET    /v1/documents/templates/{id}/checklist       the steps that apply, each with its source
+    POST   /v1/documents/assist                         a document asked for in words, and filled from them (D-462)
 
     management, off unless NIZAM_DOCUMENTS_ADMIN_TOKEN is set; every call needs the X-Documents-Admin-Token header
     GET    /v1/documents/admin/templates                every template with its review status
@@ -23,7 +24,10 @@ import base64
 import hmac
 import json
 import logging
+import re
+from datetime import date, datetime
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, FastAPI, File, Form, Header, Query, Request, UploadFile
 from fastapi.exception_handlers import request_validation_exception_handler
@@ -31,7 +35,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 
-from nizam.domain.documents import DocumentService
+from nizam.domain.documents import DocumentService, assist
 from nizam.domain.documents.catalog import Template, category_name
 from nizam.domain.documents.errors import DocumentError
 
@@ -202,6 +206,56 @@ class Checklist(BaseModel):
     open_questions: list[str]
 
 
+class AssistRequest(BaseModel):
+    """One message to the document assistant. The server keeps nothing between two of them: the caller sends back what the
+    last reply held."""
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field("", max_length=assist.MAX_MESSAGE)
+    template_id: str | None = Field(None, max_length=120, description="The chosen document; left out until one is chosen.")
+    values: dict[str, StrictStr] = Field({}, max_length=200, description="What the form holds so far, as the last reply gave it.")
+    asked: list[str] = Field([], max_length=10, description="The fields the last reply asked for.")
+    skipped: list[str] = Field([], max_length=200, description="Required fields the person has passed over.")
+
+
+class AssistField(BaseModel):
+    key: str
+    label: str
+    type: Literal["text", "multiline", "number", "date", "cnic", "phone"]
+    required: bool
+    help: str | None = None
+
+
+class AssistFilled(AssistField):
+    value: str
+    check: bool = Field(False, description="True when it was read out of a longer message, so the person should look at it.")
+
+
+class AssistProblem(BaseModel):
+    field: str
+    label: str
+    message: str
+
+
+class AssistReply(BaseModel):
+    status: Literal["question", "choose", "nothing", "elsewhere", "collect", "ready"] = Field(description=(
+        "question: no document was asked for (answer it as a question about the law; `templates` are the papers it touches). "
+        "choose: pick one of `templates`. nothing: no document here fits. elsewhere: the paper that fits is written for one "
+        "area's law and the message names another area (`before` says so), so it is not begun. collect: `ask` holds the next details. "
+        "ready: every required detail is there, or was passed over (`skipped`)."))
+    templates: list[TemplateSummary] = []
+    template: TemplateSummary | None = None
+    lawyer_notice: str | None = None
+    before: str | None = Field(None, description="What is known about the office's own requirement, said before any detail is asked for.")
+    values: dict[str, str] = {}
+    filled: list[AssistFilled] = []
+    ask: list[AssistField] = []
+    problems: list[AssistProblem] = []
+    skipped: list[str] = []
+    left: int = Field(0, description="How many required details are still missing.")
+    optional: list[AssistField] = Field([], description="Details the form can also hold, not yet given.")
+    read_by: Literal["rules", "model"] = "rules"
+
+
 class AdminTemplate(TemplateSummary):
     status: str                                      # draft, approved or rejected
     reviewed_by: str | None = None
@@ -278,6 +332,62 @@ def _body_limit(limit):
         if int(length) > limit():
             raise DocumentError("too_large", "The request is too large.", status=413)
     return check
+
+
+def _details_reader():
+    """reads several details out of one message with the writer's base model, or None while it is down: the assistant then
+    asks for one detail at a time, which needs no model"""
+    from nizam.api.answers import writer
+    from nizam.inference import liveness
+    provider = writer(base=True)
+    if provider is None or liveness.down("writer") is not None:
+        return None
+    from nizam.generation.form_values import read_values
+    return lambda fields, message, have: read_values(fields, message, have, provider)
+
+
+def assist_reply(service: DocumentService, body: AssistRequest, reader_fn=_details_reader, today: date | None = None) -> AssistReply:
+    today = today or datetime.now(ZoneInfo("Asia/Karachi")).date()
+    served = service.served()
+    if body.template_id is None:
+        if not assist.asks_for_document(body.message):
+            return AssistReply(status="question", templates=[_summary(t) for t in assist.related(served, body.message)])
+        found = assist.match(served, body.message)
+        if not found.clear:
+            return AssistReply(status="choose" if found.templates else "nothing", templates=[_summary(t) for t in found.templates])
+        template = found.templates[0]
+        other = assist.elsewhere(template, body.message)
+        if other:                                       # D-473: a Karachi flat was given the Punjab agreement
+            return AssistReply(status="elsewhere", template=_summary(template), before=other)
+    else:
+        template = service.get(body.template_id)
+    fields = template.meta["fields"]
+    keys = {f["key"] for f in fields}
+    have = {k: v for k, v in body.values.items() if k in keys and v.strip()}
+    started = body.template_id is None or not (have or body.asked)
+    if not started and re.search(r"[?؟]\s*$", body.message):       # "what is an oath commissioner?" while the form is open
+        return AssistReply(status="question", template=_summary(template), values=have)
+    reader = reader_fn() if body.message.strip() else None
+    got = assist.take(fields, body.message, have, [] if started else body.asked, today,
+                      (lambda fs, m: reader(fs, m, have)) if reader else None)
+    have.update(got.values)
+    if started:
+        have = {**assist.dated_today(fields, have, today), **have}
+    skipped = [k for k in dict.fromkeys([*body.skipped, *got.skipped]) if k in keys and k not in have]
+    with_model = reader is not None or (not body.message.strip() and reader_fn() is not None)
+    ask = [f for f in fields if f["key"] in got.problems] or assist.next_asked(fields, have, skipped, with_model)
+
+    def shape(f) -> dict:
+        return {"key": f["key"], "label": f["label"], "type": f["type"], "required": f["required"], "help": f.get("help")}
+    left = [f for f in fields if f["required"] and f["key"] not in have]
+    return AssistReply(
+        status="collect" if ask else "ready", template=_summary(template), lawyer_notice=template.lawyer_notice,
+        templates=[_summary(t) for t in found.templates[1:]] if body.template_id is None else [],
+        before=service.before_you_start(template) if started else None,
+        values=have, filled=[{**shape(f), "value": have[f["key"]], "check": f["key"] in got.check} for f in fields if f["key"] in have],
+        ask=[shape(f) for f in ask], skipped=skipped, left=len(left), read_by=got.read_by,
+        problems=[{"field": f["key"], "label": f["label"], "message": got.problems[f["key"]]} for f in fields if f["key"] in got.problems],
+        optional=[shape(f) for f in fields if not f["required"] and f["key"] not in have])
 
 
 def register(app: FastAPI, service: DocumentService | None = None) -> DocumentService:
@@ -375,6 +485,16 @@ def register(app: FastAPI, service: DocumentService | None = None) -> DocumentSe
     def checklist(template_id: str,
                   province: str = Query("punjab", pattern="^[a-z-]{2,40}$", description="Province id, e.g. punjab.")):
         return service.checklist(service.get(template_id), province)
+
+    @router.post(
+        "/assist", response_model=AssistReply, tags=["documents"], summary="Ask for a document in words, and fill it from them",
+        description="Says whether the message asks for a document and which, reads the details it gives, and asks for the "
+                    "next ones. Stateless: nothing is stored or logged; CNIC and phone numbers are not sent to the model.",
+        dependencies=[Depends(_body_limit(lambda: service.settings.max_body_bytes))],
+    )
+    def assist_route(body: AssistRequest, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        return assist_reply(service, body)
 
     # -- management ---------------------------------------------------------------------------------------------
 

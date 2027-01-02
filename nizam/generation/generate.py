@@ -104,7 +104,7 @@ def generate_recorded(req: GenerationRequest, provider: LLMProvider, retrieval: 
         from nizam.storage.generation_record import write_run
         pipeline = dict(PIPELINE, t2=getattr(getattr(nli, "info", None), "key", None) if use_t2 else None,
                         t2_mode="on" if use_t2 else "off (D-201)",
-                        t4="nizam.t4/2",          # /2 D-350: statutory precedence disclosed from the link record
+                        t4="nizam.t4/3",          # /3 D-472: a failed note on a law nothing shown cites goes alone. /2 D-350: statutory precedence disclosed from the link record
                         answer="verified" if isinstance(out, t4.VerifiedAnswer) else getattr(out, "code", None),
                         timing_ms=timing_ms)
         if explained is not None:

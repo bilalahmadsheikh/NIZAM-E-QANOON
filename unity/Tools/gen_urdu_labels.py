@@ -64,7 +64,7 @@ PAIRS = {
     "TOO LATE": "دیر ہو گئی", "STRUCK OUT": "کارروائی سے حذف", "DISALLOWED": "اجازت نہیں", "No objection": "کوئی اعتراض نہیں",
     "YOUR NOTES": "آپ کے نوٹس", "QUESTIONS IN YOUR FILE": "آپ کی فائل کے سوالات", "THE COURT MAY ASK": "عدالت پوچھ سکتی ہے",
     "THE ADVISER'S PLAN": "مشیر کی تجویز", "WHAT THE LAW ALLOWS": "قانون کیا اجازت دیتا ہے", "STILL TO DO": "باقی کام",
-    "YOUR JUDGMENT": "آپ کا فیصلہ", "THE ACCUSED IS EXAMINED": "ملزم کا بیان", "Acquit": "بری", "Convict: life": "عمر قید", "Convict: death": "سزائے موت",
+    "YOUR JUDGMENT": "آپ کا فیصلہ", "THE ACCUSED IS EXAMINED": "ملزم کا بیان", "Acquit": "بری", "Convict: life": "عمر قید", "Convict: death": "سزائے موت", "Convict: twenty years": "بیس سال قید",
     "Put them to the accused": "ملزم کے سامنے رکھیں", "ON APPEAL": "اپیل میں", "On Appeal": "اپیل میں",
     "YOUR PART": "آپ کا کردار", "THE HEARING": "سماعت", "THE COURT SPEAKS": "عدالت کی زبان", "Defence counsel": "وکیلِ صفائی", "State counsel": "سرکاری وکیل", "The Judge": "جج",
     "Short": "مختصر", "Medium": "درمیانی", "Long": "طویل", "Notes": "نوٹس", "Law": "قانون", "Transcript": "کارروائی", "Exit": "باہر", "Ask": "سوال کریں",

@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "id": "heirs-authorisation",
+  "category": "family_and_inheritance",
+  "language": "en",
+  "title": "Heirs' Authorisation for a Succession Certificate",
+  "purpose": "The Letter of Authorization of Schedule I of the Punjab succession rules: the heirs name one of them to apply at NADRA for a succession certificate or letter of administration",
+  "keywords": [
+    "succession certificate",
+    "letter of administration",
+    "heirs",
+    "legal heirs",
+    "nadra succession",
+    "inheritance",
+    "wirasat",
+    "virasat",
+    "authorisation",
+    "deceased bank account",
+    "father died property"
+  ],
+  "source": {
+    "file": "tools/papers (heirs-authorisation)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "1499dc779b5e550d3b2dab8c311cda3312e4943e0a2fd4ed23229d25e511b0ce"
+  },
+  "document_kind": "affidavit",
+  "area": "punjab",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "applicant_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "applicant_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "paper_wanted",
+      "label": "What is being applied for",
+      "type": "text",
+      "required": true,
+      "help": "Succession Certificate for movable property such as a bank account; Letter of Administration for land or a house",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "property_kind",
+      "label": "Movable or immovable property",
+      "type": "text",
+      "required": true,
+      "help": "movable, immovable, or both",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "deceased_name",
+      "label": "Name of the person who died",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "deceased_parent",
+      "label": "Father's or husband's name of the person who died",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "deceased_cnic",
+      "label": "CNIC number of the person who died",
+      "type": "cnic",
+      "required": false,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "assets",
+      "label": "The property left: each item in full",
+      "type": "multiline",
+      "required": true,
+      "help": "For land or a house its address and area; for a bank account its number; if co-owned, the share",
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "heirs",
+      "label": "Every heir: name, CNIC number, relation to the one who died and to you, religion and sect, share, mobile number, address",
+      "type": "multiline",
+      "required": true,
+      "help": "All of them, one on each line",
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "signing_place",
+      "label": "Place of signing",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": true,
+    "witness_spaces": 0,
+    "attestation_block_printed": true
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

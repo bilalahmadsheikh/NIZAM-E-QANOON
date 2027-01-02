@@ -1,0 +1,152 @@
+[
+ {
+  "document_id": 5413,
+  "page_no": 19,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p19.png",
+  "render_sha256": "8ea144a3699a409d5ab6acfb4baa80aecef6f77394b3a97e96765e7387a9e4d1",
+  "source_table_row_blocks": [
+   1115280,
+   1115281
+  ],
+  "match_text": "the following new serial numbers and entries",
+  "before_text": "the following new serial numbers and entries",
+  "after_text": "the following new serial numbers and entries",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 19 prints rows of a table of rates or tariff headings; '135. Sunflower and canola hybrid seeds meant for sowing'; 'Respective heading 136. Combined harvesters upto five years '. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 20,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p20.png",
+  "render_sha256": "2e4d64e4950dd60622910d2e9b4a61b5ce8e9a665af58c921f8df4762210ac4e",
+  "source_table_row_blocks": [
+   1115306
+  ],
+  "match_text": "1. (a) Solar Parabolic Trough",
+  "before_text": "1. (a) Solar Parabolic Trough",
+  "after_text": "1. (a) Solar Parabolic Trough",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 20 prints rows of a table of rates or tariff headings; '1. (a) Solar Parabolic Trough Power Plants.'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 21,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p21.png",
+  "render_sha256": "9fdb48500ea13a04ae44679bcb8a4f299349422b31c260098e9fa24ef902a5ff",
+  "source_table_row_blocks": [
+   1115328,
+   1115338,
+   1115345,
+   1115355
+  ],
+  "match_text": "2. (a) Solar Dish Stirling Engine. 8412.8090",
+  "before_text": "2. (a) Solar Dish Stirling Engine. 8412.8090",
+  "after_text": "2. (a) Solar Dish Stirling Engine. 8412.8090",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 21 prints rows of a table of rates or tariff headings; '2. (a) Solar Dish Stirling Engine. 8412.8090'; '3. (a) Solar Air Conditioning Plant'; '4. (a) Solar Desalination System'; '5. Solar Thermal Power Plants with accessories.'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 22,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p22.png",
+  "render_sha256": "bbf4856ff034483ca59f258bd1900c7468152757d8af5ab30274e4ebbc7f41ce",
+  "source_table_row_blocks": [
+   1115358,
+   1115372,
+   1115381
+  ],
+  "match_text": "6.  (a)  Solar Water Heaters with",
+  "before_text": "6.  (a)  Solar Water Heaters with",
+  "after_text": "6.  (a)  Solar Water Heaters with",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 22 prints rows of a table of rates or tariff headings; '6. (a) Solar Water Heaters with accessories.'; '7. (a) PV Modules. 8541.4000 (b) Parts for PV Modules (i). S'; '8. Solar Cell Manufacturing Equipment.'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 23,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p23.png",
+  "render_sha256": "42b65c5da75777f85d4693799e2918139f66a850e4dfcd7fd77f1daded7ee181",
+  "source_table_row_blocks": [
+   1115396,
+   1115398,
+   1115400,
+   1115401,
+   1115418
+  ],
+  "match_text": "10.Solar chargers for charging",
+  "before_text": "10.Solar chargers for charging",
+  "after_text": "10.Solar chargers for charging",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 23 prints rows of a table of rates or tariff headings; 'headings 9. Pyranometers and accessories for solar data coll'; '10.Solar chargers for charging electronic devices.'; '11.Remote control for solar charge controller.'; '12. Wind Turbines. (a) Wind Turbines for grid'; '13. Wind water pump 8413.8100 14. Geothermal energy equipmen'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 24,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p24.png",
+  "render_sha256": "c93da74c089edaca09d7fdf104bec304ddd20f3034ae2846042ff037e783c053",
+  "source_table_row_blocks": [
+   1115441
+  ],
+  "match_text": "15. Any other item approved by",
+  "before_text": "15. Any other item approved by",
+  "after_text": "15. Any other item approved by",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 24 prints rows of a table of rates or tariff headings; '15. Any other item approved by the Alternative Energy Develo'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 27,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p27.png",
+  "render_sha256": "f3af9a9ea21097a3903c78da10cab42f8b9a808a3b73619cff1f602fb2abcae4",
+  "source_table_row_blocks": [
+   1115508,
+   1115511,
+   1115514,
+   1115517,
+   1115520,
+   1115523,
+   1115525
+  ],
+  "match_text": "(c) against sub-serial (vii), for the figure “8432.3090”,",
+  "before_text": "(c) against sub-serial (vii), for the figure “8432.3090”,",
+  "after_text": "(c) against sub-serial (vii), for the figure “8432.3090”,",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 27 prints rows of a table of rates or tariff headings; '36. NP (22-20) Respective heading'; '37. NP (18-18) Respective heading'; '38. NPK-I Respective heading'; '39. NPK-II Respective heading'; '40. NPK-III Respective heading'; '41. SSP Respective heading'; '42. CAN Respective heading'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 28,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p28.png",
+  "render_sha256": "f4bda73ffced4bf469855a5a0d8d0f46e014a06ecdac4a6e59570b0b0fafe947",
+  "source_table_row_blocks": [
+   1115528,
+   1115530,
+   1115533,
+   1115550,
+   1115552,
+   1115554,
+   1115555
+  ],
+  "match_text": "(ii) Incubators,",
+  "before_text": "(ii) Incubators,",
+  "after_text": "(ii) Incubators,",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 28 prints rows of a table of rates or tariff headings; '43. Natural gas Respective heading'; '44. Phosphoric acid'; '45. Following machinery for poultry sector :'; '46. Multimedia projectors'; '47. Locally produced coal'; '48. Liquefied Natural Gas'; '2711.1100 5% Imported by fertilizer manufacturers for use as'. The numbers are the table's serial numbers, not sections of the Act."
+ },
+ {
+  "document_id": 5413,
+  "page_no": 47,
+  "render": "tools/evidence/false-sections-2027-01-02/5413-p47.png",
+  "render_sha256": "510c800c3d9cb3bc9cf4122d27bc94eb2ab07cd049c449dd615303d2f65e4513",
+  "source_table_row_blocks": [
+   1115800,
+   1115802,
+   1115804
+  ],
+  "match_text": "tobacco from every person purchasing tobacco including",
+  "before_text": "tobacco from every person purchasing tobacco including",
+  "after_text": "tobacco from every person purchasing tobacco including",
+  "defect": "serial numbers of a printed table read as sections",
+  "observed": "Page 47 prints rows of a table of rates or tariff headings; '(1) (2) (3) 1. Where profit on debt does not exceed Rs.5,000'; '2. Where profit on debt exceeds Rs.5,000,000 but does not ex'; '3. Where profit on debt exceeds Rs.25,000,000'. The numbers are the table's serial numbers, not sections of the Act."
+ }
+]

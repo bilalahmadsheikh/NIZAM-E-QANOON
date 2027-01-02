@@ -144,13 +144,20 @@ def test_trial_reaches_verdict_with_backend_owned_feedback(tmp_path):
     assert complete["feedback"]["metadata"]["category"] == "Argumentation"
 
 
+def _as_kept_before(tmp_path: Path, session_id: str) -> dict:
+    """The hearing out of its own file (D-467), for a test to put back the way an older build kept it: in the one shared file."""
+    path = tmp_path / "trial_sessions" / "ahmed_appeal" / f"{session_id}.json"
+    data = json.loads(path.read_text(encoding="utf-8")); path.unlink(); del data["owner"]
+    return data
+
+
 def test_trial_store_migrates_sessions_created_before_performance_metrics(tmp_path):
     with TestClient(_app(tmp_path)) as client:
         state = client.post("/sessions").json()
     path = tmp_path / "trial_sessions.json"
-    stored = json.loads(path.read_text(encoding="utf-8"))
-    stored[state["session_id"]].pop("performance")
-    path.write_text(json.dumps(stored), encoding="utf-8")
+    stored = _as_kept_before(tmp_path, state["session_id"])
+    stored.pop("performance")
+    path.write_text(json.dumps({state["session_id"]: stored}), encoding="utf-8")
     with TestClient(_app(tmp_path)) as client:
         recovered = client.get(f"/sessions/{state['session_id']}")
     assert recovered.status_code == 200
@@ -163,8 +170,7 @@ def test_trial_session_store_has_bounded_local_retention(tmp_path):
         assert client.get(f"/sessions/{session_ids[0]}").status_code == 404
         assert client.get(f"/sessions/{session_ids[-1]}").status_code == 200
 
-    stored = json.loads((tmp_path / "trial_sessions.json").read_text(encoding="utf-8"))
-    assert len(stored) == 12
+    assert {path.stem for path in (tmp_path / "trial_sessions" / "ahmed_appeal").glob("*.json")} == set(session_ids[1:])
 
 
 def _rag() -> CaseRag:
@@ -624,10 +630,10 @@ def test_legacy_transcript_reports_missing_earlier_events(tmp_path):
         session_id = client.post("/sessions").json()["session_id"]
         client.post(f"/sessions/{session_id}/actions", json={"type": "CALL_WITNESS"})
     path = tmp_path / "trial_sessions.json"
-    data = json.loads(path.read_text())
-    del data[session_id]["history"]
-    del data[session_id]["history_truncated"]
-    path.write_text(json.dumps(data))
+    data = _as_kept_before(tmp_path, session_id)
+    del data["history"]
+    del data["history_truncated"]
+    path.write_text(json.dumps({session_id: data}))
     with TestClient(_app(tmp_path)) as client:
         state = client.get(f"/sessions/{session_id}").json()
         assert state["history_truncated"]

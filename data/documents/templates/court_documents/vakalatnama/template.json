@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "id": "vakalatnama",
+  "category": "court_documents",
+  "language": "en",
+  "title": "Vakalatnama (Appointment of an Advocate)",
+  "purpose": "The signed document that appoints an advocate to act and plead in a case, as Order III rule 4 of the Code of Civil Procedure requires",
+  "keywords": [
+    "vakalatnama",
+    "wakalatnama",
+    "appoint lawyer",
+    "appoint advocate",
+    "power to lawyer",
+    "lawyer authority",
+    "hire advocate",
+    "pleader"
+  ],
+  "source": {
+    "file": "tools/papers (vakalatnama)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "05ceaa2fc2c341d4e5c4319bc871d4ee34529ba70b81a91641c1d2f5ed7a0ae8"
+  },
+  "document_kind": "application_or_letter",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "court_name",
+      "label": "The court, as it is styled",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "case_title",
+      "label": "Names of the parties in the case",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "case_number",
+      "label": "Case number, if it has one",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "client_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "client_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "client_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "client_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "client_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "client_is",
+      "label": "Your place in the case",
+      "type": "text",
+      "required": true,
+      "help": "Plaintiff, defendant, petitioner, respondent, accused",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "advocate_name",
+      "label": "Advocate's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "advocate_address",
+      "label": "Advocate's chamber address and licence number",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "fee_agreed",
+      "label": "Fee agreed, and how it is paid",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    }
+  ],
+  "execution": {
+    "signature_lines": 2,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

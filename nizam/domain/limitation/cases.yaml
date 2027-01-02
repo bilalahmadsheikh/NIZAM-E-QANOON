@@ -1,0 +1,139 @@
+# What people ask a time limit for, and where the law prints it (docs/06 §7, LIM-0 and LIM-1).
+#
+# `situations` only point at candidates: the reader chooses the one that is theirs, and every word shown about a candidate is
+# the law's own, read from its record. `articles` are Articles of the First Schedule to the Limitation Act, 1908.
+# `special` are laws that set a time of their own, which then governs (s. 29(2)). `words` is a printed fragment that must be in
+# the released text of that unit; the period is read out of it. tests/test_limitation_db.py checks every line of this file
+# against the corpus, so an amended law fails the test instead of giving an old time.
+
+situations:
+  - {key: money_lent, for: money, say: "Someone has not paid back money", ur: "کسی نے پیسے واپس نہیں کیے", articles: ["57", "59", "58", "60", "61"]}
+  - {key: cheque, for: money, say: "A cheque or promissory note was not paid", ur: "چیک یا پرونوٹ کی رقم نہیں ملی", articles: ["64A", "73", "69", "80"]}
+  - {key: goods_work, for: money, say: "Goods or work were not paid for", ur: "مال یا کام کے پیسے نہیں ملے", articles: ["52", "53", "56", "51"]}
+  - {key: contract, for: money, say: "Someone broke an agreement", ur: "کسی نے معاہدہ توڑا", articles: ["115", "116", "65", "114"]}
+  - {key: sale_of_land, for: property, say: "A seller will not complete the sale of a house or land", ur: "بیچنے والا مکان یا زمین نام نہیں کر رہا", articles: ["113", "136", "97"]}
+  - {key: dispossessed, for: property, say: "Someone took my house or land", ur: "کسی نے میرے مکان یا زمین پر قبضہ کر لیا", articles: ["3", "142", "39"]}
+  - {key: rent, for: property, say: "Rent is unpaid, or a tenant will not leave", ur: "کرایہ نہیں ملا یا کرایہ دار نہیں جا رہا", articles: ["110", "139"]}
+  - {key: rent_appeal, for: property, say: "To appeal a rent order", ur: "کرایہ داری کے حکم کے خلاف اپیل", articles: []}
+  - {key: pre_emption, for: property, say: "A right of pre-emption (shufa)", ur: "حق شفعہ", articles: ["10"], special_governs: true}
+  - {key: document, for: property, say: "A document is forged or was got by fraud", ur: "دستاویز جعلی ہے یا دھوکے سے بنی", articles: ["91", "92", "93", "95"]}
+  - {key: dower, for: family, say: "Dower (haq mehr) is unpaid", ur: "حق مہر نہیں ملا", articles: ["103", "104"]}
+  - {key: family_appeal, for: family, say: "To appeal a Family Court's decision", ur: "فیملی کورٹ کے فیصلے کے خلاف اپیل", articles: []}
+  - {key: wages, for: work, say: "Wages were not paid", ur: "تنخواہ نہیں ملی", articles: ["7", "102"]}
+  - {key: grievance, for: work, say: "A worker was dismissed or wronged at work", ur: "مزدور کو نکالا گیا یا حق نہیں ملا", articles: []}
+  - {key: work_injury, for: work, say: "Hurt or killed at work", ur: "کام کے دوران چوٹ یا موت", articles: []}
+  - {key: civil_servant, for: work, say: "A government servant against an order about their service", ur: "سرکاری ملازم کی اپنی ملازمت کے حکم کے خلاف اپیل", articles: []}
+  - {key: harassment, for: work, say: "After a workplace harassment decision", ur: "ہراسانی کے فیصلے کے بعد اپیل", articles: []}
+  - {key: consumer, for: harm, say: "Faulty goods or a bad service", ur: "خراب مال یا ناقص سروس", articles: []}
+  - {key: injury, for: harm, say: "Injury, a death, or false imprisonment", ur: "چوٹ، موت یا ناجائز قید کا معاوضہ", articles: ["22", "21", "19", "23", "36"]}
+  - {key: defamation, for: harm, say: "Someone harmed my reputation", ur: "کسی نے میری ساکھ کو نقصان پہنچایا", articles: ["24", "25"], special_governs: true}
+  - {key: government, for: harm, say: "Against the government or an officer's order", ur: "حکومت یا افسر کے حکم کے خلاف", articles: ["14", "17", "2"]}
+  - {key: land_taken, for: harm, say: "The government took land and paid too little", ur: "حکومت نے زمین لی اور معاوضہ کم دیا", articles: ["17", "18"], special_governs: true}
+  - {key: information, for: harm, say: "A department did not give information", ur: "محکمے نے معلومات نہیں دیں", articles: []}
+  - {key: ex_parte, for: decision, say: "A court decided against me without hearing me", ur: "عدالت نے مجھے سنے بغیر فیصلہ دیا", articles: ["164", "169"]}
+  - {key: dismissed_absent, for: decision, say: "My case was dismissed because nobody came", ur: "پیش نہ ہونے پر مقدمہ خارج ہو گیا", articles: ["163", "168"]}
+  - {key: civil_appeal, for: decision, say: "To appeal a civil court's decision", ur: "دیوانی فیصلے کے خلاف اپیل", articles: ["152", "156", "151", "173"]}
+  - {key: criminal_appeal, for: decision, say: "To appeal a criminal court's decision", ur: "فوجداری فیصلے کے خلاف اپیل", articles: ["155", "154", "150", "157"]}
+  - {key: bank, for: decision, say: "A bank's case against me", ur: "بینک کا میرے خلاف مقدمہ", articles: []}
+  - {key: tax, for: decision, say: "An income tax order", ur: "انکم ٹیکس کا حکم", articles: []}
+  - {key: execution, for: decision, say: "To have a decree carried out", ur: "ڈگری پر عمل کرانا", articles: ["181", "183"]}
+  - {key: other_suit, for: other, say: "Any other suit", ur: "کوئی اور دعویٰ", articles: ["120"]}
+  - {key: other_application, for: other, say: "Any other application to a civil court", ur: "دیوانی عدالت میں کوئی اور درخواست", articles: ["181"]}
+
+groups:
+  - {key: money, say: "Money owed", ur: "رقم"}
+  - {key: property, say: "House, land and documents", ur: "مکان، زمین اور دستاویز"}
+  - {key: family, say: "Family", ur: "خاندان"}
+  - {key: work, say: "Work", ur: "ملازمت"}
+  - {key: harm, say: "Harm, consumers and government", ur: "نقصان، صارف اور حکومت"}
+  - {key: decision, say: "After a court or office has decided", ur: "عدالت یا دفتر کے فیصلے کے بعد"}
+  - {key: other, say: "Anything else", ur: "اور کچھ"}
+
+# document: the released law · unit: the end of its path · kind: what is filed · areas: where it is the law
+special:
+  # pre-emption
+  - {for: pre_emption, document: 2716, unit: s_30, kind: suit, areas: [punjab], words: "shall be four months from the date", clauses: true}
+  - {for: pre_emption, document: 1670, unit: s_31, kind: suit, areas: [kp], words: "one hundred and twenty days", clauses: true}
+  - {for: pre_emption, document: 11140, unit: s_29, kind: suit, areas: [ajk], words: "shall be 120 days from the date", clauses: true}
+  - {for: pre_emption, document: 11377, unit: s_29, kind: suit, areas: [gb], words: "shall be four months from the date", clauses: true}
+  # consumers
+  - {for: consumer, document: 6267, unit: s_28.ss_4, kind: suit, areas: [punjab], words: "within thirty days of the arising of the cause of action"}
+  - {for: consumer, document: 6267, unit: s_33, kind: appeal, areas: [punjab], words: "within 30 days of such order"}
+  - {for: consumer, document: 9459, unit: s_29.ss_4, kind: suit, areas: [sindh], words: "within thirty days of the arising of the cause of action"}
+  - {for: consumer, document: 9459, unit: s_34, kind: appeal, areas: [sindh], words: "30 days of such order"}
+  - {for: consumer, document: 3420, unit: s_13.ss_2, kind: suit, areas: [kp], words: "within ten days of the sale, delivery or rendering of the service"}
+  - {for: consumer, document: 3420, unit: s_17.ss_2, kind: appeal, areas: [kp], words: "thirty days from the date of the order"}
+  - {for: consumer, document: 1032, unit: s_14.ss_2, kind: suit, areas: [balochistan], words: "within ten days of the sale, delivery or rendering of the service"}
+  # family courts
+  - {for: family_appeal, document: 4727, unit: s_22.ss_1, kind: appeal, areas: [kp, punjab, sindh, balochistan, ict], words: "within thirty days of the passing of the decree or decision", held_from: kp}
+  - {for: family_appeal, document: 9922, unit: s_14.ss_1, kind: appeal, areas: [ajk], words: "within thirty days of the date of such decision or decree"}
+  # rent
+  - {for: rent_appeal, document: 6269, unit: s_28, kind: appeal, areas: [punjab], words: "may, within thirty days, prefer an appeal"}
+  - {for: rent_appeal, document: 1794, unit: s_21.ss_1, kind: appeal, areas: [sindh], words: "within thirty days of such order"}
+  - {for: rent_appeal, document: 2234, unit: s_15.ss_1, kind: appeal, areas: [kp], words: "within thirty days of the date of such order"}
+  - {for: rent_appeal, document: 3126, unit: s_21.ss_1, kind: appeal, areas: [ict], words: "within thirty days of the date of such order"}
+  - {for: rent_appeal, document: 11356, unit: s_15.ss_1, kind: appeal, areas: [gb], words: "within thirty days of the date"}
+  - {for: rent_appeal, document: 10394, unit: s_18.ss_1, kind: appeal, areas: [ajk], words: "within thirty days of the date of such order"}
+  # wages
+  - {for: wages, document: 3550, unit: s_15.ss_2.prov_Provided, kind: application, areas: [ict], words: "from the date on which the deduction from the wages was made"}
+  - {for: wages, document: 2265, unit: s_15.ss_2.prov_Provided, kind: application, areas: [punjab], words: "from the date on which the deduction from the wages was made"}
+  - {for: wages, document: 2503, unit: s_15.ss_2.prov_Provided, kind: application, areas: [sindh], words: "within three years from the date on which the deduction from the wages was made"}
+  - {for: wages, document: 3272, unit: s_15.ss_2.prov_Provided, kind: application, areas: [kp], words: "within three years from the date on which the deduction from the wages was made"}
+  - {for: wages, document: 11057, unit: s_15.ss_2.prov_Provided, kind: application, areas: [ajk], words: "within three years from the date on which the deduction from the wages was made"}
+  # hurt or killed at work: the claim before the Commissioner, and an appeal from the order
+  - {for: work_injury, document: 4007, unit: s_10, kind: application, areas: [ict], words: "of the occurrence of the accident"}
+  - {for: work_injury, document: 4609, unit: s_10, kind: application, areas: [punjab], words: "of the occurrence of the accident"}
+  - {for: work_injury, document: 3992, unit: s_10.ss_1, kind: application, areas: [sindh], words: "within three years of the occurrence of the accident"}
+  - {for: work_injury, document: 3170, unit: s_10, kind: application, areas: [kp], words: "within three years of the occurrence of the accident"}
+  - {for: work_injury, document: 5009, unit: s_10.ss_1, kind: application, areas: [balochistan], words: "within five years of the occurrence of the accident"}
+  - {for: work_injury, document: 4007, unit: s_30.ss_2, kind: appeal, areas: [ict], words: "for an appeal under this section shall be sixty days"}
+  - {for: work_injury, document: 4609, unit: s_30.ss_2, kind: appeal, areas: [punjab], words: "for an appeal under this section shall be sixty days"}
+  - {for: work_injury, document: 3992, unit: s_36.ss_2, kind: appeal, areas: [sindh], words: "for an appeal under this section shall be sixty days"}
+  - {for: work_injury, document: 3170, unit: s_36.ss_2, kind: appeal, areas: [kp], words: "for an appeal under this section shall be sixty days"}
+  - {for: work_injury, document: 5009, unit: s_36.ss_2, kind: appeal, areas: [balochistan], words: "for an appeal under this section shall be sixty days"}
+  # a worker's grievance
+  - {for: grievance, document: 3927, unit: s_33.ss_1, kind: notice, areas: [ict], words: "within ninety days of the day on which the cause of such grievance arises"}
+  - {for: grievance, document: 6446, unit: s_33, kind: notice, areas: [punjab], words: "within three months of the day on which the cause of such grievance arises"}
+  - {for: grievance, document: 3596, unit: s_34.ss_1, kind: notice, areas: [sindh], words: "within three months of the day on which the cause of such grievance arises"}
+  - {for: grievance, document: 3459, unit: s_37, kind: notice, areas: [kp], words: "within three months of the day on which the cause of such grievance arises"}
+  - {for: grievance, document: 6446, unit: s_33.ss_6, kind: application, areas: [punjab], words: "within a period of sixty days from the date of the communication of the employer"}
+  - {for: grievance, document: 3459, unit: s_37.ss_4.prov_Provided, kind: application, areas: [kp], words: "within a period of two months from the date of the communication of the employer"}
+  - {for: grievance, document: 3927, unit: s_33.ss_4.prov_Provided, kind: application, areas: [ict], words: "within a period of sixty days from the date of the communication of the employer"}
+  # government servants
+  - {for: civil_servant, document: 1707, unit: s_4.ss_1, kind: appeal, areas: [ict], words: "within thirty days of the communication of such order to him"}
+  - {for: civil_servant, document: 3467, unit: s_4, kind: appeal, areas: [punjab], words: "within thirty days of the communication of such order to him"}
+  - {for: civil_servant, document: 1375, unit: s_4, kind: appeal, areas: [sindh], words: "within thirty days of the communication such order to him"}
+  - {for: civil_servant, document: 3401, unit: s_4, kind: appeal, areas: [kp], words: "within thirty days of the communication of such order to him"}
+  - {for: civil_servant, document: 297, unit: s_4, kind: appeal, areas: [balochistan], words: "within thirty days of the communication of such order to him"}
+  - {for: civil_servant, document: 11133, unit: s_4, kind: appeal, areas: [ajk], words: "thirty days of the communication of such order to him"}
+  # workplace harassment
+  - {for: harassment, document: 2105, unit: s_6, kind: appeal, areas: [ict, sindh], words: "within thirty days of written communication of decision"}
+  - {for: harassment, document: 6263, unit: s_6, kind: appeal, areas: [punjab], words: "within thirty days of written communication of decision"}
+  - {for: harassment, document: 2874, unit: s_6.ss_1, kind: appeal, areas: [kp], words: "within thirty days of written communication of decision"}
+  - {for: harassment, document: 5000, unit: s_6.ss_1, kind: appeal, areas: [balochistan], words: "within thirty days of written communication of decision"}
+  - {for: harassment, document: 11035, unit: s_6.ss_1, kind: appeal, areas: [ajk], words: "within thirty days of written communication of decision"}
+  - {for: harassment, document: 11372, unit: s_6.ss_1, kind: appeal, areas: [gb], words: "within thirty days of written communication of decision"}
+  # defamation
+  - {for: defamation, document: 2020, unit: s_12.cl_d, kind: suit, areas: [ict, sindh, kp, balochistan], words: "within six months after the publication of the defamatory matter came to the notice or knowledge of the person defamed"}
+  - {for: defamation, document: 2020, unit: s_8, kind: notice, areas: [ict, sindh, kp, balochistan], words: "within two months after the publication of the defamatory matter has come to his notice or knowledge"}
+  - {for: defamation, document: 3321, unit: s_11.ss_2, kind: suit, areas: [punjab], words: "within sixty days of the defamation or coming to his notice or knowledge"}
+  # land acquisition
+  - {for: land_taken, document: 4099, unit: s_18.ss_2.cl_a, kind: application, areas: [ict, sindh, kp, balochistan], words: "within six weeks from the date of the Collector’s award"}
+  - {for: land_taken, document: 4099, unit: s_18.ss_2.cl_b, kind: application, areas: [ict, sindh, kp, balochistan], words: "within six weeks of the receipt of the notice from the Collector"}
+  - {for: land_taken, document: 3474, unit: s_18.ss_2.cl_a, kind: application, areas: [punjab], words: "within six weeks from the date of the Collector's award"}
+  - {for: land_taken, document: 3474, unit: s_18.ss_2.cl_b, kind: application, areas: [punjab], words: "within six weeks of the receipt of the notice from the Collector"}
+  # information
+  - {for: information, document: 2213, unit: s_17, kind: appeal, areas: [ict], words: "within a period not exceeding thirty days after either receiving a decision"}
+  - {for: information, document: 6185, unit: s_12.ss_2, kind: application, areas: [punjab], words: "within sixty days from the date of communication of the decision of the public information officer"}
+  - {for: information, document: 4230, unit: s_26.ss_5, kind: appeal, areas: [kp], words: "within forty five (45) days of the receipt of the order"}
+  - {for: information, document: 304, unit: s_18.ss_1, kind: application, areas: [balochistan], words: "within thirty days of the last date of the prescribed time for giving such information"}
+  # a criminal court's decision, a civil revision
+  - {for: criminal_appeal, document: 4501, unit: s_417.ss_2A, kind: appeal, areas: [ict, punjab, sindh, kp, balochistan], words: "may, within thirty days, file an appeal against such order"}
+  - {for: criminal_appeal, document: 3592, unit: s_47, kind: appeal, areas: [ict, punjab, sindh, kp, balochistan], words: "within thirty days from the date of provision of its certified copy"}
+  - {for: civil_appeal, document: 4463, unit: s_115.ss_1.cl_c.prov_Provided_n1_1, kind: application, areas: [ict, sindh, kp, balochistan], words: "within ninety days of the decision of the subordinate Court"}
+  # banks
+  - {for: bank, document: 2176, unit: s_10.ss_2, kind: application, areas: [ict, punjab, sindh, kp, balochistan], words: "within thirty days of the date of first service"}
+  - {for: bank, document: 2176, unit: s_22.ss_1, kind: appeal, areas: [ict, punjab, sindh, kp, balochistan], words: "within thirty days of such judgment, decree sentence or final order"}
+  # income tax
+  - {for: tax, document: 4489, unit: s_127.ss_5, kind: appeal, areas: [ict, punjab, sindh, kp, balochistan], words: "within thirty days of the following", clauses: true}
+  - {for: tax, document: 4489, unit: s_131.ss_1, kind: appeal, areas: [ict, punjab, sindh, kp, balochistan], words: "within thirty days of the receipt of such order"}

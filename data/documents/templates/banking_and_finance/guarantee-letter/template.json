@@ -34,7 +34,7 @@
     },
     {
       "key": "recipient_address",
-      "label": "Their address",
+      "label": "Address of the person or office receiving the guarantee",
       "type": "text",
       "required": true,
       "validation": {
@@ -154,7 +154,7 @@
     },
     {
       "key": "principal_address",
-      "label": "Their address",
+      "label": "Address of the person you guarantee",
       "type": "text",
       "required": true,
       "validation": {

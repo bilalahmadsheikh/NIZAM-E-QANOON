@@ -1,0 +1,289 @@
+# How a case goes, from its start to the appeal (docs/06 §10, D-495).
+#
+# say    the stage in plain words, with no number in it: every number of days is read in the printed words beside it
+# court  the court this stage is for, where the two courts that try crimes do it under different sections
+# at     the unit and the words that print the stage, per area. An area whose own Act changed the Code is given that Act's words, never
+#        the federal print's. An area whose law held does not print a stage is not shown it.
+# tests/test_course_db.py reads every one of these in the law.
+
+criminal:
+  say: "How a criminal case goes"
+  ur: "فوجداری مقدمہ کیسے چلتا ہے"
+  line: "From the report at the police station to the appeal"
+  parts:
+    - say: "The report"
+      see: {where: fir}
+      steps:
+        - say: "The police write down a report of a serious offence and read it back"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_154, words: "if given orally to an officer in charge of a police-station, shall be reduced to writing by him or under his direction, and be read over to the informant"}
+        - say: "For a lesser offence the police make a note and send the person to a Magistrate"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_155, words: "of a non-cognizable offence, he shall enter in a book to be kept as aforesaid the substance of such information and refer the informant to the Magistrate"}
+    - say: "The investigation"
+      steps:
+        - say: "The police tell a Magistrate and look into what happened"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_157, words: "he shall forthwith send a report of the same to a Magistrate empowered to take cognizance of such offence upon a police-report, and shall proceed in person, or shall depute one of his subordinate officers"}
+        - say: "What a person tells the police is not signed"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_162, words: "No statement made by any person to a police-officer in the course of an investigation under this Chapter shall, if reduced into writing, be signed by the person making it"}
+        - say: "A person arrested without a warrant is taken before a Magistrate"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_61, words: "such period shall not, in the absence of a special order of a Magistrate under section 167, exceed twenty-four hours exclusive of the time necessary for the journey"}
+        - say: "Only a Magistrate can keep the person in custody longer while the police work"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_167.ss_2, words: "authorize the detention of the accused in such custody as such Magistrate thinks fit, for a term not exceeding fifteen days in the whole"}
+        - say: "If the evidence is not enough, the person is released on a bond"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_169, words: "there is not sufficient evidence or reasonable ground of suspicion to justify the forwarding of the accused to a Magistrate, such officer shall, if such person is in custody, release him on his executing a bond"}
+        - say: "The police send their final report to the court"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_173, words: "forward to a Magistrate empowered to take cognizance of the offence on a police-report a report, in the form prescribed by the Provincial Government, setting forth the names of the parties, the nature of the information and the names of the persons who appear to be acquainted with the circumstances of the case"}
+        - say: "If they are not finished in time, they send a first report and the trial can start on it"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_173.cl_b.prov_Provided, words: "where investigation is not completed within a period of fourteen days from the date of recording of the first information report"}
+    - say: "Bail"
+      see: {where: arrested}
+      steps:
+        - say: "For a bailable offence, bail is given when it is offered"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_496, words: "is prepared at any time while in the custody of such officer or at any stage of the proceedings before such Court to give bail, such person shall be released on bail"}
+        - say: "For any other offence, the court decides"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_497, words: "or appears or is brought before a Court, he may be released on bail"}
+        - say: "The Court of Session or the High Court can be asked as well"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_498, words: "the High Court or Court of Session may, in any case, whether there be an appeal on conviction or not, direct that any person be admitted to bail"}
+    - say: "Before the trial"
+      steps:
+        - say: "A Magistrate sends the gravest cases to the Court of Session"
+          at:
+            - {areas: [punjab, sindh, kp, ict], document: 4501, unit: s_190.ss_2, words: "shall, without recording any evidence, send the case to the Court of Session for trial"}
+            - {areas: [balochistan], document: 4977, unit: s_51.ss_3, words: "shall, without recording any evidence, send the case to the Court of Session for trial"}
+        - say: "The accused is given the report and the witnesses' statements, free"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265C, words: "shall be supplied free of cost to the accused not later than seven days before the commencement of the trial"}
+        - say: "The accused is given the witnesses' statements, free"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_241A, words: "shall be supplied free of cost to the accused not less than seven days before the commencement of the trial"}
+    - say: "The trial"
+      see: {courtroom: true}
+      steps:
+        - say: "The court writes the charge"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265D, words: "the Court is of opinion that there is ground for proceeding with the trial of the accused it shall frame in writing a charge against the accused"}
+        - say: "The charge is read, and the accused is asked to answer it"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265E, words: "The charge shall be read and explained to the accused, and he shall be asked whether he is guilty or has any defence to make"}
+        - say: "The court writes the charge and asks the accused to answer it"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_242, words: "a formal charge shall be framed relating to the offence of which he is accused and he shall be asked whether he admits that he has committed the offence with which he is charged"}
+        - say: "The prosecution's witnesses are heard"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265F, words: "the Court shall proceed to hear the complainant (if any) and take all such evidence as may be produced in support of the prosecution"}
+        - say: "Both sides' evidence is heard"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_244, words: "take all such evidence as may be produced in support of the prosecution, and also to hear the accused and take all such evidence as he produces in his defence"}
+        - say: "The accused is asked to explain the evidence"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_342, words: "question him generally on the case after the witnesses for the prosecution have been examined and before he is called on for his defence"}
+        - say: "Refusing to answer is not punished, but the court may draw its own conclusion"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_342.ss_2, words: "The accused shall not render himself liable to punishment by refusing to answer such questions, or by giving false answers to them; but the Court may draw such inference from such refusal or answers as it thinks just"}
+        - say: "The accused is asked whether there is evidence for the defence"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265F.ss_4, words: "the accused shall be asked whether he means to adduce evidence"}
+        - say: "Each side sums up"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265G, words: "call upon the prosecutor to sum up his case whereafter the accused shall make a reply"}
+        - say: "The court can acquit at any stage if a conviction is not likely"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265K, words: "acquitting an accused at any stage of the case, if, after hearing the prosecutor and the accused and for reasons to be recorded, it considers that there is no probability of the accused being convicted of any offence"}
+        - say: "The court can acquit at any stage if the charge is groundless"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_249A, words: "acquitting an accused at any stage of the case if, after hearing the prosecutor and the accused and for reasons to be recorded, he considers that the charge is groundless"}
+        - say: "Some offences can be settled by the person who was wronged or the heirs, and that counts as an acquittal"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_345.ss_6, words: "The composition of an offence under this section shall have the effect of an acquittal of the accused"}
+    - say: "The judgment"
+      steps:
+        - say: "Not guilty: an order of acquittal"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265H, words: "the Court finds the accused not guilty, it shall record an order of acquittal"}
+        - say: "Guilty: a sentence according to law"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_265H.ss_2, words: "the Court finds the accused guilty the Court shall, subject to the provisions of section 265I, pass a sentence upon him according to law"}
+        - say: "Not guilty: an order of acquittal"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_245, words: "finds the accused not guilty, he shall record an order of acquittal"}
+        - say: "Guilty: a sentence according to law"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_245.ss_2, words: "he shall, if he finds the accused guilty, pass sentence upon him according to law"}
+        - say: "A convicted person is given a copy of the judgment, free"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_371, words: "a copy of the judgment shall be given to him at the time of pronouncing the judgment"}
+        - say: "Nobody is tried twice for the same offence while the decision stands"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_403, words: "shall, while such conviction or acquittal remains in force, not be liable to be tried again for the same offence"}
+    - say: "After the judgment"
+      see: {limit: criminal_appeal}
+      steps:
+        - say: "An appeal from the Court of Session goes to the High Court"
+          court: session
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_410, words: "Any person convicted on a trial held by a Sessions Judge, or an Additional Sessions Judge, may appeal to the High Court"}
+        - say: "An appeal from a Magistrate goes to the Court of Session"
+          court: magistrate
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_408, words: "or a Judicial Magistrate, Special Magistrate, or any person sentenced under section 349, may appeal to the Court of Session"}
+        - say: "The person wronged can appeal against an acquittal"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_417.ss_2A, words: "A person aggrieved by the order of acquittal passed by any court, other than a High Court, may, within thirty days, file an appeal against such order"}
+        - say: "The appeal court can suspend the sentence and give bail while it decides"
+          at:
+            - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_426, words: "order that the execution of the sentence or order appealed against be suspended and, also, if he is in confinement, that he be released on bail or on his own bond"}
+
+civil:
+  say: "How a civil case goes"
+  ur: "دیوانی مقدمہ کیسے چلتا ہے"
+  line: "Money, property or a contract: from filing the claim to making the other side obey"
+  parts:
+    - say: "Filing the claim"
+      see: {fee: claim}
+      steps:
+        - say: "The case begins when a written claim, the plaint, is given to the court"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: s_26, words: "Every suit shall be instituted by presentation of a plaint"}
+            - {areas: [punjab], document: 4490, unit: s_26.ss_1, words: "Every suit shall be instituted by presentation of a plaint in such manner as may be prescribed"}
+            - {areas: [kp], document: 2768, unit: s_5, words: "Every suit shall be instituted by the presentation of a plaint in such manner as may be prescribed"}
+        - say: "The value of the claim decides which court it goes to"
+          at:
+            - {areas: [kp], document: 2768, unit: s_3, words: "where the amount or value of the subject matter of the suit is below rupees fifty million, the suit shall be filed in the Court of Civil Judge, as may be prescribed by the High Court; and where the amount or value of the subject matter of the suit is rupees fifty million or above, the suit shall be filed in the Court of District Judge"}
+        - say: "It says what happened, when, and what is asked for"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_VII.cl_1, words: "the facts constituting the cause of action and when it arose; the facts showing that the Court has jurisdiction; the relief which the plaintiff claims"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_VII.cl_1, words: "the facts constituting the cause of action and when it arose; the facts showing that the Court has jurisdiction; the relief which the plaintiff claims"}
+        - say: "The document the claim rests on goes in with it"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_VII.cl_14, words: "Where a plaintiff sues upon a document in his possession or power, he shall produce it in Court when the plaint is presented"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_VII.cl_14.ss_1, words: "Where a plaintiff sues upon a document in his possession or power, he shall produce it in Court when the plaint is presented"}
+    - say: "The other side answers"
+      steps:
+        - say: "The court calls the other side with a summons"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: s_27, words: "a summons may be issued to the defendant to appear and answer the claim"}
+            - {areas: [punjab], document: 4490, unit: s_27, words: "a summons may be issued to the defendant to appear and answer the claim"}
+            - {areas: [kp], document: 2768, unit: s_8, words: "Summons shall be sent simultaneously, unless otherwise ordered by the Court, to the defendant, through its process serving agency and by registered post acknowledgment due"}
+        - say: "They answer in writing, in the time the law gives"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: ord_ORDER_VIII.cl_1.prov_Provided, words: "the period allowed for filing the written statement shall not ordinarily exceed thirty days"}
+            - {areas: [punjab], document: 4490, unit: s_26A.ss_1, words: "The defendant shall file written statement not later than thirty days from the date of his first appearance in the Court"}
+            - {areas: [kp], document: 2768, unit: s_6, words: "The defendant shall file written statement not later than thirty days from the date of his first appearance in the Court"}
+        - say: "If they do not answer, they can lose the right to"
+          at:
+            - {areas: [punjab], document: 4490, unit: s_26A.ss_3, words: "If the defendant fails to file the written statement within the time frame provided under subsection (1), the Court shall close the right to defend"}
+            - {areas: [kp], document: 2768, unit: s_6.prov_Provided_n1_1, words: "after which the defendant shall lose the right to file written statement"}
+        - say: "If they were called and do not come, the court can decide without them"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_IX.cl_6, words: "if it is proved that the summons was duly served, the Court may proceed ex parte and pass decree without recording evidence"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_IX.cl_6.ss_1, words: "if it is proved that the summons was duly served, the Court may proceed ex parte and pass decree without recording evidence"}
+        - say: "If the person who filed does not come, the case is dismissed"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_IX.cl_8, words: "Where the defendant appears and the plaintiff does not appear when the suit is called on for hearing, the Court shall make an order that the suit be dismissed"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_IX.cl_8, words: "Where the defendant appears and the plaintiff does not appear when the suit is called on for hearing, the Court shall make an order that the suit be dismissed"}
+    - say: "While the case goes on"
+      steps:
+        - say: "The court can order that the property is not sold or damaged meanwhile"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_XXXIX.cl_1, words: "the Court may by order grant a temporary injunction to restrain such act"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_XXXIX.cl_1, words: "the Court may by order grant a temporary injunction to restrain such act"}
+        - say: "The court can send both sides to settle it with a mediator"
+          at:
+            - {areas: [balochistan, ict], document: 4463, unit: s_89A, words: "adopt with the consent of the parties alternate dispute resolution method, including mediation and conciliation"}
+            - {areas: [sindh], document: 390, unit: s_3.ss_3.cl_i, words: "Upon presentation of a plaint, the court shall at the first instance, examine and assess the possibility of resolving the case in a way which is to the advantage of all parties under one of the methods of ADR"}
+        - say: "A settlement between the two sides becomes the court's decision"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_XXIII.cl_3, words: "the Court shall order such agreement, compromise or satisfaction to be recorded, and shall pass a decree in accordance therewith"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_XXIII.cl_3, words: "the Court shall order such agreement, compromise or satisfaction to be recorded, and shall pass a decree in accordance therewith"}
+    - say: "The hearing"
+      steps:
+        - say: "The court writes down the points the two sides disagree on, the issues"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: ord_ORDER_XIV.cl_1, words: "Issues arise when a material proposition of fact or law is affirmed by the one party and denied by the other"}
+            - {areas: [punjab], document: 4490, unit: s_26B.ss_1, words: "The Court shall, within seven days of filing of the written statement, frame issues"}
+            - {areas: [kp], document: 2768, unit: s_26B, words: "The Court shall, within seven days of filing of the written statement, frame issues"}
+        - say: "Each side gives a list of its witnesses"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: ord_ORDER_XVI.cl_1, words: "Not later than seven days after the settlement of issues, the parties shall present in Court a, certificate of readiness to produce evidence, along with a list of witnesses"}
+            - {areas: [punjab], document: 4490, unit: s_26B.ss_2, words: "and shall provide a list of witnesses and certificate of readiness"}
+            - {areas: [kp], document: 2768, unit: s_26B.ss_3, words: "the Court shall order the parties to file list of witnesses not later than fifteen days"}
+        - say: "The side that has to prove its case begins with its evidence"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_XVIII.cl_2, words: "the party having the right to begin shall state his case and produce his evidence in support of the issues which he is bound to prove"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_XVIII.cl_2.ss_1, words: "the party having the right to begin shall state his case and produce his evidence in support of the issues which he is bound to prove"}
+        - say: "A commission can record the evidence instead of the judge"
+          at:
+            - {areas: [kp], document: 2768, unit: s_26B.ss_5, words: "the Court shall proceed to record evidence itself or may order the recording of evidence through Commission"}
+        - say: "Both sides argue the case"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: ord_ORDER_XX.cl_1, words: "On completion of evidence, the Court shall fix a date, not exceeding fifteen days, for hearing of arguments of parties"}
+            - {areas: [punjab], document: 4490, unit: s_26B.ss_6, words: "The Court, upon completion of evidence of the parties, shall complete the hearing of final arguments of the parties within twenty days"}
+            - {areas: [kp], document: 2768, unit: s_26C, words: "fix a date not later than thirty days, for hearing of final arguments by the parties"}
+    - say: "The decision"
+      steps:
+        - say: "The court gives its judgment, and a decree that orders what it decided"
+          at:
+            - {areas: [sindh, ict], document: 4463, unit: s_33, words: "The Court, after the case has been heard, shall pronounce judgment, and on such judgment a decree shall follow"}
+            - {areas: [punjab], document: 4490, unit: s_33, words: "The Court, after the case has been heard, shall pronounce judgment maximum within fifteen days and on such judgment a decree shall follow simultaneously"}
+            - {areas: [balochistan], document: 1367, unit: s_6, words: "The Court, after the case has been heard, shall pronounce judgment maximum within fifteen days; and on such judgment a decree shall follow simultaneously"}
+            - {areas: [kp], document: 2768, unit: s_9, words: "in section 33, after the word “judgment”, the words “within thirty days of the final hearing” shall be inserted"}
+        - say: "Someone who was never properly called can ask for a decree made without them to be set aside"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_IX.cl_13, words: "In any case in which a decree is passed ex parte against a defendant, he may apply to the Court by which the decree was passed for an order to set it aside"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_IX.cl_13.ss_1, words: "In any case in which a decree is passed ex parte against a defendant, he may apply to the Court by which the decree was passed for an order to set it aside"}
+    - say: "After the decision"
+      see: {limit: civil_appeal}
+      steps:
+        - say: "The side that lost can appeal to the court above"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: s_96, words: "an appeal shall lie from every decree passed by any Court exercising original jurisdiction to the Court authorized to hear appeal from the decisions of such Court"}
+            - {areas: [punjab], document: 4490, unit: s_96.ss_1, words: "an appeal shall lie from every decree passed by any Court exercising original jurisdiction to the Court authorized to hear appeals from the decisions of such Court"}
+            - {areas: [kp], document: 2768, unit: s_11, words: "an appeal shall lie to the District Court from the final judgment and decree passed by the Civil Court, while an appeal shall lie to the High Court from the final judgment and decree of the District Court while exercising original jurisdiction"}
+        - say: "An appeal does not by itself stop the decree"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_XLI.cl_5, words: "An appeal shall not operate as a stay of proceedings under a decree or order appealed from except so far as the Appellate Court may order"}
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_XLI.cl_5.ss_1, words: "An appeal shall not operate as a stay of proceedings under a decree or order appealed from except so far as the Appellate Court may order"}
+        - say: "A second appeal goes to the High Court, on the law alone"
+          at:
+            - {areas: [sindh, balochistan, ict], document: 4463, unit: s_100.ss_1, words: "an appeal shall lie to the High Court from every decree passed in appeal by any Court subordinate to that High Court, on any of the following grounds"}
+            - {areas: [punjab], document: 4490, unit: s_100.ss_1, words: "an appeal shall lie to the High Court from every decree passed in appeal by any Court subordinate to a High Court, on any of the following grounds"}
+        - say: "The value of the claim decides whether there is a second appeal"
+          at:
+            - {areas: [sindh, ict], document: 4463, unit: s_102, words: "No second appeal shall lie in any suit except when the amount or value of the subject matter of the original suit does not exceed the amount or value as may be prescribed"}
+            - {areas: [punjab], document: 4490, unit: s_102, words: "No second appeal shall lie in any suit when the amount or value of the subject matter of the original suit does not exceed rupees twenty five million"}
+            - {areas: [balochistan], document: 1367, unit: s_12, words: "No second appeal shall lie in any suit when the amount or value of the subject matter of the original suit does not exceed rupees twenty five million"}
+        - say: "There is no second appeal: the sections that gave one were taken out of the Code here"
+          at:
+            - {areas: [kp], document: 2768, unit: s_12, words: "sections 100, 101, 102 and 103 shall be deleted"}
+        - say: "To make the other side obey, the winner applies to the court that decided"
+          at:
+            - {areas: [sindh, kp, balochistan, ict], document: 4463, unit: ord_ORDER_XXI.cl_10, words: "Where the holder of a decree desires to execute it, he shall apply to the Court which passed the decree"}
+        - say: "The court goes on to make the other side obey, without a new application"
+          at:
+            - {areas: [punjab], document: 4490, unit: ord_ORDER_XXI.cl_10, words: "On passing of an executable decree by a Court, the suit shall stand converted into execution proceedings and no separate application for the purpose"}

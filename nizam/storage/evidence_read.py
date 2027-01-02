@@ -476,6 +476,11 @@ class EvidenceSession:
                                                          eff, amending))
         return {k: tuple(v) for k, v in out.items()}
 
+    def printed_slips(self, served: dict) -> dict[str, str]:
+        """D-487: {provision id: where this copy has a slip of the press, and which official text prints the words right}"""
+        from nizam.storage.printed_slips import notes_for
+        return notes_for(self.cur, served)
+
     def delegated(self, provision_ids, limit: int = 5) -> dict[str, tuple]:
         """{enabling provision id: (Delegated, ...)}: instruments made under these sections (v_delegation_current,
         0089) that are law at the session's date and place -- checked through the view by each instrument's first

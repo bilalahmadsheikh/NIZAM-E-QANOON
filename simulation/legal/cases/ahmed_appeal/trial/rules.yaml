@@ -1,0 +1,317 @@
+# What the trial of this case turns on (D-412, D-414, D-429; moved out of the code in D-466, unchanged).
+#
+# The judgment weighs facts, exhibits and arguments by these tables; the texts are fixed sentences with each law written as
+# {ID} or {ID(2)} and rendered from its record (INV-1). What a fact of a witness is worth stands in that witness's own file.
+case_id: ahmed_appeal
+title: The State v. Ahmed Khan
+about: "Murder, Lahore. No one saw the stabbing: the case is a chain of circumstances and one identification in the dark."
+order: 1
+accused: Ahmed Khan
+charged_under: {id: PPC-302, label: 302(b) PPC}
+# What the guide says of this case while it teaches the hearing (D-466); the words around these are the same in every case.
+guide:
+  leans_on: one identification
+  ask_about: the identification
+  exhibit_point: a call record that covers a wide area proves less than it seems to
+city: Lahore
+trial_kind: a murder trial
+sentencing_law: sentencing/murder_trial.yaml
+
+# The exhibits before the Court, as the agreed record has them.
+exhibits:
+- id: cdr
+  title: Mobile CDR summary
+  kind: document
+  summary: Ahmed's phone connected to a broad-area tower between 7:58 p.m. and 8:42 p.m.; it does not place him inside Bilal's office.
+  metadata:
+    source: Agreed record
+    type: Document
+  metadata_text: 'Source: Agreed record | Type: Document'
+- id: cctv
+  title: CCTV still description
+  kind: image
+  summary: A dark sedan entered at 8:06 p.m. and left at 8:39 p.m.; neither registration nor driver is visible.
+  metadata:
+    source: Agreed record
+    type: Image
+  metadata_text: 'Source: Agreed record | Type: Image'
+- id: recovery
+  title: Knife recovery report
+  kind: document
+  summary: The knife was recovered from a shared storeroom; human blood was not identified as the deceased's and no usable fingerprints were recovered.
+  metadata:
+    source: Agreed record
+    type: Document
+  metadata_text: 'Source: Agreed record | Type: Document'
+
+# The closing's angles: the cue words the scripted demo reads, what the record must hold for the angle to count, and what it is
+# worth when it does. `witness` is who must have been called for the angle to be open. Points are for the defence.
+angles:
+  identification:
+    claim: the identification is unsafe
+    label: The identification is unsafe
+    cues: identif|face|light|parade|161|photo|dock|first time|police statement
+    needs_facts: [witness.duration, witness.lighting, witness.no_face, witness.no_parade, witness.photo, witness.police_statement]
+    points: 2
+  chain:
+    claim: the chain of circumstances is broken
+    label: The chain of circumstances is broken
+    cues: chain|circumstan|cdr|tower|cctv|sedan|link|phone
+    needs_exhibits: [cctv, cdr]
+    points: 2
+  recovery:
+    claim: the recovery connects no one to the crime
+    label: The recovery connects no one
+    cues: knife|recover|storeroom|blood|fingerprint|forensic|weapon
+    needs_exhibits: [recovery]
+    points: 1
+  motive:
+    claim: motive is not proof
+    label: Motive is not proof
+    cues: motive|debt|dispute|money|900,000|quarrel
+    points: 1
+  interested_witness:
+    claim: PW-1 is an interested witness whose evidence needs independent support
+    label: An interested witness
+    cues: related|relative|cousin|interested|widow|partisan
+    needs_facts: [witness.relationship]
+    points: 1
+  fir:
+    claim: the FIR does not support the case now made
+    label: The FIR does not support the case
+    cues: \bfir\b|first information|supplementary|delay(?:ed)? (?:in|of) (?:the )?(?:report|fir|lodg)|unknown person|consult
+    needs_facts: [pw2.fir_consulted, pw2.fir_delay, pw2.fir_source, pw2.fir_unnamed]
+    points: 2
+    witness: witness_02
+  investigation:
+    claim: the investigation looked at no one else and proved its own sources badly
+    label: A one-sided investigation
+    cues: investigat|no one else|others who owed|did not (?:ask|check|question)|telephone company|telecom|excise|forensic report
+    needs_facts: [pw2.others_owed, pw4.car_unknown, pw4.cctv_copied, pw4.no_company_witness, pw4.no_one_else, pw4.pointation_constables]
+    points: 2
+    witness: witness_04
+  medical:
+    claim: the medical evidence names no one
+    label: The medical evidence names no one
+    cues: doctor|medical|post-?mortem|wound
+    needs_facts: [pw3.any_knife, pw3.cannot_name, pw3.not_shown_knife, pw3.time_rough]
+    points: 1
+    witness: witness_03
+  withheld:
+    claim: the State gave up a witness it had cited, and the Court may presume what the witness would have said
+    label: A witness given up
+    cues: given up|gave up|not produced|withheld|adverse (?:inference|presumption)|129
+    needs_given_up: true
+    points: 2
+    witness: witness_02
+  alibi:
+    claim: the accused was at the pharmacy at the time
+    label: The accused was elsewhere
+    cues: pharmac|alibi|imran|sadiq|elsewhere|receipt|cough syrup
+    needs_facts: [dw1.saw_him]
+    points: 1
+    witness: witness_05
+  mitigation:
+    claim: the sentence should be mitigated
+    label: A plea for mitigation
+    cues: mitigat|lenien|mercy|lesser sentence|life imprisonment|first offen|young|family depends
+    points: 0
+  concession:
+    claim: the accused was at the scene
+    label: A concession that places the accused at the scene
+    cues: self[- ]defen|provocation|he was there|was present at|admits? (?:he|that he)|accident
+    points: -2
+# What State counsel's summing up can argue when the prosecution is the player's (D-429). Points are against the accused.
+state_angles:
+  state_motive:
+    claim: the dispute over money gives a proved motive
+    label: Motive is proved
+    cues: motive|debt|dispute|money|900,000|owed|quarrel
+    needs_facts: [pw2.debt, pw2.leading_threat, witness.motive_opinion, witness.quarrel_heard]
+    always: true
+    points: -1
+  state_chain:
+    claim: the call data, the CCTV and the identification complete one chain
+    label: The chain is complete
+    cues: chain|circumstan|cdr|call data|tower|cctv|together|cumulativ
+    always: true
+    points: -2
+  state_identification:
+    claim: the identification by PW-1 is sound
+    label: The identification is sound
+    cues: identif|recogni|knew him|by sight|saw (?:him|the accused)|build
+    needs_facts: [witness.court_identification, witness.description, witness.identity_assertion, witness.knew_ahmed, witness.reliable_yes]
+    points: -2
+  state_minor:
+    claim: the discrepancies are minor and natural
+    label: Minor discrepancies
+    cues: minor|discrepan|natural witness|contradictions? (?:is|are)|trivial|honest
+    needs_doubt: true
+    points: -1
+  state_independent:
+    claim: PW-1 has no enmity with the accused and no reason to lie
+    label: No reason to lie
+    cues: no (?:enmity|reason to lie|grudge)|independent|disinterested|truthful
+    needs_facts: [witness.no_enmity]
+    points: -1
+  state_medical:
+    claim: the medical evidence supports the State's account of the time and the wound
+    label: The medical evidence supports it
+    cues: doctor|medical|post-?mortem|wound
+    needs_facts: [pw3.leading_match, pw3.time]
+    points: -1
+    witness: witness_03
+  state_alibi:
+    claim: the plea that he was elsewhere is an afterthought by a friend
+    label: The alibi is an afterthought
+    cues: alibi|afterthought|friend|pharmac|imran|sadiq|never told
+    needs_facts: [dw1.clock, dw1.friend, dw1.never_told, dw1.no_name]
+    points: -2
+    witness: witness_05
+  state_confession:
+    claim: the accused admitted the offence to the police
+    label: Reliance on a confession to the police
+    cues: confess|admitted (?:it )?to the (?:police|officer|inspector)|told the (?:police|inspector) (?:that )?he (?:did|had)
+    always: true
+    points: 2
+# The angles that put the accused's guilt in doubt: without one of them argued there is no acquittal.
+doubt_angles:
+- alibi
+- chain
+- fir
+- identification
+- interested_witness
+- investigation
+- recovery
+- withheld
+# How much doubt each level asks for before it acquits, and below which it would pass the graver sentence, as [acquit, life]. Set by
+# playing the trial many times over with careful, ordinary and idle players (evaluation/trial_balance.py, D-429).
+thresholds:
+  defence:
+    short:
+      low: &id004 [6, 3]
+      medium: &id006 [8, 4]
+      hard: [10, 5]
+    medium:
+      low: &id001 [9, 4]
+      medium: &id002 [13, 6]
+      hard: [16, 8]
+    long:
+      low: &id005 [12, 6]
+      medium: &id003 [17, 8]
+      hard: [22, 11]
+  prosecution:
+    short:
+      low: [7, 3]
+      medium: *id001
+      hard: [15, 7]
+    medium:
+      low: *id002
+      medium: *id003
+      hard: [27, 13]
+    long:
+      low: *id003
+      medium: [23, 11]
+      hard: [39, 19]
+  judge:
+    short:
+      low: *id004
+      medium: [9, 5]
+      hard: *id005
+    medium:
+      low: *id006
+      medium: [15, 8]
+      hard: &id007 [23, 12]
+    long:
+      low: *id005
+      medium: *id007
+      hard: [32, 16]
+# D-419: the circumstances named in a conviction when the defence never put their exhibit before the Court, and what tests them.
+untested:
+  cdr: the call data placing the accused's phone in the area of the office
+  cctv: the CCTV of the dark car
+  recovery: the recovery of a knife bearing human blood
+tested_by:
+  cdr: [pw4.no_company_witness, pw4.tower_area]
+  cctv: [pw4.car_unknown, pw4.cctv_copied]
+  recovery: [pw3.not_shown_knife, pw4.blood, pw4.disclosure_unrecorded, pw4.pointation_constables, pw4.room_open]
+# Which circumstance of the accused's examination (s.342) each fact against him is: one never put to him is not used (J-342).
+# An examination that leaves out `bare` of them cannot stand.
+circumstance_of:
+  motive: [pw2.debt, pw2.leading_threat, witness.quarrel_heard]
+  cdr: [pw4.collected, pw4.leading_presence]
+  cctv: [pw4.cctv_examined]
+  recovery: [pw3.leading_match]
+  identification: [witness.court_identification, witness.identity_assertion, witness.knew_ahmed, witness.lighting_conceded, witness.reliable_yes]
+bare: 4
+# Which variables bear on a hearing: those that touch no witness called are neither drawn against the player nor shown.
+witness_variables:
+  witness_02: [fir]
+  witness_04: [recovery, cctv]
+  witness_05: [alibi]
+# The drawn value that makes the defence's own witness worth calling.
+strong_defence:
+  alibi: receipt
+# The point of the first witness's evidence that earns the defence its questioning credit.
+first_credit: record.identification
+first_credit_name: identification
+# What a guarded PW-1 says before a question that hurts the State is pressed.
+evasions:
+- "I have already told the police what I saw, madam."
+- "I said what I had to say in my statement."
+- "I do not know why you ask me that."
+# The parts of this case as the model that speaks for them is told.
+speakers:
+  witness_01: Sana Tariq, a woman, a school teacher, a neighbour in the witness box
+  witness_02: Kamran Hussain, a man, a shopkeeper, the brother of the dead man
+  witness_03: a doctor, a man
+  witness_04: a police inspector, a man
+  witness_05: a pharmacist, a man, the accused's friend
+persona:
+  witness_01:
+    as: a prosecution witness
+    manner: an honest, slightly nervous neighbour does
+# How counsel opens and ends a closing built from the record, and the State's whole closing in the short hearing.
+state_closing: 'My Lord, the State asks the Court to read the circumstances together: the debt gives motive, the call data and the CCTV narrow the opportunity,
+  and Sana Tariq saw a man of the accused''s build leave the building. The State bears the burden, and it says that burden is met.'
+argument:
+  defence: ['My Lord, the prosecution must prove this charge, and that burden never shifts to the man in the dock.', 'When one circumstance creates a reasonable
+      doubt in a prudent mind, its benefit belongs to the accused, not as a grace but as of right. I ask for his acquittal.']
+  prosecution: ['My Lord, the State asks the Court to read the circumstances together, and not one by one.', 'The State bears the burden, and it says that
+      burden is met.']
+argument_cites:
+  defence: SC-ASIA-BIBI-2019
+  prosecution: J-CHAIN-STATE
+
+# The judgment's own sentences for this case. {weighed} is what the Court weighs in choosing the sentence.
+judgment:
+  charge: "The accused, Ahmed Khan, is charged with the qatl-i-amd of Bilal Hussain at his office in Lahore on the evening of 14 January 2026."
+  rests: "There is no eyewitness to the stabbing; the prosecution rests on motive, the call data, the CCTV, the recovery and the identification by PW-1 Sana Tariq."
+  headlines: {acquitted: "Not guilty: acquitted", life: "Guilty: imprisonment for life", death: "Guilty: sentenced to death"}
+  acquittal: "Circumstantial evidence must form a complete chain, and a missing link makes a conviction unsafe ({SC-NAVEED-2021}). Here the identification, the one circumstance said to tie the accused to the scene, does not survive the evidence. A single circumstance that creates reasonable doubt in a prudent mind entitles the accused to its benefit as of right, not as a concession ({SC-ASIA-BIBI-2019})."
+  acquittal_laws: [SC-NAVEED-2021, SC-ASIA-BIBI-2019, CRPC-265H]
+  sentence:
+    life: "The occurrence was unseen, and the Court weighs {weighed} in choosing the sentence. The accused is convicted under {PPC-302(b)} and sentenced to imprisonment for life as ta'zir. He shall pay Rs. 500,000 as compensation to the legal heirs of the deceased under {CRPC-544A}. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+    death: "Nothing on the record moves the Court from the graver sentence. The accused is convicted under {PPC-302(b)} and sentenced to death as ta'zir. He shall pay Rs. 500,000 as compensation to the legal heirs of the deceased under {CRPC-544A}. Under {CRPC-374}, the proceedings shall be submitted to the High Court, and the sentence shall not be executed unless it is confirmed."
+  sentence_laws: {life: [PPC-302, CRPC-544A, CRPC-382B, CRPC-265H], death: [PPC-302, CRPC-544A, CRPC-374, CRPC-265H]}
+  # the same orders as the player on the Bench passes them (appeal.py); Rs. 500,000 is the exercise's figure, which a real court fixes on the heirs' circumstances
+  pronounced:
+    life: "He is convicted under {PPC-302(b)} and sentenced to imprisonment for life as ta'zir. He shall pay Rs. 500,000 as compensation to the legal heirs of the deceased under {CRPC-544A}. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+    death: "He is convicted under {PPC-302(b)} and sentenced to death as ta'zir. He shall pay Rs. 500,000 as compensation to the legal heirs of the deceased under {CRPC-544A}. Under {CRPC-374}, the proceedings shall be submitted to the High Court, and the sentence shall not be executed unless it is confirmed."
+  pronounced_laws: {life: [PPC-302, CRPC-544A, CRPC-382B], death: [PPC-302, CRPC-544A, CRPC-374]}
+  # the High Court, where the graver sentence does not fit the record
+  altered: {headline: "Conviction upheld, sentence reduced to imprisonment for life", law: CRPC-374, text: "The sentence of death is not confirmed under {CRPC-374}; imprisonment for life takes its place."}
+  # D-419: how a conviction says what it accepts of the defence's case, and what carries the case despite it
+  accepted: {angle: identification, witness: PW-1, text: "The Court accepts what the defence drew out about the identification: PW-1's evidence, standing alone, would not be safe to convict on."}
+  not_alone: "But the prosecution's case does not rest on her alone."
+  admitted: "Taken with the motive he admits, those"
+  # an answer let in by a leading question, then broken by the witness's own earlier account
+  improvement:
+    claim: witness.lighting_conceded
+    broken_by: [witness.no_face, witness.police_statement]
+    law: SC-NAVEED-2021
+    witness: PW-1
+    confronted: "Confronted in cross-examination, her claim in chief that she could see him well enough gave way to her own earlier account that she could not see his face; that improvement weighs against her reliability."
+    unasked: "Her claim in chief that she could see him well enough gave way, later in her own evidence, to her account that she could not see his face; that improvement weighs against her reliability."
+  # an argument whose only support is weighed under another head (D-414)
+  weighed_elsewhere: {angle: chain, head: identification, text: "beyond the identification, which the Court weighs on its own, nothing the defence put on the record touches the other links, so the argument adds nothing further."}

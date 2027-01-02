@@ -1,0 +1,707 @@
+source: Nizam-e-Qanoon corpus (operative_provision, judgment_paragraph), read by simulation/legal/build_narcotics_law.py
+as_of: '2027-01-02'
+provisions:
+- id: CNSA-6
+  title: Control of Narcotic Substances Act, 1997, section 6
+  heading: Prohibition of possession of narcotic drugs, etc.
+  text: No one shall produce, manufacture, extract, prepare, possess, offer for sale, sell, purchase, distribute,
+    deliver on any terms whatsoever, transport, despatch, any narcotic drug, psychotropic substance or controlled
+    substance, except for medical, scientific or industrial purposes in the manner and subject to such conditions
+    as may be specified by or under this Act or any other law for the time being in force.
+  provision_id: 01a06b75-d476-4351-9393-85caf3959007
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-9
+  title: Control of Narcotic Substances Act, 1997, section 9
+  heading: Punishment for contravention of sections 6, 7 and 8.
+  text: '___ (1) Whoever contravenes the provisions of section 6,7 and 8 regarding narcotic drugs shall be punished
+    with punishment as given in column (3) of the TABLE below with regard to offence committed as mentioned in column
+    (2) thereof, namely:___ TABLE S. Offence Punishment No Type of Narcotics Quantity (2) (3) 1 Bhang (a) Up to
+    999 grams. imprisonment which may extend to three years but shall not be less than six months along-with fine
+    which may be up to ten thousand rupees. (b) 1000 grams to 9999 grams. imprisonment which may extend to seven
+    years but shall not be less than three years along-with fine which may be up to one hundred thousand rupees
+    but not less than ten thousand rupees. (c) 10000 grams to 19999 grams. imprisonment which may extend to fourteen
+    years but shall not be less than seven years along-with fine which may be up to two hundred thousand rupees
+    but not less than one hundred thousand rupees. (d) 20000 grams or more. imprisonment which may extend to life
+    imprisonment but shall not be less than fourteen years along-with fine which shall not be less than two hundred
+    thousand rupees. 2 Post or poppy straw (a) Up to 999 grams. imprisonment which may extend to four years but
+    shall not be less than eight months along-with fine which may be up to twenty thousand rupees. (b) 1000 grams
+    to 9999 grams. imprisonment which may extend to eight years but shall not be less than four years along-with
+    fine which may be up to two hundred thousand rupees but shall not be less than twenty thousand rupees. (c) 10000
+    grams to 14999 grams. imprisonment which may extend to fourteen years but shall not be less than eight years
+    along-with fine which may be up to three hundred thousand rupees but not less than two hundred thousand rupees.
+    (d) 15000 grams or more. imprisonment which may extend to life imprisonment but shall not be less than fourteen
+    years along-with fine which shall not be less than three hundred thousand rupees. S. Offence Punishment No Type
+    of Narcotics Quantity (2) (3) 3 Charas (a) Up to 499 grams. imprisonment which may extend to five years but
+    shall not be less than ten months along-with fine which may be up to forty thousand rupees. (b) 500 grams to
+    999 grams. imprisonment which may extend to nine years but shall not be less than five years along-with fine
+    which may be up to eighty thousand rupees but not less than forty thousand rupees. (c) 1000 grams to 4999 grams.
+    imprisonment which may extend to fourteen years but shall not be less than nine years along-with fine which
+    may be up to four hundred thousand rupees but not less than eighty thousand rupees. (d) 5000 grams to 9999 grams.
+    imprisonment which may extend to twenty years but shall not be less than fourteen years along-with fine which
+    may be up to eight hundred thousand rupees but not less than four hundred thousand rupees. (e) 10000 grams or
+    more. imprisonment which may extend to life imprisonment but shall not be less than twenty years along-with
+    fine which shall not be less than eight hundred thousand rupees. 4 Hashish oil and (a) Up to 499 grams. imprisonment
+    which may extend to seven liquid Hashish years but shall not be less than fourteen months along-with fine which
+    may be up to forty thousand rupees. (b) 500 grams to 999 grams. imprisonment which may extend to fourteen years
+    but shall not be less than seven years along-with fine which may be up to eighty thousand rupees but not less
+    than forty thousand rupees. (c) 1000 grams to 4999 grams. imprisonment which may extend to twenty years but
+    shall not be less than fourteen years along-with fine which may be up to four hundred thousand rupees but not
+    less than eighty thousand rupees. (d) 5000 grams or more. imprisonment which may extend to life imprisonment
+    but shall not be less than twenty years along-with fine which shall not be less than four hundred thousand rupees.
+    5 Opium (a) Up to 499 grams. imprisonment which may extend to six years but shall not be less than one year
+    along-with fine which may be up to fifty thousand rupees. S. Offence Punishment No Type of Narcotics Quantity
+    (2) (3) (b) 500 grams to 999 grams. imprisonment which may extend to nine years but shall not be less than six
+    years along-with fine which may be up to one hundred thousand rupees but not less than fifty thousand rupees.
+    (c) 1000 grams to 2999 grams. imprisonment which may extend to twelve years but shall not be less than nine
+    years along-with fine which may be up to three hundred thousand rupees but not less than one hundred thousand
+    rupees. (d) 3000 grams to 4999 grams. imprisonment which may extend to fifteen years but shall not be less than
+    twelve years along-with fine which may be up to five hundred thousand rupees but not less than three hundred
+    thousand rupees. (e) 5000 grams to 7999 grams. imprisonment which may extend to twenty years but shall not be
+    less than fifteen years along-with fine which may be up to eight hundred thousand rupees but not less than five
+    hundred thousand rupees. (f) 8000 grams or more. imprisonment which may extend to life imprisonment but shall
+    not be less than twenty years along-with fine which shall not be less than eight hundred thousand rupees. 6
+    Heroin and morphine (a) Up to 99 grams. imprisonment which may extend to seven years but shall not be less than
+    eighteen months along-with fine which may be up to twenty five thousand rupees. (b) 100 grams to 499 grams.
+    imprisonment which may extend to ten years but shall not be less than seven years along-with fine which may
+    be up to one hundred and twenty-five thousand rupees but not less than twenty five thousand rupees. (c) 500
+    grams to 1999 grams. imprisonment which may extend to fourteen years but shall not be less than ten years along-with
+    fine which may be up to five hundred thousand rupees but not less than one hundred and twenty-five thousand
+    rupees. (d) 2000 grams to 3999 grams. imprisonment which may extend to twenty years but shall not be less than
+    fourteen years along-with fine which may be up to one million rupees but not less than five hundred thousand
+    rupees. (e) 4000 grams to 5999 grams. imprisonment may be for life but shall not be less than twenty years along-with
+    fine which may be up to one and half million rupees but shall not be less than one million rupees. S. Offence
+    Punishment No Type of Narcotics Quantity (2) (3) 1[* * *] imprisonment which shall not be less than life (f)
+    6000 grams or more. along-with fine which may extend to two million but shall not be less than one and half
+    million rupees. 7 Cocaine (a) Up to 99 grams. imprisonment which may extend to seven years but shall not be
+    less than eighteen months along-with fine up to fifty thousand rupees. (b) 100 grams to 999 grams. imprisonment
+    which may extend to fifteen years but shall not be less than seven years along-with fine which may be up to
+    five hundred thousand rupees but not less than fifty thousand rupees. (c) 1000 grams to 4999 grams. imprisonment
+    which may extend to twenty years but shall not be less than fifteen years along-with fine which may be up to
+    two million and five hundred thousand rupees but not less than five hundred thousand rupees. 1[* * *] imprisonment
+    for life but imprisonment shall (d) 5000 grams or more. not be less than twenty years along-with fine which
+    shall not be less than two million and five hundred thousand rupees. Provided that if an offence is committed
+    relating to narcotic drug inside or near a school, college, university, educational setting or any other educational
+    institution maximum punishment provided for that offence shall be awarded: Provided further that if any person
+    who has previously been convicted for any offence under this Act is subsequently convicted for the offence relating
+    to narcotic drug, he shall be convicted with maximum punishment provided for that offence. (2) Whoever contravenes
+    the provisions of sections 6, 7 and 8 regarding psychotropic substances shall be punished with punishment as
+    given in column (3) of the TABLE below with regard to quantity of psychotropic substances given in column (2)
+    thereof, namely:___ TABLE Sr. Offence with regard to quantity of psychotropic substance Punishment No (2) (3)
+    1 Up to 20 grams. Imprisonment which may extend to one year but shall not be less than two months along-with
+    fine which may be up to fifty thousand rupees. Sr. Offence with regard to quantity of psychotropic substance
+    Punishment No (2) (3) 2 More than 20 grams and up to 50 grams. Imprisonment which may extend to two years but
+    shall not be less than one year along-with fine which may be up to one hundred thousand rupees. 3 More than
+    50-grams and up to 100 grams. Imprisonment which may extend to three years but shall not be less than two years
+    along-with fine which may be up to two hundred thousand rupees. 4 More than 100-grams and up to 500 grams. Imprisonment
+    which may extend to five years but shall not be less than three years along-with fine which may be up to four
+    hundred thousand rupees. 5 More than 500-grams and up to one kilo grams. Imprisonment which may extend to seven
+    years but shall not be less than five years along-with fine which may be up to eight hundred thousand rupees.
+    6 More than one kilo grams and up to two kilo grams. Imprisonment which may extend to ten years but shall not
+    be less than seven years along-with fine which may be up to twelve hundred thousand rupees. 7 More than two
+    kilo grams and up to three kilo grams. Imprisonment which may extend to fourteen years but shall not be less
+    than ten years along-with fine which may be up to sixteen hundred thousand rupees. 8 More than three kilo grams
+    and up to four kilo grams. Imprisonment which may extend to twenty years but shall not be less than fourteen
+    years along-with fine which may be up to eighteen hundred thousand rupees. 9 Exceeding four kilo grams. Imprisonment
+    which shall not be less than life imprisonment along-with fine which shall not be less than two million rupees.
+    Provided that if any offence is committed relating to psychotropic substance inside or near a school, college,
+    university, educational setting or any other educational institution, he shall be punishable with maximum punishment
+    provided for that offence: Provided further that if any person who has previously been convicted for any offence
+    under this Act is subsequently convicted for the offence relating to psychotropic substance and quantity does
+    not exceed two kilograms than he shall be convicted with maximum punishment provided for that offence: Provided
+    also that if the quantity of psychotropic substance in subsequent offence exceeds two kilograms, the punishment
+    shall not be less than life imprisonment. Provided furher that if recovered psychotropic substance is methamphetamine
+    (ICE) given at serial number 47 of the Schedule-I to this Act and quantity exceeds four kilograms, punishment
+    1[shall be] life imprisonment and fine which may not be less than two and half million. (3) Whoever contravenes
+    the provisions of sections 6, 7 and 8 regarding controlled substances specified in Table-I and Table-II of the
+    Schedule-II shall be punishable with punishment given in column (3) of the following Table-I and Table-II respectively
+    with regard to offence committed as mentioned in column (2) thereof, namely:___ TABLE-I Sr. Offence with regard
+    to quantity of controlled substance Punishment No (2) (3) 1 Up to 100 grams. Imprisonment which may extend to
+    six months but shall not be less than two months along-with fine which may be up to twenty-five thousand rupees.
+    2 More than 100 grams and up to 500 grams. Imprisonment which may extend to one year but shall not be less than
+    six months along-with fine which may be up to fifty thousand rupees. 3 More than 500 grams and up to one kilo
+    grams. Imprisonment which may extend to three years but shall not be less than one year along-with fine which
+    may be up to one hundred thousand rupees. 4 More than one kilo grams and up to two kilo grams. Imprisonment
+    which may extend to five years but shall not be less than three years along-with fine which may be up to one
+    hundred and fifty thousand rupees. 5 More than two kilo grams and up to five kilo grams. Imprisonment which
+    may extend to seven years but shall not be less than five years along-with fine which may be up to three hundred
+    thousand rupees. 6 More than five kilo grams and up to seven kilo grams. Imprisonment which may extend to ten
+    years but shall not be less than seven years along-with fine which may be up to five hundred thousand rupees.
+    7 More than seven kilo grams and up to ten kilo grams. Imprisonment which may extend to fourteen years but shall
+    not be less than ten years along-with fine which may be up to seven hundred thousand rupees. 8 Exceeding ten
+    kilo grams. Imprisonment which shall not be less than life imprisonment along-with fine which may be up to one
+    million rupees. TABLE-II Sr. Offence with regard to quantity of controlled substance Punishment No (2) (3) 1
+    Up to one kilo grams. Imprisonment which may extend to six months but shall not be less than two months along-with
+    fine which may be up to ten thousand rupees. 2 More than one kilo grams and up to three kilo grams. Imprisonment
+    which may extend to one year but shall not be less than six months along-with fine which may be up to fifty
+    thousand rupees. Sr. Offence with regard to quantity of controlled substance Punishment No (2) (3) 3 More than
+    three kilo grams and up to five kilo grams. Imprisonment which may extend to three years but shall not be less
+    than one year along-with fine which may be up to one hundred thousand rupees. 4 More than five kilo grams and
+    up to ten kilo grams. Imprisonment which may extend to five years but shall not be less than three years along-with
+    fine which may be up to two hundred thousand rupees. 5 More than ten kilo grams and up to twenty kilo grams.
+    Imprisonment which may extend to seven years but shall not be less than five years along-with fine which may
+    be up to three hundred thousand rupees. 6 More than twenty kilo grams and up to thirty kilo grams. Imprisonment
+    which may extend to ten years but shall not be less than five years along-with fine which may be up to five
+    hundred thousand rupees. 7 More than thirty kilo grams and up to fifty kilo grams. Imprisonment which may extend
+    to fourteen years but shall not be less than ten years along-with fine which may be up to seven hundred thousand
+    rupees. 8 Exceeding fifty kilo grams. Imprisonment shall not be less than life imprisonment along-with fine
+    which may be up to one million rupees. Provided that if any person who has previously been convicted for any
+    offence under this Act, is subsequently convicted for the offence relating to controlled substances and quantity
+    does not exceed from six kilograms then he shall be convicted with maximum punishment provided for that offence:
+    Provided further that when the quantity of controlled substances in subsequent offence exceeds from six kilograms
+    the accused shall be punished not less than life imprisonment: Provided further also that if any accused is
+    found guilty of trafficking narcotic drug, psychotropic substance or controlled substance into Pakistan or from
+    Pakistan, he shall be convicted with maximum punishment provided for that offence. 9(A) (l) Notwithstanding
+    anything contained in any other law or prison rules for the time being in force, no remissions in any sentence
+    shall be allowed to a person, who is convicted under this Act: Provided that in case of a juvenile or female
+    convicted and sentenced for an offence under this Act, remission, may be granted as deemed appropriate by the
+    Federal Government. (2) Notwithstanding anything contained in any law or rules for the time being in force,
+    neither probation in any sentence shall be allowed nor any accused convicted under this Act shall be released
+    on parole: Provided that if the convicted accused is a juvenile or female, he can be released on probation on
+    parole as per relevant laws and rules. (3) Notwithstanding anything contained in any other law for time being
+    in force, imprisonment for life under this Act means imprisonment in jail for the period of twenty-five years.]'
+  provision_id: ec9e6096-6ed4-49f5-8d8c-9f5da041d9df
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-20
+  title: Control of Narcotic Substances Act, 1997, section 20
+  heading: Power to issue warrants.
+  text: (1) A Special Court may issue a warrant for the arrest of any person whom it has reason to believe to have
+    committed an offence punishable under this Act, or for the search, whether by day or by night, of any building,
+    place, premises or conveyance in which he has reason to believe any narcotic drug, psychotropic substance or
+    controlled substance in respect of which an offence punishable under this Act has been committed is kept or
+    concealed. (2) The officer to whom a search warrant under sub-section (1) is addressed shall have all the powers
+    of an officer acting under section 21.
+  provision_id: dbf4b6b8-552c-412b-8731-5e5894c2004f
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-21
+  title: Control of Narcotic Substances Act, 1997, section 21
+  heading: Power of entry, search, seizure and arrest without warrant.
+  text: (1) Where an officer, not below the rank of Sub-Inspector of Police or equivalent authorized in this behalf
+    by the Federal Government or the Provincial Government, who from his personal knowledge or from information
+    given to him by any person is of opinion that any narcotic drug, psychotropic substance or controlled substance
+    in respect of which an offence punishable under this Act has been committed is kept or concealed in any building,
+    place, premises or conveyance, and a warrant for arrest or search cannot be obtained against such person without
+    affording him an opportunity for the concealment of evidence or facility for his escape, such officer may— (a)
+    enter into any such building, place, premises or conveyance; (b) break-open any door and remove any other obstacle
+    to such entry in case of resistance; (c) seize such narcotic drugs, psychotropic substances and controlled substances
+    and other materials used in the manufacture thereof and any other article which he has reason to believe to
+    be liable to confiscation under this Act and any document or other article which he has reason to believe may
+    furnish evidence of the commission of an offence punishable under this Act; and (d) detain, search and, if he
+    thinks proper, arrest any person whom he has reason to believe to have committed an offence punishable under
+    this Act. (2) Before or immediately after taking any action under sub-section (1), the officer referred to in
+    that sub-section shall record the grounds and basis of his information and proposed action and forthwith send
+    a copy thereof to his immediate superior officer.
+  provision_id: bd9b0cd0-28f9-46a7-b7f0-bfabafc68ee8
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-22
+  title: Control of Narcotic Substances Act, 1997, section 22
+  heading: Power to seizure and arrest in public places.
+  text: An officer authorized under section 21 may— (a) seize, in any public place or in transit, any narcotic drug,
+    psychotropic substance or controlled substance in respect of which he has reason to believe that an offence
+    punishable under this Act has been committed, and, along with such drug, substance or any other article liable
+    to confiscation under this Act and any document or other article which he has reason to believe may furnish
+    evidence of the commission of an offence punishable under this Act; and (b) detain and search any person whom
+    he has reason to believe to have committed an offence punishable under this Act, and if such person has any
+    narcotic drug, psychotropic substance or controlled substance in his possession and such possession appears
+    to him to be unlawful, arrest him. (Explanation) — For the purpose of this section, the expression “public place”
+    includes any public conveyance, hotel, shop or any other place intended for use by, or accessible to, the public.
+  provision_id: d9e26d36-4814-44eb-b92c-d3ae0c4478ee
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-25
+  title: Control of Narcotic Substances Act, 1997, section 25
+  heading: Mode of making searches and arrest.
+  text: The provisions of the Code of Criminal Procedure, 1898, except those of section 103, shall, mutatis mutandis,
+    apply to all searches and arrests in so far as they are not inconsistent with the provisions of sections 20,
+    21, 22 and 23 to all warrants issued and arrests and searches made under these sections.
+  provision_id: ec00b87c-6f1a-47c0-a178-0b6f44eb6f6c
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-29
+  title: Control of Narcotic Substances Act, 1997, section 29
+  heading: Presumption from possession of illicit articles.
+  text: In trials under this Act, it may be presumed, unless and until the contrary is proved, that the accused
+    has committed an offence under this Act in respect of___ (a) any narcotic drug, psychotropic substance or controlled
+    substance; (b) any cannabis, coca or opium poppy plant growing on any land which he has cultivated; (c) any
+    apparatus specially designed or any group of utensils specially adapted for the production or manufacture of
+    any narcotic drug, psychotropic substance or controlled substance; or (d) any materials which have undergone
+    any process towards the production or manufacture of narcotic drug, psychotropic substance or controlled substance
+    or any residue left of the materials from which a narcotic drug, psychotropic substance or controlled substance
+    has been produced or manufactured, for the possession of which he fails to account satisfactorily.
+  provision_id: 94864f3b-8c87-4ac1-a007-5bc0d1932bc8
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-35
+  title: Control of Narcotic Substances Act, 1997, section 35
+  heading: Government Analyst.
+  text: The Federal Government or a Provincial Government may, by notification in the official Gazette, appoint
+    such persons as it thinks fit, having the prescribed qualifications, to be Federal Government Analysts or, as
+    the case may be, Provincial Government Analysts, for such areas and in respect of such narcotic drugs, psychotropic
+    substances or controlled substances as may be specified in the notification.
+  provision_id: a7bc9633-8dce-4dbd-ae44-8a861f3dc924
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-36
+  title: Control of Narcotic Substances Act, 1997, section 36
+  heading: Reports of Government Analysts.
+  text: (1) The Government Analyst to whom a sample of any narcotic drugs, psychotropic substance or controlled
+    substance has been submitted for test and analysis shall deliver to the person submitting it, a signed report
+    in quadruplicate in the prescribed form and forward one copy thereof to such authority as may be prescribed.
+    (2) Notwithstanding anything contained in any other law for the time being in force, any document purporting
+    to be a report signed by a Government Analyst shall be admissible as evidence of the facts stated therein without
+    formal proof and such evidence shall, unless rebutted, be conclusive. 1Subs. by Ord. 66 of 2000, s.2. 2 Subs.
+    & added by the control of narcotic substances (Amdt.) Act 2022 (XX of 2022) s.13.
+  provision_id: 41ba5663-cd97-4198-bcd7-566ce7134685
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-45
+  title: Control of Narcotic Substances Act, 1997, section 45
+  heading: Jurisdiction to try offences.
+  text: The Special Court established under this Act shall have the exclusive jurisdiction to try an offence cognizable
+    under this Act 1[and when trying an offence under this Act, a Special Court may also try in offence other than
+    an offence under this Act when so authorized by Federal Government in this regard and with which the accused
+    may, under the Code of Criminal Procedure, 1898 (Act V of 1898), be charged jointly at the same trial.]
+  provision_id: a0635a62-fbac-4961-9e05-adae537fa1ad
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-46
+  title: Control of Narcotic Substances Act, 1997, section 46
+  heading: Establishment of Special Courts.
+  text: (1) The Federal Government and, if so directed by the Federal Government, the Provincial Government shall,
+    by notification in the official Gazette, establish as many Special Courts as it considers necessary and appoint
+    a Judge for each of such Courts and where it establishes more than one Special Court, it shall specify in the
+    notification the place of sitting of each Special Court and the territorial limits within which it shall exercise
+    jurisdiction under this Act. (2) There shall be two classes of Special Courts to try offences under this Act,
+    namely :__ (i) Special Courts having the power to try all offences; and (ii) Special Courts having the power
+    to try offences punishable with imprisonment for two years or less. (3) No person shall be appointed a Judge
+    of a Special Court referred to (i) in sub-section (2) (i) unless he is or has been a Sessions Judge or an Additional
+    Sessions Judge; and (ii) in sub-section (2) (ii) unless he is a Judicial Magistrate of the First Class. (4)
+    A person shall be appointed as Judge of a Special Court after consultation with the Chief Justice of the High
+    Court of the Province in which the Special Court is established. (5) The Federal Government or the Provincial
+    Government may, in consultation with the Chief Justice of the High Court, confer the powers of a Special Court
+    referred to__ (i) in sub-section (2) (i), on any Sessions Judge or Additional Sessions Judge ; and (ii) in sub-section
+    (2) (ii), on any Judicial Magistrate of the First Class.
+  provision_id: 228f1eb4-cd16-4295-9e55-97923edb31e8
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-47
+  title: Control of Narcotic Substances Act, 1997, section 47
+  heading: Application of the Code of Criminal Procedure, 1898.
+  text: Except as otherwise provided in this Act, the provisions of the Code of Criminal Procedure, 1898 (Act V
+    of 1898) hereinafter referred to as the Code (including provisions relating to confirmation of a death sentence)
+    shall apply, to trials and appeals before a Special Court under this Act.
+  provision_id: 6b94e048-290a-4867-a324-c954ae00fa37
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+- id: CNSA-48
+  title: Control of Narcotic Substances Act, 1997, section 48
+  heading: Appeal.
+  text: (1) An appeal against the order of a Special Court comprising a Sessions Judge or an Additional Sessions
+    Judge shall lie to the High Court and shall be heard by a bench of not less than two Judges of that Court. (2)
+    An appeal against the order of a Special Court comprising a Judicial Magistrate shall lie to a Special Court
+    comprising a Sessions Judge or an Additional Sessions Judge.
+  provision_id: 1027d5fa-89b7-41d1-a130-3eb4c3ca7991
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator739c7aa745c5afab5decf2e100caf1c5.pdf
+judgments:
+- id: J-LINKS
+  point: Every link of custody, from the roadside to the laboratory
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No.1691 of 2022
+  parties: ''
+  decided: '2026-10-27'
+  citation: ''
+  paragraph: '4'
+  text: There is also a material deficiency in the prosecution case regarding the safe custody and transmission
+    of the alleged narcotic substance and its representative samples from the spot to the Police Station. Inspector
+    Naveed Ahmed Tonio, the Seizing Officer, while appearing as PW-1, reiterated the prosecution version regarding
+    the arrest of the petitioner and the recovery of 12 kilograms of charas from his possession as set forth in
+    the FIR. However, he remained silent as to the person to whom the representative samples and the remaining case
+    property were entrusted by him at the spot or the manner in which the same were shifted to the Police Station.
+    Likewise, Constable Jaffar Khan (PW-2), a marginal witness to the recovery memo Exh.PW/1-C, did not state as
+    to whom the Seizing Officer handed over the parcels containing the representative samples and the remaining
+    narcotic substance, either at the place of recovery or upon their arrival at the Police Station. Thus, the testimony
+    of both these witnesses leaves a material link in the chain of custody of the samples and the case property
+    unestablished. It is true that Inspector Jawad Ali (PW-4), the Investigating Officer, deposed that parcels Nos.1
+    to 24, containing the representative samples and parcel No.25, containing the remaining case property, were
+    handed over to him by the Seizing Officer at the spot. However, this assertion alone, does not satisfactorily
+    resolve the deficiency in the prosecution evidence, particularly when the Seizing Officer himself has not stated
+    that he entrusted the said parcels to the Investigating Officer. The Investigating Officer's statement, without
+    satisfactory corroboration from the evidence relating to the alleged handing over, cannot, in the circumstances
+    of the present case, be treated as sufficient proof of the missing link. It is settled law that the chain of
+    safe custody of the samples and the case property commences with the seizure of the alleged narcotic substance
+    and includes the separation, sealing and identification of representative samples, the entrustment and shifting
+    of the samples and the remaining case property to the Police Station, their deposit and safe retention in the
+    designated storehouse or Malkhana, and the subsequent dispatch of the sealed samples through an identified and
+    authorised official to the Chemical Examiner or the concerned narcotics testing laboratory. The prosecution
+    is required to establish the integrity of each material link in this process through reliable evidence. The
+    principles governing this question have been authoritatively expounded by this Court in the cases, titled, The
+    State through Regional Director, ANF v. Imam Bakhsh and others (2018 SCMR 2039) and Ikramullah and others v.
+    The State (2015 SCMR 1002)
+  judgment_id: 150945c3-8342-47c2-bcf1-e093291a9ce2
+  paragraph_id: 644b5c72-bcfd-4eaa-bec0-2d16283a6d2a
+- id: J-ONELINK
+  point: One missing link in the custody is enough for doubt
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No.1544 of 2025
+  parties: ''
+  decided: '2026-05-11'
+  citation: 2026 SCP 197
+  paragraph: '7'
+  text: It is by now a settled principle of law that in narcotics cases, the prosecution is required to affirmatively
+    establish safe custody and safe transmission of the recovered substance and even a single missing link in the
+    chain of custody creates doubt sufficient to entitle the accused to benefit thereof. The prosecution is under
+    legal obligation to prove that from the moment of alleged recovery till receipt by the office of chemical examiner,
+    the case property remained protected from every possibility of tampering or substitution. Failure in this regard
+    strikes at the root of the prosecution case.
+  judgment_id: 43df96de-92a1-450e-bd13-2a9d92345c41
+  paragraph_id: d34efdb3-1477-4544-b5dd-ed0ebf0fd3d8
+- id: J-MALKHANA
+  point: No receipt, no register, and the carrier not examined
+  court: Supreme Court of Pakistan
+  case_no: JAIL PETITION NO.343 OF 2023 no. o7
+  parties: ''
+  decided: '2025-04-24'
+  citation: 2025 SCP 179
+  paragraph: '5'
+  text: A careful analysis of the testimonies of the prosecution’s witnesses, especially, Attiq ur Rehman SHO (PW-2)/the
+    Seizing Officer, Muhammad Ali Moharrir (PW.3) and Nadar Khan ASI (PW.5)/the Investigating Officer reveal material
+    gaps and contradictions regarding the safe custody and transmission of the recovered substance from the spot
+    to the Police Station and then samples to the FSL. It is noteworthy that police official Hassan Ali, who allegedly
+    conveyed the murasila and case property to the Police Station on the basis of which FIR was registered, was
+    neither cited nor examined as a witness. The non-production of Hassan Ali, is a serious blow the prosecution’s
+    case as in absence of his statement, there is no other evidence to prove safe transmission of the cases property
+    and samples from the spot to the Police Station. The Seizing Officer/complainant did not mention in his statement
+    or in his cross-examination the specific act of sending the narcotics to the Police Station or to the FSL. Muhammad
+    Ali Moharrir (PW.3), admitted that the parcels were handed to him by the Investigating Officer without the issuance
+    of any receipt and did not produce Register No. 19 on record. Nadar Khan ASI/1.0., failed to mention the name
+    of the person through whom the samples i were sent to the FSL, although the FSL report mentions his own name.
+    He also admitted not recording the statements of key persons under Section 161 Cr.P.C., and failed to exhibit
+    any documentary trail evidencing a secure chain of custody of the samples from the spot to the FSL. The law
+    by now is well-settled that in narcotics cases, due to the severity of punishment involved, the prosecution
+    must establish an unbroken, secure, and reliable chain of custody of the recovered contraband from the point
+    of seizure to its receipt at the forensic laboratory. Any lacuna or discrepancy in this regard renders the entire
+    process suspect and the report of the chemical examiner inadmissible or at the very least unreliable. The importance
+    of maintaining a meticulously documented chain of custody has been emphasized in several authoritative pronouncements
+    of this Court, particularly in cases of “Javed Iqbal V. The State” (2023 SCMR 139) “Qaiser Khan v. The State”
+    (2021 SCMR 363) “Mst. Sakina Ramzan v. The State” (2021 SCMR 451) “Zubair Khan v. The State” (2021 SCMR 492)
+    “Asif Ali and another v. The State” (2024 SCMR 1408). In Javed Iqbal’s case (supra), this Court held that “It
+    is the duty of the prosecution to establish each and every step from the stage of recovery, making of sample
+    parcels, safe custody of sample parcels and safe transmission of the sample parcels to the concerned laboratory.
+    This chain has to be established by the prosecution and if any link is missing in such like offences, the benefit
+    must be extended to the accused.” The sanctity of the chain of custody serves as the linchpin of evidentiary
+    reliability in narcotics prosecutions. Where the prosecution fails to conclusively establish the movement and
+    security of narcotic samples at every stage, from the point of recovery to chemical analysis, the benefit of
+    such material lapses must be extended to the accused, in line with the fundamental principle that in case of
+    doubt, the benefit must go to the accused. In case titled, “Abdul Ghani and others vs the State and others”
+    (PLJ 2019 SC (Cr.C) 462) this Court, without discussing the merits of the case, on the sole ground of missing
+    chain of safe transmission of the samples from the spot till receipt in the FSL and non-production of the relevant
+    witnesses in whose custody the samples remained, acquitted the convict/appellant by setting aside the concurrent
+    findings of the two courts below. Relevant paragraph of the judgment (supra) is reproduced below for the sake
+    of convenience and ready reference. r , 1 1 *
+  judgment_id: 3768217a-133b-4b4e-bc2d-1c825103defa
+  paragraph_id: 48a5ee3a-21ec-481c-993a-509f76c370c4
+- id: J-DAYS
+  point: Days the parcels cannot be accounted for
+  court: Supreme Court of Pakistan
+  case_no: CRIMINAL PETITION NO.1339 OF 2022
+  parties: ''
+  decided: '2026-02-23'
+  citation: 2026 SCP 70
+  paragraph: '4'
+  text: The prosecution has also failed to establish an unbroken chain of safe custody of the case property from
+    the spot till its delivery in FNTL Balochistan. According to seizing Officer the sealed parcel No.1 containing
+    case property was handed over to the Baitullah ASI/Investigating Officer (PW.2) on 19.02.2021, who in turn delivered
+    it to the Moharrir Daud Khan ASI (PW-3) for deposit in the Malkhana. PW-3 stated that the parcel remained in
+    his custody until 19/20.02.2021 but did not clarify the exact date or time when it was returned to the Investigating
+    Officer for onward transmission. The Investigating Officer deposed that he took the parcel to the FNTL on 21.02.2021
+    and handed it over on 22.02.2021. The FNTL report confirms receipt of the case property on 22.02.2021. However,
+    the prosecution has offered no plausible explanation as to where and in whose custody the case property remained
+    from 19/20.02.2021 till 22.02.2021. This break in the chain of custody creates a serious dent in the prosecution
+    case. It is by now a settled principle of law that in cases involving narcotics, the prosecution must establish
+    safe custody and safe transmission of the recovered substance from the place of recovery till its receipt in
+    the laboratory. Any break in the chain of custody is fatal to the prosecution case. This Court in Qaiser Khan
+    v. The State through Advocate-General Khyber Pakhtunkhwa, Peshawar (2021 SCMR 363), Mst. Razia Sultana v. The
+    State and another (2019 SCMR 1300), The State through Regional Director ANF v. Imam Bakhsh and others (2018
+    SCMR 2039), Ikram Ullah and others v. The State (2015 SCMR 1002), and Amjad Ali v. The State (2012 SCMR 577),
+    has consistently held that failure to prove safe custody and safe transmission of the contraband entitles the
+    accused to the benefit of doubt. It is a cardinal principle of criminal jurisprudence that the prosecution must
+    prove its case beyond reasonable doubt and that any single circumstance creating reasonable doubt in the mind
+    of a prudent person is sufficient to entitle the accused to acquittal, not as a matter of grace but as of right.
+    It is equally well settled that where the statute provides for severe and deterrent punishment, the standard
+    of proof required must be correspondingly strict and free from infirmity. In the present case, the cumulative
+    effect of the material contradictions in the statements of the prosecution witnesses, non-production of the
+    site plan and roznamcha entries, and the unexplained gap in the chain of custody of the case property renders
+    the prosecution case doubtful. The prosecution has failed to establish its case beyond reasonable doubt.
+  judgment_id: a3c7e203-e652-453b-98bf-94c77b65d442
+  paragraph_id: 4cb1dccf-5342-4a08-9681-6715495a415a
+- id: J-HANDED
+  point: Who handed the parcels over, and to whom
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No. 51 of 2023
+  parties: ''
+  decided: '2026-06-09'
+  citation: 2026 SCP 196
+  paragraph: '5'
+  text: It is now a settled principle of law that where conviction is sought on the basis of recovery of narcotics,
+    the prosecution must establish through trustworthy, confidence-inspiring and unimpeachable evidence that the
+    narcotic substance allegedly recovered from the accused remained in safe custody and that the samples examined
+    by the forensic laboratory were the very same samples allegedly drawn from the recovered substance. The first
+    and most significant defect pertains to the custody of the alleged narcotics. According to PW-1 Sajjad Akhtar,
+    SI, after conducting investigation he handed over the case property to the Moharrir. Conversely, the evidence
+    of PW-2 Moharrir Ghulam Hassan reveals that the case property and sample parcels were handed over to him by
+    complainant Muhammad Sharif ASI. Thus, a material contradiction emerges regarding the identity of the person
+    who actually entrusted the recovered narcotics to the Moharrir.
+  judgment_id: 5bab4fbc-f12d-4bbc-9320-bf02563f855b
+  paragraph_id: 8663a23e-c144-4ead-9097-f8404b8e6654
+- id: J-ROADCERT
+  point: The register and the road certificate not produced
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No. 51 of 2023
+  parties: ''
+  decided: '2026-06-09'
+  citation: 2026 SCP 196
+  paragraph: '8'
+  text: Equally fatal is the non-production of the Malkhana Register. Although PW-2 claimed that the recovered narcotics
+    and sample parcels remained in his safe custody and were subsequently transmitted for forensic examination,
+    no Malkhana Register was produced before the trial Court. Furthermore, the prosecution also failed to produce
+    the road certificate or any documentary material demonstrating actual transmission of the sample parcels from
+    the Malkhana to the Punjab Forensic Science Agency. The date, time, mode and manner of dispatch were left to
+    be inferred from oral testimony alone.
+  judgment_id: 5bab4fbc-f12d-4bbc-9320-bf02563f855b
+  paragraph_id: 9266a472-fb97-4931-9f88-c73d351d43b3
+- id: J-CAVITY
+  point: A hidden space not shown, and a driver's knowledge
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No. 51 of 2023
+  parties: ''
+  decided: '2026-06-09'
+  citation: 2026 SCP 196
+  paragraph: '9'
+  text: In a case carrying severe penal consequences under the CNSA, such omissions assume significance. The prosecution
+    was required to establish not only recovery of the narcotic substance, but also its conscious possession by
+    the petitioner. When the alleged source of recovery was not produced, the secret cavities were not demonstrated,
+    and the petitioner’s connection with the vehicle was not proved through reliable evidence, the element of conscious
+    possession becomes doubtful. This doubt must necessarily operate in favor of the petitioner.
+  judgment_id: 5bab4fbc-f12d-4bbc-9320-bf02563f855b
+  paragraph_id: b4a1c6e1-99d1-4c2a-829b-bca01beb8c2d
+- id: J-PUBLIC
+  point: No independent witness at a public place
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No.1544 of 2025
+  parties: ''
+  decided: '2026-05-11'
+  citation: 2026 SCP 197
+  paragraph: '6'
+  text: It is pertinent to note that the entire prosecution case was built upon testimony of official witnesses
+    only. No independent witness from the locality or nearby check-post was associated despite alleged recovery
+    having been affected at a public place. Although non-association of private witness by itself may not always
+    be fatal to the prosecution, yet where material infirmities regarding safe custody and transmission of narcotics
+    exist, such circumstance assumes considerable importance.
+  judgment_id: 43df96de-92a1-450e-bd13-2a9d92345c41
+  paragraph_id: 797be070-7bf0-4904-bbda-99f9828699b8
+- id: J-FILM
+  point: Why the police do not film a search
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No. 1192 of 2023
+  parties: ''
+  decided: '2023-11-22'
+  citation: 2024 SCMR 934; 2023 SCP 369
+  paragraph: '5'
+  text: We are aware that section 25 of the Act excludes the applicability of section 103 of the Code of Criminal
+    Procedure, 1898 which requires two or more respectable inhabitants of the locality to be associated when search
+    is made. However, we fail to understand why the police and members of the Anti-Narcotics Force (‘ANF’) do not
+    record or photograph when search, seizure and/or arrest is made. Article 164 of the Qanun-e-Shahadat, 1984 specifically
+    permits the use of any evidence that may have become available because of modern devices or techniques, and
+    its Article 165 overrides all other laws.
+  judgment_id: 00ea1f5a-bdd4-4c7e-8c47-271b2468fd0e
+  paragraph_id: 134467a2-53c8-4939-bf75-7781cf5b9266
+- id: J-PHONES
+  point: What a phone's camera at a search would prove
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No. 1192 of 2023
+  parties: ''
+  decided: '2023-11-22'
+  citation: 2024 SCMR 934; 2023 SCP 369
+  paragraph: '6'
+  text: In narcotic cases the prosecution witnesses usually are ANF personnel or policemen who surely would have
+    a cell phone with an in-built camera. In respect of those arrested with narcotic substances generally there
+    are only a few witnesses, and most, if not all, are government servants. However, trials are unnecessarily delayed,
+    and resultantly the accused seek bail first in the trial court which if not granted to them is then filed in
+    the High Court and there too if it is declined, petitions seeking bail are then filed in this Court. If the
+    police and ANF were to use their mobile phone cameras to record and/or take photographs of the search, seizure
+    and arrest, it would be useful evidence to establish the presence of the accused at the crime scene, the possession
+    by the accused of the narcotic substances, the search and its seizure. It may also prevent false allegations
+    being levelled against ANF/police that the narcotic substance was foisted upon them for some ulterior motives.
+  judgment_id: 00ea1f5a-bdd4-4c7e-8c47-271b2468fd0e
+  paragraph_id: ad1a72a6-514f-4be2-ad95-39dc9f13c80f
+- id: J-PROTOCOL
+  point: An analyst's report that does not name its tests
+  court: Supreme Court of Pakistan
+  case_no: Criminal Petition No. 733 of 2019
+  parties: ''
+  decided: '2019-12-18'
+  citation: PLD 2020 SC 57; 2019 SCP 262
+  paragraph: '4'
+  text: In Ikramullah, this Court while referring to Rule 6 of the Rules observed that the Government Analyst is
+    to refer the necessary protocols, and mention the tests applied and their results, in his report. The Court
+    further observed that the failure in compliance of the said Rule affects the reliability of the report, and
+    that such a deficient report does not qualify to be called a report in the context of section 36 of the Act,
+    so as to be treated as a “conclusive” proof of recovery of narcotic substance from an accused person.
+  judgment_id: fcc055b3-26d1-411d-a295-42aa792e661f
+  paragraph_id: d9639708-d0ff-4a9b-b073-bd7d367c2889
+- id: J-GIVENUP
+  point: Witnesses of the custody given up
+  court: Supreme Court of Pakistan
+  case_no: CRIMINAL APPEAL NO.525 OF 2022
+  parties: ''
+  decided: '2025-04-18'
+  citation: 2025 SCP 247
+  paragraph: '5'
+  text: It is alleged that substantial quantity of narcotic substance was recovered from the secret cavities of
+    the vehicle driven by the appellant, Ameenullah, while the other appellant, Khairullah, was travelling on the
+    passenger seat. The recovery of the alleged narcotic substance was made by Inspector Pervaiz Ali Mithani, SHO
+    (PW-1) and Mehrab Ali, Assistant Sub-Inspector (PW-2) was one of the witnesses. There is no explanation as to
+    why the prosecution had decided to give up the other witnesses and why specific permission to give up the said
+    witnesses was granted by the trial court. The prosecution had not produced any witness to prove the factum of
+    safe custody of the narcotic substance nor the eight bags of case property which were sealed after the alleged
+    recovery. The recovered narcotic substance was found packed in 314 packets and each packet weighed one kilogram.
+    Moreover, each packet contained two slabs of the material alleged to be a narcotic substance. The evidence brought
+    on record shows that the recovered material was sealed in eight bags. Inspector Perviaz Ali Mithani, SHO (PW-1)
+    had deposed that he himself had sealed each bag and had placed the case property in the mall khana of the Police
+    Station. The other witness, Mehrab Ali, Assistant Sub Inspector (PW-2) had contradicted this deposition. He
+    had stated in his testimony that the bags were not sealed by the SHO i.e PW-1 himself and that the sealed bags
+    were kept in the Mall Khana by the Head Moharrir. Inspector Pervaiz Ali Mithani, SHO (PW-1), had deposed that
+    the bags were taken out from the Mall Khana on 13.3.2017 and were sent to the Forensic Laboratory in Karachi.
+    The evidence placed on record shows that the bags were delivered on 14.3.2017 by Constable Zamir Ahmed. The
+    latter was not produced as a witness. However, the laboratory in Karachi had returned the bags on the ground
+    that they were to be examined by the office of the Chemical Examiner, Rohri. The bags were then sent to the
+    office of the Chemical Examiner in Rohri on 15.03.2017 but there is nothing on record as to how the bags were
+    dealt with and kept in safe custody in the Mall Khana upon their return from Karachi and how or by whom they
+    were again taken out from the Mall Khana on 15.3.2017 and who had transmitted them to the Chemical Examiner’s
+    office in Rohri. It further appears from the evidence that the Chemical Examiner’s office in Rohri had also
+    not entertained the bags since they were returned. However, the bags were again sent to and received by the
+    Chemical Examiner’s office in Rohri on 22.3.2017. What happened to the bags and how they were dealt with from
+    13.3.2017 to 22.3.2017 is shrouded in mystery. The Chemical Examiner’s report, dated 29.03.2017, records that
+    the eight sealed bags were received in the office in Rohri on 22.3.2017 and they were delivered by Constable
+    Zamir Ahmed. As already noted, the latter was not produced as a witness to establish the safe transmission.
+    Moreover, the prosecution had also not produced any witness to establish that the recovered narcotic substance
+    had been kept in safe custody while it was kept at the Police Station. In this case the only two witnesses who
+    had entered the witness box to prove the prosecution's case had not been associated with the safe custody while
+    the narcotic substance was kept at the Police Station nor when it was being transmitted to the Chemical Examiner's
+    office or when it was returned. The narcotic substance was recovered on 12.3.2017 and, according to the testimonies
+    of the two witnesses, the eight sealed bags were kept in the Mall Khana, though they contradicted each other
+    as to who had actually placed them there. Inspector Pervaiz Ali Mithani, SHO (PW-1), claims in his testimony
+    that he had done so but does not depose whether the entries were recorded in the relevant register/books. Mehrab
+    Ali, Assistant Sub-Inspector (PW-2), has materially contradicted this assertion. As already noted, according
+    to the testimony of the former, the entire quantity of the narcotic substance, sealed in eight bags, was taken
+    out from the Mall Khana and sent to the Forensic Laboratory in Karachi from where it was returned. These bags
+    were then sent to the office of the Chemical Examiner in Rohri but it was not accepted and therefore the bags
+    were returned on 15.3.2017 and again transmitted on 22.3.2017. Neither any witness such as the Moharar, Naib
+    Moharar or any other official performing functions relating to the Mall Khana was produced nor was any other
+    evidence adduced to prove that the eight sealed bags, which were sent for chemical analysis, had been kept in
+    safe custody while they remained at the Police Station. The sealed bags were stated to have been taken out from
+    the Mall Khana more than once for transportation to the Chemical Examiners office and then reentered on return.
+    No evidence was adduced to establish the factum of safe transmission to and from the respective offices of the
+    Chemical Examiner. It is a mystery how these eight bags were kept and dealt with in the context of their safe
+    custody and transmission. This was crucial for proving beyond doubt that the material alleged to have been recovered
+    was a narcotic substance and not something else. The positive report of the chemical examiner loses its evidentiary
+    value and cannot be relied upon unless the safe custody and transmission from the stage of recovery till its
+    final transmission to the office of the chemical examiner has been established through unimpeachable evidence.
+    Was this failure on the part of the prosecution so fatal that the petitioners will become entitled to the benefit
+    of doubt as of right and earn acquittal from the charges framed against them?
+  judgment_id: da37c3bf-4b7d-458d-861d-1ca5efa8871c
+  paragraph_id: 5c3a377b-97c7-4a8a-8c46-1299f9a1d87a
+- id: J-POLICE
+  point: Police officers are competent witnesses
+  court: Supreme Court of Pakistan
+  case_no: JAIL PETITION NO. 657 OF 2016
+  parties: ''
+  decided: '2020-12-16'
+  citation: 2021 SCMR 531; 2021 SCP 23
+  paragraph: '6'
+  text: The petitioner was caught red handed by the Police while he was holding a sack, which contained 15 kilograms
+    of bhukki/poast. To bring home the guilt of the petitioner, the prosecution produced six witnesses, out of which
+    Ghazanfar Ali, constable (PW-4) and Khawaja Imran Manan, ASC (PW-6) were important. Both these PWs were cross-examined
+    by the defence counsel at length but they remained consistent on all material particulars of the case. We have
+    noted that FIR was registered in the year 2007 whereas the evidence was recorded in the year 2009, therefore,
+    the possibility of minor discrepancies in the statements of PWs is natural. This Court in a number of cases
+    has held that police officials are also competent witnesses and their testimony cannot be discarded merely for
+    the reasons that they are employees of police force. This Court in Salah-ud-Din Vs. State (2010 SCMR 1962) has
+    held that “reluctance of general public to become witness in such like cases has become judicially recognized
+    fact and there was no way out to consider statement of official witness, as no legal bar or restriction had
+    been imposed in such regard. Police officials are as good witnesses and could be relied upon, if their testimony
+    remained un-shattered during cross-examination.” The occurrence took place on 20.10.2007 whereas the sample
+    was sent to Chemical Examiner on 02.11.2007 and according to the report of the Chemical Examiner the sample
+    contained ‘poast’. Keeping in view the above position, it can safely be said that there is sufficient evidence
+    available to connect the petitioner with the commission of crime. However, so far as quantum of punishment is
+    concerned, we note that this is a case of lesser punishment and for this we will examine as to what actually
+    is the ‘poast’/opium. In Section 2(t) of the Control of Narcotics Substances Act, 1997, ‘opium’ has been defined
+    as under:- “(t)“opium” means:- (i) poppy straw, that is to say, all parts of the poppy plant (papaver somniferum
+    or any other species of Papaver) after mowing, other than the seeds, (ii) the spontaneously coagulated juice
+    of capsules of poppy which has not been submitted to any manipulations other than those necessary for packing
+    and transport; and (iii) any mixture, with or without natural materials, of any of the above forms of opium,
+    but does not includes any preparation containing not more than 0.2 per cent of morphine;”
+  judgment_id: 02639eb9-4b77-48a7-8068-03b715031119
+  paragraph_id: 8fb8a61a-ed4e-4ad6-94fa-a1d58d9d6c1b
+- id: J-QUANTITY
+  point: A large quantity is not easily planted
+  court: Supreme Court of Pakistan
+  case_no: JAIL PETITION NO. 95 OF 2017
+  parties: ''
+  decided: '2022-03-14'
+  citation: 2022 SCMR 905; 2022 SCP 126
+  paragraph: '6'
+  text: We have heard learned counsel for the parties at some length and have perused the evidence available on
+    record. It is a case which was lodged with promptitude on the basis of spy information, which was supplied to
+    the law enforcing agency prior to conducting raid by the raiding party comprising of number of police officials
+    and it had already established a picket at the particular place on the basis of the said information. The petitioner
+    was caught red handed by the Police and a huge quantity of 10 kilograms of contraband charas and 5 kilograms
+    of opium was recovered from him, which was contained in a sack/gatoo in 15 separate packets. The prosecution
+    case hinges upon the statements of Falak Sher, H.C. (PW-1), Mumtaz Hussain, constable (PW-2), Muhammad Asghar
+    Tasi (PW-3), Muhammad Hanif Tasi (PW-4), Shaukat Hussain, SI (PW-5) and Muhammad Saeed Akhtar, Inspector (PW-6).
+    All these witnesses have narrated the prosecution story in a natural manner and remained consistent throughout
+    and their testimony could not be shattered by the defence despite lengthy cross-examination. The said witnesses
+    had no enmity with the petitioner to falsely implicate him in the present case. Even otherwise a huge quantity
+    of 10 kilograms of contraband charas and 5 kilograms of opium in no circumstances can be planted by the Investigating
+    Officer of his own. This Court in a number of judgments has held that testimony of police officials is as good
+    as any other private witness unless it is proved that they have animus against the accused. However, no such
+    thing could be brought on record by the petitioner in this case. This Court has time and again held that reluctance
+    of general public to become witness in such like cases has become judicially recognized fact and there is no
+    way out to consider statement of official witnesses, as no legal bar or restriction has been imposed in such
+    regard. Police officials are as good witnesses and could be relied upon, if their testimonies remain un-shattered
+    during cross-examination. The police officials separated 10 grams of charas and 10 grams of opium from each
+    packet in a prescribed manner and put the samples in 15 separate packets and then sent the same to the office
+    of Chemical Examiner for its analysis. The reports of the Chemical Examiner show that all the 15 packets contain
+    contraband charas and opium.
+  judgment_id: 0d392894-acdf-4797-89a2-803aabbda9de
+  paragraph_id: 6308c795-c4d2-416c-9f4c-9e5bc02f178c
+- id: J-DRIVER
+  point: The driver answers for what the vehicle carries
+  court: Islamabad High Court
+  case_no: Criminal Miscellaneous No.108 of 2025
+  parties: ''
+  decided: '2025-02-04'
+  citation: ''
+  paragraph: '6'
+  text: Perusal of the FIR reveals that the petitioner was driving Vehicle No. No.LEA/1769/14Vitz, along with the
+    co-accused, who was sitting beside on the second seat. On suspicious the vehicle was stopped and searched by
+    the police, during the search of vehicle Charas weighing 3472 grams was recovered from underneath of the second
+    (front) seat of the vehicle. A substantial quantity of contraband was recovered from the vehicle, which was
+    being driven by the petitioner. Now the law regarding the driver of the vehicle is settled and being in charge
+    of the same all articles lying therein would be under his control and possession, therefore, recovery of 3472
+    grams Charas from the vehicle directly makes the petitioner responsible being driver of the vehicle and prima
+    facie connects the petitioner with the commission of the offence having conscious knowledge of the recovered
+    substance duly witnessed by the police. The offence with which the petitioner has been charged carries a maximum
+    punishment of 14 years and as such falls within the prohibitory clause of Section 497 Cr.P.C.
+  judgment_id: 28e935f3-37de-404a-8dda-b6901e03d4b9
+  paragraph_id: 45c05712-c873-4c78-b3b3-425b7a8f3510
+- id: J-PRESUME
+  point: The presumption once possession is proved
+  court: Islamabad High Court
+  case_no: CRIMINAL APPEAL NO. 49 OF 2024
+  parties: ''
+  decided: '2025-04-14'
+  citation: 2025 MLD 1347
+  paragraph: '17'
+  text: In narcotic cases, it is crucial to establish the charge of possession of narcotics recovered from the accused
+    while strictly observing, that the contraband is searched and seized by an officer not below the rank of Sub-Inspector,
+    that samples from each packet must be collected and sent for chemical analysis, that samples should be forwarded
+    to the Forensic Science Laboratory within reasonable time of the seizure, and that ensuring the proper sending
+    and safe transmission of the sample to the Forensic Science Laboratory is also vital. In the present case, all
+    of these legal requirements have been properly adhered to. Under Section 29, CNSA, a presumption is attached
+    in trials regarding the possession of illicit articles of which he fails to account satisfactorily, unless and
+    until contrary is proved by the appellant. This burden was also not contradicted or disproven by the Appellant/Convict,
+    who failed to explain his possession of such a large quantity of narcotics or his presence at the scene.
+  judgment_id: d3b1a575-7fe1-4a0d-94ad-ba07bca0e413
+  paragraph_id: d001fcfb-d987-46a4-b3c5-3fa3f0f029b3

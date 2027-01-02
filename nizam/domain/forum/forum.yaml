@@ -1,0 +1,283 @@
+# Which court or office a trouble goes to, as the law prints it (docs/06 §8, D-477).
+#
+# Each place names a unit of a law and the words printed in it that send people there. The reader is shown those words, taken from the
+# record on the date asked; a unit that no longer prints them gives no place. tests/test_forum_db.py checks every one.
+#
+# go    the court or office in plain words     when  the case this place is for, where a trouble has more than one
+# also  a second unit that says who that is     note  a key of NOTE in service.py
+# course  a key of domain/course/course.yaml: how such a case goes, stage by stage
+# papers  template ids; `id@area` for one written for that area's law only
+# An area with no place here is answered "not named in the law held", never with another area's.
+
+groups:
+  - {key: home, say: "Family and home"}
+  - {key: money, say: "Money, work and shopping"}
+  - {key: property, say: "House and land"}
+  - {key: police, say: "Police and online harm"}
+  - {key: office, say: "Government offices"}
+
+troubles:
+  - key: family
+    for: home
+    say: "Divorce, khula, maintenance, dower or custody"
+    ur: "طلاق، خلع، نان نفقہ، حق مہر یا بچوں کی حوالگی"
+    limit: dower
+    fee: family
+    papers: [khula-suit, maintenance-application]
+    places:
+      - {areas: [punjab], document: 4081, unit: s_5.ss_1, go: "The Family Court", words: "the Family Courts shall have exclusive jurisdiction to entertain, hear and adjudicate upon matters specified in the Part I of the Schedule"}
+      - {areas: [kp], document: 3780, unit: s_5, go: "The Family Court", words: "the Family Courts shall have exclusive jurisdiction to entertain hear and adjudicate upon matters specified in the Schedule"}
+      - {areas: [balochistan], document: 1170, unit: s_5, go: "The Family Court", words: "the Family Courts shall have exclusive jurisdiction to entertain, hear and adjudicate upon matters specified in the Part I of the Schedule"}
+      - {areas: [sindh, ict], document: 2944, unit: s_5, go: "The Family Court", note: federal_print, words: "the Family Courts shall have exclusive jurisdiction to entertain, hear and adjudicate upon matters specified in Part I of the Schedule"}
+      - {areas: [ajk], document: 9922, unit: s_5, go: "The Family Court", words: "The Family Courts shall have exclusive Jurisdiction to entertain, hear and adjudicate upon matters specified in the Schedule"}
+      - {areas: [punjab], document: 3910, unit: s_9, go: "The Chairman of the Union Council", when: "For a wife's maintenance, without a suit", words: "the wife, or all or any of the wives, may in addition to seeking any other legal remedy available apply to the Chairman"}
+      - {areas: [sindh, kp, balochistan, ict], document: 3283, unit: s_9, go: "The Chairman of the Union Council", when: "For a wife's maintenance, without a suit", words: "the wife, or all or any of the wives, may in addition to seeking, any other legal remedy available apply to the Chairman"}
+
+  - key: violence
+    for: home
+    say: "Violence at home"
+    ur: "گھر میں تشدد"
+    emergency: true
+    places:
+      - {areas: [punjab], document: 6414, unit: s_4, go: "The Family Court", also: {unit: s_2.cl_d, words: "“Court” means the Family Court"}, note: violence_punjab, words: "may submit a complaint for obtaining a protection, residence or monetary order in favour of the aggrieved person in the Court within whose jurisdiction"}
+      - {areas: [sindh], document: 2628, unit: s_7.ss_1, go: "The Judicial Magistrate of the first class", also: {unit: s_2.cl_d, words: "“court” means the court of Judicial Magistrate of first class"}, words: "may present a petition to the Court within whose jurisdiction"}
+      - {areas: [kp], document: 4871, unit: s_12, go: "The District and Sessions Judge, or an Additional one", also: {unit: s_2.cl_e, words: "“Court” means the Court of District and Session Judge or an Additional District and Session Judge"}, words: "may file an application to the Court to sought relief under this Act, having territorial jurisdiction within fifteen days of the occurrence"}
+      - {areas: [kp], document: 4871, unit: s_8, go: "The District Protection Committee", when: "For help with the case", words: "The complainant or her guardian may file an application to the District Protection Committee for assistance"}
+      - {areas: [balochistan], document: 692, unit: s_5.ss_1, go: "The Sub Divisional Magistrate", also: {unit: s_2.cl_e, words: "“court” means the court of Sub Divisional Magistrate"}, words: "may present an application to the Court within whose jurisdiction offence was Committed for seeking any relief under this Act"}
+      - {areas: [ict], document: 2711, unit: s_5, go: "The Family Court, through a Protection Officer", also: {unit: s_2.cl_iv, words: "“Court” means the family court"}, words: "through a Protection Officer, may present a petition to the Court within whose jurisdiction"}
+      - {areas: [ajk], document: 11004, unit: s_7.ss_1, go: "The Judicial Magistrate of the first class", also: {unit: s_2.ss_1.cl_e, words: "“Court” means the court of the judicial magistrate of first class"}, words: "may present an application along with the affidavit in support of his application to the Court within whose jurisdiction"}
+
+  - key: succession
+    for: home
+    say: "A succession certificate after a death"
+    ur: "وفات کے بعد وراثتی سرٹیفکیٹ"
+    papers: [heirs-authorisation@punjab]
+    places:
+      - {areas: [punjab], document: 3305, unit: s_6, go: "NADRA's notified office", note: succession, words: "shall be made to the Authority by the legal heirs", near: {unit: s_6.ss_2, words: "An application may be filed in the notified office of the Authority within whose jurisdiction the deceased ordinarily resided at the time of his death, or within whose jurisdiction any property or asset of the deceased is located"}}
+      - {areas: [sindh], document: 217, unit: s_6.ss_2, go: "NADRA's notified office", note: succession, words: "An application may be filed in the notified office of the Authority within whose jurisdiction the deceased ordinarily resided at the time of his death or within whose jurisdiction any property or asset of the deceased is located"}
+      - {areas: [kp], document: 1906, unit: s_6.ss_2, go: "NADRA's notified office", note: succession, words: "An application may be filed in the notified office of the Authority within whose jurisdiction the deceased ordinarily resided at the time of his death, or within whose jurisdiction any property or asset of the deceased is located"}
+      - {areas: [balochistan], document: 4536, unit: s_6.ss_2, go: "NADRA's notified office", note: succession, words: "An Application may be filed in the notified office of the Authority within whose jurisdiction the deceased ordinarily resided at the time of his death or within whose jurisdiction any property or asset of the deceased is located"}
+      - {areas: [ict], document: 2394, unit: s_6.ss_2, go: "NADRA's notified office", note: succession, words: "An application may be filed in the notified office of the Authority within whose jurisdiction the deceased ordinarily resided at the time of his death, or within whose jurisdiction any property or asset of the deceased is located"}
+
+  - key: wages
+    for: money
+    say: "Wages not paid, or cut"
+    ur: "تنخواہ نہیں ملی یا کاٹ لی گئی"
+    limit: wages
+    papers: [unpaid-wages-claim]
+    places:
+      - {areas: [punjab], document: 2265, unit: s_15, go: &wages "The Authority for wage claims: the Commissioner for Workmen's Compensation, or the officer the government names", note: labour_code, words: "to be the authority to hear and decide for any specified area all claims arising out of deductions of the wages, or non-payment of dues relating to provident fund or gratuity payable under any law, or delay in the payment of wages"}
+      - {areas: [sindh], document: 2503, unit: s_15.ss_1, go: "The Commissioner for Workmen's Compensation, or the labour officer the government names", words: "to hear and decide for any specified area all claims arising out of deductions from the wages"}
+      - {areas: [kp], document: 3272, unit: s_15, go: *wages, words: "to be the Authority to hear and decide for any specified area all claims arising out of less payments, deductions from the wages"}
+      - {areas: [balochistan], document: 5842, unit: s_16.ss_1, go: "The Commissioner for Workers' Compensation, or the officer the government names", words: "to be the authority to hear and decide for any specified area, all claims arising out of deductions from"}
+      - {areas: [ict], document: 3550, unit: s_15.ss_1, go: *wages, words: "to be the authority to hear and decide for any specified area all claims arising out of deductions from the wages"}
+      - {areas: [ajk], document: 10562, unit: s_15.ss_1, go: "The Commissioner for Workmen's Compensation, the District Magistrate or the Civil Judge the government names", words: "to be the authority to hear and decide for any specified area all claims arising out of deductions from the wages"}
+
+  - key: dismissed
+    for: money
+    say: "Dismissed or wronged at work"
+    ur: "ملازمت سے نکالا گیا یا حق نہیں ملا"
+    limit: grievance
+    places:
+      - {areas: [punjab], document: 6446, unit: s_33.ss_4, go: &labour "The Labour Court, after a written grievance to the employer", when: &worker "For a worker in a private business or industry", note: labour_code, words: "the worker or the shop steward may take the matter to the collective bargaining agent or the Labour Court"}
+      - {areas: [sindh], document: 3596, unit: s_34.ss_3_n4_1, go: *labour, when: *worker, words: "the worker or the shop steward may take the matter to the collective bargaining agent or the Labour Court"}
+      - {areas: [kp], document: 3459, unit: s_37.ss_4, go: *labour, when: *worker, words: "the worker or the shop steward may take the matter to his collective bargaining agent or the Labour Court"}
+      - {areas: [balochistan], document: 4589, unit: s_36.ss_4, go: *labour, when: *worker, words: "the worker or the shop steward may take the matter to his/her collective bargaining agent or the Labour Court"}
+      - {areas: [ict], document: 3927, unit: s_33.ss_4, go: "The National Industrial Relations Commission, after a written grievance to the employer", when: *worker, also: {unit: s_53, words: "The Federal Government shall constitute a National Industrial Relations Commission"}, words: "the worker or the shop steward may take the matter to his collective bargaining agent or to the Commission"}
+      - {areas: [ajk], document: 10608, unit: s_34.ss_4, go: "The Industrial Relations Commission, after a written grievance to the employer", when: *worker, also: {unit: s_2.cl_vi, words: "“Commission” means the Industrial Relations Commission"}, words: "the worker or the shop steward may take the matter to his Collective Bargaining Agent or to the Commission"}
+      - {areas: [punjab], document: 3467, unit: s_4, go: "The Punjab Service Tribunal", when: &servant "For a civil servant, against an order about service", words: "Any civil servant aggrieved by any final order"}
+      - {areas: [sindh], document: 1375, unit: s_4, go: "The Sindh Service Tribunal", when: *servant, words: "Any civil servant aggrieved by any final order"}
+      - {areas: [kp], document: 3401, unit: s_4, go: "The Khyber Pakhtunkhwa Service Tribunal", when: *servant, words: "Any civil servant aggrieved by any final order"}
+      - {areas: [balochistan], document: 4189, unit: s_4, go: "The Balochistan Service Tribunal", when: *servant, words: "Any civil servant aggrieved by any final order"}
+      - {areas: [ict], document: 1707, unit: s_4.ss_1, go: "The Federal Service Tribunal", when: *servant, words: "Any civil servant aggrieved by any order"}
+      - {areas: [ajk], document: 10129, unit: s_4, go: "The AJK Service Tribunal", when: *servant, words: "Any civil servant aggrieved by any final order"}
+
+  - key: work_injury
+    for: money
+    say: "Hurt or killed at work"
+    ur: "کام کے دوران چوٹ یا موت"
+    limit: work_injury
+    places:
+      - {areas: [punjab], document: 4609, unit: s_19, go: &wcc "The Commissioner for Workmen's Compensation for the area where the accident happened, if the employer does not agree to pay", note: labour_code, also: {unit: s_21, words: "for the local area in which the accident took place which resulted in the injury"}, words: "the question shall, in default of agreement, be settled by a Commissioner"}
+      - {areas: [sindh], document: 3992, unit: s_24.ss_1, go: &wkc "The Commissioner for Workers' Compensation for the area where the accident happened, if the employer does not agree to pay", also: {unit: s_26.ss_1, words: "for the local area in which the accident took place which resulted in the injury"}, words: "the question shall, in default of agreement, be settled by a Commissioner"}
+      - {areas: [kp], document: 3170, unit: s_24, go: *wkc, also: {unit: s_26, words: "for the local area in which the accident took place which resulted in the injury"}, words: "the question shall, in default of agreement, be settled by a Commissioner"}
+      - {areas: [balochistan], document: 5009, unit: s_24.ss_1, go: *wkc, also: {unit: s_26.ss_1, words: "for the local area in which the accident took place which resulted in the injury"}, words: "the question shall, in default of agreement, be settled by a Commissioner"}
+      - {areas: [ict], document: 4007, unit: s_19, go: *wcc, also: {unit: s_21, words: "for the local area in which the accident took place which resulted in the injury"}, words: "the question shall, in default of agreement, be settled by a Commissioner"}
+
+  - key: harassment
+    for: money
+    say: "Harassment at work"
+    ur: "ملازمت کی جگہ پر ہراسانی"
+    limit: harassment
+    places:
+      - {areas: [punjab], document: 6263, unit: s_8.ss_1, go: &har "The Ombudsperson, or the employer's Inquiry Committee", words: "Any employee shall have the option to prefer a complaint either to the Ombudsperson or the Inquiry Committee"}
+      - {areas: [kp], document: 2874, unit: s_8, go: *har, words: "Any employee shall have the option to prefer a complaint either to the Ombudsperson or the Inquiry Committee"}
+      - {areas: [balochistan], document: 5000, unit: s_8.ss_1, go: *har, words: "Any employee shall have the option to prefer a complaint either to the Ombudsperson or the Inquiry Committee"}
+      - {areas: [sindh, ict], document: 2105, unit: s_8, go: *har, words: "shall have the option to prefer a complaint either to the Ombudsperson or the Inquiry Committee"}
+      - {areas: [gb], document: 11372, unit: s_8.ss_1, go: "The Ombudsman, or the employer's Inquiry Committee", words: "Any employee shall have the option to prefer a complaint either to the Ombudsman or the Inquiry Committee"}
+      - {areas: [ajk], document: 11035, unit: s_4, go: "The employer's Inquiry Committee", words: "The Inquiry Committee, within three days of receipt of a written complaint"}
+      - {areas: [ajk], document: 11035, unit: s_6.ss_1, go: "The District and Sessions Judge, as Appellate Authority", when: "Against the employer's decision", also: {unit: s_7, words: "The Government shall appoint District and Sessions Judges/Additional District and Sessions Judges at the district level to act as Appellate Authority"}, words: "may within thirty days of written communication of decision prefer an appeal to Appellate Authority"}
+
+  - key: consumer
+    for: money
+    say: "Faulty goods or a bad service"
+    ur: "خراب مال یا ناقص سروس"
+    limit: consumer
+    papers: [consumer-complaint]
+    places:
+      - {areas: [punjab], document: 6267, unit: s_25, go: "The Consumer Court: the District or Additional District Judge named for it", note: consumer_punjab, also: {unit: s_26, words: "designate a District Judge or an Additional District Judge in each district, having specific area of jurisdiction, as Consumer Court"}, words: "A claim for damages arising out of contravention of any provisions of this Act shall be filed before a Consumer Court"}
+      - {areas: [sindh], document: 1727, unit: s_26, go: "The Consumer Court of the district", words: "A claim for damages arising out of contravention of any provisions of this Act shall be filed before a Consumer Court"}
+      - {areas: [kp], document: 3420, unit: s_13, go: "The Consumer Court: the District or Additional District and Sessions Judge", also: {unit: s_11A, words: "establish a Consumer Court in each District of the Province to be presided by a District and Session Judge"}, words: "A complaint, in relation to any goods sold or delivered or any service provided, may be filed with the Court"}
+      - {areas: [balochistan], document: 1032, unit: s_14.ss_1, go: "The Consumer Court", also: {unit: s_12, words: "appoint a Judge for each of such Court or confer upon a Court of Judicial Magistrate to exercise the power of the Court"}, words: "A complaint in relation to any goods sold or delivered or any service provided, may be filed with the Court"}
+      - {areas: [ict], document: 2587, unit: s_8, go: "The Court of Sessions, Islamabad", also: {unit: s_2.cl_a, words: "“Authority” means the Court of Sessions, Islamabad"}, words: "file a complaint with the Authority"}
+
+  - key: money
+    for: money
+    say: "Money owed, or a broken agreement"
+    ur: "رقم کی وصولی یا معاہدہ توڑنا"
+    limit: money_lent
+    fee: claim
+    papers: [dishonoured-cheque-notice, civil-suit-legal-notice]
+    course: civil
+    places:
+      - {areas: [punjab], document: 4490, unit: s_15, go: &civil "The civil court of the lowest grade that can try it", note: civil_grade, words: "Every suit shall be instituted in the Court of the lowest grade competent to try it"}
+      - {areas: [sindh, balochistan, ict], document: 4463, unit: s_15, go: *civil, note: civil_grade, words: "Every suit shall be instituted in the Court of the lowest grade competent to try it"}
+      - {areas: [kp], document: 2768, unit: s_3, go: &kp_civil "The Civil Judge; the District Judge for the largest claims", words: "where the amount or value of the subject matter of the suit is below rupees fifty million, the suit shall be filed in the Court of Civil Judge, as may be prescribed by the High Court; and where the amount or value of the subject matter of the suit is rupees fifty million or above, the suit shall be filed in the Court of District Judge"}
+
+  - key: rent
+    for: property
+    say: "A dispute between landlord and tenant"
+    ur: "مالک مکان اور کرایہ دار کا جھگڑا"
+    limit: rent
+    papers: [tenancy-agreement@punjab]
+    places:
+      - {areas: [punjab], document: 6269, unit: s_19, go: "The Rent Tribunal", words: "An application in respect of a rented premises shall be filed in the Rent Tribunal of the area or the district"}
+      - {areas: [sindh], document: 1794, unit: s_15.ss_1, go: "The Rent Controller", when: "To evict a tenant", words: "he shall make such application to the Controller"}
+      - {areas: [sindh], document: 1794, unit: s_11.ss_2, go: "The Rent Controller", when: "When the landlord has cut water, power or another service", words: "the tenant may make an application to the Controller for restoration thereof"}
+      - {areas: [kp], document: 2234, unit: s_13.ss_2, go: "The Rent Controller", when: "To evict a tenant", words: "A landlord who seeks to evict his tenant shall apply to the Controller for a direction in that behalf"}
+      - {areas: [balochistan], document: 7466, unit: sch_SCHEDULE.cl_13.ss_2, go: "The Rent Controller", when: "To evict a tenant", note: federal_print, words: "A landlord who seeks to evict his tenant shall apply to the Controller for a direction in that behalf"}
+      - {areas: [ict], document: 3126, unit: s_7.ss_3, go: "The Rent Controller", words: "An application under this Ordinance shall be filed before the Controller having jurisdiction over the area where the building or rented land, in respect of which the application is made, is situated"}
+      - {areas: [ajk], document: 10394, unit: s_14.ss_2, go: "The Rent Controller", when: "To evict a tenant", words: "A landlord who seeks to evict his tenant shall apply to the Controller for a direction in that behalf"}
+      - {areas: [ajk], document: 10394, unit: s_10.ss_2, go: "The Rent Controller", when: "When the landlord has cut water, power or another service", words: "make an application to the Controller complaining of such contravention"}
+      - {areas: [gb], document: 11356, unit: s_13.ss_2, go: "The Rent Controller", when: "To evict a tenant", words: "A landlord who seeks to evict his tenant shall apply to the Controller for a direction in that behalf"}
+      - {areas: [gb], document: 11356, unit: s_11.ss_2, go: "The Rent Controller", when: "When the landlord has cut water, power or another service", words: "the tenant may make an application to the Controller for restoration thereof"}
+
+  - key: dispossessed
+    for: property
+    say: "Someone took my house or land by force"
+    ur: "کسی نے میرے مکان یا زمین پر زبردستی قبضہ کیا"
+    limit: dispossessed
+    fee: possession
+    course: civil
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 1305, unit: s_4.ss_1, go: "The Court of Session, on a complaint", when: "To have the grabber tried", words: "the contravention of section 3 shall be triable by the Court of Session on a"}
+      - {areas: [punjab], document: 4490, unit: s_15, go: *civil, when: "To get the place back by a suit", note: civil_grade, words: "Every suit shall be instituted in the Court of the lowest grade competent to try it"}
+      - {areas: [sindh, balochistan, ict], document: 4463, unit: s_15, go: *civil, when: "To get the place back by a suit", note: civil_grade, words: "Every suit shall be instituted in the Court of the lowest grade competent to try it"}
+      - {areas: [kp], document: 2768, unit: s_3, go: *kp_civil, when: "To get the place back by a suit", words: "where the amount or value of the subject matter of the suit is below rupees fifty million, the suit shall be filed in the Court of Civil Judge, as may be prescribed by the High Court; and where the amount or value of the subject matter of the suit is rupees fifty million or above, the suit shall be filed in the Court of District Judge"}
+
+  - key: shared_property
+    for: property
+    say: "Dividing a house or land owned together"
+    ur: "مشترکہ مکان یا زمین کی تقسیم"
+    papers: [partition-notice]
+    course: civil
+    places:
+      - {areas: [punjab], document: 6137, unit: s_4, go: "The civil court", when: &house "A house, shop or plot", also: {unit: s_3.cl_b, words: "“Court” means the Court of original civil jurisdiction competent to entertain and decide suits for partition of immovable property"}, words: "An owner of immovable property may file a suit for partition of the property"}
+      - {areas: [sindh, balochistan, ict], document: 4463, unit: s_15, go: *civil, when: *house, note: civil_grade, words: "Every suit shall be instituted in the Court of the lowest grade competent to try it"}
+      - {areas: [kp], document: 2768, unit: s_3, go: *kp_civil, when: *house, words: "where the amount or value of the subject matter of the suit is below rupees fifty million, the suit shall be filed in the Court of Civil Judge, as may be prescribed by the High Court; and where the amount or value of the subject matter of the suit is rupees fifty million or above, the suit shall be filed in the Court of District Judge"}
+      - {areas: [punjab], document: 4389, unit: s_135, go: &revenue "The Revenue Officer", when: &farm "Farm land, when your share is in the land record", words: "Any joint owner of land may apply to a Revenue Officer for partition of his share in the land"}
+      - {areas: [sindh, kp], document: 4109, unit: s_135, go: *revenue, when: *farm, note: federal_print, words: "Any joint owner of land may apply to a Revenue Officer for partition of his share in the land"}
+      - {areas: [balochistan], document: 4324, unit: s_135, go: *revenue, when: *farm, words: "Any joint owner of land may apply to a Revenue Officer"}
+
+  - key: womans_property
+    for: property
+    say: "A woman kept out of her own property"
+    ur: "عورت کو اس کی جائیداد سے محروم رکھنا"
+    places:
+      - {areas: [punjab], document: 2442, unit: s_4, go: "The Ombudsperson", words: "Any woman deprived of ownership or possession of her property, by any means, may file a complaint to the Ombudsperson if no proceedings in a court of law are pending regarding that property"}
+      - {areas: [kp], document: 4256, unit: s_4.ss_1, go: "The Ombudsperson", words: "Any woman deprived of ownership or possession of her property by any means, may file a complaint to the Ombudsperson if no proceedings in a court of law are pending regarding that property"}
+      - {areas: [ict], document: 3212, unit: s_4.ss_1, go: "The Ombudsman", words: "Any woman deprived of ownership or possession of her property, by any means, may file a complaint to the Ombudsman if no proceedings in a court of law are pending regarding that property"}
+
+  - key: fir
+    for: police
+    say: "The police will not register an FIR"
+    ur: "پولیس ایف آئی آر درج نہیں کرتی"
+    papers: [fir-application, justice-of-peace-application]
+    fee: criminal
+    course: criminal
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_22A.ss_6, go: "The Sessions Judge, as Justice of the Peace", also: {unit: s_25, words: "the Sessions Judges and on nomination by them, the Additional Sessions Judges, are Justices of the Peace"}, words: "An ex-officio Justice of the Peace may issue appropriate directions to the police authorities concerned on a complaint"}
+
+  - key: arrested
+    for: police
+    say: "Someone has been arrested"
+    ur: "کسی کو گرفتار کر لیا گیا ہے"
+    fee: criminal
+    papers: [bail-after-arrest, bail-before-arrest]
+    course: criminal
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_497, go: "The criminal court the case is before; the Court of Session and the High Court can also grant bail", when: "For bail", also: {unit: s_498, words: "the High Court or Court of Session may, in any case, whether there be an appeal on conviction or not, direct that any person be admitted to bail"}, words: "or appears or is brought before a Court, he may be released on bail"}
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_491, go: "The High Court, or a Sessions Judge the High Court has empowered", when: "When somebody is held unlawfully", also: {unit: s_491.ss_1A, words: "be exercisable also by— a Sessions Judge"}, words: "that a person illegally or improperly detained in public or private custody within such limits be set at liberty"}
+
+  - key: online
+    for: police
+    say: "Blackmail, threats or a fake account online"
+    ur: "آن لائن بلیک میلنگ، دھمکی یا جعلی اکاؤنٹ"
+    papers: [cybercrime-complaint]
+    course: criminal
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 3592, unit: s_29.ss_1, go: "The National Cyber Crime Investigation Agency (NCCIA)", when: "To have it investigated", words: "called the National Cyber Crime Investigation Agency (NCCIA) for inquiry into, investigation and prosecution of the offences specified under this Act"}
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 3592, unit: s_21.ss_3, go: "The Social Media Protection and Regulatory Authority", when: "To have a picture or video taken down", also: {unit: s_2.ss_1.cl_iv, words: "“Authority” means the Social Media Protection and Regulatory Authority"}, words: "may apply to the Authority for removal, destruction of or blocking access to such information"}
+
+  - key: federal_office
+    for: office
+    say: "A federal office treated me wrongly (electricity, gas, passport, post)"
+    ur: "وفاقی دفتر کی زیادتی (بجلی، گیس، پاسپورٹ، ڈاک)"
+    papers: [mohtasib-complaint]
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 3477, unit: s_9, go: "The Wafaqi Mohtasib (Federal Ombudsman)", words: "The Mohtasib may on a complaint by an aggrieved person", also: {unit: s_10.ss_3, words: "A complaint shall be made not later than three months from the day on which the person aggrieved first had the notice of the matter alleged in the complaint"}}
+
+  - key: tax_office
+    for: office
+    say: "A tax office treated me wrongly"
+    ur: "ٹیکس دفتر کی زیادتی"
+    limit: tax
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4067, unit: s_9.ss_1, go: "The Federal Tax Ombudsman", words: "the Federal Tax Ombudsman may on a complaint by any aggrieved person"}
+
+  - key: provincial_office
+    for: office
+    say: "A provincial or AJK office treated me wrongly (school, hospital, land record)"
+    ur: "صوبائی یا آزاد کشمیر کے دفتر کی زیادتی (سکول، ہسپتال، زمین کا ریکارڈ)"
+    papers: [punjab-ombudsman-complaint@punjab]
+    places:
+      - {areas: [punjab], document: 6330, unit: s_9, go: "The Punjab Ombudsman", words: "The Ombudsman may on a complaint by any aggrieved person", also: {unit: s_10.ss_3, words: "A complaint shall be made not later than three months from the day on which the person aggrieved first had the notice of the matter alleged in the complaint"}}
+      - {areas: [sindh], document: 3368, unit: s_9.ss_1, go: "The Sindh Ombudsman", words: "The Ombudsman may on a complaint by any aggrieved person", also: {unit: s_10.ss_3, words: "A complaint shall be made not later than three months from the day on which the person aggrieved first had the notice of the matter alleged in the complaint"}}
+      - {areas: [kp], document: 4312, unit: s_9, go: "The Khyber Pakhtunkhwa Ombudsman", words: "The Provincial Ombudsman may, on a complaint made by any aggrieved person", also: {unit: s_10.ss_3, words: "A complaint shall be made not later than six months from the day on which the person aggrieved first had the notice of the matter alleged in the complaint"}}
+      - {areas: [ajk], document: 10499, unit: s_9.ss_1, go: "The AJK Mohtasib (Ombudsman)", words: "The Mohtasib may on a complaint by", also: {unit: s_10.ss_3, words: "A complaint shall be made not later than three months from the day on which the person aggrieved first had the notice of the matter alleged in the complaint"}}
+
+  - key: information
+    for: office
+    say: "To get information or a record from an office"
+    ur: "دفتر سے معلومات یا ریکارڈ لینا"
+    limit: information
+    papers: [information-request-federal, information-request-punjab@punjab]
+    places:
+      - {areas: [ict], document: 2213, unit: s_11.ss_1, go: "The public body itself", when: "First, a request", words: "may make a request to a public body through the designated official"}
+      - {areas: [ict], document: 2213, unit: s_17, go: "The Pakistan Information Commission", when: "If it refuses or does not answer", words: "within a period not exceeding thirty days after either receiving a decision or after the time-limit for such a decision has passed, prefer an appeal to the"}
+      - {areas: [punjab], document: 6185, unit: s_10, go: "The department's public information officer", when: "First, a request", words: "An applicant may make an application to a public information officer on an information request form or on plain paper"}
+      - {areas: [punjab], document: 6185, unit: s_6.ss_2, go: "The Punjab Information Commission", when: "If it refuses or does not answer", words: "The Commission shall decide a complaint within thirty days of its receipt"}
+      - {areas: [sindh], document: 1803, unit: s_11.ss_1, go: "The Sindh Information Commission", when: "If the department does not answer your request", words: "has the right to lodge a complaint with the Commission", also: {unit: s_11.ss_2, words: "shall be free of charge"}}
+      - {areas: [kp], document: 4230, unit: s_7, go: "The department's Public Information Officer", when: "First, a request", words: "every citizen may lodge a request for information with a public body through the Public Information Officer"}
+      - {areas: [kp], document: 4230, unit: s_23, go: "The KP Information Commission", when: "If it refuses or does not answer", words: "has the right to lodge a complaint with the Information Commission"}
+
+  - key: writ
+    for: office
+    say: "An officer's order breaks the law, and no other remedy is left"
+    ur: "افسر کا حکم خلافِ قانون ہے اور کوئی اور راستہ نہیں"
+    limit: government
+    papers: [constitutional-rights-petition]
+    places:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4419, unit: s_199.ss_1, go: "The High Court, by a writ petition", words: "a High Court may, if it is satisfied that no other adequate remedy is provided by law"}
+      - {areas: [ajk], document: 11875, unit: s_44.ss_2, go: "The High Court of AJK, by a writ petition", words: "if it is satisfied that no other adequate remedy is provided by law"}
+      - {areas: [gb], document: 11635, unit: s_86.ss_2, go: "The Chief Court of Gilgit-Baltistan, by a writ petition", words: "the Chief Court may if it is satisfied that no other adequate remedy is provided by law"}

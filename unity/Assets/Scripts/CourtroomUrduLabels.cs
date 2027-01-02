@@ -140,6 +140,7 @@ namespace NizamEQanoon.Unity
             ["Acquit"] = "\ufbfc\ufeae\ufe91", // بری
             ["Convict: life"] = "\ufeaa\ufbff\ufed7 \ufeae\ufee4\ufecb", // عمر قید
             ["Convict: death"] = "\ufe95\ufeee\ufee3 \ufbaf\ufe8b\ufe8d\ufeb0\ufeb3", // سزائے موت
+            ["Convict: twenty years"] = "\ufeaa\ufbff\ufed7 \ufedd\ufe8e\ufeb3 \ufeb2\ufbff\ufe91", // بیس سال قید
             ["Put them to the accused"] = "\ufb9f\ufbff\ufbad\ufb90\ufead \ufbaf\ufee8\ufee3\ufe8e\ufeb3 \ufbaf\ufb90 \ufee1\ufeb0\ufee0\ufee3", // ملزم کے سامنے رکھیں
             ["ON APPEAL"] = "\ufb9f\ufbff\ufee3 \ufede\ufbff\ufb58\ufe8d", // اپیل میں
             ["On Appeal"] = "\ufb9f\ufbff\ufee3 \ufede\ufbff\ufb58\ufe8d", // اپیل میں

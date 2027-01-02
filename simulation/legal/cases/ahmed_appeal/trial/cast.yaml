@@ -15,9 +15,9 @@ witnesses:
   - {id: witness_04, file: trial/witness_pw4.yaml, name: Inspector Tahir Mehmood, called_as: PW-4, side: prosecution, who: "the investigating officer", voice: male}
   - {id: witness_05, file: trial/witness_dw1.yaml, name: Imran Sadiq, called_as: DW-1, side: defence, who: "a pharmacist near the accused's home", voice: male}
 lengths:
-  short: {witnesses: [witness_01], defence_witness: false, about: "One witness. About ten minutes."}
-  medium: {witnesses: [witness_01, witness_04], defence_witness: true, about: "The neighbour and the investigating officer. About twenty-five minutes."}
-  long: {witnesses: [witness_01, witness_02, witness_03, witness_04], defence_witness: true, about: "The whole trial: four State witnesses, and your own if you call him. About an hour."}
+  short: {witnesses: [witness_01], defence_witness: false, card: "One witness: the neighbour at the gate.", about: "One witness. About ten minutes."}
+  medium: {witnesses: [witness_01, witness_04], defence_witness: true, card: "The neighbour and the investigating officer.", about: "The neighbour and the investigating officer. About twenty-five minutes."}
+  long: {witnesses: [witness_01, witness_02, witness_03, witness_04], defence_witness: true, card: "Four witnesses, the doctor and the brother too.", about: "The whole trial: four State witnesses, and your own if you call him. About an hour."}
 variables:
   fir:
     prompt_unnamed: "The FIR was lodged at 9:50 p.m. that night against an unknown person. The complainant named the accused two days later, in a supplementary statement."

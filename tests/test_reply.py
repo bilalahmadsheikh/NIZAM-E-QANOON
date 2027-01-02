@@ -569,3 +569,11 @@ def test_a_proviso_a_shown_list_prints_whole_is_not_shown_again_as_a_condition()
     assert not R.in_a_list(line(both, h="E2"), (lst,))                                  # another section's own words
     assert not R.in_a_list(line("Provided that the Court shall record its reasons."), (lst,))
     assert not R.in_a_list(line(both, by="reply"), (lst,))                              # a sentence is never a copy
+
+
+def test_the_headings_of_an_english_answer_are_asked_for_in_english():
+    from nizam.generation.reply import _policy, policy_for
+    for level in ("citizen", "student", "lawyer", "judge"):
+        assert _policy("My landlord wants me out. What does the law say?", level) == policy_for(level)
+    asked = _policy("mere bhai ko police ne pakar liya hai, zamanat kaise hogi?", "citizen")
+    assert "never in Urdu or Roman Urdu" in asked and "in the person's own words" not in asked

@@ -1,0 +1,232 @@
+# DW-1 Gul Zaman, a loader at the depot, the only witness the defence can call (D-466). Calling him is a real choice: the State then has
+# the last word (s.265-G(2)), and section 29 leaves the accused to account for the possession, which is what this witness helps with.
+witness: {id: witness_05, name: Gul Zaman, called_as: DW-1}
+prefix: dw1
+facts:
+  - id: dw1.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, loader, work, depot, yourself, job, where]
+    text: "I am Gul Zaman. I load vans at the depot. I have worked there for six years."
+  - id: dw1.saw_loaded
+    kind: perception
+    effect: defence
+    links: [record.vehicle, record.accused]
+    points: 3
+    finding: "The defence witness said that the van was already loaded and locked when the accused came for the keys."
+    terms: [loaded, locked, keys, evening, saw, came, rashid, accused, van, time, happened]
+    text: "The van was already loaded and locked when Rashid came. I gave him the keys at the gate, and he drove away."
+  - id: dw1.slip
+    when: {depot: slip}
+    kind: perception
+    effect: defence
+    links: [record.vehicle]
+    points: 2
+    finding: "The defence witness produced the depot's gate slip: the van came in at four, the keys were given out at twenty past eight."
+    terms: [slip, gate, paper, record, proof, written, document, time]
+    text: "I have the gate slip. It shows that the van came in at four, and that the keys were given to Rashid at twenty past eight."
+  - id: dw1.floor_work
+    kind: perception
+    effect: defence
+    links: [record.recovery, record.vehicle]
+    points: 2
+    finding: "The defence witness had seen other men working on the floor of the van a week earlier, when the accused was not there."
+    terms: [floor, repair, workshop, men, working, welding, week, earlier, changed]
+    text: "A week before that, two men were working on the floor of that van. The owner had sent them. Rashid was not there."
+  - id: dw1.friend
+    kind: perception
+    effect: prosecution
+    links: [record.accused]
+    points: -2
+    finding: "The defence witness admitted in cross-examination that he and the accused are from the same village and share a room."
+    terms: [friend, friends, know, village, relation, room, close, years, family]
+    text: "Yes, he is from my village. We share a room in the city."
+  - id: dw1.never_told
+    kind: perception
+    effect: prosecution
+    links: [record.accused]
+    points: -2
+    finding: "The defence witness never told the police, though he knew that the accused was in jail."
+    terms: [police, told, tell, inform, statement, earlier, before, silent, jail, arrest, why]
+    text: "I did not go to the police. I was afraid that they would keep me as well."
+  - id: dw1.no_writing
+    when: {depot: memory}
+    kind: perception
+    effect: prosecution
+    links: [record.vehicle]
+    points: -2
+    finding: "The defence witness agreed that nothing in writing supports him, and that he loads many vans in a day."
+    terms: [writing, paper, record, proof, remember, sure, many, vans, day, slip, memory]
+    text: "I have nothing in writing. We load thirty vans in a day. I am telling you what I remember."
+  - id: dw1.slip_silent
+    when: {depot: slip}
+    kind: perception
+    effect: prosecution
+    links: [record.vehicle]
+    points: -1
+    finding: "The defence witness agreed that the slip does not say who loaded the van, or what was under its floor."
+    terms: [slip, say, loaded, written, floor, who, what, prove, signature]
+    text: "It is correct that the slip does not say who loaded the van, or what was in it."
+  - id: dw1.not_known_led
+    kind: assertion
+    effect: defence
+    planned: true
+    links: [record.accused]
+    points: 1
+    finding: "In chief the defence witness agreed, in answer to a leading question no one objected to, that the accused could not have known."
+    terms: []
+    text: "Yes. He could not have known about it."
+  - id: dw1.mechanic_said
+    kind: hearsay
+    effect: defence
+    planned: true
+    links: [record.vehicle]
+    excluded_as: "what a mechanic told the defence witness"
+    terms: []
+    text: "The mechanic told me that the owner wanted a place under the floor that no one would find."
+questions:
+  - id: dw1.chief.introduction
+    phase: chief
+    asked_by: defence
+    order: first
+    text: "You are Gul Zaman, and you load vans at the depot from which this van left?"
+    draws: "dw1.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: dw1.chief.evening
+    phase: chief
+    asked_by: defence
+    value: 5
+    text: "Tell the Court what you saw at the depot on the evening of 3 March."
+    draws: "dw1.saw_loaded"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on who had the van before the accused, which bears on his knowledge."
+    overruled: "Overruled. Who had the van before him is relevant. The witness may answer."
+  - id: dw1.chief.slip
+    when: {depot: slip}
+    phase: chief
+    asked_by: defence
+    value: 4
+    text: "Is there any record of that evening?"
+    draws: "dw1.slip"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on a relevant fact."
+    overruled: "Overruled. The witness may answer."
+  - id: dw1.chief.floor
+    phase: chief
+    asked_by: defence
+    value: 4
+    text: "Did you ever see anyone working on that van?"
+    draws: "dw1.floor_work"
+    flaw: NONE
+    article: QSO-133
+    why: "Who could have made the hidden space is relevant."
+    overruled: "Overruled. The witness may answer."
+  - id: dw1.chief.could_not_know
+    phase: chief
+    asked_by: defence
+    value: 1
+    text: "So he could not have known what was under that floor, could he?"
+    draws: "dw1.not_known_led"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on the very point in dispute, to your own witness, in examination-in-chief."
+    sustained: "Sustained. The rule is the same for both sides, counsel: do not lead your own witness."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.chief.mechanic
+    phase: chief
+    asked_by: defence
+    value: 0
+    text: "What did the mechanic tell you about the work on the floor?"
+    draws: "dw1.mechanic_said"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "The mechanic can come and say it; oral evidence must be direct (Article 71)."
+    sustained: "Sustained. Call the mechanic, if you wish the Court to hear it."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.cross.friend
+    phase: cross
+    asked_by: prosecution
+    value: 5
+    text: "You and the accused are from the same village, aren't you?"
+    draws: "dw1.friend"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, but in cross-examination; it goes to his credit (Article 151)."
+    overruled: "Overruled. Leading is permitted in cross-examination, and his interest is relevant."
+  - id: dw1.cross.silent
+    phase: cross
+    asked_by: prosecution
+    value: 5
+    text: "Your friend was in jail, and you knew all this. When did you tell the police?"
+    draws: "dw1.never_told"
+    flaw: NONE
+    article: QSO-133
+    why: "His silence goes to his credit."
+    overruled: "Overruled. The witness will answer."
+  - id: dw1.cross.writing
+    when: {depot: memory}
+    phase: cross
+    asked_by: prosecution
+    value: 4
+    text: "What do you have in writing to support any of this?"
+    draws: "dw1.no_writing"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests his means of knowledge."
+    overruled: "Overruled. The witness will answer."
+  - id: dw1.cross.slip
+    when: {depot: slip}
+    phase: cross
+    asked_by: prosecution
+    value: 4
+    text: "Show the Court where this slip says who loaded the van."
+    draws: "dw1.slip_silent"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests what the document proves."
+    overruled: "Overruled. The witness will answer."
+  - id: dw1.cross.insult
+    phase: cross
+    asked_by: prosecution
+    value: 1
+    text: "You would say anything for a man from your own village, wouldn't you?"
+    draws: "dw1.friend"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "It is put to insult the witness, not to draw out a fact (Article 148)."
+    sustained: "Sustained. Put a proper question, Mr. Prosecutor."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.cross.guess
+    phase: cross
+    asked_by: prosecution
+    value: 1
+    text: "Then why do you suppose the owner has not come here to say so himself?"
+    draws: "dw1.never_told"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "He cannot speak to what was in the owner's mind (Article 71)."
+    sustained: "Sustained. The witness cannot answer for the owner."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.re.keys
+    phase: re
+    asked_by: defence
+    text: "Explain to the Court how the van stood when you gave him the keys."
+    draws: "dw1.saw_loaded"
+    flaw: NONE
+    article: QSO-133
+    why: "It explains a matter raised in cross-examination."
+    overruled: "Overruled. The witness may answer."
+draw:
+  low: {proper: 2, flawed: 0, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 2, flawed: 1, court: 0}

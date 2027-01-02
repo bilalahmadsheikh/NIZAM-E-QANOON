@@ -243,7 +243,7 @@ class Draft:
     packet_digest: str
     prompt_sha256: str
     completion: ProviderCompletion
-    # D-395: judgment claims withheld at T0, each (claim id, judgment ids, reason); empty when none was
+    # D-395, D-457: claims withheld at T0, each (claim id, judgment ids, reason); empty when none was
     withheld: tuple = ()
     # D-424: quotes put right from the record at T0, each (claim id, what was done)
     mended: tuple = ()

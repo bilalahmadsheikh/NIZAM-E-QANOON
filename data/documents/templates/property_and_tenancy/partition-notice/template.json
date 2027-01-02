@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "id": "partition-notice",
+  "category": "property_and_tenancy",
+  "language": "en",
+  "title": "Notice to Co-owners to Divide a Property",
+  "purpose": "Letter asking brothers, sisters or other co-owners to divide a jointly owned or inherited house, shop or plot before a partition suit is filed",
+  "keywords": [
+    "partition",
+    "co-owner",
+    "inherited house",
+    "joint property",
+    "share in property",
+    "brother sister share",
+    "taqseem",
+    "batwara",
+    "division of property",
+    "sale of joint house"
+  ],
+  "source": {
+    "file": "tools/papers (partition-notice)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "11dba71c0d0b321c6c7a502fde6b03959ba9da15a6949864acdee95b94aace1c"
+  },
+  "document_kind": "legal_notice",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "notice_date",
+      "label": "Date of the letter",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "co_owners",
+      "label": "The co-owners it is sent to: names and addresses",
+      "type": "multiline",
+      "required": true,
+      "help": "One on each line",
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "sender_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "sender_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "sender_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "sender_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "sender_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "property",
+      "label": "The property: address and area",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "how_owned",
+      "label": "How it came to be jointly owned",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 1500
+      }
+    },
+    {
+      "key": "your_share",
+      "label": "The share you claim",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "who_holds_it",
+      "label": "Who lives in it, uses it or collects its rent now",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "proposal",
+      "label": "How you propose to divide it",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "reply_days",
+      "label": "Days you give for a reply",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1,
+        "max": 180
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

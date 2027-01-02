@@ -140,7 +140,7 @@ catalogued item either landed or carries a declared, evidence-backed acquisition
    reconciled against each law's own table of contents.
 4. **Enrich:** footnotes bound positionally, `Ins./Subs./Om.` parsed into amendment events (raw note kept),
    enactment, commencement, extent and repeal recorded, the General Clauses Act defaults applied.
-5. **Release** only through quality gates (`docs/CORPUS-CRITERIA.md`) and the audit (`./nz audit`, 59 criteria).
+5. **Release** only through quality gates (`docs/CORPUS-CRITERIA.md`) and the audit (`./nz audit`, 60 criteria).
 
 **Judgments** (`nizam/corpus/judgment*.py`, `nizam/storage/judgment_*.py`): courts are data, with dated binding rules
 read from the Constitution (Arts. 189, 201, 203, 203GG) and the AJK and GB founding texts; one record per case

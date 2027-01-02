@@ -1,0 +1,55 @@
+template_id: partition-notice
+category: property_and_tenancy
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: The Punjab Partition of Immovable Property Act 2012 covers jointly owned property other than agricultural
+          land. Agricultural land is divided on an application to a Revenue Officer instead.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/PUNJAB_PARTITION_OF_IMMOVABLE_PROPERTY_ACT%2C_2012.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Partition of Immovable Property Act 2012, section 3(1)(c); Punjab Land Revenue Act 1967, section
+          135.
+      applicability:
+        filing:
+          value: not_required
+          reason: It is sent to the co-owners; nothing is filed.
+        stamp_paper:
+          value: not_required
+          reason: A letter is not usually on stamp paper.
+      office:
+        value: null
+        source_url: null
+        last_verified: null
+        note: It is sent to the co-owners, not filed.
+      procedure:
+      - text: Sign the letter and make one copy for each co-owner and one for yourself.
+      - text: Send each copy in a way that proves delivery, for example registered post with acknowledgement due,
+          and keep the receipts.
+      - text: If nothing is agreed, a co-owner may file a suit for partition, giving the details of the property,
+          naming all the other co-owners as defendants and attaching the documents.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/PUNJAB_PARTITION_OF_IMMOVABLE_PROPERTY_ACT%2C_2012.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Partition of Immovable Property Act 2012, section 4.
+      - text: The court gives the defendants notice to appear on a date not more than ten days away.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/PUNJAB_PARTITION_OF_IMMOVABLE_PROPERTY_ACT%2C_2012.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Partition of Immovable Property Act 2012, section 5(1).
+      procedure_note: The Act does not ask for a letter before the suit; it is a way to settle first and to show
+        that you asked. An inherited property usually needs the heirs' names entered or a succession paper first.
+law:
+- document: 6137
+  unit: '3'
+  says: other than agricultural land or land subservient to agriculture, jointly owned by two or more persons
+- document: 6137
+  unit: '4'
+  says: citing all other co- owners as defendants and attaching all the relevant documents in his reach or possession
+- document: 4389
+  unit: '135'
+  says: may apply to a Revenue Officer for partition of his share in the land
+open_questions:
+- Which court receives partition suits in each district, and what court fee applies to the share claimed?

@@ -1,6 +1,6 @@
 # Khyber Pakhtunkhwa: 911 laws
 
-Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 900 current, 11 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2027-01-02 by `tools/law_register.py` from the database; do not edit by hand. 891 current, 20 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -73,7 +73,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 67 | The Khyber Pakhtunkhwa Sugar Factories Control Act, 1950 | act | XXII | 1950 | current |  |  | 103 | en |
 | 68 | The Khyber Pakhtunkhwa Tenancy Act, 1950 | act | XXV | 1950 | current |  |  | 443 | en |
 | 69 | The Punjab Soil Reclamation Act, 1952 | act | XXI | 1952 | current |  |  | 466 | en |
-| 70 | The Charitable Funds (Regulation of Collections ) Act, 1953 | act | XXXI | 1953 | current | 1953-11-03 | 1953-11-03 | 70 | en |
+| 70 | The Charitable Funds (Regulation of Collections ) Act, 1953 | act | XXXI | 1953 | not_current from 2019-01-01 | 1953-11-03 | 1953-11-03 | 70 | en |
 | 71 | The Khyber Pakhtunkhwa New Irrigation Projects (Planned Development) Act, 1953 | act | XIII | 1953 | current |  |  | 151 | en |
 | 72 | The West Pakistan General Clauses Act, 1956 | act | VI | 1956 | current | 1956-06-30 |  | 157 | en |
 | 73 | The West Pakistan Requisitioning of Immovable Property (Temporary Powers) Act, 1956 | act |  | 1956 | current | 1956-06-30 | 1956-06-30 | 74 | en |
@@ -84,12 +84,12 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 78 | The West Pakistan Agricultural Development Finance Corporation (Recovery of Arrears) Act, 1958 | act | XVIII | 1958 | current | 1958-04-23 | 1958-04-23 | 7 | en |
 | 79 | The West Pakistan Agriculturists Loans Act, 1958 | act | XVII | 1958 | current | 1958-04-23 |  | 19 | en |
 | 80 | The West Pakistan Departmental Inquiries (Powers) Act, 1958 | act | XLV | 1958 | current | 1958-09-23 |  | 7 | en |
-| 81 | The West Pakistan Entertainments Duty Act, 1958 | act | X | 1958 | current | 1958-04-23 | 1958-04-23 | 84 | en |
+| 81 | The West Pakistan Entertainments Duty Act, 1958 | act | X | 1958 | not_current from 2020-07-01 | 1958-04-23 | 1958-04-23 | 84 | en |
 | 82 | The West Pakistan Essential Services (Maintenance) Act, 1958 | act | XXXIV | 1958 | current | 1958-04-24 | 1958-04-24 | 33 | en |
 | 83 | The West Pakistan Foodstuffs (Control) Act, 1958 | act | XX | 1958 | current | 1958-04-23 | 1958-04-23 | 51 | en |
 | 84 | The West Pakistan Graveyards (Preservation and Maintenance) Act, 1958 | act | XXV | 1958 | current | 1958-04-24 | 1958-04-24 | 76 | en |
 | 85 | The West Pakistan Motor Vehicles Taxation Act, 1958 | act | XXXII | 1958 | current | 1958-04-24 | 1958-04-24 | 110 | en |
-| 86 | The West Pakistan National Calamities (Prevention and Relief) Act, 1958 | act | XXXIII | 1958 | current | 1958-04-24 | 1958-04-24 | 55 | en |
+| 86 | The West Pakistan National Calamities (Prevention and Relief) Act, 1958 | act | XXXIII | 1958 | not_current from 2007-08-17 | 1958-04-24 | 1958-04-24 | 55 | en |
 | 87 | The West Pakistan Requisitioned Land (Continuance) Act, 1958 | act | XXX | 1958 | current | 1958-04-24 | 1958-04-24 | 39 | en |
 | 88 | The West Pakistan Urban Immovable Property Tax Act, 1958 | act | V | 1958 | current | 1958-04-10 |  | 197 | en |
 | 89 | The West Pakistan Vaccination Ordinance, 1958 | ordinance | XXVII | 1958 | current |  |  | 47 | en |
@@ -231,7 +231,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 225 | West Pakistan Repealing Ordinance, 1970 | ordinance | XVIII | 1970 | current | 1970-06-19 |  | 11 | en |
 | 226 | West Pakistan Requisitioning of Stage Carriages (Temporary Powers) Ordinance, 1970 | ordinance | XIII | 1970 | current | 1970-04-30 | 1970-04-30 | 35 | en |
 | 227 | The Khyber Pakhtunkhwa Finance Ordinance, 1971 | ordinance | IV | 1971 | current |  |  | 45 | en |
-| 228 | The Khyber Pakhtunkhwa Gomal Zam Project (Control and Prevention of Speculation in Land) Ordinance, 1971 | ordinance |  | 1971 | current |  |  | 71 | en |
+| 228 | The Khyber Pakhtunkhwa Gomal Zam Project (Control and Prevention of Speculation in Land) Ordinance, 1971 | ordinance |  | 1971 | not_current from 2001-08-04 |  |  | 71 | en |
 | 229 | The Khyber Pakhtunkhwa Government Education and Training Institutions Ordinance, 1971 | ordinance | 111 | 1971 | current |  |  | 94 | en |
 | 230 | The Khyber Pakhtunkhwa Text Book Board Ordinance, 1971 | ordinance | 1 | 1971 | current |  |  | 190 | en |
 | 231 | Cotton Yarn (Fixation of Price and Distribution) Order, 1972 | order |  | 1972 | current |  |  | 34 | en |
@@ -266,7 +266,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 260 | Finance Act, 1975 | act | II | 1975 | current | 1975-06-20 |  | 49 | en |
 | 261 | Khyber Medical College And Hayat Shaheed Teaching Hospital (Taking Over) Act, 1975 | act | VI | 1975 | current | 1975-08-01 |  | 25 | en |
 | 262 | Khyber Pakhtunkhwa Minister (Salaries, Allowances and Privileges) Act, 1975 | act | IV | 1975 | current | 1975-06-23 | 1975-06-23 | 93 | en |
-| 263 | Khyber Pakhtunkhwa Speaker and Deputy Speaker’s (Salaries, Allowances and Privileges) Act, 1975 | act | III | 1975 | current |  |  | 149 | en |
+| 263 | Khyber Pakhtunkhwa Speaker and Deputy Speaker’s (Salaries, Allowances and Privileges) Act, 1975 | act | III | 1975 | not_current from 2026-01-01 |  |  | 149 | en |
 | 264 | Land Reforms (Appointment of Manager of Impartible Joint Holdings) Rules, 1975 | rules |  | 1975 | current |  |  | 49 | en |
 | 265 | Land Reforms (Procedure for Ejectment Suits) Rules, 1975 | rules |  | 1975 | current |  |  | 22 | en |
 | 266 | Police Rules, 1975 | rules |  | 1975 | current |  |  | 96 | en |
@@ -365,7 +365,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 359 | Local Councils (Inspection) Rules, 1988 | rules |  | 1988 | current | 1988-10-15 |  | 34 | en |
 | 360 | Local Councils Provincial Unified Group of Functionaries (Regularization of Services) Rules, 1988 | rules |  | 1988 | current | 1988-04-24 |  | 16 | en |
 | 361 | Prohibition of Firing and Use of Explosive Substance at Marriages and Other Ceremonies) Act, 1988 | act | IV | 1988 | current |  |  | 15 | en |
-| 362 | Provincial Assembly (Powers, Immunities And Privileges) Act, 1988 | act | IX | 1988 | current |  |  | 146 | en |
+| 362 | Provincial Assembly (Powers, Immunities And Privileges) Act, 1988 | act | IX | 1988 | not_current from 2026-01-01 |  |  | 146 | en |
 | 363 | Provincial Assembly of Khyber Pakhtunkhwa Procedure and Conduct of Business Rules, 1988 | rules |  | 1988 | current |  |  | 859 | en |
 | 364 | Salinity Control And Reclamation Of Land Act, 1988 | act | VI | 1988 | current |  |  | 54 | en |
 | 365 | Advisers and Special Assistants to the Chief Minister (Appointment) Act, 1989 | act | VI | 1989 | current |  |  | 12 | en |
@@ -383,7 +383,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 377 | Bank of Khyber Act, 1991 | act | XIV | 1991 | current |  |  | 149 | en |
 | 378 | Disabled Persons Employment and Rehabilitation Rules, 1991 | rules |  | 1991 | current |  |  | 155 | en |
 | 379 | Employees Social Security Institution (Revised) Service Regulation, 1991 | regulation |  | 1991 | current | 1991-06-01 |  | 97 | en |
-| 380 | Payment Of Dearness Allowances To Certain Employees Act, 1991 | act | II | 1991 | current |  |  | 37 | en |
+| 380 | Payment Of Dearness Allowances To Certain Employees Act, 1991 | act | II | 1991 | not_current from 2013-01-01 |  |  | 37 | en |
 | 381 | Professions, Trade and Callings Tax Rules, 1991 | rules |  | 1991 | current | 1991-02-04 |  | 34 | en |
 | 382 | Revision of Record-of-Rights Validation Act, 1991 | act | IV | 1991 | current |  |  | 5 | en |
 | 383 | Subordinate Judiciary Service Tribunal Act, 1991 | act | VIII | 1991 | current |  |  | 35 | en |
@@ -579,7 +579,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 573 | Removal From Service (Special Powers) (Repeal) Act, 2011 | act | XIV | 2011 | current |  |  | 6 | en |
 | 574 | Supervision of Curricula, Text Board and Maintenance of Standards of Education Act, 2011 | act | VII | 2011 | current |  |  | 22 | en |
 | 575 | The Khyber Pakhtunkhwa Establishment of Information Technology Board Act, 2011 | act | XI | 2011 | current |  |  | 109 | en |
-| 576 | The Khyber Pakhtunkhwa Zakat and Ushr Act, 2011 | act | XVII | 2011 | current |  |  | 415 | en |
+| 576 | The Khyber Pakhtunkhwa Zakat and Ushr Act, 2011 | act | XVII | 2011 | current |  |  | 405 | en |
 | 577 | Arms Policy 2012 | act |  | 2012 | current |  |  | 36 | en |
 | 578 | Borstal Institution Act, 2012 | act | XIV | 2012 | current |  |  | 98 | en |
 | 579 | Cessation of Payment of Arrears on Advance Increments on Higher Educational Qualification Act, 2012 | act | IX | 2012 | current |  |  | 7 | en |
@@ -646,7 +646,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 640 | The Khyber Pakhtunkhwa Right to Public Services Act, 2014 | act | IV | 2014 | current |  |  | 155 | en |
 | 641 | The Khyber Pakhtunkhwa Senior Citizens Act, 2014 | act | XXXV | 2014 | current |  |  | 83 | en |
 | 642 | The Khyber Pakhtunkhwa Surrender of Illicit Arms Act, 2014 | act | XVII | 2014 | current |  |  | 44 | en |
-| 643 | The Khyber Pakhtunkhwa Tibb and Homeopathic Employees (Regularization of Services) Act, 2014 | act | VII | 2014 | current |  |  | 17 | en |
+| 643 | The Khyber Pakhtunkhwa Tibb and Homeopathic Employees (Regularization of Services) Act, 2014 | act | VII | 2014 | not_current from 2016-01-01 |  |  | 17 | en |
 | 644 | The Provincially Administered Tribal Areas Provincial Levies Force Regulation, 2014 | regulation |  | 2014 | current |  |  | 53 | en |
 | 645 | Community Embedded Employees of Lady Health Workers Program (Efficiency & Discipline) Rules, 2015 | rules |  | 2015 | current | 2015-01-29 |  | 128 | en |
 | 646 | Development Authority Service Rules, 2015 | rules |  | 2015 | current | 2015-09-23 |  | 50 | en |
@@ -733,7 +733,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 727 | The Khyber Pakhtunkhwa Employees of Transport Department (Regularization of Services) Act, 2017 | act | XX | 2017 | current |  |  | 34 | en |
 | 728 | The Khyber Pakhtunkhwa Finance Act, 2017 | act | XXVI | 2017 | current |  |  | 75 | en |
 | 729 | The Khyber Pakhtunkhwa Mental Health Act, 2017 | act | XVII | 2017 | current |  |  | 256 | en |
-| 730 | The Khyber Pakhtunkhwa Mines and Minerals Act, 2017 | act | XXXVI | 2017 | current |  | 2017-01-03 | 986 | en |
+| 730 | The Khyber Pakhtunkhwa Mines and Minerals Act, 2017 | act | XXXVI | 2017 | current |  | 2017-01-03 | 985 | en |
 | 731 | The Khyber Pakhtunkhwa Police Act, 2017 | act | II | 2017 | current |  |  | 686 | en |
 | 732 | The Khyber Pakhtunkhwa Private Schools Regulatory Authority Act, 2017 | act | XXV | 2017 | current |  |  | 144 | en |
 | 733 | The Khyber Pakhtunkhwa Public Health (Surveillance and Response) Act, 2017 | act | XXX | 2017 | current |  |  | 110 | en |
@@ -851,7 +851,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 845 | Khyber Pakhtunkhwa Provincial Housing Authority (Job Description of Ministerial Staff BPS 16 & Below) Regulations, 2022 | regulation |  | 2022 | current |  |  | 71 | en |
 | 846 | Khyber Pakhtunkhwa Provincial Housing Authority (Leave) Regulations, 2022 | regulation |  | 2022 | current |  |  | 107 | en |
 | 847 | Khyber Pakhtunkhwa Provincial Housing Authority Employees (Appeal) Regulations, 2022 | regulation |  | 2022 | current |  |  | 33 | en |
-| 848 | Khyber Pakhtunkhwa Provincial Housing Authority Employees (Appointment Promotion and Transfer) Regulations, 2022 | regulation |  | 2022 | current |  |  | 160 | en |
+| 848 | Khyber Pakhtunkhwa Provincial Housing Authority Employees (Appointment Promotion and Transfer) Regulations, 2022 | regulation |  | 2022 | current |  |  | 159 | en |
 | 849 | Khyber Pakhtunkhwa Provincial Housing Authority Employees (Conduct) Regulations, 2022 | regulation |  | 2022 | current |  |  | 119 | en |
 | 850 | Khyber Pakhtunkhwa Provincial Housing Authority Employees (Contributory Provident Fund and Gratuity) Regulations, 2022 | regulation |  | 2022 | current |  |  | 45 | en |
 | 851 | Khyber Pakhtunkhwa Provincial Housing Authority Employees (Efficiency & Discipline) Regulations, 2022 | regulation |  | 2022 | current |  |  | 158 | en |
@@ -862,7 +862,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 856 | The Khyber Pakhtunkhwa Apprenticeship Act, 2022 | act | XXXV | 2022 | current |  |  | 102 | en |
 | 857 | The Khyber Pakhtunkhwa Commerce and Trade Statistics Act, 2022 | act | XXXVI | 2022 | current |  |  | 58 | en |
 | 858 | The Khyber Pakhtunkhwa Deserving Artists Welfare Endowment Fund Act, 2022 | act | III | 2022 | current |  |  | 59 | en |
-| 859 | The Khyber Pakhtunkhwa Employees of Transport Department (Regularization of Services) Act, 2022 | act | XXIV | 2022 | current |  |  | 25 | en |
+| 859 | The Khyber Pakhtunkhwa Employees of Transport Department (Regularization of Services) Act, 2022 | act | XXIV | 2022 | not_current from 2022-06-12 |  |  | 25 | en |
 | 860 | The Khyber Pakhtunkhwa Finance (Amendment) Act, 2022 | act | XXXIX | 2022 | current |  |  | 5 | en |
 | 861 | The Khyber Pakhtunkhwa Finance Act, 2022 | act | XXIX | 2022 | current |  | 2022-07-01 | 48 | en |
 | 862 | The Khyber Pakhtunkhwa Fiscal Responsibility and Debt Management Act, 2022 | act | XVI | 2022 | current |  |  | 121 | en |
@@ -894,7 +894,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 888 | The Khyber Pakhtunkhwa Charitable Commission (Employees Terms and Condition of Service) Rules, 2024 | rules |  | 2024 | current |  |  | 94 | en |
 | 889 | The Khyber Pakhtunkhwa Debt Management Fund Rules, 2024 | rules |  | 2024 | current | 2024-10-02 |  | 40 | en |
 | 890 | The Khyber Pakhtunkhwa Employees of Transport Department (Regularization of Services) (Repeal) Act, 2024 | act | XIV | 2024 | current |  | 2022-06-12 | 8 | en |
-| 891 | The Khyber Pakhtunkhwa Finance Act, 2024 | act | I | 2024 | current |  | 2024-07-01 | 310 | en |
+| 891 | The Khyber Pakhtunkhwa Finance Act, 2024 | act | I | 2024 | current |  | 2024-07-01 | 309 | en |
 | 892 | The Khyber Pakhtunkhwa Non-Governmental Organizations Registration (Working in the Field of Human Rights) Rules, 2024 | rules |  | 2024 | current | 2024-11-05 |  | 82 | en |
 | 893 | The Khyber Pakhtunkhwa Parks and Horticulture Act, 2024 | act |  | 2024 | current |  |  | 187 | en |
 | 894 | The Khyber Pakhtunkhwa Provincial Assembly Secretariat Employees (Terms and Conditions of Services) Act, 2024 | act | IX | 2024 | current |  |  | 102 | en |

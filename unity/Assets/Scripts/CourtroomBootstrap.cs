@@ -99,7 +99,8 @@ namespace NizamEQanoon.Unity
             // The other witnesses of a longer hearing (D-429). They wait outside the court until they are called.
             var others = new[]
             {
-                CreateWitness("Complainant", CourtroomCharacterIds.WitnessComplainant, "Accused", new Color(.62f, .70f, .60f), positions),
+                TrialCases.Selected.LookOf(CourtroomCharacterIds.WitnessComplainant) == "officer" ? CreateWitness("Police officer", CourtroomCharacterIds.WitnessComplainant, "PoliceOfficer", new Color(.90f, .88f, .84f), positions) // D-466: the case says who wears the uniform
+                    : CreateWitness("Complainant", CourtroomCharacterIds.WitnessComplainant, "Accused", new Color(.62f, .70f, .60f), positions),
                 CreateWitness("Medical officer", CourtroomCharacterIds.WitnessDoctor, "Prosecutor", Color.white, positions),
                 CreateWitness("Investigating officer", CourtroomCharacterIds.WitnessOfficer, "PoliceOfficer", Color.white, positions),
                 CreateWitness("Defence witness", CourtroomCharacterIds.WitnessDefence, "Accused", new Color(.86f, .74f, .55f), positions)
@@ -165,6 +166,7 @@ namespace NizamEQanoon.Unity
             }, choreography);
             presentation.ConfigureMode(backend.TrialMode);
             presentation.WantsTrialFile = () => StartCoroutine(backend.GetTrialStory(presentation.UseTrialStory, _ => presentation.TrialFileUnavailable()));
+            presentation.ListTrialCases = backend.ListTrialCases; presentation.LawNamed = backend.GetLaw;
             presentation.ConfigureCaseDiary();
             presentation.SetConnectionRetry(() => StartCoroutine(BeginWhenReady(backend, simulation, presentation, opening)));
             presentation.ConfigureCaseNavigation(() => StartCoroutine(BeginWhenReady(backend, simulation, presentation, opening)));
@@ -189,7 +191,7 @@ namespace NizamEQanoon.Unity
             else yield return backend.GetTrialStory(story => { opening.UseStory(story); presentation.UseTrialStory(story); },
                 error => Debug.LogWarning($"No prologue: {error}")); // D-412; D-414: the trial's own case file
             // A saved hearing the service no longer holds is a new one: it is told and charged from the start, never "resumed" (D-441).
-            const string saved = "NizamEQanoon.TrialSession";
+            var saved = TrialCases.SessionKey;
             if (backend.TrialMode && PlayerPrefs.HasKey(saved))
                 yield return backend.LoadTrial(PlayerPrefs.GetString(saved), _ => { }, error => { if (error == "Trial session not found") { PlayerPrefs.DeleteKey(saved); presentation.RefreshSetup(); } }); // the menu then says "Begin"
             // A hearing saved by an earlier run is resumed, not begun again (D-414); the controller starts after the opening.

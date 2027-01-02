@@ -152,6 +152,33 @@ def test_a_server_without_exactly_the_pinned_adapter_is_refused(held):
     assert isinstance(out, GenerationFailure) and "MODEL_NOT_PINNED" in out.detail and not seen
 
 
+@pytest.mark.parametrize("path", ["/v1/models", "/lora-adapters"])
+def test_one_failed_status_read_does_not_call_the_writer_down(path, monkeypatch):
+    """D-470: beside a long prompt the adapter list failed once and a whole answer was refused as if the models were down"""
+    from nizam.generation.providers import openai_compat as M
+    monkeypatch.setattr(M, "RESEND_PAUSE_S", 0)
+    seen, asked = [], []
+    ok = _lora_server(["/a/writer-lora-assembly6-step198.gguf"], seen)
+
+    def server(fail):
+        def handler(request):
+            if request.url.path == path:
+                asked.append(path)
+                if len(asked) <= len(fail):
+                    if fail[len(asked) - 1] is None:
+                        raise httpx.ReadTimeout("slow")
+                    return httpx.Response(fail[len(asked) - 1], json={"detail": "busy"})
+            return ok.handler(request)
+        return OpenAICompatProvider("http://gpu-host:8000", MODEL, transport=httpx.MockTransport(handler), adapter=ADAPTER)
+    assert isinstance(propose(_req(), server([503, None])), Draft) and len(asked) == 3
+    asked.clear()
+    out = propose(_req(), server([503, 503, 503]))                          # a server that stays down is still down
+    assert isinstance(out, GenerationFailure) and len(asked) == 3
+    asked.clear()
+    out = propose(_req(), server([401]))                                    # a refusal is not asked again
+    assert isinstance(out, GenerationFailure) and len(asked) == 1
+
+
 def test_the_base_model_sends_no_adapter_and_an_adapter_needs_its_full_hash():
     seen = []
     assert isinstance(propose(_req(), _provider(seen=seen)), Draft) and "lora" not in seen[0]

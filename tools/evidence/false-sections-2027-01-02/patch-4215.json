@@ -1,0 +1,13 @@
+[
+ {
+  "document_id": 4215,
+  "page_no": 45,
+  "render": "tools/evidence/false-sections-2027-01-02/4215-p45.png",
+  "render_sha256": "369450d37969070eba00c0067b6caf164a2c33cf3fb0e2b3ed862ead0d20044e",
+  "match_text": "first March, \n1984. The",
+  "before_text": "first March, \n1984. The",
+  "after_text": "first March, 1984. The",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 45 prints '(b) A agrees absolutely in writing to pay B, Rs. 1,000 on the first March, 1984. The fact that, at the same time, an oral agreement was made that the money should not be pai'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ }
+]

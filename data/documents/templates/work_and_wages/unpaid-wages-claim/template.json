@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "id": "unpaid-wages-claim",
+  "category": "work_and_wages",
+  "language": "en",
+  "title": "Claim for Unpaid or Deducted Wages",
+  "purpose": "Application of an employed person to the Authority under the Payment of Wages Act 1936 for delayed wages or an unlawful deduction, following Form A of the Rules",
+  "keywords": [
+    "unpaid wages",
+    "salary not paid",
+    "tankhwah",
+    "mazdoori",
+    "deduction from salary",
+    "employer",
+    "labour",
+    "worker",
+    "final settlement",
+    "gratuity",
+    "provident fund",
+    "job dues"
+  ],
+  "source": {
+    "file": "tools/papers (unpaid-wages-claim)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "1d7ab92b98c96acded9c1054c28374f4d13b13537c646faa605e4e804930a24b"
+  },
+  "document_kind": "form",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "area",
+      "label": "Area or district of the Authority",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "worker_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "worker_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "worker_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "worker_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "worker_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "workplace",
+      "label": "Factory, shop or establishment where you work or worked",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "job",
+      "label": "Your job there, and since when",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "employer",
+      "label": "Who is responsible for paying you: name, post and address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 400
+      }
+    },
+    {
+      "key": "claim_facts",
+      "label": "The wage periods not paid, or the sum deducted, with dates",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "explanation",
+      "label": "Anything more: dues of provident fund or gratuity, reasons for a delay in applying",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "amount_claimed",
+      "label": "Total of what you claim, in rupees",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1
+      }
+    },
+    {
+      "key": "compensation",
+      "label": "Compensation you ask for, in rupees",
+      "type": "number",
+      "required": false,
+      "validation": {
+        "min": 0
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": true,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

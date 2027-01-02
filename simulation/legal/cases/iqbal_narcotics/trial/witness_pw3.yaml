@@ -1,0 +1,247 @@
+# PW-3 Dr. Waqar Hashmi, the Government Analyst (D-466). His signed report is conclusive unless rebutted (section 36(2)), but the
+# Supreme Court has said a report that does not name its tests is no such report (J-PROTOCOL). And it speaks only of what was sent to him.
+witness: {id: witness_03, name: Dr. Waqar Hashmi, called_as: PW-3}
+prefix: pw3
+facts:
+  - id: pw3.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, doctor, analyst, laboratory, government, qualified, yourself, chemist]
+    text: "I am Dr. Waqar Hashmi. I am the Government Analyst at the laboratory. I signed this report."
+  - id: pw3.received
+    kind: perception
+    effect: prosecution
+    links: [record.transit]
+    points: -1
+    finding: "The analyst received ten sealed parcels, and the seals were whole when they reached him."
+    terms: [received, parcels, sealed, seals, intact, condition, arrived, ten, whole]
+    text: "Ten sealed parcels were received on the twelfth of March. The seals on them were whole."
+  - id: pw3.result
+    kind: perception
+    effect: prosecution
+    links: [record.analysis]
+    points: -2
+    finding: "The analyst proved that all ten samples are charas."
+    terms: [result, charas, found, analysis, conclusion, samples, opinion, substance, tested, find]
+    text: "All ten samples are charas."
+  - id: pw3.tests_named
+    when: {report: full}
+    kind: perception
+    effect: prosecution
+    links: [record.analysis]
+    points: -1
+    finding: "The report names the tests done on each sample and gives their results."
+    terms: [tests, test, protocol, protocols, method, written, report, rule, applied, results]
+    text: "The report names the tests I did on each sample, and gives the result of each test."
+  - id: pw3.tests_missing
+    when: {report: bare}
+    kind: perception
+    effect: defence
+    links: [record.analysis]
+    points: 3
+    finding: "The analyst's report does not say what tests were done, or give their results."
+    terms: [tests, test, protocol, protocols, method, written, report, rule, applied, results, missing]
+    text: "The report does not name the tests. It gives only my conclusion. I did the tests, but I did not write them down in the report."
+  - id: pw3.carrier_unknown
+    kind: perception
+    effect: defence
+    links: [record.transit]
+    points: 1
+    finding: "The analyst could not say who carried the samples to the laboratory."
+    terms: [carried, brought, who, constable, messenger, delivered, name, handed, counter]
+    text: "They came in at the reception counter. I do not know who brought them."
+  - id: pw3.days
+    kind: perception
+    effect: defence
+    links: [record.transit]
+    points: 1
+    finding: "The analyst agreed that the samples were taken on 3 March and reached the laboratory on 12 March."
+    terms: [days, nine, date, twelfth, third, delay, when, late, between]
+    text: "The label says the samples were taken on the third of March. They reached us on the twelfth. I know nothing of where they were in between."
+  - id: pw3.not_whose
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "The analyst agreed that his report says what the samples are, and not where they came from."
+    terms: [whose, accused, van, source, connect, belongs, came, where, rashid, tell]
+    text: "I can say what the samples are. I cannot say where they came from, or whose they were."
+  - id: pw3.never_saw_bulk
+    kind: perception
+    effect: defence
+    links: [record.samples]
+    points: 1
+    finding: "The analyst never saw the ten packets themselves."
+    terms: [packets, bulk, whole, twelve, kilograms, rest, eleventh, seen, remaining, saw]
+    text: "I tested the samples only, a few grams from each parcel. I never saw the packets themselves."
+  - id: pw3.whole_led
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.recovery, record.analysis]
+    points: -2
+    finding: "In chief the analyst agreed, in answer to a leading question no one objected to, that the whole twelve kilograms was charas."
+    terms: []
+    text: "Yes, all twelve kilograms."
+  - id: pw3.trade_opinion
+    kind: opinion
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    excluded_as: "the analyst's guess about who the packets were meant for"
+    terms: []
+    text: "I would say that it was meant for dealers in the city."
+questions:
+  - id: pw3.chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "Dr. Hashmi, you are the Government Analyst, and you signed this report?"
+    draws: "pw3.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: pw3.chief.result
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "What did you find when you examined the samples?"
+    draws: "pw3.result"
+    flaw: NONE
+    article: QSO-59
+    why: "An expert may state what he found and his opinion on it (Article 59)."
+    overruled: "Overruled. It is the very matter on which he is an expert."
+  - id: pw3.chief.condition
+    phase: chief
+    asked_by: prosecution
+    value: 4
+    text: "In what condition did the parcels reach you?"
+    draws: "pw3.received"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on the last link of custody."
+    overruled: "Overruled. The condition of the parcels is relevant. The witness may answer."
+  - id: pw3.chief.tests
+    when: {report: full}
+    phase: chief
+    asked_by: prosecution
+    value: 3
+    text: "What does your report say about the tests you did?"
+    draws: "pw3.tests_named"
+    flaw: NONE
+    article: QSO-59
+    why: "The tests are the ground of the expert's opinion."
+    overruled: "Overruled. The grounds of his opinion are relevant. The witness may answer."
+  - id: pw3.chief.whole
+    phase: chief
+    asked_by: prosecution
+    text: "So all twelve kilograms found in that van was charas, wasn't it?"
+    draws: "pw3.whole_led"
+    rephrase_draws: "pw3.result"
+    flaw: LEADING
+    article: QSO-137
+    why: "He tested samples, and the question puts the whole quantity into his mouth in examination-in-chief."
+    sustained: "Sustained. Ask the witness what he tested, and what he found. Do not tell him."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What was it that you tested, and what was it found to be?"
+  - id: pw3.chief.trade
+    phase: chief
+    asked_by: prosecution
+    text: "For whom do you think such a quantity was meant, Doctor?"
+    draws: "pw3.trade_opinion"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "Nothing in a laboratory shows who would have bought it. It is a guess, not an expert's opinion."
+    sustained: "Sustained. He is an analyst, not an investigator. Move on."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw3.cross.tests
+    when: {report: bare}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Show the Court where your report names the tests you did and gives their results."
+    draws: "pw3.tests_missing"
+    flaw: NONE
+    article: QSO-59
+    why: "An expert's opinion is worth what its grounds are worth, and the report must show them."
+    overruled: "Overruled. The grounds of the opinion may be tested. The witness will answer."
+  - id: pw3.cross.carrier
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Who brought these samples to your laboratory?"
+    draws: "pw3.carrier_unknown"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests the last link of custody."
+    overruled: "Overruled. The witness will answer."
+  - id: pw3.cross.between
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "Where were these samples between the third of March and the twelfth?"
+    draws: "pw3.days"
+    flaw: NONE
+    article: QSO-133
+    why: "It marks the limit of what the analyst can prove."
+    overruled: "Overruled. The witness will answer."
+  - id: pw3.cross.whose
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "Nothing in your report tells the Court where these samples came from. You agree?"
+    draws: "pw3.not_whose"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, and permitted in cross-examination."
+    overruled: "Overruled. Leading is permitted in cross-examination."
+  - id: pw3.cross.bulk
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "Did you ever see the ten packets themselves?"
+    draws: "pw3.never_saw_bulk"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests what the report covers."
+    overruled: "Overruled. The witness will answer."
+  - id: pw3.cross.stamp
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "You are only a rubber stamp for the police, are you not?"
+    draws: "pw3.received"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "It is put to insult the witness, not to draw out a fact (Article 148)."
+    sustained: "Sustained. You will be civil to the witness, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw3.re.result
+    phase: re
+    asked_by: prosecution
+    text: "To be clear, Doctor: what were the samples found to be?"
+    draws: "pw3.result"
+    flaw: NONE
+    article: QSO-133
+    why: "It clears up a matter spoken to in cross-examination."
+    overruled: "Overruled. The witness may answer."
+  - id: pw3.re.whole
+    phase: re
+    asked_by: prosecution
+    text: "And the whole of the twelve kilograms was the same substance, wasn't it?"
+    draws: "pw3.whole_led"
+    rephrase_draws: "pw3.result"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on a matter he did not test, in re-examination."
+    sustained: "Sustained. He tested samples. Do not lead him beyond them."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What did you test, Doctor, and what did you find?"
+draw:
+  low: {proper: 1, flawed: 1, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 2, flawed: 2, court: 0}

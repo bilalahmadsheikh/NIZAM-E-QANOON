@@ -61,7 +61,7 @@ namespace NizamEQanoon.Unity
                 return;
             }
             Stop();
-            steps = StepsFor(trialController.CurrentState.role);
+            steps = StepsFor(trialController.CurrentState);
             running = true;
             trialController.StateChanged += OnStateChanged;
             stepIndex = -1;
@@ -122,21 +122,29 @@ namespace NizamEQanoon.Unity
 
         private static Step ReadTheRecord(string why) => new Step
         {
-            Path = "Court Actions Menu/Inspect evidence: Mobile CDR summary",
+            Path = "Court Actions Menu/Inspect evidence: " + exhibit,
             Fallback = "Court Actions Menu/Exhibits",
             Text = why,
             AlreadySatisfied = state => Reached(state) >= 1 || state.evidence != null && state.evidence.Any(item => item.inspected),
             Completes = state => Happened(state, "EvidenceExamined"),
         };
 
-        private static Step[] StepsFor(string role) => role == "judge" ? JudgeSteps() : role == "prosecution" ? StateSteps() : DefenceSteps();
+        // The case's own exhibit, witness and weak point; everything else the guide says is true of any trial (D-466).
+        private static string exhibit = "Exhibit", witness = "the first witness"; private static TrialGuide guide = new TrialGuide();
+        private static Step[] StepsFor(TrialState state)
+        {
+            exhibit = state.evidence != null && state.evidence.Length > 0 ? state.evidence[0].title : "first exhibit";
+            witness = state.cast != null && state.cast.Length > 0 && !string.IsNullOrEmpty(state.cast[0].name) ? state.cast[0].name : "the first witness";
+            guide = TrialCases.Selected.guide ?? new TrialGuide();
+            return state.role == "judge" ? JudgeSteps() : state.role == "prosecution" ? StateSteps() : DefenceSteps();
+        }
 
         private static Step[] DefenceSteps() => new[]
         {
-            ReadTheRecord("Never put anything before the Court you haven't read yourself first. <b>Inspect</b> the Mobile CDR summary the way you'd read a client's file before a hearing.\n\n<i>What this means:</i> inspecting is your own private review of an exhibit - it does not put anything before the Court yet."),
+            ReadTheRecord($"Never put anything before the Court you haven't read yourself first. <b>Inspect</b> the {exhibit} the way you'd read a client's file before a hearing.\n\n<i>What this means:</i> inspecting is your own private review of an exhibit - it does not put anything before the Court yet."),
             new Step
             {
-                Path = "Court Actions Menu/Present evidence: Mobile CDR summary",
+                Path = "Court Actions Menu/Present evidence: " + exhibit,
                 Fallback = "Court Actions Menu/Exhibits",
                 Text = "Reading it isn't enough - the record only helps you if it's actually before the Court. <b>Present</b> that exhibit.\n\n<i>What this means:</i> presenting formally places the exhibit on the record, where the Court and the opposing side can rely on it.",
                 AlreadySatisfied = state => Reached(state) >= 1 || state.evidence != null && state.evidence.Any(item => item.presented),
@@ -145,7 +153,7 @@ namespace NizamEQanoon.Unity
             new Step
             {
                 Path = "Court Actions Menu/State calls its witness",
-                Text = "The State's whole case leans on identification. You don't take that on faith: let the State <b>call Sana Tariq</b>, and test it yourself.\n\n<i>What this means:</i> the State must prove its case, so its witnesses come first. Nothing a witness knows is part of the case until it is said here.",
+                Text = $"The State's whole case leans on {guide.leans_on ?? "its witnesses"}. You don't take that on faith: let the State <b>call {witness}</b>, and test it yourself.\n\n<i>What this means:</i> the State must prove its case, so its witnesses come first. Nothing a witness knows is part of the case until it is said here.",
                 AlreadySatisfied = state => Reached(state) >= 1,
                 Completes = state => Happened(state, "WitnessCalled"),
             },
@@ -161,7 +169,7 @@ namespace NizamEQanoon.Unity
             {
                 Path = "Student Input",
                 When = state => state.examination_phase == "cross",
-                Text = "Now you cross-examine. Go straight at the weak link, not around it. <b>Ask</b> her about the identification: type it, press Speak, or take a question from <b>Your notes</b> on the left.\n\n<i>What this means:</i> leading questions are allowed in cross, but State counsel will object to hearsay, speculation or badgering, and the Court rules on the spot. Every answer she gives becomes part of the record you can later argue from.",
+                Text = $"Now you cross-examine. Go straight at the weak link, not around it. <b>Ask</b> about {guide.ask_about ?? "what the witness really saw"}: type it, press Speak, or take a question from <b>Your notes</b> on the left.\n\n<i>What this means:</i> leading questions are allowed in cross, but State counsel will object to hearsay, speculation or badgering, and the Court rules on the spot. Every answer given becomes part of the record you can later argue from.",
                 AlreadySatisfied = state => Reached(state) > 1,
                 Completes = state => Happened(state, "StudentSpeak"),
             },
@@ -187,11 +195,11 @@ namespace NizamEQanoon.Unity
 
         private static Step[] StateSteps() => new[]
         {
-            ReadTheRecord("The State must prove its case, so know what your file really shows. <b>Inspect</b> the Mobile CDR summary before anyone tests it.\n\n<i>What this means:</i> a call record that covers a wide area proves less than it seems to. Better you find that than the defence."),
+            ReadTheRecord($"The State must prove its case, so know what your file really shows. <b>Inspect</b> the {exhibit} before anyone tests it.\n\n<i>What this means:</i> {guide.exhibit_point ?? "a paper often proves less than it seems to"}. Better you find that than the defence."),
             new Step
             {
                 Path = "Court Actions Menu/Call your first witness",
-                Text = "Your case starts with a person, not a paper. <b>Call Sana Tariq</b>.\n\n<i>What this means:</i> nothing she knows is part of the case until she says it here, on oath.",
+                Text = $"Your case starts with a person, not a paper. <b>Call {witness}</b>.\n\n<i>What this means:</i> nothing a witness knows is part of the case until it is said here, on oath.",
                 AlreadySatisfied = state => Reached(state) >= 1,
                 Completes = state => Happened(state, "WitnessCalled"),
             },
@@ -199,7 +207,7 @@ namespace NizamEQanoon.Unity
             {
                 Path = "Student Input",
                 When = state => state.examination_phase == "chief" && !state.HasPendingQuestion,
-                Text = "She is your witness, so let her tell it. <b>Ask open questions</b>: where were you, what did you see, what happened next. Type one, press Speak, or take one from <b>Your notes</b>.\n\n<i>What this means:</i> in chief you may not suggest the answer; the defence will object that you are leading, and the Court will usually agree.",
+                Text = "This is your witness, so let them tell it. <b>Ask open questions</b>: where were you, what did you see, what happened next. Type one, press Speak, or take one from <b>Your notes</b>.\n\n<i>What this means:</i> in chief you may not suggest the answer; the defence will object that you are leading, and the Court will usually agree.",
                 AlreadySatisfied = state => Reached(state) > 1 || state.examination_phase != "chief" && state.witness_state != "waiting",
                 Completes = state => Happened(state, "StudentSpeak"),
             },

@@ -84,3 +84,28 @@ def test_a_sub_section_excepted_from_a_repeal_is_served_without_its_repealed_sib
     assert served(cur, 4188, "s_7", "2026-11-17")
     assert not served(cur, 4188, "s_7.ss_2", "2026-11-17")
     assert not served(cur, 4188, "s_1", "2026-11-17")
+
+
+def test_a_section_one_area_has_taken_out_says_so_where_it_is_still_served():
+    """D-496: KP's 2020 Act took sections 100 to 103 out of the Code of Civil Procedure; the Code runs on everywhere else"""
+    from datetime import date
+
+    from nizam.storage.library_read import LibraryRead
+    repo = LibraryRead()
+    repo.open()
+    try:
+        with repo.transaction() as conn:
+            row = conn.execute("""SELECT v.provision_id FROM v_provision_repeal_current v JOIN provision p ON p.id = v.provision_id
+                                   WHERE v.territory = 'kp' AND p.label = '101'""").fetchone()
+        unit = row["provision_id"] if isinstance(row, dict) else row[0]
+        day = date(2027, 1, 2)
+        for area in (None, "sindh"):
+            assert repo.unit_text(unit, as_of=day, territory=area)["nodes"]
+        (note,) = repo.unit_text(unit, as_of=day)["withdrawn_in"]
+        assert note["territory"] == "kp" and "2020" in note["law"] and note["provision_id"]
+        assert repo.unit_text(unit, as_of=day, territory="sindh")["withdrawn_in"] == []
+        there = repo.unit_text(unit, as_of=day, territory="kp")
+        assert there["nodes"] == [] and there["not_served"] == "unit_repealed" and there["withdrawn_in"]
+        assert repo.unit_text(unit, as_of=date(2019, 6, 1))["withdrawn_in"] == []
+    finally:
+        repo.close()

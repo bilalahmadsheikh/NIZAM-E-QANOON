@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart' as law;
 import '../design/components.dart';
 import '../design/heritage_art.dart';
+import '../design/search_box.dart';
 import '../domain/heritage.dart' show Motif;
 import '../domain/law_status.dart';
 import '../state/library_state.dart';
@@ -23,6 +24,9 @@ class CatalogueScreen extends ConsumerStatefulWidget {
 }
 
 const _jurisdictions = ['', 'fed', 'punjab', 'sindh', 'kp', 'balochistan', 'ict', 'ajk', 'gb'];
+/// The reader's own area stands beside federal law, not at the end of the row (D-468).
+List<String> _where(String area) =>
+    _jurisdictions.contains(area) && area.isNotEmpty ? ['', 'fed', area, ..._jurisdictions.skip(2).where((j) => j != area)] : _jurisdictions;
 const _kinds = {
   '': 'All kinds',
   'act': 'Acts',
@@ -63,7 +67,6 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
   Widget build(BuildContext context) {
     final query = (q: q, jurisdiction: jurisdiction, kind: kind);
     final result = ref.watch(catalogueProvider(query));
-    final scheme = Theme.of(context).colorScheme;
     return LibraryScaffold(
       title: 'The legal library',
       body: ReadingWidth(
@@ -89,49 +92,13 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Search a title, or what a law is about. Lists open with the laws other laws cite most — '
-                      'the Codes and Acts practice turns on.',
-                      style: TextStyle(height: 1.5),
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: search,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: _search,
-                      decoration: InputDecoration(
-                        hintText: 'A title or a subject — robbery, bail, rent…',
-                        prefixIcon: const Icon(Icons.search),
-                        filled: true,
-                        fillColor: scheme.surface,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(28)),
-                        suffixIcon: q.isEmpty
-                            ? IconButton(tooltip: 'Search', onPressed: () => _search(search.text), icon: const Icon(Icons.arrow_forward))
-                            : IconButton(tooltip: 'Clear the search', onPressed: () => _search(''), icon: const Icon(Icons.close)),
-                      ),
-                    ),
-                    if (q.isEmpty) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text('Try', style: TextStyle(fontSize: 12, color: scheme.secondary)),
-                          for (final t in _tries)
-                            ActionChip(
-                              label: Text(t, style: const TextStyle(fontSize: 13)),
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => _search(t),
-                            ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
+                    SearchBox(controller: search, hint: 'A title or a subject', asked: q, onSearch: _search),
+                    if (q.isEmpty) ...[const SizedBox(height: 10), TryRow(_tries, _search)],
+                    const SizedBox(height: 6),
                     _ChipRow(
                       label: 'Where',
-                      values: [for (final j in _jurisdictions) (j, j.isEmpty ? 'Everywhere' : jurisdictionName(j))],
+                      values: [for (final j in _where(ref.watch(territoryProvider))) (j, j.isEmpty ? 'Everywhere' : jurisdictionName(j))],
                       selected: jurisdiction,
                       onSelected: (v) => setState(() => jurisdiction = v),
                       avatar: (v) => v.isEmpty ? null : RegionGlyph(v, size: 18),
@@ -173,7 +140,7 @@ class _CatalogueScreenState extends ConsumerState<CatalogueScreen> {
                               itemCount: page.items.length,
                               itemBuilder: (context, i) => Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
-                                child: _SubjectCard(hit: page.items[i]),
+                                child: _SubjectCard(hit: page.items[i], words: page.query),
                               ),
                             ),
                     ),
@@ -263,35 +230,16 @@ class _ChipRow extends StatelessWidget {
   const _ChipRow({required this.label, required this.values, required this.selected, required this.onSelected,
       this.avatar});
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          SizedBox(
-            width: 46,
-            child: Text(label.toUpperCase(),
-                style: TextStyle(fontSize: 10, letterSpacing: 1.2, color: Theme.of(context).colorScheme.secondary)),
+  Widget build(BuildContext context) => SideRow(label: label, children: [
+        for (final (value, text) in values)
+          ChoiceChip(
+            avatar: avatar?.call(value),
+            label: Text(text, style: const TextStyle(fontSize: 13)),
+            selected: selected == value,
+            visualDensity: VisualDensity.compact,
+            onSelected: (_) => onSelected(value),
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final (value, text) in values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        avatar: avatar?.call(value),
-                        label: Text(text, style: const TextStyle(fontSize: 13)),
-                        selected: selected == value,
-                        visualDensity: VisualDensity.compact,
-                        onSelected: (_) => onSelected(value),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
+      ]);
 }
 
 IconData _kindIcon(String kind) => switch (kind) {
@@ -394,7 +342,8 @@ class InstrumentCard extends StatelessWidget {
 /// A law that deals with the subject searched, with the sections that say it -- each opens in the reader.
 class _SubjectCard extends StatelessWidget {
   final law.SubjectHit hit;
-  const _SubjectCard({required this.hit});
+  final String words;
+  const _SubjectCard({required this.hit, required this.words});
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -456,10 +405,13 @@ class _SubjectCard extends StatelessWidget {
               ),
             ),
           if (hit.matches > hit.units.length)
+            // the law opens on the same words, so the rest of its matching sections are there (D-468)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
-              child: Text('${hit.matches - hit.units.length} more matching sections in this law',
-                  style: TextStyle(fontSize: 12, color: scheme.secondary)),
+              padding: const EdgeInsets.fromLTRB(4, 0, 16, 4),
+              child: TextButton(
+                onPressed: () => context.push('/instrument/${item.id}?find=${Uri.encodeQueryComponent(words)}'),
+                child: Text('See ${hit.matches - hit.units.length} more in this law'),
+              ),
             ),
         ],
       ),

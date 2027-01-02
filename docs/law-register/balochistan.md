@@ -1,6 +1,6 @@
 # Balochistan: 1,030 laws
 
-Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 1,018 current, 11 not current, 1 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2027-01-02 by `tools/law_register.py` from the database; do not edit by hand. 1,013 current, 16 not current, 1 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -8,7 +8,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 2 | Balochistan Confinement of State Prisoners Regulation, 1818 | regulation | III | 1818 | current |  |  | 20 | en |
 | 3 | The Judicial Officers Protection Act, 1850 | act | XVIII | 1850 | historical from 1947-08-15 | 1850-04-04 |  | 2 | en |
 | 4 | The Punjab Frontier Jagir Revenue Collection (Central) Regulation, 1874 | regulation |  | 1874 | current |  |  | 5 | en |
-| 5 | The Balochistan Forest Regulation, 1890 | regulation | V | 1890 | current | 1890-06-07 |  | 163 | en |
+| 5 | The Balochistan Forest Regulation, 1890 | regulation | V | 1890 | not_current from 2022-04-20 | 1890-06-07 |  | 163 | en |
 | 6 | Frontier Murderous Outrages Regulation, 1901 | regulation | IV | 1901 | current |  |  | 45 | en |
 | 7 | The Balochistan Laws Regulation, 1913 | regulation | II | 1913 | current | 1913-08-18 | 1913-08-18 | 40 | en |
 | 8 | The Balochistan Excise Regulation, 1915 | regulation | I | 1915 | current |  |  | 308 | en |
@@ -69,7 +69,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 63 | بلوچستان قومی آفات (انسداد اور دادرسی ایکٹ) (توسیع قبائلی علاقوں) ضابطہ، ۱۹۶۳ | act |  | 1963 | current |  |  | 3 | ur |
 | 64 | مجموعہ ضابطہ دیوانی (مغربی پاکستان ترمیمی) ایکٹ ۱۹۶۳ء | act |  | 1963 | current |  |  | 3 | ur |
 | 65 | پاکستان مجموعہ تعزیرات (مغربی پاکستان ترمیمی) ایکٹ ۱۹۶۳ء | act |  | 1963 | current |  |  | 1 | ur |
-| 66 | The Balochistan Finance Act, 1964 | act | XXXIV | 1964 | current |  |  | 118 | en |
+| 66 | The Balochistan Finance Act, 1964 | act | XXXIV | 1964 | current |  |  | 116 | en |
 | 67 | The Balochistan Firewood and Charcoal Restriction Act, 1964 | act | XI | 1964 | current |  |  | 26 | en |
 | 68 | The Balochistan Prohibition of Walver Act, 1964 | act | I | 1964 | current |  |  | 13 | en |
 | 69 | The Balochistan Redemption and Restitution of Mortgaged Lands Act, 1964 | act | XIX | 1964 | current | 1964-04-04 |  | 99 | en |
@@ -263,14 +263,14 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 257 | The Balochistan Local Government (Amendment) Act, 1989 | act | X | 1989 | current |  |  | 4 | en |
 | 258 | The Balochistan Public Service Commission Act, 1989 | act | II | 1989 | current |  |  | 54 | en |
 | 259 | The Balochistan Public Service Commission Act, 1989 (Amendment-2018) | act | II | 1989 | current |  |  | 54 | en |
-| 260 | The Balochistan Service Tribunals (Amendment) Act, 1989 | act |  | 1989 | current |  |  | 3 | en |
+| 260 | The Balochistan Service Tribunals (Amendment) Act, 1989 | act |  | 1989 | current |  |  | 7 | en |
 | 261 | The Balochistan Speakers and Deputy Speakers (Salaries, Allowances and Privileges) (Amendment) Act, 1989 | act | IV | 1989 | current |  |  | 5 | en |
 | 262 | The Balochistan Water and Sanitation Authority Act, 1989 | act |  | 1989 | not_current from 2004-01-01 |  |  | 153 | en |
 | 263 | The Provincial Motor Vehicles (Amendment) Act, 1989 | act | VIII | 1989 | current |  |  | 9 | en |
 | 264 | The QTA Acquisition of Land (Housing N Dev Schemes) (Repeal) Act, 1989 | act | I | 1989 | current |  |  | 5 | en |
 | 265 | The Balochistan Chief Minister and Provincial Ministers (Salaries, Allowances and Privileges)(Amendment) Act, 1990 | act |  | 1990 | current |  |  | 5 | en |
 | 266 | The Balochistan Speaker's and Deputy Speaker's (Salaries, Allowances and Privileges) (Amendment) Act, 1990 | act |  | 1990 | current |  |  | 3 | en |
-| 267 | The Bolan Medical College (Board of Governors) Act, 1990 | act | III | 1990 | current |  |  | 58 | en |
+| 267 | The Bolan Medical College (Board of Governors) Act, 1990 | act | III | 1990 | not_current from 2017-01-01 |  |  | 58 | en |
 | 268 | Balochistan Agriculture Produce of Market Act, 1991 (2023) Chaman | act | 1 | 1991 | current |  |  | 12 | en |
 | 269 | Balochistan Agriculture Produce of Market Act, 1991 (2023) Killa Abdullah | act | 1 | 1991 | current |  |  | 11 | en |
 | 270 | Balochistan Agriculture Produce of Market Act, 1991 (2023) Lasbela | act | 1 | 1991 | current |  |  | 13 | en |
@@ -417,7 +417,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 411 | Gwadar Industrial Estates Development Authority (GIEDA) Balochistan Act, 2009 | act | IL | 2009 | current |  |  | 93 | en |
 | 412 | Library Department 16 and Above Service Rules, 2009 | rules |  | 2009 | current |  |  | 84 | en |
 | 413 | Library Department 16&A Service Rules, 2009 | rules |  | 2009 | current |  |  | 84 | en |
-| 414 | Shops and Establishments (Security) Act, 2009 | act | VI | 2009 | current |  |  | 13 | en |
+| 414 | Shops and Establishments (Security) Act, 2009 | act | VI | 2009 | not_current from 2024-12-03 |  |  | 13 | en |
 | 415 | The Balochistan Accommodation (Procedure for Allotment) Rules, 2009 | rules |  | 2009 | current |  |  | 100 | en |
 | 416 | The Balochistan Assembly Members (Salaries and Allowances) (Amendment) Act, 2009 | act | V | 2009 | current | 2009-07-06 | 2009-07-06 | 15 | en |
 | 417 | The Balochistan Assembly Members (Salaries, Allowances & Privileges) (Amendment) Act, 2009 | act |  | 2009 | current | 2009-07-06 | 2009-07-06 | 11 | en |
@@ -478,18 +478,18 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 472 | The Balochistan Civil Servants (Confirmation) Rules, 2012 | rules |  | 2012 | current |  |  | 116 | en |
 | 473 | The Balochistan Environmental Protection Act, 2012 | act | VIII | 2012 | current |  |  | 450 | en |
 | 474 | The Balochistan Government Rules of Business, 2012 | rules |  | 2012 | current |  |  | 1,592 | en |
-| 475 | The Balochistan Zakat & Ushr Act, 2012 (Amendment-2025) | act | I | 2012 | current |  |  | 444 | en |
-| 476 | The Balochistan Zakat and Ushr Act, 2012, Act, 2012 | act |  | 2012 | current |  |  | 361 | en |
+| 475 | The Balochistan Zakat & Ushr Act, 2012 (Amendment-2025) | act | I | 2012 | current |  |  | 431 | en |
+| 476 | The Balochistan Zakat and Ushr Act, 2012, Act, 2012 | act |  | 2012 | current |  |  | 354 | en |
 | 477 | The Code of Civil Procedure (Balochistan Amendment) Act, Act, 2012 | act | IX | 2012 | current |  |  | 3 | en |
 | 478 | The Gwadar Industrial Estates Development Authority (Amendment) Act, 2012 | act |  | 2012 | current |  |  | 8 | en |
 | 479 | University of Loralai Act, 2012 | act | VI | 2012 | current |  |  | 642 | en |
 | 480 | University of Turbat Act, 2012 | act | V | 2012 | current |  |  | 643 | en |
-| 481 | Zakat & Ushr Act, 2012 | act | I | 2012 | current |  |  | 431 | en |
+| 481 | Zakat & Ushr Act, 2012 | act | I | 2012 | current |  |  | 419 | en |
 | 482 | Balochistan Civil Servants (Appeal) Rules, 2013 | rules |  | 2013 | current |  |  | 106 | en |
 | 483 | Balochistan Local Government (Election) Rules, 2013 (Amendment 2023), 2023 | rules |  | 2013 | current |  |  | 32 | en |
 | 484 | Balochistan Service Tribunal (Amendment) Act, 2013 | act | II | 2013 | current |  |  | 29 | en |
 | 485 | Removal of Chairman, Vice Chairman and Member Rules, 2013 | rules |  | 2013 | current |  |  | 40 | en |
-| 486 | The Balochistan Finance Act, 2013 | act | I | 2013 | current |  |  | 89 | en |
+| 486 | The Balochistan Finance Act, 2013 | act | I | 2013 | current |  |  | 85 | en |
 | 487 | The Balochistan Local Government (Amendment) Act, 2013 | act | III | 2013 | current | 2013-09-04 | 2013-09-04 | 11 | en |
 | 488 | The Balochistan Procurement Regulatory Authority Amendment Act No. \|IV of 2013 | act | IV | 2013 | current | 2013-09-04 |  | 31 | en |
 | 489 | The Balochistan Stamp (Valuation Tables in respect of Land) Rules, 2013 | rules |  | 2013 | current |  |  | 24 | en |
@@ -500,7 +500,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 494 | Balochistan Domestic Violence (Prevention and Protection) Act, 2014 | act | VII | 2014 | current |  |  | 172 | en |
 | 495 | Balochistan Energy Department Directorate of Electricity (BPS 1 to BPS 15), Service Rules, 2014 | rules |  | 2014 | current |  |  | 101 | en |
 | 496 | Balochistan Energy Department, D.G of Electricity (BPS 16 and Above) Service Rules, 2014 | rules |  | 2014 | current |  |  | 99 | en |
-| 497 | Balochistan Ground Water Rights Administration Rules, 2014 | rules |  | 2014 | current |  |  | 362 | en |
+| 497 | Balochistan Ground Water Rights Administration Rules, 2014 | rules |  | 2014 | not_current from 2026-01-01 |  |  | 362 | en |
 | 498 | Balochistan Judicial Academy (Amendment ) Act 2014, Act, 2014 | act | XVIII | 2014 | current | 2014-07-03 | 2014-07-03 | 4 | en |
 | 499 | Balochistan Public Procurement Regulatory Authority Services Regulations, 2014 | regulation |  | 2014 | current |  |  | 656 | en |
 | 500 | Balochistan Public Procurement Rules, 2014 | rules |  | 2014 | current |  |  | 535 | en |
@@ -529,7 +529,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 523 | The Balochistan Coastal Development Authority (Amendment) Act, 2014 | act | X | 2014 | current | 2014-02-11 | 2014-02-11 | 4 | en |
 | 524 | The Balochistan Education Department, Technical Wing (B-16 and Above) (Women’s Section) Service Rules, 2014 | rules |  | 2014 | current |  |  | 74 | en |
 | 525 | The Balochistan Introduction of Mother Languages as Compulsory Additional Subject at Primary Level Act, 2014 | act | III | 2014 | current |  |  | 23 | en |
-| 526 | The Balochistan Local Government (Amendment) Act, 2014 | act | II | 2014 | current | 2014-01-24 | 2014-01-24 | 14 | en |
+| 526 | The Balochistan Local Government (Amendment) Act, 2014 | act | II | 2014 | not_current from 2015-03-04 | 2014-01-24 | 2014-01-24 | 14 | en |
 | 527 | The Balochistan Sea Fisheries ( Amendment ) Act, 2014 | act | IX | 2014 | current | 2014-02-14 | 2014-02-14 | 5 | en |
 | 528 | The Balochistan Speaker's and Deputy Speaker's (Salaries, Allowances, and Privileges) (Amendment) Act, 2014 | act |  | 2014 | current |  |  | 74 | en |
 | 529 | The Balochistan Speaker's and Dy. Speaker's Salaries, Allowances, Privileges (Amendment) Act, 2014 | act | XII | 2014 | current | 2014-02-14 | 2014-02-14 | 8 | en |
@@ -553,7 +553,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 547 | Balochistan Revenue Authority Act, 2015 | act | VII | 2015 | current |  | 2015-07-01 | 183 | en |
 | 548 | Balochistan Revenue Authority Act, 2015 | act | VII | 2015 | current |  | 2015-07-01 | 178 | en |
 | 549 | Balochistan Sale Tax Act, 2015 | act | VI | 2015 | current |  | 2015-07-01 | 1,546 | en |
-| 550 | Balochistan Sales Tax on Service Act, 2015 | act | VI | 2015 | current |  | 2015-07-01 | 670 | en |
+| 550 | Balochistan Sales Tax on Service Act, 2015 | act | VI | 2015 | current |  | 2015-07-01 | 667 | en |
 | 551 | Balochistan Subordinate Treasuries and Accounts (BPS 1 to 15) Service Rules, 2015 | rules |  | 2015 | current |  |  | 95 | en |
 | 552 | Balochistan University of Engineering and Technology (Amendment) Act, 2015 | act | XIII | 2015 | current | 2015-10-12 |  | 92 | en |
 | 553 | Balochistan University of Information Technology, Engineering and Management Sciences (Amendment) Act, 2015 | act | XII | 2015 | current | 2015-10-12 | 2015-10-12 | 100 | en |
@@ -575,7 +575,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 569 | The Balochistan Private Educational Institute Registration and Regulation Authority, Act, 2015 | regulation |  | 2015 | current | 2015-10-16 | 2015-10-16 | 159 | en |
 | 570 | The Balochistan Revenue Authority Act 2015, Act, 2015 | act | VII | 2015 | current | 2015-07-03 | 2015-07-01 | 172 | en |
 | 571 | The Balochistan Sales Tax Act 2015, Act, 2015 | act | VI | 2015 | current | 2015-07-03 | 2015-07-01 | 618 | en |
-| 572 | The Balochistan Tax on Services Act, 2015 | act | VI | 2015 | current |  | 2015-07-01 | 675 | en |
+| 572 | The Balochistan Tax on Services Act, 2015 | act | VI | 2015 | current |  | 2015-07-01 | 672 | en |
 | 573 | The Balochistan Tehsildari Service Rules, 2015 | rules |  | 2015 | current |  |  | 62 | en |
 | 574 | The Balochistan Tehsildari Service Rules, 2015 — Amendment Notification, 2021 | rules |  | 2015 | current |  |  | 18 | en |
 | 575 | The Balochistan Urban Immovable Property Tax ( Amendment) Act, 2015 | act | V | 2015 | current | 2015-05-08 |  | 3 | en |
@@ -861,7 +861,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 855 | The Balochistan Finance Act, 2021 No. XXI of 2021 | act | XXI | 2021 | current | 2021-06-29 |  | 81 | en |
 | 856 | The Balochistan Food Authority (Amendment) Act, 2021 | act |  | 2021 | current |  |  | 54 | en |
 | 857 | The Balochistan Food Authority (Amendment) Act, 2021. Act NO. XXVI of 2021 | act | XXVI | 2021 | current | 2021-12-06 | 2021-12-06 | 72 | en |
-| 858 | The Balochistan Food Fortification Act, 2021. Act NO. XXVII of 2021 | act | XXVII | 2021 | current | 2021-12-06 | 2021-12-06 | 182 | en |
+| 858 | The Balochistan Food Fortification Act, 2021. Act NO. XXVII of 2021 | act | XXVII | 2021 | current | 2021-12-06 | 2021-12-06 | 181 | en |
 | 859 | The Balochistan Forest and Wildlife Department (BPS 16 and Above) Service Rules, 2021 | rules |  | 2021 | current |  |  | 76 | en |
 | 860 | The Balochistan Forests and Wildlife Department (Soil Conservation Wing) (BPS-16 and Above) Service Rules, 2021 | rules |  | 2021 | current |  |  | 60 | en |
 | 861 | The Balochistan Forests and Wildlife Department (Wildlife Wing) (BPS 1 to 15) Service Rules, 2021 | rules |  | 2021 | current |  |  | 59 | en |

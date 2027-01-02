@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../data/documents_repository.dart';
 import '../domain/documents_models.dart';
 import '../platform/document_files.dart';
-import 'library_state.dart' show apiBaseUrl;
+import 'library_state.dart' show apiBaseUrl, territoryProvider;
 
 export '../data/documents_repository.dart' show DocumentFailure;
 
@@ -16,8 +16,12 @@ final documentsRepositoryProvider = Provider<DocumentsRepository>((ref) {
 
 final documentFilesProvider = Provider<DocumentFiles>((ref) => DeviceDocumentFiles());
 
-/// Punjab is the only province with process data for now; the server says which others it covers.
-final documentProvinceProvider = StateProvider<String>((ref) => 'punjab');
+/// The steps start from the reader's own area (Settings, D-468), else Punjab, which has the most process data; the server says what
+/// it covers.
+final documentProvinceProvider = StateProvider<String>((ref) {
+  final area = ref.watch(territoryProvider);
+  return area.isEmpty ? 'punjab' : area;
+});
 
 final documentsHealthProvider = FutureProvider.autoDispose<DocumentsHealth>(
   (ref) => ref.watch(documentsRepositoryProvider).health(),

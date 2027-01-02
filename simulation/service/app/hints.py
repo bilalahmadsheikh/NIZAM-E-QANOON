@@ -26,6 +26,8 @@ LISTEN = {"LEADING": ("Listen to how it ends. Does the question already hold its
           "NONE": ("Nothing need be wrong with a question for it to hurt. An objection that does not lie costs you the Judge's patience.", ["QSO-131"])}
 CHECKLIST = "Leading? Second-hand? A guess? Beside the point? An insult? Barred by law? If it is none of these, let it run."
 SHOWN = {"low": 5, "medium": 4, "hard": 3}
+# The laws the adviser is given whatever the moment.
+ALWAYS = {"defence": ["J-CHAIN", "J-DOUBT", "J-DOCK"], "prosecution": ["J-CHAIN-STATE", "J-MINOR", "J-SOLE"], "judge": ["J-DOUBT", "J-CHAIN", "CRPC-367"]}
 
 STRATEGY_SYSTEM = (
     "You advise {who} in a fictional Pakistani Sessions trial used only for advocacy practice. You are given where the hearing stands, the points already "
@@ -36,8 +38,9 @@ STRATEGY_SYSTEM = (
 
 
 class HintBook:
-    def __init__(self, path: Path, cards: LawCards) -> None:
+    def __init__(self, path: Path, cards: LawCards, always: dict[str, list[str]] | None = None) -> None:
         self.cards = cards
+        self.always = ALWAYS | (always or {})   # a case may name its own (D-466)
         self.hints = yaml.safe_load(path.read_text(encoding="utf-8"))["hints"]
         for item in self.hints:
             missing = [key for key in item["law"] if not cards.has(key)]
@@ -80,7 +83,7 @@ class HintBook:
 
     def strategy_payload(self, state: TrialState, sheet: HintSheet, points_for: list[str], points_against: list[str]) -> dict:
         laws = {card.id: card for hint in sheet.hints for card in hint.law}
-        for key in {"defence": ("J-CHAIN", "J-DOUBT", "J-DOCK"), "prosecution": ("J-CHAIN-STATE", "J-MINOR", "J-SOLE"), "judge": ("J-DOUBT", "J-CHAIN", "CRPC-367")}[state.role]:
+        for key in self.always[state.role]:
             laws.setdefault(key, self.cards.card(key))
         about = lambda card: self.cards.point(card.id) if card.id in self.cards.paragraphs else card.detail
         return {"stage": self._at(state), "witness": next((m.name for m in state.cast if m.id == state.witness_id), ""), "points_for": points_for[:12], "points_against": points_against[:12],

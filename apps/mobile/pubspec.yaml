@@ -44,6 +44,8 @@ dependencies:
   file_picker: 8.3.7
   share_plus: 10.1.4
   path_provider: 2.1.5
+  # D-480: the reader's own dates, encrypted with a key the phone's keystore holds
+  flutter_secure_storage: 9.2.4
   open_filex: 4.7.0
   video_player: ^2.10.1
   # D-421: the courtroom app's download is checked against the server's sha256 before it is installed

@@ -18,7 +18,10 @@ import 'documents.dart';
 /// nothing, and neither does the app).
 class DocumentFormScreen extends ConsumerStatefulWidget {
   final String documentId;
-  const DocumentFormScreen({super.key, required this.documentId});
+
+  /// What the chat has already filled (D-462)
+  final DocumentDraft? draft;
+  const DocumentFormScreen({super.key, required this.documentId, this.draft});
   @override
   ConsumerState<DocumentFormScreen> createState() => _DocumentFormScreenState();
 }
@@ -38,6 +41,9 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
   bool _lawyerAcknowledged = false;
   bool _busy = false;
 
+  /// The chat asked for the document itself, not only the form: it is made once, as soon as the form is there.
+  late bool _toMake = widget.draft?.make ?? false;
+
   /// The server lays the pages out with LibreOffice, which can take a while; the button says so.
   bool _previewing = false;
 
@@ -50,6 +56,9 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
   void initState() {
     super.initState();
     _files; // resolved now, because ref cannot be used in dispose()
+    for (final e in (widget.draft?.values ?? const <String, String>{}).entries) {
+      _controller(e.key).text = e.value;
+    }
   }
 
   @override
@@ -159,6 +168,12 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           // A Column, not a lazy list: every field must exist for the whole form to be validated.
           data: (detail) {
             if (_word != null) return _ready(detail);
+            if (_toMake && (detail.lawyerNotice == null || _lawyerAcknowledged)) {
+              _toMake = false;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _create(detail);
+              });
+            }
             return detail.lawyerNotice != null && !_lawyerAcknowledged ? _lawyerNotice(detail) : _form(detail);
           },
         ),
@@ -213,13 +228,14 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               if (detail.summary.isDraft) const Align(alignment: Alignment.centerLeft, child: DraftChip()),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text('${detail.summary.purpose}. Fields marked * are required.', style: const TextStyle(height: 1.5)),
+                child: Text('${detail.summary.purpose}.', style: const TextStyle(height: 1.5)),
               ),
-              const SizedBox(height: 8),
+              _needed(detail),
+              const SizedBox(height: 20),
               for (final field in detail.fields)
                 Padding(
                   key: _fieldKeys.putIfAbsent(field.key, GlobalKey.new),
-                  padding: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.only(bottom: 20),
                   child: DocumentFieldInput(
                     key: ValueKey('field-${field.key}'),
                     field: field,
@@ -254,7 +270,9 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                     helperMaxLines: 2,
                   ),
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
+              _needed(detail),
+              const SizedBox(height: 12),
               FilledButton.icon(
                 key: const Key('create-document'),
                 onPressed: _busy ? null : () => _create(detail),
@@ -269,6 +287,29 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           ),
         ),
       );
+
+  /// How many of the needed details are filled, at the top and above the button: what is left, never a guess at time.
+  Widget _needed(DocumentDetail detail) {
+    final needed = [for (final f in detail.fields) if (f.required) _controller(f.key)];
+    if (needed.isEmpty) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: Listenable.merge(needed),
+      builder: (context, _) {
+        final done = needed.where((c) => c.text.trim().isNotEmpty).length, left = needed.length - done;
+        return Semantics(
+          container: true,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(
+              left == 0 ? 'Every needed detail is filled.' : '$done of ${needed.length} needed details filled. They are marked *.',
+              style: const TextStyle(fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            ExcludeSemantics(child: LinearProgressIndicator(value: done / needed.length, minHeight: 4, borderRadius: BorderRadius.circular(2))),
+          ]),
+        );
+      },
+    );
+  }
 
   /// Which sheet the document will be laid out for, with what is known about it and where that comes from.
   Widget _paperChooser(DocumentDetail detail, PaperAdvice paper) {
@@ -348,6 +389,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           _values(detail),
           format: DocumentFormat.pdf,
           estampMargin: _estamp(detail),
+          topMarginMm: _topMargin(),
+          paperSize: _paper(detail),
         );
   }
 

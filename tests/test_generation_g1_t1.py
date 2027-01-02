@@ -74,6 +74,27 @@ def test_a_claim_is_checked_against_its_sources_words(claim, reason):
         assert why and why.startswith(reason), why
 
 
+def test_an_order_passed_by_a_tribunal_is_one_it_can_pass_and_nothing_more():
+    """D-481: read from a definition that grants no power in words; the allowance covers that one power only."""
+    law = ["\u201cfinal order\u201d means a final order passed by a Rent Tribunal including an order in respect of adjustment of pagri, security or costs"]
+    assert t1.check("A Rent Tribunal can pass a final order on adjustment of security.", law, {"fed"}, None) is None
+    for claim in ("A tenant can recover the security.", "The High Court can pass a final order on adjustment of security.",
+                  "A Rent Tribunal can pass a final order, and a tenant may refuse to pay costs."):
+        assert t1.check(claim, law, {"fed"}, None).startswith("T1_MODALITY"), claim
+
+
+def test_who_may_apply_is_read_from_the_rule_beside_it():
+    """D-481: the same person and the same body, and no other permission left over"""
+    law = ["\u201cfinal order\u201d means a final order passed by a Rent Tribunal including an order in respect of security"]
+    rule = ["If a landlord fails to fulfil an obligation, the tenant may file an application in the Rent Tribunal for an order."]
+    short = "A Rent Tribunal can pass a final order adjusting a security deposit, and the tenant can apply to that Tribunal."
+    assert t1.route_stated(short, law, rule)
+    assert not t1.route_stated(short, law, [])
+    assert not t1.route_stated(short.replace("the tenant can", "the landlord can"), law, rule)
+    assert not t1.route_stated(short.replace("that Tribunal", "the High Court"), law, rule)
+    assert not t1.route_stated(short + " The tenant may stop paying rent.", law, rule)
+
+
 def test_shall_never_becomes_may_nor_may_shall():
     duty_only = ["The officer shall record the statement in writing."]
     assert t1.check("The officer may record the statement.", duty_only, {"fed"}, None).startswith("T1_MODALITY")

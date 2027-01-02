@@ -1,0 +1,16 @@
+[
+ {
+  "document_id": 4419,
+  "page_no": 119,
+  "render": "tools/evidence/false-sections-2027-01-02/4419-p119.png",
+  "render_sha256": "69d89947ef1b3a8e0725ef5ec38d42cb82165cc16ee867806eb5660c67b220e0",
+  "source_apparatus_blocks": [
+   773630
+  ],
+  "match_text": "1The Order suspending the right to move any court for the en",
+  "before_text": "1The Order suspending the right to move any court for the en",
+  "after_text": "1The Order suspending the right to move any court for the en",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 119 prints '1The Order suspending the right to move any court for the enforcement of certain Fundamental Rights issued vide see Gaz. of Pak., 1973, Ext., Pt. I. p. 602, has been rescinded by S.R.O. 1093(I)/74, dated the 14th August.' as a footnote below the page rule (block 773630). It is an amendment or reference note, not law text."
+ }
+]

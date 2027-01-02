@@ -6,7 +6,8 @@ It replaces uvicorn's access lines, which went to logs/api.log beside tracebacks
     id        the request's id, returned to the client as X-Request-Id, so a reader's report can be matched to a line
     method, path, route   the path asked and the route that served it (route groups /v1/law/provisions/{id} as one)
     query     the query string of a GET. The library's and judgment search's words are in it: the owner's ruling of
-              28 Dec 2026 (D-427) keeps them. A POST's body is NEVER logged: a question to Ask Nizam is not here
+              28 Dec 2026 (D-427) keeps them. A POST's body is NEVER logged: a question to Ask Nizam is not here. Nor is
+              the query of PRIVATE_QUERY (D-469): what is typed to find a time limit says what happened to the person
     status, ms            the reply's code and the whole time to its last byte (a streamed answer included)
     client    the caller's address with its last part removed: enough to see one caller's burst, not who it was
     error     the exception's class when a route failed; its traceback is in logs/api.log
@@ -28,6 +29,7 @@ from pathlib import Path
 KEEP_DAYS = 14
 FILE = "api-requests.jsonl"
 QUERY_CHARS = 600
+PRIVATE_QUERY = ("/v1/limitation/", "/v1/forum")
 
 
 def log_dir() -> Path:
@@ -95,7 +97,8 @@ class RequestLog:
                 client = scope.get("client")
                 line = dict(ts=at.isoformat(timespec="milliseconds"), id=rid, method=scope["method"],
                             path=scope["path"], route=getattr(route, "path", None),
-                            query=(scope.get("query_string") or b"").decode("latin-1")[:QUERY_CHARS] or None,
+                            query=None if scope["path"].startswith(PRIVATE_QUERY) else
+                            (scope.get("query_string") or b"").decode("latin-1")[:QUERY_CHARS] or None,
                             status=seen["status"], ms=round((time.perf_counter() - t0) * 1000),
                             client=masked(client[0] if client else None))
                 if error:

@@ -1,0 +1,116 @@
+# The hints of this case (D-492): which laws can be used now, and what for. Same form and same rule as ahmed_appeal/trial/hints.yaml:
+# a hint says what the law allows and what it is good for, and its laws are shown from their records.
+case_id: saleem_online
+version: 1.0.0
+hints:
+  # ---- defence -----------------------------------------------------------------------------------------------
+  - {id: d.question, roles: [defence], at: [preparation], law: [J-SENDER, PECA-20, PECA-24],
+     title: "One question decides this case", text: "No one doubts what was done to her. The question is whose hand did it. What is on a phone or behind a number does not by itself say who used it."}
+  - {id: d.respect, roles: [defence], at: [preparation, cross], witness: witness_01, law: [QSO-148, QSO-146],
+     title: "She is not on trial", text: "The complainant tells the truth about what she knows. An insult to her is stopped by the Court and wins nothing. What helps you is what she does not know."}
+  - {id: d.leading, roles: [defence], at: [preparation], law: [QSO-137, J-LEADING],
+     title: "Silence lets it in", text: "A leading question to the State's own witness is barred only if you object, and only in time. \"It was the accused, wasn't it?\" is the one to listen for."}
+  - {id: d.counter, roles: [defence], at: [cross], witness: witness_01, lacks: [witness.others_counter], law: [J-SENDER, QSO-138], ask: cross.who_else,
+     title: "Who else was at the counter?", text: "A phone that several people can reach does not point to one of them. She can say how many she saw, and who gave her phone back."}
+  - {id: d.screens, roles: [defence], at: [cross], witness: witness_01, when: {messages: deleted}, lacks: [witness.screens_only], law: [QSO-164, J-DIGITAL], ask: cross.screens,
+     title: "Where are the messages themselves?", text: "The law admits evidence made by modern devices, and the courts test it with care. A picture of a screen is further from the source than the message."}
+  - {id: d.examined, roles: [defence], at: [cross], witness: witness_01, when: {messages: kept}, lacks: [witness.phone_not_examined], law: [J-FORENSIC, QSO-164], ask: cross.examined,
+     title: "No expert has seen her phone", text: "A High Court has held that a charge resting on messages needs forensic proof of them. Hers were still on her phone, and no one looked."}
+  - {id: d.complaint, roles: [defence], at: [cross], witness: witness_01, has: [witness.browsed_led], lacks: [witness.complaint_silent], law: [J-IMPROVE, QSO-140], ask: cross.complaint,
+     title: "She has just added something", text: "In chief she said that he was looking through her pictures. Her own complaint does not say so. Her attention can be drawn to what she wrote, gently."}
+  - {id: d.never_called, roles: [defence], at: [cross], witness: witness_01, lacks: [witness.never_contacted], law: [J-SENDER], ask: cross.never_called,
+     title: "Nothing from the man himself", text: "If he never called her and never asked her for anything, the number is all that joins him to the demand."}
+  - {id: d.seal, roles: [defence], at: [cross], witness: witness_02, when: {sealing: unsealed}, lacks: [pw2.unsealed], law: [J-UNSEALED, PECA-35], ask: pw2.cross.seal,
+     title: "An open envelope", text: "The Act tells an officer to protect the integrity of what he takes. The Islamabad High Court has said that a phone sent without a seal leaves tampering possible."}
+  - {id: d.seal_late, roles: [defence], at: [cross], witness: witness_02, when: {sealing: late}, lacks: [pw2.sealed_late], law: [J-SEALTIME, PECA-35], ask: pw2.cross.seal_date,
+     title: "Ten days without a seal", text: "A High Court has counted it against the State that devices were neither sent at once nor sealed when they were taken."}
+  - {id: d.sim, roles: [defence], at: [cross], witness: witness_02, lacks: [pw2.sim_unchecked], law: [J-UNSEALED, J-SIMLINK], ask: pw2.cross.sim,
+     title: "Where was the SIM?", text: "The number is the State's best evidence, and the phone is its second. Only the SIM joins one to the other, and two High Court judgments ask for it."}
+  - {id: d.other_man, roles: [defence], at: [cross], witness: witness_02, lacks: [pw2.other_man], law: [J-SENDER], ask: pw2.cross.waqas,
+     title: "The man who left", text: "An officer who never questioned the other man at the counter cannot tell the Court that it was not he."}
+  - {id: d.hash, roles: [defence], at: [cross], witness: witness_03, when: {report: bare}, lacks: [pw3.no_hash], law: [J-DIGITAL, QSO-59], ask: pw3.cross.hash,
+     title: "Was anything changed?", text: "An expert's opinion is worth what its grounds are worth. A report that cannot show that the phone was unchanged leaves a question open."}
+  - {id: d.holder, roles: [defence], at: [cross], witness: witness_03, lacks: [pw3.user_unknown], law: [J-SENDER, QSO-59], ask: pw3.cross.holder,
+     title: "The limit of the laboratory", text: "An examiner can say what was done on a phone. He cannot say whose hand held it, and he will tell the Court so if he is asked."}
+  - {id: d.customers, roles: [defence], at: [cross], witness: witness_03, lacks: [pw3.many_customers], law: [J-SENDER], ask: pw3.cross.customers,
+     title: "Whose pictures were on it?", text: "If the shop kept every customer's files on that phone, hers were there for an ordinary reason."}
+  - {id: d.keys, roles: [defence], at: [cross], witness: witness_04, lacks: [pw4.keys], law: [J-SENDER, QSO-133], ask: pw4.cross.keys,
+     title: "Twenty minutes to twelve", text: "The profile was opened from the shop's connection, late at night. Who could be inside at that hour is a question for the man who has the keys."}
+  - {id: d.shop_number, roles: [defence], at: [cross], witness: witness_04, lacks: [pw4.shop_number], law: [J-SIMLINK, J-SENDER], ask: pw4.cross.number,
+     title: "Why was the number there?", text: "A SIM in a man's name that lay at a shop's counter is not the same as a SIM in his pocket."}
+  - {id: d.interest, roles: [defence], at: [cross], witness: witness_04, lacks: [pw4.own_trouble], law: [QSO-151, QSO-138], ask: pw4.cross.blame,
+     title: "What he stands to gain", text: "A witness's own interest goes to his credit. In cross-examination you may put it to him directly."}
+  - {id: d.k, roles: [defence], at: [cross, defence_evidence], law: [CRPC-265K, J-265K], move: true,
+     title: "Acquittal without waiting", text: "The Court may acquit at any stage if there is no probability of conviction. Courts use the power sparingly, and asking too early tells the Judge you have little else."}
+  - {id: d.alibi_ticket, roles: [defence], at: [defence_evidence], when: {alibi: ticket}, law: [J-ALIBI, CRPC-265G],
+     title: "An alibi with a ticket", text: "An alibi is for the accused to make good, and the courts ask for records more than for relatives. This witness has a bus ticket. Calling a witness gives the State the last word."}
+  - {id: d.alibi_memory, roles: [defence], at: [defence_evidence], when: {alibi: memory}, law: [J-ALIBI, CRPC-265G],
+     title: "An alibi with no record", text: "An alibi that rests on a cousin's word alone is what the courts call insufficient. Calling him also gives the State the last word."}
+  - {id: d.own_witness, roles: [defence], at: [chief], witness: witness_05, law: [QSO-136, QSO-137],
+     title: "He is your witness now", text: "The rule against leading binds you with your own witness, just as it bound the State with theirs."}
+  - {id: d.close_identity, roles: [defence], at: [closing], has: [witness.others_counter, pw2.shared_address, pw3.user_unknown, pw4.all_used, pw4.keys], law: [J-SENDER, HC-SENDER-2026],
+     title: "Not proved whose hand", text: "The Court acts on what is argued. The record already holds other people with the same phone and the same connection."}
+  - {id: d.close_device, roles: [defence], at: [closing], has: [pw2.unsealed, pw2.sealed_late, pw3.no_hash, pw2.sim_unchecked], law: [J-UNSEALED, HC-DEVICE-2026],
+     title: "How the phone was kept", text: "A phone without a seal, and a SIM no one looked for: the Islamabad High Court named both of them as gaps in a case built on a phone."}
+  - {id: d.close_withheld, roles: [defence], at: [closing], given_up: true, law: [QSO-129, J-WITHHELD],
+     title: "The witness they gave up", text: "The Court may presume that evidence which could be produced and is not would have gone against the party withholding it."}
+  - {id: d.close_mercy, roles: [defence], at: [closing], law: [PECA-20, PECA-24],
+     title: "If the Court convicts", text: "The law allows anything up to three years, or a fine alone. A word on sentence may make a difference, though it says nothing for innocence."}
+  # ---- prosecution -------------------------------------------------------------------------------------------
+  - {id: p.links, roles: [prosecution], at: [preparation], law: [PECA-20, PECA-24, J-EXCLUSIVE],
+     title: "From the harm to the hand", text: "The harm is easy to prove. The link is not. A conviction was upheld where the number, the connection and the phone all led to one man who alone used it."}
+  - {id: p.open, roles: [prosecution], at: [chief], law: [QSO-136, QSO-137],
+     title: "Open questions", text: "You may not put the answer into your own witness's mouth on a disputed matter. Who, what, when and where are safe; \"wasn't it\" is not."}
+  - {id: p.passcode, roles: [prosecution], at: [chief], witness: witness_01, lacks: [witness.gave_phone], law: [PECA-20, QSO-133], ask: chief.who_repaired,
+     title: "The phone and the passcode", text: "Her photographs were in one place only. Whoever had that phone and its passcode could reach them."}
+  - {id: p.demand, roles: [prosecution], at: [chief], witness: witness_01, lacks: [witness.messages], law: [PECA-24], ask: chief.demand,
+     title: "The threat", text: "The offence of cyber stalking needs an intent to coerce, intimidate or harass. The demand for money is how that intent is shown."}
+  - {id: p.number, roles: [prosecution], at: [chief], witness: witness_02, lacks: [pw2.number], law: [J-TRAIL, QSO-46A], ask: pw2.chief.number,
+     title: "The number", text: "A record made by a machine in the ordinary course is evidence. This one carries his name."}
+  - {id: p.untouched, roles: [prosecution], at: [chief], witness: witness_03, when: {report: full}, lacks: [pw3.untouched], law: [J-UNSEALED, QSO-59], ask: pw3.chief.untouched,
+     title: "Show that nothing changed", text: "The defence will speak of seals. The examiner's hash value and the phone's own log are your answer, if you ask for them."}
+  - {id: p.work, roles: [prosecution], at: [chief], witness: witness_04, lacks: [pw4.took_in], law: [J-EXCLUSIVE], ask: pw4.chief.register,
+     title: "Put him at the counter", text: "The shop's own register says who took in her phone. It is better evidence than anyone's memory."}
+  - {id: p.direct, roles: [prosecution], at: [chief], law: [QSO-71],
+     title: "Only what the witness saw", text: "Oral evidence must be direct. What a friend, a neighbour or a customer said will be struck out, and the Judge will remember who asked for it."}
+  - {id: p.confession, roles: [prosecution], at: [chief], witness: witness_02, law: [QSO-38, PECA-29],
+     title: "Leave the confession alone", text: "A confession to a police officer cannot be proved. The Act gives the Agency's officers the standing and the powers of police officers, so expect the same objection here."}
+  - {id: p.re, roles: [prosecution], at: [re], law: [QSO-133],
+     title: "Repair, and nothing new", text: "Re-examination explains what the cross-examination raised. A new subject needs the Court's leave."}
+  - {id: p.street, roles: [prosecution], at: [re], witness: witness_04, has: [pw4.keys], lacks: [pw4.street], law: [QSO-133], ask: pw4.re.street,
+     title: "The closed shop", text: "The defence has shown that he had no key. Whether the shop's connection can be used from outside is the question that answers it."}
+  - {id: p.giveup, roles: [prosecution], at: [between], law: [QSO-129, J-WITHHELD],
+     title: "Giving up a witness", text: "A witness you do not call cannot be broken in cross-examination. But the Court may presume the worst about why you did not call him."}
+  - {id: p.object, roles: [prosecution], at: [cross], law: [QSO-148, QSO-146, QSO-138],
+     title: "Protect your witness", text: "Counsel may lead her, so that objection will fail. An indecent or insulting question is another matter, and the Court will stop it if you ask."}
+  - {id: p.cousin, roles: [prosecution], at: [cross], witness: witness_05, lacks: [dw1.never_told], law: [QSO-141, QSO-151, J-ALIBI], ask: dw1.cross.silent,
+     title: "Why is the Court hearing this only now?", text: "A cousin who kept silent while the accused was in custody can be asked why. His interest goes to his credit."}
+  - {id: p.close_trail, roles: [prosecution], at: [closing], law: [J-TRAIL, J-EXCLUSIVE],
+     title: "One trail", text: "The number, the connection and the phone are stronger together than apart. The High Court of Sindh upheld a conviction on a chain of that kind."}
+  - {id: p.close_eyes, roles: [prosecution], at: [closing], law: [J-NOEYES],
+     title: "No one sees a crime on a screen", text: "The absence of an eyewitness is no answer where the digital proof is sound. Whether it is sound is what the defence will attack."}
+  - {id: p.close_minor, roles: [prosecution], at: [closing], law: [J-MINOR, J-TRAIL],
+     title: "Small gaps", text: "Not every slip in an investigation breaks a case. The argument works for a detail. It does not work for the question of who it was."}
+  - {id: p.close_cousin, roles: [prosecution], at: [closing], has: [dw1.cousin, dw1.never_told, dw1.no_writing, dw1.ticket_silent], law: [J-ALIBI, QSO-151],
+     title: "The late alibi", text: "What the defence witness conceded can be put to the Court as a relative's story, told too late and proved by no record."}
+  # ---- judge -------------------------------------------------------------------------------------------------
+  - {id: j.rule, roles: [judge], at: [preparation, chief, re], law: [QSO-131, QSO-137, QSO-71],
+     title: "Two questions for every objection", text: "Is it about the form of the question, or about evidence the law shuts out? Form is for the parties to object to. The other kind stays out even if no one objects."}
+  - {id: j.protect, roles: [judge], at: [cross], witness: witness_01, law: [QSO-146, QSO-148],
+     title: "The witness is in your care", text: "The Court may forbid an indecent question, and must forbid one meant to insult, whether or not anyone objects."}
+  - {id: j.cross, roles: [judge], at: [cross], law: [QSO-138, QSO-143],
+     title: "Cross-examination is wider", text: "Counsel may lead, and may go beyond what was said in chief. Who else had the phone is a fair question, however often it is asked."}
+  - {id: j.hand, roles: [judge], at: [cross, re], law: [QSO-161, J-SENDER],
+     title: "Ask who was there", text: "A Judge may put any question at any time. If neither side has asked who else used the phone, the Court may."}
+  - {id: j.expert, roles: [judge], at: [cross, judgment], law: [PECA-40, PECA-29],
+     title: "Whose laboratory?", text: "The Act does not shut out a report because the Agency's own laboratory made it. It also speaks of a laboratory independent of the Agency. What the report is worth is for the Court."}
+  - {id: j.342, roles: [judge], at: [statement], law: [CRPC-342, J-342],
+     title: "Put everything to him", text: "A circumstance the accused was never asked to explain cannot be used against him."}
+  - {id: j.link, roles: [judge], at: [judgment], law: [J-SENDER, J-EXCLUSIVE, J-UNSEALED],
+     title: "The thing and the hand", text: "That it was done, that it was done from this phone, and that the accused did it are three findings. The third needs its own reasons."}
+  - {id: j.reasons, roles: [judge], at: [judgment], law: [CRPC-367, J-DOUBT],
+     title: "Points, decision, reasons", text: "A judgment names the points for decision, decides them, and says why. To find that the accused is not proved guilty is not to find that she was untruthful."}
+  - {id: j.sentence, roles: [judge], at: [judgment], law: [PECA-20, PECA-24, PECA-45, PECA-47],
+     title: "Sentence and compensation", text: "The law allows up to three years, or a fine, or both. The Court may also order compensation to the victim. An appeal lies within thirty days."}
+  - {id: j.excluded, roles: [judge], at: [judgment], law: [QSO-71, QSO-38],
+     title: "Leave out what the law leaves out", text: "Some answers on the list were hearsay, opinion or worse. A judgment that leans on them will be read by a higher court."}

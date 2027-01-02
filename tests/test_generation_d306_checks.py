@@ -79,3 +79,17 @@ def test_a_claim_dropping_its_quotes_subject_to_qualifier_is_caught():
                              ["no trial by Court-martial of any person subject to this Act for any offence"]) is None
     assert dropped_qualifier("A local government may levy the taxes in the schedule.",
                              ["A local government subject to the provisions of any other law may levy"])
+
+
+def test_the_lesser_intent_of_two_offences_is_no_limit_but_any_other_only_is():
+    """D-486: "What is the difference between qatl-i-amd and qatl shibh-i-amd?" was right and refused for its "only" """
+    amd = ("Whoever, with the intention of causing death or with the intention of causing bodily injury to a person, by doing an act "
+           "which in the ordinary course of nature is likely to cause death, causes the death of such person, is said to commit qatl-i-amd.")
+    shibh = ("Whoever, with intent to cause harm to the body or mind of any person, causes the death of that or of any other person by means "
+             "of a weapon or an act which in the ordinary course of nature is not likely to cause death is said to commit qatl-shibh-i-amd.")
+    said = ("Qatl-i-amd involves intention to cause death, while qatl shibh-i-amd involves {} by means not likely to cause death.")
+    for words in ("intent only to cause harm", "only an intent to cause harm"):
+        assert t1.check(said.format(words), [amd, shibh], {"fed"}, None) is None, words
+    for wrong in ("Qatl shibh-i-amd involves intent only to cause harm.",                      # nothing is set beside it
+                  "Qatl-i-amd is punished, while qatl shibh-i-amd is tried only by a Sessions Court with intent to cause harm."):
+        assert t1.check(wrong, [amd, shibh], {"fed"}, None).startswith("T1_EXCLUSIVE"), wrong

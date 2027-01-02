@@ -42,9 +42,23 @@ cd D:\fyp\simulation\courtroom_app
 flutter run -d windows --dart-define=NQ_BASE_URL=http://127.0.0.1:8100 --dart-define=NQ_RESPONSE_TIMEOUT_SECONDS=700
 ```
 
+## Before other people can reach it
+
+| Setting | Default | What it does |
+|---|---|---|
+| `NQ_REQUIRE_DEVICE` | off | `on` refuses callers that send no player key. Turn it on for any server more than one person uses |
+| `NQ_LIMITS` | on | `off` stops counting requests (a test machine) |
+| `NQ_LIMITS_SCALE` | 1 | multiplies every limit |
+| `NQ_TRUSTED_PROXIES` | none | networks whose `X-Forwarded-For` is believed, e.g. `127.0.0.1/32`. Behind a proxy, set it: otherwise all players count as one |
+| `NQ_MAX_SESSIONS` | 600 | hearings kept in all; each is deleted 30 days after it was last played, and a player keeps 12 |
+
+A hearing, a diary and a written case answer only to the player who made them (D-467).
+
 ## Runtime monitoring
 
 Every service run writes an append-only JSONL timeline to `service/runtime/monitor/`. It records lifecycle, HTTP result, appellate round, scorecard, trial action/state transition, and voice listening/speaking events. Each event has a timestamp, run ID, sequence number, duration where applicable, and failure detail when a step fails.
+
+The log never holds what anyone said in court (D-467): a question or a checker's remark is kept as its length, and an error keeps its kind and place without the words it refused.
 
 Every Unity Play click also starts a separate JSONL session log before the courtroom scene loads. It captures every Unity Console message (including rendering, backend, and exception output) and each dispatched courtroom event. The Unity Console prints its exact path at startup; on Windows it is normally under `%USERPROFILE%\AppData\LocalLow\<CompanyName>\<ProductName>\courtroom-monitor\`.
 

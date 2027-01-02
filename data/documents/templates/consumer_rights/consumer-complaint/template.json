@@ -27,16 +27,17 @@
   "fields": [
     {
       "key": "recipient_name_company_authority",
-      "label": "Person",
+      "label": "Who the complaint is to",
       "type": "text",
       "required": true,
+      "help": "The seller, the company or the authority",
       "validation": {
         "max_length": 200
       }
     },
     {
       "key": "recipient_address",
-      "label": "Their address",
+      "label": "Address of the seller, company or authority",
       "type": "text",
       "required": true,
       "validation": {
@@ -45,9 +46,10 @@
     },
     {
       "key": "product_service_issue",
-      "label": "Product",
+      "label": "What the complaint is about, in a few words",
       "type": "text",
       "required": true,
+      "help": "For example \"a mobile phone with a faulty screen\"",
       "validation": {
         "max_length": 200
       }

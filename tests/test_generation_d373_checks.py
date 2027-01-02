@@ -144,3 +144,48 @@ def test_a_short_answer_that_is_the_rule_word_for_word():
     # two rule claims saying the same thing are padding, and still refused
     assert any("repeated" in e for e in t0.support_errors(
         _draft(("short_answer", "Three years.", "E1", q), ("rule", text, "E1", q), ("rule", text, "E1", q)), p))
+
+
+# --- D-491 (2 Jan 2027): two answers asked live and lost to a check read too strictly -----------------------------------
+SRA_18 = ("18. Purchaser's rights against vendor with imperfect title. Where a person contracts to sell or let certain property, having only "
+          "an imperfect title thereto, the purchaser or lessee (except as otherwise provided by this Chapter) has the following rights:__\n"
+          "    (a) if the vendor or lessor has subsequently to the sale or lease acquired any interest in the property, the purchaser or "
+          "lessee may compel him to make good the contract out of such interest;")
+
+
+def test_a_chapters_own_saving_in_brackets_is_no_condition_of_the_claim():
+    quote = "the purchaser or lessee may compel him to make good the contract out of such interest"
+    claim = "If the seller later acquires an interest in the property, the buyer may compel the seller to make good the contract."
+    assert t1.dropped_condition(claim, [quote], [SRA_18]) is None
+    real = SRA_18.replace("otherwise provided by this Chapter", "regards a lease for less than a year")
+    assert t1.dropped_condition(claim, [quote], [real])
+
+
+def test_a_limitation_row_lets_a_person_apply_within_its_time_and_says_nothing_else():
+    row = ("164. By a defendant, for an order to set aside a decree passed ex parte. Thirty days. The date of the decree or where the "
+           "summons was not duly served, when the applicant has knowledge of the decree.")
+    within = "a defendant may apply for an order to set aside an ex parte decree within thirty days"
+    assert not t1._PERMISSION.search(t1._LIMITATION_RIGHT.sub(" ", within))
+    for other in ("the court may set aside an ex parte decree within thirty days", "a defendant may apply to set aside an ex parte decree"):
+        assert t1._PERMISSION.search(t1._LIMITATION_RIGHT.sub(" ", other)), other
+    assert not t1._PERMISSION.search(row)
+
+
+def test_a_quotation_that_stops_inside_a_word_is_carried_to_its_end():
+    text = "Such transfer can be made only by a registered instrument."
+    p = _packet(text)
+
+    def draft(q):
+        return _draft(("rule", "A transfer is made by a registered instrument.", p.handles[0], q))
+    out, done = t0.whole_words(draft("can be made only by a registered ins"), p)
+    assert out["blocks"][0]["claims"][0]["support"][0]["quote"] == "can be made only by a registered instrument" and done[0][0] == "C1"
+    for q in ("can be made only by a registered", "stered instrument", "can be made by a reg"):      # whole; starts inside; not there
+        assert t0.whole_words(draft(q), p) == (draft(q), ())
+
+
+def test_the_writers_count_of_its_own_list_is_no_quantity_of_the_law():
+    """D-493: asked live when private defence extends to causing death, a sound answer was refused for "in two situations"."""
+    plain = lambda text: (2.0, None) in t1.quantities(t1._without_own_count(text))                # noqa: E731
+    assert not plain("It extends to causing death in two situations: for defence of the body, when X; and for defence of property, when Y.")
+    assert plain("It extends to causing death in two situations: for defence of the body, of property, or of another.")   # not its own count
+    assert plain("It extends to causing death in two situations.") and plain("The court may fine him two times.")

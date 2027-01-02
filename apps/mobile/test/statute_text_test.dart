@@ -53,9 +53,9 @@ void main() {
 
   // D-416: 295 of 934 illustrations open their text with their label as segmented; the label is not printed twice
   testWidgets('an illustration whose text opens with its label shows the label once, the text as held', (tester) async {
-    law.UnitNode node(String id, int depth, String kind, String? label, String text) => law.UnitNode(
+    law.UnitNode node(String id, int depth, String kind, String? label, String text, {String? slip}) => law.UnitNode(
         id: id, parent_id: null, kind: kind, label: label, heading: null, marginal_note: null, depth: depth, first_page: 37,
-        text_en: text, text_ur: null, text_language: 'en', operation: 'original', survives_repeal: false);
+        text_en: text, text_ur: null, text_language: 'en', operation: 'original', survives_repeal: false, print_note: slip);
     const held = 'Illustration A intentionally causes Z\u2019s death, partly by illegally omitting to give Z food.';
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: CustomScrollView(slivers: [StatuteText(size: 16, nodes: [
       node('s', 0, 'section', '36', 'Wherever the causing of a certain effect is an offence.'),
@@ -65,5 +65,30 @@ void main() {
     expect(find.text('\u2068Illustration\u2069'), findsNothing);
     expect(find.textContaining(held, findRichText: true), findsOneWidget);
     expect(find.text('\u2068Explanation\u2069'), findsOneWidget);   // a label its text does not repeat is printed
+    // D-487: a slip of the press is told under the words, which stay as the copy prints them
+    const said = 'This copy prints “death for imprisonment for life”; the official text of Punjab Prisons Rules, 1978, s. 175(b) '
+        'prints “death or imprisonment for life”.';
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: CustomScrollView(slivers: [StatuteText(size: 16, nodes: [
+      node('b', 1, 'clause', 'b', 'punished with death for imprisonment for life as ta\'zir', slip: said),
+      node('c', 1, 'clause', 'c', 'punished with imprisonment of either description'),
+    ])]))));
+    expect(find.textContaining('punished with death for imprisonment for life', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Printing slip. This copy prints', findRichText: true), findsOneWidget);
+  });
+
+  // D-496: a section one area has dropped says which area, and the Act that did it, which opens
+  testWidgets('a unit taken out of the law in one area names the area and the Act', (tester) async {
+    var opened = 0;
+    Widget note(String effect) => MaterialApp(home: Scaffold(body: AreaNote(
+        territory: 'kp', byLaw: 'The KP Code of Civil Procedure (Amendment) Act, 2020', effect: effect, onOpen: () => opened++)));
+    await tester.pumpWidget(note('removed'));
+    expect(find.textContaining('Not law in Khyber Pakhtunkhwa. It was taken out there by', findRichText: true), findsOneWidget);
+    await tester.tap(find.byType(AreaNote));
+    expect(opened, 1);
+    // D-497: changed there, or more sections there: the words above stay the federation's and the note says so
+    await tester.pumpWidget(note('changed'));
+    expect(find.textContaining('Changed in Khyber Pakhtunkhwa. These are the federal words;', findRichText: true), findsOneWidget);
+    await tester.pumpWidget(note('added_after'));
+    expect(find.textContaining('Khyber Pakhtunkhwa adds more here.', findRichText: true), findsOneWidget);
   });
 }

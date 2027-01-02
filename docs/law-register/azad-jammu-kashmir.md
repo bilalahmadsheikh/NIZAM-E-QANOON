@@ -1,6 +1,6 @@
 # Azad Jammu & Kashmir: 1,443 laws
 
-Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 807 current, 636 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2027-01-02 by `tools/law_register.py` from the database; do not edit by hand. 797 current, 646 not current, 0 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
@@ -182,12 +182,12 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 176 | THE AZAD JAMMU AND KASHMIR GOVERNMENT DUES RECOVERY ACT, 1963 | act | IV | 1963 | current |  |  | 11 | en |
 | 177 | The Azad Jammu and Kashmir Government Servants' Benevolent Fund Act, 1963 | act |  | 1963 | current |  |  | 44 | en |
 | 178 | THE AZAD JAMMU AND KASHMIR GOVERNMENT ACT, 1964 | act | IV | 1964 | not_current from 1968-01-01 |  |  | 57 | en |
-| 179 | PAYMENT OF WAGES (APPLICATION TO AZAD JAMMU AND KASHMIR) ACT, 1967(Act IV of 1967) | act | IV | 1967 | current |  |  | 29 | en |
+| 179 | PAYMENT OF WAGES (APPLICATION TO AZAD JAMMU AND KASHMIR) ACT, 1967(Act IV of 1967) | act | IV | 1967 | not_current from 2017-03-16 |  |  | 29 | en |
 | 180 | THE AGRICULTURAL DEVELOPMENT BANK OF PAKISTAN (EXTENSION OF FUNCTIONS TO AZAD KASHMIR) ACT, 1967 | act | V | 1967 | current |  |  | 11 | en |
 | 181 | The Co-operative Societies (Application to Azad Jammu and Kashmir) Act, 1967 | act | III | 1967 | current |  |  | 14 | en |
 | 182 | THE AZAD JAMMU AND KASHMIR GOVERNMENT ACT, 1968 | act |  | 1968 | current |  |  | 79 | en |
-| 183 | (Repealed vide Act XVIII of 2020) THE AZAD JAMMU AND KASHMIR DELIMITATION OF CONSTITUENCIES ORDINANCE, 1970 (Ordinance VII of 1970) | ordinance | VII | 1970 | not_current from 2026-11-14 |  |  | 34 | en |
-| 184 | THE AZAD JAMMU AND KASHMIR ELECTORAL ROLLS ORDINANCE, 1970 | ordinance | I | 1970 | current |  |  | 64 | en |
+| 183 | (Repealed vide Act XVIII of 2020) THE AZAD JAMMU AND KASHMIR DELIMITATION OF CONSTITUENCIES ORDINANCE, 1970 (Ordinance VII of 1970) | ordinance | VII | 1970 | not_current from 2020-06-13 |  |  | 34 | en |
+| 184 | THE AZAD JAMMU AND KASHMIR ELECTORAL ROLLS ORDINANCE, 1970 | ordinance | I | 1970 | not_current from 2020-06-13 |  |  | 64 | en |
 | 185 | The Azad Jammu and Kashmir Land Reforms (Amendment) Act, 1970 (Act X of 1971) | act |  | 1970 | current |  |  | 5 | en |
 | 186 | THE AZAD JAMMU AND KASHMIR STATE COUNCIL ORDINANCE, 1970(Ordinance VI of 1970) | ordinance | VI | 1970 | current |  |  | 15 | en |
 | 187 | THE AZAD JAMMU AND KASHMIR STATE COUNCIL(ELECTIONS) ORDINANCE, 1970 | ordinance | X | 1970 | current |  |  | 516 | en |
@@ -204,7 +204,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 198 | THE AZAD JAMMU AND KASHMIR EMPLOYEES BENEVOLENT FUND AND GROUP INSURANCE ACT, 1971 (Act XVI of 1971) | act | XVI | 1971 | current |  |  | 26 | en |
 | 199 | The Azad Jammu and Kashmir Employees Benevolent Fund and Group Insurances Act, 1971 (Act XVI of 1971) | act | XVI | 1971 | current |  |  | 93 | en |
 | 200 | The Azad Jammu and Kashmir Finance Act, 1971 | act | VII | 1971 | current |  |  | 15 | en |
-| 201 | The Azad Jammu and Kashmir Finance Ordinance, 1971 | ordinance | XIX | 1971 | current |  |  | 175 | en |
+| 201 | The Azad Jammu and Kashmir Finance Ordinance, 1971 | ordinance | XIX | 1971 | current |  |  | 174 | en |
 | 202 | The Azad Jammu and Kashmir Forest Service (Class-I) Rules, 1971 | rules |  | 1971 | current |  |  | 146 | en |
 | 203 | The Azad Jammu and Kashmir Government (Second Amendment) Act, 1971 | act | XXII | 1971 | current |  |  | 11 | en |
 | 204 | The Azad Jammu and Kashmir Government Servants (Medical Attendance) Rules, 1971 | rules |  | 1971 | current |  |  | 60 | en |
@@ -248,7 +248,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 242 | The Azad Jammu and Kashmir Code of Civil Procedure (Amendment) Act, 1973 | act | IV | 1973 | current |  |  | 10 | en |
 | 243 | The Azad Jammu and Kashmir Education Service (Class-I, Collegiate Branch) (Men’s Section) Rules, 1973 | rules |  | 1973 | current |  |  | 61 | en |
 | 244 | The Azad Jammu and Kashmir Evacuee Property Allottees (compensation) (Amendment) Order, 1973 | order |  | 1973 | current |  |  | 5 | en |
-| 245 | The Azad Jammu and Kashmir Finance (Amendment) Act, 1973 | act |  | 1973 | current |  |  | 33 | en |
+| 245 | The Azad Jammu and Kashmir Finance (Amendment) Act, 1973 | act |  | 1973 | not_current from 1975-07-21 |  |  | 33 | en |
 | 246 | The Azad Jammu and Kashmir Finance Act, 1973 | act |  | 1973 | current |  |  | 184 | en |
 | 247 | The Azad Jammu and Kashmir Forest Regulation (Amendment) Act, 1973. (Act III of 1973) | act | III | 1973 | current |  |  | 16 | en |
 | 248 | The Azad Jammu and Kashmir Income Tax (Amendment) Act, 1973 | act |  | 1973 | current |  |  | 6 | en |
@@ -256,7 +256,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 250 | The Azad Jammu and Kashmir New Mirpur Town (Allotment of Land) Act, (Amendment) Ordinance, 1973 | ordinance |  | 1973 | current |  |  | 5 | en |
 | 251 | The Azad Jammu and Kashmir Political Parties Ordinance, 1973 | ordinance |  | 1973 | current | 1973-12-09 | 1973-12-09 | 41 | en |
 | 252 | The Azad Jammu and Kashmir Prevention of Gambling (Maisir) Act, 1973 | act |  | 1973 | current |  |  | 34 | en |
-| 253 | The Azad Jammu and Kashmir Prohibition of the use of Intoxicants (Khamar) Act, 1973 | act |  | 1973 | current |  |  | 28 | en |
+| 253 | The Azad Jammu and Kashmir Prohibition of the use of Intoxicants (Khamar) Act, 1973 | act |  | 1973 | not_current from 1985-01-01 |  |  | 28 | en |
 | 254 | THE AZAD JAMMU AND KASHMIR PROHIBITION OFTHE USE OF INTOXICANTS (KHAMAR) ACT,1973 | act |  | 1973 | current |  |  | 30 | en |
 | 255 | The Azad Jammu and Kashmir Urban Immovable Property Tax Ordinance, 1973 | ordinance | I | 1973 | current | 1973-02-06 | 1973-02-06 | 121 | en |
 | 256 | The Pakistan Administration of Evacuee Property (Amendment) Act, 1973 | act |  | 1973 | current |  |  | 9 | en |
@@ -298,7 +298,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 292 | The Azad Jammu And Kashmir Administrative Tribunals Ordinance, 1975 | ordinance | XXVI | 1975 | not_current from 1976-08-31 |  |  | 142 | en |
 | 293 | The Azad Jammu And Kashmir Administrative Tribunals Ordinance, 1975 | ordinance | XIV | 1975 | not_current from 1975-12-18 | 1975-04-18 | 1975-04-18 | 142 | en |
 | 294 | The Azad Jammu And Kashmir Courts And Laws Code (Amendment) Act 1975 | act | III | 1975 | current | 1975-07-21 | 1975-07-21 | 13 | en |
-| 295 | The Azad Jammu And Kashmir Courts And Laws Code (Amendment) Ordinance, 1975 | ordinance | XVII | 1975 | not_current from 1976-01-10 | 1975-05-10 |  | 12 | en |
+| 295 | The Azad Jammu And Kashmir Courts And Laws Code (Amendment) Ordinance, 1975 | ordinance | XVII | 1975 | not_current from 1975-07-21 | 1975-05-10 |  | 12 | en |
 | 296 | The Azad Jammu and Kashmir Delimitation of Constituencies (Amendment) Act, 1975 | act | II | 1975 | current | 1975-07-21 |  | 10 | en |
 | 297 | The Azad Jammu And Kashmir Delimitation Of Constituencies (Amendment) Ordinance, 1975 | ordinance | II | 1975 | not_current from 1976-08-31 |  |  | 10 | en |
 | 298 | The Azad Jammu And Kashmir Education Cess Act, 1975 | act | IV | 1975 | current | 1975-07-21 |  | 38 | en |
@@ -313,14 +313,14 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 307 | The Azad Jammu And Kashmir Industrial Statistics Ordinance, 1975 | ordinance | VIII | 1975 | not_current from 1976-08-31 |  |  | 28 | en |
 | 308 | The Azad Jammu And Kashmir Industrial Statistics Ordinance, 1975 (ORDINANCE XXII of 1975) | ordinance | XXII | 1975 | not_current from 1976-04-09 | 1975-08-09 | 1975-08-09 | 39 | en |
 | 309 | The Azad Jammu And Kashmir Judicial Board (Constitution And Jurisdiction) (Amendment) Act, 1975 | act | VIII | 1975 | current | 1975-07-29 | 1975-07-29 | 9 | en |
-| 310 | The Azad Jammu And Kashmir Judicial Board (Constitution And Jurisdiction) (Amendment) Ordinance, 1975 | ordinance | IV | 1975 | not_current from 1976-08-31 |  |  | 10 | en |
+| 310 | The Azad Jammu And Kashmir Judicial Board (Constitution And Jurisdiction) (Amendment) Ordinance, 1975 | ordinance | IV | 1975 | not_current from 1975-07-29 |  |  | 10 | en |
 | 311 | The Azad Jammu And Kashmir Land Reforms (Amendment) Act, 1975 | act | VII | 1975 | current | 1975-07-21 | 1975-07-21 | 10 | en |
-| 312 | The Azad Jammu And Kashmir Land Reforms (Amendment) Ordinance, 1975 | ordinance | VI | 1975 | not_current from 1975-12-01 | 1975-04-01 |  | 7 | en |
+| 312 | The Azad Jammu And Kashmir Land Reforms (Amendment) Ordinance, 1975 | ordinance | VI | 1975 | not_current from 1975-07-21 | 1975-04-01 |  | 7 | en |
 | 313 | The Azad Jammu And Kashmir Legislative Assembly (Elections) (Amendment) Act, 1975 | act | X | 1975 | current | 1975-11-25 |  | 17 | en |
 | 314 | The Azad Jammu And Kashmir Legislative Assembly (Elections) (Amendment) Ordinance, 1975 | ordinance |  | 1975 | not_current from 1976-08-31 |  |  | 14 | en |
 | 315 | The Azad Jammu And Kashmir Legislative Assembly (Salaries, Allowance And Privileges Of Members) Act, 1975 | act | XX | 1975 | current | 1975-12-16 | 1975-12-16 | 54 | en |
 | 316 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowance and Privileges of Members) Act, 1975 | act | XX | 1975 | current | 1975-12-16 | 1975-12-16 | 54 | en |
-| 317 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowance and Privileges of Members) Ordinance, 1975 | ordinance | XXX | 1975 | not_current from 1976-08-31 |  |  | 54 | en |
+| 317 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowance and Privileges of Members) Ordinance, 1975 | ordinance | XXX | 1975 | not_current from 1975-12-16 |  |  | 54 | en |
 | 318 | The Azad Jammu And Kashmir Legislative Assembly Speaker (Salary, Allowances, And Privileges) Act, 1975 | act | XVII | 1975 | current | 1975-12-16 |  | 95 | en |
 | 319 | The Azad Jammu and Kashmir Legislative Assembly Speaker (Salary, Allowances, and Privileges) Ordinance, 1975 | ordinance | XXIX | 1975 | not_current from 1976-08-31 |  |  | 95 | en |
 | 320 | The Azad Jammu And Kashmir Minimum Wages For Unskilled Workers Act 1975 | act | XIV | 1975 | current | 1975-12-16 | 1975-12-16 | 32 | en |
@@ -329,7 +329,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 323 | The Azad Jammu And Kashmir Minimum Wages For Unskilled Workers Ordinance, 1975 | ordinance | IX | 1975 | not_current from 1976-08-31 |  |  | 31 | en |
 | 324 | The Azad Jammu and Kashmir Ministers (Salaries, Allowance and Privileges) Act, 1975 | act | XVIII | 1975 | current | 1975-12-16 |  | 96 | en |
 | 325 | The Azad Jammu And Kashmir Ministers (Salaries, Allowance And Privileges) Act, 1975 | act | XVIII | 1975 | current | 1975-12-16 |  | 101 | en |
-| 326 | The Azad Jammu And Kashmir Ministers (Salaries, Allowance And Privileges) Ordinance, 1975 | ordinance | XXVIII | 1975 | not_current from 1976-08-31 |  |  | 100 | en |
+| 326 | The Azad Jammu And Kashmir Ministers (Salaries, Allowance And Privileges) Ordinance, 1975 | ordinance | XXVIII | 1975 | not_current from 1975-12-16 |  |  | 100 | en |
 | 327 | The Azad Jammu And Kashmir Oath Of Members Of The Assembly Ordinance, 1975 | ordinance | XIX | 1975 | not_current from 1976-01-01 | 1975-05-01 | 1975-05-01 | 4 | en |
 | 328 | The Azad Jammu and Kashmir President’s (Salary, Allowance and Privileges) Act, 1975 | act |  | 1975 | current | 1975-12-16 | 1975-12-16 | 74 | en |
 | 329 | The Azad Jammu And Kashmir President’s (Salary, Allowance And Privileges) Act, 1975 | act |  | 1975 | current | 1975-12-16 | 1975-12-16 | 74 | en |
@@ -358,7 +358,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 352 | The Azad Jammu And Kashmir Civil Servant Act, 1976 | act | VI | 1976 | current |  |  | 98 | en |
 | 353 | The Azad Jammu and Kashmir Civil Servant Act, 1976 | act | VI | 1976 | current |  |  | 93 | en |
 | 354 | The Azad Jammu And Kashmir Forest Regulation (Amendment) Act, 1976 | act | V | 1976 | current |  |  | 27 | en |
-| 355 | The Azad Jammu And Kashmir Forest Regulation (Amendment) Ordinance, 1976 | ordinance | I | 1976 | not_current from 1976-09-28 | 1976-01-28 | 1976-01-28 | 36 | en |
+| 355 | The Azad Jammu And Kashmir Forest Regulation (Amendment) Ordinance, 1976 | ordinance | I | 1976 | not_current from 1976-01-01 | 1976-01-28 | 1976-01-28 | 36 | en |
 | 356 | The Azad Jammu And Kashmir General Clauses (Amendment) Act, 1976 | act | XV | 1976 | current | 1976-12-31 | 1976-12-31 | 5 | en |
 | 357 | The Azad Jammu and Kashmir Industries Control and Establishment of Industrial Estates and Artisan's Workshops Act, 1976 | act | XIV | 1976 | current | 1976-12-31 | 1976-12-31 | 48 | en |
 | 358 | The Azad Jammu And Kashmir Industries Control And Establishment Of Industrial Estates And Artisan’sWorkshops Ordinance, 1976(IV) | ordinance | IV | 1976 | not_current from 1977-04-12 | 1976-08-12 |  | 48 | en |
@@ -373,7 +373,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 367 | The Azad Jammu And Kashmir Loans For Agricultural Purposes Ordinance, 1976 | ordinance | VII | 1976 | not_current from 1976-01-01 | 1976-10-01 | 1976-10-01 | 29 | en |
 | 368 | The Azad Jammu And Kashmir Minimum Wages Act, 1976 | act | I | 1976 | current |  |  | 102 | en |
 | 369 | The Azad Jammu and Kashmir Minimum Wages Act, 1976 | act | I | 1976 | current |  |  | 99 | en |
-| 370 | The Azad Jammu And Kashmir National Calamities (Prevention And Relief) Ordinance, 1976 | ordinance | VIII | 1976 | not_current from 1977-05-18 | 1976-09-18 | 1976-09-18 | 55 | en |
+| 370 | The Azad Jammu And Kashmir National Calamities (Prevention And Relief) Ordinance, 1976 | ordinance | VIII | 1976 | not_current from 1976-12-31 | 1976-09-18 | 1976-09-18 | 55 | en |
 | 371 | The Azad Jammu and Kashmir Natural Calamities (Prevention and Relief) Act, 1976 | act | XII | 1976 | current | 1976-12-31 | 1976-12-31 | 55 | en |
 | 372 | The Azad Jammu And Kashmir Natural Calamities (Prevention And Relief) Act, 1976 | act | XII | 1976 | current | 1976-12-31 | 1976-12-31 | 55 | en |
 | 373 | The Azad Kashmir Logging And Sawmill Corporation (Amendment) Act, 1976 | act | X | 1976 | current | 1976-12-31 | 1976-12-31 | 23 | en |
@@ -382,12 +382,12 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 376 | The Dowry And Bridal Gifts (Restriction) Act, 1976 | act | IX | 1976 | current | 1976-12-31 | 1976-12-31 | 31 | en |
 | 377 | The Dowry and Bridal Gifts (Restriction) Act, 1976 | act | IX | 1976 | current | 1976-12-31 | 1976-12-31 | 29 | en |
 | 378 | The Limitation (Amendment) Act, 1976 (ACT XVII OF 1976) | act | XVII | 1976 | current | 1976-12-31 | 1976-12-31 | 7 | en |
-| 379 | The Limitation, (Amendment) Ordinance, 1976 | ordinance | VI | 1976 | not_current from 1977-06-01 | 1976-10-01 | 1976-10-01 | 5 | en |
+| 379 | The Limitation, (Amendment) Ordinance, 1976 | ordinance | VI | 1976 | not_current from 1976-12-31 | 1976-10-01 | 1976-10-01 | 5 | en |
 | 380 | The Mirpur Development Authority (Amendment) Act, 1976 | act | XI | 1976 | current |  |  | 7 | en |
-| 381 | The Mirpur Development Authority (Amendment) Ordinance, 1976 | ordinance | V | 1976 | not_current from 1977-04-12 | 1976-08-12 |  | 6 | en |
+| 381 | The Mirpur Development Authority (Amendment) Ordinance, 1976 | ordinance | V | 1976 | not_current from 1976-01-01 | 1976-08-12 |  | 6 | en |
 | 382 | The Timber Trade (Nationalisation) Act, 1976 | act | XVI | 1976 | current | 1976-12-31 | 1976-12-31 | 27 | en |
 | 383 | The Timber Trade (Nationalisation) Act, 1976 | act | XVI | 1976 | current | 1976-12-31 | 1976-12-31 | 25 | en |
-| 384 | The Timber Trade (Nationalisation) Ordinance, 1976 | ordinance | III | 1976 | not_current from 1977-08-31 |  |  | 26 | en |
+| 384 | The Timber Trade (Nationalisation) Ordinance, 1976 | ordinance | III | 1976 | not_current from 1976-12-31 |  |  | 26 | en |
 | 385 | The Timber Trade (Nationalization) Ordinance, 1976 | ordinance | IX | 1976 | not_current from 1977-07-09 | 1976-11-09 | 1976-11-15 | 26 | en |
 | 386 | The AJ&K Cooperative Banks (Nationalisation) Ordinance, 1977 | ordinance | I | 1977 | not_current from 1977-09-05 | 1977-01-05 | 1977-01-05 | 85 | en |
 | 387 | The Azad And Jammu Kashmir Chhamb Area Administration And Development (Amendment) Ordinance, 1977 | ordinance | VIII | 1977 | not_current from 1978-04-20 | 1977-08-20 | 1977-08-20 | 8 | en |
@@ -887,7 +887,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 881 | The Offences Against Property (Enforcement of Huddod) Act, 1985 | act | XII | 1985 | current |  |  | 110 | en |
 | 882 | The Prohibition (Enforcement of Hadd) Act, 1985 | act | IV | 1985 | current |  |  | 130 | en |
 | 883 | The Qazf (Enforcement of Hadd) Act, 1985 | act | XIV | 1985 | current |  |  | 68 | en |
-| 884 | The Sales Tax (Adaptation) Act, 1985 (ACT III OF 1985) | act | III | 1985 | current |  |  | 8 | en |
+| 884 | The Sales Tax (Adaptation) Act, 1985 (ACT III OF 1985) | act | III | 1985 | not_current from 1993-03-13 |  |  | 8 | en |
 | 885 | The University of Azad Jammu and Kashmir Act, 1985 | act | XXXIV | 1985 | current |  |  | 567 | en |
 | 886 | The Upper Chattar Housing Scheme Act, 1985 | act | XV | 1985 | current |  |  | 43 | en |
 | 887 | The Zakat and Ushr Act, 1985 (ACT XIX OF 1985) | act | XIX | 1985 | current |  |  | 334 | en |
@@ -904,7 +904,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 898 | The Price Control and Prevention of Profiteering and Hoarding Act, 1986 | act | XII | 1986 | current | 1986-03-05 | 1986-03-05 | 98 | en |
 | 899 | The Real Estate Agent and Motor Vehicles Dealers (Regulations of Business) Act, 1986 | act | XXXVIII | 1986 | current | 1986-03-06 | 1986-03-06 | 53 | en |
 | 900 | The Superior Courts (Court Dress and Model of Address) Act, 1986 | act | XXVIII | 1986 | current | 1986-03-06 | 1986-03-06 | 18 | en |
-| 901 | The Azad Jammu and Kashmir Political Parties Act, 1987 | act | I | 1987 | current | 1987-01-08 | 1987-01-08 | 49 | en |
+| 901 | The Azad Jammu and Kashmir Political Parties Act, 1987 | act | I | 1987 | not_current from 2020-06-13 | 1987-01-08 | 1987-01-08 | 49 | en |
 | 902 | The Azad Jammu and Kashmir Adaptation of Laws Act, 1988 | act | VII | 1988 | current | 1988-06-04 | 1988-06-04 | 17 | en |
 | 903 | The Azad Jammu and Kashmir Finance Act, 1988 | act | VIII | 1988 | current | 1988-07-04 | 1988-07-01 | 17 | en |
 | 904 | The Azad Jammu and Kashmir Sports (Development and Control), Act 1988 | act | V | 1988 | current |  |  | 15 | en |
@@ -929,7 +929,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 923 | The Companies (Adaptation) Ordinance, 1989 | ordinance | XXIX | 1989 | not_current from 1990-01-20 | 1989-05-20 | 1989-05-20 | 8 | en |
 | 924 | The Development Authority Muzaffarabad Act, 1989 | act | II | 1989 | current | 1989-02-21 | 1989-02-21 | 149 | en |
 | 925 | The Development Authority Muzaffarabad Act, 1989 | act | II | 1989 | current | 1989-02-21 | 1989-02-21 | 149 | en |
-| 926 | The Excise and Salt (Adaptation) Ordinance, 1989 (ORDINANCE IX Of 1989) | ordinance | IX | 1989 | not_current from 1989-10-21 | 1989-02-21 |  | 8 | en |
+| 926 | The Excise and Salt (Adaptation) Ordinance, 1989 (ORDINANCE IX Of 1989) | ordinance | IX | 1989 | not_current from 1990-02-13 | 1989-02-21 |  | 8 | en |
 | 927 | The Kotli Development Authority Ordinance, 1989 | ordinance | LXXIV | 1989 | not_current from 1990-08-27 | 1989-12-27 | 1989-12-27 | 153 | en |
 | 928 | The Sales Tax (Adaptation) Ordinance, 1989 (Ordinance CXLVIII Of 1983) | ordinance |  | 1989 | not_current from 1990-08-31 |  |  | 8 | en |
 | 929 | The Sales Tax Act (Amendment) Ordinance, 1989 | ordinance | VII | 1989 | not_current from 1989-10-05 | 1989-02-05 |  | 8 | en |
@@ -953,7 +953,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 947 | The Azad Jammu and Kashmir Service Tribunal (Amendment) Ordinance, 1990 (ORDINANCE XLVII Of 1990) | ordinance | XLVII | 1990 | not_current from 1991-03-08 | 1990-07-08 | 1990-07-08 | 28 | en |
 | 948 | The Azad Jammu and Kashmir Waqf Properties (Amendment) Ordinance, 1990 | ordinance | LXII | 1990 | not_current from 1991-05-09 | 1990-09-09 | 1990-09-09 | 24 | en |
 | 949 | The Code of Criminal Procedure (Amendment) Ordinance, 1990 | ordinance | XXX | 1990 | not_current from 1990-12-25 | 1990-04-25 | 1990-04-25 | 7 | en |
-| 950 | The Excise and Salt (Adaptation) Act, 1990 | act | II | 1990 | current | 1990-02-13 |  | 9 | en |
+| 950 | The Excise and Salt (Adaptation) Act, 1990 | act | II | 1990 | not_current from 2005-07-02 | 1990-02-13 |  | 9 | en |
 | 951 | The West Pakistan Arms (Adaptation) Ordinance, 1990 | ordinance | LX | 1990 | not_current from 1991-08-31 |  |  | 9 | en |
 | 952 | The Zakat and Ushar (Amendment) Ordinance, 1990 (ORDINANCE LXXXVI Of 1990) | ordinance | LXXXVI | 1990 | not_current from 1991-08-04 | 1990-12-04 | 1990-12-04 | 4 | en |
 | 953 | Azad Jammu and Kashmir Urban Immoveable Property Tax (Repeal) Act, 1991 | act | III | 1991 | current | 1991-12-30 | 1991-12-30 | 6 | en |
@@ -1042,7 +1042,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1036 | The Public Order (Political Uniforms) Act, 1992 | act | XV | 1992 | current | 1992-06-24 | 1992-06-24 | 22 | en |
 | 1037 | The Sales Tax (Adaptation) Ordinance, 1992 | ordinance | III | 1992 | not_current from 1992-09-19 | 1992-01-19 | 1992-01-19 | 8 | en |
 | 1038 | The Unani, Ayurvedic and Homeo Pathic Practioners (Adaptation) Ordinance, 1992 (ORDINANCE XIX Of 1992) | ordinance | XIX | 1992 | not_current from 1992-10-26 | 1992-02-26 |  | 9 | en |
-| 1039 | The West Pakistan Arms (Adaptation) Act, 1992 | act | V | 1992 | current | 1992-06-24 | 1992-06-24 | 9 | en |
+| 1039 | The West Pakistan Arms (Adaptation) Act, 1992 | act | V | 1992 | not_current from 2016-02-08 | 1992-06-24 | 1992-06-24 | 9 | en |
 | 1040 | The Whipping (Amendment) Act, 1992 | act | XXV | 1992 | current | 1992-03-10 | 1992-03-10 | 6 | en |
 | 1041 | The Zakat and Ushr (Amendment) Act, 1992 | act | XIII | 1992 | current | 1992-06-24 | 1992-06-24 | 120 | en |
 | 1042 | The Zakat and Ushr (Amendment) Ordinance, 1992 | ordinance | IV | 1992 | not_current from 1992-09-19 | 1992-01-19 | 1992-01-19 | 5 | en |
@@ -1054,7 +1054,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1048 | The Azad Jammu and Kashmir Deputy Speaker (Salary, Allowances and Privileges (Amendment) Act, 1993 (ACT XI Of 1993) | act | XI | 1993 | current | 1993-03-13 |  | 6 | en |
 | 1049 | The Azad Jammu and Kashmir Education Cess (Amendment) Act, 1993 | act | XXVIII | 1993 | current | 1993-06-10 | 1993-06-10 | 44 | en |
 | 1050 | The Azad Jammu and Kashmir Electoral Rolls (Amendment) Act, 1993 | act | XVII | 1993 | current | 1993-03-13 |  | 8 | en |
-| 1051 | The Azad Jammu and Kashmir Family Courts (Amendment) Ordinance, 1993 | ordinance | XLII | 1993 | not_current from 1994-04-21 | 1993-08-21 | 1993-08-21 | 9 | en |
+| 1051 | The Azad Jammu and Kashmir Family Courts (Amendment) Ordinance, 1993 | ordinance | XLII | 1993 | not_current from 1994-01-19 | 1993-08-21 | 1993-08-21 | 9 | en |
 | 1052 | The Azad Jammu and Kashmir Family Courts Act, 1993 | act |  | 1993 | current | 1994-01-19 |  | 106 | en |
 | 1053 | The Azad Jammu and Kashmir Finance (Amendment) Act, 1993 | act | XXIII | 1993 | current | 1993-06-16 |  | 23 | en |
 | 1054 | The Azad Jammu and Kashmir Finance Act, 1993 | act | XXIX | 1993 | current | 1993-07-12 | 1993-07-12 | 11 | en |
@@ -1065,9 +1065,9 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1059 | The Azad Jammu and Kashmir Land Reforms (Amendment) Act, 1993 | act | XXI | 1993 | current | 1993-05-09 | 1993-05-09 | 5 | en |
 | 1060 | The Azad Jammu and Kashmir Legislative Assembly (Elections) (Amendment) Act, 1993 | act | XV | 1993 | current | 1993-03-13 | 1993-03-13 | 38 | en |
 | 1061 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowance and Privileges of the Members) (Amendment) Act, 1993 (ACT XVI Of 1993) | act | XVI | 1993 | current | 1993-03-13 |  | 8 | en |
-| 1062 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowances and Privileges of Members) (Amendment) Ordinance, 1993 | ordinance | XLI | 1993 | not_current from 1994-04-21 | 1993-08-21 |  | 8 | en |
+| 1062 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowances and Privileges of Members) (Amendment) Ordinance, 1993 | ordinance | XLI | 1993 | not_current from 1993-09-11 | 1993-08-21 |  | 8 | en |
 | 1063 | The Azad Jammu and Kashmir Legislative Assembly (Salaries, Allowances and Privileges of the Members) (Amendment) Act, 1993 | act | XXXII | 1993 | current | 1993-09-11 |  | 9 | en |
-| 1064 | The Azad Jammu and Kashmir Legislative Assembly Deputy Speaker’s (Salary, Allowances and Privileges) (Amendment) Ordinance, 1993 | ordinance | VI | 1993 | not_current from 1993-09-06 | 1993-01-06 |  | 5 | en |
+| 1064 | The Azad Jammu and Kashmir Legislative Assembly Deputy Speaker’s (Salary, Allowances and Privileges) (Amendment) Ordinance, 1993 | ordinance | VI | 1993 | not_current from 1993-03-13 | 1993-01-06 |  | 5 | en |
 | 1065 | The Azad Jammu and Kashmir Legislative Assembly Speaker (Salary, Allowances and Privileges) (Amendment) Ordinance, 1993 | ordinance | XLVII | 1993 | not_current from 1994-05-03 | 1993-09-03 | 1993-09-03 | 5 | en |
 | 1066 | The Azad Jammu and Kashmir Local Government (Amendment) Ordinance, 1993 | ordinance | XXXIII | 1993 | not_current from 1994-02-16 | 1993-06-16 | 1993-06-16 | 11 | en |
 | 1067 | The Azad Jammu and Kashmir Local Government (Amendment) Ordinance, 1993 | ordinance | XXIX | 1993 | not_current from 1994-01-21 | 1993-05-21 | 1993-05-21 | 9 | en |
@@ -1083,11 +1083,11 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1077 | The Azad Kashmir Adaptation of Laws (Amendment) Ordinance, 1993 | ordinance | LV | 1993 | not_current from 1994-07-07 | 1993-11-07 |  | 3 | en |
 | 1078 | The Chhamb Area Administration and Development (Amendment) Act, 1993 (ACT VI Of 1993) | act | VI | 1993 | current | 1993-03-13 | 1993-03-13 | 27 | en |
 | 1079 | The Code of Criminal Procedure (Amendment) Act, 1993 | act | XXXI | 1993 | current | 1993-09-11 | 1993-09-11 | 8 | en |
-| 1080 | The Code of Criminal Procedure (Amendment) Ordinance, 1993 | ordinance | XXXIX | 1993 | not_current from 1994-04-09 | 1993-08-09 | 1993-08-09 | 5 | en |
+| 1080 | The Code of Criminal Procedure (Amendment) Ordinance, 1993 | ordinance | XXXIX | 1993 | not_current from 1993-09-11 | 1993-08-09 | 1993-08-09 | 5 | en |
 | 1081 | The Contempt of Court Act, 1993 | act | XXVII | 1993 | current | 1993-06-09 | 1993-06-09 | 56 | en |
 | 1082 | The Contempt of Court Act, 1993 | act | XXVII | 1993 | current | 1993-06-09 | 1993-06-09 | 55 | en |
 | 1083 | The Establishment of the Office of Mohtasib (Ombudsman) in Azad Jammu and Kashmir (Amendment) Act, 1993 | act | XXXIII | 1993 | current | 1993-09-11 | 1993-09-11 | 5 | en |
-| 1084 | The Establishment of the Office of Mohtasib (Ombudsman) in Azad Jammu and Kashmir (Amendment) Ordinance, 1993 | ordinance | XXXVIII | 1993 | not_current from 1994-04-12 | 1993-08-12 | 1993-08-12 | 4 | en |
+| 1084 | The Establishment of the Office of Mohtasib (Ombudsman) in Azad Jammu and Kashmir (Amendment) Ordinance, 1993 | ordinance | XXXVIII | 1993 | not_current from 1993-09-11 | 1993-08-12 | 1993-08-12 | 4 | en |
 | 1085 | The Excise and Salt (Adaptation) (Amendment) Ordinance, 1993 | ordinance | XXXV | 1993 | not_current from 1994-02-16 | 1993-06-16 | 1993-06-16 | 3 | en |
 | 1086 | The Housing Schemes at Rawalakot and Kotli (Amendment) Act, 1993 | act | XVIII | 1993 | current | 1993-03-13 | 1993-03-13 | 5 | en |
 | 1087 | The Land Acquisition (Amendment) Act, 1993 | act | II | 1993 | current | 1993-03-13 | 1993-03-13 | 25 | en |
@@ -1128,7 +1128,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1122 | The Azad Jammu and Kashmir Sales Tax (Tax on Services) Act, 2001 | act | XXIV | 2001 | current | 2001-12-10 |  | 65 | en |
 | 1123 | The Azad Jammu and Kashmir Sales Tax (Tax on Services) Act, 2001 | act | XXIV | 2001 | current | 2001-12-10 |  | 69 | en |
 | 1124 | The Bagh Development Authority (Amendment) Act, 2001 | act | XXII | 2001 | current | 2001-12-12 | 2001-12-12 | 14 | en |
-| 1125 | The Code of Criminal Procedure, (Amendment) (Adaptation) Act, 2001 | act | XIII | 2001 | current | 2001-12-10 | 2001-12-10 | 6 | en |
+| 1125 | The Code of Criminal Procedure, (Amendment) (Adaptation) Act, 2001 | act | XIII | 2001 | not_current from 2002-04-11 | 2001-12-10 | 2001-12-10 | 6 | en |
 | 1126 | The Control of Narcotic Substances (Adaptation) Act, 2001 | act | X | 2001 | current | 2001-12-10 | 2001-12-10 | 7 | en |
 | 1127 | The Development Authority Muzaffarabad (Amendment) Act, 2001 | act | XX | 2001 | current | 2001-12-12 | 2001-12-12 | 14 | en |
 | 1128 | The Excise and Salt (Adaptation and Validation) Act, 2001 | act | XII | 2001 | current | 2001-12-10 | 2001-12-10 | 9 | en |
@@ -1200,7 +1200,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1194 | The Azad Jammu and Kashmir Revenue Officers and Staff Welfare Foundation Act, 2005 | act | II | 2005 | current | 2005-03-11 | 2005-03-11 | 44 | en |
 | 1195 | The Azad Jammu and Kashmir Revenue Officers and Staff Welfare Foundation Act, 2005 | act | II | 2005 | current | 2005-03-11 | 2005-03-11 | 44 | en |
 | 1196 | The Excise and Salt (Adaptation and Validation) Act, 2005 | act | IV | 2005 | current |  |  | 8 | en |
-| 1197 | The Azad Jammu & Kashmir Assembly Members Pension Fund (Amendment) Act, 2006 | act | IV | 2006 | current | 2006-01-25 | 2006-07-01 | 17 | en |
+| 1197 | The Azad Jammu & Kashmir Assembly Members Pension Fund (Amendment) Act, 2006 | act | IV | 2006 | not_current from 2008-06-18 | 2006-01-25 | 2006-07-01 | 17 | en |
 | 1198 | The Azad Jammu & Kashmir De-Limitation of the Constituencies (Amendment) Act, 2006 | act | II | 2006 | current | 2006-01-25 | 2006-01-25 | 5 | en |
 | 1199 | The Azad Jammu & Kashmir Finance Act, 2006 | act | V | 2006 | current | 2006-07-01 | 2006-07-01 | 13 | en |
 | 1200 | The Azad Jammu & Kashmir Finance Act, 2006 | act | V | 2006 | current | 2006-07-01 | 2006-07-01 | 14 | en |

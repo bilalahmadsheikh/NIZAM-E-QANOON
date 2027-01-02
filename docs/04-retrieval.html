@@ -61,7 +61,7 @@
   <ul>
    <li>Apply Unicode NFC, whitespace and punctuation normalization; preserve the raw query and character map.</li>
    <li>Normalize Urdu presentation forms and Urdu/Arabic digit variants for matching, never for display.</li>
-   <li>Roman Urdu produces versioned alias candidates from <code>glossary_concept</code>; it is not silently translated into English.</li>
+   <li>Roman Urdu produces versioned alias candidates from <code>glossary_concept</code>; it is not silently translated into English. Since 2 Jan 2027 (D-458) an English reading is searched <em>beside</em> the question as asked, through its own gate at the same pass mark, and the reader is shown it; on golden dev, Roman Urdu questions answered with the right law rose from 16 to 19 of 20, and unanswerable ones wrongly passed fell from 17 to 6 of 29. A question every search declined is asked once more in the words a statute would use (D-471), through the same gate at the same pass mark; the reader is shown those words.</li>
    <li>Expand known legal abbreviations and spelling variants as parallel terms. Never rewrite an Act, section, court or case number to the “nearest” identifier.</li>
    <li>Detect explicit dates and phrases such as “in 2020” or “before amendment”; an explicit date overrides the default and is visible to the user.</li>
   </ul>

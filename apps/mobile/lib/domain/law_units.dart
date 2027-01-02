@@ -12,6 +12,7 @@ const _nouns = {
   'rule': 'Rule',
   'regulation': 'Regulation',
   'preamble': 'Preamble',
+  'recital': 'Words of a printed form', // a form's "Whereas ...", not the law's preamble (DECISION-LOG D-468)
   'notification': 'Notification', // an unnumbered notification's one unit (DECISION-LOG D-115)
   'part': 'Part',
   'chapter': 'Chapter',
@@ -37,6 +38,36 @@ String unitsNoun(String instrumentKind, int count) {
   return count == 1 ? noun : '${noun}s';
 }
 
+/// A law by its recorded title, with its year only where the title does not already print it (the server's own rule,
+/// nizam/storage/library_read.py `render_citation`).
+String lawName(String? title, int? year) {
+  final t = (title ?? 'A law').trim().replaceFirst(RegExp(r'\.+$'), '');
+  return year == null || t.contains('$year') ? t : '$t, $year';
+}
+
+/// The sentence a judgment's outcome was read from. The reading cuts at a full stop, so a dissenting judge's name in
+/// brackets can leave its tail in front ('Justice X, dissenting) the appeal is allowed'): such a tail is not shown as
+/// though the dissent decided the case. Every other word stays as printed.
+String outcomeWords(String printed) {
+  final text = printed.trim();
+  final close = text.indexOf(')'), open = text.indexOf('(');
+  if (close >= 0 && (open < 0 || open > close) && close < text.length - 12) {
+    return '… ${text.substring(close + 1).replaceFirst(RegExp(r'^[\s,;]+'), '')}';
+  }
+  return RegExp(r'^[a-z]').hasMatch(text) ? '… $text' : text;
+}
+
+/// What a find inside a law turned up, in words: '3 sections', or that a number asked for is not there.
+String foundHeading(String find, String instrumentKind, int total, String? firstLabel) {
+  final noun = instrumentKind == 'constitution' ? 'Article' : 'section';
+  final number = RegExp(r'^\D{0,12}(\d+(?:\s*-?\s*[A-Za-z]{1,3})?)(?:\s*\([^)]*\))*$').firstMatch(find.trim())?[1];
+  String bare(String? s) => (s ?? '').toLowerCase().replaceAll(RegExp(r'[^0-9a-z]'), '');
+  if (total > 0 && number != null && !bare(firstLabel).startsWith(bare(number))) {
+    return 'No $noun $number here. ${total == 1 ? '1 $noun mentions' : '$total ${noun}s mention'} it';
+  }
+  return total == 1 ? '1 match' : '$total matches';
+}
+
 const _small = {'a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with'};
 
 /// A caption printed in capitals ('FUNDAMENTAL RIGHTS AND PRINCIPLES OF POLICY') shown in title case; a caption with
@@ -51,7 +82,7 @@ String captionCase(String caption) {
     first = false;
     if (keepSmall) return lower;
     // Roman numerals and a word with digits stay as printed ('XII', '2A')
-    if (RegExp(r'^[IVXLC]+[.,;:]?$').hasMatch(word) || RegExp(r'\d').hasMatch(word)) return word;
+    if (RegExp(r'^[IVXLC]+(-[A-Z])?[.,;:]?$').hasMatch(word) || RegExp(r'\d').hasMatch(word)) return word;
     final i = lower.indexOf(RegExp(r'[a-z]'));
     return i < 0 ? lower : lower.substring(0, i) + lower[i].toUpperCase() + lower.substring(i + 1);
   }).join(' ');
@@ -89,7 +120,7 @@ String divisionTitle(String instrumentKind, String kind, String? label, String? 
   final repeats = l.isEmpty || l.toLowerCase() == noun.toLowerCase() || l.toLowerCase() == kind.toLowerCase();
   // a schedule and a schedule's Division print their own name as the label ('FIRST SCHEDULE', 'FIRST DIVISION',
   // DECISION-LOG D-185): shown as printed, never after the noun again
-  final head = repeats ? noun : (kind == 'schedule' || kind == 'division' ? captionCase(l) : '$noun $l');
+  final head = repeats ? noun : (kind == 'schedule' || kind == 'division' || kind == 'order' ? captionCase(l) : '$noun $l');
   final c = (caption ?? '').trim();
   return c.isEmpty ? head : '$head — ${captionCase(c)}';
 }

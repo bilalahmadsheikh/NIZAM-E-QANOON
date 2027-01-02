@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../domain/dates.dart';
 import '../domain/heritage.dart';
 import '../state/library_state.dart';
 import 'embroidery.dart';
@@ -106,40 +107,29 @@ class LibraryScaffold extends ConsumerWidget {
             onPressed: () => context.push('/search'),
             icon: const Icon(Icons.search),
           ),
-        // accounts, proposed (D-343)
-        if (title != 'Account')
+        // D-468: area, reader, language, appearance and text size in one place (the proposed account page is behind it)
+        if (title != 'Settings')
           IconButton(
-            tooltip: 'Account (proposed)',
-            onPressed: () => context.push('/sign-in'),
-            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: 'Settings',
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.settings_outlined),
           ),
-        IconButton(
-          tooltip: 'Switch light or dark theme',
-          onPressed:
-              () =>
-                  ref.read(darkModeProvider.notifier).state =
-                      !ref.read(darkModeProvider),
-          icon: Icon(
-            ref.watch(darkModeProvider)
-                ? Icons.light_mode_outlined
-                : Icons.dark_mode_outlined,
-          ),
-        ),
         const SizedBox(width: 12),
       ],
     ),
     body: SafeArea(
       bottom: false,
       child: Column(children: [
-        if (showScope) const ScopeBand(),
+        if (showScope) ScopeBand(answerLanguage: title == 'Ask'),
         Expanded(child: body),
       ]),
     ),
     bottomNavigationBar: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
         child: GlassPanel(
-          child: NavigationBar(
+          // five names share a phone's width; any larger and 'Judgments' breaks in two. Each is read aloud whole
+          child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1, child: NavigationBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             height: 72,
@@ -175,112 +165,147 @@ class LibraryScaffold extends ConsumerWidget {
                 label: 'Documents',
               ),
             ],
-          ),
+          )),
         ),
       ),
     ),
   );
 }
 
+/// What is being read and as at when (docs/13; D-468): the reader, the area and the date, whole on a 360 dp phone. A date other than
+/// today is the one setting that changes what the law says, so it is never only a small label: it says so in a line of its
+/// own, with the way back.
 class ScopeBand extends ConsumerWidget {
-  const ScopeBand({super.key});
+  /// the Ask page also carries the language answers are written in (D-367)
+  final bool answerLanguage;
+  const ScopeBand({super.key, this.answerLanguage = false});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    decoration: BoxDecoration(
-      border: Border(
-        bottom: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
-    ),
-    // one 48 dp row that scrolls sideways on a narrow phone, instead of wrapping to two rows on every screen
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 12, right: 8),
-          child: Text(
-            'PREVIEW',
-            style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 1.8,
-              fontWeight: FontWeight.w700,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final mode = ref.watch(readingModeProvider), area = ref.watch(territoryProvider), day = ref.watch(asOfProvider);
+    final today = pakistanDate(), past = day.compareTo(today) < 0;
+    final urdu = answerLanguage && ref.watch(answerLanguageProvider) == 'ur';
+    Future<void> pickDay() async {
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: DateTime.parse(ref.read(asOfProvider)),
+        firstDate: DateTime(1800),
+        lastDate: DateTime.now().add(const Duration(days: 365)),
+        helpText: 'Read the law as it stood on',
+      );
+      if (picked != null) ref.read(asOfProvider.notifier).state = picked.toIso8601String().substring(0, 10);
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // one 48 dp row that scrolls sideways when large text needs it, instead of wrapping on every screen
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 7),
+          child: Row(children: [
+            // reading mode: density and tools only (domain/reading_mode.dart) -- labelled as a mode, not an identity
+            PopupMenuButton<ReadingMode>(
+              tooltip: 'Reading as: ${mode.label}. Change',
+              initialValue: mode,
+              onSelected: (m) => ref.read(readingModeProvider.notifier).choose(m),
+              itemBuilder: (context) => [
+                for (final m in ReadingMode.values)
+                  PopupMenuItem(
+                    value: m,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(m.label),
+                      subtitle: Text(m.description, style: const TextStyle(fontSize: 12)),
+                    ),
+                  ),
+              ],
+              child: _BandItem(Icons.chrome_reader_mode_outlined, mode.label),
             ),
-          ),
-        ),
-        // reading mode: density and tools only (domain/reading_mode.dart) -- labelled as a mode, not an identity
-        PopupMenuButton<ReadingMode>(
-          tooltip: 'Reading mode',
-          initialValue: ref.watch(readingModeProvider),
-          onSelected: (m) => ref.read(readingModeProvider.notifier).choose(m),
-          itemBuilder: (context) => [
-            for (final m in ReadingMode.values)
-              PopupMenuItem(
-                value: m,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(m.label),
-                  subtitle: Text(m.description, style: const TextStyle(fontSize: 12)),
+            // territory: part of the scope, like the date (docs/04 §6); '' = all, each law with its own reach
+            PopupMenuButton<String>(
+              tooltip: 'Area: ${area.isEmpty ? 'all areas' : _territoryLabel(area)}. Change',
+              initialValue: area,
+              onSelected: (t) => ref.read(territoryProvider.notifier).choose(t),
+              itemBuilder: (context) => [
+                for (final t in const ['', 'punjab', 'sindh', 'kp', 'balochistan', 'ict', 'ajk', 'gb'])
+                  PopupMenuItem(value: t, child: Text(t.isEmpty ? 'All areas' : _territoryLabel(t))),
+              ],
+              child: _BandItem(Icons.place_outlined, area.isEmpty ? 'All areas' : _territoryLabel(area)),
+            ),
+            Tooltip(
+              message: 'The law as of ${day == today ? 'today' : humanDate(day)}. Change the date',
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: pickDay,
+                  child: _BandItem(Icons.calendar_today_outlined, day == today ? 'Today' : humanDate(day)),
                 ),
               ),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.chrome_reader_mode_outlined, size: 14),
-              const SizedBox(width: 6),
-              Text('Reading: ${ref.watch(readingModeProvider).label}', style: const TextStyle(fontSize: 12)),
-              const Icon(Icons.arrow_drop_down, size: 18),
-            ]),
-          ),
-        ),
-        // territory: part of the scope, like the date (docs/04 §6); '' = all, each law with its own reach
-        PopupMenuButton<String>(
-          tooltip: 'Territory',
-          initialValue: ref.watch(territoryProvider),
-          onSelected: (t) => ref.read(territoryProvider.notifier).state = t,
-          itemBuilder: (context) => [
-            for (final t in const ['', 'punjab', 'sindh', 'kp', 'balochistan', 'ict', 'ajk', 'gb'])
-              PopupMenuItem(value: t, child: Text(t.isEmpty ? 'All territories' : _territoryLabel(t))),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.place_outlined, size: 14),
-              const SizedBox(width: 6),
-              Text(
-                ref.watch(territoryProvider).isEmpty ? 'All territories' : _territoryLabel(ref.watch(territoryProvider)),
-                style: const TextStyle(fontSize: 12),
+            ),
+            if (answerLanguage)
+              Tooltip(
+                message: 'Answers in ${urdu ? 'Urdu' : 'English'}. Change to ${urdu ? 'English' : 'Urdu'}',
+                child: Semantics(
+                  button: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => ref.read(answerLanguageProvider.notifier).choose(urdu ? 'en' : 'ur'),
+                    child: _BandItem(Icons.translate, urdu ? 'اردو' : 'English', menu: false),
+                  ),
+                ),
               ),
-              const Icon(Icons.arrow_drop_down, size: 18),
-            ]),
-          ),
+          ]),
         ),
-        TextButton.icon(
-          icon: const Icon(Icons.calendar_today_outlined, size: 14),
-          label: Text(
-            'As of ${ref.watch(asOfProvider)}',
-            style: const TextStyle(fontSize: 12),
+        if (day != today)
+          Semantics(
+            button: true,
+            child: Material(
+              color: solidTint(context, .18),
+              child: InkWell(
+                onTap: () => ref.read(asOfProvider.notifier).state = today,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    // the whole line is the way back, so large text wraps instead of pushing a button off the page
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.6,
+                      child: Text.rich(TextSpan(
+                        text: 'The law as it ${past ? 'stood' : 'will stand'} on ${humanDate(day)}.  ',
+                        style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w700),
+                        children: [TextSpan(text: 'Back to today', style: TextStyle(color: scheme.secondary, decoration: TextDecoration.underline))],
+                      )),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-          onPressed: () async {
-            final day = await showDatePicker(
-              context: context,
-              initialDate: DateTime.parse(ref.read(asOfProvider)),
-              firstDate: DateTime(1800),
-              lastDate: DateTime.now().add(const Duration(days: 365)),
-            );
-            if (day != null) {
-              ref.read(asOfProvider.notifier).state = day
-                  .toIso8601String()
-                  .substring(0, 10);
-            }
-          },
+      ]),
+    );
+  }
+}
+
+class _BandItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool menu;
+  const _BandItem(this.icon, this.label, {this.menu = true});
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 15),
+            const SizedBox(width: 5),
+            Text(label, style: const TextStyle(fontSize: 12.5)),
+            if (menu) const Icon(Icons.arrow_drop_down, size: 17),
+          ]),
         ),
-      ],
-      ),
-    ),
-  );
+      );
 }
 
 String _territoryLabel(String key) =>

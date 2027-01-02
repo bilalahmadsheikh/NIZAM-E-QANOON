@@ -1,0 +1,508 @@
+# What happens, in order, for each trouble in forum.yaml (docs/06 §10, D-478).
+#
+# stage  first: what the law asks for before or with the filing    then: what the court or office does    after: where a decision is taken next
+# say    the step in plain words, with no number in it: every number of days is read in the printed words beside it
+# at     the unit and the words that print the step, per area. An area whose law held does not print a step is not shown it.
+# tests/test_forum_db.py reads every one of these in the law.
+
+family:
+  - stage: first
+    say: "For a divorce by the husband: written notice to the Chairman of the Union Council, with a copy to the wife"
+    at:
+      - {areas: [punjab], document: 3910, unit: s_7, words: "give the Chairman notice in writing of his having done so, and shall supply a copy thereof to the wife"}
+      - {areas: [sindh, kp, balochistan, ict], document: 3283, unit: s_7, words: "give the Chairman notice in writing of his having done so, and shall supply a copy thereof to the wife"}
+  - stage: first
+    say: "For a suit: a written plaint, with a list of the witnesses and what each will say"
+    at:
+      - {areas: [punjab], document: 4081, unit: s_7.ss_2, words: "The plaint shall contain all material facts relating to the dispute and shall contain a Schedule giving the number of witnesses intended to be produced in support of the plaint, the names and addresses of the witnesses and a brief summary of the facts to which they would depose"}
+      - {areas: [sindh, ict], document: 2944, unit: s_7.ss_2, words: "The plaint shall contain all material facts relating to the dispute and shall contain a Schedule giving the number of witnesses intended to be produced in support of the plaint"}
+      - {areas: [kp], document: 3780, unit: s_7.ss_2, words: "The plaint shall contain all material facts relating to the dispute and shall contain a Schedule given the number of witnesses intended to be produced in support of the plaint"}
+      - {areas: [balochistan], document: 1170, unit: s_7.ss_2, words: "a Schedule giving the number of witnesses intended to be produced in support of the plaint, the names and addresses of the witnesses"}
+      - {areas: [ajk], document: 9922, unit: s_7.ss_2, words: "The plaint shall contain all material facts relating to the dispute and shall contain a Schedule giving the number of witnesses intended to be produced in support of the plaint"}
+  - stage: then
+    say: "The court first tries to settle it between the two sides"
+    at:
+      - {areas: [punjab], document: 4081, unit: s_10.ss_3, words: "ascertain the precise points of controversy between the parties and attempt to effect compromise between the parties"}
+      - {areas: [sindh, ict], document: 2944, unit: s_10.ss_3, words: "attempt to effect a compromise or reconciliation between the parties, if this be possible"}
+      - {areas: [kp], document: 3780, unit: s_10.ss_3, words: "the Court shall ascertain the points at issue between the parties and attempt to effect a compromise"}
+      - {areas: [balochistan], document: 1170, unit: s_10.ss_3, words: "attempt to effect a compromise or reconciliation between the parties, if this be possible"}
+      - {areas: [ajk], document: 9922, unit: s_10.ss_3, words: "attempt to effect a compromise or reconciliation between the parties, if this be possible"}
+  - stage: then
+    say: "The law sets a time for the decision"
+    at:
+      - {areas: [punjab], document: 4081, unit: s_12_A, words: "within a period of six months from the date of institution"}
+      - {areas: [sindh, ict], document: 2944, unit: s_12A, words: "within a period of six months from the date of institution"}
+      - {areas: [balochistan], document: 1170, unit: s_12_A, words: "within a period of six months from the date of institution"}
+      - {areas: [ajk], document: 9922, unit: s_12.ss_2.prov_Provided, words: "a Family Court shall finally decide a case before it, within a period of four months from the date of the presentation of the plaint"}
+  - stage: after
+    say: "An appeal, for the decrees the law allows one from"
+    at:
+      - {areas: [punjab], document: 4081, unit: s_14.ss_1, words: "a decision given or a decree passed by a Family Court shall be appealable"}
+      - {areas: [sindh, ict], document: 2944, unit: s_14, words: "a decision given or a decree passed by a Family Court shall be appealable"}
+      - {areas: [kp], document: 3780, unit: s_14, words: "a decision given or a decree passed by a Family Court shall be appealable"}
+      - {areas: [balochistan], document: 1170, unit: s_14.ss_1, words: "a decision given or a decree passed by a Family Court shall be appealable"}
+      - {areas: [ajk], document: 9922, unit: s_14.ss_1, words: "within thirty days of the date of such decision or decree"}
+
+violence:
+  - stage: then
+    say: "The court calls on the other person to answer"
+    at:
+      - {areas: [punjab], document: 6414, unit: s_4.ss_3, words: "the Court shall issue a notice to the defendant calling upon him to show cause within seven days of the receipt of notice"}
+      - {areas: [sindh], document: 2628, unit: s_7.ss_3, words: "with or without issuing an interim order, issue a notice upon the person complained against calling upon him to show cause within seven days of receipt of notice"}
+      - {areas: [ict], document: 2711, unit: s_5.ss_3, words: "with or without issuing an interim order, issue a notice upon the person complained against and call upon him or her to show cause within seven days of receipt of notice"}
+      - {areas: [ajk], document: 11004, unit: s_7.ss_3, words: "with or without issuing an interim order, issue a notice upon the person complained against calling upon him to show cause within seven days of receipt of notice"}
+  - stage: then
+    say: "The law sets a time for the decision"
+    at:
+      - {areas: [punjab], document: 6414, unit: s_4.ss_4, words: "The Court shall finally decide the complaint within ninety days from the date of the receipt of the complaint"}
+      - {areas: [sindh], document: 2628, unit: s_7.ss_4, words: "shall be disposed of within a period of ninety days"}
+      - {areas: [kp], document: 4871, unit: s_12.ss_2, words: "proceed with the trial from day to day and shall decide the case within sixty days"}
+      - {areas: [balochistan], document: 692, unit: s_5.ss_4, words: "shall be disposed of within a period of thirty days"}
+      - {areas: [ict], document: 2711, unit: s_5.ss_4, words: "shall be decided within a period of ninety days"}
+      - {areas: [ajk], document: 11004, unit: s_7.ss_4, words: "shall be disposed of within a period of ninety days"}
+  - stage: after
+    say: "An appeal to the Court of Session"
+    at:
+      - {areas: [punjab], document: 6414, unit: s_22, words: "within thirty days of the communication of the order or sentence, prefer an appeal to the court of sessions"}
+      - {areas: [ict], document: 2711, unit: s_13.ss_2, words: "within ten days of the final Judgment or order of the Court prefer an appeal to the Court of sessions"}
+
+succession:
+  - stage: first
+    say: "The papers that go with the application"
+    at:
+      - {areas: [punjab], document: 3305, unit: s_6.ss_3, words: "death certificate of the deceased; list of the legal heirs and copies of their national identity cards; an authorization in the prescribed form by the legal heirs in favour of the applicant"}
+      - {areas: [sindh], document: 217, unit: s_6.ss_3, words: "death certificate of the deceased; list of the legal heirs and copies of their national identity cards; an authorization in the prescribed form by the legal heirs in favour of the applicant"}
+      - {areas: [kp], document: 1906, unit: s_6.ss_3, words: "death certificate of the deceased; list of the legal heirs and copies of their national identity cards; an authorization in the prescribed form by the legal heirs in favour of the applicant"}
+      - {areas: [balochistan], document: 4536, unit: s_6.ss_3, words: "list of the legal heirs and copies of their computerized national identity cards"}
+      - {areas: [ict], document: 2394, unit: s_6.ss_3, words: "death certificate of the deceased; list of the legal heirs and copies of their national identity cards; an authorization in the prescribed form by the legal heirs in favour of the applicant"}
+  - stage: then
+    say: "NADRA publishes a notice so that anybody can object"
+    at:
+      - {areas: [punjab], document: 3305, unit: s_6.ss_4, words: "a notice to the general public shall be published on a web portal to be maintained by the Authority and in one English language and one Urdu language daily newspaper of wide circulation"}
+      - {areas: [sindh], document: 217, unit: s_6.ss_4, words: "Within fourteen (14) days of the receipt of the application, a notice to the general public shall be published on a web portal to be maintained by the Authority and one notice each in English, Urdu and Sindhi language daily newspaper of wide circulation"}
+      - {areas: [kp], document: 1906, unit: s_6.ss_4, words: "a notice to the general public shall be published on a web portal to be maintained by the Authority and in one English language and one Urdu language daily newspaper of wide circulation"}
+      - {areas: [balochistan], document: 4536, unit: s_6.ss_4, words: "Within fourteen (14) days of the receipt of the application, a notice to the general public shall be published on an web portal to be maintained by the Authority and one notice each in English and Urdu language daily newspaper of wide circulation"}
+      - {areas: [ict], document: 2394, unit: s_6.ss_4, words: "a notice to the general public shall be published on a web portal to be maintained by the Authority and in one English language and one Urdu language daily newspaper of wide circulation"}
+  - stage: after
+    say: "Somebody who objects after the certificate is made can use the other remedies the law gives"
+    at:
+      - {areas: [punjab], document: 3305, unit: s_8, words: "may seek remedies available under any other applicable law"}
+      - {areas: [kp], document: 1906, unit: s_8, words: "may seek remedies available under any other applicable law"}
+      - {areas: [ict], document: 2394, unit: s_8, words: "may seek remedies available under any other applicable law"}
+
+wages:
+  - stage: first
+    say: "The claim can be made by the worker, a lawyer, a trade-union official or an Inspector"
+    at:
+      - {areas: [punjab], document: 2265, unit: s_15.ss_2, words: "such person himself, or any legal practitioner or any official of a registered trade union authorised in writing to act on his behalf"}
+      - {areas: [sindh], document: 2503, unit: s_15.ss_2, words: "such person himself, or any legal practitioner, or any official of a registered trade union authorised in writing to act on his behalf"}
+      - {areas: [kp], document: 3272, unit: s_15.ss_2, words: "such person himself, or any legal practitioner, or any official of a registered trade union authorized in writing to act on his behalf"}
+      - {areas: [balochistan], document: 5842, unit: s_16.ss_2, words: "or any legal practitioner, or any official of a registered trade union authorised in writing to act on his behalf"}
+      - {areas: [ict], document: 3550, unit: s_15.ss_2, words: "such person himself, or any legal practitioner or any official of a registered trade union authorised in writing to act on his behalf"}
+      - {areas: [ajk], document: 10562, unit: s_15.ss_2, words: "such person himself, or any legal practitioner, or any official of a registered trade union authorized in writing to act on his behalf"}
+  - stage: then
+    say: "The authority hears both sides and can order the money paid"
+    at:
+      - {areas: [punjab], document: 2265, unit: s_15.ss_3, words: "the authority shall hear the applicant and the employer or other person responsible for the payment of wages"}
+      - {areas: [sindh], document: 2503, unit: s_15.ss_3, words: "the authority shall hear the applicant and employer or other person responsible for the payment of wages"}
+      - {areas: [kp], document: 3272, unit: s_15.ss_3, words: "the authority shall hear the applicant and employer or other person responsible for the payment of wages"}
+      - {areas: [balochistan], document: 5842, unit: s_16.ss_3, words: "the authority shall hear the applicant and employer or other person responsible for the payment of wages"}
+      - {areas: [ict], document: 3550, unit: s_15.ss_3, words: "the authority shall hear the applicant and the employer or other person responsible for the payment of wages"}
+      - {areas: [ajk], document: 10562, unit: s_15.ss_3, words: "the authority shall hear the applicant and the employer or other person responsible for the payment of wages"}
+  - stage: after
+    say: "An appeal to the Labour Court"
+    at:
+      - {areas: [punjab], document: 2265, unit: s_17, words: "within thirty days of the date on which the direction was made, before the Labour Court"}
+      - {areas: [sindh], document: 2503, unit: s_17.ss_1, words: "within thirty days of the date on which the direction was made before the Labour Court"}
+      - {areas: [kp], document: 3272, unit: s_17, words: "within thirty days of the date on which the direction was made before the Labour Court"}
+      - {areas: [balochistan], document: 5842, unit: s_18.ss_1, words: "within thirty days of the date on which the direction was made before the Labour court"}
+      - {areas: [ict], document: 3550, unit: s_17.ss_1, words: "within thirty days of the date on which the direction was made"}
+      - {areas: [ajk], document: 10562, unit: s_17, words: "within thirty days of the date on which the direction was made before the Labour Court"}
+
+work_injury:
+  - stage: first
+    say: "Tell the employer of the accident in writing, as soon as can be done"
+    at:
+      - {areas: [punjab], document: 4609, unit: s_10.ss_2, words: "Every such notice shall give the name and address of the person injured and shall state in ordinary language the cause of the injury and the date on which the accident happened"}
+      - {areas: [sindh], document: 3992, unit: s_10.ss_2, words: "Every such notice shall give the name and address of the person injured and shall state in ordinary language the cause of the injury and the date on which the accident happened"}
+      - {areas: [kp], document: 3170, unit: s_10.ss_2, words: "Every such notice shall give the name and address of the person injured and shall state in ordinary language the cause of the injury and the date on which the accident happened"}
+      - {areas: [balochistan], document: 5009, unit: s_10.ss_2, words: "Every such notice shall give the name and address of the person injured and shall state in ordinary language the cause of the injury and the date on which the accident happened"}
+      - {areas: [ict], document: 4007, unit: s_10.ss_2, words: "Every such notice shall give the name and address of the person injured and shall state in ordinary language the cause of the injury and the date on which the accident happened"}
+  - stage: first
+    say: "Where the employer does not offer a free medical examination, the worker's own doctor can examine, and the employer repays the cost"
+    at:
+      - {areas: [punjab], document: 4609, unit: s_11.ss_1.prov_Provided, words: "the expenses of such medical examination shall be reimbursed to the workman by the employer"}
+      - {areas: [sindh], document: 3992, unit: s_15.ss_1.prov_Provided, words: "the expenses of such medical examination shall be reimbursed to the worker by the employer"}
+      - {areas: [kp], document: 3170, unit: s_15.prov_Provided, words: "the expenses of such medical examination shall be reimbursed to the worker by the employer"}
+      - {areas: [balochistan], document: 5009, unit: s_15.ss_1.prov_Provided, words: "the expenses of such medical examination shall be reimbursed to the worker by the employer"}
+      - {areas: [ict], document: 4007, unit: s_11.prov_Provided, words: "the expenses of such medical examination shall be reimbursed to the workman by the employer"}
+  - stage: first
+    say: "A lawyer or a trade-union official can make the application for the worker"
+    at:
+      - {areas: [punjab], document: 4609, unit: s_24, words: "may be made or done on behalf of such person by a legal practitioner or by an official of an Insurance Company or registered Trade Union authorized in writing by such person"}
+      - {areas: [sindh], document: 3992, unit: s_30, words: "may be made or done on behalf of such person by a legal practitioner or by an official of an Insurance Company or registered Trade Union authorized in writing by such person"}
+      - {areas: [kp], document: 3170, unit: s_30, words: "may be made or done on behalf of such person by a legal practitioner or by an official of an Insurance Company or registered Trade Union authorized in writing by such person"}
+      - {areas: [balochistan], document: 5009, unit: s_30, words: "may be made or done on behalf of such person by a legal practitioner or by an official of an Insurance Company or registered Trade Union authorized in writing by such person"}
+      - {areas: [ict], document: 4007, unit: s_24, words: "may be made or done on behalf of such person by a legal practitioner or by an official of an Insurance Company or registered Trade Union authorized in writing by such person"}
+  - stage: then
+    say: "After a death, the Commissioner can call on the employer to say whether compensation is owed"
+    at:
+      - {areas: [punjab], document: 4609, unit: s_10A, words: "requiring him to submit, within thirty days of the service of the notice, a statement"}
+      - {areas: [sindh], document: 3992, unit: s_11.ss_1, words: "requiring him to submit, within thirty days of the service of the notice, a statement"}
+      - {areas: [kp], document: 3170, unit: s_11.ss_1, words: "requiring him to submit, within thirty days of the service of the notice, a statement"}
+      - {areas: [ict], document: 4007, unit: s_10A, words: "requiring him to submit, within thirty days of the service of the notice, a statement"}
+  - stage: after
+    say: "An appeal to the Tribunal from some orders, on a question of law"
+    at:
+      - {areas: [punjab], document: 4609, unit: s_30, words: "An appeal shall lie to the Tribunal"}
+      - {areas: [sindh], document: 3992, unit: s_36.ss_1, words: "An appeal shall lie to the Tribunal"}
+      - {areas: [kp], document: 3170, unit: s_36, words: "An appeal shall lie to the Tribunal"}
+      - {areas: [balochistan], document: 5009, unit: s_36.ss_1, words: "An appeal shall lie to the Tribunal"}
+      - {areas: [ict], document: 4007, unit: s_30, words: "An appeal shall lie to the Tribunal"}
+
+harassment:
+  - stage: then
+    say: "The Inquiry Committee reports to the employer"
+    at: &committee
+      - {areas: [punjab], document: 6263, unit: s_4.ss_4, words: "The Inquiry Committee shall submit its findings and recommendations to the Competent Authority within thirty days of the initiation of inquiry"}
+      - {areas: [kp], document: 2874, unit: s_4.ss_4, words: "The Inquiry Committee shall submit its findings and recommendations to the Competent Authority within thirty days of the initiation of inquiry"}
+      - {areas: [balochistan], document: 5000, unit: s_4.ss_4, words: "The Inquiry Committee shall submit its findings and recommendations to the Competent Authority within thirty days of the initiation of inquiry"}
+      - {areas: [sindh, ict], document: 2105, unit: s_4.ss_4, words: "The Inquiry Committee shall submit its findings and recommendations to the Competent Authority within thirty days of the initiation of inquiry"}
+      - {areas: [gb], document: 11372, unit: s_4.ss_4, words: "The Inquiry Committee shall submit its findings and recommendations to the Competent Authority within thirty days of the initiation of inquiry"}
+      - {areas: [ajk], document: 11035, unit: s_4.ss_4, words: "The Inquiry Committee shall submit its findings and recommendations to the Competent Authority within thirty days of the initiation of inquiry"}
+  - stage: then
+    say: "The Ombudsperson calls on the other person to answer"
+    at:
+      - {areas: [punjab], document: 6263, unit: s_8.ss_2, words: "The Ombudsperson shall within 3 days of receiving a complaint issue a written show cause notice to the accused"}
+      - {areas: [kp], document: 2874, unit: s_8.ss_2, words: "The Ombudsperson shall within 3 days of receiving a complaint issue a written show cause notice to the accused"}
+      - {areas: [balochistan], document: 5000, unit: s_8.ss_2, words: "The Ombudsperson shall within 3 days of receiving a complaint issue a written show cause notice to the accused"}
+      - {areas: [sindh, ict], document: 2105, unit: s_8.ss_2, words: "The Ombudsperson shall within 3 days of receiving a complaint issue a written show cause notice to the accused"}
+      - {areas: [gb], document: 11372, unit: s_8.ss_2, words: "The Ombudsman shall within 3 days of receiving a complaint issue a written show cause notice to the accused"}
+  - stage: after
+    say: "Against the employer's decision: an appeal"
+    at:
+      - {areas: [punjab], document: 6263, unit: s_6.ss_2, words: "A complainant aggrieved by the decision of the Competent Authority may also prefer appeal within thirty days of the decision to the Ombudsperson"}
+      - {areas: [kp], document: 2874, unit: s_6.ss_2, words: "A complainant aggrieved by the decision of the Competent Authority may also prefer appeal within thirty days of the decision to the Ombudsperson"}
+      - {areas: [balochistan], document: 5000, unit: s_6.ss_2, words: "A complainant aggrieved by the decision of the Competent Authority may also prefer appeal within thirty days of the decision to the Ombudsperson"}
+      - {areas: [sindh, ict], document: 2105, unit: s_6.ss_2, words: "A complainant aggrieved by the decision of the Competent Authority may also prefer appeal within thirty days of the decision to the Ombudsperson"}
+      - {areas: [gb], document: 11372, unit: s_6.ss_2, words: "A complainant aggrieved by the decision of the Competent Authority may also prefer appeal within thirty days of the decision to the Ombudsman"}
+  - stage: after
+    say: "Against the Ombudsperson's decision, or the Appellate Authority's in AJK"
+    at:
+      - {areas: [punjab], document: 6263, unit: s_9, words: "within thirty days of the communication of the decision, make a representation to the Governor"}
+      - {areas: [kp], document: 2874, unit: s_9, words: "within thirty days of decision, make a representation to the Governor"}
+      - {areas: [balochistan], document: 5000, unit: s_9, words: "may make a representation to the Governor within thirty days of the communication of the decision"}
+      - {areas: [sindh, ict], document: 2105, unit: s_9, words: "within thirty days of decision, make a representation to the President or Governor as the case may be"}
+      - {areas: [gb], document: 11372, unit: s_9, words: "within thirty days of decision, make a representation to the Governor"}
+      - {areas: [ajk], document: 11035, unit: s_9, words: "within sixty days of decision prefer an appeal to the High Court"}
+
+consumer:
+  - stage: first
+    say: "A written notice to the seller or service provider. Without it the court does not take the claim"
+    at:
+      - {areas: [punjab], document: 6267, unit: s_28.ss_3, words: "No claim shall be entertained by a Consumer Court unless the consumer or the Authority has given notice"}
+      - {areas: [sindh], document: 1727, unit: s_29.ss_3, words: "No claim shall be entertained by a Consumer Court unless the consumer or the Authority has given notice"}
+  - stage: first
+    say: "The seller's time to answer the notice"
+    at:
+      - {areas: [punjab], document: 6267, unit: s_28.ss_2, words: "The manufacturer or service provider shall, within fifteen days of the receipt of the notice, reply thereto"}
+      - {areas: [sindh], document: 1727, unit: s_29.ss_2, words: "The manufacturer or service provider shall within fifteen days of the receipts of the notice, reply"}
+  - stage: first
+    say: "The time to file, counted from the cause of action. The court may allow more"
+    at:
+      - {areas: [punjab], document: 6267, unit: s_28.ss_4, words: "A claim by the consumer or the Authority shall be filed within thirty days of the arising of the cause of action"}
+      - {areas: [sindh], document: 1727, unit: s_29.ss_4, words: "A claim by the consumer or the Authority shall be filed within thirty days of the arising of the cause of action"}
+  - stage: first
+    say: "The time to file"
+    at:
+      - {areas: [kp], document: 3420, unit: s_13.ss_2, words: "A complaint under this section shall be submitted within ten days of the sale, delivery or rendering of the service"}
+      - {areas: [balochistan], document: 1032, unit: s_14.ss_2, words: "A complaint under this section shall be submitted within ten days of the sale, delivery or rendering of the service"}
+  - stage: then
+    say: "The seller is asked for a written answer"
+    at:
+      - {areas: [punjab], document: 6267, unit: s_30.cl_a, words: "directing him to file his written statement within a period of fifteen days"}
+      - {areas: [sindh], document: 1727, unit: s_31.ss_1, words: "directing him to file his written statement within a period of fifteen days"}
+      - {areas: [kp], document: 3420, unit: s_14.cl_a, words: "directing him to give his version of the case within a period of thirty days"}
+      - {areas: [balochistan], document: 1032, unit: s_15.ss_1.cl_a, words: "directing him to give his version of the case within a period of thirty days"}
+      - {areas: [ict], document: 2587, unit: s_8.ss_3, words: "the respondent who shall be required to give his reply within a period of seven days"}
+  - stage: then
+    say: "The law sets a time for the decision"
+    at:
+      - {areas: [punjab], document: 6267, unit: s_30.ss_5, words: "The Consumer Court shall decide the claim within six months after the service of summons on the respondent"}
+      - {areas: [sindh], document: 1727, unit: s_31.ss_5, words: "The Consumer Court shall decide the claim within six months after the service of summons on the respondent"}
+  - stage: after
+    say: "An appeal"
+    at:
+      - {areas: [punjab], document: 6267, unit: s_33, words: "may file an appeal in the Lahore High Court within 30 days of such order"}
+      - {areas: [sindh], document: 1727, unit: s_34, words: "may file an appeal in the Sindh High Court within 30 days of such order"}
+      - {areas: [kp], document: 3420, unit: s_17.ss_2, words: "may prefer an appeal against such order to the High Court within period of thirty days from the date of the order"}
+      - {areas: [balochistan], document: 1032, unit: s_18.ss_1, words: "may prefer an appeal against such order to the Session Court or High Court as the case may be"}
+      - {areas: [ict], document: 2587, unit: s_10, words: "An appeal against the order of Authority shall lie to the High Court"}
+
+rent:
+  - stage: then
+    say: "The other side is called to appear or to answer"
+    at:
+      - {areas: [punjab], document: 6269, unit: s_21, words: "the Rent Tribunal shall issue notice to the respondent in the form prescribed in the Schedule, for appearance of the respondent"}
+      - {areas: [sindh], document: 1794, unit: s_19.ss_1, words: "issue a notice to the respondent to file written reply, if any, within such period not exceeding fifteen days of the receipt of the notice"}
+  - stage: then
+    say: "For the side that was called: leave to contest has to be asked for"
+    at:
+      - {areas: [punjab], document: 6269, unit: s_22.ss_2, words: "a respondent shall file an application for leave to contest within ten days of his first appearance in the Rent Tribunal"}
+  - stage: after
+    say: "An appeal to the District Judge"
+    at:
+      - {areas: [punjab], document: 6269, unit: s_28, words: "A person aggrieved by a final order may, within thirty days, prefer an appeal in writing to the District Judge of the district"}
+      - {areas: [sindh], document: 1794, unit: s_21.ss_1, words: "may, within thirty days of such order, prefer an appeal to the \"District Judge"}
+      - {areas: [kp], document: 2234, unit: s_15.ss_1, words: "within thirty days of the date of such order, prefer an appeal in writing to the District Judge"}
+      - {areas: [ict], document: 3126, unit: s_21.ss_1, words: "within thirty days of the date of such order, prefer an appeal to the District Judge"}
+      - {areas: [ajk], document: 10394, unit: s_18.ss_1, words: "within thirty days of the date of such order, prefer an appeal in writing to the District Judge"}
+      - {areas: [gb], document: 11356, unit: s_15.ss_1, words: "prefer an appeal in writing to the District Judge"}
+
+dispossessed:
+  - stage: then
+    say: "On the complaint, the court can have the police investigate"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 1305, unit: s_5.ss_1, words: "the Court may direct the officer-in-charge of a police station to investigate and complete the investigation and forward the same within fifteen days to the Court"}
+  - stage: then
+    say: "The place can be given back while the trial goes on"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 1305, unit: s_7.ss_1, words: "the Court shall, as an interim relief direct him to put the owner or occupier, as the case may be, in possession"}
+  - stage: after
+    say: "At the end of the trial, possession can be restored"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 1305, unit: s_8.ss_1, words: "restoration of the possession of the property to the owner or, as the case may be, the occupier"}
+
+womans_property:
+  - stage: then
+    say: "The Ombudsperson looks at the complaint first, and can send it to the Deputy Commissioner for a report"
+    at:
+      - {areas: [punjab], document: 2442, unit: s_4.ss_2, words: "conduct a summary enquiry and submit a report within fifteen days to the Ombudsperson"}
+      - {areas: [kp], document: 4256, unit: s_4.ss_2, words: "conduct a summary enquiry and submit a report within fifteen days to the Ombudsperson"}
+      - {areas: [ict], document: 3212, unit: s_4.ss_1_n2_1, words: "conduct a summary enquiry and submit a report within fifteen days to the Ombudsman"}
+  - stage: then
+    say: "Both sides are heard, and orders are made"
+    at:
+      - {areas: [punjab], document: 2442, unit: s_4.ss_5, words: "he may conduct a hearing, and pass orders under section 5, preferably within sixty days"}
+      - {areas: [kp], document: 4256, unit: s_4.ss_5, words: "he may conduct a hearing, and pass orders under section 5, preferably within sixty days"}
+      - {areas: [ict], document: 3212, unit: s_4.ss_5, words: "he may conduct a hearing, and pass orders under section 5, preferably within sixty days"}
+  - stage: after
+    say: "Against the order"
+    at:
+      - {areas: [kp], document: 4256, unit: s_8, words: "within forty five (45) days of the order, prefer an appeal to the Peshawar High Court"}
+      - {areas: [ict], document: 3212, unit: s_5.ss_4, words: "within thirty days of decision, make a representation to the President"}
+
+fir:
+  - stage: first
+    say: "The report is made at the police station. Said aloud, it has to be written down and read back"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_154, words: "if given orally to an officer in charge of a police-station, shall be reduced to writing by him or under his direction, and be read over to the informant"}
+  - stage: then
+    say: "Another way, without the police: a complaint to a Magistrate, who examines the complainant on oath"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_200, words: "a Magistrate taking cognizance of an offence on complaint shall at once examine the complainant upon oath"}
+
+federal_office:
+  - stage: first
+    say: "The complaint is in writing and on oath. It can be handed in or sent"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 3477, unit: s_10, words: "A complaint shall be made on solemn affirmation or oath and in writing addressed to the Mohtasib by the person aggrieved"}
+  - stage: then
+    say: "The office complained of is asked to answer"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 3477, unit: s_10.ss_4.prov_Provided, words: "the Mohtasib may proceed with the investigation if no response to the notice is received by him from such principal officer or other person within thirty days of the receipt of the notice"}
+  - stage: after
+    say: "Against the Mohtasib's decision"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 3477, unit: s_32, words: "within thirty days of the decision or order, make a representation to the President"}
+
+tax_office:
+  - stage: first
+    say: "The time to complain"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4067, unit: s_10.ss_3, words: "A complaint shall be made not later than six months from the day on which the person aggrieved first had the notice of the matter alleged in the complaint"}
+  - stage: then
+    say: "The finding goes to the Revenue Division"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4067, unit: s_11.ss_1, words: "he shall communicate his finding with a recommendation to the Revenue Division within a period of sixty days from the date of receipt of the complaint"}
+  - stage: after
+    say: "Against the recommendation"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4067, unit: s_32, words: "within thirty days of the recommendation, make a representation to the President"}
+
+provincial_office:
+  - stage: first
+    say: "The complaint is in writing and on oath. It can be handed in or sent"
+    at:
+      - {areas: [punjab], document: 6330, unit: s_10, words: "A complaint shall be made on solemn affirmation or oath and in writing addressed to the Ombudsman by the person aggrieved"}
+      - {areas: [sindh], document: 3368, unit: s_10.ss_1, words: "A complaint shall be made on solemn affirmation or oath and in writing addressed to the Ombudsman by the person aggrieved"}
+      - {areas: [kp], document: 4312, unit: s_10, words: "A complaint shall be made on solemn affirmation or oath and in writing addressed to the Provincial Ombudsman"}
+      - {areas: [ajk], document: 10499, unit: s_10.ss_1, words: "A complaint shall be made on solemn affirmation or oath and in writing addressed to the Mohtasib"}
+  - stage: then
+    say: "The office complained of is asked to answer"
+    at:
+      - {areas: [punjab], document: 6330, unit: s_10.ss_4.prov_Provided, words: "the Ombudsman may proceed with the investigation if no response to the notice is received by him from such principal officer or other person within thirty days of the receipt of the notice"}
+      - {areas: [sindh], document: 3368, unit: s_10.ss_4.prov_Provided, words: "the Ombudsman may proceed with the investigation if no response to the notice is received by him from such principal officer or other person within thirty days"}
+      - {areas: [kp], document: 4312, unit: s_10.ss_4.prov_Provided, words: "the Provincial Ombudsman may proceed with the investigation if no response to the notice is received by him from such principal officer or other person within thirty days of the receipt of the notice"}
+      - {areas: [ajk], document: 10499, unit: s_10.ss_4.prov_Provided, words: "the Mohtasib may proceed with the investigation if no response to the notice is received by him from such principal officer or other person within sixty days of the receipt of the notice"}
+  - stage: then
+    say: "The office has a time to carry out the findings"
+    at:
+      - {areas: [kp], document: 4312, unit: s_12, words: "The Agency shall implement the findings of the Provincial Ombudsman within forty five days from the date of receipt of the findings by it"}
+  - stage: after
+    say: "Against the Ombudsman's decision"
+    at:
+      - {areas: [punjab], document: 6330, unit: s_32, words: "within thirty days of the decision or order, make a representation to the Governor"}
+      - {areas: [sindh], document: 3368, unit: s_32, words: "within thirty days of the decision or order make a representation to the Governor"}
+      - {areas: [kp], document: 4312, unit: s_31, words: "may file a representation before the Chief Minister within forty five (45) days from the date of communication of findings or order to him"}
+      - {areas: [ajk], document: 10499, unit: s_32, words: "make a representation to the President, who may pass such order thereon as he may deem fit"}
+
+information:
+  - stage: then
+    say: "The office has a time to answer the request"
+    at:
+      - {areas: [ict], document: 2213, unit: s_14, words: "a public body shall be required to respond to a request as soon as possible and in any case within ten working days of receipt of the request"}
+      - {areas: [punjab], document: 6185, unit: s_10.ss_7, words: "The public information officer shall respond to an application as soon as possible and in any case within fourteen working days"}
+      - {areas: [sindh], document: 1803, unit: s_8.ss_3, words: "The Designated Official shall respond to the application as soon as possible and in any case within fifteen (15) working days"}
+      - {areas: [kp], document: 4230, unit: s_11, words: "as soon as possible and in any case within ten working days of the receipt of request"}
+  - stage: after
+    say: "A first review inside the office is also open"
+    at:
+      - {areas: [punjab], document: 6185, unit: s_12, words: "he may request the head of the public body for internal review of any decision of the public information officer"}
+  - stage: after
+    say: "The Commission's time to decide"
+    at:
+      - {areas: [ict], document: 2213, unit: s_17.ss_3, words: "shall decide an appeal under sub-section (1) within a period of sixty days"}
+      - {areas: [sindh], document: 1803, unit: s_11.ss_3, words: "The Commission shall decide any complaint within a period of forty five (45) days"}
+      - {areas: [kp], document: 4230, unit: s_23.ss_3, words: "The Information Commission shall decide any complaint within a period of sixty (60) days"}
+  - stage: after
+    say: "Against the Commission's order"
+    at:
+      - {areas: [kp], document: 4230, unit: s_26.ss_5, words: "may file an appeal before the Peshawar High Court, Peshawar, within forty five (45) days of the receipt of the order"}
+
+dismissed:
+  - stage: first
+    say: "Where the standing orders apply: a worker is dismissed only by a written order that gives the reason"
+    at:
+      - {areas: [punjab], document: 3075, unit: sch_SCHEDULE.cl_12.ss_3, words: "except by an order in writing which shall explicitly state the reason for the action taken"}
+      - {areas: [sindh], document: 2846, unit: sch_SCHEDULE.cl_16.ss_3, words: "except by an order in writing which, shall explicitly state the reason for the action taken"}
+      - {areas: [kp], document: 2912, unit: sch_SCHEDULE.cl_17.ss_3, words: "except by an order in writing which, shall explicitly state the reason for the action taken"}
+      - {areas: [balochistan], document: 5063, unit: sch_SCHEDULE.cl_16.ss_3, words: "except by an order in writing which shall explicitly state the reason for the action taken"}
+      - {areas: [ict], document: 2950, unit: sch_SCHEDULE.cl_12.ss_3, words: "except by an order in writing which shall explicitly state the reason for the action taken"}
+      - {areas: [ajk], document: 11186, unit: sch_SCHEDULE.cl_15.ss_3, words: "except by an order in writing which shall explicitly state the reason for the action taken"}
+  - stage: first
+    say: "Where the standing orders apply: a permanent worker gets notice, or wages in its place, unless dismissed for misconduct"
+    at:
+      - {areas: [punjab], document: 3075, unit: sch_SCHEDULE.cl_12, words: "For terminating employment of a permanent workman, for any reason other than misconduct, one month's notice shall be given"}
+      - {areas: [sindh], document: 2846, unit: sch_SCHEDULE.cl_16.ss_1, words: "For terminating employment of a permanent worker, for any reason other than misconduct, one month’s notice shall be given"}
+      - {areas: [kp], document: 2912, unit: sch_SCHEDULE.cl_17, words: "For terminating employment of a permanent worker, for any reason other than misconduct"}
+      - {areas: [balochistan], document: 5063, unit: sch_SCHEDULE.cl_16.ss_1, words: "for any reason other than misconduct three months’ notice shall be given"}
+      - {areas: [ict], document: 2950, unit: sch_SCHEDULE.cl_12, words: "For terminating employment of a permanent workman, for any reason other than misconduct, one month’s notice shall be given"}
+      - {areas: [ajk], document: 11186, unit: sch_SCHEDULE.cl_15.ss_1, words: "For terminating employment of a permanent workman, for any reason other than misconduct, one month’s notice shall be given"}
+  - stage: first
+    say: "A worker's grievance goes to the employer first, in writing"
+    at:
+      - {areas: [punjab], document: 6446, unit: s_33, words: "to the notice of his employer in writing, either himself or through his shop steward or collective bargaining agent within three months of the day on which the cause of such grievance arises"}
+      - {areas: [sindh], document: 3596, unit: s_34.ss_1, words: "to the notice of his employer in writing, either himself or through his shop steward or collective bargaining agent within three months of the day on which the cause of such grievance arises"}
+      - {areas: [kp], document: 3459, unit: s_37, words: "to the notice of his employer in writing, either himself or through his shop steward or collective bargaining agent within three months of the day on which the cause of such grievance arises"}
+      - {areas: [balochistan], document: 4589, unit: s_36.ss_1, words: "within three months of the day on which the cause of such grievance arises"}
+      - {areas: [ict], document: 3927, unit: s_33.ss_1, words: "to the notice of his employer in writing, either himself or through his shop steward or collective bargaining agent within ninety days of the day on which the cause of such grievance arises"}
+      - {areas: [ajk], document: 10608, unit: s_34.ss_1, words: "to the notice of his Employer in writing, either himself or through his shop steward or Collective Bargaining Agent within ninety days of the day on which the cause of such grievance arises"}
+  - stage: first
+    say: "A civil servant first appeals to the department, where the service rules allow it"
+    at:
+      - {areas: [punjab], document: 3467, unit: s_4.cl_a, words: "no appeal shall lie to a Tribunal unless the aggrieved civil servant has preferred an appeal or application for review or representation to such departmental authority and a period of ninety days has elapsed"}
+      - {areas: [sindh], document: 1375, unit: s_4.cl_a, words: "no appeal shall lie to a Tribunal unless the aggrieved civil servant has preferred an appeal or application for review or representation to such departmental authority and a period of ninety days has elapsed"}
+      - {areas: [kp], document: 3401, unit: s_4.cl_a, words: "no appeal shall lie to a Tribunal unless the aggrieved civil servant has preferred an appeal or application for review or representation to such departmental authority and a period of ninety days has elapsed"}
+      - {areas: [balochistan], document: 4189, unit: s_4.cl_a, words: "no appeal shall lie to a Tribunal unless the aggrieved civil servant has preferred an appeal or application for review or representation to such departmental authority and a period of thirty days has elapsed"}
+      - {areas: [ict], document: 1707, unit: s_4.ss_1.prov_Provided.cl_a, words: "no appeal shall lie to a Tribunal unless the aggrieved civil servant has preferred an appeal or application for review or representation to such departmental authority and a period of ninety days has elapsed"}
+      - {areas: [ajk], document: 10129, unit: s_4.cl_a, words: "no appeal shall lie to a Tribunal unless the aggrieved civil servant has preferred an appeal or application for review or representation to such departmental authority"}
+  - stage: first
+    say: "A civil servant's time to appeal to the Tribunal"
+    at:
+      - {areas: [punjab], document: 3467, unit: s_4, words: "within thirty days of the communication of such order to him"}
+      - {areas: [sindh], document: 1375, unit: s_4, words: "within thirty days of the communication such order to him prefer an appeal to the Tribunal"}
+      - {areas: [kp], document: 3401, unit: s_4, words: "within thirty days of the communication of such order to him"}
+      - {areas: [balochistan], document: 4189, unit: s_4, words: "within thirty days of the communication of such order to him, prefer an appeal to the Tribunal"}
+      - {areas: [ict], document: 1707, unit: s_4.ss_1, words: "within thirty days of the communication of such order to him"}
+      - {areas: [ajk], document: 10129, unit: s_4, words: "thirty days of the communication of such order to him"}
+  - stage: then
+    say: "The employer's time to answer a worker's grievance"
+    at:
+      - {areas: [punjab], document: 6446, unit: s_33.ss_2, words: "the employer shall, within fifteen days of the grievance being brought to his notice, communicate his decision in writing to the worker"}
+      - {areas: [sindh], document: 3596, unit: s_34.ss_2, words: "the employer shall, within fifteen days of the grievance being brought to his notice, communicate his decision in writing to the worker"}
+      - {areas: [kp], document: 3459, unit: s_37.ss_2, words: "the employer shall, within fifteen days of the grievance being brought to his notice, communicate his decision in writing to the worker"}
+      - {areas: [balochistan], document: 4589, unit: s_36.ss_2, words: "the employer shall, within fifteen days of the grievance being brought to his/her notice, communicate his/her decision in writing to the worker"}
+      - {areas: [ict], document: 3927, unit: s_33.ss_2, words: "the employer shall, within fifteen days of the grievance being brought to his notice, communicate his decision in writing to the worker"}
+      - {areas: [ajk], document: 10608, unit: s_34.ss_2, words: "the Employer shall, within fifteen days of the grievance being brought to his notice, communicate his decision in writing to the Worker"}
+  - stage: then
+    say: "The law sets a time for the decision on a worker's grievance"
+    at:
+      - {areas: [punjab], document: 6446, unit: s_33.ss_5, words: "it shall give a decision within ninety days from the date of the matter being brought before it"}
+      - {areas: [sindh], document: 3596, unit: s_34.ss_5, words: "it shall give a decision within ninety days from the date of the matter being brought before it"}
+      - {areas: [kp], document: 3459, unit: s_37.ss_4, words: "it shall give a decision within seven days from the date of the matter being brought before it"}
+      - {areas: [balochistan], document: 4589, unit: s_36.ss_4, words: "it shall give a decision within fifteen days from the date of the matter being brought before it"}
+      - {areas: [ict], document: 3927, unit: s_33.ss_4, words: "it shall give a decision within seven days from the date of the matter being brought before it"}
+      - {areas: [ajk], document: 10608, unit: s_34.ss_4, words: "it shall give a decision within seven days from the date of the matter being brought before it"}
+  - stage: after
+    say: "From the Labour Court, an appeal to the Labour Appellate Tribunal"
+    at:
+      - {areas: [punjab], document: 6446, unit: s_46.ss_3, words: "within thirty days of the communication of the final award, decision or sentence, prefer an appeal to the Tribunal"}
+      - {areas: [sindh], document: 3596, unit: s_47.ss_3, words: "within thirty days of the communication of the final award, decision or sentence, prefer an appeal to the Tribunal"}
+      - {areas: [kp], document: 3459, unit: s_50.ss_3, words: "may prefer an appeal to the Labour Appellate Tribunal within thirty days of the delivery or passing thereof"}
+      - {areas: [balochistan], document: 4589, unit: s_49.ss_2, words: "may prefer an appeal to the Labour Appellate Tribunal within thirty days of the delivery or passing thereof"}
+
+shared_property:
+  - stage: first
+    say: "The suit names every other owner, and carries the papers the person has"
+    at:
+      - {areas: [punjab], document: 6137, unit: s_4, words: "giving details of the property, citing all other co- owners as defendants and attaching all the relevant documents in his reach or possession"}
+  - stage: then
+    say: "A dispute about who owns what share is decided first"
+    at:
+      - {areas: [punjab], document: 6137, unit: s_8, words: "When there is a dispute as to the title or share in the immovable property, the Court shall decide such question before proceeding further"}
+  - stage: then
+    say: "If all the owners agree in writing, the court names a referee to divide it"
+    at:
+      - {areas: [punjab], document: 6137, unit: s_9, words: "If all the co-owners agree in writing on partition of the immovable property through appointment of a referee, the Court shall appoint a referee"}
+  - stage: then
+    say: "Where the property cannot sensibly be divided, the court can order a sale and share the money"
+    at:
+      - {areas: [sindh, kp, balochistan, ict], document: 2623, unit: s_2, words: "a division of the property cannot reasonably or conveniently be made, and that a sale of the property, and distribution, of the proceeds would be more beneficial for all the shareholders"}
+  - stage: then
+    say: "For farm land: the Revenue Officer's time to decide"
+    at:
+      - {areas: [punjab], document: 4389, unit: s_142_A, words: "The Revenue Officer shall decide the case of partition and issue the order within a period of sixty days from the date of application for partition"}
+  - stage: then
+    say: "For farm land: the other owners are given notice and heard"
+    at:
+      - {areas: [sindh, kp], document: 4109, unit: s_137, words: "cause notice of the application and of the day so fixed to be served on such of the recorded co-sharers as have not joined in the application"}
+      - {areas: [balochistan], document: 4324, unit: s_137, words: "cause notice of the application and of the day so fixed to be served on such of the recorded co-sharers as have not joined in the application"}
+  - stage: after
+    say: "From the Revenue Officer, an appeal"
+    at:
+      - {areas: [punjab], document: 4389, unit: s_161, words: "an appeal shall lie from an original or appellate order of a Revenue Officer as follows, namely– to the Collector, when the order is made by an Assistant Collector"}
+      - {areas: [sindh, kp], document: 4109, unit: s_161.ss_1, words: "an appeal shall lie from an original or appellate order of a Revenue Officer as follows, namely— to the Collector, when the order is made by an Assistant Collector"}
+      - {areas: [balochistan], document: 4324, unit: s_161.ss_1, words: "an appeal shall lie from an original or appellate order of a Revenue Officer as follows"}
+
+arrested:
+  - stage: first
+    say: "The person must be told why, and can speak to a lawyer"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4419, unit: s_10.ss_1, words: "without being informed, as soon as may be, of the grounds for such arrest, nor shall he be denied the right to consult and be defended by a legal practitioner of his choice"}
+  - stage: first
+    say: "The police must bring the person before a magistrate"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4419, unit: s_10.ss_2, words: "shall be produced before a magistrate within a period of twenty-four hours of such arrest, excluding the time necessary for the journey"}
+  - stage: then
+    say: "For a bailable offence, bail is given when it is offered"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_496, words: "is prepared at any time while in the custody of such officer or at any stage of the proceedings before such Court to give bail, such person shall be released on bail"}
+  - stage: then
+    say: "The bail bond must not be excessive"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_498, words: "shall be fixed with due regard to the circumstances of the case, and shall not be excessive"}
+  - stage: after
+    say: "If bail is refused, the Court of Session or the High Court can be asked"
+    at:
+      - {areas: [punjab, sindh, kp, balochistan, ict], document: 4501, unit: s_498, words: "the High Court or Court of Session may, in any case, whether there be an appeal on conviction or not, direct that any person be admitted to bail"}

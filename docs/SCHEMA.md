@@ -1263,6 +1263,17 @@ as from the first day of July, 1962, stand repealed') are read. An amendment of 
 ...'), a schedule 'to' another law, or a qualifier by subject ('in relation to the subject matter of this Act')
 is not.
 
+An amending Act's own form is read too (D-496): it names its law once, 'hereinafter referred to as the said Act', and
+then says 'In the said Act, sections 100, 101, 102 and 103 shall be deleted'. The said Act is the nearest law named
+before it. Only an Act is read this way, and not where other words are put in the unit's place (method
+`nizam.provision_repeal_amending/1`; 13 rows in 8 laws on 2 Jan 2027, 48 rows in 20 laws in all). A row with a
+territory is shown beside the section where it is still served (`nizam/storage/area_changes.py`).
+
+`provision_area_amendment` (0164, D-497) records a unit of a federal text that a province's own Act changed for that
+province: `effect` is changed, added_after or removed. Append-only and source-keyed in the same way; written by
+`tools/record_area_amendments.py`, read through `v_provision_area_amendment_current`, told beside the unit and never
+used by `operative_provision`. 184 units in 23 laws on 2 Jan 2027. Audit A39.
+
 A unit is recorded only when it resolves to exactly one held provision outside the schedules, and its held text
 is live. A unit the consolidation already prints as omitted counts as reflected; a unit with an amendment mark
 may have been re-enacted after the repeal. Both are reported, not recorded. The repeal date is the printed one,

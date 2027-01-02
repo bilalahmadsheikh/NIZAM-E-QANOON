@@ -1,0 +1,66 @@
+template_id: bail-after-arrest
+category: criminal_law
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'In a bailable offence bail is a right: the person is released on giving bail, and this application
+          is not needed. In a non-bailable offence the court decides. Delay counts too: for an offence not punishable
+          with death, more than one year in custody with the trial not finished (six months for a woman), unless
+          the accused caused the delay or the law''s exceptions apply.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, sections 496 and 497(1).
+      office:
+        value: The Court before which the accused is brought or that has the case. A refusal can be taken to the
+          Court of Session and then the High Court.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, sections 497 and 498.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Get a copy of the FIR, and of the earlier bail orders if there are any.
+      - text: It is written or printed on water-marked plain (petition) paper, foolscap size, sold at the treasury.
+        source_url: https://lhc.gov.pk/system/files/volume4_0.pdf
+        source_type: court
+        last_verified: '2026-12-08'
+        note: Lahore High Court Rules and Orders, Vol. IV, Chapter 16-A, rules 1 and 2.
+      - text: The advocate files it with a vakalatnama signed by the accused; the jail attests the signature of
+          a person held there.
+      - text: If bail is granted, the accused and the sureties sign a bond for the amount the Court fixes, and the
+          release order goes to the jail.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 499.
+      procedure_note: Time matters here. A person who cannot afford an advocate can ask the court or the district
+        legal aid office for one.
+law:
+- document: 4501
+  unit: '497'
+  says: he shall not be so released if there appear reasonable grounds for believing that he has been guilty of
+- document: 4501
+  unit: '497'
+  says: any person under the age of sixteen years
+- document: 4501
+  unit: '497'
+  says: there are sufficient grounds for further inquiry into his guilt
+- document: 4501
+  unit: '497'
+  says: has been detained for such offence for a continuous period exceeding one year or in case of a woman exceeding
+    six months
+- document: 4501
+  unit: '496'
+  says: is prepared at any time while in the custody of such officer or at any stage of the proceedings before such
+    Court to give bail
+- document: 4501
+  unit: '499'
+  says: by one or more sufficient sureties
+open_questions:
+- Which attachments does each court's filing branch ask for with a bail application?

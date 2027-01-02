@@ -289,11 +289,14 @@ def _governing(s, live, units: dict, budget: int, cov: dict) -> list[_Gov]:
 def _frame(s, live, units: dict, text_of: dict, asked: set, cov: dict) -> list[_Cand]:
     """D-424: for each governing law, best ranked first, the units that say what it applies to and how an application
     under it is heard (law_frame reads the headings and the words). cov['frame'] names them for the reply."""
-    order = list(dict.fromkeys(units[b.unit_id].instrument_id for b in live))[:LF.FRAME_LAWS]
+    laws = list(dict.fromkeys(units[b.unit_id].instrument_id for b in live))
+    order = laws[:LF.FRAME_LAWS]
     rows = s.frame_units(order, LF.APPLIES_HEADING, LF.PROCEDURE_HEADING)
-    divs = s.division_units(order, LF.DIVISION_TEXT)
+    # D-460: what a rule's own Part leaves out is asked of every governing law, not of the first five. Four provincial
+    # copies of one Act took the five places, and the Succession Act's shares reached a Muslim family without s. 29
+    divs = s.division_units(laws, LF.DIVISION_TEXT)
     size = {iid: n for iid, _u, _a, _p, n in rows}
-    governing = {iid: [b.unit_id for b in live if units[b.unit_id].instrument_id == iid] for iid in order}
+    governing = {iid: [b.unit_id for b in live if units[b.unit_id].instrument_id == iid] for iid in laws}
     naming: dict[str, None] = {}
     named = s.named_by([u for iid in order for u in governing[iid]])
     src = s.units_of([x for _d, x in named])
@@ -315,7 +318,7 @@ def _frame(s, live, units: dict, text_of: dict, asked: set, cov: dict) -> list[_
         units.setdefault(uid, u)
         frame[kind].append(uid)
         out.append(_Cand(uid, uid, u.instrument_id, "reference", reason, u.nodes, u.path))
-    for k, iid in enumerate(order):
+    for k, iid in enumerate(laws):
         # D-447: what the governing rule's own Part or Chapter reaches, before what the whole law does
         for i, uid, at in divs:
             if i != iid or uid not in have:
@@ -326,6 +329,8 @@ def _frame(s, live, units: dict, text_of: dict, asked: set, cov: dict) -> list[_
             if under and sum(have[x].instrument_id == iid for x in frame["division"]) < LF.DIVISIONS_PER_LAW:
                 frame["division"][uid] = under
                 add("applies", uid, "says what the Part or Chapter of this rule applies to")
+        if k >= LF.FRAME_LAWS:
+            continue
         n = 0
         for i, uid, applies, _p, _n in rows:
             if i == iid and applies and uid in have and uid not in frame["division"] and n < LF.APPLIES_PER_LAW \
@@ -607,6 +612,7 @@ def assemble(ctx, connect_fn=None, budget: int | None = None, max_units: int = M
         divs = s.ancestors(list({c.unit_id for c in admitted}))
         notes = s.amendment_notes([nd.provision_id for c in admitted for nd in c.nodes],
                                   [c.instrument_id for c in admitted])
+        slipped = s.printed_slips({nd.provision_id: nd.text for c in admitted for nd in c.nodes})
         lap("notes")
         dele = s.delegated([c.unit_id for c in admitted if c.role == "governing"])
         lap("delegated")
@@ -618,7 +624,7 @@ def assemble(ctx, connect_fn=None, budget: int | None = None, max_units: int = M
         uchain = divs.get(c.unit_id, ())
         u_anc = uchain[-1] if uchain else None
         text = render(c.nodes, c.base_path, c.head_line)
-        printed: list[str] = []
+        printed: list[str] = [slipped[nd.provision_id] for nd in c.nodes if nd.provision_id in slipped]      # D-487, first: never cut
         for nd in c.nodes:
             for a in notes.get(nd.provision_id, ()):
                 if a.printed and a.printed not in printed:

@@ -7,7 +7,8 @@ import yaml
 
 from service.app.gloss import gloss, language_of
 from service.app.llm import LLMResult, ScriptedClient
-from service.app.trial_judgment import ANGLES, cue_angles
+from service.app.case_rules import rules_for
+from service.app.trial_judgment import cue_angles
 from service.app.witness import WitnessAccount
 
 from .test_trial_roles import _act, _new, _store, _until, client  # noqa: F401  (client is the module's fixture)
@@ -68,7 +69,7 @@ def test_the_witness_answers_an_urdu_question_from_her_account(client, question)
 def test_an_urdu_closing_argues_the_same_points():
     closing = ["جناب والا، شناخت مشکوک ہے، گواہ نے ملزم کا چہرہ نہیں دیکھا۔", "ٹاور ملزم کے گھر کو بھی کور کرتا ہے، حالات کی کڑی ٹوٹ گئی ہے۔",
                "Chaku ki baramdagi kisi ko jurm se nahi jorti."]
-    found = cue_angles([gloss(text) for text in closing], ANGLES)
+    found = cue_angles([gloss(text) for text in closing], rules_for("ahmed_appeal").angles)
     assert {"identification", "chain", "recovery"} <= set(found)
     assert found["identification"][0] == 1 and 2 in found["chain"] and 3 in found["recovery"]
 

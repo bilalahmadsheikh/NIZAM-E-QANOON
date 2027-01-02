@@ -21,6 +21,12 @@ A clause is recorded only when ALL of these hold:
   * territory: the same jurisdiction -> wherever the law runs; a province's law repealing part of a federal-text
     law -> that province (as 0095); a qualifier naming another place, or another jurisdiction's law -> skipped.
 
+An AMENDING law names its law once and then speaks of "the said Act" (D-496, 2 Jan 2027): the KP Code of Civil Procedure
+(Amendment) Act, 2020 reads "In the Code of Civil Procedure, 1908 (Act No. V of 1908) hereinafter referred to as the said
+Act, ..." and, ten sections later, "In the said Act, sections 100, 101, 102 and 103 shall be deleted". Such a clause, and
+"In the <law>, <year>, section N shall be omitted", is read under the same rules, with the law the nearest naming before it.
+Only an Act is read this way: an amending Ordinance can lapse, and nothing here records whether it did.
+
 No date is inferred beyond the repealer's: v_provision_repeal_current uses its commencement, enactment, or 1 January
 of its year. Dry run by default; --apply writes rows not already standing.
 
@@ -44,6 +50,7 @@ from record_statutory_repeals import norm, resolve_hits, title_key  # noqa: E402
 from record_territorial_repeals import PROVINCES, clause_territory  # noqa: E402
 
 METHOD = "nizam.provision_repeal_text/1"
+AMENDING_METHOD = "nizam.provision_repeal_amending/1"
 KIND = r"(?:Act|Ordinance|Regulations?|Rules|Order|Code)"
 
 # letter suffixes are matched case-SENSITIVELY and only attached or hyphenated ('51A', '13-A'): under re.I a free
@@ -218,6 +225,33 @@ def clauses(text: str) -> list[dict]:
         for x in MORE_ITEM.finditer(m.group("more") or ""):
             if parse_units(x.group("units")) is not None:
                 found.append(_item(x.group("units"), x.group("title"), x.group("year"), x.group("num"), *args))
+    return found
+
+
+# an amending law's own form (D-496). `LAW_NAMED` opens 'In the <title>, <year> (<citation>)'; the Codes end in 'Procedure'
+LAW_NAMED = (r"(?i:\bin)\s+(?:the\s+)?(?P<title>(?:[A-Z][^.;:()]{2,160}?\b" + KIND + r"|Code\s+of\s+(?:Civil|Criminal)\s+Procedure))"
+             r"\s*,?\s*(?P<year>" + YEAR + r")(?P<num>" + CITE + r")")
+SAID_IS = re.compile(LAW_NAMED + r"\s*,?\s*(?i:in\s+its\s+application\s+to[^.;:]{0,80}?,?\s*)?(?i:here\s*in\s*-?after)[^.;:]{0,60}?(?i:\bsaid\s+(?:Act|Ordinance|Code|Order|Regulation)\b)", re.S)
+DROPS = (r"\s*,?\s*(?P<units>" + UNIT_WORDS + r"\s*[^.;:]{1,250}?)\s*,?\s*(?i:shall\s+be)\s+(?P<verb>(?i:omitted|deleted))\b(?P<after>[^.;]{0,200})")
+SAID_DROPS = re.compile(r"(?i:\bin\s+the\s+said\s+(?:Act|Ordinance|Code|Order|Regulation))" + DROPS, re.S)
+NAMED_DROPS = re.compile(LAW_NAMED + DROPS, re.S)
+PUT_BACK = re.compile(r"\b(?:substitut|insert|replac|re-?\s*number|the\s+following)", re.I)
+
+
+def amending_clauses(texts: list[str]) -> list[tuple[int, dict]]:
+    """Every 'in the said Act, <units> shall be omitted' of one amending law, given its provisions' texts in printed order:
+    (which text, the clause as `clauses` gives it). A 'said Act' that no text before it has named is not read."""
+    found, said = [], None
+    for i, text in enumerate(texts):
+        t = " ".join((text or "").split())
+        marks = sorted([(m.start(), 0, m) for m in SAID_IS.finditer(t)] + [(m.start(), 1, m) for m in SAID_DROPS.finditer(t)]
+                       + [(m.start(), 2, m) for m in NAMED_DROPS.finditer(t)], key=lambda x: x[:2])
+        for _, what, m in marks:
+            if what == 0:
+                said = m
+            elif (law := m if what == 2 else said) is not None:
+                found.append((i, _item(m.group("units"), law.group("title"), law.group("year"), law.group("num"), "omitted", m.group("after"),
+                                       None, " ".join(m.group(0).split())[:600])))
     return found
 
 
@@ -449,10 +483,11 @@ def plan_survivals(instruments, provisions, held_of, currency, skipped=None,
     return repeals, survivals, dict(stats)
 
 
-def plan(instruments, provisions, held_of, currency, reach, skipped=None) -> tuple[list[dict], dict]:
+def plan(instruments, provisions, held_of, currency, reach, skipped=None, amending=()) -> tuple[list[dict], dict]:
     """instruments: (id, jurisdiction, kind, title, year, observation, ordinal, display title);
     provisions: (repealer id, relative path, first block, text) mentioning a repeal;
-    held_of(target id) -> [(relative path, kind, label, text)]; currency: id -> currency; reach: id -> territories."""
+    held_of(target id) -> [(relative path, kind, label, text)]; currency: id -> currency; reach: id -> territories;
+    amending: (repealer id, relative path, first block, clause) from `amending_clauses`."""
     by_key: dict = collections.defaultdict(list)
     meta = {}
     for iid, jur, kind, title, year, obs, ordinal, display in instruments:
@@ -468,16 +503,22 @@ def plan(instruments, provisions, held_of, currency, reach, skipped=None) -> tup
         if skipped is not None:
             skipped.append((why, c["clause"]))
 
-    for iid, rel_path, block, text in provisions:
+    read = [(iid, rel, block, c, METHOD) for iid, rel, block, text in provisions for c in clauses(text)]
+    read += [(iid, rel, block, c, AMENDING_METHOD) for iid, rel, block, c in amending]
+    for iid, rel_path, block, c, method in read:
         jur, kind, _title, obs, ordinal, r_year = meta[iid]
-        for c in clauses(text):
-            stats["clauses"] += 1
+        for c in (c,):                                                          # noqa: PLW2901  (one clause: `continue` leaves it)
+            stats["clauses" if method is METHOD else "amending clauses"] += 1
             if c["units"] is None:
                 skip("skipped: not a plain list of units", c); continue
             if c["runs_on"]:
                 skip("skipped: the title runs on", c); continue
             if kind != "act" and currency.get(iid) != "current":
                 skip("skipped: repealer is neither an Act nor current", c); continue
+            if method is AMENDING_METHOD and kind != "act":                     # an amending Ordinance can lapse, and the section stands again
+                skip("skipped: an amending Ordinance", c); continue
+            if method is AMENDING_METHOD and PUT_BACK.search(c["after"] or ""):
+                skip("skipped: other words are put in its place", c); continue
             key = norm(c["title"])
             hits = [h for h in by_key.get((jur, key, c["year"]), []) if h != iid]
             same = bool(hits)
@@ -536,7 +577,7 @@ def plan(instruments, provisions, held_of, currency, reach, skipped=None) -> tup
                                  repealing_observation_id=obs, repealing_expression_ordinal=ordinal,
                                  repealing_source_block_id=block, repealing_relative_path=rel_path, territory=terr,
                                  clause_text=c["clause"], verb=c["verb"], matched_title=t_title,
-                                 matched_year=c["year"], why=why, repealed_instrument_id=target,
+                                 matched_year=c["year"], why=why, method=method, repealed_instrument_id=target,
                                  repealing_instrument_id=iid, repealed_on=c["from"],
                                  repealed_on_basis=(f"the clause prints that the unit shall, as from "
                                                     f"{c['from_text'].strip()}, stand repealed" if c["from"] else None)))
@@ -584,8 +625,25 @@ def main() -> int:
                 cache[target] = cur.fetchall()
             return cache[target]
 
+        # D-496: amending laws that take a unit out, each law's provisions in printed order
+        cur.execute("""WITH drops AS (
+                           SELECT DISTINCT p.instrument_id FROM v_release_instrument r
+                             JOIN provision p ON p.instrument_id = r.id AND p.is_active
+                             JOIN provision_version v ON v.provision_id = p.id AND upper_inf(v.validity)
+                            WHERE v.text_en ~* 'section' AND v.text_en ~* 'shall\\s+be\\s+(omitted|deleted)')
+                       SELECT i.id::text, subpath(p.path, 3)::text, p.first_block, v.text_en
+                         FROM drops d JOIN instrument i ON i.id = d.instrument_id
+                         JOIN provision p ON p.instrument_id = i.id AND p.is_active AND nlevel(p.path) > 3
+                         JOIN provision_version v ON v.provision_id = p.id AND upper_inf(v.validity)
+                        WHERE concat_ws(' ', i.short_title, i.display_title) ~* 'amend' AND p.first_block IS NOT NULL
+                        ORDER BY i.id, p.ordinal, p.path""")
+        by_law: dict = collections.defaultdict(list)
+        for iid, rel, block, text in cur.fetchall():
+            by_law[iid].append((rel, block, text))
+        amending = [(iid, ps[i][0], ps[i][1], c) for iid, ps in by_law.items() for i, c in amending_clauses([p[2] for p in ps])]
+
         skipped: list = []
-        rows, stats = plan(instruments, provisions, held_of, currency, reach, skipped)
+        rows, stats = plan(instruments, provisions, held_of, currency, reach, skipped, amending)
         print(json.dumps(stats, indent=1))
         # 0103: whole repeals that except named units
         has_survival = False
@@ -645,7 +703,7 @@ def main() -> int:
                              r["repealed_relative_path"], r["repealed_unit_as_printed"], r["repealing_observation_id"],
                              r["repealing_expression_ordinal"], r["repealing_source_block_id"],
                              r["repealing_relative_path"], r["territory"], r["clause_text"], r["verb"],
-                             r["matched_title"], r["matched_year"], r["repealed_on"], r["repealed_on_basis"], METHOD,
+                             r["matched_title"], r["matched_year"], r["repealed_on"], r["repealed_on_basis"], r["method"],
                              json.dumps({"reviewer_type": "rule", "why": r["why"],
                                          "rule": "plain unit list of one named law; Act or current repealer; exact "
                                                  "match; every unit one held provision, live (not printed omitted, "

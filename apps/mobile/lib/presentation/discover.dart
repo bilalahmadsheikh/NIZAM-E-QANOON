@@ -8,280 +8,341 @@ import '../design/components.dart';
 import '../design/embroidery.dart';
 import '../design/heritage_art.dart';
 import '../domain/heritage.dart';
+import '../domain/starting_points.dart';
 import '../design/theme.dart';
+import 'diary.dart' show NextDateLine;
 import 'popular.dart';
+import 'start_here.dart';
 
-class DiscoverScreen extends StatelessWidget {
+class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
+
+  /// D-465: the same page for everyone, in the order each reader needs it. Every part is in every list.
+  static const _parts = <String, Widget>{
+    'start': StartHere(),
+    'limits': _BeforeFilingCard(),
+    'documents': _DocumentsCard(),
+    'nomosphere': _NomosphereCard(),
+    'constitution': _ConstitutionCard(),
+    'popular': PopularCarousel(),
+    'title': _FindByTitle(),
+    'places': _Places(),
+    'kinds': _Kinds(),
+    'topics': _Topics(),
+  };
+  static List<String> order(ReadingMode mode) => switch (mode) {
+        ReadingMode.everyday => const ['start', 'limits', 'documents', 'nomosphere', 'constitution', 'popular', 'topics', 'title', 'places', 'kinds'],
+        ReadingMode.student => const ['start', 'nomosphere', 'constitution', 'popular', 'title', 'topics', 'kinds', 'places', 'limits', 'documents'],
+        ReadingMode.lawyer => const ['start', 'limits', 'title', 'popular', 'documents', 'nomosphere', 'places', 'kinds', 'constitution', 'topics'],
+        ReadingMode.judge => const ['start', 'title', 'limits', 'popular', 'constitution', 'places', 'kinds', 'nomosphere', 'documents', 'topics'],
+      };
+  /// Parts that are cards of their own; the rest are set off by a stitched rule.
+  static const _cards = {'start', 'limits', 'documents', 'nomosphere', 'constitution'};
+
   @override
-  Widget build(BuildContext context) => LibraryScaffold(
-    title: 'Nizam-e-Qanoon',
-    selected: 0,
-    body: ReadingWidth(
-      child: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          // a truck-art patch stitched beside the headline (D-084)
-          PatchedHeader(
-            motif: Motif.truckArt,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Eyebrow('A living library of Pakistani law'),
-                const SizedBox(height: 16),
-                Text('The law.\nA little closer.', style: Theme.of(context).textTheme.displaySmall),
-              ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final parts = order(ref.watch(readingModeProvider));
+    return LibraryScaffold(
+      title: 'Nizam-e-Qanoon',
+      selected: 0,
+      body: ReadingWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            // a truck-art patch stitched beside the headline (D-084)
+            PatchedHeader(
+              motif: Motif.truckArt,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Eyebrow('A living library of Pakistani law'),
+                  const SizedBox(height: 16),
+                  Text('The law.\nA little closer.', style: Theme.of(context).textTheme.displaySmall),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Find the instrument. Follow its structure. Read the source.',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 24),
-          // the main chat (D-336): ask in your own words; answered from the law found for it, with sources
-          const _AskCard(),
-          const SizedBox(height: 28),
-          // Nomosphere intro: a moving view of the courtroom with the option to open the
-          // simulation on top of it. It sits on the plain page, not in the green card.
-          LayoutBuilder(
-            builder: (context, box) => ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: AspectRatio(
-                aspectRatio: box.maxWidth < 640 ? 1.5 : 2.4,
-                child: Stack(
-                  fit: StackFit.expand,
+            const SizedBox(height: 20),
+            // the main chat (D-336): ask in your own words; answered from the law found for it, with sources
+            const _AskCard(),
+            for (final name in parts) ...[
+              if (_cards.contains(name)) const SizedBox(height: 28) else ...const [SizedBox(height: 26), StitchRule(), SizedBox(height: 26)],
+              KeyedSubtree(key: Key('home-$name'), child: _parts[name]!),
+            ],
+            const SizedBox(height: 32),
+            const Notice(
+              'Development preview: the corpus is still being qualified. A record passing current gates is not a legal accuracy certification. Always inspect its official source.',
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A moving view of the courtroom with the way into the simulation on top of it.
+class _NomosphereCard extends StatelessWidget {
+  const _NomosphereCard();
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+      builder: (context, box) => ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: AspectRatio(
+          aspectRatio: box.maxWidth < 640 ? 1.5 : 2.4,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // a 720p loop (4K master kept in design/): the camera drifts slowly across the courtroom
+              const NomosphereMotion(),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [.35, 1],
+                    colors: [Color(0x00000000), Color(0xE6101E1A)],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: 18,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    // a 720p loop (4K master kept in design/): the camera drifts slowly across the courtroom
-                    const NomosphereMotion(),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: [.35, 1],
-                          colors: [Color(0x00000000), Color(0xE6101E1A)],
-                        ),
+                    const Text(
+                      'INTRODUCING NOMOSPHERE',
+                      style: TextStyle(
+                        color: Color(0xFFD4A557),
+                        fontSize: 10,
+                        letterSpacing: 1.7,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Positioned(
-                      left: 20,
-                      right: 20,
-                      bottom: 18,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'INTRODUCING NOMOSPHERE',
-                            style: TextStyle(
-                              color: Color(0xFFD4A557),
-                              fontSize: 10,
-                              letterSpacing: 1.7,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Practise a hearing in our virtual courtroom. It is optional.',
-                            style: TextStyle(color: Stamp.parchment, fontSize: 13, height: 1.3),
-                          ),
-                          const SizedBox(height: 12),
-                          FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Stamp.parchment,
-                              foregroundColor: Stamp.pine,
-                            ),
-                            onPressed: () async {
-                              final opened = await openCourtroom();
-                              // D-421: not installed: the Simulation tab offers to install it
-                              if (!opened && context.mounted) context.go('/simulation');
-                            },
-                            icon: const Icon(Icons.gavel_outlined),
-                            label: const Text('Continue to Nomosphere'),
-                          ),
-                        ],
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Practise a hearing in our virtual courtroom. It is optional.',
+                      style: TextStyle(color: Stamp.parchment, fontSize: 13, height: 1.3),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Stamp.parchment,
+                        foregroundColor: Stamp.pine,
                       ),
+                      onPressed: () async {
+                        final opened = await openCourtroom();
+                        // D-421: not installed: the Simulation tab offers to install it
+                        if (!opened && context.mounted) context.go('/simulation');
+                      },
+                      icon: const Icon(Icons.gavel_outlined),
+                      label: const Text('Continue to Nomosphere'),
                     ),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 28),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Stamp.pine,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Stack(
-             children: [
-              // a blue-pottery patch stitched on the card's corner, clear of its heading and button (D-084)
-              const Positioned(right: -26, top: -22, child: EmbroideredPatch(Motif.kashi, size: 116, angle: -.2)),
-              Column(
+        ),
+      ),
+    );
+}
+
+/// The Constitution, on its own card.
+class _ConstitutionCard extends StatelessWidget {
+  const _ConstitutionCard();
+  @override
+  Widget build(BuildContext context) => Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Stamp.pine,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Stack(
+       children: [
+        // a blue-pottery patch stitched on the card's corner, clear of its heading and button (D-084)
+        const Positioned(right: -26, top: -22, child: EmbroideredPatch(Motif.kashi, size: 116, angle: -.2)),
+        Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 34, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 34, 24, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'BEGIN WITH THE CONSTITUTION',
-                        style: TextStyle(
-                          color: Color(0xFFD4A557),
-                          fontSize: 10,
-                          letterSpacing: 1.7,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'The foundations\nof our republic.',
-                        style: TextStyle(
-                          fontFamily: 'Spectral',
-                          fontSize: 30,
-                          height: 1.15,
-                          color: Stamp.parchment,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Stamp.parchment,
-                          foregroundColor: Stamp.pine,
-                        ),
-                        onPressed: () => context.push('/constitution'),
-                        icon: const Icon(Icons.arrow_forward),
-                        label: const Text('Explore constitutional texts'),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'The Constitution, its Parts and amendments, and the constitutions before it, on one page.',
-                        style: TextStyle(
-                          color: Color(0xFFD2DBD3),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
+                const Text(
+                  'BEGIN WITH THE CONSTITUTION',
+                  style: TextStyle(
+                    color: Color(0xFFD4A557),
+                    fontSize: 10,
+                    letterSpacing: 1.7,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                // the card's hem: truck art's colours in satin stitch with mirrors (D-082)
-                const EmbroideredBorder(Motif.truckArt, height: 16),
+                const SizedBox(height: 12),
+                const Text(
+                  'The foundations\nof our republic.',
+                  style: TextStyle(
+                    fontFamily: 'Spectral',
+                    fontSize: 30,
+                    height: 1.15,
+                    color: Stamp.parchment,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Stamp.parchment,
+                    foregroundColor: Stamp.pine,
+                  ),
+                  onPressed: () => context.push('/constitution'),
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const Text('Explore constitutional texts'),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'The Constitution, its Parts and amendments, and the constitutions before it, on one page.',
+                  style: TextStyle(
+                    color: Color(0xFFD2DBD3),
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
-             ],
-            ),
           ),
-          const SizedBox(height: 32),
-          const _DocumentsCard(),
-          const SizedBox(height: 26),
-          const StitchRule(),
-          const SizedBox(height: 26),
-          const PopularCarousel(),
-          const SizedBox(height: 26),
-          const StitchRule(),
-          const SizedBox(height: 26),
-          const _FindByTitle(),
-          const SizedBox(height: 26),
-          const StitchRule(),
-          const SizedBox(height: 26),
-          Text('Browse by jurisdiction', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 6),
-          const Text(
-            'Federal law applies across Pakistan; each province and territory also makes its own.',
-            style: TextStyle(fontSize: 13, height: 1.4),
-          ),
-          const SizedBox(height: 14),
-          LayoutBuilder(
-            builder: (context, box) {
-              final columns = box.maxWidth >= 640 ? 4 : 2;
-              final width = (box.maxWidth - 12 * (columns - 1)) / columns;
-              return Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final (key, note) in const [
-                    ('fed', 'Acts of Parliament, Ordinances, Orders'),
-                    ('punjab', 'Provincial Assembly'),
-                    ('sindh', 'Provincial Assembly'),
-                    ('kp', 'Provincial Assembly'),
-                    ('balochistan', 'Provincial Assembly'),
-                    ('ict', 'Islamabad Capital Territory'),
-                    ('ajk', 'Azad Jammu and Kashmir'),
-                    ('gb', 'Gilgit-Baltistan'),
-                  ])
-                    SizedBox(width: width, child: _Tile(jurisdiction: key, note: note)),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          const _CraftOfTheDay(),
-          const SizedBox(height: 26),
-          const StitchRule(),
-          const SizedBox(height: 26),
-          Text('Browse by kind of law', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final (kind, label) in const [
-                ('act', 'Acts'),
-                ('ordinance', 'Ordinances'),
-                ('order', 'Orders'),
-                ('rules', 'Rules'),
-                ('regulation', 'Regulations'),
-                ('notification', 'Notifications'),
-              ])
-                ActionChip(
-                  label: Text(label),
-                  onPressed: () => context.push('/library?kind=$kind'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 36),
-          Text('Topics', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 6),
-          const Text(
-            'Each topic searches law titles. It is a way in, not a complete list of the laws that apply.',
-            style: TextStyle(fontSize: 13, height: 1.4),
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final (q, label) in const [
-                ('Family', 'Family'),
-                ('Rent', 'Rent and tenancy'),
-                ('Land Revenue', 'Land revenue'),
-                ('Police', 'Police'),
-                ('Income Tax', 'Income tax'),
-                ('Labour', 'Labour'),
-                ('Consumer', 'Consumers'),
-                ('Economic Corridor', 'CPEC'),
-              ])
-                ActionChip(
-                  avatar: const Icon(Icons.search, size: 16),
-                  label: Text(label),
-                  onPressed: () => context.push('/library?q=${Uri.encodeQueryComponent(q)}'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 32),
-          const Notice(
-            'Development preview: the corpus is still being qualified. A record passing current gates is not a legal accuracy certification. Always inspect its official source.',
-          ),
-          const SizedBox(height: 20),
+          // the card's hem: truck art's colours in satin stitch with mirrors (D-082)
+          const EmbroideredBorder(Motif.truckArt, height: 16),
         ],
       ),
-    ),
-  );
+       ],
+      ),
+    );
+}
+
+/// Browse by jurisdiction, with the craft of the day from one of the regions.
+class _Places extends StatelessWidget {
+  const _Places();
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Browse by jurisdiction', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 6),
+      const Text(
+        'Federal law applies across Pakistan; each province and territory also makes its own.',
+        style: TextStyle(fontSize: 13, height: 1.4),
+      ),
+      const SizedBox(height: 14),
+      LayoutBuilder(
+        builder: (context, box) {
+          final columns = box.maxWidth >= 640 ? 4 : 2;
+          final width = (box.maxWidth - 12 * (columns - 1)) / columns;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final (key, note) in const [
+                ('fed', 'Acts of Parliament, Ordinances, Orders'),
+                ('punjab', 'Provincial Assembly'),
+                ('sindh', 'Provincial Assembly'),
+                ('kp', 'Provincial Assembly'),
+                ('balochistan', 'Provincial Assembly'),
+                ('ict', 'Islamabad Capital Territory'),
+                ('ajk', 'Azad Jammu and Kashmir'),
+                ('gb', 'Gilgit-Baltistan'),
+              ])
+                SizedBox(width: width, child: _Tile(jurisdiction: key, note: note)),
+            ],
+          );
+        },
+      ),
+      const SizedBox(height: 16),
+      const _CraftOfTheDay(),
+    ]);
+}
+
+/// Browse by kind of law.
+class _Kinds extends StatelessWidget {
+  const _Kinds();
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Browse by kind of law', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 14),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final (kind, label) in const [
+            ('act', 'Acts'),
+            ('ordinance', 'Ordinances'),
+            ('order', 'Orders'),
+            ('rules', 'Rules'),
+            ('regulation', 'Regulations'),
+            ('notification', 'Notifications'),
+          ])
+            ActionChip(
+              label: Text(label),
+              onPressed: () => context.push('/library?kind=$kind'),
+            ),
+        ],
+      ),
+    ]);
+}
+
+/// A way in by topic: each searches law titles.
+class _Topics extends StatelessWidget {
+  const _Topics();
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Topics', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 6),
+      const Text(
+        'Each topic searches law titles. It is a way in, not a complete list of the laws that apply.',
+        style: TextStyle(fontSize: 13, height: 1.4),
+      ),
+      const SizedBox(height: 14),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final (q, label) in const [
+            ('Family', 'Family'),
+            ('Rent', 'Rent and tenancy'),
+            ('Land Revenue', 'Land revenue'),
+            ('Police', 'Police'),
+            ('Income Tax', 'Income tax'),
+            ('Labour', 'Labour'),
+            ('Consumer', 'Consumers'),
+            ('Economic Corridor', 'CPEC'),
+          ])
+            ActionChip(
+              avatar: const Icon(Icons.search, size: 16),
+              label: Text(label),
+              onPressed: () => context.push('/library?q=${Uri.encodeQueryComponent(q)}'),
+            ),
+        ],
+      ),
+    ]);
 }
 
 /// The document factory's way in from the home page (D-320): a reviewed template to fill, and what to do with it.
+/// The three questions before any case (docs/06 §7–8): which court, how long there is, and what it costs.
+class _BeforeFilingCard extends StatelessWidget {
+  const _BeforeFilingCard();
+  @override
+  Widget build(BuildContext context) => PaperCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Eyebrow('Before you file'),
+          const SizedBox(height: 8),
+          Text('Where, by when, and for how much?', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 14),
+          GoLine(icon: Icons.account_balance_outlined, text: 'Which court or office?', onTap: () => context.push('/where')),
+          GoLine(icon: Icons.event_outlined, text: 'How long is there to file?', onTap: () => context.push('/limits')),
+          GoLine(icon: Icons.payments_outlined, text: 'What does it cost to file?', onTap: () => context.push('/fees')),
+          const NextDateLine(),
+        ]),
+      );
+}
+
 class _DocumentsCard extends StatelessWidget {
   const _DocumentsCard();
   @override
@@ -298,10 +359,10 @@ class _DocumentsCard extends StatelessWidget {
                 children: [
                   const Eyebrow('Prepare a legal document'),
                   const SizedBox(height: 8),
-                  Text('Need an affidavit, agreement or notice?', style: Theme.of(context).textTheme.titleLarge),
+                  Text('Need an application, agreement or notice?', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 6),
                   const Text(
-                    'Fill a reviewed template, download it as a Word file or PDF, and follow the steps: stamp paper, '
+                    'Write what you need in the chat, or fill the form here. Download it as a Word file or PDF, then follow the steps: stamp paper, '
                     'signing, witnesses, attestation and where to submit.',
                     style: TextStyle(fontSize: 13, height: 1.5),
                   ),
@@ -458,13 +519,13 @@ class _Tile extends StatelessWidget {
 
 
 /// The chat's door on Discover (D-336): type a question here, or open the conversation.
-class _AskCard extends StatefulWidget {
+class _AskCard extends ConsumerStatefulWidget {
   const _AskCard();
   @override
-  State<_AskCard> createState() => _AskCardState();
+  ConsumerState<_AskCard> createState() => _AskCardState();
 }
 
-class _AskCardState extends State<_AskCard> {
+class _AskCardState extends ConsumerState<_AskCard> {
   final _q = TextEditingController();
 
   @override
@@ -507,7 +568,7 @@ class _AskCardState extends State<_AskCard> {
           textInputAction: TextInputAction.send,
           onSubmitted: (_) => _go(),
           decoration: InputDecoration(
-            hintText: 'e.g. Can my landlord evict me without notice?',
+            hintText: 'e.g. ${exampleQuestion(ref.watch(readingModeProvider))}',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             suffixIcon: IconButton(tooltip: 'Ask', onPressed: _go, icon: const Icon(Icons.send)),

@@ -36,7 +36,7 @@ namespace NizamEQanoon.Unity
         // Clears the finished hearing and starts a new one at once (the scene reloads and begins on load).
         private void PractiseAgain()
         {
-            PlayerPrefs.DeleteKey("NizamEQanoon.TrialSession");
+            PlayerPrefs.DeleteKey(TrialCases.SessionKey);
             CourtroomSimulation.ForgetDiary(simulation?.CaseId);
             beginOnLoad = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -138,6 +138,9 @@ namespace NizamEQanoon.Unity
             var label = tab.GetComponentInChildren<TMP_Text>(); if (label != null) label.color = active ? new Color(.98f, .95f, .88f) : Quiet;
         }
 
+        // The case names its own two sentences (D-466); a judgment kept from before it did is the murder trial's.
+        private static string Screened(string sentence, string otherwise) => (string.IsNullOrEmpty(sentence) ? otherwise : sentence).ToUpperInvariant();
+
         private static RectTransform Page(Transform panel, string name)
         {
             var page = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); page.SetParent(panel, false);
@@ -169,8 +172,8 @@ namespace NizamEQanoon.Unity
             label.richText = true; label.text = "DOUBT RAISED  " + CourtroomUrduLabels.Shaped("DOUBT RAISED"); label.color = Quiet; label.characterSpacing = 3;
             var value = CreateTextAt(meter, "Doubt Value", new Vector2(.5f, 1), Vector2.one, new Vector2(0, -20), Vector2.zero, TextAnchor.MiddleRight, font, 16);
             value.fontStyle = FontStyles.Bold; value.color = tone; counters.Add((value, judgment.doubt, true));
-            Band(meter, "Band Death", 0f, At(judgment.life_at), new Color(.88f, .42f, .36f, .38f), "DEATH", font);
-            Band(meter, "Band Life", At(judgment.life_at), At(judgment.acquit_at), new Color(.83f, .65f, .34f, .40f), "LIFE", font);
+            Band(meter, "Band Death", 0f, At(judgment.life_at), new Color(.88f, .42f, .36f, .38f), Screened(judgment.graver, "death"), font);
+            Band(meter, "Band Life", At(judgment.life_at), At(judgment.acquit_at), new Color(.83f, .65f, .34f, .40f), Screened(judgment.lighter, "life"), font);
             Band(meter, "Band Acquittal", At(judgment.acquit_at), 1f, new Color(.42f, .72f, .60f, .42f), "ACQUITTAL", font);
             var needle = new GameObject("Doubt Needle", typeof(Image)).GetComponent<Image>(); needle.transform.SetParent(meter, false); needle.raycastTarget = false; needle.color = new Color(.98f, .96f, .90f);
             var needleRect = needle.rectTransform; needleRect.anchorMin = needleRect.anchorMax = new Vector2(At(judgment.doubt), 0f); needleRect.pivot = new Vector2(.5f, 0f); needleRect.sizeDelta = new Vector2(4f, 34f); needleRect.anchoredPosition = new Vector2(0f, 4f);

@@ -2,7 +2,7 @@
 
 Set 9: commerce, money and private lending -- the interest bans by place, guarantee, bailment, pledge, agency, sale of goods, partnership, LLPs, insurance, competition, electronic transactions and cheques.
 
-Corpus revision f1be6ff. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
+Corpus revision bff2e62. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## S9-C01 · citizen · punjab/punjab · as of 2026-11-16 · expect **answer**
@@ -54,9 +54,9 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I signed as guarantor for my friend's loan in Karachi. If he doesn't pay, how much can be claimed from me?
 
 - *Proposition:* A guarantee is a promise to discharge a third person's liability on his default; unless the contract says otherwise, the surety's liability is co-extensive with the principal debtor's.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 128 (current: owner_presumption_in_force; served in sindh) · `f9e9ebcf-d534-4d48-bc70-0747b508306a` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 128 (current: owner_presumption_in_force; served in sindh) · `576038d4-d5d5-4a4e-a2bc-63e17f12229d` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Surety’s liability The liability of the surety is co-extensive with that of the principal debtor, unless it is otherwise provided by the contract. A guarantees to B the payment of a bill of exchange by C, the acceptor. The bill is dishonoured by C. A is liable
-- **Relevant (grade 2)** — Contract Act, 1872, s./art. 126 (current: owner_presumption_in_force; served in sindh) · `0f4039b7-dc8d-48db-8934-d61abd971685` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Relevant (grade 2)** — Contract Act, 1872, s./art. 126 (current: owner_presumption_in_force; served in sindh) · `7f189db4-620c-416a-a43e-345572e036f9` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > “Contract of guarantee”, “surety”, “principal debtor” and “creditor” A “contract of guarantee” is a contract to perform the promise, or discharge the liability, of a third person in case of his default. The person who gives the guarantee is called the “surety”
 
 ## S9-C07 · citizen · fed/ict · as of 2026-11-16 · expect **answer**
@@ -64,7 +64,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I left my car at a workshop in Islamabad and they damaged it through carelessness. Are they responsible?
 
 - *Proposition:* A bailee must take as much care of the goods as a man of ordinary prudence would of his own goods of the same bulk, quality and value.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 151 (current: owner_presumption_in_force; served in ict) · `73c970b6-836f-4204-82f4-634fdc8f21b5` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 151 (current: owner_presumption_in_force; served in ict) · `a2e7f1f7-172c-46db-8c20-c6f9acda543b` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Care to be taken by bailee In all cases of bailment the bailee is bound to take as much care of the goods bailed to him as a man of ordinary prudence would, under similar circumstances, take of his own goods of the same bulk, quality and value as the goods bai
 
 ## S9-C08 · citizen · fed/kp · as of 2026-11-16 · expect **answer**
@@ -72,7 +72,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I handed my gold to a jeweller in Mardan as security for a loan. What is that arrangement called in law?
 
 - *Proposition:* Bailment of goods as security for a debt is a pledge; the bailor is the pawnor and the bailee the pawnee.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 172 (current: owner_presumption_in_force; served in kp) · `c38ed7c1-1de5-477e-b002-68960f2d082b` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 172 (current: owner_presumption_in_force; served in kp) · `a5afc436-ccde-441f-a37c-a516d288737e` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > “Pledge,” “pawnor”, and “pawnee” defined The bailment of goods as security for payment of a debt or performance of a promise is called “pledge”. The bailor is in this case called the “pawnor”. The bailee is called the “pawnee”.
 
 ## S9-C09 · citizen · fed/sindh · as of 2026-11-16 · expect **conditional**
@@ -80,7 +80,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** A property dealer in Hyderabad signed a deal for the owner he represented. Can I sue the dealer personally?
 
 - *Proposition:* Absent a contract to that effect, an agent can neither personally enforce nor be bound by contracts made for his principal, save the presumed cases the section lists.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 230 (current: owner_presumption_in_force; served in sindh) · `f1c26b16-0798-42d7-a735-09e0128d58ac` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 230 (current: owner_presumption_in_force; served in sindh) · `9234b009-cbf6-4e0f-a078-4d246564e70a` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Agent cannot personally enforce, nor be bound by, contracts on behalf of principal In the absence of any contract to that effect, an agent cannot personally enforce contracts entered into by him on behalf of his principal, nor is he personally bound by them. P
 
 ## S9-C10 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -180,7 +180,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Definition of a contract of indemnity
 
 - *Proposition:* A contract by which one party promises to save the other from loss caused by the promisor's conduct or anyone else's.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 124 (current: owner_presumption_in_force; served in sindh) · `db1dab00-f691-4611-977e-c770ce6eedbd` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 124 (current: owner_presumption_in_force; served in sindh) · `04f7dc88-1501-4c60-a694-ec1da8e4e27f` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > “Contract of indemnity” defined A contract by which one party promises to save the other from loss caused to him by the conduct of the promisor himself, or by the conduct of any other person, is called a “contract of indemnity”. A contracts to indemnify B agai
 
 ## S9-P02 · professional · fed/kp · as of 2026-11-16 · expect **answer**
@@ -188,7 +188,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Definition of agent and principal
 
 - *Proposition:* An agent is a person employed to do any act for another or to represent another in dealings with third persons; that other is the principal.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 182 (current: owner_presumption_in_force; served in kp) · `d858f47d-dc0e-4cc4-9532-8192ebf20b84` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 182 (current: owner_presumption_in_force; served in kp) · `723cdabf-127a-43e7-a6b0-1978efbd9908` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > “Agent” and “principal” defined An “agent” is a person employed to do any act for another or to represent another in dealings with third persons. The person for whom such act is done, or who is so represented, is called the “principal”.
 
 ## S9-P03 · professional · fed/ict · as of 2026-11-16 · expect **answer**
@@ -196,7 +196,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Definition of bailment
 
 - *Proposition:* Bailment is delivery of goods for a purpose on a contract that they be returned or disposed of as directed when the purpose is accomplished.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 148 (current: owner_presumption_in_force; served in ict) · `3dfbfee0-bff6-46df-810c-15a39b88771a` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 148 (current: owner_presumption_in_force; served in ict) · `5280fda4-a545-4346-a389-b500655f82a7` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > “Bailment”, “bailor”, and “bailee” defined A “bailment” is the delivery of goods by one person to another for some purpose, upon a contract that they shall, when the purpose is accomplished, be returned or otherwise disposed of according to the directions of t
 
 ## S9-P04 · professional · fed/ict · as of 2026-11-16 · expect **answer**
@@ -356,7 +356,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Mein dost ke qarz ka zamin bana hoon, agar woh ada na kare to mujh se kitna wasool ho sakta hai?
 
 - *Proposition:* As much as the principal debtor owes, unless the contract limits it.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 128 (current: owner_presumption_in_force; served in sindh) · `f9e9ebcf-d534-4d48-bc70-0747b508306a` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 128 (current: owner_presumption_in_force; served in sindh) · `576038d4-d5d5-4a4e-a2bc-63e17f12229d` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Surety’s liability The liability of the surety is co-extensive with that of the principal debtor, unless it is otherwise provided by the contract. A guarantees to B the payment of a bill of exchange by C, the acceptor. The bill is dishonoured by C. A is liable
 
 ## S9-U04 · urdu · fed/ict · as of 2026-11-16 · expect **answer**

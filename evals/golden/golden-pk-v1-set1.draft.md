@@ -2,7 +2,7 @@
 
 Set 1: the first 50 cases — citizen scenarios, professional lookups, procedure, Urdu/Roman Urdu and deliberately unanswerable questions.
 
-Corpus revision f1be6ff. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
+Corpus revision bff2e62. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## S1-C01 · citizen · punjab/punjab · as of 2026-11-16 · expect **answer**
@@ -144,7 +144,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
   > "Sale" defined Sale how made Contract for sale “Sale” defined.—“Sale” is a transfer of ownership in exchange for a price paid or promised or part-paid and part-promised. Sale how made. 1Such transfer, in the case of tangible immoveable property of the value of
 - **Relevant (grade 2)** — Registration Act, 1908, s./art. 17 (current: owner_presumption_in_force; served in punjab) · `3deaa3e0-1b5d-4f3b-a9ea-ca474b9d0a04` · [source](https://pakistancode.gov.pk/pdffiles/administrator0f29bc9f1e3dfed37c0034eed1e29d53.pdf)
   > Documents of which registration is compulsory. The following documents shall be registered, if the property to which they relate is situate in a district in which, and if they have been executed on or after the date on which, Act No. XVI of 1864, or the Indian
-- **Relevant (grade 3)** — Transfer of Property Act, 1882, s./art. 54 (current: owner_presumption_in_force; served in punjab) · `b3362487-bdf4-44ff-b6b1-549aaaf579c1` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/THE_TRANSFER_OF_PROPERTY_ACT_1882.doc.pdf)
+- **Relevant (grade 3)** — Transfer of Property Act, 1882, s./art. 54 (current: owner_presumption_in_force; served in punjab) · `08143302-639a-45b5-a4d4-72f81d828568` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/THE_TRANSFER_OF_PROPERTY_ACT_1882.doc.pdf)
   > “Sale” defined. Sale how made. Contract for sale. “Sale” defined.– “Sale” is a transfer of ownership in exchange for a price paid or promised or part- paid and part-promised. 58Sale how made.– Such transfer, in the case of tangible immovable property of the va
 
 ## S1-C16 · citizen · fed/sindh · as of 2026-11-16 · expect **conditional**
@@ -204,9 +204,9 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** CrPC provision on bail in non-bailable offences
 
 - *Proposition:* Section 497 CrPC: a person accused of a non-bailable offence may be released on bail, but not where there are reasonable grounds to believe him guilty of an offence punishable with death or life imprisonment or ten years, subject to the provisos.
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 497 (current: owner_presumption_in_force; served in punjab) · `f96ede93-e18a-46a8-875a-f0a91ca3d7da` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 497 (current: owner_presumption_in_force; served in punjab) · `da94bd58-103c-4426-9fdb-e4c72a4ec827` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > When bail may be taken in case of non-bailable offence __ (1) When any person accused of any non-bailable offence is arrested or detained without warrant by an officer in charge of a police station, or appears or is brought before a Court, he may be released o
-- **Hard negative (grade 0)** — Code of Criminal Procedure, 1898, s./art. 496 (current: owner_presumption_in_force; served in punjab) · `63b1d8e5-b5ee-4884-9df8-6a929ea8aa79` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Hard negative (grade 0)** — Code of Criminal Procedure, 1898, s./art. 496 (current: owner_presumption_in_force; served in punjab) · `e17444a2-5be4-48d0-8750-1d697891344b` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > In what cases bail to be taken When any person other than a person accused of a non-bailable offence is arrested or detained without warrant by an officer in charge of a police-station, or appears or is brought before a Court, and is prepared at any time while
 
 ## S1-P02 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -214,7 +214,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Section on recording information in cognizable cases (FIR)
 
 - *Proposition:* Every information relating to a cognizable offence given to an officer in charge of a police station must be reduced to writing, read over and signed, and its substance entered in the prescribed book.
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 154 (current: owner_presumption_in_force; served in sindh) · `4f99424c-dbf7-48e3-9060-05386246a6c7` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 154 (current: owner_presumption_in_force; served in sindh) · `de1d88c7-4b27-477d-b235-c97a519a94ad` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > Information in cognizable cases Every information relating to the commission of a cognizable offence if given orally to an officer in charge of a police-station, shall be reduced to writing by him or under his direction, and be read over to the informant ; and
 
 ## S1-P03 · professional · fed/kp · as of 2026-11-16 · expect **answer**
@@ -222,7 +222,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Civil courts' jurisdiction over suits of a civil nature — CPC section
 
 - *Proposition:* Courts try all suits of a civil nature except those whose cognizance is expressly or impliedly barred.
-- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 9 (current: owner_presumption_in_force; served in kp) · `3b00d420-3c27-478d-a671-4bca491ec790` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
+- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 9 (current: owner_presumption_in_force; served in kp) · `8054c788-2d83-4288-990a-ff8e7264e35f` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
   > Courts to try all civil suits unless barred The Courts shall (subject to the provisions herein contained) have jurisdiction to try all suits of a civil nature excepting suits of which their cognizance is either expressly or impliedly barred. — A suit in which 
 
 ## S1-P04 · professional · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -230,9 +230,9 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Contract Act: what agreements are contracts
 
 - *Proposition:* Agreements are contracts if made by free consent of competent parties, for lawful consideration and object, and not expressly declared void.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 10 (current: owner_presumption_in_force; served in punjab) · `5cc497d2-7324-4432-9089-54d4bbce4782` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 10 (current: owner_presumption_in_force; served in punjab) · `28060192-300e-4005-bda1-4b8db60e9294` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > What agreements are contracts All agreements are contracts if they are made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object, and are not hereby expressly declared to be void. Nothing herein contained sh
-- **Relevant (grade 3)** — Contract Act, 1872, s./art. 10 (current: owner_presumption_in_force; served in punjab) · `89480a57-63fa-43bf-926e-5f5d5aa90014` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/Contract_Act_1872.doc.pdf)
+- **Relevant (grade 3)** — Contract Act, 1872, s./art. 10 (current: owner_presumption_in_force; served in punjab) · `6f4f9c31-c369-43cb-981e-b21632529f5c` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/Contract_Act_1872.doc.pdf)
   > What agreements are contracts. – All agreements are contracts if they are made by the free consent of parties competent to contract, for a lawful consideration and with a lawful object, and are not hereby expressly declared to be void. Nothing herein contained
 
 ## S1-P05 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -240,7 +240,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Measure of damages for breach of contract
 
 - *Proposition:* The injured party is entitled to compensation for loss that naturally arose in the usual course of things or that the parties knew was likely to result, not for remote or indirect loss.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 73 (current: owner_presumption_in_force; served in sindh) · `1de2e0bd-717d-4a1a-a516-356936d4ac46` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 73 (current: owner_presumption_in_force; served in sindh) · `d46fa48e-dcf1-4dd6-9cf2-a2a8a3b0022e` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Compensation for loss or damage caused by breach of contract When a contract has been broken, the party who suffers by such breach is entitled to receive, from the party who has bro- ken the contract, compensation for any loss or damage caused to him thereby, 
 
 ## S1-P06 · professional · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -248,7 +248,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Constitutional writ jurisdiction of the High Court
 
 - *Proposition:* A High Court may, if satisfied no other adequate remedy is provided by law, make the orders Article 199 lists.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 199 (current: owner_presumption_in_force; served in punjab) · `ed178a43-e4a1-4a18-bd3c-8b945ef5534c` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 199 (current: owner_presumption_in_force; served in punjab) · `1fd3e0d3-ac05-4842-b3fb-af82b2b5317a` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Jurisdiction of High Court Subject to the Constitution, a High Court may, if it is satisfied that no other adequate remedy is provided by law,__ on the application of any aggrieved party, make an order— directing a person performing, within the territorial jur
 
 ## S1-P07 · professional · fed/balochistan · as of 2026-11-16 · expect **answer**
@@ -256,7 +256,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Constitutional right to a fair trial
 
 - *Proposition:* For the determination of civil rights and obligations or any criminal charge, a person is entitled to a fair trial and due process.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10A (current: owner_presumption_in_force; served in balochistan) · `436070d2-5e50-4a53-99c3-12cf85325446` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10A (current: owner_presumption_in_force; served in balochistan) · `37e6f014-8dcb-45e1-8f20-3fef68546137` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Right to fair trial For the determination of his civil rights and obligations or in any criminal charge against him a person shall be entitled to a fair trial and due process.]
 
 ## S1-P08 · professional · fed/ict · as of 2026-11-16 · expect **answer**
@@ -264,7 +264,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** How long does a Presidential Ordinance remain in force?
 
 - *Proposition:* An Ordinance stands repealed 120 days after promulgation unless disapproved earlier; the National Assembly may extend it once by a further 120 days.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 89 (current: owner_presumption_in_force; served in ict) · `41716fbb-4b5c-4a63-874b-bc43533ee5e0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 89 (current: owner_presumption_in_force; served in ict) · `4f8a2309-ae72-4fd4-88d0-e6136d91223b` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Power of President to promulgate Ordinances The President may, except when the 4[Senate or] National Assembly is in session, if satisfied that circumstances exist which render it necessary to take immediate action, make and promulgate an Ordinance as the circu
 
 ## S1-P09 · professional · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -282,7 +282,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** When is an individual resident for income tax?
 
 - *Proposition:* An individual is resident for a tax year if present in Pakistan 183 days or more in it, or is a government employee posted abroad, as section 82 provides.
-- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 82 (current: owner_presumption_in_force; served in sindh) · `08e40ab3-9fd0-47ed-ba71-e83c2b8bee48` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
+- **Necessary (grade 3)** — Income Tax Ordinance, 2001, s./art. 82 (current: owner_presumption_in_force; served in sindh) · `3b45c691-4250-4141-8812-7654b25c4f1f` · [source](https://pakistancode.gov.pk/pdffiles/administratorc09ecd376211abe32a7e44510f3fd719.pdf)
   > Resident individual An individual shall be a resident individual for a tax year if the individual — is present in Pakistan for a period of, or periods amounting in aggregate to, one hundred and 1[eighty-three] days or more in the tax year; 2[ ] 3[or] 4[ ] 5[ ]
 
 ## S1-P11 · professional · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -290,7 +290,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Is the Companies Ordinance, 1984 still in force?
 
 - *Proposition:* The Companies Ordinance, 1984 stands repealed by section 509 of the Companies Act, 2017 — except Part VIIIA (sections 282A to 282N), which the Act keeps in force — subject to the savings.
-- **Necessary (grade 3)** — Companies Act, 2017, s./art. 509 (current: owner_presumption_in_force; served in punjab) · `de3e3354-7017-4b4a-9d38-3917218060ab` · [source](https://pakistancode.gov.pk/pdffiles/administrator89de324eeaa53c96ff701820d2e007e4.pdf)
+- **Necessary (grade 3)** — Companies Act, 2017, s./art. 509 (current: owner_presumption_in_force; served in punjab) · `f21d42ab-fb89-437e-8080-70ec92a25bff` · [source](https://pakistancode.gov.pk/pdffiles/administrator89de324eeaa53c96ff701820d2e007e4.pdf)
   > Repeal and savings. (1) The Companies Ordinance, 1984 (XLVII of 1984), hereinafter called as repealed Ordinance, shall stand repealed, except Part VIIIA consisting of sections 282A to 282N, from the date of coming into force of this Act and the provisions of t
 - **Hard negative (grade 0)** — Companies Ordinance, 1984, s./art. 1 (not_current: repealed_date_not_established; not served in punjab) · `2cf36e0d-9d9e-4117-a9fd-4637ee659302` · [source](https://pakistancode.gov.pk/pdffiles/administratordcf11eff82268b4a6ba50d93a2d2273b.pdf)
   > Short title, extent and commencement. ­(1) This Ordinance may be called the Companies Ordinance, 1984. It extends to the whole of Pakistan. This section shall come into force at once and the remaining provisions of this Ordinance shall come into force on such 
@@ -310,9 +310,9 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** My father died leaving bank deposits. How do I get a succession certificate?
 
 - *Proposition:* Apply to the District Judge by a signed and verified petition setting out the particulars section 372 lists.
-- **Necessary (grade 3)** — Succession Act, 1925, s./art. 372 (current: owner_presumption_in_force; served in punjab) · `93ea59ab-0952-4032-9a04-8696af0f9af2` · [source](https://pakistancode.gov.pk/pdffiles/administrator4a6efe2b68e892d437aea98367cf6687.pdf)
+- **Necessary (grade 3)** — Succession Act, 1925, s./art. 372 (current: owner_presumption_in_force; served in punjab) · `b216a6c0-4185-4d88-8e88-2264362f8ba7` · [source](https://pakistancode.gov.pk/pdffiles/administrator4a6efe2b68e892d437aea98367cf6687.pdf)
   > Application for certificate ___(1) Application for such a certificate shall be made to the District Judge by a petition signed and verified by or on behalf of the applicant in the manner prescribed by the Code of Civil Procedure, 1908 (V of 1908), for the sign
-- **Relevant (grade 1)** — Succession Act, 1925, s./art. 370 (current: owner_presumption_in_force; served in punjab) · `2c1d2fe0-930d-47b5-9a98-95bbaa976974` · [source](https://pakistancode.gov.pk/pdffiles/administrator4a6efe2b68e892d437aea98367cf6687.pdf)
+- **Relevant (grade 1)** — Succession Act, 1925, s./art. 370 (current: owner_presumption_in_force; served in punjab) · `149d4f9b-d9c1-40ec-9cf4-dbc6dd214865` · [source](https://pakistancode.gov.pk/pdffiles/administrator4a6efe2b68e892d437aea98367cf6687.pdf)
   > Restriction on grant of certificates under this part ___(1) A succession certificate (hereinafter in this Part referred to as a certificate) shall not be granted under this Part with respect to any debt or security to which a right is required by section 212 o
 
 ## S1-R02 · procedural · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -400,7 +400,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Na-qabil-e-zamanat jurm mein zamanat kab mil sakti hai?
 
 - *Proposition:* Section 497 CrPC governs bail in non-bailable offences.
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 497 (current: owner_presumption_in_force; served in sindh) · `f96ede93-e18a-46a8-875a-f0a91ca3d7da` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 497 (current: owner_presumption_in_force; served in sindh) · `da94bd58-103c-4426-9fdb-e4c72a4ec827` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > When bail may be taken in case of non-bailable offence __ (1) When any person accused of any non-bailable offence is arrested or detained without warrant by an officer in charge of a police station, or appears or is brought before a Court, he may be released o
 
 ## S1-U03 · urdu · punjab/punjab · as of 2026-11-16 · expect **answer**

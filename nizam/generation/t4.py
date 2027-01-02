@@ -3,7 +3,8 @@
   register   a claim that tells the user what to do, recommends, or predicts an outcome is rejected (T4_REGISTER):
              the register is "the law provides", never "you should" (docs/05 §8.1)
   whole      after every tier, the answer must still hold a verified short answer and a verified governing rule; no
-             qualification the model wrote may have been rejected (dropping a proviso misleads). Otherwise
+             qualification the model wrote may have been rejected (dropping a proviso misleads), unless it is about a
+             law no verified claim cites: then it narrows nothing shown, and is left out and told (D-472). Otherwise
              ANSWER_INCOMPLETE_AFTER_VERIFICATION: a collection of true fragments can still mislead (docs/05 §7).
              Background (interpretation, conditional_application, procedure, coverage_limit) may lose claims.
   conflicts  a statutory precedence between two units the answer cites ("subject to", "notwithstanding") is always
@@ -169,6 +170,18 @@ def summary_rules(rendered: RenderedDraft) -> RenderedDraft:
     return replace(rendered, claims=tuple(claims), verdicts=tuple(verdicts))
 
 
+def _law_of(packet: EvidencePacket, handle: str):
+    return dict(packet.item(handle).facts).get("document_id") if handle in packet.handles else None
+
+
+def _stands_apart(claim, standing: list, packet: EvidencePacket) -> bool:
+    """D-472: the failed exception or condition is about a law no verified claim cites ("the Assembly Secretariat Employees Act
+    gives no hearing to an employee on probation", beside statements on the Shops Ordinance and the Labour Code)"""
+    laws = {_law_of(packet, h) for h in claim.citations}
+    said = {_law_of(packet, h) for c in standing for h in c.citations}
+    return bool(claim.citations) and None not in laws and None not in said and not laws & said
+
+
 def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | AnswerIncomplete:
     from nizam.generation.contracts import SUMMARY_QUOTE_REQUIRED
     summary = any(c.block_kind in SUMMARY_QUOTE_REQUIRED for c in rendered.claims)
@@ -192,10 +205,13 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
             reasons.append(f"no verified {need} claim")
     if section and not any(passed.values()):
         reasons.append("no verified claim in this section")
+    apart = []
     for b, cs in by_block.items():
         if kinds[b] == "qualification":
             for c in cs:
-                if c.status != "rendered":
+                if c.status != "rendered" and not summary and _stands_apart(c, [x for p in passed.values() for x in p], packet):
+                    apart.append((c.claim_id, (), str(c.reason)[:300]))
+                elif c.status != "rendered":
                     reasons.append(f"qualification {c.claim_id} failed verification: {c.reason}")
     cited = {h for b in passed.values() for c in b for h in c.citations}
     conflicts = []
@@ -226,7 +242,7 @@ def gate(rendered: RenderedDraft, packet: EvidencePacket) -> VerifiedAnswer | An
         scope=dict(as_of=packet.as_of.isoformat(), territory=packet.territory, jurisdictions=list(packet.jurisdictions)),
         blocks=blocks, citations={h: rendered.citations[h] for h in sorted(cited) if h in rendered.citations},
         missing_facts=rendered.missing_facts, conflicts=tuple(conflicts), escalation=tuple(esc),
-        disclaimer=DISCLAIMER, dropped=dropped, withheld=tuple(getattr(rendered.draft, "withheld", ()) or ()))
+        disclaimer=DISCLAIMER, dropped=dropped, withheld=tuple(getattr(rendered.draft, "withheld", ()) or ()) + tuple(apart))
 
 
 # D-388: a writer's escalating tag stands only where the law the claim cites speaks of it. The writer tagged `liberty` on

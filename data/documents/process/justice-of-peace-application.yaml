@@ -1,0 +1,63 @@
+template_id: justice-of-peace-application
+category: criminal_law
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'The Justice of the Peace can act on three complaints against the police: that a case is not registered,
+          that an investigation should go to another officer, and that the police neglected, failed in or exceeded
+          their duty.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 22-A(6).
+      office:
+        value: The Sessions Judge of the district, or an Additional Sessions Judge nominated for this work.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 25.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: First give the police station a written application, and keep a copy with its receipt or E-Tag.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 154.
+      - text: It is written or printed on water-marked plain (petition) paper, foolscap size, sold at the treasury.
+        source_url: https://lhc.gov.pk/system/files/volume4_0.pdf
+        source_type: court
+        last_verified: '2026-12-08'
+        note: Lahore High Court Rules and Orders, Vol. IV, Chapter 16-A, rules 1 and 2.
+      - text: File it in the office of the Sessions Judge. The police are usually asked for a report before an order
+          is made.
+      - text: 'The law keeps another way open: a complaint made directly to a Magistrate, who examines the complainant
+          on oath.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 200.
+      procedure_note: What the filing branch of each Sessions Court asks for was not found in an official source.
+law:
+- document: 4501
+  unit: 22A
+  says: An ex-officio Justice of the Peace may issue appropriate directions to the police authorities concerned
+    on a complaint regarding
+- document: 4501
+  unit: 22A
+  says: neglect, failure or excess committed by a police authority in relation to its functions and duties
+- document: 4501
+  unit: '154'
+  says: Every information relating to the commission of a cognizable offence
+- document: 4501
+  unit: '25'
+  says: the Sessions Judges and on nomination by them, the Additional Sessions Judges, are Justices of the Peace
+- document: 4501
+  unit: '200'
+  says: shall at once examine the complainant upon oath
+open_questions:
+- Is an affidavit required with a petition under section 22-A(6) in the Sessions Courts of Punjab?

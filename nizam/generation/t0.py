@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 import re
 
-from nizam.generation.contracts import (MAX_CLAIM_CHARS, MAX_CLAIMS, MAX_QUESTION_CHARS, MAX_SPAN_CHARS, MIN_QUOTE_WORDS,
-                                        QUOTE_REQUIRED,
+from nizam.generation.contracts import (MAX_BLOCKS, MAX_CLAIM_CHARS, MAX_CLAIMS, MAX_CLAIMS_PER_BLOCK,
+                                        MAX_QUESTION_CHARS, MAX_SPAN_CHARS, MIN_QUOTE_WORDS, QUOTE_REQUIRED,
                                         SUMMARY_QUOTE_REQUIRED)
 from nizam.generation.packet import EvidencePacket
 from nizam.generation.prompt import _BIDI, _CONTROL
@@ -475,10 +475,14 @@ def _snapped(quote: str, text: str) -> str | None:
     return None
 
 
+def _plain_name(law: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"^the\s+", "", law.lower())))
+
+
 def mend_quotes(draft: dict, packet: EvidencePacket):
     """(the reply with its slips of copying put right from the record, ((claim id, what was done), ...)); the second is
     empty when nothing was. Two slips only, each of a quote of MEND_WORDS words or more from a provision:
-      * the words stand word for word in exactly one other section of the same law in the packet: the claim cites that
+      * the words stand word for word in exactly one other section of the same law (or of its other print, D-493) in the packet: the claim cites that
         section, the one that says them ("E5" written for the E6 beside it);
       * they differ from the cited section's by at most two small words: the section's own words are taken.
     The quote is then the law's, as T0 demands, and every check of T0, T1 and T4 runs on what it now cites."""
@@ -492,8 +496,10 @@ def mend_quotes(draft: dict, packet: EvidencePacket):
         if it.kind != "provision" or locate(q, it.text) is not None:
             return s
         law = _PINPOINT.split(it.label or "")[0]
-        others = [h for h, i in zip(packet.handles, packet.items) if h != s["handle"] and i.kind == "provision"
-                  and _PINPOINT.split(i.label or "")[0] == law and locate(q, i.text) is not None]
+        holds = [(h, _PINPOINT.split(i.label or "")[0]) for h, i in zip(packet.handles, packet.items)
+                 if h != s["handle"] and i.kind == "provision" and locate(q, i.text) is not None]
+        # D-493: two official prints of one Act, named with other capitals ("Anti-Terrorism", "Anti-terrorism"), word a proviso differently
+        others = [h for h, name in holds if name == law] or [h for h, name in holds if _plain_name(name) == _plain_name(law)]
         if len(others) == 1:
             done.append((c["claim_id"], f"the quoted words are in {others[0]}, not {s['handle']}"))
             return dict(s, handle=others[0], span=None)
@@ -505,6 +511,89 @@ def mend_quotes(draft: dict, packet: EvidencePacket):
     blocks = [dict(b, claims=[dict(c, support=[mend(c, s) for s in c["support"]]) for c in b["claims"]])
               for b in draft["blocks"]]
     return (dict(draft, blocks=blocks) if done else draft), tuple(done)
+
+
+def mend_slips(draft: dict, packet: EvidencePacket):
+    """D-487: (the reply with a slip of the press it copied put right, ((claim id, what was done), ...)). Pakistan Code prints PPC
+    s.302(b) as "death for imprisonment for life", and an answer explained it as "death in lieu of imprisonment for life". Only the
+    claim's own words change, to those another official text prints (storage/printed_slips); a quotation stays as its source has it."""
+    from nizam.storage.printed_slips import read_note
+    slips = {h: [s for s in map(read_note, it.notes) if s] for h, it in zip(packet.handles, packet.items)}
+    if not any(slips.values()):
+        return draft, ()
+    done = []
+
+    def put_right(c):
+        text = c["text"]
+        for h in dict.fromkeys(s["handle"] for s in c.get("support") or []):
+            for printed, right in slips.get(h, ()):
+                rx = re.compile(r"(?<!\w)" + r"[\W_]+".join(map(re.escape, re.findall(r"\w+", printed))) + r"(?!\w)", re.I)
+                new = rx.sub(lambda m: right[0].upper() + right[1:] if m.group(0)[0].isupper() else right, text)
+                if new != text and len(new) <= MAX_CLAIM_CHARS:
+                    done.append((c["claim_id"], f"“{printed}” is a slip of this copy; written “{right}”"))
+                    text = new
+        return dict(c, text=text)
+    blocks = [dict(b, claims=[put_right(c) for c in b["claims"]]) for b in draft["blocks"]]
+    return (dict(draft, blocks=blocks) if done else draft), tuple(done)
+
+
+def whole_words(draft: dict, packet: EvidencePacket):
+    """D-491: (the reply with each quotation that stops inside a word carried to the end of that word, ((claim id, what was done),
+    ...)). "can be made only by a registered ins": the writer's copy stopped at its limit, and a true statement was refused for
+    it. The added letters are the record's own; a quotation that STARTS inside a word is left, and refused as before."""
+    done = []
+
+    def put(c, s):
+        q = s.get("quote")
+        if not q or s["handle"] not in packet.handles:
+            return s
+        text = packet.item(s["handle"]).text
+        at = locate(q, text)
+        if at is None or not (0 < at[1] < len(text) and text[at[1] - 1].isalnum() and text[at[1]].isalnum()):
+            return s
+        end = at[1] + re.match(r"\w*", text[at[1]:]).end()
+        if end - at[1] > 24 or end - at[0] > MAX_SPAN_CHARS:
+            return s
+        done.append((c["claim_id"], f"the quote from {s['handle']} is carried to the end of its last word"))
+        return dict(s, quote=text[at[0]:end], span=None)
+    blocks = [dict(b, claims=[dict(c, support=[put(c, s) for s in c.get("support") or []]) for c in b["claims"]])
+              for b in draft["blocks"]]
+    return (dict(draft, blocks=blocks) if done else draft), tuple(done)
+
+
+def refile(draft: dict, packet: EvidencePacket):
+    """D-485: (the reply with each rule or qualification claim that rests on judgment paragraphs alone moved to the
+    interpretation block, ((claim id, what was done), ...)). "The mother has custody of a son until seven", quoted word for word
+    from a judgment, was filed as a rule and withheld, and a question on custody lost the five sentences that answered it. What
+    a court said is shown under its case, as the policy has it; not one word changes, and every check then runs on it there."""
+    def court_only(c):
+        sup = c.get("support") or []
+        if not sup or any(s["handle"] not in packet.handles or packet.item(s["handle"]).kind != "judgment_paragraph" for s in sup):
+            return False
+        quoted = [s for s in sup if s.get("quote")]         # where it was filed is its only fault: its words are the court's
+        return bool(quoted) and all(locate(s["quote"], packet.item(s["handle"]).text) is not None for s in quoted)
+    moved = [(b["kind"], c) for b in draft["blocks"] if b["kind"] in ("rule", "qualification") for c in b["claims"]
+             if court_only(c)]
+    if not moved:
+        return draft, ()
+    ids = {c["claim_id"] for _, c in moved}
+    blocks = [dict(b, claims=[c for c in b["claims"] if b["kind"] not in ("rule", "qualification") or c["claim_id"] not in ids])
+              for b in draft["blocks"]]
+    blocks = [b for b in blocks if b["claims"]]
+    todo = [c for _, c in moved]
+    for b in blocks:
+        if b["kind"] == "interpretation":
+            room = MAX_CLAIMS_PER_BLOCK - len(b["claims"])
+            b["claims"], todo = b["claims"] + todo[:room], todo[room:]
+    free = [f"B{n}" for n in range(1, 10) if f"B{n}" not in {b["block_id"] for b in blocks}]
+    at = 1 + max((i for i, b in enumerate(blocks) if b["kind"] in ("short_answer", "rule")), default=-1)
+    while todo:
+        if len(blocks) >= MAX_BLOCKS or not free:
+            return draft, ()
+        blocks.insert(at, dict(block_id=free.pop(0), kind="interpretation", claims=todo[:MAX_CLAIMS_PER_BLOCK]))
+        todo, at = todo[MAX_CLAIMS_PER_BLOCK:], at + 1
+    return dict(draft, blocks=blocks), tuple((c["claim_id"], f"a {k} claim of a judgment's words, shown with its case")
+                                             for k, c in moved)
 
 
 # D-453 (owner, 31 Dec 2026): two faults are of the writing, not of what is said about the judgment: a claim the decoder
@@ -530,9 +619,135 @@ def _fault_of_writing(claim: dict, msgs: list) -> bool:
         and forbidden(_FOREIGN.sub(" ", claim["text"]), about_a_judgment=True) is None
 
 
+_REFERENCE = [rx for name, rx in _RULES if name == "provision_reference"]
+
+
+def _copied_reference(claim: dict, packet: EvidencePacket, anywhere: bool = False) -> bool:
+    """D-485: every provision reference this claim prints stands in the words of a provision it cites ("matters specified in
+    Part I of the Schedule"), and nothing else in it is forbidden. It is still never shown (INV-1: references come from records);
+    but it was copied, not made up, so the claim goes alone and does not take the answer with it. `anywhere`: in the words of
+    any provision of the packet, for a statement of what was not found, which cites none for it."""
+    at = packet.handles if anywhere else [s["handle"] for s in claim.get("support") or [] if s["handle"] in packet.handles]
+    law = " ".join(" ".join(packet.item(h).text.split()) for h in at if packet.item(h).kind != "judgment_paragraph").lower()
+    text, copied = claim["text"], False
+    for rx in _REFERENCE:
+        for m in rx.finditer(claim["text"]):
+            if not re.search(rf"(?<!\w){re.escape(' '.join(m.group(0).split()).lower())}(?!\w)", law):
+                return False
+            copied = True
+        text = rx.sub(" ", text)
+    return copied and forbidden(text, about_a_judgment=True) is None
+
+
+_UNIT = re.compile(r"\b(?:the\s+)?(?P<unit>section|article|rule|clause|paragraph|sub-?section|sub-?clause|schedule|entry|item|regulation|order|part|"
+                   r"chapter|division)\s+(?P<no>\d{1,4}[A-Z]{0,2}|[IVXLC]+)(?P<sub>(?:\s*\(\s*[0-9a-zA-Z]{1,5}\s*\))*)(?![\w(])"
+                   r"(?P<of>\s+of\s+(?:the|that|this)\s+(?:\w+\s+)?(?:schedule|act|ordinance|order|code|chapter|part|constitution)\b)?", re.I)
+_MORE_NUMBERS = re.compile(r"\s*(?:,|and|or|to|read with|[-\u2013&/])\s*\(?(?:\d|[IVXLC]+\b)")
+
+
+def mend_references(draft: dict, packet: EvidencePacket):
+    """D-489: (the reply with each reference a claim copied from the words of the provision it cites put into words without its
+    number, ((claim id, what was done), ...)). Section 4 of the Workmen's Compensation Act says "the amount shown in the second
+    column of Schedule IV"; the short answer and both rules said it after the section, and the whole answer was lost. The claim
+    now says "the schedule the provision names". The number is the record's to show (INV-1), in the quotation and the citation;
+    one the cited words do not print is left as it is, and refused. One or two in a claim, never a list of them."""
+    done = []
+
+    def put(c, kind):
+        unfound = kind == "coverage_limit"                   # "the laws found do not include Schedule 8", which one of them names
+        if forbidden(c["text"], about_a_judgment=True) is None or not _copied_reference(c, packet, unfound):
+            return c
+        found = list(_UNIT.finditer(c["text"]))
+        if not 0 < len(found) <= 2 or any(_MORE_NUMBERS.match(c["text"], m.end()) for m in found):
+            return c
+        own = {(packet.item(s["handle"]).label or "").lower() for s in c["support"] if s["handle"] in packet.handles}
+
+        def words(m):
+            itself = any(x.endswith(f", {m['unit']} {m['no']}".lower()) for x in own) and not m["sub"]
+            said = f"the {m['unit'].lower()}{m['of'] or ''} " + ("cited" if itself else "the law found names" if unfound else "the provision names")
+            return "T" + said[1:] if m.start() == 0 else said
+        text = _UNIT.sub(words, c["text"])
+        if len(text) > MAX_CLAIM_CHARS or forbidden(text, about_a_judgment=True) is not None:
+            return c
+        done.append((c["claim_id"], "a reference copied from the law is said without its number: "
+                     + ", ".join(" ".join(m.group(0).split()) for m in found)))
+        return dict(c, text=text)
+    blocks = [dict(b, claims=[put(c, b["kind"]) for c in b["claims"]]) for b in draft["blocks"]]
+    return (dict(draft, blocks=blocks) if done else draft), tuple(done)
+
+
+def _has_rule(draft: dict, packet: EvidencePacket) -> bool:
+    from nizam.generation.packet import judgments_only
+    return judgments_only(packet) or any(b["kind"] == "rule" and b["claims"] for b in draft["blocks"])
+
+
+# the block kinds that narrow another claim: losing one can leave a rule standing wider than the law has it
+_NARROWS = ("qualification", "conflict")
+STANDS_IN = "stands as the short answer"
+# of the law, "The punishment ..." or "The court ..." names its own subject; only these lean on an earlier claim
+_LEANS = re.compile(r"^\W*(?:it|its|he|she|his|her|they|their|also|therefore|thus|hence|so|accordingly|consequently|however"
+                    r"|but|further(?:more)?|moreover|similarly|likewise|such|this|these|those|the\s+(?:same|said))\b", re.I)
+
+
+def _withhold_law(draft: dict, packet: EvidencePacket, why: dict, jc: set):
+    """D-457 (owner, 2 Jan 2027): (the reply without its failing claims about the LAW, ((claim id, (), reason), ...)), or None
+    to refuse the whole reply as before. 13 of 281 live answers in two weeks were lost to one such claim (cut at 400
+    characters, or a misquote). `why` is {claim id: its T0 errors}. Every kept claim is checked on its own, as always; what
+    is refused still is a reply in which
+
+      * the short answer misquotes: what is left may answer another question (read live: "do I have to file a return?"
+        would have opened with the rule about 1000 CC cars);
+      * a failing claim narrows a kept one (an exception or a conflict about a provision a kept claim cites), unless the
+        record itself discloses that conflict (T4, D-350), or is the note of what the evidence does not hold;
+      * half or more of the claims about the law go, or no rule is left.
+
+    A later claim on the same provision that leans on a withheld one goes with it. A short answer that was only cut at the
+    limit is stood in for, word for word, by the rule the writer put first, where that rule is on the same provision
+    (D-373 lets a rule be the short answer)."""
+    claims = [(b["kind"], c) for b in draft["blocks"] for c in b["claims"]]
+    of = {c["claim_id"]: {s["handle"] for s in c.get("support") or [] if s["handle"] in packet.handles} for _, c in claims}
+    gone, behind = {}, set()
+    for kind, c in claims:
+        cid = c["claim_id"]
+        if cid in why:
+            if kind == "coverage_limit":
+                return None
+            gone[cid] = "; ".join(why[cid])[:300]
+            behind |= of[cid]
+        elif cid not in jc and kind != "coverage_limit" and of[cid] & behind and _LEANS.search(c["text"]):
+            gone[cid] = "leans on a withheld claim about the same provision"
+    law = [c["claim_id"] for kind, c in claims if c["claim_id"] not in jc and kind != "coverage_limit"]
+    if 2 * len(gone) >= len(law):
+        return None
+    kept_units = set().union(*(of[c["claim_id"]] for _, c in claims if c["claim_id"] not in gone))
+    told = [{packet.handle_of(k["prevails"]), packet.handle_of(k["over"])} for k in packet.conflicts]
+    for kind, c in claims:
+        units = of[c["claim_id"]]
+        if c["claim_id"] in gone and kind in _NARROWS and units & kept_units and not (
+                kind == "conflict" and any(pair <= units and pair <= kept_units for pair in told)):
+            return None
+    blocks = [dict(b, claims=[c for c in b["claims"] if c["claim_id"] not in gone]) for b in draft["blocks"]]
+    left = dict(draft, blocks=[b for b in blocks if b["claims"]])
+    if not _has_rule(left, packet):
+        return None
+    out = [(cid, (), r) for cid, r in gone.items()]
+    was = next((b for b in draft["blocks"] if b["kind"] == "short_answer"), None)
+    if was is not None and not any(b["kind"] == "short_answer" for b in left["blocks"]):
+        first = next((c for kind, c in claims if kind == "rule"), None)
+        if (len(was["claims"]) != 1 or first is None or first["claim_id"] in gone
+                or not of[first["claim_id"]] & of[was["claims"][0]["claim_id"]]
+                or not _fault_of_writing(was["claims"][0], why.get(was["claims"][0]["claim_id"], [""]))):
+            return None
+        # it keeps the withheld claim's id, so no new one is made up
+        left["blocks"] = [dict(was, claims=[dict(first, claim_id=was["claims"][0]["claim_id"])])] + left["blocks"]
+        out.append((first["claim_id"], (), STANDS_IN))
+    return left, tuple(out)
+
+
 def withhold(draft: dict, packet: EvidencePacket, errs: list):
-    """(the reply without its failing judgment claims, ((claim id, judgment ids, reason), ...)) when every error is a
-    judgment claim's and something is left; None otherwise (the whole reply is rejected, as docs/05 §T0 had it)"""
+    """(the reply without its failing claims, ((claim id, judgment ids, reason), ...)) when every error is a claim's own and
+    something is left; None otherwise (the whole reply is rejected, as docs/05 §T0 had it). A claim about the law goes by
+    _withhold_law (D-457), one about a judgment as below (D-395)"""
     # t0/5 (D-424): a rule or qualification claim that cites a judgment is one too. "Provisions only" had sunk a whole
     # answer (a refused FIR, live, 27 Dec) for one such claim. Only where that is all that is wrong with it: a rule
     # claim that also misquotes, or quotes nothing, still refuses the reply
@@ -542,9 +757,25 @@ def withhold(draft: dict, packet: EvidencePacket, errs: list):
         if c["claim_id"] not in wrong and any(s["handle"] in packet.handles
                                               and packet.item(s["handle"]).kind == "judgment_paragraph"
                                               for s in c.get("support") or [])}
-    if not errs or not all(cid is not None and cid in jc for cid, _, _ in errs):
-        return None
     claims = {c["claim_id"]: c for b in draft["blocks"] for c in b["claims"]}
+    if not errs or not all(cid is not None and cid in claims for cid, _, _ in errs):
+        return None
+    law = {cid for cid, _, _ in errs} - jc
+    if law:                                                # D-457: what is said of the law is set aside by its own rule
+        said = {cid: [m for c, _, m in errs if c == cid] for cid in law}
+        invented = {c for c, code, _ in errs if c in law and code == "FORBIDDEN_CONTENT"}
+        without = None if any(
+            not _fault_of_writing(claims[c], said[c]) and not _copied_reference(claims[c], packet) for c in invented) else \
+            _withhold_law(draft, packet, said, jc)         # a citation or advice of the writer's own refuses the reply
+        if without is None:
+            return None
+        left, gone = without
+        standing = {c["claim_id"] for b in left["blocks"] for c in b["claims"]} - law     # a stand-in keeps a withheld id
+        rest = [e for e in errs if e[0] in standing]
+        if not rest:
+            return left, gone
+        after = withhold(left, packet, rest)
+        return None if after is None or not _has_rule(after[0], packet) else (after[0], gone + after[1])
 
     def judgments(cid):
         return tuple(sorted({str(packet.item(s["handle"]).judgment_id) for s in claims[cid]["support"]

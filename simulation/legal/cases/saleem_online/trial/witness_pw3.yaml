@@ -1,0 +1,265 @@
+# PW-3 Salman Qadir, the examiner at the Agency's forensic laboratory (D-492). Section 29(7) of the Act says his report is not shut out
+# only because the laboratory is the Agency's own. What it is worth is another matter: he can say what was on a phone, and not whose hand held it.
+witness: {id: witness_03, name: Salman Qadir, called_as: PW-3}
+prefix: pw3
+facts:
+  - id: pw3.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, examiner, forensic, laboratory, qualified, yourself, expert, report, signed]
+    text: "I am Salman Qadir. I am a forensic examiner at the Agency's laboratory. I wrote this report."
+  - id: pw3.received
+    kind: perception
+    effect: prosecution
+    links: [record.phone]
+    points: -1
+    finding: "The examiner worked on a full copy of the phone, and not on the phone itself."
+    terms: [received, phone, arrived, copy, copied, working, condition, came, twenty-ninth]
+    text: "One phone came to me on the twenty-ninth of May. It was working. I made a full copy, and I worked on the copy."
+  - id: pw3.result
+    kind: perception
+    effect: prosecution
+    links: [record.analysis]
+    points: -2
+    finding: "The examiner proved that the photographs were on the phone from the counter, and that the false profile had been opened on it."
+    terms: [result, found, report, conclusion, photographs, profile, opened, traces, examination, find]
+    text: "The wedding photographs were on that phone. And the false profile had been opened on it, on the night of the sixth of May."
+  - id: pw3.untouched
+    when: {report: full}
+    kind: perception
+    effect: prosecution
+    links: [record.analysis, record.phone]
+    points: -2
+    finding: "The report shows, by a hash value and the phone's own log, that nothing was added to the phone after it was taken."
+    terms: [hash, value, change, changed, added, tampered, tamper, log, integrity, nineteenth, method]
+    text: "The report gives the hash value. The phone's own log shows that nothing was added to it after the nineteenth of May."
+  - id: pw3.no_hash
+    when: {report: bare}
+    kind: perception
+    effect: defence
+    links: [record.analysis, record.phone]
+    points: 3
+    finding: "The examiner's report gives no hash value, and he could not say that nothing was added to the phone before it reached him."
+    terms: [hash, value, change, changed, added, tampered, tamper, log, integrity, method, missing]
+    text: "The report does not give a hash value. I cannot say from it whether anything was added to the phone before it came to me."
+  - id: pw3.user_unknown
+    kind: perception
+    effect: defence
+    links: [record.analysis, record.accused]
+    points: 2
+    finding: "The examiner could not say who was using the phone when the profile was opened."
+    terms: [who, using, used, holding, hand, person, user, identify, tell, face, behind]
+    text: "I can tell you what was done on the phone. I cannot tell you who was holding it."
+  - id: pw3.many_customers
+    kind: perception
+    effect: defence
+    links: [record.analysis, record.counter]
+    points: 2
+    finding: "The shop kept many customers' files on that phone, so the photographs on it do not by themselves point to a thief."
+    terms: [other, others, customers, people, photographs, files, pictures, many, else, stored, backup]
+    text: "There were pictures of many other people on it. It looked as if customers' files were kept there while their phones were being repaired."
+  - id: pw3.shop_account
+    kind: perception
+    effect: defence
+    links: [record.analysis, record.accused]
+    points: 1
+    finding: "The phone was set up in the shop's name, and no account of the accused was found on it."
+    terms: [account, name, registered, owner, email, login, set, whose, shop, accused]
+    text: "The phone was set up in the name of the shop. I did not find any account of the accused on it."
+  - id: pw3.no_sim
+    kind: perception
+    effect: defence
+    links: [record.phone, record.number]
+    points: 1
+    finding: "There was no SIM in the phone when it reached the laboratory."
+    terms: [sim, card, slot, inside, number, empty, missing]
+    text: "There was no SIM in the phone when it came to me."
+  - id: pw3.own_laboratory
+    kind: perception
+    effect: defence
+    links: [record.analysis]
+    points: 1
+    finding: "The report comes from the investigating Agency's own laboratory, and no independent laboratory saw the phone."
+    terms: [independent, laboratory, agency, belongs, salary, employer, outside, government, same]
+    text: "Yes. The laboratory belongs to the same Agency. No other laboratory has seen this phone."
+  - id: pw3.he_opened_led
+    kind: assertion
+    effect: prosecution
+    planned: true
+    links: [record.analysis, record.accused]
+    points: -2
+    finding: "In chief the examiner agreed, in answer to a leading question no one objected to, that it was the accused who opened the profile."
+    terms: []
+    text: "Yes. It was he who opened it."
+  - id: pw3.skill_opinion
+    kind: opinion
+    effect: prosecution
+    planned: true
+    links: [record.accused]
+    terms: []
+    excluded_as: "the examiner's guess about what kind of person did it"
+    text: "I would say that it was someone who repairs phones. They know how to do such things."
+questions:
+  - id: pw3.chief.introduction
+    phase: chief
+    asked_by: prosecution
+    order: first
+    text: "Mr. Qadir, you are a forensic examiner, and you wrote this report?"
+    draws: "pw3.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: pw3.chief.result
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "What did you find on that phone?"
+    draws: "pw3.result"
+    flaw: NONE
+    article: QSO-59
+    why: "An expert may state what he found and his opinion on it (Article 59)."
+    overruled: "Overruled. It is the very matter on which he is an expert."
+  - id: pw3.chief.method
+    phase: chief
+    asked_by: prosecution
+    value: 3
+    text: "How did you go about your examination?"
+    draws: "pw3.received"
+    flaw: NONE
+    article: QSO-59
+    why: "The method is the ground of the expert's opinion."
+    overruled: "Overruled. The grounds of his opinion are relevant. The witness may answer."
+  - id: pw3.chief.untouched
+    when: {report: full}
+    phase: chief
+    asked_by: prosecution
+    value: 5
+    text: "How do you know whether anything was added to the phone after it was taken?"
+    draws: "pw3.untouched"
+    flaw: NONE
+    article: QSO-59
+    why: "Whether the phone was changed is the ground on which the report stands."
+    overruled: "Overruled. The grounds of his opinion are relevant. The witness may answer."
+  - id: pw3.chief.he_opened
+    phase: chief
+    asked_by: prosecution
+    text: "So it was the accused who opened the profile on this phone, wasn't it?"
+    draws: "pw3.he_opened_led"
+    rephrase_draws: "pw3.result"
+    flaw: LEADING
+    article: QSO-137
+    why: "He examined a phone, and the question puts the person into his mouth in examination-in-chief."
+    sustained: "Sustained. Ask the witness what he found on the phone. Do not tell him."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What did you find, and when had it been done?"
+  - id: pw3.chief.kind
+    phase: chief
+    asked_by: prosecution
+    text: "What kind of person do you think would do this?"
+    draws: "pw3.skill_opinion"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "Nothing in a laboratory shows what kind of person held a phone. It is a guess, not an expert's opinion."
+    sustained: "Sustained. He is an examiner, not a fortune teller. Move on."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw3.cross.hash
+    when: {report: bare}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Show the Court where your report gives the hash value of this phone."
+    draws: "pw3.no_hash"
+    flaw: NONE
+    article: QSO-59
+    why: "An expert's opinion is worth what its grounds are worth, and the report must show them."
+    overruled: "Overruled. The grounds of the opinion may be tested. The witness will answer."
+  - id: pw3.cross.holder
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Who was holding this phone at twenty minutes to twelve on the night of 6 May?"
+    draws: "pw3.user_unknown"
+    flaw: NONE
+    article: QSO-133
+    why: "It marks the limit of what the examiner can prove."
+    overruled: "Overruled. What the report does not show is relevant. The witness will answer."
+  - id: pw3.cross.customers
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "Whose pictures, other than hers, were on that phone?"
+    draws: "pw3.many_customers"
+    flaw: NONE
+    article: QSO-133
+    why: "If everyone's files were on it, hers prove less."
+    overruled: "Overruled. What else was on the phone is relevant. The witness will answer."
+  - id: pw3.cross.account
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "In whose name was this phone set up?"
+    draws: "pw3.shop_account"
+    flaw: NONE
+    article: QSO-133
+    why: "It bears on whose phone it was."
+    overruled: "Overruled. The witness will answer."
+  - id: pw3.cross.sim
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "What SIM did you find in it?"
+    draws: "pw3.no_sim"
+    flaw: NONE
+    article: QSO-133
+    why: "The SIM is what would join the number to the phone."
+    overruled: "Overruled. The witness will answer."
+  - id: pw3.cross.independent
+    phase: cross
+    asked_by: defence
+    value: 2
+    text: "Your laboratory belongs to the very Agency that made this case. Is that right?"
+    draws: "pw3.own_laboratory"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, and permitted in cross-examination. The Act does not shut out the report for this reason, but it may go to weight."
+    overruled: "Overruled. It does not shut out the report, but it may go to weight. The witness will answer."
+  - id: pw3.cross.orders
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "You write whatever your officers tell you to write, don't you?"
+    draws: "pw3.own_laboratory"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "It is put to insult the witness, not to draw out a fact (Article 148)."
+    sustained: "Sustained. You will be civil to the witness, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: pw3.re.result
+    phase: re
+    asked_by: prosecution
+    text: "To be clear, Mr. Qadir: what had been done on this phone on the night of 6 May?"
+    draws: "pw3.result"
+    flaw: NONE
+    article: QSO-133
+    why: "It clears up a matter spoken to in cross-examination."
+    overruled: "Overruled. The witness may answer."
+  - id: pw3.re.he_opened
+    phase: re
+    asked_by: prosecution
+    text: "And it was the accused who used that phone, wasn't it?"
+    draws: "pw3.he_opened_led"
+    rephrase_draws: "pw3.result"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on a matter he cannot know, in re-examination."
+    sustained: "Sustained. He has told you that he cannot say who held it. Do not lead him there."
+    overruled: "Overruled on that ground. The witness may answer."
+    rephrase: "What did you find on the phone?"
+draw:
+  low: {proper: 1, flawed: 1, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 2, flawed: 2, court: 0}

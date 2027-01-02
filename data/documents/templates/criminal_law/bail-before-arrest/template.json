@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "bail-before-arrest",
+  "category": "criminal_law",
+  "language": "en",
+  "title": "Bail Application before Arrest",
+  "purpose": "Application to the Court of Session or High Court for protection from arrest in a registered case, under section 498 of the Code of Criminal Procedure",
+  "keywords": [
+    "pre arrest bail",
+    "bail before arrest",
+    "anticipatory bail",
+    "zamanat qabl az giraftari",
+    "interim bail",
+    "498",
+    "fear of arrest",
+    "false fir"
+  ],
+  "source": {
+    "file": "tools/papers (bail-before-arrest)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "4df59a09166a8a8f5a49750e5ec138543f757ad3dd4ddf62de0d68f40f0a1d06"
+  },
+  "document_kind": "petition_or_pleading",
+  "needs_lawyer": true,
+  "needs_lawyer_reason": "It is filed in court, and the facts of the FIR decide which grounds can be taken.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "court_name",
+      "label": "The court, as it is styled",
+      "type": "text",
+      "required": true,
+      "help": "For example THE SESSIONS JUDGE, LAHORE",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "petitioner_name",
+      "label": "The accused person's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "petitioner_parent",
+      "label": "The accused person's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "petitioner_cnic",
+      "label": "The accused person's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "petitioner_address",
+      "label": "The accused person's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "complainant_name",
+      "label": "Name of the complainant in the FIR",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "fir_number",
+      "label": "FIR number and year",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "fir_date",
+      "label": "Date of the FIR",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "police_station",
+      "label": "Police station and district",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "offences",
+      "label": "Offences in the FIR, as it states them",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "story",
+      "label": "What the FIR says, in short",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "grounds",
+      "label": "Why bail is asked for: each ground on its own line",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "bad_faith",
+      "label": "Why the case or the arrest is in bad faith",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "advocate_name",
+      "label": "Advocate's name",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "earlier_applications",
+      "label": "Earlier bail applications in this case, and what was decided",
+      "type": "text",
+      "required": true,
+      "help": "Write None if there were none. A court must be told of each one",
+      "validation": {
+        "max_length": 500
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

@@ -3,6 +3,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import '../contracts/library_models.g.dart';
+import '../domain/course.dart';
+import '../domain/court_fee.dart';
+import '../domain/forum.dart';
+import '../domain/limits.dart';
 import 'sse.dart';
 
 export 'sse.dart' show SseEvent;
@@ -68,7 +72,7 @@ class LibraryRepository {
           'This revision is no longer available. Return to the library to find the current record.',
         );
       }
-      if (response.statusCode == 503) {
+      if (response.statusCode == 503 || response.statusCode == 429) {   // 429: too many requests, said as it is (D-467)
         // D-364: the judgment search says when its GPU models are down (D-416); nothing stands in for them
         Object? decoded;
         try {
@@ -145,11 +149,13 @@ class LibraryRepository {
       );
 
   /// A page of a law's served sections, in printed order (the law page's lazy list).
-  Future<SectionPage> sections(String id, String asOf, {String territory = '', String? after}) async =>
+  /// Every served section in printed order; with [find], only those it names: a number or words (D-468).
+  Future<SectionPage> sections(String id, String asOf, {String territory = '', String find = '', String? after}) async =>
       SectionPage.fromJson(
         await _get('/v1/law/instruments/$id/sections', {
           'as_of': asOf,
           'limit': '40',
+          if (find.isNotEmpty) 'q': find,
           if (territory.isNotEmpty) 'territory': territory,
           if (after != null) 'after': after,
         }),
@@ -231,9 +237,12 @@ class LibraryRepository {
           .post(Uri.parse('$baseUrl$path'), headers: {'Content-Type': 'application/json'}, body: jsonEncode(body))
           .timeout(timeout);
       final decoded = response.bodyBytes.isEmpty ? <String, dynamic>{} : jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
+      if ((response.statusCode == 503 || response.statusCode == 429) && decoded is Map && decoded['detail'] is Map) {
         throw LibraryFailure(unavailableMessage(decoded['detail'] as Map),
             modelsDown: (decoded['detail'] as Map)['code'] == 'MODELS_UNAVAILABLE');
+      }
+      if (response.statusCode == 422 && decoded is Map && decoded['detail'] is Map && decoded['detail']['message'] is String) {
+        throw LibraryFailure(decoded['detail']['message'] as String);      // two dates that cannot both be true
       }
       if (response.statusCode != 200) {
         throw const LibraryFailure('The library could not complete this request. Please try again.');
@@ -245,6 +254,34 @@ class LibraryRepository {
       throw const LibraryFailure('The library cannot be reached. Check the connection and try again.', offline: true);
     }
   }
+
+  // ------------------------------------------------------------------- the court fee (docs/06 §8, D-476)
+  Future<List<FeeKind>> feeKinds() async => FeeKind.list(await _get('/v1/court-fee/kinds', {}));
+
+  Future<CourtFee> courtFee(String kind, String area, String amount) async => CourtFee.fromJson(
+      await _post('/v1/court-fee', {'kind': kind, 'area': area, if (amount.isNotEmpty) 'amount': amount}, const Duration(seconds: 20)));
+
+  // ------------------------------------------------------------------- where to go (docs/06 §8, D-477)
+  Future<List<TroubleGroup>> troubles() async => troubleGroups(await _get('/v1/forum/troubles', {}));
+
+  Future<ForumAnswer> place(String trouble, String area) async => ForumAnswer.fromJson(await _get('/v1/forum', {'trouble': trouble, 'area': area}));
+
+  // ------------------------------------------------------------------- how a case goes (docs/06 §10, D-495)
+  Future<List<CourseAbout>> courses() async => coursesOf(await _get('/v1/courses', {}));
+
+  Future<Course> course(String key, String area) async => Course.fromJson(await _get('/v1/courses/$key', {'area': area}));
+
+  // ------------------------------------------------------------------- time limits (docs/06 §7)
+
+  Future<List<LimitGroup>> limitSituations() async => LimitGroup.list(await _get('/v1/limitation/situations', {}));
+
+  Future<LimitCases> limitCases(String area, {String about = '', String q = ''}) async =>
+      LimitCases.fromJson(await _get('/v1/limitation/cases', {'area': area, if (about.isNotEmpty) 'situation': about else 'q': q}));
+
+  /// The last day, as the law stands today. The dates say what happened to a person: they go in the body, never in an address,
+  /// and nothing keeps them.
+  Future<LastDay> limitLastDay(String id, String area, Map<String, String> dates) async =>
+      LastDay.fromJson(await _post('/v1/limitation/last-day', {'provision_id': id, 'area': area, ...dates}, const Duration(seconds: 20)));
 
   /// The combined law search (D-179, D-334): lexical BM25, the dense space and the citation path, fused and reranked
   /// by L3, most relevant first. Discovery, not an answer.
@@ -332,7 +369,7 @@ class LibraryRepository {
       } on FormatException {
         decoded = null;
       }
-      if (response.statusCode == 503 && decoded is Map && decoded['detail'] is Map) {
+      if ((response.statusCode == 503 || response.statusCode == 429) && decoded is Map && decoded['detail'] is Map) {
         throw LibraryFailure(unavailableMessage(decoded['detail'] as Map),
             modelsDown: (decoded['detail'] as Map)['code'] == 'MODELS_UNAVAILABLE');
       }

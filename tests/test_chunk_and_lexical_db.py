@@ -142,3 +142,26 @@ def test_labels_can_be_confined_to_a_law_and_come_in_printed_order(conn):
     assert [c.provision_id for c in only] == [PPC_462I]
     many = s.labels("302", L.Filters(as_of=TODAY), 30)
     assert all(c.score == 1.0 for c in many) and isinstance(many, L.Candidates)
+
+
+def test_a_rebuilt_chunk_keeps_the_vector_of_the_same_words_and_not_of_others(conn):
+    """D-461: a replay re-cuts a law's chunks; an identical passage keeps both vectors, a changed one is left to encode"""
+    from nizam.workers.chunk import _carry_vectors, _keep_vectors
+    with conn.cursor() as cur:
+        cur.execute("""SELECT c.version_id, c.context_prefix, c.chunker, c.char_start, c.char_end, c.embedding, e.bits, e.generation_id
+                         FROM chunk c JOIN chunk_embedding_gpu e ON e.chunk_id = c.id
+                        WHERE c.embedding IS NOT NULL AND c.seq = 0 ORDER BY c.id LIMIT 2""")
+        same, other = cur.fetchall()
+        vids = [same[0], other[0]]
+        _keep_vectors(cur, vids)
+        cur.execute("DELETE FROM chunk WHERE version_id = ANY(%s)", (vids,))
+        for r, prefix in ((same, same[1]), (other, other[1] + " (a corrected heading)")):
+            cur.execute("INSERT INTO chunk (version_id, seq, char_start, char_end, context_prefix, chunker) "
+                        "VALUES (%s, 0, %s, %s, %s, %s)", (r[0], r[3], r[4], prefix, r[2]))
+        stats: dict = {}
+        _carry_vectors(cur, {"id": 1}, (same[7],), stats)
+        cur.execute("""SELECT c.version_id, c.embedding, e.bits FROM chunk c LEFT JOIN chunk_embedding_gpu e ON e.chunk_id = c.id
+                        WHERE c.version_id = ANY(%s)""", (vids,))
+        got = {r[0]: r[1:] for r in cur.fetchall()}
+    assert got[same[0]] == (same[5], same[6]) and got[other[0]] == (None, None)
+    assert stats == {"vectors carried to identical passages": 1, "GPU vectors carried to identical passages": 1}

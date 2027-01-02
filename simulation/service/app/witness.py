@@ -17,8 +17,9 @@ _STOP = {"a", "an", "and", "are", "be", "can", "could", "did", "do", "does", "fo
          "the", "to", "was", "were", "what", "where", "who", "why", "you", "your", "that", "this", "me", "my", "on", "at",
          "with", "not", "isnt", "wasnt", "didnt", "have", "had", "has", "tell", "court", "please", "would", "will", "so",
          "then", "there", "about", "just", "any", "all", "from", "by", "as", "but", "if", "they", "he", "she", "him", "her",
-         "his", "we", "us", "our", "been", "say", "said", "ms", "miss", "mrs", "madam", "tariq", "sana", "witness", "yes", "no",
-         "sir", "kamran", "hussain", "farhan", "siddiqui", "tahir", "mehmood", "imran", "sadiq"}
+         "his", "we", "us", "our", "been", "say", "said", "ms", "miss", "mrs", "madam", "witness", "yes", "no",
+         "sir", "tariq", "sana", "kamran", "hussain", "farhan", "siddiqui", "tahir", "mehmood", "imran", "sadiq",
+         "sadia", "noor", "nasir", "abbas", "waqar", "hashmi", "javed", "akhtar", "gul", "zaman"}
 
 
 def terms(text: str) -> set[str]:
@@ -39,7 +40,7 @@ class WitnessFact:
     terms: frozenset[str]
     text: str
     planned: bool = False
-    points: int = 0            # what the fact is worth to the defence in the judgment (D-429); PW-1's are in trial_judgment.py
+    points: int = 0            # what the fact is worth to the defence in the judgment (D-429); below nought, to the State
     finding: str = ""          # and how the judgment states it
     excluded_as: str = ""      # hearsay, opinion or barred evidence: what the judgment calls it when it leaves it out
     excluded_by: str = ""      # and the provision that shuts it out, Article 71 unless said

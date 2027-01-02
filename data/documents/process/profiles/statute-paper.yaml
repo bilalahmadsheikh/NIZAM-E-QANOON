@@ -1,0 +1,15 @@
+profile: statute-paper
+title: Papers written from the statute they rest on
+description: >-
+  A base with no facts of its own (D-464). Each paper's own process file says where it goes, what the law asks of it and
+  where that was read; what is not known stays unconfirmed.
+provinces:
+  punjab:
+    witnesses: {value: null, source_url: null, last_verified: null}
+    thumb_impression: {value: null, source_url: null, last_verified: null}
+    attestation: {value: null, source_url: null, last_verified: null}
+    registration: {value: null, source_url: null, last_verified: null}
+    office: {value: null, source_url: null, last_verified: null}
+    attachments: {value: null, source_url: null, last_verified: null}
+    portal: {value: null, source_url: null, last_verified: null}
+open_questions: []

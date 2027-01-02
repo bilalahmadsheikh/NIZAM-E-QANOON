@@ -173,7 +173,7 @@ void main() {
     await t.tap(find.byTooltip('New conversation'));
     await pass(t);
     expect(c.read(chatProvider), isEmpty);
-    expect(find.text('Who is the answer for?'), findsOneWidget);
+    expect(find.text('Ask about the law'), findsOneWidget);
   });
 
   testWidgets('Share sends the answer as text', (t) async {

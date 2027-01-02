@@ -1,13 +1,13 @@
 # Punjab: 1,366 laws
 
-Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit by hand. 1,344 current, 18 not current, 4 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
+Generated 2027-01-02 by `tools/law_register.py` from the database; do not edit by hand. 1,337 current, 27 not current, 2 historical. Every column, and more, is in [laws.csv](laws.csv); the column meanings are in [README.md](README.md).
 
 | # | Title | Kind | No. | Year | Currency | Enacted | Commenced | Provisions | Lang |
 |---:|---|---|---|---:|---|---|---|---:|---|
 | 1 | Punjab Employees’ Social Security Travelling Allowance Regulations | regulation |  |  | current |  |  | 271 | en |
 | 2 | West Pakistan notification under section 10 of the Punjab Excise Act appointing the Divisional Excise and Taxation Officers to be Collectors (superseding notification No. E&T-26/9-56 of 9 April 1956) | notification |  |  | current |  |  | 1 | en |
 | 3 | West Pakistan notification under section 5 of the Opium Act, 1878 appointing the Divisional Excise and Taxation Officers to be Collectors | notification |  |  | historical from 1947-08-15 |  |  | 1 | en |
-| 4 | West Pakistan notification under section 8(2) of the Dangerous Drugs Act, 1930 appointing the Divisional Excise and Taxation Officers to be Collectors | notification |  |  | historical from 1947-08-15 |  |  | 1 | en |
+| 4 | West Pakistan notification under section 8(2) of the Dangerous Drugs Act, 1930 appointing the Divisional Excise and Taxation Officers to be Collectors | notification |  |  | current |  |  | 1 | en |
 | 5 | The Legal Representatives’ Suits Act, 1855 | act | XII | 1855 | current | 1855-03-27 |  | 4 | en |
 | 6 | Notification Superior Class Jail Facilities to a Prisoner in the Punjab | notification |  | 1860 | current |  |  | 3 | en |
 | 7 | Pakistan Penal Code, 1860 | act | XLV | 1860 | current |  |  | 1,167 | en |
@@ -18,17 +18,17 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 12 | Court Fees’ Act, 1870 | act | VII | 1870 | current |  |  | 224 | en |
 | 13 | Cattle Trespass Act, 1871 | act | I | 1871 | current | 1871-01-13 |  | 57 | en |
 | 14 | Christian Marriage Act, 1872 | act | XV | 1872 | current |  |  | 138 | en |
-| 15 | Contract Act, 1872 | act | IX | 1872 | current |  |  | 538 | en |
+| 15 | Contract Act, 1872 | act | IX | 1872 | current |  |  | 534 | en |
 | 16 | Punjab Laws Act, 1872 | act | IV | 1872 | current | 1872-04-04 |  | 59 | en |
 | 17 | Oaths Act, 1873 | act | X | 1873 | current | 1873-04-08 |  | 26 | en |
 | 18 | Rules Issued under Canal and Drainage Act, VIII of 1873 | rules |  | 1873 | current |  |  | 169 | en |
 | 19 | The Canal and Drainage Act, 1873 | act | VIII | 1873 | not_current from 2023-01-01 |  |  | 257 | en |
 | 20 | Dramatic Performances Act, 1876 | act | XIX | 1876 | current | 1876-12-23 |  | 20 | en |
-| 21 | Specific Relief Act, 1877 | act | I | 1877 | current |  |  | 282 | en |
+| 21 | Specific Relief Act, 1877 | act | I | 1877 | current |  |  | 279 | en |
 | 22 | Treasure-Trove Act, 1878 | act | VI | 1878 | current | 1878-02-13 |  | 34 | en |
 | 23 | Hackney-Carriage Act, 1879 | act | XIV | 1879 | current | 1879-09-05 |  | 26 | en |
 | 24 | Powers of Attorney Act, 1882 | act | VII | 1882 | current | 1882-02-24 | 1882-02-24 | 7 | en |
-| 25 | Transfer of Property Act, 1882 | act | IV | 1882 | current |  |  | 410 | en |
+| 25 | Transfer of Property Act, 1882 | act | IV | 1882 | current |  |  | 408 | en |
 | 26 | Land Improvement Loans Act, 1883 | act | XIX | 1883 | current | 1883-10-12 |  | 49 | en |
 | 27 | Explosives Act, 1884 | act | IV | 1884 | current | 1884-03-01 |  | 105 | en |
 | 28 | Land Acquisition (Mines) Act, 1885 | act | XVIII | 1885 | current | 1885-10-29 | 1885-10-29 | 35 | en |
@@ -108,7 +108,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 102 | Partnership Act, 1932 | act | IX | 1932 | current |  |  | 241 | en |
 | 103 | Punjab Excisable Articles Confiscation Orders | act |  | 1932 | current |  |  | 5 | en |
 | 104 | Punjab Liquor License Rules, 1932 | rules |  | 1932 | current | 1932-10-28 |  | 240 | en |
-| 105 | Punjab Manufactured Drugs Rules, 1932 | rules |  | 1932 | historical from 1947-08-15 |  |  | 138 | en |
+| 105 | Punjab Manufactured Drugs Rules, 1932 | rules |  | 1932 | current |  |  | 138 | en |
 | 106 | Punjab Partnership (Registration of Firms) Rules, 1932 | rules |  | 1932 | current |  |  | 65 | en |
 | 107 | The Punjab Excise Powers and Appeal Orders | order |  | 1932 | current |  |  | 97 | en |
 | 108 | The Punjab Supply and Sale of Hemp Drugs Rules | rules |  | 1932 | current | 1932-03-08 |  | 21 | en |
@@ -118,7 +118,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 112 | Factories Act, 1934 | act | XXV | 1934 | current |  | 1935-01-01 | 472 | en |
 | 113 | Matches (Excise Duty) Rules, 1934 | rules |  | 1934 | current |  |  | 2 | en |
 | 114 | Punjab Opium Confiscation and Rewards Orders, 1934 | act |  | 1934 | current |  |  | 8 | en |
-| 115 | Punjab Police Promotion Rules, 1934 | rules |  | 1934 | current |  |  | 7,127 | en |
+| 115 | Punjab Police Rules, 1934 | rules |  | 1934 | current |  |  | 7,127 | en |
 | 116 | Punjab Relief of Indebtedness Act, 1934 | act | VII | 1934 | current |  |  | 126 | en |
 | 117 | The Petroleum Act, 1934 | act | XXX | 1934 | current | 1934-09-06 |  | 122 | en |
 | 118 | Charas Permit and Pass Rules, 1935 | rules |  | 1935 | current |  |  | 160 | en |
@@ -257,11 +257,11 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 251 | Medical and Dental Council Ordinance, 1962 | ordinance | XXXII | 1962 | current | 1962-06-05 | 1962-06-05 | 187 | en |
 | 252 | Miani Sahib Graveyard Ordinance, 1962 | ordinance | XLIV | 1962 | current | 1962-06-07 |  | 17 | en |
 | 253 | Pakistan College of Physician & Surgeons Ordinance, 1962 | ordinance | XX | 1962 | current | 1962-05-19 | 1962-05-19 | 68 | en |
-| 254 | Punjab Board of Technical Education Ordinance, 1962 | ordinance | XXXIX | 1962 | current | 1962-06-07 | 1962-06-07 | 242 | en |
+| 254 | Punjab Board of Technical Education Ordinance, 1962 | ordinance | XXXIX | 1962 | not_current from 2026-09-10 | 1962-06-07 | 1962-06-07 | 242 | en |
 | 255 | Punjab Civil Courts Ordinance, 1962 | ordinance | II | 1962 | current | 1962-01-08 | 1962-01-08 | 83 | en |
 | 256 | Punjab Government Dues Recovery Ordinance, 1962 | ordinance | XXII | 1962 | current | 1962-05-25 | 1962-05-25 | 9 | en |
 | 257 | Punjab Institute of Textile Technology Cess Act, 1962 | act | III | 1962 | current | 1962-12-31 | 1962-12-31 | 54 | en |
-| 258 | Punjab Text-Book Board Ordinance, 1962 | ordinance | XLI | 1962 | current | 1962-06-07 | 1962-06-07 | 177 | en |
+| 258 | Punjab Text-Book Board Ordinance, 1962 | ordinance | XLI | 1962 | not_current from 2015-02-26 | 1962-06-07 | 1962-06-07 | 177 | en |
 | 259 | Punjab Tolls on Roads and Bridges Ordinance, 1962 | ordinance | VIII | 1962 | current | 1962-04-12 |  | 40 | en |
 | 260 | Punjab Universities Removal of Undesirable Government Servants Ordinance, 1962 | ordinance | XX | 1962 | current | 1962-05-25 | 1962-05-25 | 7 | en |
 | 261 | Sports (Development and Control) Ordinance, 1962 | ordinance | XVI | 1962 | current | 1962-05-02 | 1962-05-02 | 11 | en |
@@ -284,7 +284,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 278 | Punjab Milk Boards Ordinance, 1963 | ordinance | XXXVIII | 1963 | current | 1963-11-20 |  | 167 | en |
 | 279 | Punjab Recovery of Cost (Copies of Essential Revenue Records) Ordinance, 1963 | ordinance | XVI | 1963 | current | 1963-05-28 | 1963-05-28 | 21 | en |
 | 280 | Punjab Timber Market (Lahore) Ordinance, 1963 | ordinance | XXIII | 1963 | current | 1963-06-06 |  | 27 | en |
-| 281 | Punjab Vegetable Market (Lahore) Ordinance, 1963 | ordinance | XXI | 1963 | current | 1963-06-06 |  | 21 | en |
+| 281 | Punjab Vegetable Market (Lahore) Ordinance, 1963 | ordinance | XXI | 1963 | not_current from 2026-09-03 | 1963-06-06 |  | 21 | en |
 | 282 | West Pakistan Buildings and Roads Department (Circle) Ministerial Service Rules, 1963 | rules |  | 1963 | current |  |  | 89 | en |
 | 283 | West Pakistan Hazardous Occupations (Aerated Waters) Rules, 1963 | rules |  | 1963 | current |  |  | 25 | en |
 | 284 | West Pakistan Hazardous Occupations (Cellulose Solution Spraying) Rules, 1963 | rules |  | 1963 | current |  |  | 29 | en |
@@ -397,7 +397,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 391 | Punjab Muslim Personal Law (Shariat) Application (Removal of Doubts) Ordinance, 1972 | ordinance | IX | 1972 | current | 1972-04-12 |  | 5 | en |
 | 392 | Punjab Pre-Emption (Removal of Doubts) Ordinance, 1972 | ordinance | XI | 1972 | current | 1972-04-12 |  | 10 | en |
 | 393 | Punjab Silkworms (Regulation and Control) Ordinance, 1972 | ordinance | VI | 1972 | current | 1972-03-24 | 1972-03-24 | 20 | en |
-| 394 | Settlement Commissioners (Validation of Orders) Act, 1972 | act | VI | 1972 | current |  |  | 3 | en |
+| 394 | Settlement Commissioners (Validation of Orders) Act, 1972 | act | VI | 1972 | not_current from 2012-06-22 |  |  | 3 | en |
 | 395 | Workers Children (Education) Ordinance, 1972 | ordinance | XI | 1972 | current |  |  | 21 | en |
 | 396 | Administrative and Other Service Matters (Powers of the Commissioner and Other Officers) Regulations, 1973 | regulation |  | 1973 | current |  |  | 57 | en |
 | 397 | Agricultural Pesticide Rules, 1973 | rules |  | 1973 | current |  |  | 399 | en |
@@ -408,7 +408,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 402 | Punjab (Multan) Timber Market Act, 1973 | act | II | 1973 | current | 1973-02-26 | 1973-02-26 | 21 | en |
 | 403 | Punjab Agricultural Development and Supplies Corporation Act, 1973 | act | XXI | 1973 | current | 1973-12-15 | 1973-12-15 | 160 | en |
 | 404 | Punjab Essential Articles (Control) Act, 1973 | act | XVII | 1973 | current | 1973-10-16 | 1973-10-16 | 86 | en |
-| 405 | Punjab Fertilizers (Control) Order, 1973 | order | VII | 1973 | current | 1973-08-10 | 1973-08-10 | 85 | en |
+| 405 | Punjab Fertilizers (Control) Order, 1973 | order | VII | 1973 | not_current from 2025-05-29 | 1973-08-10 | 1973-08-10 | 85 | en |
 | 406 | Punjab Finance Act, 1973 | act | XIV | 1973 | current | 1973-06-29 | 1973-07-01 | 242 | en |
 | 407 | Punjab Flood Relief Cess Act, 1973 | act | XVIII | 1973 | current | 1973-11-23 | 1973-11-23 | 13 | en |
 | 408 | Punjab Industrial Development Board Act, 1973 | act | XXIII | 1973 | current | 1973-12-15 |  | 148 | en |
@@ -522,7 +522,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 516 | The Constitution (Second Amendment) Order, 1980 | order | 4 | 1980 | current | 1980-06-21 | 1980-06-21 | 15 | en |
 | 517 | The Constitution (Third Amendment) Order, 1980 | order | 14 | 1980 | current | 1980-09-17 | 1980-09-17 | 3 | en |
 | 518 | The Real Estate Agents and Motor Vehicles Dealers (Regulation of Business) Rules, 1980 | rules | VI | 1980 | current | 1980-02-02 |  | 66 | en |
-| 519 | Disabled Persons, (Employment and Rehabilitation) Ordinance, 1981 | ordinance | XL | 1981 | current | 1981-12-29 |  | 82 | en |
+| 519 | Disabled Persons, (Employment and Rehabilitation) Ordinance, 1981 | ordinance | XL | 1981 | not_current from 2022-12-19 | 1981-12-29 |  | 82 | en |
 | 520 | Ehtram-E-Ramazan Ordinance, 1981 | ordinance | XXIII | 1981 | current | 1981-06-25 | 1981-06-25 | 28 | en |
 | 521 | Exit from Pakistan (Control) Ordinance, 1981 | ordinance | XLVI | 1981 | current | 1981-12-21 | 1981-12-21 | 11 | en |
 | 522 | Federal Government Land Reforms (Payment of Compensation) Rules, 1981 | rules |  | 1981 | current |  |  | 165 | en |
@@ -559,7 +559,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 553 | Punjab Minerals (Cancellation of Sand Leases in Restricted Areas) Ordinance, 1984 | ordinance | VII | 1984 | current | 1984-09-20 | 1984-09-20 | 29 | en |
 | 554 | Punjab Private Educational Institutions (Promotion and Regulation) Ordinance, 1984 | ordinance | IV | 1984 | current | 1984-08-12 | 1984-08-12 | 61 | en |
 | 555 | Punjab Small Industries Corporation (Work) Rules, 1984 | rules |  | 1984 | current |  |  | 167 | en |
-| 556 | Qanun-E-Shahadat Order, 1984 | order | X | 1984 | current |  |  | 526 | en |
+| 556 | Qanun-E-Shahadat Order, 1984 | order | X | 1984 | current |  |  | 525 | en |
 | 557 | Quaid-E-Azam Library, Lahore General Regulations, 1984 | regulation |  | 1984 | current | 1984-08-12 |  | 86 | en |
 | 558 | Quaid-E-Azam Library, Lahore Rules, 1984 | rules |  | 1984 | current | 1984-07-09 |  | 32 | en |
 | 559 | The Constitution (Amendment) Order, 1984 | order |  | 1984 | current | 1984-02-14 | 1984-02-14 | 5 | en |
@@ -685,7 +685,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 679 | Punjab Information Technology Board Ordinance, 1999 | ordinance | XLIV | 1999 | not_current from 1999-12-04 | 1999-09-04 |  | 20 | en |
 | 680 | Punjab Miners Training Institutions Regulations, 1999 | regulation |  | 1999 | current | 1999-10-27 |  | 31 | en |
 | 681 | Punjab Mining Staff and Workers Training Regulations, 1999 | regulation |  | 1999 | current | 1999-06-11 |  | 47 | en |
-| 682 | Punjab Shops and Establishments (Security) Act, 1999 | act | II | 1999 | current | 1999-02-01 |  | 5 | en |
+| 682 | Punjab Shops and Establishments (Security) Act, 1999 | act | II | 1999 | not_current from 2015-03-18 | 1999-02-01 |  | 5 | en |
 | 683 | Punjab Suspension of Local Councils Ordinance, 1999 | ordinance | LIV | 1999 | current | 1999-12-14 | 1999-12-14 | 7 | en |
 | 684 | The Constitution (Sixteenth Amendment) Act, 1999 | act | VII | 1999 | current | 1999-08-05 | 1999-08-05 | 4 | en |
 | 685 | Certification of Environmental Laboratories Regulations, 2000 | regulation |  | 2000 | current |  |  | 148 | en |
@@ -757,7 +757,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 751 | Punjab Medical and Health Institutions Rules, 2003 | rules | IX | 2003 | current |  |  | 163 | en |
 | 752 | Punjab on Farm Water Management Recruitment Rules, 2003 | rules |  | 2003 | current |  |  | 74 | en |
 | 753 | Punjab Private Security Companies (Regulation and Control) Rules, 2003 | rules |  | 2003 | current |  |  | 137 | en |
-| 754 | The Constitution (Seventeenth Amendment) Act, 2003 | act | III | 2003 | current | 2003-12-31 | 2003-12-31 | 23 | en |
+| 754 | The Constitution (Seventeenth Amendment) Act, 2003 | act | III | 2003 | not_current from 2010-04-20 | 2003-12-31 | 2003-12-31 | 23 | en |
 | 755 | The Punjab Intoxicants Confiscation Rules | rules |  | 2003 | current | 2003-06-30 |  | 9 | en |
 | 756 | The Punjab Liquor Import Export Transport and Possession Orders | act |  | 2003 | current | 2003-06-30 |  | 73 | en |
 | 757 | The Punjab Liquor Permit and Pass Rules | rules |  | 2003 | current | 2003-06-30 |  | 148 | en |
@@ -885,7 +885,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 879 | Punjab Daanish Schools Act, 2010 | act | V | 2010 | current | 2010-02-24 | 2010-02-24 | 140 | en |
 | 880 | Punjab Education Foundation Employees Service Regulations (Amended), 2010 | regulation |  | 2010 | current | 2010-04-14 |  | 58 | en |
 | 881 | Punjab Education Foundation Employees Service Regulations (Amended), 2010 | regulation |  | 2010 | current | 2010-04-14 |  | 59 | en |
-| 882 | Punjab Examination Commission Act, 2010 | act | XI | 2010 | current | 2010-07-20 | 2010-07-20 | 97 | en |
+| 882 | Punjab Examination Commission Act, 2010 | act | XI | 2010 | not_current from 2025-01-29 | 2010-07-20 | 2010-07-20 | 97 | en |
 | 883 | Punjab Finance Act, 2010 | act | VI | 2010 | current | 2010-06-28 |  | 81 | en |
 | 884 | Punjab Healthcare Commission Act, 2010 | act | XVI | 2010 | current | 2010-08-02 | 2010-08-02 | 297 | en |
 | 885 | Punjab Industrial Relations Act, 2010 | act | XIX | 2010 | current |  |  | 461 | en |
@@ -1164,7 +1164,7 @@ Generated 2026-12-15 by `tools/law_register.py` from the database; do not edit b
 | 1158 | Punjab Sikh Anand Karaj Marriage Act, 2018 | act | VI | 2018 | current | 2018-03-19 | 2018-03-19 | 35 | en |
 | 1159 | Punjab Tianjin University of Technology Lahore Act, 2018 | act | XI | 2018 | current | 2018-03-19 | 2018-03-19 | 436 | en |
 | 1160 | Punjab Witness Protection Act, 2018 | act | XXI | 2018 | current | 2018-05-24 | 2018-05-24 | 114 | en |
-| 1161 | Punjab Zakat and Ushr Act, 2018 | act | IV | 2018 | current | 2018-02-15 | 2018-02-15 | 337 | en |
+| 1161 | Punjab Zakat and Ushr Act, 2018 | act | IV | 2018 | current | 2018-02-15 | 2018-02-15 | 326 | en |
 | 1162 | University of Narowal Act, 2018 | act | X | 2018 | current | 2018-03-19 | 2018-03-19 | 444 | en |
 | 1163 | University of Rasul Mandi Baha Uddin Act, 2018 | act | XXIII | 2018 | current | 2018-05-24 | 2018-05-24 | 437 | en |
 | 1164 | University of Sialkot Act, 2018 | act | IX | 2018 | current | 2018-03-19 |  | 296 | en |

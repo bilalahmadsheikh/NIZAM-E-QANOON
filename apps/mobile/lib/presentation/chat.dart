@@ -2,12 +2,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../data/area_store.dart';
 import '../design/components.dart';
 import '../platform/share_text.dart';
+import '../domain/starting_points.dart' show examplesFor;
+import '../domain/documents_models.dart';
+import '../state/documents_state.dart';
+import 'start_here.dart' show ReaderChips;
 import '../state/library_state.dart';
 import 'answer_text.dart';
 import 'answer_view.dart';
+import 'document_assistant.dart';
 import 'thinking.dart';
 import 'trail_sheet.dart';
 import 'voice_question.dart';
@@ -27,6 +31,9 @@ class ChatExchange {
   String? error;
   bool stopped = false;              // D-436: the reader stopped waiting; nothing was answered
   final DateTime asked = DateTime.now();
+  DocumentAssist? document;          // D-462: this message is part of a document being made, not a question of law
+  List<DocumentSummary> related = const [];   // D-462: the papers here that the answer is about
+  bool readingPaper = false;         // the document assistant has the message
   /// D-361 (C1): the question this one follows, and the facts the reader has given in the thread (kept in memory only)
   final String? previous;
   final List<Map<String, String>> facts;
@@ -34,7 +41,7 @@ class ChatExchange {
   ChatExchange(this.question, this.territory, {this.previous, this.facts = const [], this.mode = ReadingMode.everyday});
   Map<String, Object?>? get followUp =>
       previous == null && facts.isEmpty ? null : {'previous': previous, 'facts': facts};
-  bool get pending => answer == null && error == null && !stopped;
+  bool get pending => answer == null && error == null && !stopped && document == null;
 }
 
 /// The conversation is kept while the app is open (not stored: nothing a person asks is written to the device).
@@ -56,9 +63,69 @@ class ChatNotifier extends StateNotifier<List<ChatExchange>> {
     if (mounted) state = [...state];
   }
 
+  /// The document being filled in this conversation, or null. Kept in memory only, like the conversation itself.
+  DocumentAssist? get filling => _filling;
+  DocumentAssist? _filling;
+
+  /// The reader puts the document aside; what was filled stays in the card above until the conversation is cleared.
+  void leaveDocument() {
+    _filling = null;
+    _changed();
+  }
+
   void ask(ChatExchange ex) {
     if (busy) return;
     state = [...state, ex];
+    final fresh = ex.previous == null && ex.facts.isEmpty;
+    // a message that names a paper, and every message while one is being filled, goes to the document assistant first;
+    // it is not stored there, and the answer route, which keeps questions for 30 days, never sees it (D-462)
+    if (fresh && (_filling != null || mayNameDocument(ex.question))) {
+      unawaited(_assist(ex, ex.question, _filling?.template?.id, _filling));
+    } else {
+      _answer(ex);
+    }
+  }
+
+  /// The reader picked a document for [words], from a choice or from beneath an answer.
+  void choose(DocumentSummary t, String words) {
+    if (busy) return;
+    final ex = ChatExchange(t.title, '');
+    state = [...state, ex];
+    unawaited(_assist(ex, words, t.id, null));
+  }
+
+  /// The same words as a question of law, when the assistant took them for a document
+  void askInstead(ChatExchange ex) {
+    if (busy) return;
+    final again = ChatExchange(ex.question, ex.territory, mode: ex.mode);
+    state = [...state, again];
+    _answer(again);
+  }
+
+  Future<void> _assist(ChatExchange ex, String words, String? templateId, DocumentAssist? so) async {
+    ex.readingPaper = true;
+    _changed();
+    try {
+      final got = await _ref.read(documentsRepositoryProvider).assist(words, templateId: templateId, so: so);
+      if (!mounted || ex.stopped) return;
+      ex.readingPaper = false;
+      if (got.status == 'question') {
+        ex.related = got.templates;
+        _answer(ex);
+        return;
+      }
+      ex.document = got;
+      if (got.filling) _filling = got;
+    } on LibraryFailure catch (e) {
+      if (!mounted || ex.stopped) return;
+      ex.readingPaper = false;
+      ex.error = e.message;
+    }
+    _changed();
+  }
+
+  void _answer(ChatExchange ex) {
+    _changed();
     void done() {
       _asking = null;
       if (!mounted || ex.stopped) return;
@@ -116,7 +183,9 @@ class ChatNotifier extends StateNotifier<List<ChatExchange>> {
 
   /// A fresh page. Nothing is deleted from the device, because nothing was kept on it.
   void clear() {
-    if (!busy) state = [];
+    if (busy) return;
+    _filling = null;
+    state = [];
   }
 
   @override
@@ -125,9 +194,6 @@ class ChatNotifier extends StateNotifier<List<ChatExchange>> {
     super.dispose();
   }
 }
-
-/// null until the device's remembered area has been read; '' after that means all areas (or never chosen)
-final areaChosenProvider = StateProvider<bool?>((ref) => null);
 
 /// The main chat (D-336): ask in your own words; each question is answered on its own through the trust path
 /// (retrieve -> gate -> the writer -> the checks, D-334). One stream carries each step (D-358): the sections that
@@ -149,26 +215,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   ChatExchange? _revealed;            // the answer the page has already been brought to
   ChatExchange? _following;           // D-361: the answered exchange the next question follows, when the reader chose so
 
-  static const _examples = [
-    'Can my landlord evict me without notice?',
-    'What is the punishment for theft?',
-    'How is a khula obtained?',
-    'What does section 302 PPC provide?',
-  ];
-
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (ref.read(areaChosenProvider) == null) {
-        final saved = await AreaStore.load();
-        if (!mounted) return;
-        if (saved != null) ref.read(territoryProvider.notifier).state = saved;
-        ref.read(areaChosenProvider.notifier).state = saved != null;
-        final language = await AnswerLanguageStore.load();
-        if (!mounted) return;
-        ref.read(answerLanguageProvider.notifier).state = language;
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       final chat = ref.read(chatProvider);
       if (chat.isNotEmpty) {
         _revealed = chat.last.answer == null ? null : chat.last;
@@ -178,16 +228,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
-  void _setArea(String area) {
-    ref.read(territoryProvider.notifier).state = area;
-    ref.read(areaChosenProvider.notifier).state = true;
-    AreaStore.save(area);
-  }
-
-  void _setLanguage(String language) {
-    ref.read(answerLanguageProvider.notifier).state = language;
-    AnswerLanguageStore.save(language);
-  }
+  void _setArea(String area) => ref.read(territoryProvider.notifier).choose(area);
 
   @override
   void dispose() {
@@ -222,7 +263,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _send(String text, {String? territory, String? previous, List<Map<String, String>>? facts, ReadingMode? mode}) {
     final q = text.trim();
     final chat = ref.read(chatProvider.notifier);
-    if (q.length < 3 || chat.busy) return;
+    if (q.isEmpty || (q.length < 3 && chat.filling == null) || chat.busy) return;      // "34" answers "Age"
     _input.clear();
     FocusScope.of(context).unfocus();
     // a follow-up the reader chose carries the question it follows and the facts given in that thread (D-361)
@@ -306,7 +347,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
       ],
       body: Column(children: [
-        _areaBar(context),
         Expanded(
           child: ListView(
             controller: _scroll,
@@ -322,68 +362,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  /// the area filter (D-336): the reader's province's law plus federal law, or all areas
-  Widget _areaBar(BuildContext context) {
-    final current = ref.watch(territoryProvider);
-    return SizedBox(
-      height: 52,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        children: [
-          // D-367: the answer's language, beside the area; the law's own words stay as enacted
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ChoiceChip(
-              avatar: const Icon(Icons.translate, size: 18),
-              label: Text(ref.watch(answerLanguageProvider) == 'ur' ? 'اردو' : 'English'),
-              selected: ref.watch(answerLanguageProvider) == 'ur',
-              tooltip: 'Answer language: English or Urdu',
-              onSelected: (_) => _setLanguage(ref.read(answerLanguageProvider) == 'ur' ? 'en' : 'ur'),
-            ),
-          ),
-          for (final e in {'': 'All areas', ...answerTerritories}.entries)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(label: Text(e.value), selected: current == e.key, onSelected: (_) => _setArea(e.key)),
-            ),
-        ],
-      ),
-    );
-  }
-
   List<Widget> _welcome(BuildContext context) => [
+        Text('Ask about the law', style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 8),
+        const Text('Ask in your own words, in English, Urdu or Roman Urdu. Every answer is written only from the law found for it, '
+            'each sentence with its source. If nothing found is strong enough, it says so instead of guessing.'),
+        const SizedBox(height: 16),
+        // the first question of each of this reader's first starting points (D-465), so a student is not shown a landlord
+        for (final q in examplesFor(ref.watch(readingModeProvider))) _Example(q, () => _send(q)),
+        const SizedBox(height: 18),
         if (ref.watch(areaChosenProvider) == false) ...[
           Text('Where do you live?', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 6),
-          const Text("Answers then use your province's law together with federal law. You can change this any time "
-              'with the buttons above, or choose all areas to see the law everywhere.'),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          const SizedBox(height: 4),
+          const Text("Answers then use your area's law together with federal law."),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 4, children: [
             for (final e in answerTerritories.entries)
               ActionChip(label: Text(e.value), onPressed: () => _setArea(e.key)),
             ActionChip(label: const Text('All areas'), onPressed: () => _setArea('')),
           ]),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
         ],
         Text('Who is the answer for?', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        for (final m in ReadingMode.values) ReaderChoice(m, selected: ref.watch(readingModeProvider) == m,
-            onChoose: () => ref.read(readingModeProvider.notifier).choose(m)),
+        ReaderChips(ref.watch(readingModeProvider), ref.read(readingModeProvider.notifier).choose),
         const SizedBox(height: 4),
-        Text('This changes the wording and the order, never the law. You can switch at any time.',
+        Text('${ref.watch(readingModeProvider).answerShape} This changes the wording and the order, never the law.',
             style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 24),
-        Text('Ask about the law', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        const Text('Ask in your own words. Every answer is written only from the provisions found for it, '
-            'each sentence with its source, as the law stood on the date and in the place shown above. '
-            'If nothing found is strong enough, it says so instead of guessing.'),
-        const SizedBox(height: 16),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final e in _examples) ActionChip(label: Text(e), onPressed: () => _send(e)),
-        ]),
-        const SizedBox(height: 16),
         const Notice('Legal information, not legal advice. For your own matter, consult an advocate.',
             icon: Icons.balance_outlined),
         const SizedBox(height: 10),
@@ -419,7 +425,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text('${ex.pending ? 'Being written' : 'Written'} for: ${ex.mode.label}', style: theme.textTheme.bodySmall),
             ),
-          if (ex.pending)
+          if (ex.document != null)
+            DocumentCard(ex.document!,
+                current: identical(ex, ref.read(chatProvider).lastWhere((e) => e.document != null)),
+                onChoose: (t) => ref.read(chatProvider.notifier).choose(t, ex.question),
+                onReply: _send,
+                onAskInstead: () => ref.read(chatProvider.notifier).askInstead(ex)),
+          if (ex.readingPaper)
+            const Row(children: [
+              SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              SizedBox(width: 10),
+              Expanded(child: Text('Reading what you wrote')),
+            ]),
+          if (ex.pending && !ex.readingPaper)
             ThinkingIndicator(
                 thinkingSteps(ex.found, ex.precedent, ex.writing,
                     reading: ex.reading, drafting: ex.drafting, explaining: ex.explaining, marks: ex.marks),
@@ -504,6 +522,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                 ),
             ]),
+          if (ex.answer != null)
+            RelatedDocuments(ex.related, onChoose: (t) => ref.read(chatProvider.notifier).choose(t, '')),
+          if (ex.answer != null) BeforeFiling(limits: ex.answer!['time_limits'] as List? ?? const [], places: ex.answer!['where_to_go'] as List? ?? const [], courses: ex.answer!['courses'] as List? ?? const []),
           // while waiting, and after a reply that did not pass: the sections that passed the gate (an abstention
           // never has these; it lists its own nearest). Records only: citation, heading, Parts and Chapters, standing.
           if (foundItems(ex.found).isNotEmpty && ex.answer?['outcome'] != 'answer') ...[
@@ -521,11 +542,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ];
   }
 
-  Widget _composer(BuildContext context, bool busy) => SafeArea(
+  Widget _composer(BuildContext context, bool busy) {
+    final filling = ref.read(chatProvider.notifier).filling;      // watched through chatProvider in build()
+    return SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (filling != null && _following == null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  avatar: const Icon(Icons.description_outlined, size: 18),
+                  label: Text('Filling: ${filling.template!.title}', overflow: TextOverflow.ellipsis),
+                  deleteButtonTooltipMessage: 'Put this document aside',
+                  onDeleted: busy ? null : () => ref.read(chatProvider.notifier).leaveDocument(),
+                ),
+              ),
             if (_following != null)
               Align(
                 alignment: Alignment.centerLeft,
@@ -562,11 +595,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 controller: _input,
                 textDirection: startsInUrdu(value.text) ? TextDirection.rtl : TextDirection.ltr,
                 minLines: 1,
-                maxLines: 4,
+                maxLines: filling?.ask.firstOrNull?.type == FieldType.multiline ? 8 : 4,
                 textInputAction: TextInputAction.send,
                 onSubmitted: _send,
                 decoration: InputDecoration(
-                  hintText: busy ? 'Write your next question while you wait' : 'Ask a legal question',
+                  hintText: busy
+                      ? 'Write your next question while you wait'
+                      : filling != null && _following == null ? documentHint(filling) : 'Ask a question, or ask for a document',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 ),
@@ -583,12 +618,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ]),
         ),
       );
+  }
 }
 
 /// Whether a text's first letter is of the Arabic script, so it is laid out from the right (docs/08 §6.2)
 bool startsInUrdu(String text) => RegExp(r'^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]').hasMatch(text);
 
 /// One of the four readers, on the Ask screen (D-432): who picks it, and what their answers look like.
+class _Example extends StatelessWidget {
+  final String question;
+  final VoidCallback onTap;
+  const _Example(this.question, this.onTap);
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: scheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: scheme.outline)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),
+            child: Row(children: [
+              Expanded(child: Text(question, style: const TextStyle(fontSize: 15, height: 1.35))),
+              const SizedBox(width: 8),
+              Icon(Icons.north_east, size: 16, color: scheme.secondary),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ReaderChoice extends StatelessWidget {
   final ReadingMode mode;
   final bool selected;
@@ -638,7 +703,8 @@ class ReaderChoice extends StatelessWidget {
 
 /// D-427: what happens to a question, said before one is asked. The server deletes at 30 days (migration 0163).
 const savedQuestionsNotice = 'Your question and its answer are saved on our server for 30 days, so an answer can be '
-    'checked, then deleted. Leave out names, phone numbers and CNIC numbers; the law does not need them.';
+    'checked, then deleted. Leave out names, phone numbers and CNIC numbers; the law does not need them. What you write '
+    'to fill in a document is not saved.';
 
 /// the found sections shown: the first five, and any section the writer has cited beyond them (D-399)
 List<Map<String, dynamic>> shownFound(Map<String, dynamic>? found, Map<String, dynamic>? drafting) {

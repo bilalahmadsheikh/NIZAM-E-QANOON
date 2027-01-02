@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../contracts/library_models.g.dart';
 import '../design/components.dart';
+import '../design/search_box.dart';
+import '../domain/dates.dart';
+import '../domain/starting_points.dart' show judgmentsFor;
 import '../state/library_state.dart';
 
 /// Precedent in the app (D-184): judgments as the courts published them, beside the law they read.
@@ -26,8 +29,8 @@ String _human(String code) => code.isEmpty ? code : (code[0].toUpperCase() + cod
 
 /// The decision date as the record holds it: a date, or why there is none (D-124) -- never a guessed day.
 String decidedWording({String? decidedOn, required bool undated, String? noLaterThan}) {
-  if (decidedOn != null) return 'Decided $decidedOn';
-  if (undated && noLaterThan != null) return 'Date of decision not printed · held by $noLaterThan';
+  if (decidedOn != null) return 'Decided ${humanDate(decidedOn)}';
+  if (undated && noLaterThan != null) return 'Date of decision not printed · on or before ${humanDate(noLaterThan)}';
   return 'Date of decision not printed';
 }
 
@@ -78,7 +81,8 @@ class JudgmentTile extends StatelessWidget {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  _Tag(when, icon: Icons.event_outlined),
+                  // the citation above already prints the date; only its absence needs saying
+                  if (item.decided_on == null) _Tag(when, icon: Icons.event_outlined),
                   if (item.disposition case final d?) _Tag(_human(d)),
                   if (item.reported == true) const _Tag('Reported'),
                   if (showRoles)
@@ -244,6 +248,41 @@ class _CitingSectionState extends ConsumerState<CitingSection> {
   }
 }
 
+/// How many decisions held cite a law, as one line that opens them all (the law page, D-468). A failed count says nothing:
+/// the law below it is unaffected.
+class CitedByLine extends ConsumerWidget {
+  final String id;
+  const CitedByLine({super.key, required this.id});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = ref.watch(citingPreviewProvider((scope: 'instrument', id: id, order: 'recent'))).valueOrNull;
+    if (page == null) return const SizedBox(height: 48);
+    final scheme = Theme.of(context).colorScheme;
+    if (page.total == 0) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text('No judgment held cites this law.', style: TextStyle(fontSize: 13, color: scheme.secondary)),
+      );
+    }
+    return InkWell(
+      onTap: () => context.push('/citing/instrument/$id?order=recent&noun=law'),
+      borderRadius: BorderRadius.circular(8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(children: [
+          Icon(Icons.gavel_outlined, size: 18, color: scheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text('${count(page.total)} ${page.total == 1 ? 'decision cites' : 'decisions cite'} this law',
+                style: TextStyle(fontWeight: FontWeight.w700, color: scheme.primary)),
+          ),
+          Icon(Icons.chevron_right, color: scheme.primary),
+        ]),
+      ),
+    );
+  }
+}
+
 class _Placeholder extends StatelessWidget {
   const _Placeholder();
   @override
@@ -325,6 +364,13 @@ class PrecedentScreen extends ConsumerStatefulWidget {
 class _PrecedentScreenState extends ConsumerState<PrecedentScreen> {
   late final controller = TextEditingController(text: widget.initial);
   late String query = widget.initial.trim();
+  String court = '';                  // '' = every court held
+
+  void _search(String words) => setState(() {
+        query = words.trim();
+        controller.text = query;
+        if (query.isEmpty) court = '';
+      });
 
   @override
   void dispose() {
@@ -335,6 +381,7 @@ class _PrecedentScreenState extends ConsumerState<PrecedentScreen> {
   @override
   Widget build(BuildContext context) {
     final courts = ref.watch(courtsProvider);
+    final area = ref.watch(territoryProvider);
     return LibraryScaffold(
       title: 'Judgments',
       selected: 2,
@@ -343,42 +390,32 @@ class _PrecedentScreenState extends ConsumerState<PrecedentScreen> {
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
           children: [
             const Eyebrow('Judgments of Pakistan’s courts'),
-            const SizedBox(height: 14),
-            Text('What the courts decided.', style: Theme.of(context).textTheme.displaySmall),
             const SizedBox(height: 12),
-            const Text('Read a judgment whole, and the law it cites. Or open a law and see the decisions citing it.',
-                style: TextStyle(fontSize: 15, height: 1.5)),
-            const SizedBox(height: 24),
-            TextField(
-              controller: controller,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                labelText: 'Describe a dispute or a point of law',
-                hintText: 'bail in a murder case, khula, eviction of a tenant…',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Clear',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() {
-                          controller.clear();
-                          query = '';
-                        }),
-                      ),
-              ),
-              onSubmitted: (v) => setState(() => query = v.trim()),
-            ),
+            Text('What the courts decided.', style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 16),
+            SearchBox(controller: controller, hint: 'A dispute, or a citation', asked: query, onSearch: _search),
+            const SizedBox(height: 10),
+            if (query.length < 2) TryRow(judgmentsFor(ref.watch(readingModeProvider)), _search)
+            else if (courts.valueOrNull case final page?)
+              SideRow(label: 'Court', children: [
+                for (final (code, name) in [('', 'Every court'), for (final c in _near(page.items, area)) if (c.judgments > 0) (c.code, c.name)])
+                  ChoiceChip(
+                    label: Text(name, style: const TextStyle(fontSize: 13)),
+                    selected: court == code,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (_) => setState(() => court = code),
+                  ),
+              ]),
             const SizedBox(height: 20),
-            if (query.length >= 2) _SearchResults(query: query) else ...[
-              Text('Courts', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 12),
+            if (query.length >= 2) _SearchResults(query: query, court: court) else ...[
+              Semantics(header: true, child: Text('Read a court\u2019s judgments', style: Theme.of(context).textTheme.titleLarge)),
+              const SizedBox(height: 10),
               ...courts.when(
                 loading: () => [const LoadingStructure()],
                 error: (e, s) => [LoadFailure(e, onRetry: () => ref.invalidate(courtsProvider))],
                 data: (page) => [
-                  for (final c in page.items) _CourtRow(court: c),
-                  const SizedBox(height: 8),
+                  _CourtList(_near(page.items, area), area: area),
+                  const SizedBox(height: 12),
                   Text(page.coverage_note, style: const TextStyle(fontSize: 12, height: 1.45)),
                 ],
               ),
@@ -393,34 +430,65 @@ class _PrecedentScreenState extends ConsumerState<PrecedentScreen> {
   }
 }
 
+/// The courts of the reader's own area, in the API's order within each group: their own first, then those that sit for the country.
+const _areaCourts = {
+  'punjab': {'LHC'}, 'sindh': {'SHC'}, 'kp': {'PHC'}, 'balochistan': {'BHC'}, 'ict': {'IHC'}, 'ajk': {'AJKSC', 'AJKHC'}, 'gb': {'GBSAC', 'GBCC'},
+};
+List<CourtCoverage> _near(List<CourtCoverage> courts, String area) {
+  final own = _areaCourts[area] ?? const <String>{};
+  return [...courts.where((c) => own.contains(c.code)), ...courts.where((c) => !own.contains(c.code))];
+}
+
+/// Every court in one list a phone shows whole (D-468): its name, how many of its judgments are held, and the years they span.
+class _CourtList extends StatelessWidget {
+  final List<CourtCoverage> courts;
+  final String area;
+  const _CourtList(this.courts, {required this.area});
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final own = _areaCourts[area] ?? const <String>{};
+    return Material(
+      color: scheme.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: scheme.outline)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: [
+        for (final (i, c) in courts.indexed) ...[
+          if (i > 0) Divider(height: 1, color: scheme.outline),
+          _CourtRow(court: c, own: own.contains(c.code)),
+        ],
+      ]),
+    );
+  }
+}
+
 class _CourtRow extends StatelessWidget {
   final CourtCoverage court;
-  const _CourtRow({required this.court});
+  final bool own;
+  const _CourtRow({required this.court, required this.own});
   @override
   Widget build(BuildContext context) {
     final held = court.judgments > 0;
     final span = court.first_decided == null || court.last_decided == null
         ? ''
         : ' · ${court.first_decided!.substring(0, 4)}–${court.last_decided!.substring(0, 4)}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: PaperCard(
+    return Semantics(
+      button: held,
+      child: InkWell(
         onTap: held ? () => context.push('/court/${court.code}') : null,
-        child: Row(
-          children: [
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 12, 12),
+          child: Row(children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(court.name, style: const TextStyle(fontFamily: 'Spectral', fontSize: 19, height: 1.3)),
-                  const SizedBox(height: 6),
-                  Text(held ? '${count(court.judgments)} judgments held$span' : 'None of its judgments is held yet',
-                      style: const TextStyle(fontSize: 13)),
-                ],
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(court.name, style: const TextStyle(fontFamily: 'Spectral', fontSize: 17, height: 1.3)),
+                const SizedBox(height: 2),
+                Text('${held ? '${count(court.judgments)} judgments held$span' : 'None of its judgments is held yet'}${own ? ' · your area' : ''}',
+                    style: const TextStyle(fontSize: 12.5)),
+              ]),
             ),
             if (held) const Icon(Icons.chevron_right),
-          ],
+          ]),
         ),
       ),
     );
@@ -428,11 +496,11 @@ class _CourtRow extends StatelessWidget {
 }
 
 class _SearchResults extends ConsumerWidget {
-  final String query;
-  const _SearchResults({required this.query});
+  final String query, court;
+  const _SearchResults({required this.query, required this.court});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final key = (q: query, court: '');
+    final key = (q: query, court: court);
     return ref.watch(precedentSearchProvider(key)).when(
           loading: () => const LoadingStructure(),
           error: (e, s) => LoadFailure(e, onRetry: () => ref.invalidate(precedentSearchProvider(key))),
@@ -497,7 +565,7 @@ class _HitTile extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              _Tag(when, icon: Icons.event_outlined),
+              if (hit.decided_on == null) _Tag(when, icon: Icons.event_outlined),
               if (hit.names_withheld) const _Tag('Names withheld', icon: Icons.visibility_off_outlined),
             ]),
           ],

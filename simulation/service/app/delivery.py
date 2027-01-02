@@ -82,16 +82,17 @@ class Line:
     part: str
     text: str
     moment: str
+    manner: str = ""   # how this case's witness speaks, where the part's usual manner does not fit (D-466)
 
     @property
     def note(self) -> str:
-        return note(self.part, self.moment)
+        return note(self.part, self.moment, manner=self.manner)
 
 
-def note(part: str, moment: str, language: str = "en") -> str:
+def note(part: str, moment: str, language: str = "en", manner: str = "") -> str:
     """The direction for one line: the part's own manner, the moment, then the language it is carried in. Unknown names give
     what is known."""
-    return ", ".join(words for words in (MANNER.get(part, ""), MOMENT.get(moment, ""), _ORDINARY if language in TONGUE and part.startswith(("witness", "accused")) else TONGUE.get(language, "")) if words)
+    return ", ".join(words for words in (manner or MANNER.get(part, ""), MOMENT.get(moment, ""), _ORDINARY if language in TONGUE and part.startswith(("witness", "accused")) else TONGUE.get(language, "")) if words)
 
 
 _TAG = re.compile(r",\s+((?:is|isn't|was|wasn't|did|didn't|do|don't|had|hadn't|has|hasn't|could|couldn't|would|wouldn't|are|aren't|have|haven't)\s+(?:he|she|it|you|they|that)(?: not)?\?)$")

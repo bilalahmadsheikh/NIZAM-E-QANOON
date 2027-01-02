@@ -136,7 +136,7 @@
     },
     {
       "key": "other_details",
-      "label": "Other details",
+      "label": "Any other detail of the lost document",
       "type": "multiline",
       "required": false,
       "validation": {

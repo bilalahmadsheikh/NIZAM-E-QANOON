@@ -1,0 +1,201 @@
+template_id: information-request-federal
+category: government_and_information
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: This Act is for bodies of the Federal Government. For a department of the Punjab Government use the
+          request under the Punjab Act of 2013.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1).
+      office:
+        value: The designated official of the public body. The request can go in person, by post, by fax, online
+          or by email.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1) and (2).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Describe the record exactly enough to be found, and give a complete address and contact details.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(3).
+      - text: Send it to the designated official and keep the written acknowledgement the Act entitles you to.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, sections 11(2) and 13(1).
+      - text: The answer is due within ten working days. It can be extended by ten more, and is three working days
+          where life or liberty is at stake.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 14.
+      - text: If it is refused, or there is no answer, an appeal goes to the Information Commission within thirty
+          days. It is free, and the public body must show that it followed the Act.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 17.
+      procedure_note: The Act sets these steps. The Commission decides an appeal within sixty days.
+    sindh:
+      advisory:
+        value: This Act is for bodies of the Federal Government. For a department of the Punjab Government use the
+          request under the Punjab Act of 2013.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1).
+      office:
+        value: The designated official of the public body. The request can go in person, by post, by fax, online
+          or by email.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1) and (2).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Describe the record exactly enough to be found, and give a complete address and contact details.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(3).
+      - text: Send it to the designated official and keep the written acknowledgement the Act entitles you to.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, sections 11(2) and 13(1).
+      - text: The answer is due within ten working days. It can be extended by ten more, and is three working days
+          where life or liberty is at stake.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 14.
+      - text: If it is refused, or there is no answer, an appeal goes to the Information Commission within thirty
+          days. It is free, and the public body must show that it followed the Act.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 17.
+      procedure_note: The Act sets these steps. The Commission decides an appeal within sixty days.
+    kp:
+      advisory:
+        value: This Act is for bodies of the Federal Government. For a department of the Punjab Government use the
+          request under the Punjab Act of 2013.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1).
+      office:
+        value: The designated official of the public body. The request can go in person, by post, by fax, online
+          or by email.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1) and (2).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Describe the record exactly enough to be found, and give a complete address and contact details.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(3).
+      - text: Send it to the designated official and keep the written acknowledgement the Act entitles you to.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, sections 11(2) and 13(1).
+      - text: The answer is due within ten working days. It can be extended by ten more, and is three working days
+          where life or liberty is at stake.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 14.
+      - text: If it is refused, or there is no answer, an appeal goes to the Information Commission within thirty
+          days. It is free, and the public body must show that it followed the Act.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 17.
+      procedure_note: The Act sets these steps. The Commission decides an appeal within sixty days.
+    balochistan:
+      advisory:
+        value: This Act is for bodies of the Federal Government. For a department of the Punjab Government use the
+          request under the Punjab Act of 2013.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1).
+      office:
+        value: The designated official of the public body. The request can go in person, by post, by fax, online
+          or by email.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(1) and (2).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Describe the record exactly enough to be found, and give a complete address and contact details.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 11(3).
+      - text: Send it to the designated official and keep the written acknowledgement the Act entitles you to.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, sections 11(2) and 13(1).
+      - text: The answer is due within ten working days. It can be extended by ten more, and is three working days
+          where life or liberty is at stake.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 14.
+      - text: If it is refused, or there is no answer, an appeal goes to the Information Commission within thirty
+          days. It is free, and the public body must show that it followed the Act.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator3599d65bc5ecb2dd1915d04c7db91e8f.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Right of Access to Information Act 2017, section 17.
+      procedure_note: The Act sets these steps. The Commission decides an appeal within sixty days.
+law:
+- document: 2213
+  unit: '11'
+  says: a citizen of the Islamic Republic of Pakistan may make a request to a public body through the designated
+    official
+- document: 2213
+  unit: '11'
+  says: includes a complete address and contact details for delivery
+- document: 2213
+  unit: '11'
+  says: In no case shall an applicant be required to provide reasons for his request
+- document: 2213
+  unit: '13'
+  says: shall specify the exact exception relied upon
+- document: 2213
+  unit: '14'
+  says: within ten working days of receipt of the request
+- document: 2213
+  unit: '17'
+  says: within a period not exceeding thirty days
+- document: 2213
+  unit: '17'
+  says: An appeal under sub-section (1) shall be free of charge
+open_questions: []

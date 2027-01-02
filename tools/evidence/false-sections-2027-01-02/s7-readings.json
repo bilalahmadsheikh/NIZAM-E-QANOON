@@ -1,0 +1,50 @@
+[
+ {
+  "document_id": 5497,
+  "printed_label": "9",
+  "resolution": "accept_non_citable",
+  "observed": "Page 95 prints '9. Butyl acetate. 2915.3300' as a row of a table of goods with their tariff headings; the number is the row's serial number, not a section of the Act. The kept node is the Act's own section 9.",
+  "render": "tools/evidence/false-sections-2027-01-02/5497-p95.png",
+  "render_sha256": "9b56c2738df3363569ca6f5412d280b207b56fa75710126eb909e7b601538c17"
+ },
+ {
+  "document_id": 5497,
+  "printed_label": "8",
+  "resolution": "accept_non_citable",
+  "observed": "Page 95 prints '8. Methyl ethyl ketone. 2914.1200' as a row of a table of goods with their tariff headings; the number is the row's serial number, not a section of the Act. The kept node is the Act's own section 8.",
+  "render": "tools/evidence/false-sections-2027-01-02/5497-p95.png",
+  "render_sha256": "9b56c2738df3363569ca6f5412d280b207b56fa75710126eb909e7b601538c17"
+ },
+ {
+  "document_id": 5497,
+  "printed_label": "14",
+  "resolution": "accept_non_citable",
+  "observed": "Page 96 prints '14. Zirconium drier. 32.11' as a row of a table of goods with their tariff headings; the number is the row's serial number, not a section of the Act. The kept node is the Act's own section 14.",
+  "render": "tools/evidence/false-sections-2027-01-02/5497-p96.png",
+  "render_sha256": "bf6a82f7760e56113e07b2004837c6137466f7f91fe8b063219f7760ee9c3b8e"
+ },
+ {
+  "document_id": 5497,
+  "printed_label": "15",
+  "resolution": "accept_non_citable",
+  "observed": "Page 96 prints '15. Cobalt napthenate drier. 32.11' as a row of a table of goods with their tariff headings; the number is the row's serial number, not a section of the Act. The kept node is the Act's own section 15.",
+  "render": "tools/evidence/false-sections-2027-01-02/5497-p96.png",
+  "render_sha256": "bf6a82f7760e56113e07b2004837c6137466f7f91fe8b063219f7760ee9c3b8e"
+ },
+ {
+  "document_id": 5497,
+  "printed_label": "16",
+  "resolution": "accept_non_citable",
+  "observed": "Page 96 prints '16. Calcium napthenate drier. 32.11' as a row of a table of goods with their tariff headings; the number is the row's serial number, not a section of the Act. The kept node is the Act's own section 16.",
+  "render": "tools/evidence/false-sections-2027-01-02/5497-p96.png",
+  "render_sha256": "bf6a82f7760e56113e07b2004837c6137466f7f91fe8b063219f7760ee9c3b8e"
+ },
+ {
+  "document_id": 5062,
+  "printed_label": "87.03",
+  "resolution": "accept_non_citable",
+  "observed": "Page 10 prints '87.03' as a tariff heading inside a table of duty; the same heading stays reachable at page 19. It is not a section of the Act.",
+  "render": "tools/evidence/false-sections-2027-01-02/5062-p10.png",
+  "render_sha256": "1563bb544d48ad915281016fa7b012f43ae57042b7a2dc94c3e511ed3369002e"
+ }
+]

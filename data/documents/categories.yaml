@@ -1,14 +1,19 @@
-# Optional display details per category id (the folder name under templates/). A category with no entry
-# still works: its name is made from the id and it gets the default icon, so new categories need no code.
+# Display details per category id (the folder name under templates/), in the order the app shows them: what people bring to a free
+# legal helpline most, first (docs/DEMAND-RESEARCH.md; D-468). A category with no entry still works: it comes after these, its
+# name is made from the id and it gets the default icon, so new categories need no code.
 # Icons are plain names that the app maps to its own icon set; an unknown name falls back to "folder".
 categories:
+  family_and_inheritance: {icon: family}
+  criminal_law: {icon: local_police}
+  work_and_wages: {icon: work}
+  property_and_tenancy: {icon: home}
+  government_and_information: {icon: info}
+  consumer_rights: {icon: shopping_cart}
   affidavits: {icon: description}
+  civil_law: {icon: balance}
+  court_documents: {icon: gavel}
   banking_and_finance: {icon: account_balance}
   business: {icon: business_center}
-  civil_law: {icon: balance}
-  constitutional_law: {icon: menu_book}
-  consumer_rights: {icon: shopping_cart}
-  court_documents: {icon: gavel}
-  criminal_law: {icon: local_police}
   education: {icon: school}
+  constitutional_law: {icon: menu_book}
   environmental_law: {icon: eco}

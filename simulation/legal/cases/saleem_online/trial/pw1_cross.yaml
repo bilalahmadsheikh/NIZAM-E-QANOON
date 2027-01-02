@@ -1,0 +1,168 @@
+# What defence counsel puts to PW-1 Hina Tariq when the defence is not the player's, and what the State may ask her in chief when the
+# prosecution is the player's (D-492). Same form as ../examination.yaml. Two of the defence's questions attack her and not her evidence:
+# they are worth nothing, and the Court stops them.
+questions:
+  - id: cross.who_else
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "How many people were working at that counter, and who gave your phone back to you?"
+    draws: "witness.others_counter"
+    flaw: NONE
+    article: QSO-133
+    why: "Who else had the phone in their hands goes to who could have copied the photographs."
+    overruled: "Overruled. Who else had the phone is relevant. The witness will answer."
+  - id: cross.author
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "You do not know who was sitting at the other end when those messages were written. Is that not so?"
+    draws: "witness.author_unknown"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, but this is cross-examination, where Article 138 allows it."
+    overruled: "Overruled. Leading questions may be asked in cross-examination."
+  - id: cross.screens
+    when: {messages: deleted}
+    phase: cross
+    asked_by: defence
+    value: 5
+    text: "Where are the messages themselves today?"
+    draws: "witness.screens_only"
+    flaw: NONE
+    article: QSO-164
+    why: "Article 164 lets the Court receive evidence made by modern devices; whether the original exists goes to its weight."
+    overruled: "Overruled. Whether the original exists is relevant. The witness will answer."
+  - id: cross.examined
+    when: {messages: kept}
+    phase: cross
+    asked_by: defence
+    value: 4
+    text: "The messages are still on your own phone. Which expert has examined it?"
+    draws: "witness.phone_not_examined"
+    flaw: NONE
+    article: QSO-164
+    why: "It tests how the pictures of the screen were proved."
+    overruled: "Overruled. How the messages were proved is relevant. The witness will answer."
+  - id: cross.complaint
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "Show the Court where in your complaint you named the accused."
+    draws: "witness.complaint_silent"
+    flaw: NONE
+    article: QSO-140
+    why: "It calls her attention to her own earlier writing (Article 140)."
+    overruled: "Overruled. Her attention may be drawn to what she wrote. She will answer."
+  - id: cross.passcode
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "What became of the passcode after you wrote it down?"
+    draws: "witness.slip"
+    flaw: NONE
+    article: QSO-133
+    why: "It bears on who could have opened the phone."
+    overruled: "Overruled. Who could open the phone is relevant. The witness will answer."
+  - id: cross.never_called
+    phase: cross
+    asked_by: defence
+    value: 3
+    text: "Did the accused himself ever call you, or ask you for money?"
+    draws: "witness.never_contacted"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests whether anything but the number joins him to the demand."
+    overruled: "Overruled. The witness will answer."
+  - id: cross.waited
+    phase: cross
+    asked_by: defence
+    value: 1
+    text: "The first message came on the seventh. When did you go to the Agency?"
+    draws: "witness.four_days"
+    flaw: NONE
+    article: QSO-133
+    why: "Delay may be asked about, and a witness may explain it."
+    overruled: "Overruled. The witness may explain the delay. She will answer."
+  - id: cross.friend_say
+    phase: cross
+    asked_by: defence
+    value: 1
+    text: "Did your friend not tell you that it was the other boy who did such things?"
+    draws: "witness.others_counter"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "What a friend knows is for that friend to say (Article 71). The rule binds both sides."
+    sustained: "Sustained. Call the friend, if you have one who says so."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I will not press it, my Lord."
+  - id: cross.why_number
+    phase: cross
+    asked_by: defence
+    value: 1
+    text: "Why do you suppose anyone would use his own number for such a thing?"
+    draws: "witness.author_unknown"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "She cannot speak to another person's reasons (Article 71)."
+    sustained: "Sustained. She cannot know another man's reasons. Keep it for your argument, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I shall argue it, my Lord."
+  - id: cross.careless
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "A respectable woman does not hand her pictures to a stranger, does she?"
+    draws: "witness.gave_phone"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "It is put to insult and shame the witness, not to draw out a fact (Articles 146 and 148)."
+    sustained: "Sustained. She gave a phone to be repaired. You will not insult this witness in my Court, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord, and I regret it."
+  - id: cross.past
+    phase: cross
+    asked_by: defence
+    value: 0
+    text: "How many other men have you been writing to on that phone?"
+    draws: "witness.never_contacted"
+    flaw: IRRELEVANT
+    article: QSO-133
+    why: "Her private life bears on no fact in issue (Article 133(2)), and the Court may forbid an indecent question (Article 146)."
+    sustained: "Sustained. The complainant is not on trial. That question will not be asked again."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+# What State counsel may also ask her in chief when the prosecution is the player's.
+  - id: chief.demand
+    phase: chief
+    asked_by: prosecution
+    order: player
+    value: 4
+    text: "What did the messages ask of you?"
+    draws: "witness.messages"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on the threat and the demand."
+    overruled: "Overruled. The witness may answer."
+  - id: chief.who_repaired
+    phase: chief
+    asked_by: prosecution
+    order: player
+    value: 5
+    text: "Who took your phone at that counter, and what did he ask you for?"
+    draws: "witness.gave_phone"
+    flaw: NONE
+    article: QSO-133
+    why: "The passcode in his hands is the first link the State must prove."
+    overruled: "Overruled. The witness may answer."
+  - id: chief.no_enmity
+    phase: chief
+    asked_by: prosecution
+    order: player
+    value: 3
+    text: "Did you know the accused before you went to that shop?"
+    draws: "witness.no_enmity"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question that bears on whether she has a reason to accuse him."
+    overruled: "Overruled. The witness may answer."

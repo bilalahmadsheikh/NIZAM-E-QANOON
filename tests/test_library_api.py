@@ -39,6 +39,11 @@ class Repository:
                          citation=f'Fixture Act, 2020, s. {n}') for n in range(1, 8)]
         return dict(instrument=inst, law=None, sections=sections)
 
+    def find_sections(self, instrument_id, q, **kwargs):
+        from nizam.storage.library_read import find_in_sections
+        index = self.section_index(instrument_id)
+        return index and dict(index, sections=find_in_sections(index['sections'], q, {}))
+
 
 def test_scope_and_preview_are_explicit():
     with TestClient(create_app(Repository())) as client:
@@ -54,6 +59,15 @@ def test_scope_and_preview_are_explicit():
 def test_unbounded_or_invalid_input_rejected(query):
     with TestClient(create_app(Repository())) as client:
         assert client.get('/v1/law/instruments?'+query).status_code == 422
+
+
+def test_a_refused_request_is_not_read_back():
+    # D-494: the reply says where and why, never the words that were sent
+    with TestClient(create_app(Repository())) as client:
+        r = client.get('/v1/law/instruments?q=' + 'SECRET' * 30)
+        assert r.status_code == 422 and 'SECRET' not in r.text
+        assert r.json()['detail'] == [{'type': 'string_too_long', 'loc': ['query', 'q'],
+                                       'msg': 'String should have at most 120 characters'}]
 
 
 def test_unavailable_identity_never_falls_back_to_another_law():
@@ -138,6 +152,11 @@ def test_unit_text_reads_the_serving_view_never_the_version_table():
                                     territory_exits=None)])
             return Result([])
 
+        def cursor(self):                                   # D-487: the notes of printing slips are looked up beside the text
+            result = Result([])
+            result.execute = lambda sql, args=None: queries.append(sql)
+            return result
+
     repo = LibraryRead.__new__(LibraryRead)
 
     @contextmanager
@@ -172,6 +191,35 @@ def test_sections_page_in_printed_order_with_signed_scope_bound_continuation():
         assert client.get(f'/v1/law/instruments/{UUID(int=99)}/sections').status_code == 404
 
 
+def test_find_in_a_law_by_number_or_words():
+    from nizam.storage.library_read import find_in_sections
+    def s(label, heading, n):
+        return dict(id=n, kind='section', label=label, heading=heading, ordinal=n, preview='opening words')
+    law = [s('497', 'When bail may be taken in case of non-bailable offence', 1), s('497A', 'Inserted', 2),
+           s('498', 'Power to direct admission to bail', 3), s('489-F', 'Dishonestly issuing a cheque', 4), s('4', 'Trial', 5)]
+    words = {5: 'x ' * 100 + 'the accused shall be released on bail forthwith ' + 'y ' * 300}
+    labels = lambda q: [x['label'] for x in find_in_sections(law, q, words)]  # noqa: E731
+    assert labels('497') == ['497', '497A'] and labels('s. 497(5)') == ['497', '497A'] and labels('section ۴۹۸') == ['498']
+    assert labels('489F') == ['489-F'] == labels('489-f')
+    # titles first, then text, whose preview opens near the words
+    assert labels('bail') == ['497', '498', '4']
+    found = find_in_sections(law, 'released bail', words)[0]
+    assert found['label'] == '4' and found['preview'].startswith('…') and 'released on bail' in found['preview']
+    law.append(dict(s('ORDER VII', 'Plaint', 6), kind='order'))
+    assert labels('order 7') == ['ORDER VII'] == labels('Order VII') == labels('o. vii')
+    law.pop()
+    assert labels('murder') == [] and labels('!!') == [] and len(labels('')) == 5
+    with TestClient(create_app(Repository())) as client:
+        url = f'/v1/law/instruments/{ID}/sections?as_of=2026-11-17&limit=3&q='
+        assert [x['label'] for x in client.get(url + '5').json()['items']] == ['5']
+        first = client.get(url + 'heading').json()
+        assert first['total'] == 7
+        second = client.get(url + 'heading&after=' + first['next_cursor']).json()
+        assert [x['label'] for x in second['items']] == ['4', '5', '6']
+        assert client.get(url + 'other&after=' + first['next_cursor']).status_code == 400
+        assert client.get(f'/v1/law/instruments/{UUID(int=99)}/sections?q=1').status_code == 404
+
+
 def test_citation_is_rendered_from_fields_and_never_guessed():
     from nizam.storage.library_read import render_citation
     assert render_citation('Pakistan Penal Code', 1860, 'section', '302') == 'Pakistan Penal Code, 1860, s. 302'
@@ -182,6 +230,24 @@ def test_citation_is_rendered_from_fields_and_never_guessed():
     # a preamble is cited by name, whatever its stored label
     assert render_citation('Pakistan Penal Code', 1860, 'preamble', 'Preamble') == 'Pakistan Penal Code, 1860, Preamble'
     assert render_citation('Pakistan Penal Code', 1860, 'preamble', None) == 'Pakistan Penal Code, 1860, Preamble'
+
+
+def test_a_forms_recital_is_not_the_laws_preamble():
+    # the CrPC's first summons form opens 'WHEREAS your attendance is necessary' on a page after section 1
+    from nizam.storage.library_read import form_recitals, render_citation
+    def unit(path, kind, label, ordinal, page):
+        return dict(path=path, kind=kind, label=label, ordinal=ordinal, first_page=page)
+    law = [unit('s1', 'section', '1', 1, 9), unit('s2', 'section', '2', 2, 9), unit('p', 'preamble', None, 3, 300)]
+    summons = {'p': 'WHEREAS your attendance is necessary to answer to a charge of ...'}
+    assert form_recitals(law, summons) == {'p'}
+    # an Act's own preamble numbered after its contents rows, or one whose sections begin again after it, stays one
+    assert form_recitals(law, {'p': 'WHEREAS it is expedient to amend the law; it is hereby enacted'}) == set()
+    assert form_recitals(law + [unit('b1', 'section', '1', 4, 300)], summons) == set()
+    # a preamble on the page the first section opens is the law's, whatever its stored number (477 laws)
+    assert form_recitals([law[0], unit('p', 'preamble', None, 3, 9)], summons) == set()
+    assert form_recitals([unit('p', 'preamble', None, 3, 9)], summons) == set()
+    assert render_citation('Code of Criminal Procedure', 1898, 'recital', None) \
+        == 'Code of Criminal Procedure, 1898, words of a printed form'
 
 
 def test_a_constitution_is_cited_by_article():

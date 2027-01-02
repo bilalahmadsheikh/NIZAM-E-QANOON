@@ -300,8 +300,8 @@ def test_a_session_saved_before_d409_resumes_in_cross_examination(tmp_path):
     with TestClient(_app(tmp_path)) as client:
         session_id = client.post("/sessions").json()["session_id"]
         _act(client, session_id, type="CALL_WITNESS")
-    path = tmp_path / "trial_sessions.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    kept = tmp_path / "trial_sessions" / "ahmed_appeal" / f"{session_id}.json"; path = tmp_path / "trial_sessions.json"   # then one file, now one each (D-467)
+    data = {session_id: json.loads(kept.read_text(encoding="utf-8"))}; kept.unlink()
     for key in ("examination_phase", "pending_question", "chief_queue", "cross_topics", "objection_record"):
         data[session_id].pop(key)
     path.write_text(json.dumps(data), encoding="utf-8")

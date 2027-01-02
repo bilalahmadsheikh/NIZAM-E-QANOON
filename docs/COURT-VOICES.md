@@ -32,8 +32,9 @@ The service tries these in order (`simulation/service/app/voice.py`):
 
 1. **Recorded.** The lines the case file and the court's rules fix, in the three languages of the court, are performed ahead of
    time by [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0) on a GPU and kept whole (`voice_pack.py`). They play
-   at once. The pack holds 1,773 of them (177 minutes, 73 MB): in 243 hearings played by script
-   the court said 1,753 different lines, and all but a handful were in it.
+   at once. The pack holds 2,943 of them (296 minutes, 122 MB) for two trials: 1,773 for the murder trial, and
+   1,170 more for the narcotics trial (2 Jan 2027, D-498), which also uses 494 lines of the first. In 243 hearings of each, played by
+   script, all but a few dozen lines were in it. The online-blackmail trial is being rendered; until then the live voice says it.
 2. **Live.** A line that a player's question or a model brings is said by
    [Indic-Mio](https://huggingface.co/SPRINGLab/Indic-Mio) (Apache-2.0) on the laptop's processor, in the same character's
    voice (`live_voice.py`). The first sentence is ready in about a second and a half on an idle laptop, and in 8 to 16 s on one
@@ -89,7 +90,8 @@ The pack is not in git (it is audio, and can be made again). Without it the cour
 2. Voices: `tools/kaggle/voice_design_kernel.py` designs candidates; `voice_score_kernel.py` scores them.
 3. Render: `tools/kaggle/voice_render_kernel.py` makes three takes of each line and checks the words with a recogniser.
 4. Pack: `tools/voices/build_pack.py --lines LINES --render DIR.. --refs REFS --voices voices.json --speaker MODEL --out simulation/voice_pack`.
-   It keeps the best take that said the right words and lists every line that has none; the live voice says those.
+   It keeps the best take that said the right words and lists every line that has none; the live voice says those. For another trial,
+   `court_lines.py --case CASE`, then `build_pack.py --add`, which leaves the lines already held as they are.
 5. A second hearing: `tools/voices/listen_again.py` sends each refused take to the court's own recogniser and prints both
    readings. Put the keys of those that were right after all in a file, each with its reason, and pass it to `build_pack.py`
    as `--accept` (`tools/voices/heard-again.txt` holds this pack's).

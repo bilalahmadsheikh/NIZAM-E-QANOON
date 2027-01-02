@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "id": "khula-suit",
+  "category": "family_and_inheritance",
+  "language": "en",
+  "title": "Suit for Dissolution of Marriage, with Khula",
+  "purpose": "Plaint for a wife in the Family Court asking for dissolution of her marriage on the grounds the law gives, and in the alternative by khula",
+  "keywords": [
+    "khula",
+    "divorce by wife",
+    "dissolution of marriage",
+    "talaq",
+    "family court",
+    "separation",
+    "cruelty",
+    "leave husband"
+  ],
+  "source": {
+    "file": "tools/papers (khula-suit)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "366234d25d37654e48b306188cf4eefcfbb997e4e1516a27c9df9b46f98b9e40"
+  },
+  "document_kind": "petition_or_pleading",
+  "needs_lawyer": true,
+  "needs_lawyer_reason": "It is filed in a Family Court, where the facts, the claims joined to it and the witnesses' schedule decide the case.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "court_city",
+      "label": "City of the Family Court",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "plaintiff_name",
+      "label": "The wife's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "plaintiff_parent",
+      "label": "The wife's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "plaintiff_cnic",
+      "label": "The wife's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "plaintiff_address",
+      "label": "The wife's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "plaintiff_phone",
+      "label": "The wife's phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "defendant_name",
+      "label": "The husband's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "defendant_parent",
+      "label": "The husband's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "defendant_cnic",
+      "label": "The husband's CNIC number",
+      "type": "cnic",
+      "required": false,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "defendant_address",
+      "label": "The husband's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "marriage_date",
+      "label": "Date of the marriage",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "marriage_place",
+      "label": "Where the marriage took place",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "dower",
+      "label": "Dower (haq mehr): how much, and what has been paid",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 400
+      }
+    },
+    {
+      "key": "children",
+      "label": "Children: names, ages and with whom they live",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 1000
+      }
+    },
+    {
+      "key": "living_apart_since",
+      "label": "Living apart since",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "grounds",
+      "label": "What the husband has done or failed to do",
+      "type": "multiline",
+      "required": true,
+      "help": "With dates and places. Plain facts, no legal words",
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "other_claims",
+      "label": "Other claims joined to the suit",
+      "type": "multiline",
+      "required": false,
+      "help": "Dower, dowry, maintenance, personal property, custody",
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "witness_list",
+      "label": "Witnesses: name, address and what each will say",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "document_list",
+      "label": "Documents attached",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "advocate_name",
+      "label": "Advocate's name",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 2,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

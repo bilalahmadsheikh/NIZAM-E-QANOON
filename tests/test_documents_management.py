@@ -13,6 +13,7 @@ from docx import Document
 from fastapi.testclient import TestClient
 
 from nizam.api.library import create_app
+from nizam.domain.documents.catalog import Catalog
 from nizam.domain.documents import DocumentService, DocumentSettings
 from nizam.domain.documents.rendering import render_docx
 
@@ -26,6 +27,12 @@ DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 class FakeRepository:
     def open(self): pass
     def close(self): pass
+
+
+@pytest.fixture(autouse=True)
+def look_every_time(monkeypatch):
+    """these tests change template files and look at once; the service looks for a change once a second"""
+    monkeypatch.setattr(Catalog, "LOOK_EVERY_S", 0.0)
 
 
 @pytest.fixture
@@ -88,7 +95,7 @@ def test_the_token_is_required_and_compared_exactly(data):
     assert api.delete(f"{BASE}/admin/templates/general-affidavit").status_code == 401
     assert api.post(f"{BASE}/admin/templates/general-affidavit/review", json={"status": "draft"}).status_code == 401
     ok = api.get(f"{BASE}/admin/templates", headers=AUTH)
-    assert ok.status_code == 200 and len(ok.json()) == 44 and TOKEN not in ok.text
+    assert ok.status_code == 200 and len(ok.json()) == len(Catalog(DATA).all()) and TOKEN not in ok.text
 
 
 def test_the_token_never_appears_in_the_openapi_document_or_health(data):

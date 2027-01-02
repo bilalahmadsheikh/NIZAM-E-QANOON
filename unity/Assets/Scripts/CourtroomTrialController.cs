@@ -9,7 +9,7 @@ namespace NizamEQanoon.Unity
     // The server decides what is legal and available; this component only renders and submits choices.
     public sealed class CourtroomTrialController : MonoBehaviour
     {
-        private const string SessionKey = "NizamEQanoon.TrialSession";
+        private static string SessionKey => TrialCases.SessionKey;
         private ITrialBackend backend;
         private CourtroomEventDispatcher dispatcher;
         private CourtroomPresentation presentation;
@@ -68,7 +68,7 @@ namespace NizamEQanoon.Unity
             StartCoroutine(Reconnect("The court now speaks " + new[] { "Urdu and English together", "Urdu", "English" }[CourtLanguage.Index] + "."));
         }
 
-        public const string SetupKey = "NizamEQanoon.TrialSessionSetup";
+        public static string SetupKey => TrialCases.SetupKey;
         private IEnumerator Create()
         {
             if (loading) yield break;

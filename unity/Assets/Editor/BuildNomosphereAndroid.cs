@@ -60,6 +60,28 @@ public static class BuildNomosphereAndroid
         if (Application.isBatchMode) EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
     }
 
+#if UNITY_ANDROID
+    /// <summary>Saved hearings and the device's key stay on the phone (D-467, docs/11 §8): no cloud backup, no copy to another phone.</summary>
+    private sealed class KeepOutOfBackups : UnityEditor.Android.IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 0;
+        public void OnPostGenerateGradleAndroidProject(string library)
+        {
+            var main = System.IO.Path.Combine(library, "src", "main"); var manifest = System.IO.Path.Combine(main, "AndroidManifest.xml");
+            System.IO.Directory.CreateDirectory(System.IO.Path.Combine(main, "res", "xml"));
+            var kept = string.Concat(Array.ConvertAll(new[] { "root", "file", "database", "sharedpref", "external" }, domain => $"<exclude domain=\"{domain}\" path=\".\" />"));
+            System.IO.File.WriteAllText(System.IO.Path.Combine(main, "res", "xml", "data_extraction_rules.xml"),
+                $"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<data-extraction-rules><cloud-backup>{kept}</cloud-backup><device-transfer>{kept}</device-transfer></data-extraction-rules>\n");
+            const string android = "http://schemas.android.com/apk/res/android";
+            var document = new System.Xml.XmlDocument(); document.Load(manifest);
+            if (!(document.SelectSingleNode("/manifest/application") is System.Xml.XmlElement application)) throw new BuildFailedException("The generated manifest has no application: backups could not be turned off.");
+            application.SetAttribute("allowBackup", android, "false"); application.SetAttribute("fullBackupContent", android, "false");
+            application.SetAttribute("dataExtractionRules", android, "@xml/data_extraction_rules");
+            document.Save(manifest);
+        }
+    }
+#endif
+
     private static void Point(string variable, Action<string> assign)
     {
         var path = Environment.GetEnvironmentVariable(variable);

@@ -56,6 +56,30 @@ def test_a_neighbour_that_says_unless_without_quoting_the_condition_discloses_no
     assert not t1.condition_disclosed("unless", [CRPC_164_3], [])
 
 
+PPC_489F = ("489-F. Dishonestly issuing a cheque. Whoever dishonestly issues a cheque towards re-payment of a loan which is "
+            "dishonoured on presentation, shall be punished with imprisonment which may extend to three years, or with fine, or "
+            "with both, unless he can establish, for which the burden of proof shall rest on him, that he had made arrangements "
+            "with his bank to ensure that the cheque would be honoured and that the bank was at fault in dishonouring the cheque.")
+
+
+def test_an_exception_told_as_not_liable_if_is_the_laws_unless():
+    # D-460, live: the punishment was refused for its 'unless' beside this very line
+    q = ["he had made arrangements with his bank to ensure that the cheque would be honoured"]
+    told = "The accused is not liable if he can prove that he had made arrangements with his bank to have the cheque honoured."
+    assert t1.condition_disclosed("unless", [PPC_489F], [(told, q)])
+    # the quote must still be the exception's own words, and a plain duty beside it discloses nothing
+    assert not t1.condition_disclosed("unless", [PPC_489F], [(told, ["shall be punished with imprisonment"])])
+    assert not t1.condition_disclosed("unless", [PPC_489F], [("He had made arrangements with his bank.", q)])
+
+
+def test_the_quote_may_open_on_the_unless_itself():
+    # D-472, live: the writer quoted the exception from its first word, and the punishment beside it was refused
+    told = "The accused is not punishable if he can prove that he had made arrangements with his bank."
+    q = PPC_489F[PPC_489F.index("unless"):]
+    assert t1.condition_disclosed("unless", [PPC_489F], [(told, [q])])
+    assert not t1.condition_disclosed("unless", [PPC_489F], [(told, ["unless he can"])])      # the marker and no more says nothing
+
+
 # (B) "; nor shall ..." opens another clause --------------------------------------------------------------------------
 
 def test_the_except_of_a_later_nor_clause_is_that_clauses_own():

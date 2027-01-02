@@ -1,0 +1,30 @@
+[
+ {
+  "document_id": 4290,
+  "page_no": 62,
+  "render": "tools/evidence/false-sections-2027-01-02/4290-p62.png",
+  "render_sha256": "05f52bcad14befa947596a01d2e0529e3fdf36c9847ac0ae46532aca9d049bed",
+  "source_apparatus_blocks": [
+   663943
+  ],
+  "match_text": "211S. 130A inserted by the Transfer of Property (Amendment) ",
+  "before_text": "211S. 130A inserted by the Transfer of Property (Amendment) ",
+  "after_text": "211S. 130A inserted by the Transfer of Property (Amendment) ",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 62 prints '211S. 130A inserted by the Transfer of Property (Amendment) Act, 1944 (VI of 1944), section 2.' as a footnote below the page rule (block 663943). It is an amendment or reference note, not law text."
+ },
+ {
+  "document_id": 4290,
+  "page_no": 63,
+  "render": "tools/evidence/false-sections-2027-01-02/4290-p63.png",
+  "render_sha256": "d5dbea588c92d2206396840b111e247d07c3356421faa6d92deb4ce1f8e180a1",
+  "source_apparatus_blocks": [
+   663955
+  ],
+  "match_text": "213S. 135A inserted ibid., s. 4.",
+  "before_text": "213S. 135A inserted ibid., s. 4.",
+  "after_text": "213S. 135A inserted ibid., s. 4.",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 63 prints '213S. 135A inserted ibid., s. 4.' as a footnote below the page rule (block 663955). It is an amendment or reference note, not law text."
+ }
+]

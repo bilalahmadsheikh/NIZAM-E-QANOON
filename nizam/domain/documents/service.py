@@ -51,7 +51,11 @@ class DocumentService:
         for template in self.served():
             counts[template.category] = counts.get(template.category, 0) + 1
         return [{"id": key, "name": category_name(key), "count": n, "icon": self.catalog.category_icon(key)}
-                for key, n in sorted(counts.items())]
+                for key, n in sorted(counts.items(), key=self._place)]
+
+    def _place(self, item: tuple[str, int]) -> tuple[int, str]:
+        order = self.catalog.category_order()
+        return (order.get(item[0], len(order)), item[0])
 
     def search(self, category: str | None, q: str | None) -> list[Template]:
         words = (q or "").lower().replace("’", "'").split()
@@ -64,8 +68,10 @@ class DocumentService:
                 continue
             if all(w in text for w in words):
                 found.append(template)
-        # Matches in the title come first.
-        found.sort(key=lambda t: (not any(w in t.meta["title"].lower() for w in words), t.meta["title"]))
+        # Matches in the title come first; a browser with nothing typed meets the most needed categories first (D-468).
+        order = self.catalog.category_order() if not words else {}
+        found.sort(key=lambda t: (not any(w in t.meta["title"].lower() for w in words),
+                                  order.get(t.category, len(order)), t.meta["title"]))
         return found
 
     # -- fill
@@ -119,6 +125,13 @@ class DocumentService:
 
     def checklist(self, template: Template, province: str) -> dict:
         return self.process.checklist(template, province)
+
+    def before_you_start(self, template: Template) -> str | None:
+        """what is known about the receiving office's own requirement ("NADRA lists only an application"), or None"""
+        for step in self.process.checklist(template, "punjab")["steps"]:
+            if step["id"] == "before":
+                return step["detail"] if step["status"] == "sourced" else None
+        return None
 
     # -- management (every call is guarded by the API's token check)
 

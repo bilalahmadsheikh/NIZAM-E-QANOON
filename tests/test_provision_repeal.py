@@ -270,3 +270,56 @@ def test_an_exception_that_does_not_resolve_records_nothing():
     c = pr.save_clauses("The Foo Act, 1990 is hereby repealed except section 99.")
     got, why = pr.resolve_survivals(c[0]["readings"], PIA)
     assert got == [] and why == "an excepted unit is not in the held text"
+
+
+# --- an amending Act's own form (D-496) -------------------------------------------------------------------------------
+
+KP_2020 = ["It shall come into force at once.",
+           "In the Code of Civil Procedure, 1908 (Act No. V of 1908) hereinafter referred to as the said Act, for section 3, the "
+           "following shall be substituted, namely: “3. Hierarchy of courts.”",
+           "In the said Act, sections 100, 101, 102 and 103 shall be deleted."]
+HELD_CPC = [("pt_VII.s_100", "section", "100", "An appeal shall lie"), ("pt_VII.s_101", "section", "101", "No second appeal"),
+            ("pt_VII.s_102", "section", "102", "No second appeal"), ("pt_VII.s_103", "section", "103", "In any second appeal")]
+
+
+def _amending_plan(texts, kind="act"):
+    title = "Khyber Pakhtunkhwa Code of Civil Procedure (Amendment) Act"
+    return pr.plan([("rep", "kp", kind, title, 2020, 2, 0, None), ("tgt", "fed", "act", "Code of Civil Procedure", 1908, 1, 0, None)], [],
+                   lambda t: HELD_CPC, {"rep": "current", "tgt": "current"}, {"tgt": ["fed", "kp"]}, None,
+                   [("rep", "s_12", 77, c) for _, c in pr.amending_clauses(texts)])
+
+
+def test_the_said_act_is_the_law_named_before_it():
+    (where, clause), = pr.amending_clauses(KP_2020)
+    assert where == 2 and clause["title"] == "Code of Civil Procedure" and clause["year"] == 1908
+    rows, _ = _amending_plan(KP_2020)
+    assert [(r["repealed_relative_path"], r["territory"], r["method"]) for r in rows] == [
+        (f"pt_VII.s_{n}", "kp", pr.AMENDING_METHOD) for n in (100, 101, 102, 103)]
+
+
+def test_the_nearest_naming_wins_and_none_is_not_guessed():
+    two = ["In the Sindh Finance Act, 1994, hereinafter referred to as the said Act, in section 3, a comma shall be inserted.",
+           "In the Stamp Act, 1899, hereinafter called the said Act, in section 4, a comma shall be inserted.",
+           "In the said Act, section 9 shall be omitted."]
+    assert [(c["title"], c["year"]) for _, c in pr.amending_clauses(two)] == [("Stamp Act", 1899)]
+    assert pr.amending_clauses(two[2:]) == []
+
+
+def test_a_clause_that_names_its_law_needs_no_said_act():
+    (_, clause), = pr.amending_clauses(["In the Sindh Finance Act, 2010, section 4 shall be omitted."])
+    assert (clause["title"], clause["year"]) == ("Sindh Finance Act", 2010)
+
+
+def test_a_unit_put_back_in_other_words_is_not_taken_out():
+    rows, stats = _amending_plan(KP_2020[:2] + ["In the said Act, section 100 shall be omitted and the following shall be substituted therefor: “100.”"])
+    assert rows == [] and stats.get("recordable units", 0) == 0
+
+
+def test_words_omitted_inside_a_section_are_not_the_section():
+    texts = KP_2020[:2] + ["In the said Act, in section 100, the words “from every decree” shall be omitted."]
+    assert _amending_plan(texts)[0] == []
+
+
+def test_an_amending_ordinance_is_not_read_because_it_can_lapse():
+    rows, stats = _amending_plan(KP_2020, kind="ordinance")
+    assert rows == [] and stats["skipped: an amending Ordinance"] == 1

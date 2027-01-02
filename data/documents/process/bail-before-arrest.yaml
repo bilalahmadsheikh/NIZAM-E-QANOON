@@ -1,0 +1,45 @@
+template_id: bail-before-arrest
+category: criminal_law
+profile: civil-court
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'Only the Court of Session and the High Court can give it. The accused goes to court in person: this
+          is not something to send by post or leave to others.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 498.
+      office:
+        value: The Court of Session, or the High Court.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Code of Criminal Procedure 1898, section 498.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Get a copy of the FIR and go to an advocate at once. Arrest can come first.
+      - text: It is written or printed on water-marked plain (petition) paper, foolscap size, sold at the treasury.
+        source_url: https://lhc.gov.pk/system/files/volume4_0.pdf
+        source_type: court
+        last_verified: '2026-12-08'
+        note: Lahore High Court Rules and Orders, Vol. IV, Chapter 16-A, rules 1 and 2.
+      - text: The petitioner appears in person with the advocate. The Court may give interim protection until a
+          date, on a bond, and hear the police and the complainant then.
+      - text: The petitioner joins the investigation, and attends on every date. Missing a date can end the protection.
+      procedure_note: Section 498 states the power; how courts use it before arrest comes from judgments, which
+        an advocate should argue on the facts.
+law:
+- document: 4501
+  unit: '498'
+  says: the High Court or Court of Session may, in any case, whether there be an appeal on conviction or not, direct
+    that any person be admitted to bail
+- document: 4501
+  unit: '499'
+  says: by one or more sufficient sureties
+open_questions:
+- Which attachments does each Sessions Court's filing branch ask for?

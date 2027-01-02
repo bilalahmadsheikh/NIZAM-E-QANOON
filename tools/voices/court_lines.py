@@ -8,7 +8,7 @@ the courtroom's own words are recorded.
 Each line is then given as the court says it in all three of its languages (D-435): the text is the caption, "say" is what the
 voice is given (for Urdu, Devanagari with its pauses), "read" and "english" are what the check compares a take with.
 
-    cd simulation && PYTHONPATH=service:. python ../tools/voices/court_lines.py --out lines.json [--games 4]
+    cd simulation && PYTHONPATH=service:. python ../tools/voices/court_lines.py --out lines.json [--case ahmed_appeal] [--games 4]
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from itertools import product
 from pathlib import Path
 
 from app.accent import in_devanagari
+from app.case_rules import DEFAULT_CASE, trial_cases
 from app.court_language import LANGUAGES
 from app.delivery import note, phrased
 from app.trial_judgment import every_sentence
@@ -46,9 +47,9 @@ def moment_of(part: str, kind: str, text: str) -> str:
     return "costly"
 
 
-def _hearings(job: tuple[str, str, str, str, int]) -> Counter:
-    role, length, level, player, seed = job
-    store, heard = trial_balance._build(), Counter()
+def _hearings(job: tuple[str, str, str, str, int, str]) -> Counter:
+    role, length, level, player, seed, case_id = job
+    store, heard = trial_balance._build(case_id), Counter()
     act = store.act
 
     async def listen(session_id, action):
@@ -62,15 +63,15 @@ def _hearings(job: tuple[str, str, str, str, int]) -> Counter:
     return heard
 
 
-def collect(games: int, workers: int) -> list[dict]:
-    store = trial_balance._build()
-    argued = {" ".join(unit.split()) for side in trial_balance.ARGUE.values() for text in side.values() for unit in units(text)}
+def collect(games: int, workers: int, case_id: str) -> list[dict]:
+    store = trial_balance._build(case_id)
+    argued = {" ".join(unit.split()) for side in trial_balance.argued(case_id).values() for text in side.values() for unit in units(text)}
     lines = {(line.part, " ".join(line.text.split())): line.moment for line in store.directed_lines()}
     accounts = [account for role, length in product(("defence", "prosecution", "judge"), ("short", "medium", "long")) for account in store._accounts(store.create("medium", role, length)).values()]
-    for unit in dict.fromkeys(unit for texts in every_sentence(accounts) for text in texts for unit in units(text)):
+    for unit in dict.fromkeys(unit for texts in every_sentence(accounts, store.rules) for text in texts for unit in units(text)):
         lines.setdefault(("judge_01", unit), "judgment")
     known = {(part, unit) for part, text in lines for unit in units(text)}
-    jobs = [(*job, seed) for job in product(("defence", "prosecution", "judge"), ("short", "medium", "long"), ("low", "medium", "hard"), ("careful", "ordinary", "idle")) for seed in range(games)]
+    jobs = [(*job, seed, case_id) for job in product(("defence", "prosecution", "judge"), ("short", "medium", "long"), ("low", "medium", "hard"), ("careful", "ordinary", "idle")) for seed in range(games)]
     new_in, heard = Counter(), Counter()
     with ProcessPoolExecutor(workers) as pool:
         for number, found in enumerate(pool.map(_hearings, jobs, chunksize=4)):
@@ -86,19 +87,19 @@ def collect(games: int, workers: int) -> list[dict]:
     print("hearings", len(jobs), "| new sentences found in each tenth of them", [new_in[i] for i in range(10)])
     spoken: dict[str, dict] = {}   # a line said alike in two languages is recorded once
     for language, ((part, text), moment) in product(LANGUAGES, lines.items()):
-        if line := said(store.tongue, part, text, moment, language):
+        if line := said(store.tongue, part, text, moment, language, store.rules.manner.get(part, "")):
             spoken.setdefault(line["key"], line)
     return list(spoken.values())
 
 
-def said(tongue, part: str, english: str, moment: str, language: str) -> dict | None:
+def said(tongue, part: str, english: str, moment: str, language: str, manner: str = "") -> dict | None:
     """The line in one of the court's languages; None when the language has no words of its own for it."""
     text = tongue.shown(english, language)
     line = {"key": key_of(part, text), "part": part, "text": text, "language": language, "moment": moment}
     if not tongue.is_spoken_urdu(text):   # English in every language of the court ("Objection, my Lord.") is recorded once
-        return {**line, "say": phrased(speakable(text, respell=False), moment), "note": note(part, moment)} if language == "en" or text != english else None
+        return {**line, "say": phrased(speakable(text, respell=False), moment), "note": note(part, moment, manner=manner)} if language == "en" or text != english else None
     words = {word.lower() for run, urdu in tongue.runs(text) if not urdu for word in re.findall(r"[A-Za-z]+", run)}
-    return {**line, "lang": "hi", "say": phrased(tongue.spoken(text), moment), "read": tongue.spoken(text), "note": note(part, moment, language),
+    return {**line, "lang": "hi", "say": phrased(tongue.spoken(text), moment), "read": tongue.spoken(text), "note": note(part, moment, language, manner),
             "english": {word: in_devanagari(speakable(word, respell=False)) for word in sorted(words)}}
 
 
@@ -107,8 +108,9 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--games", type=int, default=4)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--case", default=DEFAULT_CASE, choices=trial_cases())
     args = parser.parse_args()
-    found = collect(args.games, args.workers)
+    found = collect(args.games, args.workers, args.case)
     args.out.write_text(json.dumps(found, ensure_ascii=False, indent=1), encoding="utf-8")
     for language in LANGUAGES:
         some = [line for line in found if line["language"] == language]

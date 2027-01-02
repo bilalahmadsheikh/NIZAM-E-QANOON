@@ -28,6 +28,7 @@ from uuid import uuid4
 import yaml
 from pydantic import BaseModel, Field, create_model, field_validator
 
+from . import owners
 from .packet import CasePacket, PacketError
 
 UNREVIEWED = "Unreviewed practice case built by the user: practice only, not legal advice or a prediction of any real outcome."
@@ -152,6 +153,7 @@ class CaseForm(BaseModel):
 
 class CaseMeta(BaseModel):
     case_id: str
+    owner: str = ""   # whose device built it (D-467): a hash, never the key
     title: str
     case_type: str
     rules_id: str
@@ -374,11 +376,17 @@ class CaseLibrary:
         return engine
 
     def engine(self, case_id: str) -> CaseEngine:
-        if case_id in self.engines: return self.engines[case_id]
+        if case_id in self.engines: return self._allowed(self.engines[case_id])
         folder = self._folder(case_id)
         if not (folder / "case.json").is_file(): raise CaseNotFound(case_id)
         self.engines[case_id] = self._engine_from(folder)
-        return self.engines[case_id]
+        return self._allowed(self.engines[case_id])
+
+    @staticmethod
+    def _allowed(engine: CaseEngine) -> CaseEngine:
+        """A practice case may hold a real client's facts: anyone but its owner is told there is no such case (D-467)."""
+        if engine.meta is not None and not owners.reachable(engine.meta.owner): raise CaseNotFound(engine.case_id)
+        return engine
 
     def list(self) -> list[CaseListing]:
         listings = [CaseListing(case_id=self.builtin.case_id, title=self.builtin.title, builtin=True, case_type="criminal_appeal_conviction",
@@ -387,6 +395,7 @@ class CaseLibrary:
         for path in self.directory.glob("user_*/case.json"):
             try: meta = CaseMeta.model_validate_json(path.read_text(encoding="utf-8"))
             except ValueError: continue
+            if meta.owner != owners.caller(): continue
             user.append(CaseListing(case_id=meta.case_id, title=meta.title, builtin=False, case_type=meta.case_type, review_status=meta.review_status,
                                     created_at=meta.created_at))
         return listings + [self.benchmarks[key] for key in sorted(self.benchmarks)] + sorted(user, key=lambda item: item.created_at or "", reverse=True)
@@ -394,7 +403,7 @@ class CaseLibrary:
     def create(self, form: CaseForm) -> CaseMeta:
         case_id = f"user_{uuid4().hex[:12]}"
         files, material = build_packet_files(form, self.catalogue, case_id)
-        meta = CaseMeta(case_id=case_id, title=form.title, case_type=form.case_type, rules_id=CASE_TYPES[form.case_type]["rules"],
+        meta = CaseMeta(case_id=case_id, owner=owners.caller(), title=form.title, case_type=form.case_type, rules_id=CASE_TYPES[form.case_type]["rules"],
                         material_issues=material, real_case=form.real_case, source=form.source, created_at=_now(), form=form,
                         practice_warnings=practice_warnings(form))
         staging = self.directory / f".{case_id}.tmp"; staging.mkdir()
@@ -413,6 +422,9 @@ class CaseLibrary:
     def delete(self, case_id: str) -> None:
         folder = self._folder(case_id)
         if not folder.is_dir(): raise CaseNotFound(case_id)
+        try: owner = CaseMeta.model_validate_json((folder / "case.json").read_text(encoding="utf-8")).owner
+        except (OSError, ValueError): owner = ""
+        if not owners.reachable(owner): raise CaseNotFound(case_id)
         shutil.rmtree(folder); self.engines.pop(case_id, None)
 
     def summary(self, case_id: str, reviewer_approved: bool | None = None) -> dict:

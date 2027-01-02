@@ -363,6 +363,24 @@ class Session:
         out = list({units[pid].unit_id: units[pid] for pid, _ in hits if pid in units}.values())
         return out, list(dict.fromkeys(ph for _, ph in hits))
 
+    def defined_units(self, term: str, most: int = 3) -> list[Unit]:
+        """D-484: the units in which a law in force defines `term` for the whole law, the law the courts cite most first, in
+        the session's places. Candidates the reranker scores, never an answer by themselves: CrPC s.4 is a list of twenty-odd
+        meanings and the search by words or by sense put it nowhere near "what is a cognizable offence?"."""
+        t = " ".join((term or "").lower().split())
+        keys = list(dict.fromkeys([t, t.replace(" ", "-"), t.replace("-", " "), *([t[:-1]] if t.endswith("s") else [])]))
+        self.cur.execute("""
+            SELECT d.unit_id::text
+              FROM provision_definition d JOIN mv_instrument_serving m ON m.instrument_id = d.instrument_id
+             WHERE d.term_key = ANY(%(k)s) AND d.scope = 'law' AND NOT d.empty AND m.currency = 'current'
+               AND (%(j)s::text[] IS NULL OR m.jurisdiction::text = ANY(%(j)s::text[]))
+             GROUP BY d.unit_id, d.instrument_id
+             ORDER BY (SELECT count(*) FROM judgment_statute_reference r WHERE r.dst_instrument_id = d.instrument_id) DESC,
+                      d.instrument_id LIMIT %(n)s""", dict(k=keys, j=self.juris, n=most))
+        ids = [x for x, in self.cur.fetchall()]
+        units = self.units_of(ids) if ids else {}
+        return [units[x] for x in ids if x in units]
+
     def constitution_units(self, label: str) -> list[Unit]:
         """the units labelled `label` in the served constitutions of the session's places (D-417): the Constitution of
         Pakistan and the AJK Interim Constitution, federal first. For an Article cited with no law named ('Article

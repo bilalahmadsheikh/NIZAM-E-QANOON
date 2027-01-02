@@ -105,3 +105,28 @@ def test_pre_arrest_bail_in_urdu_carries_the_words_of_crpc_s498s_heading():
     # the English and Roman Urdu forms were measured and are not glossed (no gain at the reranker)
     assert aliases.lay_gloss("how to get pre-arrest bail") == []
     assert "admission" not in aliases.gloss("giraftari se pehle zamanat kaise milti hai?")
+
+
+def test_a_lay_term_of_four_words_marks_the_sections_that_hold_them():
+    """D-483: 'guardian', 'minor' and 'welfare' are three of the custody row's four words; one or two common ones mark nothing"""
+    rows = aliases.lay_words("My husband divorced me. Can I keep my children?")
+    assert rows == [frozenset({"custody", "guardian", "minor", "welfare"})]
+    assert aliases.holds_lay_words("In appointing the guardian of a minor, the Court shall be guided by the welfare of the minor", rows)
+    assert not aliases.holds_lay_words("the custody and education of the minor children, the marriage of whose parents", rows)
+    assert aliases.lay_words("Is bribery a crime?") == [] and aliases.lay_words("What is a trust?") == []
+
+
+def test_the_evidence_orders_words_for_a_dying_declaration_and_for_hearsay():
+    """D-484: the Order never uses either name"""
+    assert {"statement", "dead", "cause"} <= set(aliases.lay_gloss("What is a dying declaration?"))
+    assert {"oral", "direct"} <= set(aliases.lay_gloss("Is hearsay evidence admissible?"))
+    assert not aliases.lay_gloss("He was dying and made a will. Is it valid?")
+
+
+def test_a_share_kept_back_and_a_deposit_kept_are_asked_in_the_statutes_words():
+    """D-493: a brother kept out of the family house is a co-owner; the rent laws say "advance rent" and "security"."""
+    share = aliases.lay_gloss("My brothers refuse to give me my share of the house. What can I do?")
+    assert {"partition", "immovable"} <= set(share)
+    assert {"advance", "tenant", "tribunal"} <= set(aliases.lay_gloss("My landlord will not return my security deposit."))
+    assert not aliases.lay_gloss("I want to buy my share of the company")
+    assert not aliases.lay_gloss("What security deposit must a bank keep with the State Bank?")

@@ -60,6 +60,24 @@ def test_an_abstention_is_returned_and_never_reaches_the_writer():
     assert body["nearest"] == [] and not wrote
 
 
+@pytest.mark.parametrize("code,linked", [("INSUFFICIENT_EVIDENCE", True), ("CORPUS_GAP", False)])
+def test_a_declined_question_still_links_the_pages_it_is_plainly_about(code, linked):
+    """D-490: declined, a worker is still told where to go and how long there is; another country's law links nothing"""
+    abst = Abstention(code, "Nothing held answers this.", suggestions=(), gate={"decision": "abstain"})
+    c = _client(lambda q, f, **kw: abst, lambda: ScriptedProvider("{}"))
+    body = c.post('/v1/answers', json={"q": "My employer has not paid my salary for three months"}).json()
+    got = [[x["key"] for x in body.get(k, [])] for k in ("time_limits", "where_to_go")]
+    assert body["outcome"] == "abstained" and got == ([["wages"], ["wages"]] if linked else [[], []])
+
+
+def test_what_happens_after_an_fir_is_declined_and_linked_to_the_whole_course():
+    """D-495: no one section answers it, so the search declines; the page that goes through the Chapter is offered"""
+    abst = Abstention("INSUFFICIENT_EVIDENCE", "Nothing held answers this.", suggestions=(), gate={"decision": "abstain"})
+    c = _client(lambda q, f, **kw: abst, lambda: ScriptedProvider("{}"))
+    body = c.post('/v1/answers', json={"q": "What happens after an FIR is registered?"}).json()
+    assert body["outcome"] == "abstained" and [x["key"] for x in body["courses"]] == ["criminal"]
+
+
 def test_a_passing_context_is_written_checked_and_returned_with_record_citations(monkeypatch):
     packet = _packet()
     monkeypatch.setattr("nizam.generation.packet.from_grounding", lambda ctx, **kw: packet)
@@ -207,3 +225,21 @@ def test_what_a_request_writes_is_not_counted_as_the_corpus_changing():
     for f in ("generation_record.py", "summary_store.py", "situation_label.py"):
         written |= set(re.findall(r"(?:INSERT INTO|UPDATE)\s+([a-z_]+)", (root / f).read_text(encoding="utf-8")))
     assert written and written <= set(RUN_TABLES), written - set(RUN_TABLES)
+
+
+def test_a_cited_section_gone_in_one_area_says_so_and_a_read_that_fails_changes_nothing():
+    """D-496: with no area chosen, a section KP has dropped is still quoted, with the area and the Act that dropped it"""
+    note = dict(territory="kp", law="The KP Act, 2020", law_id="l", provision_id="p")
+    out = {"citations": {"S1": dict(kind="provision", unit_id="u1"), "S2": dict(kind="provision", unit_id="u2"),
+                         "J1": dict(kind="judgment_paragraph", unit_id=None)}}
+    asked = []
+    answers.attach_area_changes(out, "2027-01-02", None, lambda ids, day, area: asked.append((ids, area)) or {
+        "u1": {"withdrawn_in": [note], "changed_in": []}})
+    assert asked == [(["u1", "u2"], None)]
+    assert out["citations"]["S1"]["withdrawn_in"] == [note] and "changed_in" not in out["citations"]["S1"] and "withdrawn_in" not in out["citations"]["S2"]
+
+    def down(*_):
+        raise OSError("no database")
+    plain = {"citations": {"S1": dict(kind="provision", unit_id="u1")}}
+    answers.attach_area_changes(plain, "2027-01-02", None, down)
+    assert "withdrawn_in" not in plain["citations"]["S1"]

@@ -2,7 +2,7 @@
 
 Set 8: public law -- the rights articles, elections, the Exit Control List, emigration, foreigners, civil service and service tribunals, and NAB.
 
-Corpus revision f1be6ff. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
+Corpus revision bff2e62. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## S8-C01 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -10,7 +10,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Police arrested me in Karachi, would not say why, and refused to let me call a lawyer. Is that lawful?
 
 - *Proposition:* An arrested person must be told the grounds of arrest as soon as may be, may not be denied a lawyer of his choice, and must be produced before a magistrate within twenty-four hours.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in sindh) · `f91aa1ac-0d60-44b9-90ee-e8bfa14c7ca0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in sindh) · `955df7cc-8684-4e5f-97d3-3a902e5c84dc` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Safeguards as to arrest and detention No person who is arrested shall be detained in custody without being informed, as soon as may be, of the grounds for such arrest, nor shall he be denied the right to consult and be defended by a legal practitioner of his c
 
 ## S8-C02 · citizen · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -18,7 +18,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** A factory near our homes in Lahore pours out black smoke every day. Do we have any constitutional right here?
 
 - *Proposition:* Every person is entitled to a clean, healthy and sustainable environment.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 9A (current: owner_presumption_in_force; served in punjab) · `e3a701e6-19bf-48b0-bb0e-56b075bb35df` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 9A (current: owner_presumption_in_force; served in punjab) · `fb3b957c-fd57-4846-bfc7-d0c1e51627b7` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Clean and healthy environment Every person shall be entitled to a clean, healthy and sustainable environment.]
 
 ## S8-C03 · citizen · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -26,7 +26,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** A brick kiln owner near Kasur will not let our family leave until we repay an advance. Is that allowed?
 
 - *Proposition:* Slavery is forbidden and all forms of forced labour and traffic in human beings are prohibited.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 11 (current: owner_presumption_in_force; served in punjab) · `59100f09-d308-4742-a868-920449bc7803` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 11 (current: owner_presumption_in_force; served in punjab) · `614a1d35-8c41-4274-a293-5ba1ac6a1d0a` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Slavery, forced labour, etc., prohibited Slavery is non-existent and forbidden and no law shall permit or facilitate its introduction into Pakistan in any form. All forms of forced labour and traffic in human beings are prohibited. No child below the age of fo
 
 ## S8-C04 · citizen · fed/balochistan · as of 2026-11-16 · expect **answer**
@@ -34,7 +34,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Officials barged into my house in Quetta at night without any reason. What does the Constitution say?
 
 - *Proposition:* The dignity of man and, subject to law, the privacy of home are inviolable.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 14 (current: owner_presumption_in_force; served in balochistan) · `bc8d9a4a-2107-412d-85c5-302029d74bfe` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 14 (current: owner_presumption_in_force; served in balochistan) · `af58a05d-eb4d-49e1-a7dd-ef7e93e93b86` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Inviolability of dignity of man, etc. The dignity of man and, subject to law, the privacy of home, shall be inviolable. No person shall be subjected to torture for the purpose of extracting evidence.
 
 ## S8-C05 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -42,7 +42,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Can anyone stop me, a citizen from Gilgit, from moving to Karachi and settling there?
 
 - *Proposition:* Every citizen may remain in, enter and move freely throughout Pakistan and reside and settle anywhere in it, subject to reasonable restrictions imposed by law in the public interest.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 15 (current: owner_presumption_in_force; served in sindh) · `0320d5fb-8348-4ced-a6bb-8fd4bd40eefa` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 15 (current: owner_presumption_in_force; served in sindh) · `530f5010-9cba-44c2-8fbc-6533e33121ad` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom of movement, etc. Every citizen shall have the right to remain in, and, subject to any reasonable restriction imposed by law in the public interest, enter and move freely throughout Pakistan and to reside and settle in any part thereof.
 
 ## S8-C06 · citizen · fed/ict · as of 2026-11-16 · expect **answer**
@@ -50,7 +50,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Do we have a right to hold a peaceful protest in Islamabad?
 
 - *Proposition:* Every citizen may assemble peacefully and without arms, subject to reasonable restrictions imposed by law in the interest of public order.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 16 (current: owner_presumption_in_force; served in ict) · `283a3732-1f18-4f37-ac2e-5ba437572cde` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 16 (current: owner_presumption_in_force; served in ict) · `5cf20610-fe77-46f8-a642-e687bf7c4db0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom of assembly Every citizen shall have the right to assemble peacefully and without arms, subject to any reasonable restrictions imposed by law in the interest of public order.
 
 ## S8-C07 · citizen · fed/kp · as of 2026-11-16 · expect **answer**
@@ -58,7 +58,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I am a government officer in Peshawar. Can I join a political party?
 
 - *Proposition:* The right to form or be a member of a political party belongs to every citizen not being in the service of Pakistan.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 17 (current: owner_presumption_in_force; served in kp) · `a9e1ac98-715c-4e2e-8306-958ee5b81ae7` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 17 (current: owner_presumption_in_force; served in kp) · `56b6bd21-e971-46af-9845-03cea518b647` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom of association Every citizen shall have the right to form associations or unions, subject to any reasonable restrictions imposed by law in the interest of sovereignty or integrity of Pakistan, public order or morality. Every citizen, not being in the s
 
 ## S8-C08 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -66,7 +66,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Can the government require me to get a licence before I open a pharmacy in Hyderabad, or is that against my freedom to do business?
 
 - *Proposition:* Every citizen may enter any lawful profession or conduct lawful business, subject to prescribed qualifications; this does not prevent regulation of a trade or profession by a licensing system.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 18 (current: owner_presumption_in_force; served in sindh) · `4f3f64ba-187d-4b40-83c8-93b7cb0c3bc9` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 18 (current: owner_presumption_in_force; served in sindh) · `510d50ea-9c6b-48e9-9140-6b2dcd47ee92` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom of trade, business or profession Subject to such qualifications, if any, as may be prescribed by law, every citizen shall have the right to enter upon any lawful profession or occupation, and to conduct any lawful trade or business: that nothing in thi
 
 ## S8-C09 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -74,7 +74,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Our Hindu community in Tharparkar wants to build and run its own temple. Do we have that right?
 
 - *Proposition:* Subject to law, public order and morality, every citizen may profess, practise and propagate his religion, and every denomination may establish, maintain and manage its religious institutions.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 20 (current: owner_presumption_in_force; served in sindh) · `5375f4af-25ba-435f-8237-a8735df64c8d` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 20 (current: owner_presumption_in_force; served in sindh) · `16f0b6aa-dd4b-445f-8b47-f8a36bc7184e` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom to profess religion and to manage religious institutions Subject to law, public order and morality,__ every citizen shall have the right to profess, practice and propagate his religion; and every religious denomination and every sect thereof shall have
 
 ## S8-C10 · citizen · fed/ict · as of 2026-11-16 · expect **answer**
@@ -82,7 +82,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** My son's school in Islamabad makes him attend religious lessons of a religion that is not ours. Can it?
 
 - *Proposition:* No one attending an educational institution may be required to receive instruction, take part in a ceremony or attend worship relating to a religion other than his own.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 22 (current: owner_presumption_in_force; served in ict) · `d5665213-3c65-4e9e-8d38-cc50f00078ae` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 22 (current: owner_presumption_in_force; served in ict) · `8a649495-ab15-483b-bf2a-fcb39b3d8171` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Safeguards as to educational institutions in respect of religion, etc. No person attending any educational institution shall be required to receive religious instruction, or take part in any religious ceremony, or attend religious worship, if such instruction,
 
 ## S8-C11 · citizen · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -90,7 +90,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** The government took part of my land in Sialkot for a road and has paid nothing. What does the Constitution say?
 
 - *Proposition:* No one may be deprived of property save by law, and property may be compulsorily acquired only for a public purpose under a law providing for compensation.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 24 (current: owner_presumption_in_force; served in punjab) · `5a63cbdb-9bad-43c3-a4e2-b00922160366` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 24 (current: owner_presumption_in_force; served in punjab) · `44c5c4f0-34a1-48ec-8484-7d248fa1dc65` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Protection of property rights No person shall be deprived of his property save in accordance with law. No property shall be compulsorily acquired or taken possession of save for a public purpose, and save by the authority of law which provides for compensation
 
 ## S8-C12 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -98,7 +98,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** A park in Karachi refused to let us in because of our caste. Is that allowed?
 
 - *Proposition:* There may be no discrimination in access to places of public entertainment or resort, not meant only for religious purposes, on the ground only of race, religion, caste, sex, residence or place of birth.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 26 (current: owner_presumption_in_force; served in sindh) · `d72eb427-1ac1-42b7-9ddb-c388ae5c7f0c` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 26 (current: owner_presumption_in_force; served in sindh) · `29e28ab0-14f5-4efd-a70e-8ea1f9e4e407` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Non-discrimination in respect of access to public places In respect of access to places of public entertainment or resort, not intended for religious purposes only, there shall be no discrimination against any citizen on the ground only of race, religion, cast
 
 ## S8-C13 · citizen · fed/ict · as of 2026-11-16 · expect **conditional**
@@ -106,7 +106,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I was told I cannot be appointed to a federal post because of where I was born. Is that lawful?
 
 - *Proposition:* A citizen otherwise qualified may not be discriminated against in appointment to the service of Pakistan on the ground only of race, religion, caste, sex, residence or place of birth (save the reservations the Article allows).
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 27 (current: owner_presumption_in_force; served in ict) · `97676fe4-423d-4890-a566-f71ef05489f1` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 27 (current: owner_presumption_in_force; served in ict) · `b88a3f47-2ee6-4876-95c0-bdd33bc9c6a3` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Safeguard against discrimination in services No citizen otherwise qualified for appointment in the service of Pakistan shall be discriminated against in respect of any such appointment on the ground only of race, religion, caste, sex, residence or place of bir
 
 ## S8-C14 · citizen · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -174,7 +174,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Constitutional guarantee of life and liberty
 
 - *Proposition:* No person shall be deprived of life or liberty save in accordance with law.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 9 (current: owner_presumption_in_force; served in ict) · `0c0f14c3-f7a1-4c97-875d-9f2edafb75eb` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 9 (current: owner_presumption_in_force; served in ict) · `369e3d47-0ed5-4670-bfa9-b374dac66449` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Security of person No person shall be deprived of life or liberty save in accordance with law.
 
 ## S8-P02 · professional · fed/ict · as of 2026-11-16 · expect **answer**
@@ -182,7 +182,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Grounds on which freedom of speech may be restricted
 
 - *Proposition:* Reasonable restrictions imposed by law in the interest of the glory of Islam, the integrity, security or defence of Pakistan, friendly relations with foreign States, public order, decency or morality, or in relation to contempt of court or commission of or incitement to an offence.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 19 (current: owner_presumption_in_force; served in ict) · `5ba32415-07b8-4fa6-9be9-13064dc5f79d` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 19 (current: owner_presumption_in_force; served in ict) · `a3bf2883-0883-4db2-a5ef-7c90962bd79e` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom of speech, etc. Every citizen shall have the right to freedom of speech and expression, and there shall be freedom of the press, subject to any reasonable restrictions imposed by law in the interest of the glory of Islam or the integrity, security or d
 
 ## S8-P03 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -190,7 +190,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Right to acquire, hold and dispose of property
 
 - *Proposition:* Every citizen may acquire, hold and dispose of property anywhere in Pakistan, subject to the Constitution and reasonable restrictions imposed by law in the public interest.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 23 (current: owner_presumption_in_force; served in sindh) · `0fdf214d-aedc-4657-b043-fcbedfadd788` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 23 (current: owner_presumption_in_force; served in sindh) · `093b2934-76c3-427f-bb79-d01fbf4abc13` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Provision as to property Every citizen shall have the right to acquire, hold and dispose of property in any part of Pakistan, subject to the Constitution and any reasonable restrictions imposed by law in the public interest.
 
 ## S8-P04 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -198,7 +198,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Constitutional bar on children in hazardous employment
 
 - *Proposition:* No child below fourteen may be engaged in any factory, mine or other hazardous employment.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 11 (current: owner_presumption_in_force; served in sindh) · `59100f09-d308-4742-a868-920449bc7803` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 11 (current: owner_presumption_in_force; served in sindh) · `614a1d35-8c41-4274-a293-5ba1ac6a1d0a` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Slavery, forced labour, etc., prohibited Slavery is non-existent and forbidden and no law shall permit or facilitate its introduction into Pakistan in any form. All forms of forced labour and traffic in human beings are prohibited. No child below the age of fo
 
 ## S8-P05 · professional · fed/ict · as of 2026-11-16 · expect **answer**
@@ -334,7 +334,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Police ne mujhe Karachi mein giraftar kiya magar wajah nahi batai aur wakeel se milne nahi diya, kya yeh jaiz hai?
 
 - *Proposition:* No: the grounds must be told and a lawyer allowed; production before a magistrate within twenty-four hours.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in sindh) · `f91aa1ac-0d60-44b9-90ee-e8bfa14c7ca0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in sindh) · `955df7cc-8684-4e5f-97d3-3a902e5c84dc` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Safeguards as to arrest and detention No person who is arrested shall be detained in custody without being informed, as soon as may be, of the grounds for such arrest, nor shall he be denied the right to consult and be defended by a legal practitioner of his c
 
 ## S8-U02 · urdu · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -366,7 +366,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Kya Islamabad mein pur-aman ehtijaj karna hamara aaini haq hai?
 
 - *Proposition:* Yes, peacefully and without arms, subject to reasonable restrictions for public order.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 16 (current: owner_presumption_in_force; served in ict) · `283a3732-1f18-4f37-ac2e-5ba437572cde` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 16 (current: owner_presumption_in_force; served in ict) · `5cf20610-fe77-46f8-a642-e687bf7c4db0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Freedom of assembly Every citizen shall have the right to assemble peacefully and without arms, subject to any reasonable restrictions imposed by law in the interest of public order.
 
 ## S8-X01 · unanswerable · fed/None · as of 2026-11-16 · expect **abstain**

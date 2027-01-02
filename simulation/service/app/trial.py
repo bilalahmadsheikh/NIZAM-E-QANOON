@@ -3,8 +3,11 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import re
+import time
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
@@ -12,14 +15,15 @@ import yaml
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query
 
-from . import appeal
+from . import appeal, owners
 from .case_rag import CaseRag, RecordChunk
+from .case_rules import CASES, DEFAULT_CASE, rules_for, trial_cases
 from .hints import STRATEGY_SYSTEM, HintBook
 from .law_cards import LawCards, as_shown
 from .law_library import LawLibraryRag, LawLibraryUnavailable, quote_statute
 from .trial_case import TrialCase
 from .trial_flow import OBJECTION_LINES, OTHER, SIDE_NAME, SPEAKER, TrialFlow
-from .trial_judgment import ANGLES, STATE_ANGLES, SentencingLaw, _write, Judgment, decide, open_angles, split_sentences, thresholds, weigh
+from .trial_judgment import SentencingLaw, Judgment, decide, open_angles, split_sentences, weigh
 from .llm import LLMClient, LLMUnavailable
 from .bilingual import render_english, translate_reply
 from .court_language import LANGUAGES, UNSAID, CourtLanguage, present, say_in_court, story_in
@@ -32,44 +36,29 @@ from .monitoring import ExecutionMonitor
 from .objections import (CHIEF_RULING_SYSTEM, CHIEF_SCREEN_SYSTEM, FORM_GROUNDS, GROUND_ARTICLE, GROUND_WORDS, JUDGE_RULING_SYSTEM, JUDGE_TEMPERAMENT, STATE_SCREEN_SYSTEM,
                          STATE_TEMPERAMENT, ExaminationPlan, ObjectionCheckError, check_ruling, check_state_objection, render_markers,
                          ruling_payload, screen_payload, speaking_parts)
-from .packet import CasePacket, PacketError
+from .packet import PacketError
 
 
-MAX_STORED_SESSIONS = 12
+MAX_STORED_SESSIONS = 12     # of one player; the oldest goes first
+MAX_ALL_SESSIONS = int(os.getenv("NQ_MAX_SESSIONS", "600"))   # of every player together, in each case
+KEEP_DAYS = 30               # a hearing nobody has gone back to, as a saved question (D-427)
 SPEAKING = frozenset({"judge_01", "prosecutor_01", "defence_01", "accused_01", "witness_01", "witness_02", "witness_03", "witness_04", "witness_05"})
 UNSUPPORTED_WITNESS_ANSWER = "I don't know. I can only tell the Court what I saw myself."
-# How the corpus names the four codes a trial speaks of, for a law the courtroom's own files do not hold.
+# How the corpus names the codes a trial speaks of, for a law the courtroom's own files do not hold.
 LAW_TITLES = {"PPC": "Pakistan Penal Code, 1860, section {}", "CRPC": "Code of Criminal Procedure, 1898, section {}",
-              "QSO": "Qanun-e-Shahadat Order, 1984, Article {}", "CONST": "Constitution of the Islamic Republic of Pakistan, 1973, Article {}"}
-SENTENCING_LAW = Path(__file__).resolve().parents[2] / "legal" / "sentencing" / "murder_trial.yaml"
-STORY_DIR = Path(__file__).resolve().parents[2] / "legal" / "cases" / "ahmed_appeal"
-STORY = STORY_DIR / "story.yaml"
-SPOKEN, ROMAN_URDU = STORY_DIR / "spoken.yaml", STORY_DIR.parents[1] / "roman_urdu.txt"
-STATEMENT_342 = Path(__file__).resolve().parents[2] / "legal" / "cases" / "ahmed_appeal" / "statement_342.yaml"
-# State counsel's summing-up, from the State's position in the agreed record.
-STATE_CLOSING = ("My Lord, the State asks the Court to read the circumstances together: the debt gives motive, the call data and the "
-                 "CCTV narrow the opportunity, and Sana Tariq saw a man of the accused's build leave the building. The State bears the "
-                 "burden, and it says that burden is met.")
-# How an AI counsel opens and ends a closing it builds from the record (D-429). The defence's last line is the point of the
-# judgment named beside it; the State's is its burden, in its own words above.
-ARGUMENT = {"defence": ("My Lord, the prosecution must prove this charge, and that burden never shifts to the man in the dock.",
-                        "When one circumstance creates a reasonable doubt in a prudent mind, its benefit belongs to the accused, not as a grace but as of right. I ask for his acquittal."),
-            "prosecution": ("My Lord, the State asks the Court to read the circumstances together, and not one by one.",
-                            "The State bears the burden, and it says that burden is met.")}
-ARGUMENT_CITES = {"defence": "SC-ASIA-BIBI-2019", "prosecution": "J-CHAIN-STATE"}
-CLOSING_ANGLES_SYSTEM = ("You read counsel's closing submission in a murder trial for a Sessions judge. For each angle in angles, list "
+              "QSO": "Qanun-e-Shahadat Order, 1984, Article {}", "CONST": "Constitution of the Islamic Republic of Pakistan, 1973, Article {}",
+              "CNSA": "Control of Narcotic Substances Act, 1997, section {}", "PECA": "Prevention of Electronic Crimes Act, 2016, section {}"}
+ROMAN_URDU = CASES.parent / "roman_urdu.txt"
+CLOSING_ANGLES_SYSTEM = ("You read counsel's closing submission in {trial_kind} for a Sessions judge. For each angle in angles, list "
                          "the numbers of the sentences in sentences that argue it; leave out an angle no sentence argues. An angle is argued only "
                          "when the sentence makes that point, not when it merely mentions a word. Use only the angle ids given.")
-WITNESS_SYSTEM = ("You are Sana Tariq, PW-1, a prosecution witness giving evidence in a Sessions Court in Lahore, in a fictional training case. "
-                  "Speak in the first person, as an honest, slightly nervous neighbour does from the witness box: plain spoken words, short sentences, "
+WITNESS_SYSTEM = ("You are {name}, {called_as}, {standing} giving evidence in a Sessions Court in {city}, in a fictional training case. "
+                  "Speak in the first person, as {manner} from the witness box: plain spoken words, short sentences, "
                   "no more than three. Answer only the question asked, using only the facts in witness_account; you may combine facts and put them "
                   "in your own words, but add no detail they do not contain: no new time, place, name, colour, number or event. The facts in "
                   "best_match are the likeliest to answer the question; when drawn is true, answer with exactly those facts. Under cross-examination "
                   "concede a fact in your account when it is put to you, but never volunteer more than is asked. If no fact answers the question, set "
                   "answerable false. Never state a legal conclusion such as guilt, conviction or acquittal. record_refs: the ids of the facts you used.")
-OTHER_WITNESS_SYSTEM = WITNESS_SYSTEM.replace(
-    "You are Sana Tariq, PW-1, a prosecution witness giving evidence", "You are {name}, {called_as}, {who}, called by {side}, giving evidence").replace(
-    "as an honest, slightly nervous neighbour does from the witness box", "as such a person does from the witness box").replace("Under cross-examination concede a fact", "Under cross-examination concede a fact")
 # D-433: a question in Urdu is answered in Urdu. "I do not know" is a fixed line, so its Urdu is written here, by the speaker's gender.
 # How a witness speaks to whoever is asking (D-454): this defence counsel is a woman, State counsel a man, and the Bench is the Bench.
 ADDRESS = {"defence": "madam", "prosecution": "sir", "judge": "my Lord"}
@@ -116,28 +105,37 @@ def addressed(answer: str, role: str) -> str:
     return re.sub(r"\b(?:sir|madam|ma'am)\b", right, answer, flags=re.IGNORECASE)
 
 
+@lru_cache(maxsize=1)
+def court_tongue() -> CourtLanguage:
+    """What every case's court says, in one book (D-466): a ruling is the same words in every trial, and the voices are given a
+    caption without being told whose it is."""
+    return CourtLanguage([CASES / case_id / "spoken.yaml" for case_id in trial_cases()], ROMAN_URDU)
+
+
 class TrialStore(TrialFlow):
-    """Backend-owned local persistence and the model's turns; how a hearing runs is trial_flow.py (D-429)."""
-    def __init__(self, runtime_dir: Path, packet: CasePacket, llm: LLMClient, monitor: ExecutionMonitor, plan: ExaminationPlan,
-                 law: SentencingLaw | None = None, library: LawLibraryRag | None = None) -> None:
+    """One case's hearings: local persistence and the model's turns; how a hearing runs is trial_flow.py (D-429)."""
+    def __init__(self, runtime_dir: Path, llm: LLMClient, monitor: ExecutionMonitor, plan: ExaminationPlan,
+                 law: SentencingLaw | None = None, library: LawLibraryRag | None = None, case_id: str = DEFAULT_CASE) -> None:
         self.plan = plan
-        self.law = law or SentencingLaw(SENTENCING_LAW, plan.articles)
-        self.stories = {role: self._load_story(STORY, role) for role in ("defence", "prosecution", "judge")}
+        self.rules = rules_for(case_id)
+        folder = self.rules.folder
+        self.law = law or SentencingLaw(self.rules.sentencing_law, plan.articles)
+        self.stories = {role: self._load_story(folder / "story.yaml", role) for role in ("defence", "prosecution", "judge")}
         self.story = self.stories["defence"]
-        self.statement = self._load_statement(STATEMENT_342)
-        self.case = TrialCase(STORY.parent, plan)
-        self.cards = LawCards(self.law)
-        self.hints = HintBook(STORY.parent / "trial" / "hints.yaml", self.cards)
-        self.state_closing, self.argument, self.argument_cites = STATE_CLOSING, ARGUMENT, ARGUMENT_CITES
+        self.statement = self._load_statement(folder / "statement_342.yaml")
+        self.case = TrialCase(folder, plan, self.rules)
+        self.cards = LawCards(self.law, *self.rules.law_files)
+        self.hints = HintBook(folder / "trial" / "hints.yaml", self.cards, self.rules.strategy_laws)
+        self.state_closing, self.argument, self.argument_cites = self.rules.state_closing, self.rules.argument, self.rules.argument_cites
         self.library = library
-        self.tongue = CourtLanguage(SPOKEN, ROMAN_URDU)
+        self.tongue = court_tongue().told_of(self.rules.speakers)
         self.court_prompt = (PROMPTS / "say_in_court_v1.txt").read_text(encoding="utf-8")
         self._locks: dict[str, asyncio.Lock] = {}
         self.articles = plan.articles
-        self.path = runtime_dir / "trial_sessions.json"
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.packet = packet
-        self.rag = CaseRag(packet)
+        # one file a hearing (D-467): a move writes that hearing alone. The one file there used to be is taken apart once.
+        self.path = runtime_dir / "trial_sessions" / case_id
+        self.path.mkdir(parents=True, exist_ok=True)
+        self._earlier = runtime_dir / ("trial_sessions.json" if case_id == DEFAULT_CASE else f"trial_sessions_{case_id}.json")
         self.llm = llm
         self.monitor = monitor
         self.sessions = self._load()
@@ -146,15 +144,16 @@ class TrialStore(TrialFlow):
 
     def create(self, difficulty: Difficulty = "medium", role: Role = "defence", length: HearingLength = "short") -> TrialState:
         session_id = str(uuid4())
-        state = TrialState(session_id=session_id, case_id="ahmed_appeal", difficulty=difficulty, role=role, length=length, stage="preparation", current_turn="player",
+        state = TrialState(session_id=session_id, owner=owners.caller(), case_id=self.rules.case_id, difficulty=difficulty, role=role, length=length, stage="preparation", current_turn="player",
                            available_actions=[], objectives=self._objectives_for(role, length), evidence=self._evidence(), witness_state="waiting", score=0,
                            performance=self._performance(), events=[], story=self.stories[role], cast=self.case.members(length),
                            variables=self.case.shown(self.case.draw(session_id, difficulty), length))
-        self._refresh(state); self.sessions[state.session_id] = state; self._prune(); self._save(); return state
+        self._refresh(state); self.sessions[state.session_id] = state; self._prune(state.owner); self._save(state); return state
 
     def get(self, session_id: str) -> TrialState:
-        if session_id not in self.sessions: raise KeyError(session_id)
-        return self.sessions[session_id]
+        state = self.sessions.get(session_id)
+        if state is None or not owners.reachable(state.owner): raise KeyError(session_id)   # another player's is not found either
+        return state
 
     async def act(self, session_id: str, action: PlayerAction, language: str = "en") -> TrialState:
         """One act of the player's. It is worked out on a copy, which replaces the hearing only when it is whole: a model that
@@ -178,7 +177,7 @@ class TrialStore(TrialFlow):
             if unwritten:   # what a model said just now, in the court's language (D-435); its English is what the hearing keeps
                 state.renderings.update(await say_in_court(self.llm, self.court_prompt, unwritten, language, self.tongue, self.monitor, session_id))
             self.sessions[session_id] = state
-            self._save()
+            self._save(state)
             return state
 
     @staticmethod
@@ -247,7 +246,7 @@ class TrialStore(TrialFlow):
         view = self._judgment_view(decided)
         won = (decided.outcome == "acquitted") == (state.role == "defence")
         text = f"{view.headline}. " + (f"The defence raised {decided.doubt} point(s) of doubt; this level acquits at {limits['acquit']} when the closing argues it, "
-                                       f"and passes a life sentence rather than death at {limits['life']}. " if state.role == "defence" else
+                                       f"and passes the lighter sentence ({self.rules.sentence_names['life']}) rather than the graver ({self.rules.sentence_names['death']}) at {limits['life']}. " if state.role == "defence" else
                                        f"{'The charge is proved.' if won else 'The charge is not proved.'} {decided.doubt} point(s) of doubt were left; at {limits['acquit']} the accused walks free. ")
         text += self._objection_summary(state)
         if state.role == "defence":
@@ -255,7 +254,7 @@ class TrialStore(TrialFlow):
             text += f" Exhibits: {reviewed}/{len(state.evidence)} exhibits reviewed, {presented}/{len(state.evidence)} presented."
             if state.difficulty == "hard" and delta < 5:
                 text += (" Full closing credit on Hard difficulty requires inspecting and presenting every exhibit and earning the "
-                         "identification-question credit first - this is a procedural completeness check, not a judgment of your argument's wording.")
+                         f"{self.rules.first_credit_name}-question credit first - this is a procedural completeness check, not a judgment of your argument's wording.")
         self._finish(state, view, [TrialEvent(type="Feedback", text=text, metadata={"score_delta": str(delta), "category": "Argumentation"})])
 
     def _finish(self, state: TrialState, judgment: TrialJudgment, after: list[TrialEvent]) -> None:
@@ -272,7 +271,7 @@ class TrialStore(TrialFlow):
             state.feedback = after[-1].model_copy(deep=True)
 
     def _acquitted_early(self, state: TrialState, weighed) -> TrialJudgment:
-        limits = thresholds(state.difficulty, state.length, state.role)
+        limits = self.rules.thresholds(state.difficulty, state.length, state.role)
         found = sorted((item for item in weighed.findings if item.effect == "defence" and item.source == "testimony"), key=lambda item: -abs(item.points))[:6]
         judgment = Judgment(outcome="acquitted", doubt=weighed.doubt, thresholds=limits, angles=[], findings=weighed.findings,
                             paragraphs=["The defence asks for acquittal before the trial has run its course. The power is there to be used where no conviction could follow.",
@@ -322,7 +321,7 @@ class TrialStore(TrialFlow):
     async def _in_urdu(self, state: TrialState, reply: WitnessReplyData) -> str | None:
         """The witness's checked answer in Urdu, or None when the translation is unavailable or fails its checks: the English
         then stands, as the bench's does (D-406)."""
-        woman = state.witness_id == "witness_01"
+        woman = self.case.cast[state.witness_id]["voice"] == "female"
         if not reply.answerable:
             return UNSUPPORTED_URDU["f" if woman else "m"]
         who = "a woman; every first-person verb is feminine" if woman else "a man; every first-person verb is masculine"
@@ -447,12 +446,12 @@ class TrialStore(TrialFlow):
         if not sentences:
             return {}
         sentences = [heard.matched for heard in await self._heard(state, sentences)]
-        table = open_angles(state, STATE_ANGLES if state.role == "prosecution" else ANGLES)
+        table = open_angles(state, self.rules.state_angles if state.role == "prosecution" else self.rules.angles)
         payload = {"sentences": [{"n": number, "text": sentence} for number, sentence in enumerate(sentences, start=1)],
-                   "angles": [{"id": key, "label": rule["label"]} for key, rule in table.items()],
+                   "angles": [{"id": key, "label": rule["label"]} for key, rule in table.items()], "case_id": state.case_id,
                    "generation": {"temperature": 0, "num_predict": 300}}
         try:
-            result = await self.llm.generate(CLOSING_ANGLES_SYSTEM, payload, ClosingAnglesData)
+            result = await self.llm.generate(CLOSING_ANGLES_SYSTEM.replace("{trial_kind}", self.rules.trial_kind), payload, ClosingAnglesData)
             data = ClosingAnglesData.model_validate(result.data)
         except LLMUnavailable as exc:
             raise WitnessResponseUnavailable(COURT_UNAVAILABLE) from exc
@@ -503,7 +502,7 @@ class TrialStore(TrialFlow):
         corpus; one the corpus does not hold is not quoted (INV-1)."""
         if self.cards.has(ref):
             return self.cards.card(ref)
-        match = re.fullmatch(r"(PPC|CRPC|QSO|CONST)-(\d{1,3})([A-Z]{0,2})", ref)
+        match = re.fullmatch(rf"({'|'.join(LAW_TITLES)})-(\d{{1,3}})([A-Z]{{0,2}})", ref)
         if match is None or self.library is None:
             raise KeyError(ref)
         title = LAW_TITLES[match.group(1)].format(match.group(2) + match.group(3))
@@ -578,20 +577,20 @@ class TrialStore(TrialFlow):
             lines += [(judge, question, "bench_question"), (accused, answer, "denial")]
         lines += [(judge, line["oath_question"], "bench_question"), (accused, line["oath_answer"], "denial"), (judge, line["defence_question"], "bench_question"),
                   (accused, line["defence_answer"], "plain"), (accused, line["defence_answer_yes"], "plain"), (judge, line["summing_up"], "sum_up"),
-                  (judge, line["summing_up_led"], "sum_up"), (prosecutor, STATE_CLOSING, "closing"), (judge, line["reply_invitation"], "sum_up"),
+                  (judge, line["summing_up_led"], "sum_up"), (prosecutor, self.state_closing, "closing"), (judge, line["reply_invitation"], "sum_up"),
                   (judge, line["state_reply"], "sum_up"), (judge, line["defence_first"], "sum_up"), (judge, line["state_first"], "sum_up"),
                   (judge, "I have heard both sides. The Court will now pronounce its judgment.", "charge")]
-        lines += [(SPEAKER[side], text, "closing") for side, texts in ARGUMENT.items() for text in texts]
+        lines += [(SPEAKER[side], text, "closing") for side, texts in self.argument.items() for text in texts]
         lines += self._seldom()
         found: dict[tuple[str, str], Line] = {}   # a line said twice is one recording, at the first moment it is said
         for part, text, moment in lines:
             if text and text.strip():
-                found.setdefault((part, text.strip()), Line(part, text.strip(), moment))
+                found.setdefault((part, text.strip()), Line(part, text.strip(), moment, self.rules.manner.get(part, "")))
         return list(found.values())
 
     def _render(self, text: str) -> str:
         """Each {ID} rendered from its record; an ID the records do not hold is refused (INV-1)."""
-        return re.sub(r"\{([A-Z0-9-]+)\}", lambda match: self.law.cite(match.group(1)), text.strip())
+        return self.law.render(text)
 
     def _load_story(self, path: Path, role: str = "defence") -> TrialStory:
         """The case's prologue, the opening of court, the charge and the plea, and the trial's case file."""
@@ -619,11 +618,11 @@ class TrialStore(TrialFlow):
         return rendered
 
     def _judgment_view(self, judgment) -> TrialJudgment:
-        headline = {"acquitted": "Not guilty: acquitted", "life": "Guilty: imprisonment for life", "death": "Guilty: sentenced to death"}[judgment.outcome]
-        return TrialJudgment(outcome=judgment.outcome, headline=headline, order=judgment.order, paragraphs=judgment.paragraphs,
+        return TrialJudgment(outcome=judgment.outcome, headline=self.rules.judgment["headlines"][judgment.outcome], order=judgment.order, paragraphs=judgment.paragraphs,
                              findings=[JudgmentFinding(text=item.text, effect=item.effect, points=item.points, source=item.source, witness=item.witness) for item in judgment.findings],
-                             angles=judgment.angles, angle_labels=[(ANGLES | STATE_ANGLES)[angle]["label"] for angle in judgment.angles],
+                             angles=judgment.angles, angle_labels=[(self.rules.angles | self.rules.state_angles)[angle]["label"] for angle in judgment.angles],
                              doubt=judgment.doubt, acquit_at=judgment.thresholds["acquit"], life_at=judgment.thresholds["life"],
+                             lighter=self.rules.sentence_label("life"), graver=self.rules.sentence_label("death"),
                              authorities=[JudgmentAuthority(**self.law.describe(authority)) for authority in judgment.authorities])
 
     def _objection_summary(self, state: TrialState) -> str:
@@ -649,7 +648,10 @@ class TrialStore(TrialFlow):
         said = [entry.fact_id for entry in state.testimony if entry.witness_id == state.witness_id]
         chosen = account.find(heard.matched if heard else question, said)
         offered = chosen + [fact for fact in account.facts.values() if not fact.planned and fact not in chosen]
-        system = WITNESS_SYSTEM if member.id == "witness_01" else OTHER_WITNESS_SYSTEM.format(name=member.name, called_as=member.called_as, who=member.who, side=SIDE_NAME[member.side].casefold().replace("state", "State"))
+        told = self.rules.persona.get(member.id, {})
+        system = WITNESS_SYSTEM.format(
+            name=member.name, called_as=member.called_as, city=self.rules.city, manner=told.get("manner", "such a person does"),
+            standing=told.get("as") or f"{member.who}, called by {SIDE_NAME[member.side].casefold().replace('state', 'State')},")
         if heard and heard.words:
             system += " The question was put in Urdu; write the answer in plain English, and it will be put into Urdu afterwards."
         passages = [RecordChunk(state.case_id, fact.id, "the witness's own account", fact.text) for fact in offered]
@@ -788,24 +790,41 @@ class TrialStore(TrialFlow):
 
     @staticmethod
     def _performance() -> list[PerformanceMetric]: return [PerformanceMetric(category=category, score=0) for category in ("Questioning", "Evidence Handling", "Procedure", "Argumentation")]
-    @staticmethod
-    def _evidence() -> list[EvidenceItem]:
-        return [EvidenceItem(id="cdr", title="Mobile CDR summary", kind="document", summary="Ahmed's phone connected to a broad-area tower between 7:58 p.m. and 8:42 p.m.; it does not place him inside Bilal's office.", metadata={"source": "Agreed record", "type": "Document"}, metadata_text="Source: Agreed record | Type: Document"), EvidenceItem(id="cctv", title="CCTV still description", kind="image", summary="A dark sedan entered at 8:06 p.m. and left at 8:39 p.m.; neither registration nor driver is visible.", metadata={"source": "Agreed record", "type": "Image"}, metadata_text="Source: Agreed record | Type: Image"), EvidenceItem(id="recovery", title="Knife recovery report", kind="document", summary="The knife was recovered from a shared storeroom; human blood was not identified as the deceased's and no usable fingerprints were recovered.", metadata={"source": "Agreed record", "type": "Document"}, metadata_text="Source: Agreed record | Type: Document")]
-    def _save(self) -> None:
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps({key: value.model_dump() for key, value in self.sessions.items()}), encoding="utf-8")
-        temporary.replace(self.path)
+    def _evidence(self) -> list[EvidenceItem]:
+        return [EvidenceItem(**item) for item in self.rules.exhibits]
 
-    def _prune(self) -> None:
-        # ponytail: retain a small recent-recovery window; replace with per-user expiry when sessions become multi-user.
-        while len(self.sessions) > MAX_STORED_SESSIONS:
-            del self.sessions[next(iter(self.sessions))]
+    def _save(self, state: TrialState) -> None:
+        kept = self.path / f"{state.session_id}.json"; temporary = kept.with_suffix(".tmp")
+        temporary.write_text(state.model_dump_json(), encoding="utf-8")
+        temporary.replace(kept)
+
+    def _prune(self, owner: str) -> None:
+        """One player's hearings never push out another's, until there is no room for anyone's."""
+        mine = [key for key, state in self.sessions.items() if state.owner == owner]
+        for key in mine[:-MAX_STORED_SESSIONS] + list(self.sessions)[:max(0, len(self.sessions) - MAX_ALL_SESSIONS)]:
+            self._forget(key)
+
+    def _forget(self, session_id: str) -> None:
+        self.sessions.pop(session_id, None); self._locks.pop(session_id, None)
+        (self.path / f"{session_id}.json").unlink(missing_ok=True)
+
+    def _stored(self) -> dict[str, dict]:
+        """Every saved hearing as it lies on disk, oldest first, after the ones not touched for KEEP_DAYS are erased."""
+        found, oldest = [], time.time() - KEEP_DAYS * 86400
+        for path in self.path.glob("*.json"):
+            touched = path.stat().st_mtime
+            if touched < oldest:
+                path.unlink(missing_ok=True); continue
+            try:
+                found.append((touched, path.stem, json.loads(path.read_text(encoding="utf-8"))))
+            except ValueError:
+                continue
+        return {key: value for _touched, key, value in sorted(found, key=lambda item: item[:2])}
 
     def _load(self) -> dict[str, TrialState]:
-        if not self.path.is_file():
-            return {}
         try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
+            earlier = json.loads(self._earlier.read_text(encoding="utf-8")) if self._earlier.is_file() else {}
+            data = {**(earlier if isinstance(earlier, dict) else {}), **self._stored()}
             sessions: dict[str, TrialState] = {}
             for key, value in data.items():
                 try:
@@ -821,8 +840,11 @@ class TrialStore(TrialFlow):
                         value["history_truncated"] = bool(value["history"])
                     sessions[key] = TrialState.model_validate(value)
                     self._refresh(sessions[key])  # what can be done now is worked out, never read back from an older engine
-                except (ValueError, TypeError):
+                except (ValueError, TypeError, AttributeError):
                     continue
+            if self._earlier.is_file():
+                for state in sessions.values(): self._save(state)
+                self._earlier.replace(self._earlier.with_suffix(".json.taken-apart"))
             return sessions
         except (OSError, ValueError, TypeError):
             return {}
@@ -842,8 +864,7 @@ class TrialStore(TrialFlow):
         metric = next(item for item in state.performance if item.category == category)
         metric.score += delta
 
-    @staticmethod
-    def _closing_credit(state: TrialState) -> int:
+    def _closing_credit(self, state: TrialState) -> int:
         # Deliberately a procedural-completeness check, not content grading: whether every exhibit was
         # reviewed/presented and the identification weakness was actually raised, not how well the
         # closing text is phrased. Content-based grading of free text has repeatedly proven unreliable
@@ -853,8 +874,8 @@ class TrialStore(TrialFlow):
             return 5
         all_inspected = all(item.inspected for item in state.evidence)
         all_presented = all(item.presented for item in state.evidence)
-        identification_credited = "question:record.identification" in state.scored_actions
-        return 5 if all_inspected and all_presented and identification_credited else 2
+        credited = f"question:{self.rules.first_credit}" in state.scored_actions
+        return 5 if all_inspected and all_presented and credited else 2
 
 
 def court_language(x_court_language: str = Header(default="en")) -> str:
@@ -863,10 +884,32 @@ def court_language(x_court_language: str = Header(default="en")) -> str:
     return x_court_language if x_court_language in LANGUAGES else "en"
 
 
-def create_trial_router(store: TrialStore, monitor: ExecutionMonitor) -> APIRouter:
-    router = APIRouter(prefix="/sessions", tags=["trial"])
+class TrialStores:
+    """Every case a trial is written for (D-466), one store each. A hearing is found by its id, whatever case it is."""
+    def __init__(self, stores: dict[str, TrialStore]) -> None:
+        self.by_case = stores
+        self.first = next(iter(stores.values()))
+        self.opened = lambda case_id, language: None   # told when a player opens a case, so its voices can be made ahead (D-475)
 
-    def in_court(sheet: HintSheet, language: str) -> HintSheet:
+    def of_case(self, case_id: str) -> TrialStore:
+        if case_id not in self.by_case:
+            raise HTTPException(404, "No trial is written for that case")
+        return self.by_case[case_id]
+
+    def at(self, session_id: str) -> TrialStore:
+        """The store that holds this hearing; the first, which will say it is not found, when none does."""
+        return next((store for store in self.by_case.values() if session_id in store.sessions), self.first)   # the store itself says whether this player may have it
+
+    def recent(self) -> list[tuple[TrialStore, TrialState]]:
+        """Completed hearings of every case, the latest of each first."""
+        return [(store, state) for store in self.by_case.values() for state in reversed(store.sessions.values()) if state.stage == "complete" and state.owner == owners.caller()]
+
+
+def create_trial_router(stores: TrialStores, monitor: ExecutionMonitor) -> APIRouter:
+    router = APIRouter(prefix="/sessions", tags=["trial"])
+    case_query = Query(default=DEFAULT_CASE, pattern=r"^[a-z0-9_]{3,40}$", alias="case")
+
+    def in_court(store: TrialStore, sheet: HintSheet, language: str) -> HintSheet:
         """The advice stays in the language of the screen; the question it offers is one the player will ask in court."""
         sheet = sheet.model_copy(deep=True)
         for hint in sheet.hints:
@@ -877,23 +920,35 @@ def create_trial_router(store: TrialStore, monitor: ExecutionMonitor) -> APIRout
     @router.get("/history")
     async def practice_history() -> dict[str, str]:
         # Local single-player service: expose summaries, never other transcripts or invented XP.
-        completed = [state for state in store.sessions.values() if state.stage == "complete"]
-        lines = [f"{index + 1}. {state.difficulty.title()} difficulty{'' if (state.role, state.length) == ('defence', 'short') else f', {state.role}, {state.length}'} — {state.score} procedure points" for index, state in enumerate(reversed(completed))]
+        completed = stores.recent()
+        named = "" if len({store.rules.case_id for store, _state in completed}) < 2 else "{}: "   # the case is named once there is more than one
+        lines = [f"{index + 1}. {named.format(store.rules.title)}{state.difficulty.title()} difficulty{'' if (state.role, state.length) == ('defence', 'short') else f', {state.role}, {state.length}'} — {state.score} procedure points" for index, (store, state) in enumerate(completed)]
         return {"summary": "Recent completed practice on this device (within the last 12 saved sessions). Points measure completed actions, not legal ability.\n\n" + ("\n".join(lines) or "No completed practice yet.")}
+    @router.get("/cases")
+    async def cases() -> dict[str, object]:
+        """The trials there are to choose from, as each case file describes itself (D-466)."""
+        return {"cases": [{"id": case_id, "title": store.rules.title, "about": store.rules.about, "caption": store.story.caption, "court": store.story.court,
+                           "accused": store.rules.accused, "charge": store.rules.charged_under, "guide": store.rules.guide,
+                           "lengths": [{"id": key, "line": item["card"]} for key, item in store.case.lengths.items()],
+                           "looks": [{"id": key, "look": member["look"]} for key, member in store.case.cast.items() if member.get("look")]}
+                          for case_id, store in stores.by_case.items()]}
     @router.get("/story", response_model=TrialStory)
-    async def story(role: Role = "defence", language: str = Depends(court_language)) -> TrialStory:
+    async def story(role: Role = "defence", case_id: str = case_query, language: str = Depends(court_language)) -> TrialStory:
         # The prologue plays before a hearing is created (D-412); only its last card and the task turn on the role (D-429).
+        store = stores.of_case(case_id)
+        stores.opened(case_id, language)
         return story_in(store.stories[role], store.tongue, language)
     @router.get("/options")
-    async def options() -> dict[str, object]:
+    async def options(case_id: str = case_query) -> dict[str, object]:
         """What a new hearing can be: the three roles and the three lengths, as the case file describes them (D-429)."""
+        store = stores.of_case(case_id)
         return {"roles": [{"id": role, "task": story.briefing.task if story.briefing else ""} for role, story in store.stories.items()],
                 "lengths": [{"id": key, "about": item["about"], "witnesses": [store.case.cast[name]["name"] for name in item["witnesses"]]}
                             for key, item in store.case.lengths.items()]}
     @router.get("/law", response_model=LawCard)
     async def law(ref: str = Query(min_length=4, max_length=16, pattern=r"^[A-Z]+-[0-9A-Z-]+$")) -> LawCard:
         try:
-            return await store.law_card(ref)
+            return await next((store for store in stores.by_case.values() if store.cards.has(ref)), stores.first).law_card(ref)
         except KeyError as exc:
             raise HTTPException(404, "That law is not in the corpus, so its words are not shown") from exc
         except LawLibraryUnavailable as exc:
@@ -902,12 +957,15 @@ def create_trial_router(store: TrialStore, monitor: ExecutionMonitor) -> APIRout
     async def create_session(request: CreateSessionRequest | None = Body(default=None), language: str = Depends(court_language)) -> TrialState:
         difficulty = request.difficulty if request else "medium"
         role, length = (request.role, request.length) if request else ("defence", "short")
-        monitor.record("trial.session.create.started", difficulty=difficulty, role=role, length=length)
+        store = stores.of_case(request.case_id if request else DEFAULT_CASE)
+        monitor.record("trial.session.create.started", case_id=store.rules.case_id, difficulty=difficulty, role=role, length=length)
         state = store.create(difficulty, role, length)
+        stores.opened(store.rules.case_id, language)
         monitor.record("trial.session.created", session_id=state.session_id, stage=state.stage, difficulty=state.difficulty, score=state.score, actions=[item.type for item in state.available_actions], persisted_path=str(store.path))
         return present(state, store.tongue, language)
     @router.get("/{session_id}", response_model=TrialState)
     async def get_session(session_id: str, language: str = Depends(court_language)) -> TrialState:
+        store = stores.at(session_id)
         try:
             state = store.get(session_id)
         except KeyError as exc:
@@ -917,20 +975,23 @@ def create_trial_router(store: TrialStore, monitor: ExecutionMonitor) -> APIRout
         return present(state, store.tongue, language)
     @router.get("/{session_id}/hints", response_model=HintSheet)
     async def hints(session_id: str, language: str = Depends(court_language)) -> HintSheet:
+        store = stores.at(session_id)
         try:
-            return in_court(store.hint_sheet(session_id), language)
+            return in_court(store, store.hint_sheet(session_id), language)
         except KeyError as exc:
             raise HTTPException(404, "Trial session not found") from exc
     @router.post("/{session_id}/strategy", response_model=HintSheet)
     async def strategy(session_id: str, language: str = Depends(court_language)) -> HintSheet:
+        store = stores.at(session_id)
         try:
-            return in_court(await store.strategy(session_id), language)
+            return in_court(store, await store.strategy(session_id), language)
         except KeyError as exc:
             raise HTTPException(404, "Trial session not found") from exc
         except WitnessResponseUnavailable as exc:
             raise HTTPException(503, str(exc)) from exc
     @router.post("/{session_id}/actions", response_model=TrialState)
     async def submit_action(session_id: str, action: PlayerAction, language: str = Depends(court_language)) -> TrialState:
+        store = stores.at(session_id)
         monitor.record("trial.action.received", session_id=session_id, action=action.type, subtype=action.subtype, evidence_id=action.evidence_id, text_length=len(action.text or ""))
         try:
             before = store.get(session_id)
@@ -952,6 +1013,6 @@ def create_trial_router(store: TrialStore, monitor: ExecutionMonitor) -> APIRout
             stage_after=state.stage, score_before=score_before, score_after=state.score,
             events=[event.type for event in state.events], feedback=state.feedback.type if state.feedback else None,
         )
-        monitor.record("trial.persistence.completed", session_id=session_id, path=str(store.path), stored_bytes=store.path.stat().st_size)
+        monitor.record("trial.persistence.completed", session_id=session_id, path=str(store.path))
         return present(state, store.tongue, language)
     return router

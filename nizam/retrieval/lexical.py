@@ -31,7 +31,7 @@ from dataclasses import dataclass, field, replace
 
 from nizam.storage import citations as _citations
 from nizam.storage.law_names import resolve_rule
-from nizam.retrieval.query import QuerySpec, parse
+from nizam.retrieval.query import QuerySpec, defined_term, parse
 from nizam.storage import unit_search
 from nizam.storage.lexical import Filters
 
@@ -184,6 +184,11 @@ def lexical_candidates(question, filters: Filters, k: int = 50, connect_fn=None,
             trace["court_names_units"] = {
                 uid: "; ".join(n for n in names.split("; ") if n in named_phrases)
                 for uid, names in s.court_names([u.unit_id for u in named]).items()}
+        # D-484: a question that asks only what a word means brings the sections that define it in the same way
+        term = defined_term(spec.text) if lexical and os.environ.get("NIZAM_DEFINED_TERMS", "on") != "off" else None
+        defined = s.defined_units(term) if term else []
+        if defined:
+            trace["defined_term"] = {"term": term, "units": [u.unit_id for u in defined]}
         trace["citations"] = [{"raw": c.raw, "law": c.resolved_law, "alternates": c.alternate_laws,
                                "unresolved": c.unresolved} for c in spec.citations]
         t = mark("citations", t)
@@ -248,11 +253,16 @@ def lexical_candidates(question, filters: Filters, k: int = 50, connect_fn=None,
                 units[u.unit_id] = u
                 ranks[u.unit_id]["court_name"] = 1
         order += [uid for uid in dict.fromkeys(u.unit_id for u in named) if uid not in set(order)]
+        for u in defined:
+            if u.unit_id not in units or "citation" not in ranks[u.unit_id]:
+                units[u.unit_id] = u
+                ranks[u.unit_id]["defined"] = 1
+        order += [uid for uid in dict.fromkeys(u.unit_id for u in defined) if uid not in set(order)]
         order += [uid for uid in sorted(fused, key=lambda x: (-fused[x], x)) if uid not in set(order)]
         trace["generators"] = {"body_units": len(body), "heading_units": len(heads), "dense_units": len(dense),
                                "title_laws": len(titles),
                                "cited_units": len(cited), "bare_article_units": len(bare),
-                               "court_name_units": len(named),
+                               "court_name_units": len(named), "defined_units": len(defined),
                                "fused_units": len(order)}
         # THE INV-5 GATE, best first, in batches, until k are operative
         out: list[UnitCandidate] = []

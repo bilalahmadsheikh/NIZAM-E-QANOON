@@ -53,7 +53,8 @@ _PIPELINE_ENV = ("NIZAM_DENSE_PROFILE", "NIZAM_RERANK_PROFILE", "NIZAM_CPU_MODEL
                  "NIZAM_WRITER_LORA", "NIZAM_ANSWER_PRECEDENT",
                  "NIZAM_EVIDENCE_CHARS", "NIZAM_LAY_TERMS", "NIZAM_ALIASES", "NIZAM_DENSE_GLOSS", "NIZAM_ROMAN_FRAME",
                  "NIZAM_CHOOSER_CANDIDATES", "NIZAM_GPU_ENCODER_DIR", "NIZAM_GPU_RERANKER_DIR",
-                 "NIZAM_REPLY", "NIZAM_NAMED_BY", "NIZAM_LAW_FRAME")        # D-423
+                 "NIZAM_REPLY", "NIZAM_NAMED_BY", "NIZAM_LAW_FRAME",         # D-423
+                 "NIZAM_ENGLISH_READING")                                   # D-458
 
 
 def corpus_version(counter_fn=None):
@@ -317,6 +318,42 @@ PRECEDENT_NOTE = {
 _DISCOVERY_POOL = None
 
 
+def reading_for(question: str, f):
+    """D-458 (owner): the English reading of an Urdu or Roman Urdu question, to be searched beside it, or None when the
+    question is not one, names the unit it wants (the citation finds it), or is declined by the scope rules before any
+    search. NIZAM_ENGLISH_READING=off is the ablation arm."""
+    if os.environ.get("NIZAM_ENGLISH_READING", "on") == "off":
+        return None
+    from nizam.retrieval import aliases
+    from nizam.retrieval.gate import pre_veto
+    from nizam.retrieval.query import parse
+    if not aliases.is_urdu(question):
+        return None
+    spec = parse(question)
+    if spec.citations or pre_veto(spec, f) is not None:
+        return None
+    w = writer(base=True)
+    if w is None:
+        return None
+    from nizam.generation.reading import english_reading
+    return english_reading(question, w)
+
+
+def law_words_for(question: str, f):
+    """D-471: a declined English question said again in a statute's words (nizam.law_reading/1), to be searched once more through
+    the same gate, or None. NIZAM_LAW_WORDS=off is the ablation arm."""
+    if os.environ.get("NIZAM_LAW_WORDS", "on") == "off":
+        return None
+    from nizam.retrieval.query import parse
+    if parse(question).citations:                        # it names its section: that section was found and did not answer
+        return None
+    w = writer(base=True)
+    if w is None:
+        return None
+    from nizam.generation.reading import law_reading
+    return law_reading(question, w)
+
+
 def start_discovery(question: str, day, territory: str | None, f):
     """D-388: the judgment search, started beside the law search. With the law join off (D-173) the law's sections never
     choose the judgments (D-387: 24 of 24 golden dev questions found the same judgments and paragraphs with and without
@@ -530,6 +567,28 @@ def attach_cards(out: dict, day, cards_fn=None) -> None:
             c["judgment"] = cards.get(str(c.get("judgment_id")))
 
 
+def units_changed(unit_ids: list, day, territory: str | None) -> dict:
+    """area_changes for the sections an answer cites"""
+    from nizam.storage.db import connect
+    from nizam.storage.area_changes import area_changes
+    with connect() as conn, conn.cursor() as cur:
+        return area_changes(cur, unit_ids, day, territory)
+
+
+def attach_area_changes(out: dict, day, territory: str | None, changes_fn=None) -> None:
+    """D-496, D-497: a cited section that one area's own Act has changed, or taken out of the law there, says so beside its
+    citation, with that Act. From records only. With an area chosen, that area's alone."""
+    cited = [c for c in out["citations"].values() if c["kind"] == "provision" and c.get("unit_id")]
+    if not cited:
+        return
+    try:
+        found = (changes_fn or units_changed)([c["unit_id"] for c in cited], day, territory)
+    except Exception:                                   # noqa: BLE001
+        return
+    for c in cited:
+        c.update({k: v for k, v in (found.get(str(c["unit_id"])) or {}).items() if v})
+
+
 def judgment_relations(judgment_ids: list, day) -> list:
     """JudgmentRead.relations for an answer's judgments; [] if they cannot be read"""
     from nizam.storage.judgment_read import JudgmentRead
@@ -607,16 +666,32 @@ def urdu_out(u) -> dict:
 
 # D-395: when the writer's words about a judgment failed the checks, those words are withheld and the rest of the answer
 # stands. The reader is told, so a missing judgment is never read as "no court has said anything".
+_REST_PASSED = " The rest of the answer passed them."
 WITHHELD_JUDGMENT_NOTE = ("What the writer said about {n} of the judgments found did not pass the checks, so it is not "
-                          "shown. The rest of the answer passed them.")
+                          "shown." + _REST_PASSED)
 WITHHELD_STATEMENT_NOTE = ("Part of what the writer said about a judgment shown here did not pass the checks, so that part "
-                           "is left out. The rest of the answer passed them.")
+                           "is left out." + _REST_PASSED)
+
+# D-457: the same of a statement about the law. The reader is told to read the section, where the whole rule is
+WITHHELD_LAW_NOTE = ("{n} about the law did not pass the checks, so {it} not shown. Everything shown here passed them; open "
+                     "the sections cited to read the law in full.")
 
 
 def withheld_out(withheld, citations: dict) -> dict | None:
-    """{judgments, claims, note} for judgment claims withheld at T0, or None when none was. `judgments` counts the
+    """{judgments, claims, note} for the claims withheld at T0, or None when none was. `judgments` counts the
     withheld judgments the answer no longer cites at all; a judgment still cited by a verified claim keeps its card."""
-    withheld = [w for w in withheld or () if w[1]]        # D-423: a dropped second copy of a claim is no judgment's
+    from nizam.generation.t0 import REPEATED, STANDS_IN
+    law = [w for w in withheld or () if not w[1] and w[2] not in (REPEATED, STANDS_IN)]   # a second copy lost nothing
+    about = _withheld_judgments([w for w in withheld or () if w[1]], citations)
+    if not law:
+        return about
+    one = len(law) == 1
+    note = WITHHELD_LAW_NOTE.format(n="One statement" if one else f"{len(law)} statements", it="it is" if one else "they are")
+    return dict(judgments=about["judgments"] if about else 0, claims=len(law) + (about["claims"] if about else 0),
+                note=note + (" " + about["note"].replace(_REST_PASSED, "") if about else ""))
+
+
+def _withheld_judgments(withheld, citations: dict) -> dict | None:
     if not withheld:
         return None
     cited = {str(c.judgment_id) for c in citations.values() if getattr(c, "judgment_id", None) is not None}
@@ -718,14 +793,47 @@ def found_out(ctx) -> dict:
 FOUND_SNIPPET = 280
 
 
+def time_limits_about(body, english: str | None) -> list:
+    """D-474: the time-limit pages the question is plainly about, as links. The rules read the reader's own words, then
+    their English reading, then the question a follow-up continues; no period is stated and no case is chosen here."""
+    from nizam.domain.limitation.related import related
+    return _about(related, body, english)
+
+
+def places_about(body, english: str | None) -> list:
+    """D-477: the where-to-go page the question is plainly about, as a link; no court is named here"""
+    from nizam.domain.forum.related import related
+    return _about(related, body, english)
+
+
+def courses_about(body, english: str | None) -> list:
+    """D-495: how such a case goes, stage by stage, when that is what was asked"""
+    from nizam.domain.course.related import related
+    return _about(related, body, english)
+
+
+def pages_about(out: dict, body, reading) -> None:
+    """D-490: the links, on whatever came of the question. They are read in the question, not in the answer, and the pages
+    speak from the law's own words; a reader whose question was declined, or whose answer failed a check, needs them most."""
+    english = reading.text if reading is not None else None
+    out["time_limits"], out["where_to_go"] = time_limits_about(body, english), places_about(body, english)
+    out["courses"] = courses_about(body, english)
+
+
+def _about(related, body, english: str | None) -> list:
+    earlier = body.follow_up.previous if body.follow_up else None
+    return next((found for said in (body.q, english, earlier) if said and (found := related(said))), [])
+
+
 def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, precedent_fn=None,
-                  cards_fn=None, gated_fn=None, relations_fn=None):
+                  cards_fn=None, gated_fn=None, relations_fn=None, reading_fn=None, law_words_fn=None):
     """the answer's steps as events, in order: ("scope"), then ("found") once the gate passes, ("precedent") once
     the judgment search ends, and ("answer") last; an abstention, a cached reply or a failure is a single ("answer").
     The JSON route returns the last event; the stream route sends each as it happens (D-358). Nothing the writer
     produced is sent before T0-T4 have passed it: the answer event is the checked outcome or nothing."""
     from nizam.generation.contracts import GenerationRequest
     from nizam.generation.packet import from_grounding, from_precedent
+    from nizam.storage.printed_slips import read_note
     from nizam.generation.record import retrieval_of
     from nizam.retrieval.gate import Abstention, retrieve
     from nizam.storage import unit_search
@@ -779,7 +887,32 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
     dkw = {"discovery": early} if early is not None else {}
     early_judge = start_early_judge(early)               # D-392: the judge reads while the law is searched
     jkw = {"early_judge": early_judge} if early_judge is not None else {}
-    ctx = (retrieve_fn or retrieve)(question, f, **kw)
+    # D-458: an Urdu or Roman Urdu question is also searched in English, through the same gate at the same threshold
+    reading = (reading_fn or reading_for)(question, f) if (reading_fn or retrieve_fn is None) else None
+    if reading is not None:
+        timing["reading"] = lap()
+    search_text = question
+    if reading is not None and reading.text:
+        from nizam.retrieval.gate import pre_veto
+        from nizam.retrieval.query import parse, search_parts
+        if pre_veto(parse(reading.text), f) is not None:
+            search_text = reading.text                   # its English says another country's law, a court's decision ...: declined as that
+            kw.pop("parts", None)
+        elif os.environ.get("NIZAM_PART_SEARCH", "on") != "off" and body.follow_up is None:
+            kw["parts"] = search_parts(reading.text) or [reading.text]   # its own questions, in English, not both
+        else:
+            kw["parts"] = [reading.text]
+    # D-471: a question every search declined is said once more in a statute's words; the same gate decides
+    law_words = []
+    if body.follow_up is None and (law_words_fn or retrieve_fn is None):
+        said = reading.text if reading is not None and reading.text else question
+
+        def other_words():
+            law_words.append((law_words_fn or law_words_for)(said, f))
+            return law_words[0].text if law_words[0] is not None else None
+        kw["other_words"] = other_words
+    ctx = (retrieve_fn or retrieve)(search_text, f, **kw)
+    law_words = law_words[0] if law_words else None
     timing["retrieve"] = lap()
     scope["all_areas"] = all_areas
     down = law_path_down(ctx)
@@ -820,8 +953,11 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
                    nearest=[dict(unit_id=n.unit_id, **info[n.unit_id]) for n in nearest if n.unit_id in info])
         if route == "precedent":
             out.update(route="precedent", precedent=shown)  # what the judgment search found, apart, as leads
-        out["trail"] = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None)
+        out["trail"] = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, reading=reading,
+                                 law_words=law_words)
         out["trail"]["timing_ms"] = dict(timing, total=sum(timing.values()))
+        if searched is not None:                            # D-490; never for another country's law or a person's records
+            pages_about(out, body, reading)
         if key is not None and cacheable(out) and not mode.get("precedent"):
             ANSWERS.put(key, out)
         yield "answer", out
@@ -845,9 +981,14 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         law_rec = (dict(outcome="passed_not_joined", why="case_lookup", gate=ctx.gate) if case_alone
                    else dict(outcome="abstained", code=ctx.code, gate=ctx.gate))
         retrieval = dict(law=law_rec, precedent=prec, timing_ms=dict(timing))
+    if reading is not None:
+        retrieval["reading"] = reading.record()             # D-458, INV-3: the English searched, or why there was none
+    if law_words is not None:
+        retrieval["law_words"] = law_words.record()         # D-471, INV-3
     req = GenerationRequest(request_id=f"answer:{uuid.uuid4().hex}", task="legal_answer", packet=packet,
                             language=body.language, reading_level=body.reading_level)
-    trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id)
+    trail = trail_out(ctx, route, why, prec, follow_up=body.follow_up is not None, request_id=req.request_id,
+                      reading=reading, law_words=law_words)
     from nizam.generation.contracts import GenerationFailure
     from nizam.generation.generate import generate
     # D-367: a reader's Urdu is written by the base model (no adapter); a test's writer stands in for both
@@ -874,15 +1015,21 @@ def answer_events(body, resolved, retrieve_fn=None, generate_fn=None, writer_fn=
         raise ModelsDown("writer", result.detail)       # D-364: the writer being down is not a failed check
     timing["write_and_check"] = lap()
     out = answer_out(result, scope, mode)
+    for h, c in (out.get("citations") or {}).items():       # D-487: a slip of the press is told beside the words quoted
+        said = [n for n in packet.item(h).notes if read_note(n)] if h in packet.handles else []
+        if said:
+            c["print_notes"] = said
     trail["timing_ms"] = dict(timing, total=sum(timing.values()))
     if detail:
         trail["timing_ms"]["writer"] = detail             # D-399: within write_and_check, not added to the total
     out["trail"] = trail
+    pages_about(out, body, reading)
     if out["outcome"] == "answer":
         out["route"] = route
         out["precedent"] = shown
         attach_cards(out, day, cards_fn)
         attach_relations(out, day, relations_fn)
+        attach_area_changes(out, day, body.territory or None)
     if key is not None and out["outcome"] == "answer" and cacheable(out) and not mode.get("precedent"):
         ANSWERS.put(key, out)
     yield "answer", out
@@ -973,7 +1120,7 @@ _OMIT_WHY = {"unit cap": "more sections than an answer holds", "budget": "too lo
 
 
 def trail_out(ctx, route: str, why: str | None, prec: dict | None, follow_up: bool = False,
-              request_id: str | None = None) -> dict:
+              request_id: str | None = None, reading=None, law_words=None) -> dict:
     """D-362 (C3): how this reply was found, from the same objects the INV-3 record holds: the law gate's decision
     (its mode, p and threshold, or the abstention's code and stage), the sections the answer was written from with
     their roles, what was found but left out and why, the route, and the judgment search's decisions. Every entry is
@@ -985,6 +1132,10 @@ def trail_out(ctx, route: str, why: str | None, prec: dict | None, follow_up: bo
                stage=g.get("stage"), code=getattr(ctx, "code", None) if isinstance(ctx, Abstention) else None,
                exact_citation=g.get("rule") == "exact_citation")
     out = dict(route=route, route_why=why, follow_up=follow_up, law=law, request_id=request_id)
+    if reading is not None and reading.text:
+        out["searched_in_english"] = reading.text           # D-458: the one line here a model wrote, shown as the search text it was
+    if law_words is not None and law_words.text:
+        out["searched_in_law_words"] = law_words.text       # D-471: the same, shown as the search text it was
     if not isinstance(ctx, Abstention):
         ev = list(getattr(ctx, "evidence", ()) or ())
         out["used"] = [dict(citation=e.citation, role=e.role) for e in ev]
@@ -1011,11 +1162,11 @@ def sse(event: str, payload) -> bytes:
 
 
 def register(app, resolved, retrieve_fn=None, generate_fn=None, writer_fn=None, precedent_fn=None,
-             cards_fn=None, gated_fn=None, relations_fn=None) -> None:
+             cards_fn=None, gated_fn=None, relations_fn=None, reading_fn=None, law_words_fn=None) -> None:
     """the seams are injected by tests; serving uses L3's retrieve(), L5's precedent_for(), L4's generate() and the
     configured writer"""
     seams = dict(retrieve_fn=retrieve_fn, generate_fn=generate_fn, writer_fn=writer_fn, precedent_fn=precedent_fn,
-                 cards_fn=cards_fn, gated_fn=gated_fn, relations_fn=relations_fn)
+                 cards_fn=cards_fn, gated_fn=gated_fn, relations_fn=relations_fn, reading_fn=reading_fn, law_words_fn=law_words_fn)
 
     @app.post('/v1/answers')
     def answer(body: AnswerIn):

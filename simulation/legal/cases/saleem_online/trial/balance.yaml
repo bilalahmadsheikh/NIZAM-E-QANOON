@@ -1,0 +1,20 @@
+# What each kind of player argues when the trial is played over and over to set its thresholds (evaluation/trial_balance.py).
+defence:
+  careful: >-
+    No one in this Court knows who was at the screen: three people shared that counter, and the shop was closed when the profile
+    was opened. The number was the shop's, and nothing on his own phone joins him to her. The phone lay without a seal for ten
+    days. The messages are only pictures of a screen that no expert examined. The papers name no person. The examiner cannot say
+    who held it. Waqas was never questioned. He was in Gujranwala that night.
+  ordinary: >-
+    Anyone at that counter could have done it. The other man was never questioned.
+  idle: >-
+    My client is innocent.
+prosecution:
+  careful: >-
+    The number is issued in his name. He had her phone and her passcode two days before. The number, the address and the phone
+    from the counter make one trail. She is a stranger to him and has no reason to lie. No one sees a crime on a screen, and
+    digital evidence is enough. The gaps are minor. The forensic examiner proved it. The alibi is a cousin's late story.
+  ordinary: >-
+    The number is in his name. He had her passcode.
+  idle: >-
+    He did it, my Lord.

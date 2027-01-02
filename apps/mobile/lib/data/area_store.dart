@@ -1,77 +1,34 @@
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
-/// The reader's own area (D-336), remembered on the device so answers use their province's law plus federal law from
-/// the first question. One word in the app's private support folder ('' = all areas); no question, answer or name is
-/// ever written here. A device without the folder (tests, the web) simply does not remember.
-class AreaStore {
-  static Future<File?> _file() async {
-    try {
-      return File('${(await getApplicationSupportDirectory()).path}/area.txt');
-    } catch (_) {
-      return null;
-    }
-  }
+/// What the app remembers on the device (D-336, D-367, D-432, D-468): one small file each in the app's private support folder,
+/// holding one word. No question, answer, name or paper is ever written here. A device without the folder (tests, the web)
+/// simply does not remember.
+class Remembered {
+  final String file;
+  const Remembered(this.file);
 
-  /// null when the reader has never chosen (the chat then asks once)
-  static Future<String?> load() async {
-    try {
-      final f = await _file();
-      return f != null && await f.exists() ? (await f.readAsString()).trim() : null;
-    } catch (_) {
-      return null;
-    }
-  }
+  /// the reader's own area, '' = all areas
+  static const area = Remembered('area.txt');
+  /// the language answers are written in, 'en' or 'ur'
+  static const language = Remembered('answer_language.txt');
+  /// who answers are for: the reading mode's name
+  static const reader = Remembered('reading_mode.txt');
+  /// 'light', 'dark' or 'system'
+  static const appearance = Remembered('appearance.txt');
+  /// the size the law is read in
+  static const textSize = Remembered('text_size.txt');
 
-  static Future<void> save(String area) async {
+  Future<File?> _file() async {
     try {
-      await (await _file())?.writeAsString(area);
-    } catch (_) {}
-  }
-}
-
-/// The language the reader wants answers in (D-367): 'en' or 'ur', remembered on the device as the area is; one word,
-/// nothing else. An Urdu answer is the same checked answer, each statement explained in Urdu and checked against its
-/// English on the server.
-class AnswerLanguageStore {
-  static Future<File?> _file() async {
-    try {
-      return File('${(await getApplicationSupportDirectory()).path}/answer_language.txt');
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// 'en' when the reader has never chosen, or the device cannot remember
-  static Future<String> load() async {
-    try {
-      final f = await _file();
-      final v = f != null && await f.exists() ? (await f.readAsString()).trim() : '';
-      return v == 'ur' ? 'ur' : 'en';
-    } catch (_) {
-      return 'en';
-    }
-  }
-
-  static Future<void> save(String language) async {
-    try {
-      await (await _file())?.writeAsString(language == 'ur' ? 'ur' : 'en');
-    } catch (_) {}
-  }
-}
-
-/// Who the reader said answers are for (D-432), kept like the area: the mode's name in one small file, nothing else.
-class ReadingModeStore {
-  static Future<File?> _file() async {
-    try {
-      return File('${(await getApplicationSupportDirectory()).path}/reading_mode.txt');
+      return File('${(await getApplicationSupportDirectory()).path}/$file');
     } catch (_) {
       return null;
     }
   }
 
   /// null when the reader has never chosen, or the device cannot remember
-  static Future<String?> load() async {
+  Future<String?> load() async {
     try {
       final f = await _file();
       return f != null && await f.exists() ? (await f.readAsString()).trim() : null;
@@ -80,9 +37,9 @@ class ReadingModeStore {
     }
   }
 
-  static Future<void> save(String mode) async {
+  Future<void> save(String word) async {
     try {
-      await (await _file())?.writeAsString(mode);
+      await (await _file())?.writeAsString(word);
     } catch (_) {}
   }
 }

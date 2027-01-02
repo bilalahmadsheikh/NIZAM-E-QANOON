@@ -1,0 +1,190 @@
+# PW-1 Sub-Inspector Sadia Noor, who stopped the van, searched it and sealed the parcels (D-466). Same form as
+# ahmed_appeal/witness_pw1.yaml: each fact is one thing she can say, and nothing here contradicts agreed_record.md.
+# What the defence can draw out of her is what the Supreme Court has found missing in cases like this one: who took the parcels from
+# the roadside (J-LINKS), no independent witness at a public place (J-PUBLIC), no film (J-FILM), and a space no driver could see (J-CAVITY).
+witness: {id: witness_01, name: Sub-Inspector Sadia Noor, called_as: PW-1}
+facts:
+  - id: witness.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, officer, rank, posted, charge, picket, yourself, introduce, police]
+    text: "Yes. I am Sub-Inspector Sadia Noor. I was in charge of the picket that night."
+  - id: witness.what_seen
+    kind: perception
+    effect: prosecution
+    links: [record.picket, record.recovery]
+    points: -1
+    finding: "PW-1 Sub-Inspector Sadia Noor proved that ten packets of charas were taken from under the floor of the van."
+    terms: [found, find, happened, night, evening, stopped, van, search, searched, packets, recovered, charas, words]
+    text: "We stopped a white van at about twenty to ten. I searched it. Under the floor, behind the driver's seat, there was a closed space, and ten packets of charas were lying in it."
+  - id: witness.driver
+    kind: perception
+    effect: prosecution
+    links: [record.picket]
+    points: -1
+    finding: "The accused was at the wheel, and no one else was in the van."
+    terms: [driving, driver, wheel, alone, anyone, else, passenger, with, inside]
+    text: "The accused was driving. There was no one else in the van."
+  - id: witness.weight
+    kind: perception
+    effect: neutral
+    links: [record.recovery]
+    terms: [weigh, weighed, weight, scale, kilograms, kilogram, heavy, much, quantity, grams]
+    text: "I weighed the packets there, on a digital scale. Each one was twelve hundred grams. That is twelve kilograms in all."
+  - id: witness.samples
+    kind: perception
+    effect: prosecution
+    links: [record.samples]
+    points: -1
+    finding: "The Sub-Inspector took a sample from every packet and sealed the samples on the spot."
+    terms: [sample, samples, sealed, seal, parcels, parcel, took, grams, each, packet, did]
+    text: "I took ten grams from each packet and sealed them as ten parcels. What was left I sealed as an eleventh."
+  - id: witness.handed_over
+    kind: perception
+    effect: defence
+    links: [record.custody]
+    points: 2
+    finding: "The Sub-Inspector could not say which constable carried the parcels from the road to the police station, and no receipt was taken."
+    terms: [handed, gave, constable, carried, station, receipt, whom, took, parcels, roadside, name, sent]
+    text: "I gave the parcels to a constable to take to the station. I do not remember which one. I did not take a receipt."
+  - id: witness.seal_kept
+    kind: perception
+    effect: defence
+    links: [record.samples, record.custody]
+    points: 1
+    finding: "The Sub-Inspector kept the seal she had used."
+    terms: [seal, stamp, initials, kept, monogram, afterwards, possession, whose]
+    text: "The seal has my initials on it. It stayed with me afterwards. I did not give it to anyone to keep."
+  - id: witness.no_private
+    kind: perception
+    effect: defence
+    links: [record.witnesses]
+    points: 1
+    finding: "No one from the public was asked to witness the search, though there were people at the toll plaza and the tea stall."
+    terms: [public, private, independent, witness, witnesses, people, toll, plaza, tea, stall, bystander, join, asked]
+    text: "There were people at the toll plaza and at the tea stall. I did not ask any of them to be a witness."
+  - id: witness.no_film
+    when: {film: none}
+    kind: perception
+    effect: defence
+    links: [record.film]
+    points: 2
+    finding: "Every officer there had a telephone with a camera, and no one filmed the search."
+    terms: [film, video, record, recorded, camera, photograph, photo, picture, phone, mobile, telephone]
+    text: "All of us had mobile phones. No one filmed the search, and no one took a photograph."
+  - id: witness.photos
+    when: {film: photos}
+    kind: perception
+    effect: defence
+    links: [record.film]
+    points: 1
+    finding: "The three photographs show packets on the road; none shows where they came from."
+    terms: [film, video, record, recorded, camera, photograph, photographs, photo, picture, phone, mobile, telephone]
+    text: "We took three photographs of the packets on the road. There is no photograph of the place they came from, and there is no video."
+  - id: witness.cavity_closed
+    kind: perception
+    effect: defence
+    links: [record.recovery, record.accused]
+    points: 2
+    finding: "The space was under a metal plate, screwed down and covered with a mat, and nothing of it could be seen from the driver's seat."
+    terms: [space, hidden, cavity, floor, plate, screws, screwed, mat, visible, seat, tool, screwdriver, opened, covered]
+    text: "There was a mat, and under it a metal plate, screwed down. You could not see it from the driver's seat. We needed a screwdriver to open it."
+  - id: witness.calm
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "The accused stopped when he was signalled, did not try to run, and handed over his papers."
+    terms: [stop, stopped, run, ran, escape, behave, behaviour, papers, licence, nervous, calm, signal, resist]
+    text: "He stopped when we signalled. He did not try to run. He gave me his licence and the van's papers when I asked."
+  - id: witness.fir_silent
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "Nothing in the FIR says that the accused was nervous or that he behaved suspiciously."
+    terms: [fir, written, wrote, report, mention, mentioned, nervous, sweating, recorded]
+    text: "I wrote the complaint for the FIR myself. It does not say that he was nervous."
+  - id: witness.nothing_on_him
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 1
+    finding: "Nothing found on the accused connected him with the hidden space."
+    terms: [person, pockets, pocket, money, cash, tool, screwdriver, searched, him, body, key, drugs]
+    text: "We searched him too. He had a phone, his licence and eleven hundred rupees. There was no tool on him, and no drugs."
+  - id: witness.owner_other
+    kind: perception
+    effect: defence
+    links: [record.vehicle]
+    points: 1
+    finding: "The van's papers were in another man's name, and the Sub-Inspector did not ask the accused who had loaded it."
+    terms: [owner, owned, registration, book, name, mukhtar, whose, belongs, loaded, load, papers, depot]
+    text: "The registration book was in the name of Haji Mukhtar. I did not ask the accused who had loaded the van."
+  - id: witness.no_enmity
+    kind: perception
+    effect: prosecution
+    links: []
+    points: -1
+    finding: "The Sub-Inspector had never met the accused before, and has no reason to accuse him falsely."
+    terms: [enmity, grudge, against, before, know, knew, met, reason, lie, lying, false, terms]
+    text: "I had never seen him before that night. I have nothing against him."
+  - id: witness.phone_unknown
+    kind: perception
+    effect: neutral
+    links: [record.accused]
+    terms: [call, calls, messages, contacts, buyer, seller, data]
+    text: "I did not look into his phone. That was for the investigating officer."
+  # Said only in answer to the plan's own questions in chief and re-examination.
+  - id: witness.knew_led
+    kind: assertion
+    effect: prosecution
+    points: -2
+    finding: "In chief the Sub-Inspector said, in answer to a leading question no one objected to, that the accused knew what was under the floor."
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "Yes. He knew it was there."
+  - id: witness.nervous_led
+    kind: assertion
+    effect: prosecution
+    points: -1
+    finding: "In chief the Sub-Inspector agreed, in answer to a leading question no one objected to, that the accused was nervous when the van was stopped."
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "Yes. He was sweating, and he would not look at me."
+  - id: witness.informer_said
+    kind: hearsay
+    effect: prosecution
+    excluded_as: "her account of what an informer told the police"
+    planned: true
+    links: [record.picket]
+    terms: []
+    text: "The informer said that the driver of a white van had been bringing charas into the city for months."
+  - id: witness.motive_opinion
+    kind: opinion
+    effect: prosecution
+    excluded_as: "her view of why the accused carried it"
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "I think he did it for the money. Drivers like him are paid by the packet."
+  - id: witness.drugs_opinion
+    kind: opinion
+    effect: neutral
+    excluded_as: "her view of those who sell drugs"
+    planned: true
+    links: []
+    terms: []
+    text: "They are destroying our children. They should never be let out."
+  - id: witness.sure_led
+    kind: assertion
+    effect: prosecution
+    points: -1
+    finding: "In re-examination the Sub-Inspector said there was no doubt that the charas was his."
+    planned: true
+    links: [record.accused]
+    terms: []
+    text: "Yes. There is no doubt about it."

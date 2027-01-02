@@ -11,13 +11,10 @@ from pathlib import Path
 import yaml
 
 from .case_rag import CaseRag
+from .case_rules import CaseRules
 from .models import CaseVariable, CastMember
 from .objections import Article, ExaminationPlan
 from .witness import WitnessAccount
-
-# Which variables bear on a hearing: those that touch no witness called are neither drawn against the player nor shown.
-WITNESS_VARIABLES = {"witness_02": ("fir",), "witness_04": ("recovery", "cctv"), "witness_05": ("alibi",)}
-
 
 def _lines(side: str, name: str, called_as: str) -> dict[str, str]:
     caller, opponent = ("The State", "Defence counsel") if side == "prosecution" else ("The defence", "Mr. Prosecutor")
@@ -30,14 +27,16 @@ def _lines(side: str, name: str, called_as: str) -> dict[str, str]:
 
 
 class TrialCase:
-    def __init__(self, case_dir: Path, plan: ExaminationPlan) -> None:
+    def __init__(self, case_dir: Path, plan: ExaminationPlan, rules: CaseRules) -> None:
         folder = case_dir / "trial"
         data = yaml.safe_load((folder / "cast.yaml").read_text(encoding="utf-8"))
         self.articles: dict[str, Article] = plan.articles
         self.cast = {item["id"]: item for item in data["witnesses"]}
         self.lengths = data["lengths"]
+        self.witness_variables = rules.witness_variables
+        self.defence_witness = next((item["id"] for item in data["witnesses"] if item["side"] == "defence"), "")
         self.variables: dict[str, dict[str, str]] = data["variables"]
-        refs = set(CaseRag._record_refs)
+        refs = set(rules.record_refs or CaseRag._record_refs)
         # PW-1's own plan, with the defence's questions and more of the State's; the caller's plan is left as it was given.
         first = ExaminationPlan(yaml.safe_load((case_dir / "examination.yaml").read_text(encoding="utf-8")), self.articles)
         first.attach(plan.account)
@@ -87,8 +86,8 @@ class TrialCase:
 
     def shown(self, drawn: dict[str, str], length: str) -> list[CaseVariable]:
         rule = self.lengths[length]
-        called = list(rule["witnesses"]) + (["witness_05"] if rule["defence_witness"] else [])
-        names = [name for key in called for name in WITNESS_VARIABLES.get(key, ())] + ["prosecutor", "bench"]
+        called = list(rule["witnesses"]) + ([self.defence_witness] if rule["defence_witness"] else [])
+        names = [name for key in called for name in self.witness_variables.get(key, ())] + ["prosecutor", "bench"]
         if length != "short":
             names.append("composure")
         return [CaseVariable(id=name, value=drawn[name], text=self.variables[name][drawn[name]]) for name in self.variables if name in names]

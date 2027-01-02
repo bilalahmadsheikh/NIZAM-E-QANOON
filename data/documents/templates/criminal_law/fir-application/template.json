@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "id": "fir-application",
+  "category": "criminal_law",
+  "language": "en",
+  "title": "Application to Register an FIR",
+  "purpose": "Written information to the officer in charge of a police station about a cognizable offence, such as theft, robbery, assault or fraud, for registration of a First Information Report",
+  "keywords": [
+    "fir",
+    "register fir",
+    "police report",
+    "theft",
+    "chori",
+    "robbery",
+    "dakaiti",
+    "snatching",
+    "assault",
+    "stolen motorcycle",
+    "stolen phone",
+    "police station application",
+    "parcha"
+  ],
+  "source": {
+    "file": "tools/papers (fir-application)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "1b36d8af153913bf6f7cb2452e16db43789518d414c975a5885c4de208a934b0"
+  },
+  "document_kind": "application_or_letter",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "police_station",
+      "label": "Police station",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "application_date",
+      "label": "Date of the application",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "informant_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "informant_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "informant_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "informant_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "informant_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "offence_short",
+      "label": "What happened, in a few words",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "incident_date",
+      "label": "Date it happened",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "incident_time",
+      "label": "Time it happened",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "incident_place",
+      "label": "Where it happened",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "facts",
+      "label": "What happened, in order",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "accused",
+      "label": "Who did it: names, or a description if not known",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "witnesses",
+      "label": "Witnesses: names and phone numbers",
+      "type": "multiline",
+      "required": false,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "loss",
+      "label": "What was taken or damaged, and its value",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "evidence",
+      "label": "Evidence you have",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 500
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

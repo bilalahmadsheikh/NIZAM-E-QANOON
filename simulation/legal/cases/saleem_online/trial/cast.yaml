@@ -1,0 +1,36 @@
+# The trial's cast, its lengths and what changes from one hearing to the next (D-492); same form as ahmed_appeal/trial/cast.yaml.
+# The middle length goes from the harm to the trace: the complainant, then the officer who followed the number to the shop.
+case_id: saleem_online
+version: 1.0.0
+witnesses:
+  - {id: witness_01, file: witness_pw1.yaml, name: Hina Tariq, called_as: PW-1, side: prosecution, who: "the complainant, a schoolteacher", voice: female}
+  - {id: witness_02, file: trial/witness_pw2.yaml, name: Sub-Inspector Bilal Raza, called_as: PW-2, side: prosecution, who: "the officer who followed the number to the shop", voice: male, look: officer}
+  - {id: witness_03, file: trial/witness_pw3.yaml, name: Salman Qadir, called_as: PW-3, side: prosecution, who: "the forensic examiner who opened the phone", voice: male}
+  - {id: witness_04, file: trial/witness_pw4.yaml, name: Abdul Rehman, called_as: PW-4, side: prosecution, who: "the owner of the repair shop", voice: male}
+  - {id: witness_05, file: trial/witness_dw1.yaml, name: Naveed Anjum, called_as: DW-1, side: defence, who: "the accused's cousin, from Gujranwala", voice: male}
+lengths:
+  short: {witnesses: [witness_01], defence_witness: false, card: "One witness: the teacher whose pictures were used.", about: "One witness, the complainant. About ten minutes."}
+  medium: {witnesses: [witness_01, witness_02], defence_witness: true, card: "The teacher, and the officer who followed the number.", about: "The complainant and the officer who followed the number to the shop. About twenty-five minutes."}
+  long: {witnesses: [witness_01, witness_02, witness_03, witness_04], defence_witness: true, card: "Four witnesses, the examiner and the shop's owner too.", about: "The whole trial: four State witnesses, and your own if you call him. About an hour."}
+variables:
+  messages:
+    kept: "The complainant kept the messages on her phone. No one at the Agency examined that phone."
+    deleted: "The complainant deleted the messages the same night. What the file holds is pictures of her screen."
+  sealing:
+    unsealed: "The phone from the shop went to the laboratory in an open envelope. No seal is mentioned anywhere."
+    late: "The phone from the shop was sealed only on 29 May, ten days after it was taken."
+  report:
+    bare: "The laboratory's report does not say how the phone's contents were kept from changing."
+    full: "The laboratory's report records a hash value, and says that nothing was added to the phone after it was taken."
+  prosecutor:
+    junior: "State counsel is new to electronic crimes."
+    senior: "State counsel has prosecuted electronic crimes since the Act was made."
+  bench:
+    patient: "The Judge is known to let counsel develop a point."
+    strict: "The Judge is known to have little patience for repetition or idle objections."
+  composure:
+    steady: "Hina Tariq is calm in the box."
+    guarded: "Hina Tariq is guarded, and answers a question that hurts the State only when pressed."
+  alibi:
+    ticket: "Naveed Anjum, the accused's cousin, says that the accused was at his house in Gujranwala that night. He has a bus ticket for that evening."
+    memory: "Naveed Anjum, the accused's cousin, says that the accused was at his house in Gujranwala that night. He has nothing in writing, and never told the Agency."

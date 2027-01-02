@@ -1,0 +1,19 @@
+# What each kind of player argues when the trial is played over and over to set its thresholds (evaluation/trial_balance.py).
+defence:
+  careful: >-
+    The identification is unsafe: she never saw his face and no parade was held. The chain is broken: the tower and the CCTV place
+    no one. The knife came from a shared storeroom and the blood is unmatched. Motive is not proof. She is related to the widow.
+    The FIR does not support this case. The investigation asked no one else. The doctor names no one.
+  ordinary: >-
+    The identification is unsafe because she never saw his face. The chain is broken.
+  idle: >-
+    My client is innocent.
+prosecution:
+  careful: >-
+    The motive is proved by the debt. The circumstances form one complete chain. She knew him by sight and her identification is
+    sound. The discrepancies are minor. She has no reason to lie. The doctor supports the time. The alibi is an afterthought by a
+    friend.
+  ordinary: >-
+    The motive is proved. The circumstances form one chain.
+  idle: >-
+    He did it, my Lord.

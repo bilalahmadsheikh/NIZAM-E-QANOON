@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'package:flutter/material.dart' show AppLifecycleListener, ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import '../contracts/library_models.g.dart';
 import '../data/area_store.dart';
 import '../data/library_repository.dart';
+import '../domain/course.dart';
+import '../domain/court_fee.dart';
+import '../domain/forum.dart';
+import '../domain/limits.dart';
 import '../domain/reading_mode.dart';
 import '../platform/source_actions.dart';
 export '../domain/reading_mode.dart';
@@ -14,9 +19,24 @@ String pakistanDate() => DateTime.now()
     .add(const Duration(hours: 5))
     .toIso8601String()
     .substring(0, 10);
-final asOfProvider = StateProvider<String>((ref) => pakistanDate());
-final darkModeProvider = StateProvider<bool>((ref) => false);
-final readerSizeProvider = StateProvider<double>((ref) => 19);
+
+/// The date the law is read at (INV-5). It is never remembered: a past date left over from last week would be a wrong answer today. An app
+/// left open overnight moves to the new day when it is next looked at, unless the reader chose a date (D-468).
+final asOfProvider = StateProvider<String>((ref) {
+  final opened = pakistanDate();
+  final life = AppLifecycleListener(onResume: () {
+    if (ref.controller.state == opened && pakistanDate() != opened) ref.invalidateSelf();
+  });
+  ref.onDispose(life.dispose);
+  return opened;
+});
+/// The phone's own light or dark until the reader keeps one (D-468).
+final appearanceProvider = StateNotifierProvider<Kept<ThemeMode>, ThemeMode>((ref) =>
+    Kept(Remembered.appearance, ThemeMode.system, (m) => m.name, (word) => ThemeMode.values.where((m) => m.name == word).firstOrNull));
+final readerSizeProvider = StateNotifierProvider<Kept<double>, double>((ref) => Kept(Remembered.textSize, 19.0, (v) => '${v.round()}', (word) {
+      final size = double.tryParse(word);
+      return size != null && size >= 15 && size <= 29 ? size : null;
+    }));
 final urduContentProvider = StateProvider<bool>((ref) => false);
 final sourceActionsProvider = Provider<SourceActions>((ref) => SourceActions());
 /// The one backend address: the library and the document factory (state/documents_state.dart) both read it.
@@ -129,29 +149,43 @@ final provisionProvider = FutureProvider.autoDispose
     );
 
 /// The reading mode (domain/reading_mode.dart): density and tools, never a different law or status.
-final readingModeProvider = StateNotifierProvider<ReadingModeNotifier, ReadingMode>((ref) => ReadingModeNotifier());
+final readingModeProvider = StateNotifierProvider<Kept<ReadingMode>, ReadingMode>((ref) => Kept(
+    Remembered.reader, ReadingMode.everyday, (m) => m.name, (word) => ReadingMode.values.where((m) => m.name == word).firstOrNull));
 
-/// The mode, remembered on the device (D-432): read once at start, written whenever it changes.
-class ReadingModeNotifier extends StateNotifier<ReadingMode> {
+/// One choice, remembered on the device (D-432, D-468): read once at start, written whenever the reader changes it. A choice made
+/// before the device has answered is never overwritten by the older one.
+class Kept<T> extends StateNotifier<T> {
+  final Remembered _where;
+  final String Function(T) _word;
+  final T? Function(String) _read;
+  /// told whether the reader has ever chosen, once the device has answered and again when they choose
+  final void Function(bool chosen)? _known;
   bool _chosen = false;
-  ReadingModeNotifier([super.state = ReadingMode.everyday]) {
-    ReadingModeStore.load().then((name) {
-      final saved = ReadingMode.values.where((m) => m.name == name);
-      if (mounted && !_chosen && saved.isNotEmpty) state = saved.first;
+  Kept(this._where, super.state, this._word, this._read, [this._known]) {
+    _where.load().then((word) {
+      if (!mounted || _chosen) return;
+      final saved = word == null ? null : _read(word);
+      if (saved != null) state = saved;
+      _known?.call(saved != null);
     });
   }
-  void choose(ReadingMode mode) {
+  void choose(T value) {
     _chosen = true;
-    state = mode;
-    ReadingModeStore.save(mode.name);
+    state = value;
+    _known?.call(true);
+    _where.save(_word(value));
   }
 }
 
 /// A law's served sections, paged ahead of the reader's scroll. The served count and the law's serving record
 /// arrive with the first page and are kept beside the list.
-final sectionsHeadProvider = StateProvider.family<SectionPage?, String>((ref, id) => null);
+final sectionsHeadProvider = StateProvider.family<SectionPage?, SectionsQuery>((ref, q) => null);
+
+/// A law's sections, or only those [find] names: '' for all of them.
+typedef SectionsQuery = ({String law, String find});
+
 final sectionsProvider = StateNotifierProvider.autoDispose
-    .family<Pager<SectionItem>, AsyncValue<Paged<SectionItem>>, String>((ref, id) {
+    .family<Pager<SectionItem>, AsyncValue<Paged<SectionItem>>, SectionsQuery>((ref, q) {
   final repo = ref.watch(repositoryProvider);
   final day = ref.watch(asOfProvider);
   final territory = ref.watch(territoryProvider);
@@ -161,9 +195,9 @@ final sectionsProvider = StateNotifierProvider.autoDispose
   ref.onResume(() => timer?.cancel());
   ref.onDispose(() => timer?.cancel());
   return Pager((after) async {
-    final page = await repo.sections(id, day, territory: territory, after: after);
+    final page = await repo.sections(q.law, day, territory: territory, find: q.find, after: after);
     if (after == null) {
-      Future.microtask(() => ref.read(sectionsHeadProvider(id).notifier).state = page);
+      Future.microtask(() => ref.read(sectionsHeadProvider(q).notifier).state = page);
     }
     return (page.items, page.next_cursor);
   });
@@ -195,11 +229,37 @@ final heritageProvider = FutureProvider<HeritagePage>(
 
 /// The reader's territory ('' = none chosen: every law is returned, each with its own reach). Part of the scope,
 /// like the date: a Punjab reader must not be served a law that does not run in Punjab (docs/04 Â§6).
-final territoryProvider = StateProvider<String>((ref) => '');
+/// Remembered on the device and read at start, so the library and the chat use it from the first page (D-468).
+final territoryProvider = StateNotifierProvider<Kept<String>, String>((ref) => Kept(Remembered.area, '', (area) => area, (word) => word,
+    (chosen) => ref.read(areaChosenProvider.notifier).state = chosen));
+
+/// null until the device has been asked; then whether the reader has ever said where they live
+final areaChosenProvider = StateProvider<bool?>((ref) => null);
 
 /// The language answers are written in for this reader (D-367): 'en' or 'ur'. Remembered on the device
-/// (AnswerLanguageStore). The law's own words stay in the enacted language whatever is chosen.
-final answerLanguageProvider = StateProvider<String>((ref) => 'en');
+/// (Remembered.language). The law's own words stay in the enacted language whatever is chosen.
+final answerLanguageProvider = StateNotifierProvider<Kept<String>, String>(
+    (ref) => Kept(Remembered.language, 'en', (l) => l, (word) => word == 'ur' ? 'ur' : 'en'));
+
+/// Which court or office a trouble goes to (docs/06 §8, D-477)
+final troublesProvider = FutureProvider<List<TroubleGroup>>((ref) => ref.watch(repositoryProvider).troubles());
+final placeProvider = FutureProvider.autoDispose.family<ForumAnswer, ({String trouble, String area})>(
+    (ref, key) => ref.watch(repositoryProvider).place(key.trouble, key.area));
+
+/// How a case goes, stage by stage (docs/06 §10, D-495)
+final coursesProvider = FutureProvider<List<CourseAbout>>((ref) => ref.watch(repositoryProvider).courses());
+final courseProvider =
+    FutureProvider.autoDispose.family<Course, ({String key, String area})>((ref, k) => ref.watch(repositoryProvider).course(k.key, k.area));
+
+/// The court fee (docs/06 §8, D-476)
+final feeKindsProvider = FutureProvider<List<FeeKind>>((ref) => ref.watch(repositoryProvider).feeKinds());
+final courtFeeProvider = FutureProvider.autoDispose.family<CourtFee, ({String kind, String area, String amount})>(
+    (ref, key) => ref.watch(repositoryProvider).courtFee(key.kind, key.area, key.amount));
+
+/// Time limits (docs/06 §7): what people ask one for, and the cases the law prints for it.
+final limitSituationsProvider = FutureProvider<List<LimitGroup>>((ref) => ref.watch(repositoryProvider).limitSituations());
+final limitCasesProvider = FutureProvider.autoDispose.family<LimitCases, ({String area, String about, String q})>(
+    (ref, key) => ref.watch(repositoryProvider).limitCases(key.area, about: key.about, q: key.q));
 
 // ------------------------------------------------------------------------------------------ precedent (D-184)
 

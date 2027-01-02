@@ -2,7 +2,7 @@
 
 Set 2: the core codes (PPC, CrPC, CPC, Contract, Qanun-e-Shahadat, Limitation, TPA, Specific Relief), personal law and online offences.
 
-Corpus revision f1be6ff. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
+Corpus revision bff2e62. Strata: citizen 20, professional 12, procedural 8, urdu 5, unanswerable 5.
 Status: **draft** — A0 authoring and A3 identity resolution only. Not gold until two legal annotators (A1) and a senior advocate (A2) have reviewed it; do not tune or report on it before then.
 
 ## S2-C01 · citizen · fed/kp · as of 2026-11-16 · expect **answer**
@@ -42,9 +42,9 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Police arrested my brother last night. How long can they keep him before taking him to a magistrate?
 
 - *Proposition:* A person arrested must be produced before a magistrate within twenty-four hours of arrest, excluding travel time, and may not be detained beyond that without a magistrate's authority; he must be told the grounds of arrest and may consult a lawyer of his choice.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in sindh) · `f91aa1ac-0d60-44b9-90ee-e8bfa14c7ca0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in sindh) · `955df7cc-8684-4e5f-97d3-3a902e5c84dc` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Safeguards as to arrest and detention No person who is arrested shall be detained in custody without being informed, as soon as may be, of the grounds for such arrest, nor shall he be denied the right to consult and be defended by a legal practitioner of his c
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 61 (current: owner_presumption_in_force; served in sindh) · `1825bf79-3e3a-463d-80a6-7a0673b0e67e` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 61 (current: owner_presumption_in_force; served in sindh) · `87bae437-59af-4065-96e9-b68f61175acb` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > Person arrested not to be detained more than twenty-four hours No police-officer shall detain in custody a person arrested without warrant for a longer period than under all the circumstances of the case is reasonable, and such period shall not, in the absence
 
 ## S2-C06 · citizen · fed/punjab · as of 2026-11-16 · expect **answer**
@@ -52,7 +52,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** The police station in Multan refuses to register my complaint. Who can I go to?
 
 - *Proposition:* A Justice of the Peace may, on a complaint, issue appropriate directions to the police concerned on non-registration of a criminal case.
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 22A (current: owner_presumption_in_force; served in punjab) · `09996e31-ae66-44a8-b151-7cceec722fcb` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 22A (current: owner_presumption_in_force; served in punjab) · `78e33208-5cdd-4351-ba17-ef289c3b7890` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > Powers of Justices of the peace __ (1) A Justice of the Peace for any local area shall, for the purpose of making an arrest, have within such area all the powers of a police-officer referred to in section 54 and of an officer in charge of a police-station refe
 
 ## S2-C07 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -130,7 +130,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** My contract says I must pay one lakh rupees if I am late. Do I have to pay the full amount?
 
 - *Proposition:* The party complaining of breach gets reasonable compensation not exceeding the sum named, whether or not actual loss is proved — not automatically the full sum.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 74 (current: owner_presumption_in_force; served in sindh) · `62fd6da1-f3b8-4dab-913a-df57bdac04c3` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 74 (current: owner_presumption_in_force; served in sindh) · `d659b1d7-73d7-4a75-b35f-02bb7a6883a0` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Compensation for breach of contract where penalty stipulated for 2[When a contract has been broken, if a sum is named in the contract as the amount to be paid in case of such breach, or if the contract contains any other stipulation by way of penalty, the part
 
 ## S2-C16 · citizen · fed/balochistan · as of 2026-11-16 · expect **conditional**
@@ -138,7 +138,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** I agreed to supply goods but a new government ban makes it illegal. Am I still bound?
 
 - *Proposition:* A contract to do an act that afterwards becomes impossible, or unlawful because of an event the promisor could not prevent, becomes void when the act becomes impossible or unlawful.
-- **Necessary (grade 3)** — Contract Act, 1872, s./art. 56 (current: owner_presumption_in_force; served in balochistan) · `a3c13053-c264-4b06-b581-269ff015b979` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
+- **Necessary (grade 3)** — Contract Act, 1872, s./art. 56 (current: owner_presumption_in_force; served in balochistan) · `ecd5368a-2f4d-4362-9803-f0152158ae3a` · [source](https://pakistancode.gov.pk/pdffiles/administrator8332a6df32386960ac7d81a5cf7aade2.pdf)
   > Agreement to do impossible act An agreement to do an act impossible in itself is void. Contract to do act afterwards becoming impossible or unlawful. A contract to do an act which, after the contract is made, becomes impossible, or, by reason of some event whi
 
 ## S2-C17 · citizen · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -190,7 +190,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** When may police arrest without a warrant?
 
 - *Proposition:* Section 54 CrPC lets police arrest without a warrant, among others, a person concerned in a cognizable offence or against whom a reasonable complaint, credible information or reasonable suspicion exists.
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 54 (current: owner_presumption_in_force; served in sindh) · `9477dd5a-684b-4c2f-b933-9e3f3c6b4cd6` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 54 (current: owner_presumption_in_force; served in sindh) · `43b1c64a-f321-4598-8ead-0b1a5d4239c1` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > When police may arrest without warrant __ (1) Any police-officer may, without an order from a Magistrate and without a warrant, arrest— first, any person who has been concerned in any cognizable offence or against whom a reasonable complaint has been made or c
 
 ## S2-P03 · professional · fed/kp · as of 2026-11-16 · expect **answer**
@@ -198,7 +198,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Which PPC offences may be compounded, and by whom?
 
 - *Proposition:* Section 345 CrPC lists, in its tables, the PPC offences that may be compounded and the person by whom each may be compounded.
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 345 (current: owner_presumption_in_force; served in kp) · `e5965417-8d38-466a-9450-7aa310f50ebd` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 345 (current: owner_presumption_in_force; served in kp) · `948178f5-0f4d-4ba0-8be5-692668fc822f` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > Compounding offences __ (1) The offences punishable under the sections of the Pakistan Penal Code (XLV of 1860) 5[specified] in the first two columns of the table next following may be compounded by the persons mentioned in the third column of that table:__ Pe
 
 ## S2-P04 · professional · fed/ict · as of 2026-11-16 · expect **answer**
@@ -206,7 +206,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Constitutional protection against double punishment and self-incrimination
 
 - *Proposition:* No person shall be prosecuted or punished for the same offence more than once, or be compelled to be a witness against himself.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 13 (current: owner_presumption_in_force; served in ict) · `13dc532a-5f1d-4926-945c-ce5495fd66a0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 13 (current: owner_presumption_in_force; served in ict) · `01a4f13c-cda0-48fc-85d8-d83b58a69f11` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Protection against double punishment and self-incrimination No person__ shall be prosecuted or punished for the same offence more than once; or shall, when accused of an offence, be compelled to be a witness against himself.
 
 ## S2-P05 · professional · fed/balochistan · as of 2026-11-16 · expect **answer**
@@ -214,7 +214,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** Can a law punish an act that was not an offence when it was done?
 
 - *Proposition:* No law may authorise punishment for an act not punishable when done, or a greater or different penalty than the law then prescribed — except for laws on abrogation or subversion of a Constitution since 23 March 1956.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 12 (current: owner_presumption_in_force; served in balochistan) · `b60945d1-a9f8-4f3a-8769-d3a263a52743` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 12 (current: owner_presumption_in_force; served in balochistan) · `4e0ffdca-41df-4128-86da-0c5131e34ca5` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Protection against retrospective punishment No law shall authorize the punishment of a person__ for an act or omission that was not punishable by law at the time of the act or omission; or for an offence by a penalty greater than, or of a kind different from, 
 
 ## S2-P06 · professional · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -232,7 +232,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 - *Proposition:* A document required by law to be attested cannot be used as evidence until at least two attesting witnesses (if alive and available) are called to prove its execution; a registered document, other than a will, needs no attesting witness unless its execution is specifically denied.
 - **Necessary (grade 3)** — Qanun-e-Shahadat, 1984, s./art. 79 (current: owner_presumption_in_force; served in punjab) · `558f55ba-5c70-479c-8ab4-118766e8483c` · [source](https://pakistancode.gov.pk/pdffiles/administrator01031a2c8cddc523d08a0df0ec37d7d0.pdf)
   > Proof of execution of document required by law to be attested If a document is required by law to be attested, it shall not be used as evidence until two attesting witnesses at least have been called for the purpose of proving its execution, if there be two at
-- **Relevant (grade 3)** — Qanun-E-Shahadat Order, 1984, s./art. 79 (current: owner_presumption_in_force; served in punjab) · `86a1beca-f7c4-4f3c-bb7e-2568e7a34937` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/QANUN-E-SHAHADAT_ORDER%2C_1984.doc.pdf)
+- **Relevant (grade 3)** — Qanun-E-Shahadat Order, 1984, s./art. 79 (current: owner_presumption_in_force; served in punjab) · `46a23ff8-b29f-4a46-ad37-b643d2478abe` · [source](https://punjabcode.punjab.gov.pk/uploads/articles/QANUN-E-SHAHADAT_ORDER%2C_1984.doc.pdf)
   > Proof of execution of document required by law to be attested. – If a document is required by law to be attested, it shall not be used as evidence until two attesting witnesses of least have been called for the purpose of proving its execution, if there be two
 
 ## S2-P08 · professional · fed/kp · as of 2026-11-16 · expect **answer**
@@ -280,7 +280,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** The civil court decided against me. Can I appeal, even though the decree was ex parte?
 
 - *Proposition:* An appeal lies from every decree passed in original jurisdiction, including an ex parte decree, but not from a decree passed with the parties' consent.
-- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 96 (current: owner_presumption_in_force; served in sindh) · `19bce19a-8d4a-4397-a4b6-59a94e738fd4` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
+- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 96 (current: owner_presumption_in_force; served in sindh) · `b1dfbaaa-05c1-4ba9-b428-b37c2f9aa3e8` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
   > Appeal from original decree Save where otherwise expressly provided in the body of this Code or by any other law for the time being in force, an appeal shall lie from every decree passed by any Court exercising original jurisdiction to the Court authorized to 
 
 ## S2-R02 · procedural · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -288,7 +288,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** No appeal lies from the trial court's order. Can the High Court still correct it?
 
 - *Proposition:* In a case decided by a subordinate court where no appeal lies, the High Court may interfere in revision if the court exercised a jurisdiction it lacked, failed to exercise one it had, or acted illegally or with material irregularity.
-- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 115 (current: owner_presumption_in_force; served in sindh) · `6ce0dffd-1d91-4fed-8b0b-f22dc360eb28` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
+- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 115 (current: owner_presumption_in_force; served in sindh) · `651791b8-b99a-46cb-bc1b-dfd6d095ecc2` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
   > Revision A High Court may call for the record of any case which has been decided by any Court subordinate to that High Court and in which no appeal lies thereto, and if such subordinate Court appears__ to have exercised a jurisdiction not vested in it by law; 
 
 ## S2-R03 · procedural · fed/kp · as of 2026-11-16 · expect **answer**
@@ -296,7 +296,7 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** A decree against my land was obtained by fraud. Do I file a new suit?
 
 - *Proposition:* A person challenging a judgment, decree or order on the plea of fraud, misrepresentation or want of jurisdiction applies to the court that passed the final judgment, decree or order — not by a separate suit.
-- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 12 (current: owner_presumption_in_force; served in kp) · `e0f49440-656a-4fe0-b915-d5489383fbbc` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
+- **Necessary (grade 3)** — Code of Civil Procedure, 1908, s./art. 12 (current: owner_presumption_in_force; served in kp) · `7c5c5701-7ef7-4c40-89c5-54996ed8dafc` · [source](https://pakistancode.gov.pk/pdffiles/administrator6598dabbad120033d4d42d717dcf9755.pdf)
   > Bar to further suits (1)] Where a plaintiff is precluded by rules from instituting a further suit in respect of any particular cause of action, he shall not be entitled to institute a suit in respect of such cause of action in any Court to which this Code appl
 
 ## S2-R04 · procedural · fed/sindh · as of 2026-11-16 · expect **answer**
@@ -356,9 +356,9 @@ Status: **draft** — A0 authoring and A3 identity resolution only. Not gold unt
 **Q:** پولیس گرفتاری کے بعد کسی کو مجسٹریٹ کے سامنے پیش کیے بغیر کتنی دیر تک رکھ سکتی ہے؟
 
 - *Proposition:* Within twenty-four hours of arrest, excluding travel time.
-- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in punjab) · `f91aa1ac-0d60-44b9-90ee-e8bfa14c7ca0` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
+- **Necessary (grade 3)** — Constitution of the Islamic Republic of Pakistan, s./art. 10 (current: owner_presumption_in_force; served in punjab) · `955df7cc-8684-4e5f-97d3-3a902e5c84dc` · [source](https://pakistancode.gov.pk/pdffiles/administrator9d8e2ecc414c6d3371ac41114b61a2c4.pdf)
   > Safeguards as to arrest and detention No person who is arrested shall be detained in custody without being informed, as soon as may be, of the grounds for such arrest, nor shall he be denied the right to consult and be defended by a legal practitioner of his c
-- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 61 (current: owner_presumption_in_force; served in punjab) · `1825bf79-3e3a-463d-80a6-7a0673b0e67e` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
+- **Necessary (grade 3)** — Code of Criminal Procedure, 1898, s./art. 61 (current: owner_presumption_in_force; served in punjab) · `87bae437-59af-4065-96e9-b68f61175acb` · [source](https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf)
   > Person arrested not to be detained more than twenty-four hours No police-officer shall detain in custody a person arrested without warrant for a longer period than under all the circumstances of the case is reasonable, and such period shall not, in the absence
 
 ## S2-U03 · urdu · fed/sindh · as of 2026-11-16 · expect **answer**

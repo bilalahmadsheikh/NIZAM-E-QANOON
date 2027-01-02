@@ -101,7 +101,7 @@ class BundleItem:
 class GroundingContext:
     query: QuerySpec
     filters: Filters
-    items: tuple                     # BundleItem, served order: the BUNDLE the gate judged, and at most one more (_late_item)
+    items: tuple                     # BundleItem, served order: the BUNDLE the gate judged, and at most four more (_late_item)
     confidence: float
     threshold: float
     gate: dict                       # mode, calibration version, features, p, tau, decision
@@ -141,6 +141,7 @@ def _items(cands) -> tuple:
 
 
 LATE_WITHIN = 20             # how far down the reranked order the one further unit may stand
+LAY_WITHIN, LAY_MOST = 30, 3   # the same for units holding the statute's words for a lay term, and how many (D-483)
 
 
 def _late_item(r: LexicalResult, g: dict) -> tuple:
@@ -149,10 +150,26 @@ def _late_item(r: LexicalResult, g: dict) -> tuple:
     ("non-registration of a criminal case") for "the police refuse to register my FIR". () for any other question"""
     late = ((r.trace or {}).get("rerank") or {}).get("late_lines") or {}
     extra = next((c for c in r.candidates[BUNDLE:LATE_WITHIN] if c.unit_id in late and c.rerank_score is not None), None)
+    lay = _lay_items(r, g, extra)
     if extra is None:
-        return ()
+        return lay
     g["late_unit"] = {"unit_id": extra.unit_id, "rank": extra.rank, "rerank_score": extra.rerank_score}
-    return (extra,)
+    return (extra, *lay)
+
+
+def _lay_items(r: LexicalResult, g: dict, late) -> tuple:
+    """D-483: the same admission, for the best-ranked units whose text holds the statute's words for the lay term asked about:
+    Guardians and Wards Act ss.25 and 17 for "can I keep my children", which the reranker sets below the divorce laws of two
+    communities the question never names. Fewer when the bundle already holds such a unit"""
+    tr = r.trace or {}
+    lay = set((tr.get("rerank") or {}).get("lay_units") or ()) | set((tr.get("within_law") or {}).get("lay_units") or ())
+    if not lay:
+        return ()
+    room = LAY_MOST - sum(c.unit_id in lay for c in r.candidates[:BUNDLE])
+    out = [c for c in r.candidates[BUNDLE:LAY_WITHIN] if c.unit_id in lay and c.rerank_score is not None and c is not late][:max(room, 0)]
+    if out:
+        g["lay_units"] = [{"unit_id": c.unit_id, "rank": c.rank, "rerank_score": c.rerank_score} for c in out]
+    return tuple(out)
 
 
 # --- features (the rule's F1-F3; evals/gate_features.py computes them with this same function) ---------------------
@@ -334,24 +351,36 @@ def pre_veto(spec: QuerySpec, filters: Filters, today: date | None = None) -> sc
 
 def retrieve(question, filters: Filters, k: int = 50, connect_fn=None, encoder=None, reranker=None,
              today: date | None = None, cal: dict | None = None, assemble: bool = True,
-             territory_check: bool = True, parts: list[str] | None = None):
+             territory_check: bool = True, parts: list[str] | None = None, other_words=None):
     """THE port (docs/04 §11.1): GroundingContext | Abstention, nothing else. `parts` (D-376, query.search_parts):
-    each question of a several-question text, searched and gated on its own beside the whole. A passing context is assembled
+    each question of a several-question text, or a question's English reading (D-458), searched and gated on its own beside
+    the whole. A passing context is assembled
     (docs/04 §7, nizam.retrieval.assembly) before it is returned; `assemble=False` returns the gate's bare context
     (evaluation of the gate alone). `territory_check=False` (D-337, the app's "all areas" answer): the province veto
     (step 3) is not applied, so a question asked for no place is answered from every place the bundle holds, each
-    unit carrying its own law and jurisdiction; the calibrated threshold (step 5) is unchanged (INV-2)."""
+    unit carrying its own law and jurisdiction; the calibrated threshold (step 5) is unchanged (INV-2).
+    `other_words` (D-471), a function giving the question in a statute's words or None, is called only when every search
+    above declined for want of evidence; its text is searched once, through the same gate at the same threshold."""
     spec = question if isinstance(question, QuerySpec) else parse(question)
     kw = dict(k=k, connect_fn=connect_fn, encoder=encoder, reranker=reranker, today=today, cal=cal,
               territory_check=territory_check)
     out = _search(spec, filters, **kw)
     if not assemble:
         return out
-    if parts and len(parts) >= 2:
-        return _with_parts(spec, filters, out, parts, kw)
-    if not isinstance(out, GroundingContext):
+    first = out
+    if parts:
+        out = _with_parts(spec, filters, out, parts, kw)
+    elif isinstance(out, GroundingContext):
+        out = _assembled(out, connect_fn)
+    if other_words is None or not isinstance(out, Abstention) or out.code != "INSUFFICIENT_EVIDENCE" \
+            or (out.trace or {}).get("degraded") or not isinstance(first, Abstention):
         return out
-    return _assembled(out, connect_fn)
+    text = other_words()
+    if not text or pre_veto(parse(text), filters, today):
+        return out
+    again = _with_parts(spec, filters, first, [text], kw, name="law_words")
+    before = [r for r in (out.gate or {}).get("parts") or [] if r["search"] != "whole"]       # INV-3: every search kept
+    return replace(again, gate={**again.gate, "parts": [again.gate["parts"][0], *before, *again.gate["parts"][1:]]})
 
 
 def _search(spec: QuerySpec, filters: Filters, k, connect_fn, encoder, reranker, today, cal, territory_check):
@@ -387,7 +416,7 @@ def _part_record(text: str, out) -> dict:
                 rule=g.get("rule"))
 
 
-def _with_parts(spec: QuerySpec, filters: Filters, whole, parts: list[str], kw: dict):
+def _with_parts(spec: QuerySpec, filters: Filters, whole, parts: list[str], kw: dict, name: str = "part"):
     """D-376: a text that asks several questions is searched as a whole (as before) AND each question on its own
     (query.search_parts). Every search passes or fails its own calibrated gate; the threshold is the same, never
     lowered (INV-2). The evidence is the union of the passing searches', the whole's first, then each part's, each
@@ -395,7 +424,7 @@ def _with_parts(spec: QuerySpec, filters: Filters, whole, parts: list[str], kw: 
     search passes, the whole's Abstention is returned, every part's decision in its gate record (INV-3). A degraded
     search (a GPU model down) makes the result degraded: the caller refuses it (D-364)."""
     searched = [("whole", spec.text, whole)] + [
-        (f"part{n}", t, _search(parse(t), filters, **kw)) for n, t in enumerate(parts, 1)]
+        (f"{name}{n}", t, _search(parse(t), filters, **kw)) for n, t in enumerate(parts, 1)]
     record = [dict(_part_record(t, o), search=name) for name, t, o in searched]
     degraded = next((o.degraded for _, _, o in searched if isinstance(o, GroundingContext) and o.degraded), None) \
         or next((str((o.trace.get("degraded") or {}).get("mode") or o.code) for _, _, o in searched

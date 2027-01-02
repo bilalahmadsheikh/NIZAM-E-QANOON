@@ -5,15 +5,15 @@ statutory corpus and judicial precedent of the federation and four provinces, an
 14 Nov 2026) Islamabad Capital Territory, Azad Jammu & Kashmir and Gilgit-Baltistan — docs/02 §2.2
 already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI FCSE, four developers.
 
-**Where things stand (15 Dec 2026).** Each layer as built; the full history, with every figure, is in
-`docs/DECISION-LOG.md` (D-001 to D-456) and the live counts in `docs/DATABASE-STATE.md`.
+**Where things stand (2 Jan 2027).** Each layer as built; the full history, with every figure, is in
+`docs/DECISION-LOG.md` (D-001 to D-498) and the live counts in `docs/DATABASE-STATE.md`.
 
 - **L1 corpus — done.** 10,809 laws released, none held (federal, the four provinces, ICT, AJK, GB), each served as at a
   date and in a territory through `operative_provision`; 64,273 judgments from 12 courts, case records, paragraphs,
   statute citations linked at the decision date (329,628 of 437,377 resolved), appeal chains, treatments, withheld names
   (D-116–D-166). Scans (874 AJK, 151 GB) wait for OCR by owner rule; everything not held is in `docs/PENDING-REGISTER.md`
-  and `docs/SOURCES-NOT-HELD-2026-11-26.md`. `./nz audit`: 59 criteria, all pass.
-- **L2 storage — done.** PostgreSQL 17, migrations 0000–0163, chunks as offsets, BM25 (pg_search), two dense spaces
+  and `docs/SOURCES-NOT-HELD-2026-11-26.md`. `./nz audit`: 61 criteria.
+- **L2 storage — done.** PostgreSQL 17, migrations 0000–0164, chunks as offsets, BM25 (pg_search), two dense spaces
   (bge-m3 `bit(1024)`, Qwen3-Embedding-8B `bit(4096)`), link tables, the INV-3 generation record (0151–0152).
 - **L3 retrieval — closed for the statute book** (`docs/RETRIEVAL-STATE-2026-11-21.md`): `retrieve() ->
   GroundingContext | Abstention`, citation fast path, fusion, rerank, calibrated gate, assembly; precedent search with a
@@ -118,8 +118,23 @@ already listed the AJK and GB assemblies as P1 sources. Final Year Project, GIKI
   golden-dev decision moved); a writer session starts from a kept llama-server in about 7 minutes, not 45. The writer's own settings gave no gain; a draft model does
   (D-452: 69 tokens a second written against 41, golden dev 250 against 249), on by default since it was timed live: whole answers 104 → 75 s, D-456; `NQ_WRITER_DRAFT=0` turns it off).
 - **Tested as a reader and as a lawyer, 2 Jan (D-455):** typed law names and "Order VII Rule 11 CPC" are found; a refused FIR finds CrPC s.22-A(6); a
-  declined question is offered to the judgment search; the Police Act 1861 is no longer current law in the provinces. Open: about 30
-  footnotes read as sections (CrPC s.497(5) is cited as "s. 3"), and Roman Urdu questions declined where English ones pass.
+  declined question is offered to the judgment search; the Police Act 1861 is no longer current law in the provinces.
+- **Three faults closed, 2 Jan:** one faulty statement is left out alone and no longer refuses the whole answer (D-457: golden dev 249 → 252 of 268); a
+  question in Urdu or Roman Urdu is also searched in English through its own gate (D-458: 20 of 20 on dev Roman Urdu, and fewer wrong passes);
+  footnotes, decimal rates and numbers inside sentences no longer open sections, 62 laws (D-459; unchanged passages keep their vectors, D-461).
+- **The product seen from its readers (D-462–D-469):** built from `docs/DEMAND-RESEARCH.md`. A paper asked for in the chat is filled from what the person writes
+  and ends as Word or PDF (`/v1/documents/assist`); 18 new papers, **drafts until a person approves them** (`tools/papers/`); starting points for each
+  reader; every page read on a phone; request limits and a hearing that belongs to its player. The courtroom has three trials (murder, narcotics, online blackmail: D-466, D-492), and a case is a folder
+  of data (`simulation/legal/cases/<case>/`); all three play in the built player, the third without recorded voices yet (D-498).
+  The time there is to file is found and its last day counted from the law's own words (`nizam/domain/limitation/`, `/v1/limitation/*`, D-469);
+  the court fee and the court or office to go to are read the same way (`nizam/domain/court_fee/`, `forum/`, D-476, D-477), with the steps
+  the law prints before, during and after a case (D-478, D-479), and a criminal or civil case stage by stage in each area's own law (`nizam/domain/course/`, `/v1/courses`, D-495). Hearing dates and last days are kept on the phone only, with no account (D-480);
+  court calendars and the stamp and registration calculators of docs/06 §8 are not built. An answer links the page for its own trouble (D-474).
+  Without a GPU session speaking, the courtroom makes voices ahead only for the case somebody opens (D-475).
+- **Asked live as each reader, 2 Jan (D-483–D-493):** a term the law defines is found by its definition (D-484); a court's words are shown with its case (D-485); a slip of the press in an official copy is told
+  beside the text, never corrected in it (`nizam/storage/printed_slips.yaml`, D-487); a person hurt at work is told where to claim and by when (D-488); a number copied from the cited law is said without its
+  number and the claim kept (D-489); both links come even when a question gets no answer (D-490); a section one province has dropped says so, with its Act (D-496), and one it changed for itself says that (D-497); three over-strict checks eased (D-491: 449 stored live replies 335 → 337 verified, golden dev unchanged).
+  Stored golden packets name versions replaced in D-459: grade them with their own versions taken as live.
 
 ---
 
@@ -211,6 +226,7 @@ Layer rule: a layer calls **only** the layer immediately below it, plus the shar
 | `PENDING-REGISTER.md` | Every law and judgment not yet added, with why and what it needs (scans, holds, reprints, recrawls, courts not held); generated by `tools/pending_register.py`, rows in `docs/pending/*.csv` |
 | `DEFERRED-SOURCES.md` | Historical (D-100, 21 Nov): what was held until retrieval was finished; most of it has since landed (D-113–D-166), what is still open is in `PENDING-REGISTER.md`: FBR, SECP, PSX and GB drops, the AJK/GB scans, ~69k judgments, the acquisition exceptions; each with counts, the decision needed and a recommendation |
 | `COURT-VOICES.md` | How the courtroom's people speak (D-434): what the shows and the advocates teach, recorded and live voices, the accent, making the voice pack |
+| `DEMAND-RESEARCH.md` | What people in Pakistan bring to legal helplines and search for, by reader, each figure with its source; what the next features are chosen from (D-463) |
 | `API-LOGS.md` | What the API records about each request and what it never does (D-427) |
 | `corpus-atlas.html` | The project explained with charts (corpus, database structure, search results, what is left), figures as measured 19 Nov 2026; open in a browser |
 | `law-register/` | Every released law by name, one table per place, and `laws.csv` (35 columns per law); generated by `tools/law_register.py`, never edited by hand |
@@ -243,7 +259,7 @@ From the built corpus (`nizam_clean`), measured 4 Dec 2026 (`docs/DATABASE-STATE
   (pre-1947 archive texts and laws of places outside Pakistan); an as-made text carries its twin's currency.
   Laws whose force could not be verified are presumed in force (owner decision, 16 Nov). The presumption never
   covers a pre-1947 archive text of any kind
-- **Repeals at unit level:** 34 units in 12 laws repealed by a later law (0102), and 16 units in 2 laws that a
+- **Repeals at unit level:** 48 rows in 20 laws on 2 Jan (D-496), 34 units in 12 on 17 Nov, repealed by a later law (0102), and 16 units in 2 laws that a
   whole repeal excepts and so stay law (0103, e.g. Companies Ordinance 1984 Part VIIIA). Catalogue year and
   kind are corrected from the law's own text (0101). Measured 17 Nov
 - **10,887 source observations; 66 declared acquisition exceptions**, each with dated attempts
@@ -290,7 +306,7 @@ apps/mobile/   the Flutter app
 simulation/    Nomosphere: the courtroom service, case packets, evaluation, its Flutter app; unity/: the 3D courtroom
 ml/            the courtroom's Kaggle live backend (serve_qwen4.py, launch_live_qwen4.py, tunnel_relay.py)
 openapi/       the API contract the app's Dart client is generated from
-infra/         compose file, Postgres image, migrations (0000–0163), scripts (snapshot, export, restore)
+infra/         compose file, Postgres image, migrations (0000–0164), scripts (snapshot, export, restore)
 tools/         audit SQL, recorders, repair kits, finetune/, kaggle/ (nq_live.sh, nq_connect.sh, the training notebook)
 tests/         pure-function and database tests; the segmenter's regressions live here
 evals/golden/  golden sets 1–10 and the precedent sets (build_set*.py, draft JSONL, blank review sheets)

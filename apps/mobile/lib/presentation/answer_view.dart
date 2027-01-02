@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../design/components.dart';
+import '../domain/dates.dart';
 import '../domain/law_status.dart';
 import '../domain/reading_mode.dart';
+import 'statute_text.dart';
 
 /// The provinces and territories an answer can be scoped to (the scope band's own values).
 const answerTerritories = <String, String>{
@@ -623,6 +625,16 @@ class AnswerBody extends StatelessWidget {
               ),
               if (divisions.isNotEmpty) Text(divisions.join(' › '), style: small),
               if (status != null) Text(status, style: small),
+              for (final p in (c['print_notes'] as List? ?? const [])) PrintNote('$p'),
+              for (final w in [...(c['withdrawn_in'] as List? ?? const []), ...(c['changed_in'] as List? ?? const [])]
+                  .whereType<Map>())
+                AreaNote(
+                  territory: '${w['territory']}',
+                  byLaw: '${w['law']}',
+                  effect: '${w['effect'] ?? 'removed'}',
+                  onOpen: () =>
+                      context.push(w['provision_id'] == null ? '/instrument/${w['law_id']}' : '/provision/${w['provision_id']}'),
+                ),
               if (card != null && (card['reported_as'] as List? ?? const []).isNotEmpty)
                 Text('Reported as ${(card['reported_as'] as List).join('; ')}', style: small),
             ]),
@@ -900,15 +912,6 @@ String relationLine(Map r, String citing, String cited) {
   final read = r['verified'] == true ? 'verified' : 'read by machine from its words, not yet verified';
   final line = '$citing $verb $cited ($read).';
   return r['conflict'] == true ? '$line Both are shown; this answer does not choose between them.' : line;
-}
-
-const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/// '2026-12-16' -> '16 Dec 2026'; anything else as given
-String humanDate(String iso) {
-  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(iso);
-  if (m == null) return iso;
-  return '${int.parse(m[3]!)} ${_monthNames[int.parse(m[2]!) - 1]} ${m[1]}';
 }
 
 String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');

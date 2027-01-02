@@ -114,6 +114,86 @@ class FieldSpec {
   final String? message;
 }
 
+/// One detail the document assistant asks for or has filled (D-462).
+class AssistField {
+  const AssistField({required this.key, required this.label, required this.type, this.help, this.value = '', this.check = false});
+
+  factory AssistField.fromJson(Json j) => AssistField(
+        key: j['key'] as String,
+        label: j['label'] as String,
+        type: FieldType.values.asNameMap()[j['type']] ?? FieldType.text,
+        help: j['help'] as String?,
+        value: j['value'] as String? ?? '',
+        check: j['check'] as bool? ?? false,
+      );
+
+  final String key;
+  final String label;
+  final FieldType type;
+  final String? help;
+  final String value;
+
+  /// Read out of a longer message, so the person is asked to look at it.
+  final bool check;
+}
+
+/// The assistant's reply: what is being made, what it holds so far and what is asked next. The server keeps none of it, so
+/// the app holds it in memory and sends it back with the next message.
+class DocumentAssist {
+  const DocumentAssist({
+    required this.status,
+    this.templates = const [],
+    this.template,
+    this.lawyerNotice,
+    this.before,
+    this.values = const {},
+    this.filled = const [],
+    this.ask = const [],
+    this.problems = const [],
+    this.skipped = const [],
+    this.left = 0,
+    this.optional = const [],
+  });
+
+  factory DocumentAssist.fromJson(Json j) => DocumentAssist(
+        status: j['status'] as String,
+        templates: _list(j['templates'], DocumentSummary.fromJson),
+        template: j['template'] == null ? null : DocumentSummary.fromJson(j['template'] as Json),
+        lawyerNotice: j['lawyer_notice'] as String?,
+        before: j['before'] as String?,
+        values: {for (final e in (j['values'] as Json? ?? const {}).entries) e.key: '${e.value}'},
+        filled: _list(j['filled'], AssistField.fromJson),
+        ask: _list(j['ask'], AssistField.fromJson),
+        problems: [for (final p in _list(j['problems'], (p) => p)) (label: '${p['label']}', message: '${p['message']}')],
+        skipped: _strings(j['skipped']),
+        left: j['left'] as int? ?? 0,
+        optional: _list(j['optional'], AssistField.fromJson),
+      );
+
+  /// question, choose, nothing, collect or ready
+  final String status;
+  final List<DocumentSummary> templates;
+  final DocumentSummary? template;
+  final String? lawyerNotice;
+  final String? before;
+  final Map<String, String> values;
+  final List<AssistField> filled;
+  final List<AssistField> ask;
+  final List<({String label, String message})> problems;
+  final List<String> skipped;
+  final int left;
+  final List<AssistField> optional;
+
+  bool get filling => status == 'collect' || status == 'ready';
+}
+
+/// Details to open a document's form with; [make] makes the document at once.
+class DocumentDraft {
+  const DocumentDraft(this.values, {this.make = false});
+  final Map<String, String> values;
+  final bool make;
+}
+
 class DocumentDetail {
   const DocumentDetail({
     required this.summary,

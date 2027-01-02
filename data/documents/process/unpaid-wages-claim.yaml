@@ -1,0 +1,65 @@
+template_id: unpaid-wages-claim
+category: work_and_wages
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: The application is made within three years of the day the wages were due or the deduction was made;
+          a later one is admitted only if the Authority accepts the reason. Wages fall due by the seventh day after
+          the wage period, or the tenth where a thousand or more people work; on dismissal, by the second working
+          day.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/16-payment-of-wages-act-1936-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Payment of Wages Act 1936 (Punjab), sections 5 and 15(2).
+      office:
+        value: The Authority appointed for your area under section 15 of the Payment of Wages Act.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/16-payment-of-wages-act-1936-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Payment of Wages Act 1936 (Punjab), section 15(1).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Make two copies. One of them bears the court fee that is prescribed.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/payment-of-wages-procedure-rules-1937-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Payment of Wages (Procedure) Rules 1937, rule 3.
+      - text: The worker may apply, or a legal practitioner, an official of a registered trade union authorised
+          in writing, an Inspector, or the heirs of a worker who has died.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/16-payment-of-wages-act-1936-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Payment of Wages Act 1936 (Punjab), section 15(2).
+      - text: If someone else acts for you, give them a certificate of authorisation in Form D of the Rules.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/payment-of-wages-procedure-rules-1937-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Payment of Wages (Procedure) Rules 1937, rule 4.
+      - text: Present it to the Authority for your area. The district labour office can tell you who that is.
+      - text: It helps to take your appointment letter or card, pay slips, bank statement, attendance record and
+          any messages about the pay.
+      procedure_note: The name and address of the Authority in each district was not found on an official page.
+law:
+- document: 2265
+  unit: '15'
+  says: every such application shall be presented within
+- document: 2265
+  unit: '15'
+  says: three years
+- document: 2265
+  unit: '5'
+  says: shall be paid before the expiry of the second working day from the day on which his employment is terminated
+- document: 2265
+  unit: '3'
+  says: shall be responsible for the payment to persons employed by him of all wages
+- document: 2721
+  unit: '3'
+  says: shall be made in duplicate in Form A, Form B or Form C
+open_questions:
+- Who is the Authority under section 15 in each district of Punjab today?
+- What court fee does one copy bear?

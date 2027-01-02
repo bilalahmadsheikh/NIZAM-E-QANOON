@@ -97,12 +97,15 @@ class Ruling:
     why: str
 
 
-def load_articles(path: Path) -> dict[str, Article]:
-    """The examination articles, and beside them the rest of the courtroom's law (D-429), both verbatim from the corpus."""
+def load_articles(path: Path, more: tuple[Path, ...] = ()) -> dict[str, Article]:
+    """The examination articles, and beside them the rest of the courtroom's law (D-429) and a case's own (D-466), all
+    verbatim from the corpus."""
     items = yaml.safe_load(path.read_text(encoding="utf-8"))["articles"]
     wider = path.with_name("courtroom_law.yaml")
     if wider.is_file():
         items = yaml.safe_load(wider.read_text(encoding="utf-8"))["provisions"] + items
+    for extra in more:
+        items = yaml.safe_load(extra.read_text(encoding="utf-8"))["provisions"] + items
     articles = {item["id"]: Article(item["id"], item["title"], item["heading"], item["text"], item["provision_id"]) for item in items}
     missing = set(GROUND_ARTICLE.values()) | {"QSO-136", "QSO-138", "QSO-161"}
     missing -= set(articles)
@@ -148,9 +151,9 @@ class ExaminationPlan:
         return all(variables.get(key) == value for key, value in question.when)
 
     @classmethod
-    def load(cls, case_dir: Path, articles: dict[str, Article]) -> "ExaminationPlan":
+    def load(cls, case_dir: Path, articles: dict[str, Article], record_refs: tuple[str, ...] = ()) -> "ExaminationPlan":
         plan = cls(yaml.safe_load((case_dir / "examination.yaml").read_text(encoding="utf-8")), articles)
-        plan.attach(WitnessAccount.load(case_dir, set(CaseRag._record_refs)))
+        plan.attach(WitnessAccount.load(case_dir, set(record_refs or CaseRag._record_refs)))
         return plan
 
     def attach(self, account: WitnessAccount) -> None:

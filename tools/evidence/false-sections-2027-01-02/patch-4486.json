@@ -1,0 +1,13 @@
+[
+ {
+  "document_id": 4486,
+  "page_no": 160,
+  "render": "tools/evidence/false-sections-2027-01-02/4486-p160.png",
+  "render_sha256": "c6f54443429b2f415c77dd4161d4710396ef67c529e4c4361956ea825b79bd85",
+  "match_text": "provided in section \n242. ",
+  "before_text": "provided in section \n242. ",
+  "after_text": "provided in section 242. ",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 160 prints 'he chief executive of the company shall be responsible to make the payment in the manner provided in section 242. Explanation.—Dividend shall be deemed to have been declared on the date of the general'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ }
+]

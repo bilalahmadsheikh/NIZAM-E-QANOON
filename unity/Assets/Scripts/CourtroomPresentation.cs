@@ -569,7 +569,7 @@ namespace NizamEQanoon.Unity
             trialMode = isTrial;
             if (isTrial) caseBriefing ??= ReadingTrialFile;
             if (isTrial) LayoutLive();
-            caseLabel.text = isTrial ? "TRIAL PRACTICE  |  ADAPTED FROM AHMED KHAN'S APPEAL RECORD" : "CRIMINAL APPEAL 247/2026  |  AHMED KHAN v. THE STATE";
+            caseLabel.text = isTrial ? "TRIAL PRACTICE  |  " + TrialCases.Selected.title.ToUpperInvariant() : "CRIMINAL APPEAL 247/2026  |  AHMED KHAN v. THE STATE";
             courtActionsButton.gameObject.SetActive(isTrial);
             // In trial mode the writing row and the status line stop short of the choice rail (D-410); absolute, so switching modes is safe.
             var shift = isTrial ? DialogueRightInTrial + 16f : 0f; var right = isTrial ? DialogueRightInTrial - 18f : -34f;
@@ -614,8 +614,8 @@ namespace NizamEQanoon.Unity
         private void ShowCaseHome()
         {
             if (caseHome == null) caseHome = CreateCaseHome();
-            caseHome.transform.Find("Case Summary").GetComponent<TMP_Text>().text = trialStage == "complete" ? "HEARING COMPLETE\nReview your performance, then practise the case again." : "Review the record. Test the evidence. Make the argument.";
-            caseHome.transform.Find("Continue Case/Label").GetComponent<TMP_Text>().text = trialStage == "complete" ? "PRACTISE AGAIN" : LastEvent == null && !PlayerPrefs.HasKey("NizamEQanoon.TrialSession") ? "BEGIN HEARING" : "CONTINUE CASE"; // a saved hearing is restored on entry
+            caseHome.transform.Find("Case Summary").GetComponent<TMP_Text>().text = trialStage == "complete" ? "HEARING COMPLETE\nReview your performance, then practise the case again." : trialMode ? PlainText(TrialCases.Selected.about) : "Review the record. Test the evidence. Make the argument.";
+            caseHome.transform.Find("Continue Case/Label").GetComponent<TMP_Text>().text = trialStage == "complete" ? "PRACTISE AGAIN" : LastEvent == null && !PlayerPrefs.HasKey(TrialCases.SessionKey) ? "BEGIN HEARING" : "CONTINUE CASE"; // a saved hearing is restored on entry
             if (setupCards.Count > 0) RefreshSetup();
             ApplyCaseIdentity();
             caseHome.transform.SetAsLastSibling();
@@ -647,7 +647,7 @@ namespace NizamEQanoon.Unity
             var watermarkRect = watermark.GetComponent<RectTransform>(); watermarkRect.anchorMin = watermarkRect.anchorMax = new Vector2(.5f, .5f); watermarkRect.sizeDelta = new Vector2(300, 300); watermarkRect.anchoredPosition = new Vector2(0, 130);
             var watermarkImage = watermark.GetComponent<Image>(); watermarkImage.sprite = IconSprite("scales", ScalesIcon); watermarkImage.color = new Color(0.83f, 0.65f, 0.34f, .12f); watermarkImage.raycastTarget = false;
             var title = CreateText(root.transform, "Title", new Vector2(160, 530), new Vector2(-160, -130), TextAnchor.MiddleCenter, CourtroomStyle.SerifStrong ?? font, 36); title.characterSpacing = 8; title.text = trialMode ? "COURTROOM PRACTICE" : "THE APPEAL"; title.color = new Color(0.83f, 0.65f, 0.34f);
-            var caseTitle = CreateText(root.transform, "Case Identity", new Vector2(160, 462), new Vector2(-160, -214), TextAnchor.MiddleCenter, font, 19); caseTitle.text = trialMode ? "TRIAL EXERCISE · ADAPTED APPEAL RECORD\nAHMED KHAN v. THE STATE" : "CRIMINAL APPEAL 247/2026\nAHMED KHAN v. THE STATE";
+            var caseTitle = CreateText(root.transform, "Case Identity", new Vector2(160, 462), new Vector2(-160, -214), TextAnchor.MiddleCenter, font, 19); caseTitle.text = trialMode ? "TRIAL PRACTICE\n" + TrialCases.Selected.title.ToUpperInvariant() : "CRIMINAL APPEAL 247/2026\nAHMED KHAN v. THE STATE";
             var summary = CreateText(root.transform, "Case Summary", new Vector2(220, 390), new Vector2(-220, -282), TextAnchor.MiddleCenter, font, 14); summary.text = "APPEAL HEARING IN PROGRESS\nReview the record. Test the evidence. Make the argument."; summary.color = new Color(0.82f, 0.86f, 0.83f);
             title.text = "NOMOSPHERE"; title.fontSize = 40;
             foreach (var label in new[] { title, caseTitle, summary }) { label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.5f, .5f); label.rectTransform.sizeDelta = new Vector2(800, 56); }
@@ -738,8 +738,9 @@ namespace NizamEQanoon.Unity
             performanceText = CreateScrollableTextAt(root.transform, "Performance", Vector2.zero, Vector2.one, new Vector2(32, 78), new Vector2(-32, -116), TextAnchor.UpperLeft, font, 17, out performanceScroll);
             var practice = CreateMenuButton(root.transform, "Practice History", new Vector2(-304, -214), new Vector2(225, 40), new Color(0.17f, 0.34f, 0.29f));
             practice.onClick.AddListener(() => StartCoroutine(simulation.GetPracticeHistory(value => ShowEvidence(new TrialEvidence { title = "RECENT PRACTICE", summary = value.summary }), message => ShowEvidence(new TrialEvidence { title = "Practice history unavailable", summary = "Close and try Practice History again. " + message }))));
-            var explainLaw = CreateMenuButton(root.transform, "Explain \"302(b) PPC\"", new Vector2(-60, -214), new Vector2(220, 40), new Color(.28f, .22f, .10f));
-            explainLaw.onClick.AddListener(() => ShowCitationPopup("PPC-302"));
+            var charge = trialMode ? TrialCases.Selected.charge : null; var named = charge != null && !string.IsNullOrEmpty(charge.id); // the trial's own charge (D-466); the appeal's is the built-in one
+            var explainLaw = CreateMenuButton(root.transform, named ? $"Explain \"{PlainText(charge.label)}\"" : "Explain \"302(b) PPC\"", new Vector2(-60, -214), new Vector2(220, 40), new Color(.28f, .22f, .10f));
+            explainLaw.onClick.AddListener(() => ShowCitationPopup(named ? charge.id : "PPC-302", named));
             var close = CreateMenuButton(root.transform, "Close", new Vector2(348, -214), new Vector2(136, 40), new Color(0.17f, 0.34f, 0.29f));
             close.onClick.AddListener(() => { root.SetActive(false); if (caseFileFromHome) ShowCaseHome(); });
             return root;
@@ -768,13 +769,23 @@ namespace NizamEQanoon.Unity
             SetScrollableText(caseRecordText, caseRecordScroll, value, true);
         }
 
-        private void ShowCitationPopup(string authorityId)
+        /// <summary>A law in its own words (D-429), for the case file's button before any hearing exists.</summary>
+        public Func<string, Action<LawCardData>, Action<string>, IEnumerator> LawNamed;
+
+        private void ShowCitationPopup(string authorityId, bool fromCorpus = false)
         {
             if (citationPopup == null) CreateCitationPopup();
             citationPopup.SetActive(true);
             SetScrollableText(citationPopupText, citationScroll, "Loading...", true);
             citationPopup.transform.SetAsLastSibling();
             FadeInPanel(citationPopup);
+            if (fromCorpus && LawNamed != null)
+            {
+                StartCoroutine(LawNamed(authorityId,
+                    card => { if (citationPopup != null && citationPopup.activeSelf) SetScrollableText(citationPopupText, citationScroll, $"<b>{PlainText(card.title)}</b>\n{PlainText(card.detail)}\n\n{PlainText(card.text)}", true); },
+                    error => { if (citationPopup != null && citationPopup.activeSelf) SetScrollableText(citationPopupText, citationScroll, $"Could not load this law right now: {PlainText(error)}", true); }));
+                return;
+            }
             StartCoroutine(simulation.GetAuthority(authorityId,
                 info => { if (citationPopup != null && citationPopup.activeSelf) SetScrollableText(citationPopupText, citationScroll, $"<b>{PlainText(info.title)}</b>\n{PlainText(info.citation)}\n\n{PlainText(info.proposition)}", true); },
                 error => { if (citationPopup != null && citationPopup.activeSelf) SetScrollableText(citationPopupText, citationScroll, $"Could not load this citation right now: {PlainText(error)}", true); }));
@@ -1957,7 +1968,7 @@ namespace NizamEQanoon.Unity
         private static string RoleName(string speakerId)
         {
             if (CourtroomCharacterIds.IsWitness(speakerId) && speakerId != CourtroomCharacterIds.Witness) return "Witness";
-            return speakerId == CourtroomCharacterIds.Judge ? "Presiding Judge" : speakerId == CourtroomCharacterIds.Witness ? "Witness" : speakerId == CourtroomCharacterIds.Prosecution ? "State Counsel" : speakerId == CourtroomCharacterIds.Defence ? "Defence Counsel" : speakerId == CourtroomCharacterIds.Accused ? "Ahmed Khan" : "Court";
+            return speakerId == CourtroomCharacterIds.Judge ? "Presiding Judge" : speakerId == CourtroomCharacterIds.Witness ? "Witness" : speakerId == CourtroomCharacterIds.Prosecution ? "State Counsel" : speakerId == CourtroomCharacterIds.Defence ? "Defence Counsel" : speakerId == CourtroomCharacterIds.Accused ? TrialCases.Selected.accused ?? "The accused" : "Court";
         }
 
         private static string Humanize(string value)
@@ -1965,7 +1976,6 @@ namespace NizamEQanoon.Unity
             if (string.IsNullOrWhiteSpace(value)) return string.Empty;
             if (value == "Review an item of evidence") return "Review evidence";
             if (value == "Present an exhibit") return "Present an exhibit";
-            if (value == "Examine Sana Tariq") return "Examine Sana Tariq";
             if (value == "Deliver a closing submission") return "Deliver closing submission";
             return value.Replace("_", " ");
         }

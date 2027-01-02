@@ -1,0 +1,350 @@
+source: Nizam-e-Qanoon corpus (operative_provision, judgment_paragraph), read by simulation/legal/build_online_law.py
+as_of: '2027-01-02'
+provisions:
+- id: PECA-20
+  title: Prevention of Electronic Crimes Act, 2016, section 20
+  heading: Offences against dignity of a natural person
+  text: '(1) Whoever intentionally and publicly exhibits or displays or transmits any information through any information
+    system, which he knows to be false, and intimidates or harms the reputation or privacy of a natural person,
+    shall be punished with imprisonment for a term which may extend to three years or with fine which may extend
+    to one million rupees or with both: Provided that nothing under this sub-section shall apply to anything aired
+    by a broadcast media or distribution service licensed under the Pakistan Electronic Media Regulatory Authority
+    Ordinance, 2002 (XIII of 2002). (2) Any aggrieved person or his guardian, where such person is a minor, may
+    apply to the Authority for removal, destruction of or blocking access to such information referred to in sub-section
+    (1) and the Authority on receipt of such application, shall forthwith pass such orders as deemed reasonable
+    in the circumstances including an order for removal, destruction, preventing transmission of or blocking access
+    to such information and the Authority may also direct any of its licensees to secure such information including
+    traffic data.'
+  provision_id: 35d179bd-ab63-4291-897d-4f0d53bc7a21
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-24
+  title: Prevention of Electronic Crimes Act, 2016, section 24
+  heading: Cyber stalking
+  text: '(1) A person commits the offence of cyber stalking who, with the intent to coerce or intimidate or harass
+    any person, uses information system, information system network, the Internet, website, electronic mail or any
+    other similar means of communication to— (a) follow a person or contacts or attempts to contact such person
+    to foster personal interaction repeatedly despite a clear indication of disinterest by such person; (b) monitor
+    the use by a person of the internet, electronic mail, text message or any other form of electronic communication;
+    (c) watch or spy upon a person in a manner that results in fear of violence or serious alarm or distress, in
+    the mind of such person; or (d) take a photograph or make a video of any person and displays or distributes
+    it without his consent in a manner that harms a person. (2) Whoever commits the offence specified in sub-section
+    (1) shall be punished with imprisonment for a term which may extend to three years or with fine which may extend
+    to one million rupees or with both: Provided that if victim of the cyber stalking under sub-section (1) is a
+    minor the punishment may extend to five years or with fine which may extend to ten million rupees or with both.
+    (3) Any aggrieved person or his guardian, where such person is a minor, may apply to the Authority for removal,
+    destruction of or blocking access to such information referred to in sub-section (1) and the Authority, on receipt
+    of such application, shall forthwith pass such orders as deemed reasonable in the circumstances including an
+    order for removal, destruction, preventing transmission of or blocking access to such information and the Authority
+    may also direct any of its licensees to secure such information including traffic data.'
+  provision_id: 98d5b704-f55a-4425-96c2-c1b1fa982f02
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-29
+  title: Prevention of Electronic Crimes Act, 2016, section 29
+  heading: Investigation agency
+  text: '(1) The Federal Government shall establish an investigation agency to be called the National Cyber Crime
+    Investigation Agency (NCCIA) for inquiry into, investigation and prosecution of the offences specified under
+    this Act. (2) The NCCIA shall be headed by a Director General, who shall have the power to employ any other
+    officers, prosecutors and staff as may be prescribed. (3) The Federal Government shall appoint the Director
+    General of the NCCIA for a non- extendable term of three years, and the administration and control of the NCCIA
+    shall vest in the Director General who shall exercise in respect of the NCCIA the powers of Inspector General
+    of Police under the Police Order, 2002 (Chief Executive’s Order No. 22 of 2002). (4) For the purposes of inquiry
+    and investigation, the officers of the NCCIA shall be deemed to be the police officer of equivalent rank as
+    required under the Code. The officers of the NCCIA shall have the same powers and functions and related authority
+    for the performance of investigating functions as are conferred on a police officer of the equivalent rank under
+    the Code. (5) After establishment of the NCCIA, the Cyber Crime Wing of the Federal Investigation Agency shall
+    cease to exist and all personnel, cases, inquiries, investigations, assets, properties, budget, liabilities,
+    rights, obligations, privileges and matters related thereto or connected therewith in respect of the defunct
+    Cyber Crime Wing of the Federal Investigation Agency shall stand transferred to the NCCIA. (6) Unless otherwise
+    provided for under this Act, the investigation agency and the authorized officer shall in all matters follow
+    the procedure laid down in the Code to the extent that it is not inconsistent with any provision of this Act.
+    (7) The investigation agency shall establish its own capacity for forensic analysis of the data or in information
+    systems and the forensic analysis reports generated by the investigation agency shall not be inadmissible in
+    evidence before any court for the sole reason that such reports were generated by the investigation agency.
+    (8) Notwithstanding provisions of any other law, the Federal Government shall make rules for appointment, promotion,
+    transfer in the investigation agency including undertaking of specialized courses in digital forensics, information
+    technology, computer science and other related matters for training of officers and staff of the investigation
+    agency: Provided that until such time, rules are made by the Federal Government, service matters of officers
+    and staff of the NCCIA shall be regulated under the Civil Servants Act, 1973 (LXXI of 1973) and rules made thereunder.
+    (9) Without prejudice to anything contained in this section, the rules, orders or any instruments made and issued
+    under this Act prior to commencement of the Prevention of Electronic Crimes (Amendment) Act, 2025 ( of 2025)
+    shall, mutatis mutandis, apply to the NCCIA with necessary modifications.]'
+  provision_id: af9a1ee1-ba25-405e-bf88-f4b026a1f99e
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-33
+  title: Prevention of Electronic Crimes Act, 2016, section 33
+  heading: Warrant for search or seizure
+  text: '(1) Upon an application by an authorized officer that demonstrates to the satisfaction of the Court that
+    there exist reasonable grounds to believe that there may be in a specified place an information system, data,
+    device or other articles that— (a) may reasonably be required for the purpose of a criminal investigation or
+    criminal proceedings which may be material as evidence in proving a specifically identified offence made out
+    under this Act; or (b) has been acquired by a person as a result of the commission of an offence, the Court
+    may issue a warrant which shall authorize an officer of the investigation agency, with such assistance as may
+    be necessary, to enter the specified place and to search the premises and any information system, data, device
+    or storage medium relevant to the offence identified in the application and access, seize or similarly secure
+    any information system, data, device or other articles relevant to the offence identified in the application.
+    (2) In circumstances involving an offence under section 10, under which a warrant may be issued but cannot be
+    obtained without the apprehension of destruction, alteration or loss of data, information system, data, device
+    or other articles required for investigation, the authorized officer, who shall be a Gazetted officer of the
+    investigation agency, may enter the specified place and search the premises and any information system, data,
+    device or other articles relevant to the offence and access, seize or similarly secure any information system,
+    data, device or other articles relevant to the offence: Provided that the authorized officer shall immediately
+    but not later than twenty-four hours bring to the notice of the Court, the fact of such search or seizure and
+    the Court on receipt of such information may pass such orders as deemed appropriate in the circumstances of
+    the case.'
+  provision_id: 8c78957d-f313-495a-a883-a0671fc72612
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-35
+  title: Prevention of Electronic Crimes Act, 2016, section 35
+  heading: Powers of an authorized officer
+  text: '(1) Subject to provisions of this Act, an authorized officer shall have the powers to— (a) have access
+    to and inspect the operation of any specified information system; (b) use or cause to be used any specified
+    information system to search any specified data contained in or available to such system; (c) obtain and copy
+    only relevant data, use equipment to make copies and obtain an intelligible output from an information system;
+    (d) have access to or demand any information in readable and comprehensible format or plain version; (e) require
+    any person by whom or on whose behalf, the authorized officer has reasonable cause to believe, any information
+    system has been used to grant access to any data within an information system within the control of such person;
+    (f) require any person having charge of or otherwise concerned with the operation of any information system
+    to provide him reasonable technical and other assistance as the authorized officer may require for investigation
+    of an offence under this Act; and (g) require any person who is in possession of decryption information of an
+    information system, device or data under investigation to grant him access to such data, device or information
+    system in unencrypted or decrypted intelligible format for the purpose of investigating any such offence: (Explanation)
+    —Decryption information means information or technology that enables a person to readily retransform or unscramble
+    encrypted data from its unreadable form and from ciphered data to intelligible data. (2) In exercise of the
+    power of search and seizure of any information system, program or data the authorized officer at all times shall,—
+    (a) act with proportionality; (b) take all precautions to maintain integrity and secrecy of the information
+    system and data in respect of which a warrant for search or seizure has been issued; (c) not disrupt or interfere
+    with the integrity or running and operation of any information system or data that is not the subject of the
+    offences identified in the application for which a warrant for search or seizure has been issued; (d) avoid
+    disruption to the continued legitimate business operations and the premises subjected to search or seizure under
+    this Act; and (e) avoid disruption to any information system, program or data not connected with the information
+    system that is not the subject of the offences identified in the application for which a warrant has been issued
+    or is not necessary for the investigation of the specified offence in respect of which a warrant has been issued.
+    (3) When seizing or securing any data or information system, the authorized officer shall make all efforts to
+    use technical measures to maintain its integrity and chain of custody. The authorized officer shall seize an
+    information system, data, device or articles, in part or in whole, as a last resort only in the event where
+    it is not possible under the circumstances to use such technical measures or where use of such technical measures
+    by themselves shall not be sufficient to maintain the integrity and chain of custody of the data or information
+    system being seized. (4) Where an authorized officer seizes or secures any data or information system, the authorized
+    officer shall ensure that data or information system while in the possession or in the access of the authorized
+    officer is not released to any other person including competitors or public at large and details including log
+    of any action performed on the information system or data is maintained in a manner prescribed under this Act.'
+  provision_id: af554628-17ae-425a-8512-fd50bb384253
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-40
+  title: Prevention of Electronic Crimes Act, 2016, section 40
+  heading: Forensic laboratory
+  text: The Federal Government shall establish or designate a forensic laboratory, independent of the investigation
+    agency, to provide expert opinion before the Court or for the benefit of the investigation agency in relation
+    to electronic evidence collected for purposes of investigation and prosecution of offences under this Act.
+  provision_id: e7c8eba4-f1d8-410a-a981-0bcf4590ba3a
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-43
+  title: Prevention of Electronic Crimes Act, 2016, section 43
+  heading: Offences to be compoundable and non-cognizable
+  text: '(1) All offences under this Act, except the offences under sections 1[10, 13, 14, 20, 21, 22 and 26A] and
+    abetment thereof, shall be non-cognizable, bailable and compoundable: Provided that offences under section 17
+    shall be cognizable by the investigation agency on a written complaint by the Authority. (2) Offences under
+    sections 10, 21 1[13, 14, 20, 22, 22A, 22B, 22C and 26A] and abetment thereof shall be non-bailable, non-compoundable
+    and cognizable by the investigation agency.'
+  provision_id: 195b4d50-ff32-4cb5-a5f2-e6ddd2f431eb
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-44
+  title: Prevention of Electronic Crimes Act, 2016, section 44
+  heading: Cognizance and trial of offences
+  text: (1) The Federal Government, in consultation with the Chief Justice of respective High Court, shall designate
+    presiding officers of the Courts to try offences under this Act at such places as deemed necessary. (2) The
+    Federal Government shall, in consultation with the Chief Justice of respective High Court, arrange for special
+    training of the presiding officers of the Court to be conducted by an entity notified by the Federal Government
+    for training on computer sciences, cyber forensics, electronic transactions and data protection. (3) Prosecution
+    and trial of an offence under this Act committed by a minor shall be conducted under the Juvenile Justice System
+    Ordinance, 2000 (XXII of 2000). (4) To the extent not inconsistent with this Act, the procedure laid down under
+    the Code and the Qanoon-e-Shahadat, 1984 (P.O.No.X of 1984), shall be followed.
+  provision_id: fdfb0922-f93d-4831-96f2-71db92ac3e22
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-45
+  title: Prevention of Electronic Crimes Act, 2016, section 45
+  heading: Order for payment of compensation
+  text: '(1) The Court may, in addition to award of any punishment including fine under this Act, make an order
+    for payment of compensation to the victim for any damage or loss caused and the compensation so awarded shall
+    be recoverable as arrears of land revenue: Provided that the compensation awarded by the Court shall not prejudice
+    any right to a civil remedy for the recovery of damages beyond the amount of compensation so awarded.'
+  provision_id: 166dd646-a94c-472d-bdfe-8a793321fa56
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-47
+  title: Prevention of Electronic Crimes Act, 2016, section 47
+  heading: Appeal
+  text: An appeal against the final judgment or order of a Court shall , within thirty days from the date of provision
+    of its certified copy free of cost, lie— (a) to the High Court concerned against such judgment or order if passed
+    by a court of sessions; or (b) to the court of sessions concerned against such judgment or order if passed by
+    a magistrate.
+  provision_id: be5b5c8a-307c-43a2-942d-f7aa4e04c1de
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+judgments:
+- id: J-UNSEALED
+  point: A phone sent unsealed, and its SIM never checked
+  court: Islamabad High Court
+  case_no: Crl. Appeal No.34/2024
+  parties: ''
+  decided: '2026-10-14'
+  citation: ''
+  paragraph: '13'
+  text: Even otherwise, the prosecution’s case concerning the USB and the appellant’s mobile phone also suffers
+    from material infirmities. According to the forensic report, calls were made to the deceased from the said mobile
+    phone. However, Naveed Tahir, SI (PW-11), admitted during cross-examination that, before sending the Samsung
+    J3 mobile phone for forensic examination, he did not check whether it contained any SIM cards and, therefore,
+    could not confirm their presence in the handset. He further admitted that the mobile phone was not properly
+    sealed before and at the time of its dispatch to the laboratory. The presence of the relevant SIM card in the
+    said handset would have provided an important link connecting the attributed cellular number with the mobile
+    phone recovered from the appellant-convict; however, this link is also missing from the prosecution evidence.
+    In addition, dispatching the mobile phone for forensic analysis without properly sealing it left open the possibility
+    of tampering with the evidence.
+  judgment_id: d9bdc62a-23cc-4849-a799-2ec286e6679b
+  paragraph_id: 73f2898c-8645-46b2-b46a-43f8f61c7b6c
+- id: J-SENDER
+  point: What is on a phone does not by itself show who sent it
+  court: Lahore High Court
+  case_no: Crl. Misc. No. 69895-B/2025
+  parties: ''
+  decided: '2026-01-28'
+  citation: 2026 LHC 4194
+  paragraph: '26'
+  text: Mr. Bhatti’s contention that the prosecution has failed to attribute the WhatsApp account, phone number,
+    SIM or offending posts to the Petitioner is not tenable because the Technical Analysis Report, discussed in
+    the preceding paragraph, does not bear it out. True, the presence of content in a “sent” folder alone does not
+    conclusively establish that the registered user or possessor of the device personally sent it. The device is,
+    however, shown to have been taken into possession from him. At this stage, the Petitioner has not suggested
+    that any other person had access to or used the cellphone.
+  judgment_id: 0662d7b6-6266-4c81-9561-6fb4cdad4199
+  paragraph_id: dfd87a41-ede1-443c-b465-46a78d7921d9
+- id: J-SIMLINK
+  point: The report left out the SIM that would join the phone to the accused
+  court: Islamabad High Court
+  case_no: Crl. Appeal No.351-2024
+  parties: ''
+  decided: '2025-08-01'
+  citation: ''
+  paragraph: '40'
+  text: He further stated that such determination was not within the scope of forensic analysis. CW-01 also admitted
+    that he did not mention the cell number (or SIM number) in the digital analysis report a key factor required
+    to establish the connection between the appellant and the recovered mobile phone. He also conceded that it is
+    correct to say that the documents retrieved were not verified from the Ministry of Foreign Affairs (MOFA).
+  judgment_id: 67d4be5e-d235-4280-916f-bc422476d243
+  paragraph_id: e8b4c2c3-62c0-41a7-9a62-df601728bfb4
+- id: J-SEALTIME
+  point: Devices neither sent at once nor sealed
+  court: Islamabad High Court
+  case_no: Crl. Appeal No.351-2024
+  parties: ''
+  decided: '2025-08-01'
+  citation: ''
+  paragraph: '41'
+  text: In view of these admissions by the forensic expert, the second prosecution witness, PW-03 Masood Ali, Deputy
+    Director FIA (In-charge Forensics, CCW-FIA), also appeared in the witness box and deposed that he received two
+    USB devices on 16.02.2021 and one mobile phone on 18.02.2021, allegedly recovered from the accused, for the
+    purposes of extracting secret documents from these devices. However, the timeline indicates that these recovered
+    devices were neither immediately forwarded to the forensic expert nor were they sealed at the time of recovery.
+  judgment_id: 67d4be5e-d235-4280-916f-bc422476d243
+  paragraph_id: a80e4634-ba4a-4738-8fc0-99dc153058e4
+- id: J-DIGITAL
+  point: Evidence from modern devices is tested with caution
+  court: Lahore High Court
+  case_no: Crl. Appeal No. 221/2024
+  parties: ''
+  decided: null
+  citation: 2025 LHC 8369
+  paragraph: '42'
+  text: The original Article 164 of the QSO allowed courts to admit evidence produced through “modern devices or
+    techniques” but did not define what those included. The Criminal Laws (Amendment) Act, 2023, replaced this provision
+    to align it with emerging technologies and communication methods. The revised Article 164 now lists specific
+    platforms such as Skype, WhatsApp, and Facebook Messenger, making it clearer how evidence may be recorded or
+    presented. However, the amended version omits the proviso inserted on 17.02.2017, which had explicitly allowed
+    convictions based solely on such modern evidence. This omission suggests that, while courts may still admit
+    digital evidence, they must now assess it with greater caution and subject it to stricter scrutiny. Such evidence
+    must meet the general standards of admissibility under the QSO, including proof of relevance, authenticity,
+    and reliability. The change may also reflect a broader concern for fair trial safeguards under Article 10A of
+    the Constitution, particularly given the susceptibility of digital material to editing or manipulation. Crl.
+    Appeal No. 290/2024
+  judgment_id: b89e0fdf-abc3-4171-b923-3fee80147330
+  paragraph_id: b3c27afb-7a44-4d97-91ef-b3df98491f8f
+- id: J-FORENSIC
+  point: Messages that no expert examined
+  court: Islamabad High Court
+  case_no: W.P. No. 4091 – 2024
+  parties: ''
+  decided: null
+  citation: ''
+  paragraph: '8'
+  text: I have attended those exhibits referred on record, and I have asked the respondent side, the representatives
+    of Pakistan Naval Authority and Judge Advocate General, Naval Headquarters, Islamabad, about the digital forensic
+    of petitioner mobile phone upon which they candidly conceded that there is no forensic evidence or digital forensic
+    evidence available on record to prove the authentication of the WhatsApp messages in this case, especially when
+    the WhatsApp messages reflect a group of naval officials in which the petitioner is not even the admin or controller
+    of the group, instead he was just one of the members. Even it is not verifiable from any source that such information
+    is confidential/secret under any law, especially when those documents were not covered with any such label of
+    confidential/secret. Nonetheless, this charge requires forensic evidence to sustain, otherwise it cannot stand
+    as held in 2020 SCMR 830 (Dr. Atif Muhammad Khan Vs. The State),
+  judgment_id: eb65c29e-9e00-4e8f-b105-0c18183ff6f0
+  paragraph_id: ee76f8ea-6c37-4e6c-a2c6-2517168b637f
+- id: J-EXCLUSIVE
+  point: A phone in the accused's own use, joined to the act by its contents
+  court: High Court of Sindh
+  case_no: Crl. Revision Application No. 197 of 2020
+  parties: ''
+  decided: '2025-04-15'
+  citation: ''
+  paragraph: '16'
+  text: This Court is mindful that under Section 27 of PECA, 2016, offences committed through or in relation to
+    information systems shall not be denied recognition solely due to the medium of their commission. As the evidence
+    herein is entirely digital and unshaken in cross-examination, and since the mobile phone remained in the exclusive
+    use of the accused and has been forensically linked to the impugned act, this Court finds the conviction of
+    the accused to be based on unimpeachable evidence. The prosecution has fully discharged its burden and proved
+    the case against the accused with confidence-inspiring evidence.
+  judgment_id: e6d3a119-a0f5-4a79-b6ea-31c7f76e8a5b
+  paragraph_id: 981f723b-38ad-4338-bd12-31c2869079c1
+- id: J-TRAIL
+  point: Number and internet address as one chain, and small gaps in it
+  court: High Court of Sindh
+  case_no: Crl. Revision Application No. 197 of 2020
+  parties: ''
+  decided: '2025-04-15'
+  citation: ''
+  paragraph: '17'
+  text: Minor discrepancies or technical infirmities in the prosecution case are not sufficient to discard such
+    overwhelming evidence. The prosecution case is primarily anchored in authentic, consistent, and independently
+    corroborated digital evidence. Facebook logs obtained through lawful process revealed that the images were uploaded
+    via IP addresses and a mobile number independently verified by PTCL and the mobile service provider to be registered
+    in the name of the accused. This digital trail firmly establishes an unbroken and conclusive nexus between the
+    applicant and the impugned Facebook profiles.
+  judgment_id: e6d3a119-a0f5-4a79-b6ea-31c7f76e8a5b
+  paragraph_id: 2f263c14-ec87-489b-aef6-14fbca64d10a
+- id: J-NOEYES
+  point: Digital proof can be enough without an eyewitness
+  court: High Court of Sindh
+  case_no: Crl. Revision Application No. 197 of 2020
+  parties: ''
+  decided: '2025-04-15'
+  citation: ''
+  paragraph: '21'
+  text: In the light of above, where such evidence is cogent, credible, and legally obtained, as in the present
+    case, it is sufficient for sustaining a conviction. The absence of ocular evidence is not a ground to discard
+    otherwise unimpeachable digital proof.
+  judgment_id: e6d3a119-a0f5-4a79-b6ea-31c7f76e8a5b
+  paragraph_id: 04e6ab44-adb3-4acc-97e1-d3216b33651c
+- id: J-ALIBI
+  point: An alibi that rests on people and not on records
+  court: High Court of Sindh
+  case_no: Cr. Misc. Application No. S-633 of 2024
+  parties: ''
+  decided: '2025-02-13'
+  citation: ''
+  paragraph: '16'
+  text: Upon a careful perusal of the record, the Magistrate has rightly concluded that a prima facie case is made
+    out against the applicant, warranting further proceedings. The mere assertion of alibi, particularly when it
+    is premised on statements of local persons rather than unimpeachable evidence such as travel records, official
+    logs, or documentary proof, is manifestly insufficient to nullify the cognisance taken by the Magistrate. An
+    alibi plea, unless supported by irrefutable and cogent evidence, does not per se exonerate an accused at the
+    pre-trial stage. The principle of semper necessitas probandi incumbit ei qui agit—the necessity of proof always
+    lies with the one who asserts—applies with full force, placing the burden upon the accused to establish his
+    plea conclusively.
+  judgment_id: b9040d89-000b-487a-ab19-b51fa4f98d0e
+  paragraph_id: 57507580-0a3e-493d-b86b-89d3ec185481

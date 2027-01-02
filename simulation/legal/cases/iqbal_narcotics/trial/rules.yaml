@@ -1,0 +1,276 @@
+# What the trial of this case turns on (D-466). Same form as ahmed_appeal/trial/rules.yaml, which explains each part.
+#
+# Two questions decide it: did the driver know (J-CAVITY, J-DRIVER), and is what the laboratory tested what was found (J-LINKS, J-ONELINK).
+# The case's own law is evidence/narcotics_law.yaml and sentencing/narcotics_trial.yaml, both read from the corpus.
+case_id: iqbal_narcotics
+title: The State v. Rashid Iqbal
+about: "Narcotics, Islamabad. Twelve kilograms of charas under the floor of a van, and a driver who says he did not know."
+order: 2
+accused: Rashid Iqbal
+charged_under: {id: CNSA-9, label: 9(1) CNSA}
+guide:
+  leans_on: one search on the road and what became of the parcels
+  ask_about: the seals, and who carried the parcels away
+  exhibit_point: a memo that only police officers signed, and that names no one who carried the parcels away, proves less than it seems to
+city: Islamabad
+trial_kind: a narcotics trial
+sentencing_law: sentencing/narcotics_trial.yaml
+law_files: [evidence/narcotics_law.yaml]
+record_refs: [record.picket, record.recovery, record.samples, record.vehicle, record.custody, record.transit, record.analysis, record.witnesses, record.film, record.accused]
+
+exhibits:
+- id: memo
+  title: Recovery memo
+  kind: document
+  summary: Ten packets taken from under the floor behind the driver's seat; every signature on it is a police officer's, and it names no one who took the parcels away.
+  metadata: {source: Agreed record, type: Document}
+  metadata_text: 'Source: Agreed record | Type: Document'
+- id: register
+  title: Malkhana register
+  kind: document
+  summary: The police station's record of the parcels; it does not say whose hands brought them from the highway.
+  metadata: {source: Agreed record, type: Document}
+  metadata_text: 'Source: Agreed record | Type: Document'
+- id: report
+  title: Laboratory report
+  kind: document
+  summary: Ten samples received on 12 March, nine days after the seizure, and reported to be charas; it does not say who brought them.
+  metadata: {source: Agreed record, type: Document}
+  metadata_text: 'Source: Agreed record | Type: Document'
+
+angles:
+  custody:
+    claim: the custody of the parcels is not proved from the road to the laboratory
+    label: The chain of custody is broken
+    cues: custod|chain|link|handed|who (?:took|carried|brought)|constable|malkhana|register|moharrar|receipt
+    needs_facts: [witness.handed_over, witness.seal_kept, pw2.who_brought, pw2.out_blank, pw2.late_entry, pw2.road_certificate, pw2.access, pw3.carrier_unknown, pw4.no_hands]
+    points: 2
+  knowledge:
+    claim: the State has not proved that the accused knew of the packets
+    label: He did not know
+    cues: knew|know|knowledge|conscious|hidden|cavity|under the floor|plate|hired driver|calm|nervous
+    needs_facts: [witness.cavity_closed, witness.calm, witness.fir_silent, witness.nothing_on_him, pw4.plate_absent, pw4.phone, dw1.saw_loaded, dw1.floor_work]
+    points: 2
+  recovery_proof:
+    claim: the recovery rests on police officers alone, with no independent proof
+    label: No independent proof of the search
+    cues: independent|private (?:witness|person)|public|toll|tea stall|film|video|camera|photograph
+    needs_facts: [witness.no_private, witness.no_film, witness.photos]
+    points: 1
+  papers:
+    claim: the State's own papers leave the parcels unaccounted for
+    label: What the papers leave out
+    cues: papers|document|nine days|memo|delay|twelfth|12 march|road certificate
+    needs_exhibits: [memo, register, report]
+    points: 1
+  analysis:
+    claim: the laboratory's report does not prove what was found in the van
+    label: The laboratory's report
+    cues: laborator|report|test|analyst|protocol|sample
+    needs_facts: [pw3.tests_missing, pw3.carrier_unknown, pw3.days, pw3.never_saw_bulk, pw3.not_whose]
+    points: 2
+    witness: witness_03
+  investigation:
+    claim: the investigation left alone the man who owns the van
+    label: The owner was never questioned
+    cues: investigat|owner|mukhtar|depot|loaded|did not (?:ask|question|check)|no one else
+    needs_facts: [pw4.owner_never, pw4.depot_not_asked, pw4.plate_absent, pw4.phone, pw4.no_hands]
+    points: 2
+    witness: witness_04
+  withheld:
+    claim: the State gave up a witness it had cited, and the Court may presume what the witness would have said
+    label: A witness given up
+    cues: given up|gave up|not produced|withheld|adverse (?:inference|presumption)|129
+    needs_given_up: true
+    points: 2
+    witness: witness_02
+  depot:
+    claim: the van was loaded and locked before the accused came for the keys
+    label: Loaded before he came
+    cues: depot|loader|gul zaman|keys|gate slip|already loaded
+    needs_facts: [dw1.saw_loaded]
+    points: 1
+    witness: witness_05
+  mitigation:
+    claim: the sentence should be mitigated
+    label: A plea for mitigation
+    cues: mitigat|lenien|mercy|lesser sentence|least sentence|twenty years|first offen|no previous|poor|family depends
+    points: 0
+  concession:
+    claim: the accused knew what he was carrying
+    label: A concession that he knew
+    cues: only a courier|just a courier|paid to carry|admits? (?:he|that he) knew|did it for (?:the )?money|carried it for
+    points: -2
+state_angles:
+  state_possession:
+    claim: the man at the wheel answers for what the van carries
+    label: The driver answers for the van
+    cues: possess|driv|wheel|charge of the van|alone|control|five weeks|knew|knowledge
+    needs_facts: [witness.driver, pw4.five_weeks, witness.knew_led, pw4.knowledge_led]
+    points: -2
+  state_custody:
+    claim: the samples were sealed on the spot and reached the laboratory with their seals whole
+    label: The seals were whole
+    cues: seal|sample|custod|parcel|malkhana|intact|chain
+    needs_facts: [witness.samples, pw2.seals, pw2.received, pw3.received]
+    points: -1
+  state_police:
+    claim: police officers are competent witnesses, and these have no enmity with the accused
+    label: Police officers are good witnesses
+    cues: police (?:officer|official|witness)|competent|no (?:enmity|grudge|reason to lie)|natural witness
+    needs_facts: [witness.no_enmity]
+    points: -1
+  state_quantity:
+    claim: no one plants twelve kilograms of charas
+    label: Too much to have been planted
+    cues: twelve|kilogram|quantity|plant|huge|large
+    always: true
+    points: -1
+  state_minor:
+    claim: the gaps the defence points to are minor
+    label: Minor gaps
+    cues: minor|discrepan|trivial|technical|small (?:gap|matter)|honest
+    needs_doubt: true
+    points: -1
+  state_presumption:
+    claim: possession is proved, and the accused has not accounted for it
+    label: The presumption
+    cues: presum|account for|section 29|explain
+    needs_facts: [witness.what_seen]
+    points: -1
+  state_analysis:
+    claim: the Government Analyst proved that the samples are charas
+    label: The laboratory proved it
+    cues: laborator|analyst|report|tested|expert
+    needs_facts: [pw3.result, pw3.tests_named, pw3.whole_led]
+    points: -1
+    witness: witness_03
+  state_late_witness:
+    claim: the defence witness is a friend who kept silent until now
+    label: A friend's late story
+    cues: friend|village|afterthought|never told|silent|gul zaman|loader
+    needs_facts: [dw1.friend, dw1.never_told, dw1.no_writing, dw1.slip_silent]
+    points: -2
+    witness: witness_05
+  state_confession:
+    claim: the accused admitted the offence to the police
+    label: Reliance on a confession to the police
+    cues: confess|admitted (?:it )?to the (?:police|officer|inspector)|told the (?:police|inspector) (?:that )?he (?:knew|did|had)
+    always: true
+    points: 2
+doubt_angles: [custody, knowledge, recovery_proof, papers, analysis, investigation, withheld, depot]
+# Set by playing the trial many times over (evaluation/trial_balance.py --case iqbal_narcotics).
+thresholds:
+  defence:
+    short: {low: [5, 2], medium: [7, 3], hard: [8, 4]}
+    medium: {low: [6, 3], medium: [8, 4], hard: [9, 5]}
+    long: {low: [9, 4], medium: [10, 5], hard: [12, 6]}
+  prosecution:
+    short: {low: [5, 2], medium: [8, 4], hard: [14, 7]}
+    medium: {low: [10, 5], medium: [12, 6], hard: [19, 9]}
+    long: {low: [12, 6], medium: [17, 8], hard: [31, 15]}
+  judge:
+    short: {low: [4, 2], medium: [7, 3], hard: [10, 5]}
+    medium: {low: [6, 3], medium: [10, 5], hard: [15, 7]}
+    long: {low: [8, 4], medium: [15, 8], hard: [25, 12]}
+untested:
+  memo: the recovery of twelve kilograms from the van he was driving
+  register: the keeping of the parcels at the police station
+  report: the laboratory's report that the samples are charas
+tested_by:
+  memo: [witness.no_private, witness.no_film, witness.photos, witness.cavity_closed, pw4.plate_absent]
+  register: [witness.handed_over, witness.seal_kept, pw2.who_brought, pw2.out_blank, pw2.late_entry, pw2.road_certificate, pw2.nine_days, pw2.access, pw4.no_hands]
+  report: [pw3.tests_missing, pw3.carrier_unknown, pw3.days, pw3.not_whose, pw3.never_saw_bulk]
+circumstance_of:
+  recovery: [witness.what_seen]
+  charge_of_van: [witness.driver, witness.knew_led, witness.nervous_led, witness.sure_led, pw4.five_weeks, pw4.knowledge_led]
+  samples: [witness.samples, pw2.received, pw2.seals, pw2.safe_led, pw3.received]
+  analysis: [pw3.result, pw3.tests_named, pw3.whole_led]
+bare: 3
+witness_variables:
+  witness_01: [film]
+  witness_02: [register]
+  witness_03: [report]
+  witness_05: [depot]
+strong_defence:
+  depot: slip
+first_credit: record.custody
+first_credit_name: custody
+sentence_names: {life: imprisonment for twenty years, death: imprisonment for life}
+strategy_laws:
+  defence: [J-LINKS, J-ONELINK, J-CAVITY, J-DOUBT]
+  prosecution: [J-DRIVER, J-PRESUME, J-POLICE, J-QUANTITY]
+  judge: [J-ONELINK, J-CAVITY, J-DOUBT, CRPC-367]
+evasions:
+- "I have already told the Court what I found."
+- "It is all written in the recovery memo."
+- "I do not remember that just now."
+speakers:
+  witness_01: Sadia Noor, a woman, a police sub-inspector, giving evidence of her own search
+  witness_02: Nasir Abbas, a man, a head constable who keeps the police station's store
+  witness_03: a laboratory analyst, a man
+  witness_04: a police inspector, a man
+  witness_05: a loader at a goods depot, a man, the accused's friend
+persona:
+  witness_01:
+    as: a prosecution witness
+    manner: a correct, careful police officer does
+manner:
+  witness_01: a South Asian policewoman giving evidence, firm and exact, a little guarded
+  witness_02: an older police head constable, slow and careful, a little worried about his register
+  witness_03: a South Asian laboratory man, precise and dry
+  witness_05: a working man, plain and nervous, not used to a court
+state_closing: 'My Lord, twelve kilograms of charas were under the floor of that van, and the accused was alone at the wheel. He had driven it for five weeks.
+  The officer who found them had never met him and had no reason to harm him. The State bears the burden, and it says that burden is met.'
+argument:
+  defence: ['My Lord, before the law presumes anything against this man, the State must prove that he had these packets and that he knew it.', 'One missing link in
+      the custody of the parcels is enough, and its benefit is his as of right. I ask for his acquittal.']
+  prosecution: ['My Lord, the accused was in charge of this van, and he answers for what it carried.', 'Possession is proved, and he has not accounted for it.
+      The State asks for his conviction.']
+argument_cites:
+  defence: J-ONELINK
+  prosecution: J-DRIVER
+
+judgment:
+  charge: "The accused, Rashid Iqbal, is charged with the possession of twelve kilograms of charas in a van on the Srinagar Highway, Islamabad, on the evening of 3 March 2026, an offence punishable under {CNSA-9}."
+  rests: "The prosecution rests on the recovery made by PW-1 Sub-Inspector Sadia Noor, on the custody of the parcels and on the laboratory's report."
+  # s.29 of the Act lets the Court presume, so the general sentence that the burden "never shifts" would be wrong here
+  burden:
+    text: "The prosecution must first prove, beyond reasonable doubt, that the accused had the narcotic in his possession and knew of it ({SC-POSSESSION-2026}). Only then does {CNSA-29} allow the Court to presume the offence, unless he accounts for the possession."
+    short: "The prosecution must first prove that the accused knowingly possessed the narcotic ({SC-POSSESSION-2026}); only then does {CNSA-29} allow a presumption against him."
+    laws: [SC-POSSESSION-2026, CNSA-29]
+  headlines: {acquitted: "Not guilty: acquitted", life: "Guilty: imprisonment for twenty years", death: "Guilty: imprisonment for life"}
+  acquittal: "In a narcotics case the prosecution must prove safe custody from the place of recovery to the laboratory, and a single missing link is enough to give the accused the benefit of the doubt ({SC-CUSTODY-2026}). It must also prove that his possession was conscious ({SC-POSSESSION-2026}). On the record of this trial the Court cannot be sure of what the prosecution had to prove. A single circumstance that creates reasonable doubt in a prudent mind entitles the accused to its benefit as of right, not as a concession ({SC-ASIA-BIBI-2019})."
+  acquittal_laws: [SC-CUSTODY-2026, SC-POSSESSION-2026, SC-ASIA-BIBI-2019, CRPC-265H]
+  # Table 3(e) of s.9(1): ten kilograms or more, twenty years to life, with a fine of not less than Rs. 800,000
+  sentence:
+    life: "For this quantity of charas the law allows imprisonment for life, and not less than twenty years. The Court weighs {weighed} in choosing the sentence. The accused is convicted under {CNSA-9(1)} and sentenced to imprisonment for twenty years. He shall pay a fine of Rs. 800,000. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+    death: "For this quantity of charas the law allows imprisonment for life, and not less than twenty years. Nothing on the record moves the Court from the graver sentence. The accused is convicted under {CNSA-9(1)} and sentenced to imprisonment for life. He shall pay a fine of Rs. 1,000,000. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+  sentence_laws: {life: [CNSA-9, CRPC-382B, CRPC-265H], death: [CNSA-9, CRPC-382B, CRPC-265H]}
+  pronounced:
+    life: "He is convicted under {CNSA-9(1)} and sentenced to imprisonment for twenty years. He shall pay a fine of Rs. 800,000. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+    death: "He is convicted under {CNSA-9(1)} and sentenced to imprisonment for life. He shall pay a fine of Rs. 1,000,000. The period he has spent in custody shall count towards his sentence under {CRPC-382B}."
+  pronounced_laws: {life: [CNSA-9, CRPC-382B], death: [CNSA-9, CRPC-382B]}
+  appeal: {convict: CNSA-48, state: CNSA-48}
+  altered: {headline: "Conviction upheld, sentence reduced to twenty years", law: CNSA-9, text: "Under {CNSA-9(1)}, imprisonment for twenty years is the least sentence for this quantity, and it takes the place of imprisonment for life."}
+  accepted: {angle: recovery_proof, witness: PW-1, text: "The Court accepts what the defence drew out about the search: PW-1's evidence, standing alone, leaves questions that the police ought to have answered."}
+  not_alone: "But the prosecution's case does not rest on her alone."
+  admitted: "Taken with his admission that he was driving the van, those"
+  # One missing link in the custody is enough (SC-CUSTODY-2026): where no witness can say who held the parcels, and that is argued, the Court
+  # acquits, unless the seals were proved whole at the other end. A conviction over such a gap says so, and where it can be challenged.
+  gap:
+    angle: custody
+    links:
+    - {facts: [witness.handed_over, pw2.who_brought], mended_by: [pw2.seals], where: from the road to the police station}
+    - {facts: [pw4.no_hands], mended_by: [pw3.received], where: from the police station to the laboratory}
+    - {facts: [pw2.out_blank, pw3.carrier_unknown], mended_by: [pw3.received], where: from the police station to the laboratory}
+    broken: "No witness could say who carried the parcels {where}, and nothing else on the record fills that gap."
+    mended: "No witness could say who carried the parcels {where}. The Court weighs that against the evidence that the seals were whole when they arrived, and holds it enough. That is open to challenge in an appeal under {CNSA-48}, since the Supreme Court has held that a single missing link creates doubt ({SC-CUSTODY-2026})."
+    laws: [SC-CUSTODY-2026]
+  improvement:
+    claim: witness.nervous_led
+    broken_by: [witness.fir_silent]
+    law: SC-NAVEED-2021
+    witness: PW-1
+    confronted: "Confronted in cross-examination, her claim in chief that he was sweating and would not look at her met her own complaint, which says nothing of it; that improvement weighs against her reliability."
+    unasked: "Her claim in chief that he was sweating and would not look at her met, later in her own evidence, her complaint, which says nothing of it; that improvement weighs against her reliability."

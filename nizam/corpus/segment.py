@@ -1601,8 +1601,18 @@ def _long_suffix_openers_ok(value) -> bool:
             and len({v["label"] for v in value}) == len(value))
 
 
+# D-459: a decimal percentage printed tight is a figure, never "N." and its text. The Zakat and Ushr Acts' "2.5% of the
+# amount ..." was served as clause 2, "5% of the amount ..." -- twice the rate the law sets -- and the Income Tax
+# Ordinance's "1.5% of the capital gains" (s.147(5B)) opened a section 1. Seventy released laws carried the same cut.
+# A space after the stop ("2. 5% of ...") is still a numbered item.
+_DECIMAL_PERCENTAGE = re.compile(
+    r"^\s*(?:\d{1,4}\s*\[\s*)?\d{1,4}\.\d{1,4}\s*(?:%|per[ \t]*cent\b|percent\b)", re.I)
+
+
 def classify(text: str) -> tuple[str, str, str] | None:
     """Return (rule_name, label, remainder), or None for continuation prose."""
+    if text and _DECIMAL_PERCENTAGE.match(text):
+        return None
     # Rule `reviewed_hyphen_rule_numbers` (agent JE, doc 4498): 'N-M' rules of the reviewed chapters.
     _hr = _HR_CHAPTERS.get() if "_HR_CHAPTERS" in globals() else frozenset()
     if _hr and text:
@@ -4980,6 +4990,13 @@ def _repair_label(label: str, toc: dict[str, str],
                 if (seen is not None and candidate in seen and key.isdigit()
                         and int(key) <= max([highest_printed, *numeric_seen_b])):
                     break
+                # D-459: the same collision for a lettered insertion. '36-A' after rule 36, in rules whose contents print
+                # 6-A (already read) and not 36-A, is 36-A (doc 4420 p15); so is the Income Tax Ordinance's 116A after
+                # section 116, which was served as a second "6A" (doc 4489 p256).
+                inserted = re.fullmatch(r"(\d{1,3})-?[A-Z]{1,2}", key)
+                if (seen is not None and candidate in seen and key not in toc
+                        and inserted and inserted.group(1) in seen):
+                    break
                 if key in toc:
                     # Ambiguous fusion: CPC page 20 emits footnote 1 + section
                     # 25 as ``125.``, while the same Code also has a genuine
@@ -6640,6 +6657,8 @@ def _classify_body(text: str, toc: dict[str, str],
     promise ``37A``, removing the leading ``523`` is evidence-backed: 523 is
     the superscript amendment note visible on the same source page.
     """
+    if text and _DECIMAL_PERCENTAGE.match(text):
+        return None
     # Rule `reviewed_marker_run_cut` (stage 3, agent DF, doc 4451 p40): in a reviewed block, '5&7[(14A. Provision ...'
     # -- note markers separated by '&' before a bracketed lettered label the contents promise -- is that section; the
     # text after the label is kept as printed. (The comma run of p38, '2,7[12.power', classify() already reads.)
@@ -9231,6 +9250,16 @@ def _k6bo_reviewed_block_order(blocks: list[dict], moves) -> list[dict]:
     return order
 
 
+def _in_its_own_context(fn):
+    """A build's rules are set for that build alone, however it ends. A document refused part-way (a reviewed block that is not
+    in it) used to leave its profile active, and the next one built in the same process was read by the wrong rules."""
+    @functools.wraps(fn)
+    def run(*args, **kw):
+        return contextvars.copy_context().run(fn, *args, **kw)
+    return run
+
+
+@_in_its_own_context
 def segment(blocks: list[dict], curation_patches: list[dict] | None = None,
             toc_dispositions: list[dict] | None = None,
             split_fused_margins: bool = False,
@@ -14065,6 +14094,12 @@ def _segment(blocks: list[dict], curation_patches: list[dict] | None = None,
         # table row's '(b) 50% by initial recruitment.' (a text unit) and the amending paragraph '(b) after Serial
         # No.8 ...' (a reviewed opener) -- the same key, two different reviewed readings. Before this the pair failed
         # as 'printed twice', so no existing tree changes.
+        # D-459: a decimal percentage ('8.2%', doc 4497 p229) opens no unit any more, so a reading that called its cut
+        # unit ('section 8') text has nothing left to correct and counts as reached.
+        if _tu_units and c is None and text and _DECIMAL_PERCENTAGE.match(text):
+            _tu_lead = re.match(r"\D*?(\d+)\.\d", text).group(1)
+            _tu_applied.update(_tu_k for _tu_k, _tu_v in _tu_units.items()
+                               if _tu_k[0] == source_id and _tu_k[2] == _tu_lead and "as_kind" not in _tu_v)
         if _tu_units and c and not _ro_forced_unit and (source_id, c[0], str(c[1]).strip()) in _tu_units:
             _tu_key = (source_id, c[0], str(c[1]).strip())
             if _tu_key in _tu_applied:

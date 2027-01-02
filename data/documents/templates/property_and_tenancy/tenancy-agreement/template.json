@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "id": "tenancy-agreement",
+  "category": "property_and_tenancy",
+  "language": "en",
+  "title": "Tenancy Agreement (Punjab)",
+  "purpose": "Written agreement between a landlord and a tenant for a house, flat, shop or office in Punjab, with what section 6 of the Punjab Rented Premises Act 2009 asks it to contain",
+  "keywords": [
+    "rent agreement",
+    "tenancy agreement",
+    "kiraya nama",
+    "rent deed",
+    "lease",
+    "landlord",
+    "tenant",
+    "security deposit",
+    "advance rent",
+    "house for rent",
+    "shop for rent"
+  ],
+  "source": {
+    "file": "tools/papers (tenancy-agreement)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "23c65adfa78db63744c4bf6dff0fcd1b79ef26faf74f03c22465d804b58d4ddd"
+  },
+  "document_kind": "agreement",
+  "area": "punjab",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "agreement_date",
+      "label": "Date of the agreement",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "agreement_place",
+      "label": "City where it is signed",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "landlord_name",
+      "label": "Landlord's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "landlord_parent",
+      "label": "Landlord's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "landlord_cnic",
+      "label": "Landlord's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "landlord_address",
+      "label": "Landlord's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "landlord_phone",
+      "label": "Landlord's phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "tenant_name",
+      "label": "Tenant's full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "tenant_parent",
+      "label": "Tenant's father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "tenant_cnic",
+      "label": "Tenant's CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "tenant_address",
+      "label": "Tenant's address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "tenant_phone",
+      "label": "Tenant's phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "premises",
+      "label": "The house, flat or shop: its full address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "premises_details",
+      "label": "What it consists of",
+      "type": "multiline",
+      "required": true,
+      "help": "Rooms, floor, parking, fittings left with it",
+      "validation": {
+        "max_length": 1000
+      }
+    },
+    {
+      "key": "purpose_of_letting",
+      "label": "What it is let for",
+      "type": "text",
+      "required": true,
+      "help": "For example residence, a shop, an office",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "start_date",
+      "label": "First day of the tenancy",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "end_date",
+      "label": "Last day of the tenancy",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "monthly_rent",
+      "label": "Rent for one month, in rupees",
+      "type": "number",
+      "required": true,
+      "validation": {
+        "min": 1
+      }
+    },
+    {
+      "key": "rent_due_day",
+      "label": "Day of the month the rent is due by",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "rent_mode",
+      "label": "How the rent is paid",
+      "type": "text",
+      "required": true,
+      "help": "Cash with a receipt, bank transfer or cheque",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "rent_account",
+      "label": "Landlord's bank account, if the rent is paid into one",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "rent_increase",
+      "label": "How much the rent rises, and when",
+      "type": "text",
+      "required": true,
+      "help": "Write \"no increase during this tenancy\" if there is none",
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "security_amount",
+      "label": "Security deposit, in rupees",
+      "type": "number",
+      "required": true,
+      "help": "0 if none",
+      "validation": {
+        "min": 0
+      }
+    },
+    {
+      "key": "advance_amount",
+      "label": "Advance rent, in rupees",
+      "type": "number",
+      "required": true,
+      "help": "0 if none",
+      "validation": {
+        "min": 0
+      }
+    },
+    {
+      "key": "bills_paid_by",
+      "label": "Who pays electricity, gas, water and service charges",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "notice_months",
+      "label": "Notice either side gives to end it early",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "witness_1",
+      "label": "First witness: name and CNIC number",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "witness_2",
+      "label": "Second witness: name and CNIC number",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 2,
+    "thumb_impression_space": false,
+    "witness_spaces": 2,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

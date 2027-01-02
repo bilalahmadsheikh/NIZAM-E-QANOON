@@ -74,6 +74,12 @@ _DEMONYMS = ("Afghan|Indian|Iranian|Iraqi|Saudi|Emirati|Qatari|Kuwaiti|Omani|Bah
 _ATTR = re.compile(r"(?<![A-Za-z&-])(" + "|".join(sorted((re.escape(n) for n in FOREIGN_PLACES), key=len, reverse=True))
                    + "|" + _DEMONYMS + r")(?:'s)?\s+(?:[a-z]+\s+)?(?:law|laws|rules|courts?|visa|penal code|"
                    r"constitution|labour law|labor law|tax law)\b")
+# D-472: the same in Roman Urdu, for when the English reading (D-458) gives none: "UAE mein chori ki saza kya hai?" was answered
+# from Pakistan's law of theft. Close-set on purpose, a place, at most three words and "ki saza / ka qanoon": "Dubai mein mera
+# shohar hai, us ke khilaf qanoon kya hai?" asks Pakistan's law about a person who is there, and is searched
+_OF = r"(?:ka|ki|ke|kay|kee)"
+_ROMAN = re.compile(_EDGE_L + _F + r"\s+(?:(?:mein|main|mai|me|may|men)\s+(?:(?!(?:mer[aie]|meray|hamar[aie]|hum|main|us|uss|is)\b)\w+\s+){1,3}"
+                    + _OF + r"\s+(?:saza|sazaa|qanoon|kanoon|qanun|jurmana)|" + _OF + r"\s+(?:qanoon|kanoon|qanun|qawaneen))\b", re.I)
 _PAKISTAN = re.compile(r"(?<![A-Za-z])Pakistan(?![A-Za-z])|\bPakistani\s+(?:law|laws|courts?|legal)\b")
 
 _BODY = r"(?:supreme court|high court|federal shariat court|shariat court|court|bench|tribunal|ombudsman|mohtasib|" \
@@ -126,7 +132,7 @@ def place_veto(text: str, cited: bool = False) -> ScopeFinding | None:
     """the law of a foreign place; lifted by any Pakistani place in the question or a resolved citation"""
     if cited or pakistani_place(text):
         return None
-    m = _LOCUS.search(text or "") or _ATTR.search(text or "")
+    m = _LOCUS.search(text or "") or _ATTR.search(text or "") or _ROMAN.search(text or "")
     if not m:
         return None
     return ScopeFinding("CORPUS_GAP", "place", f"the question asks about the law of {m.group(1)}; the corpus holds "

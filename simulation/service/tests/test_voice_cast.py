@@ -121,6 +121,29 @@ def test_warming_makes_every_sentence_of_the_fixed_lines_once_in_hearing_order(t
     assert service.warm(lines) == {"pieces": 3, "made": 0}   # a second start finds them kept
 
 
+def test_without_a_gpu_only_the_case_a_player_opens_is_made_ahead(tmp_path, monkeypatch):
+    """D-475: at start-up this laptop made every line of every case in three languages, for hours, with nobody playing."""
+    import time
+
+    from fastapi.testclient import TestClient
+
+    made = []
+    monkeypatch.setattr(LocalVoiceService, "_render_cast", lambda self, request, urdu: made.append(request.text) or b"RIFF")
+    monkeypatch.setattr("app.speech_reader.SpeechReader.model", lambda self: None)
+    settings = Settings(llm_mode="scripted", voice_enabled=True, voice_warm_on_start=True, trial_runtime_dir=tmp_path / "t", voice_cache_dir=tmp_path / "c", voice_live_url="")
+    from app.main import create_app
+    app = create_app(settings=settings)
+    with TestClient(app) as client:
+        time.sleep(.5)
+        assert len(made) == 1                                               # the voice itself is loaded, and no case's lines
+        store = app.state.trial_stores.of_case("iqbal_narcotics")
+        assert client.get("/sessions/story", params={"case": "iqbal_narcotics"}, headers={"X-Court-Language": "en"}).status_code == 200
+        for _ in range(100):
+            time.sleep(.1)
+            if len(made) > 40: break
+        assert len(made) > 40 and made[2] in store.fixed_lines()[0][1]      # its own lines, in the order a hearing reaches them
+
+
 def test_a_piece_asked_for_while_it_is_being_made_is_made_once(tmp_path, monkeypatch):
     import threading
     import time

@@ -1,0 +1,16 @@
+[
+ {
+  "document_id": 3620,
+  "page_no": 6,
+  "render": "tools/evidence/false-sections-2027-01-02/3620-p6.png",
+  "render_sha256": "ba3455ab30eea35b20dcddcd89626ccd24a2aaf7b62672378b2f35d3f0510895",
+  "source_apparatus_blocks": [
+   428475
+  ],
+  "match_text": "1The Trust Act, 1882 is repealed to the extent of I.C.T by A",
+  "before_text": "1The Trust Act, 1882 is repealed to the extent of I.C.T by A",
+  "after_text": "1The Trust Act, 1882 is repealed to the extent of I.C.T by A",
+  "defect": "footnote text below the page rule read into law text, opening a false section",
+  "observed": "Page 6 prints '1The Trust Act, 1882 is repealed to the extent of I.C.T by Act NO. XXV of 2020,s.111. 2For Report of the Indian Law Commission on the Private Trusts Bill which they were instructed to consider among others, see Gazette o' as a footnote below the page rule (block 428475). It is an amendment or reference note, not law text."
+ }
+]

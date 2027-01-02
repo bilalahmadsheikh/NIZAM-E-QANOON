@@ -1,0 +1,203 @@
+source: Nizam-e-Qanoon corpus (operative_provision, v_release_judgment), read by simulation/legal/build_online_law.py
+as_of: '2027-01-02'
+provisions:
+- id: PECA-20
+  title: Prevention of Electronic Crimes Act, 2016, section 20
+  heading: Offences against dignity of a natural person
+  text: '(1) Whoever intentionally and publicly exhibits or displays or transmits any information through any information
+    system, which he knows to be false, and intimidates or harms the reputation or privacy of a natural person,
+    shall be punished with imprisonment for a term which may extend to three years or with fine which may extend
+    to one million rupees or with both: Provided that nothing under this sub-section shall apply to anything aired
+    by a broadcast media or distribution service licensed under the Pakistan Electronic Media Regulatory Authority
+    Ordinance, 2002 (XIII of 2002). (2) Any aggrieved person or his guardian, where such person is a minor, may
+    apply to the Authority for removal, destruction of or blocking access to such information referred to in sub-section
+    (1) and the Authority on receipt of such application, shall forthwith pass such orders as deemed reasonable
+    in the circumstances including an order for removal, destruction, preventing transmission of or blocking access
+    to such information and the Authority may also direct any of its licensees to secure such information including
+    traffic data.'
+  provision_id: 35d179bd-ab63-4291-897d-4f0d53bc7a21
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-24
+  title: Prevention of Electronic Crimes Act, 2016, section 24
+  heading: Cyber stalking
+  text: '(1) A person commits the offence of cyber stalking who, with the intent to coerce or intimidate or harass
+    any person, uses information system, information system network, the Internet, website, electronic mail or any
+    other similar means of communication to— (a) follow a person or contacts or attempts to contact such person
+    to foster personal interaction repeatedly despite a clear indication of disinterest by such person; (b) monitor
+    the use by a person of the internet, electronic mail, text message or any other form of electronic communication;
+    (c) watch or spy upon a person in a manner that results in fear of violence or serious alarm or distress, in
+    the mind of such person; or (d) take a photograph or make a video of any person and displays or distributes
+    it without his consent in a manner that harms a person. (2) Whoever commits the offence specified in sub-section
+    (1) shall be punished with imprisonment for a term which may extend to three years or with fine which may extend
+    to one million rupees or with both: Provided that if victim of the cyber stalking under sub-section (1) is a
+    minor the punishment may extend to five years or with fine which may extend to ten million rupees or with both.
+    (3) Any aggrieved person or his guardian, where such person is a minor, may apply to the Authority for removal,
+    destruction of or blocking access to such information referred to in sub-section (1) and the Authority, on receipt
+    of such application, shall forthwith pass such orders as deemed reasonable in the circumstances including an
+    order for removal, destruction, preventing transmission of or blocking access to such information and the Authority
+    may also direct any of its licensees to secure such information including traffic data.'
+  provision_id: 98d5b704-f55a-4425-96c2-c1b1fa982f02
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-45
+  title: Prevention of Electronic Crimes Act, 2016, section 45
+  heading: Order for payment of compensation
+  text: '(1) The Court may, in addition to award of any punishment including fine under this Act, make an order
+    for payment of compensation to the victim for any damage or loss caused and the compensation so awarded shall
+    be recoverable as arrears of land revenue: Provided that the compensation awarded by the Court shall not prejudice
+    any right to a civil remedy for the recovery of damages beyond the amount of compensation so awarded.'
+  provision_id: 166dd646-a94c-472d-bdfe-8a793321fa56
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: PECA-47
+  title: Prevention of Electronic Crimes Act, 2016, section 47
+  heading: Appeal
+  text: An appeal against the final judgment or order of a Court shall , within thirty days from the date of provision
+    of its certified copy free of cost, lie— (a) to the High Court concerned against such judgment or order if passed
+    by a court of sessions; or (b) to the court of sessions concerned against such judgment or order if passed by
+    a magistrate.
+  provision_id: be5b5c8a-307c-43a2-942d-f7aa4e04c1de
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+- id: CRPC-265D
+  title: Code of Criminal Procedure, 1898, section 265-D
+  heading: When charge is to be framed
+  text: __ If, after persuing the police report or, as the case may be, the complaint, and all other documents and
+    statements filed by the prosecution, the Court is of opinion that there is ground for proceeding with the trial
+    of the accused it shall frame in writing a charge against the accused.
+  purpose: The Court frames in writing a charge against the accused
+  provision_id: a2d05520-d82f-497d-b214-654286eb7c3e
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-265E
+  title: Code of Criminal Procedure, 1898, section 265-E
+  heading: Plea
+  text: __ (1) The charge shall be read and explained to the accused, and he shall be asked whether he is guilty
+    or has any defence to make. (2) If the accused pleads guilty, the Court shall record the plea, and may in its
+    discretion convict him thereon.
+  purpose: The charge is read and explained, and the accused is asked his plea
+  provision_id: 0cf84fc1-d093-49ee-b80a-096e88824667
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-265G
+  title: Code of Criminal Procedure, 1898, section 265-G
+  heading: Summing up by prosecutor and defence
+  text: __ (1) In cases where the accused, or any one of several accused, does not adduce evidence in his defence,
+    the Court shall, on the close of the prosecution case and examination (if any) of the accused, call upon the
+    prosecutor to sum up his case whereafter the accused shall make a reply. (2) In cases where the accused, or
+    any of the several accused, examines evidence in his defence, the Court shall, on the close of the defence case,
+    call upon the accused to sum up the case whereafter the prosecutor shall make a reply.
+  purpose: Where the accused leads no evidence the prosecutor sums up and the accused replies
+  provision_id: e12d7230-9cc5-427f-a7a5-618968ae7ee2
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-265H
+  title: Code of Criminal Procedure, 1898, section 265-H
+  heading: Acquittal or conviction
+  text: __ (1) If in any case under this Chapter in which a charge has been framed the Court finds the accused not
+    guilty, it shall record an order of acquittal. (2) If in any case under this Chapter the Court finds the accused
+    guilty the Court shall, subject to the provisions of section 265I, pass a sentence upon him according to law.
+  purpose: The Court of Session records acquittal or conviction and passes sentence
+  provision_id: f8e5d2bc-a008-446b-87f3-423920442bf5
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-340
+  title: Code of Criminal Procedure, 1898, section 340
+  heading: Right of person against whom proceedings are instituted to be defended and his competency to be a witness
+  text: '__ (1) Any person accused of an offence before a Criminal Court, or against whom proceedings are instituted
+    under this Code in any such Court, may of right be defended by a pleader. (2) Any person accused of an offence
+    before a Criminal Court or against whom proceedings are instituted under this Code in any such Court shall,
+    if he does not plead guilty, give evidence on oath in disproof of the charges or allegations made against him
+    or any person charged or tried together with him at the same trial: Provided that he shall not be asked, and,
+    if asked, shall not be required to answer, any question tending to show that he has committed or been convicted
+    of any offence other than the offence with which he is charged or for which he is being tried, or is of bad
+    character, unless__ (i) the proof that he has committed or been convicted of such offence is admissible in evidence
+    to show that he is guilty of the offence with which he is charged or for which he is being tried; or (ii) he
+    has personally or by his pleader asked questions of any witness for the prosecution with a view to establishing
+    his own good character, or has given evidence of his good character; or (iii) he has given evidence against
+    any other person charged with or tried for the same offence.]'
+  purpose: The accused may give evidence on oath in disproof of the charge
+  provision_id: ec02283d-fcec-4f04-9a03-ae8dbd3f2798
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-342
+  title: Code of Criminal Procedure, 1898, section 342
+  heading: Power to examine the accused
+  text: __ (1) For the purpose of enabling the accused to explain any circumstances appearing in the evidence against
+    him, the Court may, at any stage of any inquiry or trial without previously warning the accused, put such questions
+    to him as the Court considers necessary, and shall, for the purpose aforesaid, question him generally on the
+    case after the witnesses for the prosecution have been examined and before he is called on for his defence.
+    (2) The accused shall not render himself liable to punishment by refusing to answer such questions, or by giving
+    false answers to them; but the Court 1[* * *] may draw such inference from such refusal or answers as it thinks
+    just. (3) The answers given by the accused may be taken into consideration in such inquiry or trial, and put
+    in evidence for or against him in any other inquiry into, or trial for, any other offence which such answers
+    may tend to show he has committed. (4) Except as provided by sub-section (2) of section 340, no oath shall be
+    administered to the accused.]
+  purpose: The Court questions the accused generally on the case, without oath
+  provision_id: 8f5d399a-dfa2-454b-ae11-79ad661a04c4
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+- id: CRPC-382B
+  title: Code of Criminal Procedure, 1898, section 382-B
+  heading: Period of detention to be considered while awarding sentence of imprisonment
+  text: Period of detention to be considered while awarding sentence of imprisonment.__ Where a Court decides to
+    pass a sentence of imprisonment on an accused for an offence, it 4[shall] take into consideration the period,
+    if any, during which such accused was detained in custody for such offence.]
+  purpose: The period of detention is taken into account in the sentence
+  provision_id: d824869b-a087-47c1-91ad-5ef4bd94a8bb
+  source_url: https://pakistancode.gov.pk/pdffiles/administrator7db1e56f0f1d39a6e67573ec6b0944e2.pdf
+judgments:
+- id: SC-NAVEED-2021
+  title: Naveed Asghar and two others v. The State
+  court: Supreme Court of Pakistan
+  citation: PLD 2021 SC 600; 2021 SCP 97
+  case_no: Jail Petition No. 147 of 2016
+  decided: '2020-12-07'
+  proposition: Circumstantial evidence in a murder case must form a complete, well-knit chain; a missing link makes
+    conviction unsafe. A witness's deliberate material improvement on a police statement with which the witness
+    was confronted undermines reliability. Recovery of a weapon is only corroborative, and a bloodstained alleged
+    weapon without a positive forensic report matching the blood to the deceased cannot be used as substantive or
+    corroborative evidence against the accused. The judgment does not lay down the weight of a first in-court identification
+    made without a test identification parade.
+  judgment_id: ce4ca3e5-0589-45f1-8cbd-ddabad9788a3
+- id: SC-ASIA-BIBI-2019
+  title: Mst. Asia Bibi v. The State and others
+  court: Supreme Court of Pakistan
+  citation: PLD 2019 SC 64; 2018 SCP 121
+  case_no: CRIMINAL APPEAL NO.39-L OF 2015
+  decided: '2018-10-31'
+  proposition: A single circumstance creating reasonable doubt in a prudent mind entitles the accused to its benefit
+    as of right, not grace or concession.
+  judgment_id: 9741e9ad-91f8-4609-abf5-2acf8cfd73f4
+- id: SC-RAJA-KHURRAM-2020
+  title: Raja Khurram Ali Khan and others v. Tayyaba Bibi and another
+  court: Supreme Court of Pakistan
+  citation: PLD 2020 SC 146; 2020 SCP 16
+  case_no: CRIMINAL APPEAL NO. 120 OF 2019
+  decided: '2020-01-10'
+  proposition: The prosecution's legal burden under Article 117 to prove guilt beyond reasonable doubt never shifts
+    unless the legislature expressly provides otherwise. Article 122 comes into play only when the prosecution's
+    evidence, apart from facts especially within the accused's knowledge, leads to the inescapable conclusion that
+    the accused committed the offence; the accused then bears only an evidential burden to raise doubt.
+  judgment_id: 26458975-eab7-4dbe-8ea2-2851d0c03bdd
+- id: HC-DEVICE-2026
+  title: Crl. Appeal No.34/2024
+  court: Islamabad High Court
+  citation: Islamabad High Court
+  case_no: Crl. Appeal No.34/2024
+  decided: '2026-10-14'
+  proposition: Even otherwise, the prosecution’s case concerning the USB and the appellant’s mobile phone also suffers
+    from material infirmities. According to the forensic report, calls were made to the deceased from the said mobile
+    phone. However, Naveed Tahir, SI (PW-11), admitted during cross-examination that, before sending the Samsung
+    J3 mobile phone for forensic examination, he did not check whether it contained any SIM cards and, therefore,
+    could not confirm their presence in the handset. He further admitted that the mobile phone was not properly
+    sealed before and at the time of its dispatch to the laboratory. The presence of the relevant SIM card in the
+    said handset would have provided an important link connecting the attributed cellular number with the mobile
+    phone recovered from the appellant-convict; however, this link is also missing from the prosecution evidence.
+    In addition, dispatching the mobile phone for forensic analysis without properly sealing it left open the possibility
+    of tampering with the evidence.
+  judgment_id: d9bdc62a-23cc-4849-a799-2ec286e6679b
+- id: HC-SENDER-2026
+  title: Crl. Misc. No. 69895-B/2025
+  court: Lahore High Court
+  citation: 2026 LHC 4194
+  case_no: Crl. Misc. No. 69895-B/2025
+  decided: '2026-01-28'
+  proposition: Mr. Bhatti’s contention that the prosecution has failed to attribute the WhatsApp account, phone
+    number, SIM or offending posts to the Petitioner is not tenable because the Technical Analysis Report, discussed
+    in the preceding paragraph, does not bear it out. True, the presence of content in a “sent” folder alone does
+    not conclusively establish that the registered user or possessor of the device personally sent it. The device
+    is, however, shown to have been taken into possession from him. At this stage, the Petitioner has not suggested
+    that any other person had access to or used the cellphone.
+  judgment_id: 0662d7b6-6266-4c81-9561-6fb4cdad4199

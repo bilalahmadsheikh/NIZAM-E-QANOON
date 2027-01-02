@@ -1,0 +1,40 @@
+# The court fee, as the law prints it (docs/06 §8, D-476).
+#
+# Each entry names a unit of a law and the words that must be printed in it on the date asked. Every figure is read out of those
+# words, so a law that changes stops giving a figure instead of giving an old one. tests/test_court_fee_db.py checks every line.
+#
+# Not here, and why: Punjab's fixed fees (an application, a copy, a wakalatnama, a writ petition). The print held gives the 2024
+# amounts; newspapers report them cut in September 2024 and again in August 2025, by instruments not held. The scale for larger claims in
+# Sindh, Balochistan, Islamabad, AJK and Gilgit-Baltistan: what is held is the old federal scale, or only later amendments of it.
+
+kinds:
+  - {key: criminal, say: "A criminal case", ur: "فوجداری مقدمہ", about: "A complaint, a bail application, an appeal against a sentence"}
+  - {key: family, say: "A family case", ur: "خاندانی مقدمہ", about: "Khula, maintenance, dower, custody, in a Family Court"}
+  - {key: claim, say: "A claim for money or property", ur: "رقم یا جائیداد کا دعویٰ", about: "A suit, or an appeal from its decree", amount: true}
+  - {key: possession, say: "To get back a place I was put out of", ur: "قبضہ واپس لینے کا دعویٰ", about: "A suit under section 9 of the Specific Relief Act", amount: true}
+  - {key: other, say: "An application, a copy or a petition", ur: "درخواست، نقل یا رٹ پٹیشن", about: "Fees fixed by the paper, not by the amount"}
+
+# no court fee at all: a criminal case, and a civil one up to a value
+free:
+  - {areas: [punjab], document: 2128, unit: s_2, criminal: "any criminal case", small: "does not exceed twenty-five thousand rupees"}
+  - {areas: [kp], document: 996, unit: s_2, criminal: "any criminal case", small: "does not exceed twenty-five thousand rupees", unless: s_2_A}
+  - {areas: [sindh], document: 302, unit: s_2, criminal: "no court fee shall be payable in a criminal case", small: "does not exceed twenty five thousand rupees"}
+  - {areas: [ajk], document: 10463, unit: s_2, criminal: "any criminal cases", small: "does not exceed twenty five thousand rupees"}
+
+# a part of the claim
+claim:
+  - {areas: [punjab], document: 3893, unit: sch_SCHEDULE_I.cl_1, rate: "Seven-and-a-half per centum on the amount or value of the subject-matter in dispute",
+     most: "maximum of fifteen thousand rupees", valued: s_7, half: {unit: sch_SCHEDULE_I.cl_2, words: "one-half the amount prescribed in Serial No. 1"}}
+  - {areas: [kp], document: 3581, unit: sch_SCHEDULE_1, rate: "Seven-and-a half percent (7.5%) on the amount or value of the subject matter in dispute",
+     least: "minimum of five hundred rupees", most: "maximum of fifteen thousand rupees", valued: s_7,
+     half: {unit: sch_SCHEDULE_1, words: "A fee of one-half the amount prescribed in the foregoing scale"}}
+
+family:
+  - {areas: [punjab], document: 4081, unit: s_19, fee: "shall be rupees fifteen for any kind of suit or appeal under this Act"}
+  - {areas: [balochistan], document: 1170, unit: s_19, fee: "shall be rupees fifteen for any kind of suit or appeal under this Act"}
+  - {areas: [kp], document: 3780, unit: s_19, fee: "shall be rupee one for any kind of suit"}
+  - {areas: [sindh, ict, gb], document: 2944, unit: s_19, fee: "shall be rupees fifteen for any kind of suit or appeal under this Act", print: federal}
+  - {areas: [ajk], document: 9922, unit: s_19, none: "no court-fees shall be charged on any plaint filed before a Family Court"}
+
+# shown where no figure can be given for a larger claim: the scale that is held
+scale: {document: 4053, unit: sch_SCHEDULE_I.cl_1}

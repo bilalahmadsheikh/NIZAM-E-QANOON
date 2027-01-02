@@ -30,6 +30,30 @@ class CnicFormatter extends TextInputFormatter {
   }
 }
 
+/// A field's name above its box, whole however long it is (a name inside the box was cut on a phone, D-468); a screen reader
+/// hears it with the box.
+class _Named extends StatelessWidget {
+  final FieldSpec field;
+  final Widget child;
+  const _Named({required this.field, required this.child});
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: field.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(
+                  text: field.required ? ' *' : '  optional',
+                  style: TextStyle(fontSize: field.required ? null : 13, color: Theme.of(context).colorScheme.secondary)),
+            ])),
+          ),
+          const SizedBox(height: 6),
+          Semantics(label: field.required ? '${field.label}, needed' : '${field.label}, optional', child: child),
+        ],
+      );
+}
+
 class DocumentFieldInput extends StatelessWidget {
   const DocumentFieldInput({
     super.key,
@@ -47,7 +71,8 @@ class DocumentFieldInput extends StatelessWidget {
   final VoidCallback? onChanged;
 
   InputDecoration _decoration({String? hint, Widget? suffix}) => InputDecoration(
-        labelText: field.required ? '${field.label} *' : '${field.label} (optional)',
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         helperText: field.help,
         helperMaxLines: 3,
         errorMaxLines: 3,
@@ -59,10 +84,12 @@ class DocumentFieldInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (field.type == FieldType.date) {
-      return _DateInput(field: field, controller: controller, decoration: _decoration, onChanged: onChanged);
+      return _Named(
+          field: field,
+          child: _DateInput(field: field, controller: controller, decoration: _decoration, onChanged: onChanged));
     }
     final multiline = field.type == FieldType.multiline;
-    return TextFormField(
+    return _Named(field: field, child: TextFormField(
       controller: controller,
       decoration: _decoration(
         hint: switch (field.type) {
@@ -93,7 +120,7 @@ class DocumentFieldInput extends StatelessWidget {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (value) => validateField(field, value),
       onChanged: (_) => onChanged?.call(),
-    );
+    ));
   }
 }
 

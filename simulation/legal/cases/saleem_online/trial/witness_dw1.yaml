@@ -1,0 +1,232 @@
+# DW-1 Naveed Anjum, the accused's cousin, the only witness the defence can call (D-492). He gives an alibi, and an alibi is for the accused to
+# make good (J-ALIBI). Calling him is a real choice: the State then has the last word (s.265-G(2)), and a weak alibi hurts more than none.
+witness: {id: witness_05, name: Naveed Anjum, called_as: DW-1}
+prefix: dw1
+facts:
+  - id: dw1.who
+    kind: perception
+    effect: neutral
+    links: []
+    terms: [name, gujranwala, live, work, rickshaw, yourself, job, drive]
+    text: "I am Naveed Anjum. I live in Gujranwala. I drive a rickshaw."
+  - id: dw1.was_with
+    kind: perception
+    effect: defence
+    links: [record.accused, record.profile]
+    points: 3
+    finding: "The defence witness said that the accused was at his house in Gujranwala when the profile was opened in Lahore."
+    terms: [night, sixth, house, danish, gujranwala, stayed, slept, came, where, with, evening, happened]
+    text: "On the night of the sixth of May Danish was at my house in Gujranwala. My son's aqiqa was that evening. He slept there, and he left in the morning."
+  - id: dw1.ticket
+    when: {alibi: ticket}
+    kind: perception
+    effect: defence
+    links: [record.accused]
+    points: 2
+    finding: "The defence witness produced a bus ticket from Lahore to Gujranwala for that evening."
+    terms: [ticket, bus, proof, paper, written, document, seven, evening]
+    text: "I have his bus ticket. It is for the evening of the sixth of May, from Lahore to Gujranwala, at seven."
+  - id: dw1.seen_shop
+    kind: perception
+    effect: defence
+    links: [record.counter, record.phone]
+    points: 2
+    finding: "The defence witness had himself seen the other repairman use the phone from the drawer."
+    terms: [shop, phone, drawer, used, others, waqas, seen, visited, counter]
+    text: "I have been to that shop many times. Whoever was sitting at the counter used that phone. I have seen the other boy use it too."
+  - id: dw1.cousin
+    kind: perception
+    effect: prosecution
+    links: [record.accused]
+    points: -2
+    finding: "The defence witness admitted in cross-examination that he is the accused's cousin, and grew up with him."
+    terms: [cousin, relation, related, family, close, brother, friend, know, uncle]
+    text: "Yes. He is my cousin. We grew up in one house."
+  - id: dw1.never_told
+    kind: perception
+    effect: prosecution
+    links: [record.accused]
+    points: -2
+    finding: "The defence witness never told the Agency that the accused was with him, though he knew of the arrest."
+    terms: [police, told, tell, agency, inform, statement, earlier, before, silent, jail, arrest, why]
+    text: "I did not tell the Agency. No one asked me, and I thought that the Court would ask."
+  - id: dw1.no_writing
+    when: {alibi: memory}
+    kind: perception
+    effect: prosecution
+    links: [record.accused]
+    points: -2
+    finding: "The defence witness has nothing in writing, and brought none of the forty guests."
+    terms: [writing, paper, record, proof, photograph, photographs, guests, remember, sure, prove]
+    text: "I have nothing in writing. There were forty guests. None of them has come here with me."
+  - id: dw1.ticket_silent
+    when: {alibi: ticket}
+    kind: perception
+    effect: prosecution
+    links: [record.accused]
+    points: -1
+    finding: "The defence witness agreed that no name is written on the bus ticket."
+    terms: [ticket, name, written, whose, say, prove, travelled, paper]
+    text: "It is correct that there is no name on the ticket."
+  - id: dw1.could_not_led
+    kind: assertion
+    effect: defence
+    planned: true
+    links: [record.accused]
+    points: 1
+    finding: "In chief the defence witness agreed, in answer to a leading question no one objected to, that the accused could not have done it."
+    terms: []
+    text: "Yes. He could not have done it."
+  - id: dw1.danish_said
+    kind: hearsay
+    effect: defence
+    planned: true
+    links: [record.counter]
+    terms: []
+    excluded_as: "what the accused told the defence witness about Waqas"
+    text: "Danish told me that Waqas owed money to many people."
+questions:
+  - id: dw1.chief.introduction
+    phase: chief
+    asked_by: defence
+    order: first
+    text: "You are Naveed Anjum, and you live in Gujranwala?"
+    draws: "dw1.who"
+    flaw: NONE
+    article: QSO-137
+    why: "Introductory and undisputed; Article 137(2) permits leading on it."
+    overruled: "Overruled. The matter is introductory. The witness may answer."
+  - id: dw1.chief.night
+    phase: chief
+    asked_by: defence
+    value: 5
+    text: "Where was the accused on the night of 6 May?"
+    draws: "dw1.was_with"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on where he was when the profile was opened."
+    overruled: "Overruled. Where the accused was is relevant. The witness may answer."
+  - id: dw1.chief.ticket
+    when: {alibi: ticket}
+    phase: chief
+    asked_by: defence
+    value: 4
+    text: "Is there anything in writing about that journey?"
+    draws: "dw1.ticket"
+    flaw: NONE
+    article: QSO-133
+    why: "An open question on a relevant fact."
+    overruled: "Overruled. The witness may answer."
+  - id: dw1.chief.shop
+    phase: chief
+    asked_by: defence
+    value: 4
+    text: "What do you yourself know about the phone at that shop?"
+    draws: "dw1.seen_shop"
+    flaw: NONE
+    article: QSO-133
+    why: "Who used the phone is relevant, and he is asked only for what he saw."
+    overruled: "Overruled. The witness may answer."
+  - id: dw1.chief.could_not
+    phase: chief
+    asked_by: defence
+    value: 1
+    text: "So he could not have been the one who did this, could he?"
+    draws: "dw1.could_not_led"
+    flaw: LEADING
+    article: QSO-137
+    why: "It suggests the answer on the very point in dispute, to your own witness, in examination-in-chief."
+    sustained: "Sustained. The rule is the same for both sides, counsel: do not lead your own witness."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.chief.told
+    phase: chief
+    asked_by: defence
+    value: 0
+    text: "What did the accused tell you about Waqas?"
+    draws: "dw1.danish_said"
+    flaw: HEARSAY
+    article: QSO-71
+    why: "It is what the accused said about another man, not what this witness saw; oral evidence must be direct (Article 71)."
+    sustained: "Sustained. The witness may speak to what he saw, and to nothing else."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.cross.cousin
+    phase: cross
+    asked_by: prosecution
+    value: 5
+    text: "You are the accused's cousin, aren't you?"
+    draws: "dw1.cousin"
+    flaw: NONE
+    article: QSO-138
+    why: "Leading, but in cross-examination; it goes to his credit (Article 151)."
+    overruled: "Overruled. Leading is permitted in cross-examination, and his interest is relevant."
+  - id: dw1.cross.silent
+    phase: cross
+    asked_by: prosecution
+    value: 5
+    text: "Your cousin was in jail, and you knew where he had been. When did you tell the Agency?"
+    draws: "dw1.never_told"
+    flaw: NONE
+    article: QSO-133
+    why: "His silence goes to his credit."
+    overruled: "Overruled. The witness will answer."
+  - id: dw1.cross.writing
+    when: {alibi: memory}
+    phase: cross
+    asked_by: prosecution
+    value: 4
+    text: "What do you have in writing to show that he was with you?"
+    draws: "dw1.no_writing"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests whether anything supports the alibi."
+    overruled: "Overruled. The witness will answer."
+  - id: dw1.cross.ticket
+    when: {alibi: ticket}
+    phase: cross
+    asked_by: prosecution
+    value: 4
+    text: "Show the Court the name on this ticket."
+    draws: "dw1.ticket_silent"
+    flaw: NONE
+    article: QSO-133
+    why: "It tests what the document proves."
+    overruled: "Overruled. The witness will answer."
+  - id: dw1.cross.insult
+    phase: cross
+    asked_by: prosecution
+    value: 1
+    text: "You have come here to lie for your own blood, haven't you?"
+    draws: "dw1.cousin"
+    flaw: ARGUMENTATIVE
+    article: QSO-148
+    why: "It is put to insult the witness, not to draw out a fact (Article 148)."
+    sustained: "Sustained. Put a proper question, Mr. Prosecutor."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.cross.guess
+    phase: cross
+    asked_by: prosecution
+    value: 1
+    text: "Then who do you suppose made this profile?"
+    draws: "dw1.never_told"
+    flaw: SPECULATION
+    article: QSO-71
+    why: "He cannot speak to what he did not see (Article 71)."
+    sustained: "Sustained. The witness cannot guess for us, counsel."
+    overruled: "Overruled on that ground. The witness may answer."
+    withdraw: "I withdraw it, my Lord."
+  - id: dw1.re.night
+    phase: re
+    asked_by: defence
+    text: "Explain to the Court how you remember that it was the sixth of May."
+    draws: "dw1.was_with"
+    flaw: NONE
+    article: QSO-133
+    why: "It explains a matter raised in cross-examination."
+    overruled: "Overruled. The witness may answer."
+draw:
+  low: {proper: 2, flawed: 0, court: 0}
+  medium: {proper: 2, flawed: 1, court: 0}
+  hard: {proper: 3, flawed: 1, court: 0}

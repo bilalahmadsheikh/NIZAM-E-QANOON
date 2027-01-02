@@ -113,7 +113,7 @@ class ProvisionScreen extends ConsumerWidget {
                     max: 29,
                     divisions: 7,
                     value: ref.watch(readerSizeProvider),
-                    onChanged: (v) => ref.read(readerSizeProvider.notifier).state = v,
+                    onChanged: (v) => ref.read(readerSizeProvider.notifier).choose(v),
                   ),
                   const SizedBox(height: 16),
                   FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Continue reading')),
@@ -200,6 +200,7 @@ class ProvisionScreen extends ConsumerWidget {
 /// 'section', 'Article', 'Part', 'Schedule': what "decisions citing this ..." names. An Article keeps its capital as
 /// the Constitution prints it; other units read in lower case.
 String _citedNoun(law.Provision item) {
+  if (item.kind == 'recital') return 'form';
   final noun = item.kind == 'preamble' ? 'Preamble' : unitNoun(item.instrument.kind, item.kind);
   return noun == 'Article' || noun == 'Preamble' ? noun : noun.toLowerCase();
 }
@@ -329,20 +330,22 @@ class _Header extends ConsumerWidget {
             '${numbered && item.label != null ? ' ${item.label}' : ''}',
             jurisdiction: item.instrument.jurisdiction),
         const SizedBox(height: 10),
-        if (numbered)
+        if (numbered && caption != null)
           Text.rich(
             TextSpan(children: [
               TextSpan(
                 text: '\u2068${printedLabel(item.kind, item.label)}\u2069  ',
                 style: TextStyle(color: scheme.secondary),
               ),
-              TextSpan(text: caption ?? ''),
+              TextSpan(text: caption),
             ]),
             style: Theme.of(context).textTheme.headlineMedium,
           )
         else
           Text(
-            item.kind == 'preamble' ? 'Preamble' : divisionTitle(kind, item.kind, item.label, caption),
+            const {'preamble', 'recital'}.contains(item.kind)
+                ? unitNoun(kind, item.kind)
+                : divisionTitle(kind, item.kind, item.label, caption),
             style: Theme.of(context).textTheme.headlineMedium,
           ),
         const SizedBox(height: 16),
@@ -362,6 +365,20 @@ class _Header extends ConsumerWidget {
             icon: Icons.event_busy_outlined,
           ),
         ],
+        for (final w in unit.withdrawn_in)
+          AreaNote(
+            territory: w.territory,
+            byLaw: w.law,
+            effect: 'removed',
+            onOpen: () => context.push(w.provision_id == null ? '/instrument/${w.law_id}' : '/provision/${w.provision_id}'),
+          ),
+        for (final w in unit.changed_in)
+          AreaNote(
+            territory: w.territory,
+            byLaw: w.law,
+            effect: w.effect,
+            onOpen: () => context.push(w.provision_id == null ? '/instrument/${w.law_id}' : '/provision/${w.provision_id}'),
+          ),
         const SizedBox(height: 8),
       ],
     );
@@ -381,8 +398,8 @@ class _Neighbours extends ConsumerWidget {
     if (n == null || n.position == null) return const SizedBox.shrink();
     Widget card(law.SectionItem s, bool forward) {
       final scheme = Theme.of(context).colorScheme;
-      final name = s.kind == 'preamble'
-          ? 'Preamble'
+      final name = const {'preamble', 'recital'}.contains(s.kind)
+          ? unitNoun(instrumentKind, s.kind)
           : const {'section', 'article', 'rule', 'regulation'}.contains(s.kind)
               ? '${unitNoun(instrumentKind, s.kind)} ${s.label ?? ''}'
               : divisionTitle(instrumentKind, s.kind, s.label, null);

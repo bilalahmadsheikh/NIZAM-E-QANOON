@@ -360,6 +360,7 @@ class TemplateStore:
                 self.backups.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(mapping, self.backups / f"process-{template_id}-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.yaml")
             self._write(mapping, yaml.safe_dump(process, sort_keys=False, allow_unicode=True).encode("utf-8"))
+        self.catalog.changed()
         return self.catalog.get(template_id)  # type: ignore[return-value]
 
     def set_review(self, template_id: str, status: str, reviewer: str | None, note: str | None) -> Template:
@@ -386,6 +387,7 @@ class TemplateStore:
                           "reviewed_on": _today() if status != "draft" else None,
                           "note": " ".join((note or "").split())[:500] or None}
         self._write(template.folder / "template.json", _json_bytes(meta))
+        self.catalog.changed()
         return self.catalog.get(template_id)  # type: ignore[return-value]
 
     def remove(self, template_id: str) -> Path:
@@ -397,4 +399,5 @@ class TemplateStore:
         mapping = self.data_dir / "process" / f"{template_id}.yaml"
         if mapping.exists():
             shutil.move(str(mapping), str(saved / "process.yaml"))
+        self.catalog.changed()
         return saved

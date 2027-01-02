@@ -1,0 +1,205 @@
+template_id: cybercrime-complaint
+category: criminal_law
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: 'Offences under this Act are investigated only by the NCCIA''s officers, so this complaint goes to
+          them and not to a police station. Keep the evidence on your phone: do not delete the chat, the account
+          or the pictures.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 29 and 30.
+      office:
+        value: The NCCIA's cyber crime reporting centre nearest to you, or its helpline 1799.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      portal:
+        value:
+          name: NCCIA online complaint registration
+          url: https://complaint.nccia.gov.pk
+        source_url: https://thepakistanconnect.com/nccia-womens-online-safety/
+        source_type: news
+        last_verified: '2027-01-02'
+        note: News report naming the complaint site; the site itself refused automated access on 2 January 2027.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Take screenshots that show the account name, the link, the date and the time, and copy each link exactly.
+      - text: Call the helpline 1799, or lodge the complaint at a reporting centre or on the complaint site.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      - text: For a picture, a false statement or identity details that are still online, you, or your guardian
+          if you are under age, may also apply to the Pakistan Telecommunication Authority to remove or block it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 16(2), 20(2), 21(3) and 24(3).
+      - text: If money was taken, tell your bank or wallet at once and ask for a written complaint number.
+      - text: Keep the complaint number you are given, and do not send money to the person who threatens you.
+      procedure_note: Which papers each centre asks for was not found on an official page; the CNIC and the evidence
+        are the usual ones.
+    sindh:
+      advisory:
+        value: 'Offences under this Act are investigated only by the NCCIA''s officers, so this complaint goes to
+          them and not to a police station. Keep the evidence on your phone: do not delete the chat, the account
+          or the pictures.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 29 and 30.
+      office:
+        value: The NCCIA's cyber crime reporting centre nearest to you, or its helpline 1799.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      portal:
+        value:
+          name: NCCIA online complaint registration
+          url: https://complaint.nccia.gov.pk
+        source_url: https://thepakistanconnect.com/nccia-womens-online-safety/
+        source_type: news
+        last_verified: '2027-01-02'
+        note: News report naming the complaint site; the site itself refused automated access on 2 January 2027.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Take screenshots that show the account name, the link, the date and the time, and copy each link exactly.
+      - text: Call the helpline 1799, or lodge the complaint at a reporting centre or on the complaint site.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      - text: For a picture, a false statement or identity details that are still online, you, or your guardian
+          if you are under age, may also apply to the Pakistan Telecommunication Authority to remove or block it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 16(2), 20(2), 21(3) and 24(3).
+      - text: If money was taken, tell your bank or wallet at once and ask for a written complaint number.
+      - text: Keep the complaint number you are given, and do not send money to the person who threatens you.
+      procedure_note: Which papers each centre asks for was not found on an official page; the CNIC and the evidence
+        are the usual ones.
+    kp:
+      advisory:
+        value: 'Offences under this Act are investigated only by the NCCIA''s officers, so this complaint goes to
+          them and not to a police station. Keep the evidence on your phone: do not delete the chat, the account
+          or the pictures.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 29 and 30.
+      office:
+        value: The NCCIA's cyber crime reporting centre nearest to you, or its helpline 1799.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      portal:
+        value:
+          name: NCCIA online complaint registration
+          url: https://complaint.nccia.gov.pk
+        source_url: https://thepakistanconnect.com/nccia-womens-online-safety/
+        source_type: news
+        last_verified: '2027-01-02'
+        note: News report naming the complaint site; the site itself refused automated access on 2 January 2027.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Take screenshots that show the account name, the link, the date and the time, and copy each link exactly.
+      - text: Call the helpline 1799, or lodge the complaint at a reporting centre or on the complaint site.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      - text: For a picture, a false statement or identity details that are still online, you, or your guardian
+          if you are under age, may also apply to the Pakistan Telecommunication Authority to remove or block it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 16(2), 20(2), 21(3) and 24(3).
+      - text: If money was taken, tell your bank or wallet at once and ask for a written complaint number.
+      - text: Keep the complaint number you are given, and do not send money to the person who threatens you.
+      procedure_note: Which papers each centre asks for was not found on an official page; the CNIC and the evidence
+        are the usual ones.
+    balochistan:
+      advisory:
+        value: 'Offences under this Act are investigated only by the NCCIA''s officers, so this complaint goes to
+          them and not to a police station. Keep the evidence on your phone: do not delete the chat, the account
+          or the pictures.'
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 29 and 30.
+      office:
+        value: The NCCIA's cyber crime reporting centre nearest to you, or its helpline 1799.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      portal:
+        value:
+          name: NCCIA online complaint registration
+          url: https://complaint.nccia.gov.pk
+        source_url: https://thepakistanconnect.com/nccia-womens-online-safety/
+        source_type: news
+        last_verified: '2027-01-02'
+        note: News report naming the complaint site; the site itself refused automated access on 2 January 2027.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Take screenshots that show the account name, the link, the date and the time, and copy each link exactly.
+      - text: Call the helpline 1799, or lodge the complaint at a reporting centre or on the complaint site.
+        source_url: https://pid.gov.pk/site/press_detail/29307
+        source_type: government
+        last_verified: '2027-01-02'
+        note: 'Press Information Department, 3 June 2025: the 1799 helpline.'
+      - text: For a picture, a false statement or identity details that are still online, you, or your guardian
+          if you are under age, may also apply to the Pakistan Telecommunication Authority to remove or block it.
+        source_url: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Prevention of Electronic Crimes Act 2016, sections 16(2), 20(2), 21(3) and 24(3).
+      - text: If money was taken, tell your bank or wallet at once and ask for a written complaint number.
+      - text: Keep the complaint number you are given, and do not send money to the person who threatens you.
+      procedure_note: Which papers each centre asks for was not found on an official page; the CNIC and the evidence
+        are the usual ones.
+law:
+- document: 3592
+  unit: '29'
+  says: National Cyber Crime Investigation Agency (NCCIA) for inquiry into, investigation and prosecution of the
+    offences
+- document: 3592
+  unit: '30'
+  says: Only an authorized officer of the investigation agency shall have the powers to investigate an offence under
+    this Act
+- document: 3592
+  unit: '20'
+  says: may apply to the Authority for removal, destruction of or blocking access to such information
+- document: 3592
+  unit: '21'
+  says: superimposes a photograph of the face of a natural person over any sexually explicit image or video
+- document: 3592
+  unit: '24'
+  says: coerce or intimidate or harass any person
+- document: 3592
+  unit: '16'
+  says: may apply to the Authority for securing, destroying, blocking access or preventing transmission of identity
+    information
+open_questions:
+- Which documents does an NCCIA centre require with a complaint?

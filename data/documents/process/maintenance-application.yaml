@@ -1,0 +1,76 @@
+template_id: maintenance-application
+category: family_and_inheritance
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: This is one of two ways. The Chairman can issue a certificate for maintenance; a Family Court can
+          decree it, and there the court fixes interim monthly maintenance on the first date the defendant appears.
+          Applying to the Chairman does not take away the other.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/54-muslim-family-laws-ordinance-1961-viii-of-1961-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Muslim Family Laws Ordinance 1961 (Punjab), section 9(1) and (1A); Family Courts Act 1964, section
+          17-A(1).
+      office:
+        value: The Chairman of the Union Council, or the officer the Government has authorised to act as the Chairman
+          under the Ordinance.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/54-muslim-family-laws-ordinance-1961-viii-of-1961-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Muslim Family Laws Ordinance 1961 (Punjab), sections 2(b) and 9.
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+        note: Not listed in the Ordinance.
+      procedure:
+      - text: Give the application to the Chairman of the Union Council where the wife is living, and ask for a
+          dated receipt on your copy.
+        source_url: https://joshandmakinternational.com/resources/laws-of-pakistan/general-category/family-laws-of-pakistan/the-west-pakistan-rules-under-muslim-family-laws-ordinance-1961-10th-july-1961/
+        source_type: news
+        last_verified: '2027-01-02'
+        note: Rules under the Ordinance, 1961, as printed by a law firm; the official print was not found.
+      - text: 'The Chairman constitutes an Arbitration Council: the Chairman and one representative of each side.'
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/54-muslim-family-laws-ordinance-1961-viii-of-1961-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Muslim Family Laws Ordinance 1961 (Punjab), sections 2(a) and 9(1).
+      - text: The Council may issue a certificate specifying the amount to be paid.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/54-muslim-family-laws-ordinance-1961-viii-of-1961-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Muslim Family Laws Ordinance 1961 (Punjab), section 9(1) and (1A).
+      - text: An amount under the certificate that is not paid in time is recovered as arrears of land revenue.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/54-muslim-family-laws-ordinance-1961-viii-of-1961-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Muslim Family Laws Ordinance 1961 (Punjab), section 9(3).
+      - text: Either side may ask the Collector to revise the certificate, within the time and in the manner the
+          rules prescribe.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/54-muslim-family-laws-ordinance-1961-viii-of-1961-pdf.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Muslim Family Laws Ordinance 1961 (Punjab), section 9(2).
+      - text: It helps to take the nikahnama, the children's birth certificates or B-Forms, both CNIC copies and
+          proof of expenses.
+      procedure_note: The Ordinance sets the steps; what each Union Council asks to see with the application was
+        not found on an official page.
+law:
+- document: 3910
+  unit: '9'
+  says: apply to the Chairman who shall constitute an Arbitration Council to determine the matter
+- document: 3910
+  unit: '9'
+  says: the mother or grandmother of the child may, in addition to seeking any other legal remedy, apply to the
+    Chairman
+- document: 3910
+  unit: '9'
+  says: shall be recoverable as arrears of land revenue
+- document: 4081
+  unit: 17-A
+  says: on the date of the first appearance of the defendant, fix interim monthly maintenance for wife or a child
+open_questions:
+- Which fee, if any, does a Union Council charge for this application?
+- Which papers does it ask for with the application?

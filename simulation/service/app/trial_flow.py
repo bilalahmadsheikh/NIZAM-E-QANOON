@@ -17,8 +17,7 @@ import random
 from .models import (ActionOption, AnsweredQuestion, ObjectionEntry, Objective, PendingQuestion, PlayerAction, RulingRequest,
                      SuggestedQuestion, TestimonyEntry, TrialEvent, TrialJudgment, TrialState)
 from .objections import CHIEF_GROUNDS, FORM_GROUNDS, GROUND_WORDS, RE_GROUNDS, ExaminationPlan, ExamQuestion
-from .trial_judgment import (ANGLES, STATE_ANGLES, EXCLUDED, EXCLUDED_WHAT, open_angles, supported, thresholds,
-                             weigh, worth)
+from .trial_judgment import EXCLUDED, open_angles, supported, weigh, worth
 from .witness import WitnessAccount
 
 SPEAKER = {"prosecution": "prosecutor_01", "defence": "defence_01", "judge": "judge_01"}
@@ -32,7 +31,6 @@ OBJECTION_LINES = {"LEADING": "Objection, my Lord. Counsel is leading the witnes
                    "SPECULATION": "Objection, my Lord. That calls for a guess.", "IRRELEVANT": "Objection, my Lord. That has nothing to do with this charge.",
                    "ARGUMENTATIVE": "Objection, my Lord. Counsel is badgering the witness.", "INADMISSIBLE": "Objection, my Lord. The law does not allow that to be proved.",
                    "BEYOND_SCOPE": "Objection, my Lord. That does not arise out of the cross-examination."}
-EVASIONS = ("I have already told the police what I saw, madam.", "I said what I had to say in my statement.", "I do not know why you ask me that.")
 # How many of the file's own questions the player is shown: proper ones, then ones an objection would stop.
 SHOWN = {"low": (9, 1), "medium": (5, 2), "hard": (2, 2)}
 CLOSING_POINTS = {"low": 2, "medium": 4, "hard": 7}
@@ -190,8 +188,8 @@ class TrialFlow:
         if may_call and state.role == "defence":
             state.stage = "defence_evidence"
             return
-        drawn = self._drawn(state)
-        calls = may_call and {"low": True, "medium": self._chance(state, "dw") < .5 or drawn["alibi"] == "receipt", "hard": drawn["alibi"] == "receipt"}[state.difficulty]
+        strong = self._drawn(state).items() >= self.rules.strong_defence.items()
+        calls = may_call and {"low": True, "medium": self._chance(state, "dw") < .5 or strong, "hard": strong}[state.difficulty]
         if calls:
             self._defence_calls(state)
         else:
@@ -201,8 +199,8 @@ class TrialFlow:
     def _defence_calls(self, state: TrialState) -> None:
         state.events.append(TrialEvent(type="WitnessSpeak", speaker_id="accused_01", text=self.statement["defence_answer_yes"], metadata={"beat": "statement_342"}))
         state.defence_evidence = True
-        state.cast.append(self.case.member("witness_05"))
-        self._call(state, "witness_05")
+        state.cast.append(self.case.member(self.case.defence_witness))
+        self._call(state, self.case.defence_witness)
 
     # ---- the arguments -------------------------------------------------------------------------------------
 
@@ -227,9 +225,9 @@ class TrialFlow:
         """What an AI counsel argues: the angles the record bears out, the best of them first, as many as its level manages."""
         weighed = weigh(state, self._accounts(state))
         given_up = any(member.state == "given_up" for member in state.cast)
-        table = open_angles(state, ANGLES if side == "defence" else STATE_ANGLES)
+        table = open_angles(state, self.rules.angles if side == "defence" else self.rules.state_angles)
         sign = 1 if side == "defence" else -1
-        open_ = [key for key, rule in table.items() if rule["points"] * sign > 0 and supported(rule, weighed.said, weighed.presented, weighed.doubt, given_up)]
+        open_ = [key for key, rule in table.items() if rule["points"] * sign > 0 and supported(rule, weighed.said, weighed.presented, weighed.doubt, given_up, self.rules.tested_by)]
         open_.sort(key=lambda key: -abs(table[key]["points"]))
         return {key: [1] for key in open_[:AI_ANGLES[state.difficulty]]}
 
@@ -504,7 +502,7 @@ class TrialFlow:
         return self._account(state).facts[fact_ids[0]].effect == "defence"
 
     def _evasion(self, state: TrialState, fact_id: str) -> TrialEvent:
-        line = EVASIONS[len(state.pressed) % len(EVASIONS)]
+        line = self.rules.evasions[len(state.pressed) % len(self.rules.evasions)]
         state.pressed.append(fact_id)
         return TrialEvent(type="WitnessSpeak", speaker_id=state.witness_id, text=line, metadata={"record_refs": "case.scope", "answerable": "true", "evasive": "true"})
 
@@ -564,8 +562,8 @@ class TrialFlow:
         facts = [account.facts[key] for key in fact_ids if key in account.facts]
         sign = 1 if state.role == "defence" else -1
         if state.role == "defence" and state.witness_id == "witness_01":
-            return self._score_once(state, "question:record.identification", "Questioning", 2) \
-                if any("record.identification" in fact.links and fact.effect == "defence" for fact in facts) else 0
+            return self._score_once(state, f"question:{self.rules.first_credit}", "Questioning", 2) \
+                if any(self.rules.first_credit in fact.links and fact.effect == "defence" for fact in facts) else 0
         return sum(self._score_once(state, "fact:" + fact.id, "Questioning", 1) for fact in facts if worth(fact)[0] * sign > 0 and fact.kind not in EXCLUDED)
 
     def _drawn_note(self, state: TrialState, fact_ids: list[str], earned: int) -> str:
@@ -619,7 +617,7 @@ class TrialFlow:
         """s.265-K: acquittal at any stage where there is no probability of conviction. A hard thing to get, and asking too
         soon costs the Bench's patience."""
         self._close_last(state)
-        limits = thresholds(state.difficulty, state.length, state.role)
+        limits = self.rules.thresholds(state.difficulty, state.length, state.role)
         weighed = weigh(state, self._accounts(state))
         state.events.append(self._say("defence", "My Lord, on this evidence there is no probability of a conviction. I move for acquittal at this stage.", state.role, cites="CRPC-265K"))
         state.events.append(self._say("prosecution", "The trial is not complete, my Lord. The Court should hear the whole of the evidence."))
@@ -642,7 +640,7 @@ class TrialFlow:
                 continue
             called = next((member.called_as for member in state.cast if member.id == entry.witness_id), "PW-1")
             if fact.kind in EXCLUDED:
-                what = EXCLUDED_WHAT.get(fact.id) or fact.excluded_as or "part of the evidence"
+                what = fact.excluded_as or "part of the evidence"
                 listed.append(SuggestedQuestion(id=fact.id, text=f"{called}: {what}."))
             elif worth(fact)[0] and worth(fact)[1]:
                 listed.append(SuggestedQuestion(id=fact.id, text=worth(fact)[1]))
@@ -692,12 +690,13 @@ class TrialFlow:
         elif state.stage == "statement":
             actions = [option(type="PUT_CIRCUMSTANCES", label="Examine the accused", choices=self._circumstances()), inspect]
         elif state.stage == "defence_evidence":
-            actions = [option(type="CALL_DEFENCE_WITNESS", label="Call Imran Sadiq", note="If you lead evidence, the State has the last word."),
+            actions = [option(type="CALL_DEFENCE_WITNESS", label=f"Call {self.case.cast[self.case.defence_witness]['name']}", note="If you lead evidence, the State has the last word."),
                        option(type="NO_DEFENCE_EVIDENCE", label="Lead no evidence", note="You keep the last word."), inspect, *move]
         elif state.stage == "closing":
             actions = [option(type="SUBMIT_CLOSING", label="Submit closing")]
         elif state.stage == "judgment":
-            actions = [option(type="PRONOUNCE", label="Pronounce judgment", subtypes=["ACQUIT", "LIFE", "DEATH"], choices=self._grounds(state)), inspect]
+            actions = [option(type="PRONOUNCE", label="Pronounce judgment", subtypes=["ACQUIT", "LIFE", "DEATH"],
+                              subtype_labels=["Acquit", f"Convict: {self.rules.sentence_label('life')}", f"Convict: {self.rules.sentence_label('death')}"], choices=self._grounds(state)), inspect]
         state.available_actions = actions
         self._mark_objectives(state)
 
@@ -711,7 +710,7 @@ class TrialFlow:
                     goal("accused", "Put every circumstance to the accused"), goal("closing", "Pronounce a judgment that stands on appeal")]
         listed = [goal("review", "Review an item of evidence")]
         listed += [goal("present", "Present an exhibit")] if role == "defence" else [goal("chief", "Examine your witness without leading")]
-        listed += [goal("witness", "Examine Sana Tariq"), goal("objection", "Make an objection the Court sustains"), goal("closing", "Deliver a closing submission")]
+        listed += [goal("witness", f"Examine {self.case.cast['witness_01']['name']}"), goal("objection", "Make an objection the Court sustains"), goal("closing", "Deliver a closing submission")]
         return listed
 
     def _mark_objectives(self, state: TrialState) -> None:

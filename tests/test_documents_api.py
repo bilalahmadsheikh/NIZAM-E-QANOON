@@ -39,6 +39,12 @@ class FakeRepository:
     def children(self, *args, **kwargs): return None
 
 
+@pytest.fixture(autouse=True)
+def look_every_time(monkeypatch):
+    """these tests change template files and look at once; the service looks for a change once a second"""
+    monkeypatch.setattr(Catalog, "LOOK_EVERY_S", 0.0)
+
+
 def make_client(data_dir=DATA, drafts=True, token=None, **settings) -> TestClient:
     service = DocumentService(DocumentSettings(data_dir=data_dir, allow_drafts=drafts, admin_token=token, **settings))
     return TestClient(create_app(FakeRepository(), documents=service), raise_server_exceptions=False)
@@ -168,6 +174,20 @@ def test_template_detail():
     assert cnic["type"] == "cnic" and cnic["validation"]["pattern"]
     assert detail["execution"]["attestation_block_printed"] is True
     assert detail["source"]["licence"] == "unknown"
+
+
+def test_what_people_need_most_is_listed_first_and_an_unnamed_category_last(data):
+    import yaml
+    listed = [c["id"] for c in client().get(f"{BASE}/categories").json()]
+    named = list(yaml.safe_load((REAL.data_dir / "categories.yaml").read_text(encoding="utf-8"))["categories"])
+    assert listed == [c for c in named if c in listed]                     # the order the file gives (D-468)
+    shown = [t["category"] for t in client().get(f"{BASE}/templates").json()]
+    assert [c for n, c in enumerate(shown) if n == 0 or shown[n - 1] != c] == listed
+    (data / "categories.yaml").write_text("categories: {business: {icon: x}}", encoding="utf-8")
+    after = [c["id"] for c in client(data_dir=data).get(f"{BASE}/categories").json()]
+    assert after[0] == "business" and after[1:] == sorted(after[1:])
+    (data / "categories.yaml").write_text("categories: [not, a, map]", encoding="utf-8")
+    assert client(data_dir=data).get(f"{BASE}/categories").status_code == 200
 
 
 def test_categories_come_from_the_data_with_names_counts_and_icons():
@@ -434,7 +454,7 @@ def test_openapi_describes_every_documents_endpoint():
     assert set(mine) == {
         f"{BASE}/health", f"{BASE}/categories", f"{BASE}/templates", f"{BASE}/templates/{{template_id}}",
         f"{BASE}/templates/{{template_id}}/render", f"{BASE}/templates/{{template_id}}/checklist",
-        f"{BASE}/templates/{{template_id}}/preview",
+        f"{BASE}/templates/{{template_id}}/preview", f"{BASE}/assist",
         f"{BASE}/admin/templates", f"{BASE}/admin/templates/{{template_id}}/review",
         f"{BASE}/admin/templates/{{template_id}}"}
     assert all(op.get("summary") for ops in mine.values() for op in ops.values())

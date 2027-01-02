@@ -65,13 +65,13 @@ def _fake_assembly(monkeypatch):
     monkeypatch.setattr(G, "_assembled", assembled)
 
 
-def _go(monkeypatch, passes, parts=True, degraded_for=None):
+def _go(monkeypatch, passes, parts=True, degraded_for=None, given=None):
     import nizam.retrieval.rerank as R
     calls = []
     monkeypatch.setattr(R, "ranked", _ranked(passes, calls, degraded_for))
     _fake_assembly(monkeypatch)
     out = G.retrieve(BOTH, SCOPED, cal=CAL, today=date(2026, 11, 20),
-                     parts=search_parts(BOTH) if parts else None)
+                     parts=given or (search_parts(BOTH) if parts else None))
     return out, calls
 
 
@@ -120,11 +120,17 @@ def test_without_parts_the_search_is_the_one_it_was(monkeypatch):
     assert [e.unit_id for e in out.evidence] == ["w1", "w2"]
 
 
-@pytest.mark.parametrize("parts", [None, [], [MURDER]])
-def test_fewer_than_two_parts_is_the_single_search(monkeypatch, parts):
+@pytest.mark.parametrize("parts", [None, []])
+def test_no_parts_is_the_single_search(monkeypatch, parts):
     import nizam.retrieval.rerank as R
     calls = []
     monkeypatch.setattr(R, "ranked", _ranked({BOTH: True}, calls))
     _fake_assembly(monkeypatch)
     G.retrieve(BOTH, SCOPED, cal=CAL, today=date(2026, 11, 20), parts=parts)
     assert calls == [BOTH]
+
+
+def test_one_part_is_searched_beside_the_question(monkeypatch):
+    """D-458: a question's English reading is one part, searched and gated on its own"""
+    out, calls = _go(monkeypatch, {BOTH: True, MURDER: True}, given=[MURDER])
+    assert calls == [BOTH, MURDER] and [r["decision"] for r in out.gate["parts"]] == ["pass", "pass"]

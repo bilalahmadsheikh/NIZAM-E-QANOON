@@ -191,7 +191,7 @@ void main() {
       await tester.tap(find.text('Library'));
       await tester.pumpAndSettle();
       // the library: one box for a title or a subject, one-tap filters, and an honest empty state
-      expect(find.text('A title or a subject — robbery, bail, rent…'), findsOneWidget);
+      expect(find.text('A title or a subject'), findsOneWidget);
       expect(find.text('Everywhere'), findsOneWidget);
       expect(find.textContaining('That is not proof none exists'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -206,6 +206,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark; // the app follows the phone (D-468)
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -213,7 +215,6 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [darkModeProvider.overrideWith((ref) => true)],
         child: const NizamApp(),
       ),
     );

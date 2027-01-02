@@ -1,0 +1,64 @@
+template_id: information-request-punjab
+category: government_and_information
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: This Act is for bodies of the Punjab Government. For a federal ministry or body use the request under
+          the federal Act of 2017.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Transparency and Right to Information Act 2013, section 10.
+      office:
+        value: The public information officer of the department or body that holds the record.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Transparency and Right to Information Act 2013, section 10(1).
+      attachments:
+        value: null
+        source_url: null
+        last_verified: null
+      procedure:
+      - text: Describe the information well enough to be found. If that is hard, the public information officer
+          must help you.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Transparency and Right to Information Act 2013, section 10(3) and (4).
+      - text: Hand it in or send it, and keep the acknowledgement.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Transparency and Right to Information Act 2013, section 10(1).
+      - text: The answer is due within fourteen working days, and can be extended by fourteen more.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Transparency and Right to Information Act 2013, section 10(7).
+      - text: If it is refused or not answered, you may ask the head of the body for an internal review within sixty
+          days, which is decided in fourteen days, or complain to the Punjab Information Commission.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/punjab-transparency-and-right-to-information-act-2013-pdf1.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Transparency and Right to Information Act 2013, sections 6 and 12.
+      procedure_note: The Act sets these steps.
+law:
+- document: 6185
+  unit: '10'
+  says: on an information request form or on plain paper
+- document: 6185
+  unit: '10'
+  says: shall not be required to provide reasons for request for information
+- document: 6185
+  unit: '10'
+  says: shall not charge any fee for making a request other than cost of reproducing or sending the information
+- document: 6185
+  unit: '10'
+  says: in any case within fourteen working days
+- document: 6185
+  unit: '12'
+  says: within sixty days from the date of communication of the decision
+open_questions: []

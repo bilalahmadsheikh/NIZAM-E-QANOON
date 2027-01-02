@@ -1,0 +1,107 @@
+template_id: tenancy-agreement
+category: property_and_tenancy
+profile: statute-paper
+overrides:
+  provinces:
+    punjab:
+      advisory:
+        value: In Punjab a landlord may not let premises except by a tenancy agreement, and presents it to the Rent
+          Registrar. A lease for more than one year, from year to year, or at a yearly rent must also be registered
+          with the Sub-Registrar.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_RENTED_PREMISES_ACT_2009.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Rented Premises Act 2009, section 5; Registration Act 1908, section 17(1)(d).
+      registration:
+        value: The Rent Registrar enters the agreement, seals it, keeps a copy and returns the original. That entry
+          is separate from registration with the Sub-Registrar, which the law requires for a lease of more than
+          one year, from year to year, or at a yearly rent.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_RENTED_PREMISES_ACT_2009.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Rented Premises Act 2009, section 5(2) to (5).
+      office:
+        value: The Rent Registrar of the area where the premises are; and the police, for the information about
+          the tenant.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_RENTED_PREMISES_ACT_2009.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Rented Premises Act 2009, section 5(2).
+      attachments:
+        value:
+        - Copies of the CNIC of the landlord and of the tenant
+        - Photographs of both, which the police ask for
+        - The signed tenancy agreement
+        source_url: https://punjabpolice.gov.pk/trs
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police, Tenant Registration System.
+      portal:
+        value:
+          name: Punjab Police tenant registration
+          url: https://punjabpolice.gov.pk/trs
+        source_url: https://punjabpolice.gov.pk/trs
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police, Tenant Registration System.
+      procedure:
+      - text: Fill in the agreement. Section 6 asks it to give the parties' particulars, the premises, the period,
+          the rent with its increase, due date and mode of payment, the landlord's bank account if rent goes through
+          a bank, the purpose, and any advance, security or pagri.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_RENTED_PREMISES_ACT_2009.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Rented Premises Act 2009, section 6(1).
+      - text: Print it on stamp paper of the right value, and sign it before two witnesses.
+      - text: The landlord presents it to the Rent Registrar, who seals it and returns the original. An agreement
+          entered there is proof that the two are landlord and tenant.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/THE_PUNJAB_RENTED_PREMISES_ACT_2009.doc.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Rented Premises Act 2009, section 5(2), (3) and (5).
+      - text: Within fifteen days of the tenant getting possession, the landlord, the tenant or the property dealer
+          gives the police the tenant's information. When one of them has done it, the others are not liable.
+        source_url: https://punjabcode.punjab.gov.pk/uploads/articles/PUNJAB_INFORMATION_OF_TEMPORARY_RESIDENTS_ACT_2015.pdf
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Information of Temporary Residents Act 2015, section 3(1) and (3).
+      - text: That is done at a police station or a Police Khidmat Markaz, or in the Punjab Police Pakistan App;
+          the helpline is 1787.
+        source_url: https://punjabpolice.gov.pk/trs
+        source_type: government
+        last_verified: '2027-01-02'
+        note: Punjab Police, Tenant Registration System.
+      - text: Keep the original agreement, the rent receipts and a list of the fittings with their condition.
+      procedure_note: Where the Rent Registrar of each area sits was not found on an official page; the office of
+        the Senior Civil Judge or the Rent Tribunal of the district can say.
+      stamp_rule: punjab-lease
+law:
+- document: 6269
+  unit: '5'
+  says: A landlord shall present the tenancy agreement before the Rent Registrar
+- document: 6269
+  unit: '5'
+  says: affix his official seal on the tenancy agreement, retain a copy thereof and return the original tenancy
+    agreement to the landlord
+- document: 6269
+  unit: '6'
+  says: rate of rent, rate of enhancement, due date and mode of payment of rent
+- document: 6269
+  unit: '6'
+  says: amount of advance rent, security or pagri, if any
+- document: 6269
+  unit: '13'
+  says: not make a structural change in the premises without the prior written consent of the landlord
+- document: 6183
+  unit: '3'
+  says: within fifteen days from the time of delivery of possession of the rented premises to the tenant
+- document: 6183
+  unit: '5'
+  says: shall obtain a copy of the computerized national identity card or passport of the tenant
+- document: 4261
+  unit: '17'
+  says: leases of immoveable property from year to year, or for any term exceeding one year, or reserving a yearly
+    rent
+open_questions:
+- Where does the Rent Registrar of each tehsil sit, and what fee is charged for entering an agreement?
+- 'Lahore Police''s page also asks for an affidavit with the tenant''s registration: is it needed everywhere?'

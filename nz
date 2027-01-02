@@ -305,8 +305,8 @@ cmd_api() {
     stop)
       if pid=$(_api_pid) && [ -n "$pid" ]; then
         kill "$pid"
-        # wait for it to exit, or a restart finds it still there and starts nothing
-        for i in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+        # wait for it to exit, or a restart finds it still there and starts nothing; answers being written get 15 s to finish
+        for i in $(seq 1 40); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
         echo "  api stopped"
       else echo "  api not running"; fi ;;
     restart) cmd_api stop; cmd_api start ;;
@@ -321,7 +321,7 @@ cmd_api() {
         NIZAM_CPU_MODELS="${NIZAM_CPU_MODELS:-off}" NIZAM_DENSE_PROFILE="${NIZAM_DENSE_PROFILE:-gpu}" NIZAM_RERANK_PROFILE="${NIZAM_RERANK_PROFILE:-gpu}" \
         && { [ -z "${NIZAM_API_DB_PASSWORD:-}" ] || export POSTGRES_USER=nizam_api POSTGRES_PASSWORD="$NIZAM_API_DB_PASSWORD"; } \
         && setsid nohup .venv/bin/python -m uvicorn nizam.api.library:create_app --factory --host 0.0.0.0 \
-             --no-access-log --port "$API_PORT" >>"$ROOT/logs/api.log" 2>&1 < /dev/null &) >/dev/null 2>&1   # hold no caller pipe
+             --no-access-log --timeout-graceful-shutdown 15 --port "$API_PORT" >>"$ROOT/logs/api.log" 2>&1 < /dev/null &) >/dev/null 2>&1   # hold no caller pipe
       for i in $(seq 1 30); do
         curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$API_PORT/v1/law/collections/popular" && break
         sleep 1

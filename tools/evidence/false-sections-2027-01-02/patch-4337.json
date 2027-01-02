@@ -1,0 +1,24 @@
+[
+ {
+  "document_id": 4337,
+  "page_no": 16,
+  "render": "tools/evidence/false-sections-2027-01-02/4337-p16.png",
+  "render_sha256": "bf6f147c2436db174586b0d3d8765fb64f447318b18ecb75000ee2a5aee0e10f",
+  "match_text": "Evidence Act, \n1872. (I",
+  "before_text": "Evidence Act, \n1872. (I",
+  "after_text": "Evidence Act, 1872. (I",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 16 prints 'other. Nothing in this sub-section shall affect the provisions of section 111 of the Evidence Act, 1872. (I of 1872).]'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ },
+ {
+  "document_id": 4337,
+  "page_no": 43,
+  "render": "tools/evidence/false-sections-2027-01-02/4337-p43.png",
+  "render_sha256": "c666c01c424b9be3488d4036edd775e48a7068607277b64ae88b440ad146b29b",
+  "match_text": "value of £ \n200. C fails",
+  "before_text": "value of £ \n200. C fails",
+  "after_text": "value of £ 200. C fails",
+  "defect": "a number inside a sentence opened a false section",
+  "observed": "Page 43 prints 'o above the value of £ 100, and C pays B for it. Afterwards B supplies C with tea to the value of £ 200. C fails to pay. The guarantee given by A was a continuing guarantee, and he is accordingly liabl'. The number before the stop is part of the sentence, wrapped to a new line; no section opens there."
+ }
+]

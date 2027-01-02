@@ -14,12 +14,14 @@ import 'statute_text.dart' show markedSpans;
 const _prefetchAhead = 15;
 
 /// Every served section of a law, in printed order, as a lazy sliver: each row is its name (a button to the full
-/// text), the first two lines of its own words and a "Read more" to the same page. Pages are fetched ahead of the
+/// text, as is the whole card) and the first two lines of its own words. Pages are fetched ahead of the
 /// scroll, never all at once.
 class SectionList extends ConsumerWidget {
   final String instrument;
   final String instrumentKind;
-  const SectionList({super.key, required this.instrument, this.instrumentKind = ''});
+  /// only the sections these words or this number name; '' for the whole law
+  final String find;
+  const SectionList({super.key, required this.instrument, this.instrumentKind = '', this.find = ''});
 
   /// 'Part II — FUNDAMENTAL RIGHTS …' as 'Part II — Fundamental Rights …': the server joins the division and its
   /// printed title; only the printed part is re-cased (domain/law_units.dart).
@@ -30,17 +32,19 @@ class SectionList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(sectionsProvider(instrument));
+    final state = ref.watch(sectionsProvider((law: instrument, find: find)));
     final mode = ref.watch(readingModeProvider);
     return state.when(
       loading: () => const SliverToBoxAdapter(child: LoadingStructure()),
       error: (e, s) => SliverToBoxAdapter(
-        child: LoadFailure(e, onRetry: () => ref.invalidate(sectionsProvider(instrument))),
+        child: LoadFailure(e, onRetry: () => ref.invalidate(sectionsProvider((law: instrument, find: find)))),
       ),
       data: (page) {
         if (page.items.isEmpty) {
-          return const SliverToBoxAdapter(
-            child: Notice('No section of this law is served for the chosen date and territory.'),
+          return SliverToBoxAdapter(
+            child: Notice(find.isEmpty
+                ? 'This law has no text for the date and place chosen above.'
+                : 'Nothing in this law matches “$find”. Try one word of it, or a section number.'),
           );
         }
         final count = page.items.length + (page.next != null || page.moreError != null ? 1 : 0);
@@ -48,17 +52,17 @@ class SectionList extends ConsumerWidget {
           itemCount: count,
           itemBuilder: (context, i) {
             if (i >= page.items.length) {
-              return _Tail(page: page, onRetry: () => ref.read(sectionsProvider(instrument).notifier).more());
+              return _Tail(page: page, onRetry: () => ref.read(sectionsProvider((law: instrument, find: find)).notifier).more());
             }
             if (page.next != null && i >= page.items.length - _prefetchAhead && !page.loadingMore &&
                 page.moreError == null) {
               // after this frame: never mutate provider state during build
               WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => ref.read(sectionsProvider(instrument).notifier).more());
+                  (_) => ref.read(sectionsProvider((law: instrument, find: find)).notifier).more());
             }
             final item = page.items[i];
             final previous = i == 0 ? null : page.items[i - 1];
-            final newGroup = mode.showGroups && item.group != null && item.group != previous?.group;
+            final newGroup = find.isEmpty && mode.showGroups && item.group != null && item.group != previous?.group;
             return Column(
               key: ValueKey('section/${item.id}'),
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,38 +118,57 @@ class SectionCard extends ConsumerWidget {
     final mode = ref.watch(readingModeProvider);
     final scheme = Theme.of(context).colorScheme;
     void open() => context.push('/provision/${item.id}');
-    final preamble = item.kind == 'preamble';
-    final name = item.heading?.trim().isNotEmpty == true
-        ? item.heading!.trim()
-        : preamble
-            ? 'Preamble'
-            : divisionTitle(instrumentKind, item.kind, item.label, null);
-    // a schedule or annex is named by its title line, not a number column ('FIRST SCHEDULE', 'ANNEX')
-    final label = preamble || const {'schedule', 'annexure', 'appendix'}.contains(item.kind)
+    final preamble = item.kind == 'preamble' || item.kind == 'recital';
+    final order = item.kind == 'order' || (item.kind == 'rule' && (item.label ?? '').startsWith('ORDER '));
+    final name = order
+        ? divisionTitle(instrumentKind, 'order', printedLabel(item.kind, item.label), item.heading)
+        : item.heading?.trim().isNotEmpty == true
+            ? item.heading!.trim()
+            : preamble
+                ? unitNoun(instrumentKind, item.kind)
+                : divisionTitle(instrumentKind, item.kind, item.label, null);
+    // a schedule or annex is named by its title line, not a number column ('FIRST SCHEDULE', 'ANNEX'); so is an Order
+    final label = preamble || order || const {'schedule', 'annexure', 'appendix'}.contains(item.kind)
         ? ''
         : printedLabel(item.kind, item.label);
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, mode.compact ? 6 : 10, 12, mode.compact ? 0 : 2),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: scheme.outline),
-      ),
-      child: Column(
+    final notes = [
+      if (item.survives_repeal) const _Tag('Still law: excepted from a repeal'),
+      if (mode.showPages && item.first_page != null) _Tag('PDF p. ${item.first_page}'),
+      if (mode.showCitation && item.citation != null)
+        mode.copyCitation
+            ? TextButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: item.citation!));
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied: ${item.citation}')));
+                  }
+                },
+                icon: const Icon(Icons.copy, size: 16),
+                label: Text(item.citation!, overflow: TextOverflow.ellipsis),
+              )
+            : _Tag(item.citation!),
+    ];
+    // the whole card opens the section, so no row is spent on a "Read more" (D-468)
+    return Material(
+      color: scheme.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: scheme.outline)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+       onTap: open,
+       child: Padding(
+        padding: EdgeInsets.fromLTRB(16, mode.compact ? 6 : 10, 12, notes.isEmpty ? 14 : 4),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // the name is the button to the full text
-          InkWell(
-            onTap: open,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
+          Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (label.isNotEmpty)
-                    SizedBox(
-                      width: 52,
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 52),
+                      padding: const EdgeInsets.only(right: 10),
                       child: Text(
                         '\u2068$label\u2069',
                         style: TextStyle(
@@ -164,14 +187,11 @@ class SectionCard extends ConsumerWidget {
                         fontSize: mode.compact ? 15 : 16.5,
                         height: 1.35,
                         color: scheme.primary,
-                        decoration: TextDecoration.underline,
-                        decorationColor: scheme.primary.withValues(alpha: .35),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
           ),
           if (item.preview.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -190,40 +210,10 @@ class SectionCard extends ConsumerWidget {
               );
             }),
           ],
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 4,
-            children: [
-              TextButton(
-                onPressed: open,
-                // 48 dp tall target, no extra side padding: the card stays compact without a smaller tap area
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 0),
-                  minimumSize: const Size(64, 48),
-                ),
-                child: const Text('Read more'),
-              ),
-              if (item.survives_repeal)
-                const _Tag('Still law: excepted from a repeal'),
-              if (mode.showPages && item.first_page != null) _Tag('PDF p. ${item.first_page}'),
-              if (mode.showCitation && item.citation != null)
-                mode.copyCitation
-                    ? TextButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: item.citation!));
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Copied: ${item.citation}')),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.copy, size: 16),
-                        label: Text(item.citation!, overflow: TextOverflow.ellipsis),
-                      )
-                    : _Tag(item.citation!),
-            ],
-          ),
+          if (notes.isNotEmpty) Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: notes),
         ],
+        ),
+       ),
       ),
     );
   }

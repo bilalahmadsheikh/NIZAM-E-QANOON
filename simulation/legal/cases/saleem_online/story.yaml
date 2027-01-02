@@ -1,0 +1,49 @@
+# The prologue, the opening of court, the charge and the case file (D-492); same form as ahmed_appeal/story.yaml.
+# Every fact is in agreed_record.md; a provision is written {ID} and rendered from its record (INV-1).
+case_id: saleem_online
+court: "COURT FOR OFFENCES UNDER THE PREVENTION OF ELECTRONIC CRIMES ACT, LAHORE"
+title: "THE STATE v. DANISH SALEEM"
+caption: "ONLINE BLACKMAIL TRIAL · TRAINING CASE · A FALSE PROFILE"
+beats:
+  - kicker: "LAHORE · 2 MAY 2026"
+    text: "Lahore. A schoolteacher leaves her phone at a repair shop, to have its broken screen changed. The boy at the counter asks for the passcode. She writes it down for him."
+  - kicker: "THE PROFILE"
+    text: "Four nights later, at twenty minutes to twelve, a profile appears in her name. The photographs on it are from her sister's wedding. The words on it are a lie."
+  - kicker: "THE MESSAGE"
+    text: "Then comes a message. One hundred and fifty thousand rupees, or the rest will go to her school. Hina Tariq does not pay. She goes to the authorities."
+  - kicker: "THE COUNTER"
+    text: "The number behind the profile is in the name of Danish Saleem, who works at that shop. But three people stand at its counter. They share one phone, one drawer and one connection."
+  - kicker: "THE CHARGE"
+    text: "The charge is made under {PECA-20} and {PECA-24}. Each allows imprisonment for up to three years."
+  - kicker: "YOU ARE THE DEFENCE"
+    text: "What was done to her is not in doubt. Whose hand was it? You are counsel for the defence. A name on a number is not a face at a screen."
+clerk: "Order! The court is in session. All rise."
+opening: "Please be seated. The State versus Danish Saleem. The accused is present, and so is his counsel. A charge has been framed under {CRPC-265D}."
+charge: "Danish Saleem, hear the charge. That on the night of the sixth of May 2026 you put up on a social network a profile in the name of Hina Tariq, with her photographs and with words about her that you knew to be false; and that on the two days after it you used that profile to threaten her and to demand money from her: offences punishable under {PECA-20} and {PECA-24}. Do you plead guilty, or have you a defence to make?"
+plea: "I am not guilty, my lord. I claim trial."
+resumed: "Please be seated. The State versus Danish Saleem. The accused is present, and so is his counsel. The hearing resumes where it was left."
+plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Is the State ready? Defence counsel, the record is before you."
+briefing:
+  summary: "On 6 May 2026 at 11:40 p.m. a false profile was opened in the name of Hina Tariq, a schoolteacher, with photographs from her own phone and a false statement about her. Messages from it demanded one hundred and fifty thousand rupees. Two days before it was opened, her phone had come back from a repair shop where Danish Saleem works. He is charged under {PECA-20} and {PECA-24}. He has pleaded not guilty. He says that he did not make the profile."
+  record:
+    - "Repair: he took her phone across the counter on 2 May, with its passcode. She had it back on 4 May."
+    - "Number: the profile was opened with a mobile number issued in his name."
+    - "Internet address: it belongs to the connection at the shop, which everyone there used."
+    - "Phone: taken from the shop's counter on 19 May. It reached the laboratory on 29 May, ten days later."
+    - "Laboratory: the wedding photographs were on that phone, and the false profile had been opened on it."
+  disputes:
+    - "Who was at the screen? Three people shared the counter, the phone and the connection."
+    - "Was the phone kept so that nothing could be added to it before it was examined?"
+    - "The other repairman, Waqas, was never questioned."
+    - "What was done to the complainant is not disputed. She is to be questioned with respect."
+  witness: "Hina Tariq (PW-1) is the complainant. She tells the Court what was done to her, and to whom she gave her phone. The State examines her first; then the defence cross-examines her."
+  task: "You appear for the accused. Object when the State's questions break the rules of evidence, find out who else could have done this, and follow the phone from the shop to the laboratory. Then reply to the State's summing up. The judgment turns on what you draw out of the evidence and what you argue."
+roles:
+  prosecution:
+    beat: {kicker: "YOU ARE THE STATE", text: "You prosecute. Someone did this to her, and his name is on the number. Now prove that the hand was his, and that no one could have tampered with that phone."}
+    plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Mr. Prosecutor, your first witness."
+    task: "You appear for the State. Prove what was done to the complainant, and then join each link to the accused: the number, the shop's connection and the phone. Do not lead your own witnesses. Object when the defence breaks the rules of evidence or insults her, and sum up."
+  judge:
+    beat: {kicker: "YOU ARE THE JUDGE", text: "A woman was wronged, and a young man says it was not he. Both are owed a careful Court. Protect the witness, test the proof, and decide with reasons."}
+    plea_recorded: "The plea is recorded under {CRPC-265E}, and the trial proceeds. Is the State ready?"
+    task: "You preside. Rule on objections, do not let a witness be insulted, put the Court's own questions, put to the accused every circumstance you may use against him, hear both sides, and pronounce judgment with reasons. An appeal lies under {PECA-47}."

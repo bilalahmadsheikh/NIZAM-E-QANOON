@@ -14,6 +14,8 @@
 # `links` are the agreed-record passages the fact bears on (they decide re-examination scope and the verdict).
 # `effect` is which way it cuts once it is on the record: for the defence (helps the accused), for the prosecution,
 # or neutral. `planned` facts are said only in answer to the plan's own questions, never to a free question in cross.
+# `points` is what the fact is worth to the defence once it is in evidence (below nought, to the State), and `finding` is how the
+# judgment states it; `excluded_as` is what the judgment calls hearsay or opinion when it leaves it out.
 # `terms` are the plain words a question about the fact is likely to use, besides the fact's own words.
 witness: {id: witness_01, name: Sana Tariq, called_as: PW-1}
 facts:
@@ -48,6 +50,8 @@ facts:
   - id: witness.lighting
     kind: perception
     effect: defence
+    points: 1
+    finding: "The street lamp at the gate was out; the only light was behind the man."
     links: [record.identification]
     terms: [light, lighting, lamp, streetlight, dark, darkness, visible, clearly, bright, see, night]
     text: "The street lamp at the gate had been out for about a week. The only light came from the tea stall across the road, and it was behind him."
@@ -55,6 +59,8 @@ facts:
   - id: witness.no_face
     kind: perception
     effect: defence
+    points: 2
+    finding: "PW-1 Sana Tariq admitted that she did not see the face of the man who left the building."
     links: [record.identification]
     terms: [face, features, recognise, recognize, identify, eyes, beard, saw, see, clearly]
     text: "I did not see his face. His head was down and the shawl was pulled up near his chin."
@@ -69,6 +75,8 @@ facts:
   - id: witness.duration
     kind: perception
     effect: defence
+    points: 1
+    finding: "She saw him for two or three seconds."
     links: [record.identification]
     terms: [long, seconds, moment, glimpse, duration, briefly, quickly, watch, watched]
     text: "I saw him for two or three seconds before he turned into the street."
@@ -76,6 +84,8 @@ facts:
   - id: witness.police_statement
     kind: perception
     effect: defence
+    points: 2
+    finding: "She accepted that the morning after, she told the police she could not see his face because the light was poor."
     links: [record.identification]
     terms: [police, statement, told, recorded, morning, investigation, officer, 161, inspector, said]
     text: "The next morning I told the police that I saw a man of Ahmed's general build, but that the light was poor and I could not see his face."
@@ -83,6 +93,8 @@ facts:
   - id: witness.why_not_named
     kind: perception
     effect: defence
+    points: 1
+    finding: "Although she says she knew the accused by sight, she did not name him to the police."
     links: [record.identification]
     terms: [name, named, why, accuse, police, tell, ahmed, sure, mention]
     text: "I did not give the police his name. I had not seen the face, and I did not want to accuse anyone wrongly."
@@ -90,6 +102,8 @@ facts:
   - id: witness.knew_ahmed
     kind: perception
     effect: prosecution
+    points: -1
+    finding: "She had seen the accused at the deceased's office before and knew him by sight."
     links: [record.identification, record.motive]
     terms: [know, knew, seen, before, visits, visited, recognise, familiar, sight, ahmed, accused, times]
     text: "I had seen Ahmed come to Mr. Bilal's office three or four times in the months before. I knew him by sight, not to speak to."
@@ -97,6 +111,8 @@ facts:
   - id: witness.photo
     kind: perception
     effect: defence
+    points: 2
+    finding: "She saw the accused's photograph on the television news before she identified him in court."
     links: [record.identification]
     terms: [photograph, photo, picture, television, news, channel, media, newspaper, shown, arrest, arrested, since, before]
     text: "After he was arrested, his photograph was shown on the television news. I saw it there before I came to court."
@@ -104,6 +120,8 @@ facts:
   - id: witness.no_parade
     kind: perception
     effect: defence
+    points: 2
+    finding: "No test identification parade was held; she pointed to the accused for the first time in the dock."
     links: [record.identification, record.absences]
     terms: [parade, identification, lineup, line, pick, picked, magistrate, jail, first, time, identify, pointed]
     text: "No one asked me to pick anyone out at an identification parade. The first time I pointed to him was here, in this court."
@@ -111,6 +129,8 @@ facts:
   - id: witness.court_identification
     kind: assertion
     effect: prosecution
+    points: -1
+    finding: "She identified the accused in the dock as the man she saw."
     links: [record.identification]
     terms: [sure, certain, dock, today, court, accused, him, same, walk, recognise, reliable, mistaken, doubt]
     text: "When I saw him in the dock I felt sure it was him. He has the same build and walks the same way."
@@ -118,6 +138,8 @@ facts:
   - id: witness.relationship
     kind: perception
     effect: defence
+    points: 1
+    finding: "She is related by marriage to the deceased's widow, and her evidence must be read with that in mind."
     links: []
     terms: [related, relation, relative, cousin, family, wife, widow, husband, deceased, interest, interested, visiting, terms, nadia]
     text: "Mr. Bilal's wife, Nadia, is my husband's cousin. We are on visiting terms."
@@ -125,6 +147,8 @@ facts:
   - id: witness.quarrel_heard
     kind: perception
     effect: prosecution
+    points: -1
+    finding: "She heard the accused and the deceased arguing about money a month before."
     links: [record.motive]
     terms: [quarrel, argue, argued, arguing, argument, money, debt, fight, stairs, loan, owed, dispute, month]
     text: "About a month before, I heard Ahmed and Mr. Bilal arguing loudly about money on the stairs."
@@ -132,6 +156,8 @@ facts:
   - id: witness.nothing_in_hands
     kind: perception
     effect: defence
+    points: 1
+    finding: "She saw nothing in the man's hands."
     links: [record.recovery]
     terms: [knife, weapon, hands, carrying, holding, blood, stained, bag]
     text: "I did not see anything in his hands."
@@ -139,6 +165,8 @@ facts:
   - id: witness.no_noise
     kind: perception
     effect: defence
+    points: 0
+    finding: "She heard no shouting from the office."
     links: []
     terms: [hear, heard, shout, shouting, scream, noise, sound, fight, struggle, office, cry]
     text: "I did not hear any shouting from the office. My television was on inside."
@@ -168,6 +196,8 @@ facts:
   - id: witness.identity_assertion
     kind: assertion
     effect: prosecution
+    points: -1
+    finding: "In chief she said, in answer to a leading question the defence let stand, that the man was Ahmed Khan."
     planned: true
     links: [record.identification]
     terms: []
@@ -176,6 +206,8 @@ facts:
   - id: witness.lighting_conceded
     kind: assertion
     effect: prosecution
+    points: -2
+    finding: "In chief she said, in answer to a leading question the defence let stand, that she could see him well enough."
     planned: true
     links: [record.identification]
     terms: []
@@ -184,6 +216,7 @@ facts:
   - id: witness.residents_said
     kind: hearsay
     effect: prosecution
+    excluded_as: "her account of what Mrs. Rubina told her"
     planned: true
     links: [record.identification]
     terms: []
@@ -192,6 +225,7 @@ facts:
   - id: witness.motive_opinion
     kind: opinion
     effect: prosecution
+    excluded_as: "her view of why the accused went to the office"
     planned: true
     links: [record.motive]
     terms: []
@@ -200,6 +234,7 @@ facts:
   - id: witness.business_opinion
     kind: opinion
     effect: neutral
+    excluded_as: "her view of how the deceased ran his business"
     planned: true
     links: []
     terms: []
@@ -208,6 +243,8 @@ facts:
   - id: witness.reliable_yes
     kind: assertion
     effect: prosecution
+    points: -1
+    finding: "In re-examination she said she was sure of her identification."
     planned: true
     links: [record.identification]
     terms: []

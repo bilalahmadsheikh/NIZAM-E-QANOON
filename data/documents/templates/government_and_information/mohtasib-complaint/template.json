@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "id": "mohtasib-complaint",
+  "category": "government_and_information",
+  "language": "en",
+  "title": "Complaint to the Wafaqi Mohtasib (Federal Ombudsman)",
+  "purpose": "Complaint against a federal department or body, such as an electricity or gas company, NADRA, the passport office or the post office, for delay, neglect or unfair treatment",
+  "keywords": [
+    "mohtasib",
+    "wafaqi mohtasib",
+    "ombudsman",
+    "electricity bill",
+    "wrong bill",
+    "gas bill",
+    "nadra delay",
+    "passport",
+    "government office",
+    "maladministration",
+    "federal department",
+    "bijli ka bill"
+  ],
+  "source": {
+    "file": "tools/papers (mohtasib-complaint)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "c138425c410639d8d1ba71aa0a20b5596fa8d731034ba52936f7551ea6311c2d"
+  },
+  "document_kind": "complaint",
+  "needs_lawyer": false,
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "office_city",
+      "label": "City of the ombudsman's office it goes to",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "complaint_date",
+      "label": "Date of the complaint",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "complainant_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "complainant_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "complainant_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "complainant_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "complainant_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "agency",
+      "label": "The department or body you complain about, and its office",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "reference_number",
+      "label": "Your reference, account or consumer number with it",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "facts",
+      "label": "What happened",
+      "type": "multiline",
+      "required": true,
+      "help": "In order, with dates and the names of officers if you know them",
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "first_notice_date",
+      "label": "The day you first came to know of it",
+      "type": "date",
+      "required": true,
+      "help": "The complaint is to be made within three months of this day",
+      "validation": {}
+    },
+    {
+      "key": "steps_taken",
+      "label": "What you have already asked the agency to do, and its answer",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 2000
+      }
+    },
+    {
+      "key": "relief",
+      "label": "What you want done",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "documents",
+      "label": "Documents you attach",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

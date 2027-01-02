@@ -20,6 +20,9 @@ def _display(value: Any, field_type: str) -> str:
         return date.fromisoformat(str(value).strip()).strftime("%d-%m-%Y")
     if isinstance(value, float) and value.is_integer():
         value = int(value)
+    if field_type == "number":                   # an amount of money or an area reads 350,000; a year stays 2019 (D-464)
+        digits = str(value).strip()
+        value = f"{int(digits):,}" if re.fullmatch(r"[0-9]{5,}", digits) else value
     text = _ILLEGAL_XML.sub("", str(value))
     if field_type == "multiline":
         return text.replace("\r\n", "\n").replace("\r", "\n").strip()

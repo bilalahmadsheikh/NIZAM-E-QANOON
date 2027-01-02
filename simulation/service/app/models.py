@@ -57,6 +57,7 @@ HearingLength = Literal["short", "medium", "long"]
 
 
 class CreateSessionRequest(BaseModel):
+    case_id: str = Field(default="ahmed_appeal", pattern=r"^[a-z0-9_]{3,40}$")   # which trial (D-466): GET /sessions/cases lists them
     difficulty: Difficulty = "medium"
     role: Role = "defence"
     length: HearingLength = "short"
@@ -372,6 +373,8 @@ class TrialJudgment(BaseModel):
     doubt: int = 0
     acquit_at: int = 0
     life_at: int = 0
+    lighter: str = "life"     # the two sentences this case can end in, named for the screen (D-466)
+    graver: str = "death"
     authorities: list[JudgmentAuthority] = Field(default_factory=list)
 
 
@@ -471,6 +474,7 @@ class ActionOption(BaseModel):
     type: ActionType
     label: str
     subtypes: list[str] = Field(default_factory=list)
+    subtype_labels: list[str] = Field(default_factory=list)   # what each is called on screen, where the case decides it (D-466)
     # Offered on screen but not usable at this moment, with why (D-429): the objections stay in view all through a witness.
     enabled: bool = True
     note: str = ""
@@ -479,6 +483,7 @@ class ActionOption(BaseModel):
 
 class TrialState(BaseModel):
     session_id: str
+    owner: str = ""     # whose device began it (D-467): a hash, never the key
     case_id: str
     difficulty: Difficulty = "medium"
     stage: str

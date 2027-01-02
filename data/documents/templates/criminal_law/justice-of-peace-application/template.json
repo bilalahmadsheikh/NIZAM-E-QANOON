@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "id": "justice-of-peace-application",
+  "category": "criminal_law",
+  "language": "en",
+  "title": "Application to the Justice of the Peace (FIR Refused)",
+  "purpose": "Application to the Sessions Judge as ex-officio Justice of the Peace under section 22-A(6) of the Code of Criminal Procedure when the police do not register an FIR, or neglect or exceed their duty",
+  "keywords": [
+    "22-a",
+    "22a 22b",
+    "fir refused",
+    "police not registering fir",
+    "police refuse",
+    "justice of peace",
+    "sessions judge",
+    "police neglect",
+    "transfer of investigation",
+    "parcha nahi kat raha",
+    "thana fir nahi"
+  ],
+  "source": {
+    "file": "tools/papers (justice-of-peace-application)",
+    "origin": "Written for this project from the law named in its process file",
+    "licence": "project's own text",
+    "sha256": "4246430181a8a10211661ccd2eec577e9fd5dbe1606c6003bcabff63d2b9298d"
+  },
+  "document_kind": "petition_or_pleading",
+  "needs_lawyer": true,
+  "needs_lawyer_reason": "It is filed before the Sessions Judge, who hears the police before giving a direction.",
+  "source_footer": null,
+  "fields": [
+    {
+      "key": "district",
+      "label": "District",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "petitioner_name",
+      "label": "Your full name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "petitioner_parent",
+      "label": "Your father's or husband's name",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "petitioner_cnic",
+      "label": "Your CNIC number",
+      "type": "cnic",
+      "required": true,
+      "validation": {
+        "pattern": "^\\d{5}-\\d{7}-\\d$",
+        "message": "Use the format 12345-1234567-1."
+      }
+    },
+    {
+      "key": "petitioner_address",
+      "label": "Your address",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 300
+      }
+    },
+    {
+      "key": "petitioner_phone",
+      "label": "Your phone number",
+      "type": "phone",
+      "required": true,
+      "validation": {
+        "pattern": "^(\\+92|0)[0-9]{9,10}$",
+        "message": "Use a number like 03001234567."
+      }
+    },
+    {
+      "key": "police_station",
+      "label": "Police station that has not acted",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "application_to_police_date",
+      "label": "Date you applied to the police station",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    },
+    {
+      "key": "offence_short",
+      "label": "The offence, in a few words",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "facts",
+      "label": "What happened",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 5000
+      }
+    },
+    {
+      "key": "police_response",
+      "label": "What the police did or said",
+      "type": "multiline",
+      "required": true,
+      "validation": {
+        "max_length": 3000
+      }
+    },
+    {
+      "key": "higher_officers",
+      "label": "Higher officers you wrote to, with dates, if any",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "direction_wanted",
+      "label": "The direction you ask for",
+      "type": "text",
+      "required": true,
+      "validation": {
+        "max_length": 500
+      }
+    },
+    {
+      "key": "advocate_name",
+      "label": "Advocate's name",
+      "type": "text",
+      "required": false,
+      "validation": {
+        "max_length": 200
+      }
+    },
+    {
+      "key": "signing_date",
+      "label": "Date of signing",
+      "type": "date",
+      "required": true,
+      "validation": {}
+    }
+  ],
+  "execution": {
+    "signature_lines": 1,
+    "thumb_impression_space": false,
+    "witness_spaces": 0,
+    "attestation_block_printed": false
+  },
+  "layout": {
+    "estamp_top_margin_mm": 90
+  },
+  "blank_text": "........................",
+  "review": {
+    "status": "draft",
+    "reviewed_by": null,
+    "reviewed_on": null,
+    "note": "Written from the statute on 2 January 2027; no person has reviewed it yet.",
+    "edited": false
+  }
+}

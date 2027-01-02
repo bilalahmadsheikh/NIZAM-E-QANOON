@@ -165,7 +165,81 @@ class _NodeRow extends StatelessWidget {
                 ),
               ],
             ),
+          if (node.print_note != null) PrintNote(node.print_note!),
         ],
+      ),
+    );
+  }
+}
+
+/// D-496, D-497: an area whose own Act has taken this unit out of the law, changed its words, or added units after it,
+/// with that Act to open. The words shown are the federation's; every word of the notice is the record's.
+class AreaNote extends StatelessWidget {
+  final String territory;
+  final String byLaw;
+  final String effect;
+  final VoidCallback? onOpen;
+  const AreaNote({super.key, required this.territory, required this.byLaw, required this.effect, this.onOpen});
+
+  /// (what stands first in bold, what leads to the Act's name)
+  (String, String) get _said => switch (effect) {
+        'removed' => ('Not law in ${territoryName(territory)}. ', 'It was taken out there by '),
+        'added_after' => ('${territoryName(territory)} adds more here. ', 'The new sections after this one are in '),
+        _ => ('Changed in ${territoryName(territory)}. ', 'These are the federal words; the change is in '),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      button: onOpen != null,
+      child: InkWell(
+        onTap: onOpen,
+        child: Container(
+          margin: const EdgeInsets.only(top: 6, bottom: 4),
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
+          decoration: BoxDecoration(border: Border(left: BorderSide(color: effect == 'removed' ? scheme.error : scheme.secondary, width: 2))),
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: _said.$1, style: const TextStyle(fontWeight: FontWeight.w700)),
+              TextSpan(text: _said.$2),
+              TextSpan(
+                  text: '\u2068$byLaw\u2069',
+                  style: onOpen == null ? null : TextStyle(color: scheme.primary, decoration: TextDecoration.underline)),
+              const TextSpan(text: '.'),
+            ]),
+            style: TextStyle(
+                fontFamily: 'Karla', fontSize: 13, height: 1.45, color: scheme.onSurface.withValues(alpha: .85)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// D-487: this official copy has a slip of the press here, and which other official text prints the words right. The words above it
+/// are never changed: they are what the copy prints.
+class PrintNote extends StatelessWidget {
+  final String text;
+  const PrintNote(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: 6, bottom: 4),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
+        decoration: BoxDecoration(border: Border(left: BorderSide(color: scheme.secondary, width: 2))),
+        child: Text.rich(
+          TextSpan(children: [
+            const TextSpan(text: 'Printing slip. ', style: TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: text),
+          ]),
+          style: TextStyle(fontFamily: 'Karla', fontSize: 13, height: 1.45, color: scheme.onSurface.withValues(alpha: .85)),
+        ),
       ),
     );
   }

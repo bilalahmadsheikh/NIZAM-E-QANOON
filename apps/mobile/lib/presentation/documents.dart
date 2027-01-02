@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../design/components.dart';
+import '../design/search_box.dart';
 import '../domain/documents_models.dart';
 import '../state/documents_state.dart';
 
@@ -25,6 +26,10 @@ const _icons = <String, IconData>{
   'local_police': Icons.local_police_outlined,
   'school': Icons.school_outlined,
   'eco': Icons.eco_outlined,
+  'home': Icons.home_outlined,
+  'family': Icons.family_restroom_outlined,
+  'work': Icons.work_outline,
+  'info': Icons.info_outline,
   'folder': Icons.folder_open,
 };
 
@@ -38,7 +43,7 @@ class DocumentsScreen extends ConsumerStatefulWidget {
   ConsumerState<DocumentsScreen> createState() => _DocumentsScreenState();
 }
 
-const _tries = ['affidavit', 'heirship', 'legal notice', 'loan', 'CNIC', 'partnership'];
+const _tries = ['rent', 'cheque', 'FIR', 'maintenance', 'wages', 'succession', 'CNIC', 'bail'];
 
 class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
   late final TextEditingController search = TextEditingController(text: widget.initialQuery);
@@ -58,7 +63,6 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final result = ref.watch(documentSearchProvider((category: category, q: q)));
     final categories = ref.watch(documentCategoriesProvider);
     final managed = ref.watch(documentsHealthProvider).valueOrNull?.managementEnabled ?? false;
@@ -78,70 +82,32 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                     const Eyebrow('Prepare a legal document'),
                     const SizedBox(height: 12),
                     Text('Fill it in.\nThen know what comes next.', style: Theme.of(context).textTheme.headlineMedium),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Pick a document, answer the questions, and download it as a Word file or PDF. A checklist '
-                      'then says what to do with it: stamp paper, signing, witnesses, attestation and where to submit.',
-                      style: TextStyle(height: 1.5),
-                    ),
                     const SizedBox(height: 16),
-                    const Notice(documentsNotAdvice, icon: Icons.gavel_outlined),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: search,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: _search,
-                      decoration: InputDecoration(
-                        hintText: 'A document or a situation — affidavit, loan, lost CNIC…',
-                        prefixIcon: const Icon(Icons.search),
-                        filled: true,
-                        fillColor: scheme.surface,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(28)),
-                        suffixIcon: q.isEmpty
-                            ? IconButton(
-                                tooltip: 'Search', onPressed: () => _search(search.text), icon: const Icon(Icons.arrow_forward))
-                            : IconButton(tooltip: 'Clear the search', onPressed: () => _search(''), icon: const Icon(Icons.close)),
-                      ),
-                    ),
+                    SearchBox(controller: search, hint: 'A paper, or what happened', asked: q, onSearch: _search),
                     if (q.isEmpty) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text('Try', style: TextStyle(fontSize: 12, color: scheme.secondary)),
-                          for (final t in _tries)
-                            ActionChip(
-                              label: Text(t, style: const TextStyle(fontSize: 13)),
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => _search(t),
-                            ),
-                        ],
-                      ),
+                      const SizedBox(height: 10),
+                      TryRow(_tries, _search),
+                      const SizedBox(height: 14),
+                      const _AskForOne(),
                     ],
                     const SizedBox(height: 18),
                     categories.when(
-                      data: (items) => Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
+                      data: (items) => SideRow(label: 'Kind', children: [
+                        FilterChip(
+                          key: const Key('category-all'),
+                          label: const Text('All'),
+                          selected: category.isEmpty,
+                          onSelected: (_) => setState(() => category = ''),
+                        ),
+                        for (final c in items)
                           FilterChip(
-                            key: const Key('category-all'),
-                            label: const Text('All'),
-                            selected: category.isEmpty,
-                            onSelected: (_) => setState(() => category = ''),
+                            key: Key('category-${c.id}'),
+                            avatar: Icon(documentCategoryIcon(c.icon), size: 18),
+                            label: Text('${c.name} (${c.count})'),
+                            selected: category == c.id,
+                            onSelected: (on) => setState(() => category = on ? c.id : ''),
                           ),
-                          for (final c in items)
-                            FilterChip(
-                              key: Key('category-${c.id}'),
-                              avatar: Icon(documentCategoryIcon(c.icon), size: 18),
-                              label: Text('${c.name} (${c.count})'),
-                              selected: category == c.id,
-                              onSelected: (on) => setState(() => category = on ? c.id : ''),
-                            ),
-                        ],
-                      ),
+                      ]),
                       loading: () => const SizedBox(height: 40),
                       error: (_, __) => const SizedBox.shrink(),
                     ),
@@ -182,6 +148,10 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                 ),
               ],
             ),
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(24, 8, 24, 16),
+              sliver: SliverToBoxAdapter(child: Notice(documentsNotAdvice, icon: Icons.gavel_outlined)),
+            ),
             if (managed)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
@@ -203,6 +173,40 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       ),
     );
   }
+}
+
+/// The other way to a paper (D-462): say what happened, and Nizam finds the paper and fills it from what was written.
+class _AskForOne extends StatelessWidget {
+  const _AskForOne();
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: Material(
+          color: solidTint(context, .12),
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const Key('documents-ask'),
+            onTap: () => context.push('/chat'),
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(children: [
+                Icon(Icons.forum_outlined, size: 22),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Not sure which paper?', style: TextStyle(fontWeight: FontWeight.w700)),
+                    SizedBox(height: 2),
+                    Text('Write what happened. Nizam finds the paper and fills in what you told it.',
+                        style: TextStyle(fontSize: 13, height: 1.4)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right),
+              ]),
+            ),
+          ),
+        ),
+      );
 }
 
 class DocumentTile extends StatelessWidget {

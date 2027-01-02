@@ -121,9 +121,10 @@ class LocalVoiceService:
         are the only audio ever kept; a line the player or a model writes is made fresh and never stored (docs/11)."""
         self._fixed = frozenset((part, piece) for part, text in lines for piece in speech_chunks.split(text))
 
-    def warm(self, lines: list[tuple[str, str]] = ()) -> dict[str, int]:
+    def warm(self, lines: list[tuple[str, str]] = (), far_only: bool = False) -> dict[str, int]:
         """Loads the English voice, then makes every sentence of the fixed lines not yet kept, in the order a hearing
-        reaches them, so the court never waits for one (D-415). A missing voice is left for the first request to report."""
+        reaches them, so the court never waits for one (D-415). A missing voice is left for the first request to report.
+        `far_only`: stop once no GPU session is speaking; this machine is not kept busy with cases nobody has opened (D-475)."""
         counts = {"pieces": 0, "made": 0}
         self._warming = threading.get_ident()   # what this thread makes gives way to a line somebody is waiting for
         try:   # the recogniser first: loading it costs several seconds, and the first thing counsel says should not wait (D-431)
@@ -136,6 +137,8 @@ class LocalVoiceService:
                 if self.pack.has(part, text):
                     continue   # recorded: nothing to make (D-434)
                 for piece in speech_chunks.split(text):
+                    if far_only and not self.live.on_gpu:
+                        return counts
                     counts["pieces"] += 1
                     counts["made"] += self._kept(TtsRequest(characterId=part, voice="cast", text=piece), False)[1]
         except FileNotFoundError:
